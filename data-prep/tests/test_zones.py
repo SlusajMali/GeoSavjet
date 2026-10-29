@@ -13,10 +13,10 @@ def grid(blobs, shape=(20, 20), value=80.0):
     return s
 
 
-def run(score, mask=None, n_clear=10.0, factors=None):
+def run(score, mask=None, n_clear=10.0, factors=None, **kwargs):
     mask = np.ones(score.shape, bool) if mask is None else mask
     f = factors or {"elevation": np.ones(score.shape), "slope": np.ones(score.shape)}
-    return find_zones(score, f, np.full(score.shape, n_clear), np.full(score.shape, 20690.0), mask, T)
+    return find_zones(score, f, np.full(score.shape, n_clear), np.full(score.shape, 20690.0), mask, T, **kwargs)
 
 
 def test_two_blobs_two_zones():
@@ -52,6 +52,20 @@ def test_zone_fields():
     lon, lat = z["centroid_lonlat"]
     assert 18.0 < lon < 20.5 and 41.5 < lat < 43.7
     assert z["newest_image_day"] == 20690.0 and z["factor_means"]["elevation"] == 1.0
+
+
+def test_find_zones_drops_zones_below_min_area():
+    score = grid([(1, 2, 1, 3), (10, 12, 10, 13)])  # 2 cells = 800 m2 and 6 cells = 2400 m2
+    assert [z["area_m2"] for z in run(score)] == [2400, 800]  # no minimum by default
+    zones = run(score, min_area_m2=2000)
+    assert [z["area_m2"] for z in zones] == [2400]
+    assert zones[0]["id"] == 1  # ranks count only the zones that are kept
+
+
+def test_zone_exactly_at_min_area_is_kept():
+    score = grid([(10, 12, 10, 13)])  # 6 cells = 2400 m2
+    assert len(run(score, min_area_m2=2400)) == 1
+    assert run(score, min_area_m2=2401) == []
 
 
 def test_nearest_municipality_skips_empty():

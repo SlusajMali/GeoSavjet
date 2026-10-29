@@ -7,9 +7,17 @@ import numpy as np
 from affine import Affine
 
 from geosavjet import layers
+from geosavjet.zones import GOOD_THRESHOLD
 
 NODATA = 255
-MAX_ZONES_IN_JSON = 100  # zone_count still reports the true total
+MAX_ZONES_IN_JSON = 100  # zone_count still reports the true total (of the zones that pass the minimum size)
+
+
+def check_output_folder(out_dir: Path) -> None:
+    """A build writes into a new or empty folder only, so it never overwrites an earlier build."""
+    if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
+        raise FileExistsError(f"output folder {out_dir} exists and is not empty; "
+                              "choose a new folder with --out (nothing was written)")
 
 
 def _encode(score: np.ndarray) -> np.ndarray:
@@ -35,15 +43,19 @@ def _dump(path: Path, data: dict) -> None:
 
 def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[dict],
                        transform: Affine, out_dir: Path, cell_m: int = 20) -> None:
-    """<crop>/<slug>.bin.gz (uint8 scores, 255 = none) and <crop>/<slug>.json (grid info, zones, summary)."""
+    """<crop>/<slug>.bin.gz (uint8 scores, 255 = none) and <crop>/<slug>.json (grid info, zones, summary).
+
+    `zones` are the zones that pass the minimum size; good_area_ha counts every good cell, also those in smaller zones."""
     height, width = score.shape
     write_bin(out_dir / crop_id / f"{slug}.bin.gz", score)
     best = zones[0] if zones else None
+    good_cells = int(np.count_nonzero(~np.isnan(score) & (score >= GOOD_THRESHOLD)))
     _dump(out_dir / crop_id / f"{slug}.json", {
         "crop": crop_id, "municipality": slug, "crs": layers.CRS,
         "x0": transform.c, "y1": transform.f, "cell_m": cell_m, "width": width, "height": height,
         "summary": {
             "zone_count": len(zones),
+            "good_area_ha": round(good_cells * cell_m * cell_m / 10000, 1),
             "best_area_ha": round(best["area_m2"] / 10000, 1) if best else None,
             "best_score": best["mean_score"] if best else None,
         },
