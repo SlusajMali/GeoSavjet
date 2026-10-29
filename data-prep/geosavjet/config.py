@@ -8,6 +8,7 @@ WEIGHT_KEYS = {"elevation", "slope", "aspect", "ndvi", "precip", "humidity"}
 RANGE_KEYS = ("elevation", "slope", "tmin_coldest", "tmean_growing", "precip_annual", "rh_growing")
 REGIONS = {"north", "south", "all"}
 SUN = {"south", "neutral"}
+CELL_M2 = 20 * 20  # one 20 m x 20 m cell; a zone cannot be smaller than this
 
 
 def _check_range(crop_id: str, name: str, spec: dict) -> None:
@@ -23,6 +24,9 @@ def load_config(path: Path | None = None) -> dict:
         raise ValueError(f"weights must be exactly {sorted(WEIGHT_KEYS)}, got {sorted(weights)}")
     if abs(sum(weights.values()) - 1.0) > 1e-9:
         raise ValueError(f"weights must sum to 1, got {sum(weights.values())}")
+    min_zone = cfg.get("min_zone_m2")
+    if not isinstance(min_zone, int) or isinstance(min_zone, bool) or min_zone < CELL_M2:
+        raise ValueError(f"min_zone_m2 must be a whole number of at least {CELL_M2} (one cell), got {min_zone!r}")
     for crop_id, crop in cfg["crops"].items():
         if crop["region"] not in REGIONS or crop["sun"] not in SUN:
             raise ValueError(f"{crop_id}: bad region or sun value")

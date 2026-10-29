@@ -7,6 +7,7 @@ from pyproj import Transformer
 from scipy import ndimage
 
 LEVELS = ["visoka", "srednja", "niska"]
+GOOD_THRESHOLD = 60.0  # a cell with at least this score is "good"
 _TO_LONLAT = Transformer.from_crs("EPSG:32634", "EPSG:4326", always_xy=True)
 
 
@@ -22,8 +23,10 @@ def _confidence(cells: int, mean_n_clear: float) -> str:
 
 
 def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
-               threshold: float = 60.0, cell_m: int = 20) -> list[dict]:
-    """Connected cells (4-neighbour) inside `mask` with score >= threshold, best first."""
+               threshold: float = GOOD_THRESHOLD, cell_m: int = 20, min_area_m2: int = 0) -> list[dict]:
+    """Connected cells (4-neighbour) inside `mask` with score >= threshold, best first.
+
+    Zones smaller than `min_area_m2` are left out (ids and ranks count only the zones that stay)."""
     good = mask & ~np.isnan(score) & (score >= threshold)
     labels, n = ndimage.label(good)
     if n == 0:
@@ -51,6 +54,8 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
 
     zones = []
     for i in range(n):
+        if int(cells[i]) * cell_m * cell_m < min_area_m2:
+            continue
         r, c = boxes[i]
         x_west, x_east = transform.c + c.start * transform.a, transform.c + c.stop * transform.a
         y_north, y_south = transform.f + r.start * transform.e, transform.f + r.stop * transform.e

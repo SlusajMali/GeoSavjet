@@ -8,6 +8,8 @@
     "precip": 0.15,
     "humidity": 0.10
   },
+  "min_zone_m2": 2000,
+  "min_zone_note": "provisional like the weights (see status): good areas under 2000 m2 (5 cells of 20 m) are not listed or counted as zones; 1 ha would hide about a quarter of the good land in Bar. They still count in good_area_ha.",
   "rules": "land cover, elevation, slope, cold and warmth CAP the score (the most limiting one multiplies it); the weights above only mix the rest",
   "climate_source": "WorldClim v1 (1960-1990 normals, 1 km) and ERA5-Land humidity (2001-2020, about 11 km); temperatures are adjusted to local elevation with 6.5 C per 1000 m",
   "crops": {
