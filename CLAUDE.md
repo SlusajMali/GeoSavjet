@@ -1,0 +1,155 @@
+# GeoSavjet
+
+## 1. Project brief
+- Goal: GIS decision-support web app for Montenegro. Answers "where" questions with real
+  geographic data, a transparent weighted model, and an explanation that states confidence
+  and what it cannot see. A human makes the final decision. Full project, built segment by
+  segment (no longer a demo-only build).
+- Context: For non-technical users. Long-term focus is Montenegrin agriculture, so the
+  raster segment comes first. Two segments:
+  1. Raster (first): crop suitability and plant health (NDVI). Crop profiles:
+     vinova loza, maslina, and fruit trees split by region: north = jabuka, šljiva, kruška,
+     dunja; south (coast) = breskva. Each profile has its own weights.
+  2. Vector (second): business location for managers and businesspeople. Kept small, for a
+     class project, can be extended later. Business types: kafić, restoran, apoteka, market,
+     dostavna baza, škola. H3 hexagon grid, demand minus competitors, top 3 with breakdown.
+  Data: OSM (Geofabrik), geoBoundaries, WorldPop/GHSL, MONSTAT, Copernicus DEM 30 m,
+  ESA WorldCover 10 m, Sentinel-2 NDVI via Google Earth Engine (account and project created).
+  Existing files: me.json (country outline, simplified), me_shp.zip (world borders,
+  Montenegro = me.*). Both are mask/outline only, not analysis layers.
+- Constraints:
+  - This file and all code are in English. All user-facing app text is Bosnian, Latin
+    script, ijekavica.
+  - Every reply to the user starts with "Vasilije" (the user tracks this).
+  - Be honest: label data as stvarni podaci / procjena / demo. Never call a fixed formula
+    or template "AI".
+  - Use free options only (free tiers): Supabase, FastAPI, Google Earth Engine (unpaid use).
+  - No API keys in the frontend, ever. Keys live in .env, never committed.
+  - Raw downloads stay out of Git and out of OneDrive (C:\geosavjet-data).
+  - Design (must NOT look like a typical AI-generated site or dashboard):
+    - Direction (updated by user): blue, green and black palette, no grey boxes. Space
+      theme at the top: a satellite circling a planet, zooming onto Earth, drawn BEHIND the
+      page; the interactive interface sits in FRONT of it. Map colour ramps calm, readable,
+      colour-blind safe.
+    - Colours, typography and layout are rough: Figma designs, the taste skill and
+      frontend-design will fine-tune them. The user approves the look before code.
+    - Avoid generic AI-dashboard habits: neon, glow, emoji icons, every section in a
+      rounded card, rainbow charts with legends, template-looking layouts.
+    - Animations are wanted and should feel polished: smooth scroll between full-screen
+      sections, the cloud-curtain search transition (see user flow), map zoom. Keep each
+      one purposeful; performance on a normal laptop matters.
+    - Older note (superseded): printed-map / almanac / earth-palette direction. Kept only as
+      inspiration for map styling.
+  - User flow (raster segment): one long page, centred, full-width sections, no "Next"
+    buttons, smooth animated scroll between sections, back arrow to change a choice.
+    1. Welcome (space animation). 2. Crop grid, 2 boxes wide, photo + Bosnian name each
+    (vinova loza, maslina, jabuka, šljiva, kruška, dunja, breskva, "uskoro" placeholder).
+    3. Municipality (map or list of the 23). 4. Choice: "Imam svoju parcelu" or
+    "Pronađi mi najbolja područja". 5. Search transition: clouds close from left and right
+    like theatre curtains, small planet in the middle fills to show progress. 6. Result: map
+    of Montenegro zooms to the municipality and highlights suitable areas; click an area for
+    a popup (factor breakdown, confidence, what the satellite cannot see). One result = no
+    "next". No result = say so honestly and suggest the nearest municipality that could work.
+  - Land ownership: do NOT build owner lookup or buyer/seller matching. Montenegrin law
+    protects personal data. At most a plain link to the cadastre (Uprava za nekretnine).
+  - The "find best areas" step is the weighted map plus template explanations, NOT AI. The
+    Claude API + RAG layer plugs into the same place later.
+
+## 2. Tech stack, commands, folders
+- Preprocessing: Python 3.13 (fallback to 3.12 if GeoPandas/Rasterio fail), GeoPandas,
+  Rasterio. Node 24, Git 2.56.
+- Web: Vite + plain TypeScript, MapLibre GL JS. v1 runs the analysis in the browser on
+  prepared files (static site).
+- Backend (planned from the start, built later): FastAPI + Supabase/PostGIS (free tiers).
+  Later: logins, saved parcels, Claude API + RAG over Montenegrin agricultural documents
+  (AI must never invent products or doses, only quote sources).
+- Grids: raster analysis ~100 m cells; H3 resolution 8 (res 9 when zoomed to a municipality).
+- Folders: data-prep/ (Python: config/, scripts/), web/ (src/analysis, src/explain,
+  src/agent, src/map, src/ui, public/data), design/. Raw data in C:\geosavjet-data.
+- All analysis maths in ONE module (web/src/analysis) so it can move to FastAPI later.
+  Explanations behind ONE interface (web/src/explain) so templates can be swapped for a
+  Claude API + RAG call. Crop weights in one config file an agronomist can edit
+  ("privremene težine, čeka potvrdu agronoma").
+- Commands: Python is C:/geosavjet-venv/Scripts/python.exe (use forward slashes in the Bash
+  tool). Raster export: python data-prep/scripts/02_export_raster.py [terrain|landcover|
+  ndvi_2026|ndvi_2025]. Vector download: data-prep/scripts/01_download_vector.py. Web: prototype v0
+  in web/ (cd web; npm run dev / npm test / npm run build; dev server 127.0.0.1:5173).
+- Gotchas: the project now lives at C:\Users\Korisnik\Desktop\gis-app (local, NOT synced; the
+  user turned off OneDrive Desktop backup on 2026-10-29 after OneDrive deleted freshly written
+  build files). Never put project files back inside OneDrive. Start Claude from this folder.
+  Windows with PowerShell; distance is straight-line in v1 and must be labelled
+  "vazdušna udaljenost, ne po putu".
+
+## 3. Current task
+- Task: raster segment. Finish data prep (NDVI export), then crop-suitability processing
+  (brainstorm and written design first, wait for approval).
+- Done when: terrain, landcover and both NDVI layers verified; crop weights config agreed
+  with the user; suitability grid and top zones per crop computed and checked on a plain map.
+
+## 4. Status and next steps
+- STATUS 2026-10-29: raster layers (terrain, landcover, NDVI 2025 + 2026, climate) built and
+  verified; climate-aware suitability build done (161 results, 43 MB, 9 known-place checks
+  pass). A web prototype v0 exists in web/ (Vite + TS + MapLibre, 35 tests pass). It was built
+  BEFORE the Figma step and its look is a placeholder: keep it only as a working reference.
+  Next: Figma design phase, user approval, rebuild the UI layer from the designs (the tested
+  analysis/data layers stay). Open data decisions: minimum zone size for headline counts and
+  the "nearest municipality" fallback; canyon cells in Kolašin scoring as olive (frost pockets).
+- Done so far: tools verified; Earth Engine project geo-savjet works (authenticated);
+  data plan approved; folders, git init, .gitignore, .env, venv at C:\geosavjet-venv created;
+  vector raw data downloaded (OSM, 23 municipality borders, WorldPop) to C:\geosavjet-data\raw;
+  raster terrain.tif and landcover.tif exported and verified (100 m grid, EPSG:32634,
+  1601x1911 cells); plugins installed (Superpowers, Caveman, Skill Creator, frontend-design);
+  user flow and design direction for the raster segment agreed (see section 1).
+- In progress: NDVI export (ndvi_2026, ndvi_2025) via data-prep/scripts/02_export_raster.py,
+  resumes from tile cache in C:\geosavjet-data\raw\raster\_tiles. Brainstorming crop
+  suitability (what the farmer sees in the result is the open question).
+- Next steps:
+  1. Verify NDVI files (values, gaps, n_clear, last_day).
+  2. Finish brainstorming crop suitability, written design, user approval, then plan.
+  3. Crop weights config (privremene težine, čeka potvrdu agronoma), suitability grid.
+  4. Check layers on a plain map.
+  5. Figma designs of key screens, wait for approval.
+  6. Build raster web app, then vector segment, then agent panel.
+  7. Impeccable audit, fixes.
+  8. Backend (FastAPI + Supabase), logins, then RAG.
+- Open questions / blockers: Playwright MCP not installed (user said to skip). Crop weights
+  need user/agronomist input. Visual companion mockups live in .superpowers/ (gitignored).
+
+## 5. Working rules
+- Before writing any code, suggest the best approach first and wait for approval.
+- Autonomy: inside an approved task, work on your own and do not ask permission for basic,
+  routine steps. ALWAYS get approval before: changing the database, heavy modifications of
+  code or functionality, or deleting anything significant. Check before overwriting.
+- Explain simply, in plain words, no jargon. One sentence on what each new tool is and why
+  we need it.
+- Auto-update: at the end of every session, and when the user says "wrap up", update
+  section 4 with what was done, what is in progress, and what is next. Update "Done when"
+  if the task changes. Show the changes made to this file.
+- Never delete, overwrite or `rm -rf` anything without telling the user first, including
+  regenerable build outputs and cleanup before a rebuild. List what will go and wait for an
+  OK. (2026-10-29: an unannounced `rm -rf` of old outputs made OneDrive prompt the user, who
+  moved the project.)
+- Fixed order: UI code starts only after the user has approved the Figma screens. A general
+  "continue" does not waive this. Stop at every gate and ask once.
+- Use the full toolset on UI work: Figma MCP, design-taste-frontend, frontend-design,
+  impeccable (run the skill, not only the hook), emil-design-eng and animate for motion.
+- Execution is Subagent-driven from 2026-10-29: a fresh implementer and a fresh reviewer per
+  task, then one whole-branch review.
+
+## Skills
+- Superpowers: use by default for every real task. Brainstorm and plan with me before
+  writing any code, and wait for my approval of the plan.
+- Skill Creator: only when I ask to create, edit, or test a skill.
+- Caveman: short, token-saving replies for routine work. When I ask a question, want an
+  explanation, or say "explain", switch to normal full sentences. Code, commands, and
+  file paths are always written normally and in full.
+- LLM Council: only when I say "council this" or when we face a major decision with real
+  trade-offs (architecture, tech choices). Never for small or routine questions.
+- Impeccable: catches typical AI design habits. Run it as a checker on every page.
+- Taste skill: sets the overall visual direction before building.
+- frontend-design plugin: use with the taste skill when building UI so it does not look
+  like a default template.
+- Emil Kowalski's skills: keep animations few and calm.
+- Figma MCP: design the key screens before any code, so the user approves the look first.
+- Playwright MCP: screenshots of the real site on phone and desktop, compared against the
+  Figma designs.

@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import {
+  CANNOT_SEE,
+  confidenceText,
+  factorRows,
+  formatArea,
+  formatDay,
+  noZonesLine,
+  summaryLine,
+} from "./templates";
+
+describe("popup texts", () => {
+  it("turns factor means into labelled rows with a level, in a fixed order, skipping missing values", () => {
+    const rows = factorRows({ slope: 0.3, elevation: 1, ndvi: null, cold: 0.6 });
+    expect(rows.map((r) => r.key)).toEqual(["elevation", "slope", "cold"]);
+    expect(rows[0]).toMatchObject({ label: "Nadmorska visina", level: "dobro" });
+    expect(rows[1]).toMatchObject({ label: "Nagib terena", level: "slabo" });
+    expect(rows[2]).toMatchObject({ label: "Zimske temperature", level: "uslovno" });
+  });
+
+  it("explains each confidence level in a sentence", () => {
+    expect(confidenceText("visoka")).toMatch(/^Pouzdanost: visoka/);
+    expect(confidenceText("srednja")).toMatch(/^Pouzdanost: srednja/);
+    expect(confidenceText("niska")).toMatch(/^Pouzdanost: niska/);
+  });
+
+  it("formats the satellite image date from days since 1970", () => {
+    expect(formatDay(20696)).toBe("31. 8. 2026.");
+  });
+
+  it("lists what the satellite cannot see", () => {
+    expect(CANNOT_SEE.length).toBeGreaterThanOrEqual(4);
+    expect(CANNOT_SEE.join(" ")).toMatch(/zemljišt/i);
+  });
+});
+
+describe("formatArea", () => {
+  it("uses whole hectares from 10 ha, one decimal below, and square metres below 1 ha", () => {
+    expect(formatArea(120000)).toBe("12 ha");
+    expect(formatArea(34000)).toBe("3,4 ha");
+    expect(formatArea(2800)).toBe("2.800 m²");
+  });
+});
+
+describe("summaryLine", () => {
+  const base = { cropId: "vinova_loza", municipality: "Bar", bestAreaM2: 120000, bestScore: 84.2 };
+
+  it("writes the line the user approved, for 3 zones", () => {
+    expect(summaryLine({ ...base, count: 3 })).toBe(
+      "3 područja pogodna za vinovu lozu u opštini Bar. Najbolje: 12 ha, ocjena 84",
+    );
+  });
+
+  it("agrees number and adjective: 1, 5, 11, 21, 22", () => {
+    expect(summaryLine({ ...base, cropId: "maslina", count: 1 })).toMatch(/^1 područje pogodno za maslinu u opštini Bar/);
+    expect(summaryLine({ ...base, count: 5 })).toMatch(/^5 područja pogodnih za vinovu lozu/);
+    expect(summaryLine({ ...base, count: 11 })).toMatch(/^11 područja pogodnih za/);
+    expect(summaryLine({ ...base, count: 21 })).toMatch(/^21 područje pogodno za/);
+    expect(summaryLine({ ...base, count: 22 })).toMatch(/^22 područja pogodna za/);
+  });
+
+  it("uses the right form of every crop after 'za'", () => {
+    const forms: Record<string, string> = {
+      vinova_loza: "vinovu lozu", maslina: "maslinu", jabuka: "jabuku", sljiva: "šljivu",
+      kruska: "krušku", dunja: "dunju", breskva: "breskvu",
+    };
+    for (const [id, form] of Object.entries(forms)) {
+      expect(summaryLine({ ...base, cropId: id, count: 2 })).toContain(`pogodna za ${form} u opštini`);
+    }
+  });
+});
+
+describe("noZonesLine", () => {
+  it("says so honestly and names the nearest municipality that has zones", () => {
+    expect(noZonesLine({ cropId: "maslina", municipality: "Andrijevica", nearest: "Berane" })).toBe(
+      "U opštini Andrijevica nema područja pogodnih za maslinu. Najbliža opština sa pogodnim područjima: Berane.",
+    );
+  });
+
+  it("says no municipality has zones when there is no nearest", () => {
+    expect(noZonesLine({ cropId: "maslina", municipality: "Žabljak", nearest: null })).toBe(
+      "U opštini Žabljak nema područja pogodnih za maslinu, a nijedna opština nema pogodnih područja za ovu kulturu.",
+    );
+  });
+});

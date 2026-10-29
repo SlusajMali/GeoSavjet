@@ -1,0 +1,73 @@
+import type { GridInfo } from "../analysis/grid";
+import { gunzip } from "./decode";
+
+export type Confidence = "visoka" | "srednja" | "niska";
+
+export interface Zone {
+  id: number; // rank in the Python build, best first
+  cells: number;
+  area_m2: number;
+  mean_score: number;
+  max_score: number;
+  centroid_lonlat: [number, number];
+  bbox_lonlat: [number, number, number, number]; // west, south, east, north
+  confidence: Confidence;
+  newest_image_day: number | null; // days since 1970-01-01
+  mean_n_clear: number;
+  factor_means: Record<string, number | null>;
+}
+
+export interface CropInfo {
+  id: string;
+  label: string;
+  region: "north" | "south" | "all";
+}
+
+export interface SuitabilityIndex {
+  status: string;
+  crops: CropInfo[];
+  municipalities: { slug: string; name: string }[];
+}
+
+export interface MunicipalityResult extends GridInfo {
+  crop: string;
+  municipality: string;
+  summary: { zone_count: number; best_area_ha: number | null; best_score: number | null };
+  nearest_with_zones: string | null;
+  zones: Zone[]; // best first, at most 100
+  scores: Uint8Array; // 0..100, 255 = no data
+}
+
+/** Where files come from: the browser fetches them, tests read them from disk. */
+export interface Source {
+  json(path: string): Promise<unknown>;
+  bytes(path: string): Promise<ArrayBuffer>;
+}
+
+export function browserSource(base = `${import.meta.env.BASE_URL}data/suitability/`): Source {
+  const get = async (path: string) => {
+    const res = await fetch(base + path);
+    if (!res.ok) throw new Error(`Ne mogu učitati ${path} (${res.status})`);
+    return res;
+  };
+  return {
+    json: async (path) => (await get(path)).json(),
+    bytes: async (path) => (await get(path)).arrayBuffer(),
+  };
+}
+
+export async function loadIndex(source: Source): Promise<SuitabilityIndex> {
+  return (await source.json("index.json")) as SuitabilityIndex;
+}
+
+export async function loadMunicipality(source: Source, crop: string, slug: string): Promise<MunicipalityResult> {
+  const [meta, packed] = await Promise.all([
+    source.json(`${crop}/${slug}.json`) as Promise<Omit<MunicipalityResult, "scores">>,
+    source.bytes(`${crop}/${slug}.bin.gz`),
+  ]);
+  const scores = await gunzip(packed);
+  if (scores.length !== meta.width * meta.height) {
+    throw new Error(`Veličina mreže ne odgovara za ${crop}/${slug}`);
+  }
+  return { ...meta, scores };
+}

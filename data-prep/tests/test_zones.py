@@ -1,0 +1,64 @@
+import numpy as np
+from rasterio.transform import from_origin
+
+from geosavjet.zones import find_zones, nearest_municipality_with_zones
+
+T = from_origin(365000.0, 4750000.0, 20, 20)
+
+
+def grid(blobs, shape=(20, 20), value=80.0):
+    s = np.zeros(shape, dtype="float32")
+    for r0, r1, c0, c1 in blobs:
+        s[r0:r1, c0:c1] = value
+    return s
+
+
+def run(score, mask=None, n_clear=10.0, factors=None):
+    mask = np.ones(score.shape, bool) if mask is None else mask
+    f = factors or {"elevation": np.ones(score.shape), "slope": np.ones(score.shape)}
+    return find_zones(score, f, np.full(score.shape, n_clear), np.full(score.shape, 20690.0), mask, T)
+
+
+def test_two_blobs_two_zones():
+    zones = run(grid([(1, 6, 1, 6), (10, 13, 10, 13)]))
+    assert [z["cells"] for z in zones] == [25, 9]  # ranked by score x area
+    assert zones[0]["area_m2"] == 25 * 400 and zones[0]["mean_score"] == 80.0
+
+
+def test_zone_clipped_to_mask():
+    mask = np.ones((20, 20), bool)
+    mask[:, 10:] = False
+    zones = run(grid([(1, 6, 8, 14)]), mask)
+    assert zones[0]["cells"] == 5 * 2  # columns 8 and 9 only
+
+
+def test_small_zone_low_confidence():
+    assert run(grid([(1, 3, 1, 3)]))[0]["confidence"] == "niska"
+
+
+def test_low_n_clear_lowers_confidence():
+    big = grid([(1, 11, 1, 11)])  # 100 cells
+    assert run(big, n_clear=10.0)[0]["confidence"] == "visoka"
+    assert run(big, n_clear=2.0)[0]["confidence"] == "srednja"
+
+
+def test_empty_when_nothing_above_threshold():
+    assert run(grid([(1, 6, 1, 6)], value=50.0)) == []
+
+
+def test_zone_fields():
+    z = run(grid([(1, 6, 1, 6)]))[0]
+    assert set(z) >= {"id", "centroid_lonlat", "bbox_lonlat", "newest_image_day", "mean_n_clear", "factor_means"}
+    lon, lat = z["centroid_lonlat"]
+    assert 18.0 < lon < 20.5 and 41.5 < lat < 43.7
+    assert z["newest_image_day"] == 20690.0 and z["factor_means"]["elevation"] == 1.0
+
+
+def test_nearest_municipality_skips_empty():
+    counts = {"a": 0, "b": 0, "c": 3}
+    cents = {"a": (0.0, 0.0), "b": (1.0, 0.0), "c": (10.0, 0.0)}
+    assert nearest_municipality_with_zones(counts, cents) == {"a": "c", "b": "c", "c": None}
+
+
+def test_nearest_none_when_no_zones_anywhere():
+    assert nearest_municipality_with_zones({"a": 0}, {"a": (0.0, 0.0)}) == {"a": None}

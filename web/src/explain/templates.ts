@@ -1,0 +1,126 @@
+// Fixed Bosnian text templates (Latin script, ijekavica). Nothing here is AI: a later Claude + RAG
+// call can replace this module behind the same functions.
+
+/** The crop as it appears after "za" (accusative). */
+const CROP_AFTER_ZA: Record<string, string> = {
+  vinova_loza: "vinovu lozu",
+  maslina: "maslinu",
+  jabuka: "jabuku",
+  sljiva: "šljivu",
+  kruska: "krušku",
+  dunja: "dunju",
+  breskva: "breskvu",
+};
+
+export function cropAfterZa(cropId: string): string {
+  return CROP_AFTER_ZA[cropId] ?? cropId;
+}
+
+function withThousands(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/** 12 ha, 3,4 ha, 2.800 m² - decimal comma, dot between thousands. */
+export function formatArea(m2: number): string {
+  const ha = m2 / 10000;
+  if (ha >= 10) return `${Math.round(ha)} ha`;
+  if (ha >= 1) return `${(Math.round(ha * 10) / 10).toString().replace(".", ",")} ha`;
+  return `${withThousands(Math.round(m2 / 100) * 100)} m²`;
+}
+
+/** Bosnian number agreement: 1, 21 -> singular; 2-4, 22-24 -> "područja pogodna"; the rest -> "područja pogodnih". */
+function zonesPhrase(n: number): string {
+  const last = n % 10;
+  const lastTwo = n % 100;
+  if (last === 1 && lastTwo !== 11) return `${n} područje pogodno`;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} područja pogodna`;
+  return `${n} područja pogodnih`;
+}
+
+export interface SummaryInput {
+  cropId: string;
+  municipality: string;
+  count: number;
+  bestAreaM2: number;
+  bestScore: number;
+}
+
+export function summaryLine(i: SummaryInput): string {
+  return (
+    `${zonesPhrase(i.count)} za ${cropAfterZa(i.cropId)} u opštini ${i.municipality}. ` +
+    `Najbolje: ${formatArea(i.bestAreaM2)}, ocjena ${Math.round(i.bestScore)}`
+  );
+}
+
+export interface NoZonesInput {
+  cropId: string;
+  municipality: string;
+  nearest: string | null;
+}
+
+export function noZonesLine(i: NoZonesInput): string {
+  const head = `U opštini ${i.municipality} nema područja pogodnih za ${cropAfterZa(i.cropId)}`;
+  return i.nearest
+    ? `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`
+    : `${head}, a nijedna opština nema pogodnih područja za ovu kulturu.`;
+}
+
+// ---- popup texts -------------------------------------------------------------------------------
+
+/** Fixed display order and Bosnian names of the factors the Python build reports per zone. */
+const FACTORS: [key: string, label: string][] = [
+  ["elevation", "Nadmorska visina"],
+  ["slope", "Nagib terena"],
+  ["landcover", "Vrsta zemljišta (pokrivač)"],
+  ["cold", "Zimske temperature"],
+  ["warmth", "Temperatura u sezoni rasta"],
+  ["precip", "Godišnje padavine"],
+  ["humidity", "Vlažnost vazduha"],
+  ["aspect", "Izloženost suncu"],
+  ["ndvi", "Stanje vegetacije (satelit)"],
+];
+
+export type FactorLevel = "dobro" | "uslovno" | "slabo";
+
+export interface FactorRow {
+  key: string;
+  label: string;
+  value: number; // 0..1
+  level: FactorLevel;
+}
+
+export function factorRows(means: Record<string, number | null>): FactorRow[] {
+  const rows: FactorRow[] = [];
+  for (const [key, label] of FACTORS) {
+    const value = means[key];
+    if (value === null || value === undefined) continue;
+    rows.push({ key, label, value, level: value >= 0.8 ? "dobro" : value >= 0.5 ? "uslovno" : "slabo" });
+  }
+  return rows;
+}
+
+export function confidenceText(level: "visoka" | "srednja" | "niska"): string {
+  switch (level) {
+    case "visoka":
+      return "Pouzdanost: visoka. Područje je veliko, a satelit ga je snimio mnogo puta.";
+    case "srednja":
+      return "Pouzdanost: srednja. Područje je manje ili je rjeđe snimljeno.";
+    case "niska":
+      return "Pouzdanost: niska. Područje je vrlo malo ili ima malo čistih snimaka, obavezno provjerite na terenu.";
+  }
+}
+
+/** Days since 1970-01-01 -> "31. 8. 2026." */
+export function formatDay(days: number): string {
+  const d = new Date(days * 86_400_000);
+  return `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}.`;
+}
+
+/** Shown in every popup: honest limits of a satellite-and-terrain estimate. */
+export const CANNOT_SEE: string[] = [
+  "Kvalitet, dubinu i kiselost zemljišta",
+  "Navodnjavanje i dostupnost vode",
+  "Mrazne džepove u dolinama i uvalama",
+  "Vlasništvo i zakonska ograničenja",
+  "Stanje i starost postojećeg zasada",
+];

@@ -1,0 +1,36 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# node
+node_modules/
+dist/
+
+# raw and big data (live in C:\geosavjet-data, never here)
+*.tif
+*.pbf
+*.osm
+*.gpkg
+*.zip
+!me_shp.zip
+
+# generated suitability build output (43 MB per build, rebuild with data-prep/scripts/03_build_suitability.py)
+web/public/data/suitability*/
+
+# test caches
+.pytest_cache/
+
+# brainstorming mockups
+.superpowers/
+
+# editor / os
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

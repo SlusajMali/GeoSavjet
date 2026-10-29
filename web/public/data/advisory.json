@@ -1,0 +1,98 @@
+{
+ "note": "Najbliži regionalni centar po vazdušnoj udaljenosti, provjerite aktuelne kontakte.",
+ "contact_url": "https://www.gov.me/clanak/222904--kontakt-telefoni-za-informisanje-poljoprivrednih-proizvodaca",
+ "municipalities": {
+  "herceg_novi": {
+   "name": "Herceg Novi",
+   "centre": "Herceg Novi"
+  },
+  "plav": {
+   "name": "Plav",
+   "centre": "Berane"
+  },
+  "rozaje": {
+   "name": "Rožaje",
+   "centre": "Berane"
+  },
+  "andrijevica": {
+   "name": "Andrijevica",
+   "centre": "Berane"
+  },
+  "berane": {
+   "name": "Berane",
+   "centre": "Berane"
+  },
+  "podgorica": {
+   "name": "Podgorica",
+   "centre": "Podgorica"
+  },
+  "bar": {
+   "name": "Bar",
+   "centre": "Bar"
+  },
+  "bijelo_polje": {
+   "name": "Bijelo Polje",
+   "centre": "Bijelo Polje"
+  },
+  "budva": {
+   "name": "Budva",
+   "centre": "Cetinje"
+  },
+  "cetinje": {
+   "name": "Cetinje",
+   "centre": "Cetinje"
+  },
+  "danilovgrad": {
+   "name": "Danilovgrad",
+   "centre": "Podgorica"
+  },
+  "kolasin": {
+   "name": "Kolašin",
+   "centre": "Berane"
+  },
+  "kotor": {
+   "name": "Kotor",
+   "centre": "Herceg Novi"
+  },
+  "mojkovac": {
+   "name": "Mojkovac",
+   "centre": "Bijelo Polje"
+  },
+  "niksic": {
+   "name": "Nikšić",
+   "centre": "Nikšić"
+  },
+  "pljevlja": {
+   "name": "Pljevlja",
+   "centre": "Pljevlja"
+  },
+  "pluzine": {
+   "name": "Plužine",
+   "centre": "Nikšić"
+  },
+  "tivat": {
+   "name": "Tivat",
+   "centre": "Herceg Novi"
+  },
+  "ulcinj": {
+   "name": "Ulcinj",
+   "centre": "Bar"
+  },
+  "savnik": {
+   "name": "Šavnik",
+   "centre": "Nikšić"
+  },
+  "zabljak": {
+   "name": "Žabljak",
+   "centre": "Pljevlja"
+  },
+  "gusinje": {
+   "name": "Gusinje",
+   "centre": "Berane"
+  },
+  "petnjica": {
+   "name": "Petnjica",
+   "centre": "Berane"
+  }
+ }
+}

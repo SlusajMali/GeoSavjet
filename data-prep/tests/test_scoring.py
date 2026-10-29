@@ -1,0 +1,114 @@
+import numpy as np
+
+from geosavjet.config import load_config
+from geosavjet.scoring import landcover_score, score_cells, trapezoid
+
+CFG = load_config()
+
+
+def layers(**over):
+    base = dict(
+        elevation=np.array([300.0]), slope=np.array([5.0]), northness=np.array([-1.0]),
+        ndvi=np.array([0.6]), cls=np.array([40.0]),
+        tmin_coldest=np.array([5.0]), tmean_growing=np.array([18.0]),
+        precip_annual=np.array([900.0]), rh_growing=np.array([60.0]),
+        share_tree=np.array([0.0]), share_crop=np.array([1.0]),
+        share_built=np.array([0.0]), share_water=np.array([0.0]),
+    )
+    base.update({k: np.atleast_1d(np.asarray(v, dtype="float64")) for k, v in over.items()})
+    base["class"] = base.pop("cls")
+    return base
+
+
+def score(crop_id, **over):
+    s, f = score_cells(layers(**over), CFG["crops"][crop_id], CFG["weights"])
+    return float(s[0]), f
+
+
+def test_trapezoid_inside_ramp_outside():
+    r = trapezoid(np.array([300.0, 600.0, 800.0]), (0, 500), (0, 700))
+    assert r.tolist() == [1.0, 0.5, 0.0]
+
+
+def test_nan_stays_nan():
+    assert np.isnan(trapezoid(np.array([np.nan]), (0, 500), (0, 700))[0])
+
+
+def test_built_cell_excluded():
+    s, f = score("vinova_loza", share_built=0.4, share_crop=0.6)
+    assert s == 0.0 and f["landcover"][0] == 0.0
+
+
+def test_missing_ndvi_renormalises():
+    with_ndvi, _ = score("vinova_loza", ndvi=0.6)
+    without, f = score("vinova_loza", ndvi=np.nan)
+    assert np.isnan(f["ndvi"][0])
+    # all other factors are 1.0 here, so dropping ndvi must not lower the score
+    assert without >= with_ndvi - 1e-9 and without == 100.0
+
+
+def test_south_facing_scores_higher_for_vine():
+    south, _ = score("vinova_loza", northness=-1.0)
+    north, _ = score("vinova_loza", northness=1.0)
+    assert south > north
+
+
+def test_neutral_crop_ignores_aspect():
+    a, _ = score("jabuka", elevation=600.0, northness=-1.0)
+    b, _ = score("jabuka", elevation=600.0, northness=1.0)
+    assert a == b
+
+
+def test_flat_cell_neutral_sun():
+    _, f = score("vinova_loza", slope=1.0, northness=-1.0)
+    assert f["aspect"][0] == 0.5
+
+
+def test_forest_cannot_reach_good_score_even_with_perfect_terrain():
+    forest, f = score("maslina", elevation=100.0, slope=3.0, northness=-1.0, ndvi=0.8,
+                      cls=10.0, share_tree=1.0, share_crop=0.0)
+    field, _ = score("maslina", elevation=100.0, slope=3.0, northness=-1.0, ndvi=0.8)
+    assert forest < 60.0 and field == 100.0
+
+
+def test_out_of_range_elevation_limits_the_whole_score():
+    # apple at 50 m (below its 200 m limit) and vine at 1500 m (above its 700 m limit)
+    apple, _ = score("jabuka", elevation=50.0, slope=3.0)
+    vine, _ = score("vinova_loza", elevation=1500.0, slope=3.0)
+    assert apple < 10.0 and vine < 10.0
+
+
+def test_slope_beyond_limit_limits_the_whole_score():
+    steep, _ = score("vinova_loza", slope=40.0)
+    assert steep < 10.0
+
+
+def test_olive_is_killed_by_cold_winters_even_on_perfect_terrain():  # Kolasin: coldest month -4.9 C
+    cold, _ = score("maslina", elevation=100.0, slope=3.0, tmin_coldest=-4.9, tmean_growing=14.1)
+    mild, _ = score("maslina", elevation=100.0, slope=3.0, tmin_coldest=1.5, tmean_growing=21.5)
+    assert cold < 10.0 and mild >= 80.0
+
+
+def test_vine_in_kolasin_climate_does_not_reach_good_score():
+    s, _ = score("vinova_loza", elevation=450.0, slope=5.0, tmin_coldest=-4.9, tmean_growing=14.1)
+    assert s < 60.0
+
+
+def test_cool_summers_stop_peach_but_not_apple():
+    peach, _ = score("breskva", elevation=450.0, slope=5.0, tmin_coldest=-4.0, tmean_growing=12.0)
+    apple, _ = score("jabuka", elevation=600.0, slope=5.0, tmin_coldest=-4.0, tmean_growing=15.0)
+    assert peach < 10.0 and apple >= 80.0
+
+
+def test_missing_climate_is_dropped_not_limiting():
+    s, f = score("maslina", elevation=100.0, slope=3.0, tmin_coldest=np.nan, tmean_growing=np.nan,
+                 precip_annual=np.nan, rh_growing=np.nan)
+    assert np.isnan(f["cold"][0]) and s > 0.0
+
+
+def test_landcover_ordering():
+    crop = landcover_score(dict(share_tree=np.array([0.0]), share_crop=np.array([1.0]),
+                                share_built=np.array([0.0]), share_water=np.array([0.0])), np.array([40.0]))
+    forest = landcover_score(dict(share_tree=np.array([1.0]), share_crop=np.array([0.0]),
+                                  share_built=np.array([0.0]), share_water=np.array([0.0])), np.array([10.0]))
+    assert crop[0] == 1.0 and forest[0] == 0.3

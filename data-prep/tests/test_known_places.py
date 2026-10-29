@@ -1,0 +1,64 @@
+"""Checks against real places. They read the built files in web/public/data/suitability,
+so run scripts/03_build_suitability.py first. The expectations come from what these places
+are, not from tuning the model to pass."""
+import json
+from pathlib import Path
+
+import pytest
+from pyproj import Transformer
+
+from geosavjet import outputs
+
+SUIT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "suitability"
+pytestmark = [pytest.mark.slow,
+              pytest.mark.skipif(not (SUIT / "index.json").exists(), reason="suitability files not built")]
+_TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32634", always_xy=True)
+
+
+def score_at(crop_id: str, lon: float, lat: float):
+    """Score 0..100 at a place, or None when no municipality file has a value there."""
+    x, y = _TO_UTM.transform(lon, lat)
+    for meta_path in (SUIT / crop_id).glob("*.json"):
+        d = json.loads(meta_path.read_text(encoding="utf-8"))
+        col, row = int((x - d["x0"]) / d["cell_m"]), int((d["y1"] - y) / d["cell_m"])
+        if 0 <= col < d["width"] and 0 <= row < d["height"]:
+            grid = outputs.read_bin(meta_path.with_suffix(".bin.gz"), d["width"], d["height"])
+            if grid[row, col] != outputs.NODATA:
+                return int(grid[row, col])
+    return None
+
+
+def test_cemovsko_polje_is_good_for_vine():  # the big Podgorica plain with the Plantaže vineyards
+    assert score_at("vinova_loza", 19.28, 42.33) >= 60
+
+
+def test_plantaze_vineyards_score_decently():
+    assert score_at("vinova_loza", 19.20, 42.35) >= 50
+
+
+def test_durmitor_plateau_is_not_for_olive():
+    assert score_at("maslina", 19.03, 43.13) <= 10
+
+
+def test_apple_is_not_suited_to_the_lowland_plain():  # about 45 m, far below apple's range
+    assert score_at("jabuka", 19.28, 42.33) <= 15
+
+
+def test_skadar_lake_is_not_farmland():
+    assert score_at("maslina", 19.30, 42.20) in (None, 0, 1, 2, 3, 4, 5)
+
+
+def test_kolasin_is_too_cold_for_olive():  # coldest-month mean minimum about -5 C
+    assert score_at("maslina", 19.52, 42.82) <= 5
+
+
+def test_kolasin_is_not_good_for_vine():
+    assert score_at("vinova_loza", 19.52, 42.82) < 60
+
+
+def test_podgorica_plain_is_fine_for_olive():
+    assert score_at("maslina", 19.28, 42.33) >= 60
+
+
+def test_adriatic_sea_has_no_value():
+    assert score_at("maslina", 19.00, 42.00) is None

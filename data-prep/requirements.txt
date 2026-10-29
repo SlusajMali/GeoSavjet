@@ -1,0 +1,12 @@
+geopandas
+rasterio
+earthengine-api
+h3
+numpy
+pyogrio
+shapely
+requests
+python-dotenv
+osmium
+scipy
+pytest

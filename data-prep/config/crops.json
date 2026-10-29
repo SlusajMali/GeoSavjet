@@ -1,0 +1,78 @@
+{
+  "status": "privremene težine, čeka potvrdu agronoma",
+  "weights": {
+    "elevation": 0.25,
+    "slope": 0.25,
+    "aspect": 0.15,
+    "ndvi": 0.10,
+    "precip": 0.15,
+    "humidity": 0.10
+  },
+  "rules": "land cover, elevation, slope, cold and warmth CAP the score (the most limiting one multiplies it); the weights above only mix the rest",
+  "climate_source": "WorldClim v1 (1960-1990 normals, 1 km) and ERA5-Land humidity (2001-2020, about 11 km); temperatures are adjusted to local elevation with 6.5 C per 1000 m",
+  "crops": {
+    "vinova_loza": {
+      "label": "Vinova loza", "region": "all", "sun": "south",
+      "elevation": {"ideal": [0, 500], "ok": [-10, 700]},
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmin_coldest": {"ideal": [-3, 99], "ok": [-7, 99]},
+      "tmean_growing": {"ideal": [15, 21], "ok": [12, 24]},
+      "precip_annual": {"ideal": [400, 1200], "ok": [300, 2000]},
+      "rh_growing": {"ideal": [40, 70], "ok": [30, 80]}
+    },
+    "maslina": {
+      "label": "Maslina", "region": "south", "sun": "south",
+      "elevation": {"ideal": [0, 400], "ok": [-10, 600]},
+      "slope": {"ideal": [0, 20], "ok": [0, 25]},
+      "tmin_coldest": {"ideal": [2, 99], "ok": [-2, 99]},
+      "tmean_growing": {"ideal": [17, 24], "ok": [14, 27]},
+      "precip_annual": {"ideal": [500, 1400], "ok": [300, 2200]},
+      "rh_growing": {"ideal": [40, 72], "ok": [30, 85]}
+    },
+    "jabuka": {
+      "label": "Jabuka", "region": "north", "sun": "neutral",
+      "elevation": {"ideal": [400, 1000], "ok": [200, 1200]},
+      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "tmin_coldest": {"ideal": [-9, 99], "ok": [-14, 99]},
+      "tmean_growing": {"ideal": [13, 19], "ok": [10.5, 22]},
+      "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+    },
+    "sljiva": {
+      "label": "Šljiva", "region": "north", "sun": "neutral",
+      "elevation": {"ideal": [200, 900], "ok": [100, 1100]},
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmin_coldest": {"ideal": [-8, 99], "ok": [-13, 99]},
+      "tmean_growing": {"ideal": [15, 19], "ok": [12.5, 22]},
+      "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+    },
+    "kruska": {
+      "label": "Kruška", "region": "north", "sun": "neutral",
+      "elevation": {"ideal": [200, 900], "ok": [100, 1100]},
+      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "tmin_coldest": {"ideal": [-7, 99], "ok": [-12, 99]},
+      "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
+      "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+    },
+    "dunja": {
+      "label": "Dunja", "region": "north", "sun": "neutral",
+      "elevation": {"ideal": [200, 800], "ok": [100, 1000]},
+      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "tmin_coldest": {"ideal": [-9, 99], "ok": [-14, 99]},
+      "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
+      "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+    },
+    "breskva": {
+      "label": "Breskva", "region": "south", "sun": "south",
+      "elevation": {"ideal": [0, 400], "ok": [-10, 600]},
+      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "tmin_coldest": {"ideal": [-3, 99], "ok": [-7, 99]},
+      "tmean_growing": {"ideal": [16, 23], "ok": [13, 26]},
+      "precip_annual": {"ideal": [500, 1400], "ok": [350, 2200]},
+      "rh_growing": {"ideal": [40, 70], "ok": [30, 82]}
+    }
+  }
+}
