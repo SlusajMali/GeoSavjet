@@ -78,6 +78,15 @@ def test_summary_reports_total_good_area_ha_including_tiny_zones(tmp_path):
     assert data["summary"]["good_area_ha"] == 3.0
 
 
+def test_municipality_with_good_cells_but_only_tiny_zones(tmp_path):
+    score = np.zeros((10, 10), dtype="float32")
+    score[1, 1] = score[3, 3] = score[5, 5] = 80.0  # 3 single good cells = 1200 m2, no zone passes 2000 m2
+    outputs.write_municipality("maslina", "bar", score, zones_of(score, min_area_m2=2000), T, tmp_path)
+    data = json.loads((tmp_path / "maslina" / "bar.json").read_text(encoding="utf-8"))
+    assert data["zones"] == []
+    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.12, "best_area_ha": None, "best_score": None}
+
+
 def test_zone_count_is_not_capped_by_the_json_list(tmp_path):
     zones = [sample_zone(10, 70.0) for _ in range(outputs.MAX_ZONES_IN_JSON + 20)]
     outputs.write_municipality("maslina", "bar", np.zeros((2, 2), "float32"), zones, T, tmp_path)
@@ -95,8 +104,10 @@ def test_check_output_folder_accepts_missing_and_empty(tmp_path):
 def test_check_output_folder_refuses_non_empty_folder_and_files(tmp_path):
     (tmp_path / "full").mkdir()
     (tmp_path / "full" / "index.json").write_text("{}", encoding="utf-8")
-    with pytest.raises(FileExistsError, match="not empty"):
+    with pytest.raises(FileExistsError, match="not empty") as err:
         outputs.check_output_folder(tmp_path / "full")
+    # a folder left by an interrupted build is never removed by the script, Vasilije decides about it
+    assert "interrupted" in str(err.value) and "Vasilije" in str(err.value) and "--out" in str(err.value)
     (tmp_path / "a-file").write_text("x", encoding="utf-8")
     with pytest.raises(FileExistsError):
         outputs.check_output_folder(tmp_path / "a-file")
@@ -114,6 +125,13 @@ def test_build_refuses_a_non_empty_output_folder(tmp_path):
     assert "not empty" in run.stderr and str(out) in run.stderr
     assert [p.name for p in out.iterdir()] == ["keep.txt"]
     assert (out / "keep.txt").read_text(encoding="utf-8") == "do not touch"
+
+
+def test_build_help_has_no_force_flag_and_explains_relative_out():
+    run = subprocess.run([sys.executable, str(BUILD_SCRIPT), "--help"], capture_output=True, text=True, timeout=300)
+    assert run.returncode == 0
+    assert "--force" not in run.stdout  # a build never rewrites an earlier one, so there is nothing to force
+    assert "working directory" in " ".join(run.stdout.split())  # --out help text is wrapped over lines
 
 
 def test_update_nearest_rewrites_field(tmp_path):
