@@ -135,6 +135,9 @@
   impeccable (run the skill, not only the hook), emil-design-eng and animate for motion.
 - Execution is Subagent-driven from 2026-10-29: a fresh implementer and a fresh reviewer per
   task, then one whole-branch review.
+- Git (2026-10-29, the user allowed it): commit on `feature/v2`, one commit per finished
+  task, so there is always a backup. Never work on `master`, never push. Committing is
+  free; deleting files and changing data or the database still need the user's OK first.
 
 ## Skills
 - Superpowers: use by default for every real task. Brainstorm and plan with me before
