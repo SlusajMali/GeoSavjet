@@ -8,8 +8,7 @@ foundations, Figma screens, motion spec) follow this file. Skills used: `design-
 
 The idea: the satellite's descent from orbit to Montenegro becomes the one motif. The Earth's circle
 narrows into the country outline (our own `me.json`), and that outline returns behind the
-Funkcionalnosti list and around the result map. The nearest competitor cannot use this sentence:
-it only works for a Montenegrin site with Montenegrin satellite data.
+Funkcionalnosti list and around the result map.
 
 ## Vasilije's words (verbatim)
 
@@ -32,8 +31,8 @@ Where each point is answered:
 |---|---|
 | Round "AI boxes", header and text look awful | Look rules: radius, type scale, bans |
 | Planet looks bad, use someone's; clouds animated by someone else | Libraries and assets shortlist (Earth, clouds); Beat 5 |
-| "steal code and look and api for models" | Reference takeaways: we use the same open libraries those sites use, under their licences; we never copy their files (the Webflow page is someone else's template) |
-| More functionalities (business, solar, water), part by part, check back | Beat 4 (only one active, rest "uskoro"); Open questions |
+| "steal code and look and api for models" | Reference takeaways: we study how each site works and rebuild it with open libraries (three.js, Lenis, GSAP, MapLibre) and NASA imagery; we copy a file verbatim only if it carries an open licence recorded in `design/ASSETS.md`; BYQ's Spline scene, art and text are never used. Open question 3 |
+| More functionalities (businessmen and managers, solar, water), part by part, check back | Beat 4 (only one active, rest "uskoro"; Poslovna lokacija names both audiences); Open questions 4 and 5 |
 | Debrief, plan answers, "let me approve first", "use skills" | This file is Gate 1; skills named at the top |
 | The canyon is correctly unsuitable, report to him | Beat 5: the result must state "not suitable" with its reasons (data plan fixes the model) |
 | Grab and Go: animation as you scroll, memorable, shows how to use it, then open functionalities, shorter | Beats 3 and 4; scroll length rule |
@@ -51,6 +50,8 @@ Where each point is answered:
 | `--sky` | `#7DAFE8` | Headline line 2 (two-tone), secondary text, links, focus ring, "USKORO" chip |
 | `--leaf` | `#A3E35C` | The one accent: primary button fill, "AKTIVNO" chip, selected state. Under 5% of any screen |
 
+Note for Gate 1: the plan named three tokens (blue, green, black). `--ink` (near-white) is a fourth
+colour, added because text needs a light colour on a black ground. Vasilije approves or removes it.
 `--night-2` `#0F1722` is a tone step of `--night` (L* 7.5 against 2.4), not a fifth colour: chip fill and
 list-row hover only. No other greys. Text over a photo uses a flat `--night` scrim (the only gradient allowed
 is that scrim fading out at its edge).
@@ -77,22 +78,33 @@ over the Earth. Task 2 measures the worst pixel under real text.
 79, 95) so it does not depend on hue: `#3366A0`, `#2F8E9F`, `#36AE8E`, `#86D4AE`, `#E2F6EC`. Against
 `--night` 3.37 to 17.70:1. The greens are mint (hue 150 to 164) so they never read as the yellow-green
 accent `--leaf` (hue 88). Task 3 checks it in a colour-blindness simulator.
+Two states outside the ramp: "nije pogodno" (assessed and unsuitable, such as the canyon) is `#2A3342`
+(L* 21, darker than every ramp step; 2.15:1 against the first step) with a 45° hatch of `--sky` at 40%,
+so it reads without colour; "nema podataka" (sea, lake, outside the opština) has no fill and the ground
+shows through. A legend with all five steps and both states is required on every result map, because
+neighbouring ramp steps are only 1.38 to 1.58:1 apart.
 
 **Type scale.** Step names are styles, not HTML tags. The page has one HTML `h1`: the hero headline,
 set in `display`. Root 16 px.
 
-| Step | Size (clamp) | px at 390 / 768 / 1440 | Used for |
-|---|---|---|---|
-| `mono` | `clamp(0.8125rem, 0.78rem + 0.1vw, 0.875rem)` | 13 / 13.2 / 13.9 | Chips, data labels, uppercase, tracking 0.06em |
-| `body` | `clamp(1rem, 0.95rem + 0.2vw, 1.125rem)` | 16 / 16.7 / 18 | Running text, leading 1.5, max 60ch |
-| `h3` | `clamp(1.3125rem, 1.15rem + 0.55vw, 1.625rem)` | 21 / 22.6 / 26 | Crop names, popup title, list descriptions lead |
-| `h2` | `clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem)` | 28 / 32.4 / 40 | Kako radi beats, functionality names |
-| `h1` | `clamp(2.375rem, 1.6rem + 2.9vw, 4rem)` | 38 / 47.9 / 64 | Beat titles, flow questions |
-| `display` | `clamp(3.125rem, 1.5rem + 6.6vw, 8.5rem)` | 50 / 74.7 / 119 | Hero headline only (8.3vw at 1440) |
+| Step | Size (clamp) | px at 390 / 768 / 1440 | Leading | Used for |
+|---|---|---|---|---|
+| `mono` | `clamp(0.8125rem, 0.78rem + 0.1vw, 0.875rem)` | 13 / 13.2 / 13.9 | 1.3 min | Chips, data labels, uppercase, tracking 0.06em |
+| `body` | `clamp(1rem, 0.95rem + 0.2vw, 1.125rem)` | 16 / 16.7 / 18 | 1.5 | Running text, max 60ch |
+| `h3` | `clamp(1.3125rem, 1.15rem + 0.55vw, 1.625rem)` | 21 / 22.6 / 26 | 1.25 | Crop names, popup title, list descriptions lead |
+| `h2` | `clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem)` | 28 / 32.4 / 40 | 1.15 | Kako radi beats, functionality names |
+| `h1` | `clamp(2.25rem, 1.6rem + 2.9vw, 4rem)` | 36.9 / 47.9 / 64 | 1.1 (1.15 with Š Č Ć Ž) | Beat titles, flow questions |
+| `display` | `clamp(3.125rem, 1.5rem + 6.6vw, 8.5rem)` | 50 / 74.7 / 119 | 1.1 (1.15 with Š Č Ć Ž) | Hero headline only (8.3vw at 1440) |
 
-Smallest neighbour ratio from 320 to 1920 px: h3/body 1.308, h2/h3 1.333, h1/h2 1.357, display/h1 1.316.
-All above 1.25. Display and h1 use a light weight (300), tracking -0.02em, leading 1.0, two lines at most
-at every width, and may be two-tone (`--ink` line 1, `--sky` line 2). Nothing else is two-tone.
+Smallest neighbour ratio from 320 to 1920 px (sampled every 0.1 px): h3/body 1.3007, h2/h3 1.3333,
+h1/h2 1.2857 (at 320 px), display/h1 1.3505. All at least 1.25. Display and h1 use a light weight (300),
+tracking -0.02em, leading 1.1 minimum and 1.15 when a line pair contains Š Č Ć Ž (so the marks never touch
+the line above; this overrides the taste skill's tighter display leading), two lines at most at every
+width, and may be two-tone (`--ink` line 1, `--sky` line 2). Nothing else is two-tone.
+
+**Long Bosnian words.** `lang="bs"`, `hyphens: manual`, and `overflow-wrap: anywhere` as the last fallback
+so no word pushes the page sideways. The `h1` floor is 36 px so "Funkcionalnosti" (15 letters, estimated
+240 to 265 px) fits the 288 px text width at 320 px; Task 3 measures it in the chosen font.
 
 **Faces.** One sans family for display and text plus one monospace for chips: two families at most.
 Shortlist in the assets section. Every face must render š č ć ž đ Š Č Ć Ž Đ.
@@ -103,13 +115,17 @@ headline; on hover and focus the arrow travels 4 px right and the label rolls up
 0.97. Secondary actions are chip-style buttons (below) or `--sky` text links.
 
 **Chips.** Small uppercase monospace, `mono` step, `--night-2` fill, no border, radius 2 px, padding 6 px
-10 px, line height at least 1.3 so the marks on Š Č Ć Ž do not clip. Units stay lowercase ("10 m"). Chips carry real things only: data sources and resolution, status
-(AKTIVNO, USKORO), honest labels (STVARNI PODACI, PROCJENA, DEMO). Never an eyebrow above a heading.
+10 px, line height at least 1.3 so the marks on Š Č Ć Ž do not clip. Chips carry real things only: data
+sources and resolution, status (AKTIVNO, USKORO), honest labels (STVARNI PODACI, PROCJENA, DEMO). A
+resolution chip says "izvorno" for a source's own resolution or "analiza" for ours; our analysis grid is
+20 m (example "ANALIZA · 20 m"). Units stay lowercase ("20 m"). Never an eyebrow above a heading.
+A chip that is a button gets a visible 1 px `--sky` edge (its fill is only about 1.1:1 against `--night`;
+the edge is 8.71:1) and a tap area at least 44 px tall on touch screens. Static chips have no edge.
 (The taste skill bans mono labels; Vasilije's decision keeps them, limited to this use.)
 
 **Shape and layout.** Radius 0 px everywhere; 2 px only on buttons and chips. The only circles are the
 Earth and the small progress planet. No shadows, glow, gradients (except the scrim), glass blur, outlined
-boxes, hairline dividers, pill navigation, emoji, grey boxes or rounded card grids. Surfaces differ by tone
+boxes (except the chip-button edge), hairline dividers, pill navigation, emoji, grey boxes or rounded card grids. Surfaces differ by tone
 step or space. Page margins 16 px (phone), 24 px (tablet), 32 px (desktop), equal on both sides. Section
 gap 160 px desktop, 96 px phone. Top bar: "GeoSavjet" wordmark left, plain links "Kako radi" and
 "Funkcionalnosti" right.
@@ -131,17 +147,18 @@ headline, centred (the page's one centred moment); the supporting line; one acce
 Moves: Earth spin only; headline, line and button enter in sequence once. User: reads, scrolls, or presses
 the button (smooth scroll to Beat 4).
 Text proposals: headline A "Gdje raste / najbolje?" or B "Crna Gora, / odozgo." (each line at most
-14 characters, so two lines fit at 390 px). Line: "Satelitski i terenski podaci, jasno objašnjenje i
-granice onoga što se odavde ne vidi." (existing). Button: "Počni →".
+14 characters, so two lines fit at 390 px). Line: "Satelitski podaci i digitalni model terena, jasno
+objašnjenje i granice onoga što se odavde ne vidi." (adapted from the existing line, which wrongly says
+"terenski podaci": we have no field data). Button: "Počni →".
 Reduced motion: the same Earth as a still image, no entrance, everything visible at once.
 
 **2. Zoom to Montenegro (pinned, about 1.5 screens).** On screen: the Earth turns the Balkans into daylight
-and the camera closes in until Montenegro fills most of the screen; the hero text leaves upward; three data
-chips appear one by one at zoom thresholds: "SENTINEL-2 · 10 m", "COPERNICUS DEM · 30 m",
-"ESA WORLDCOVER · 10 m"; at the end the country outline from `me.json` appears in `--ink`, 2 px.
-Moves: scroll scrubs the zoom both ways. User: scrolls.
-Text: h1 "Od orbite / do opštine." Line: "Podaci sa satelita, do 10 metara po pikselu." (check against the data
-plan before use).
+and the camera closes in until Montenegro fills most of the screen; the hero text leaves upward; four data
+chips appear one by one at zoom thresholds: "SENTINEL-2 · 10 m izvorno", "COPERNICUS DEM · 30 m izvorno",
+"ESA WORLDCOVER · 10 m izvorno", then "ANALIZA · 20 m"; at the end the country outline from `me.json`
+appears in `--ink`, 2 px. Moves: scroll scrubs the zoom both ways. User: scrolls.
+Text: h1 "Od orbite / do opštine." Line: "Podaci sa satelita, analiza na mreži od 20 metara." The text and
+chips sit in the dark space region, or on the 70% `--night` scrim where they cross the daylit Earth.
 Reduced motion: one still image of Montenegro from orbit with the outline, headline and chips static.
 
 **3. Kako radi (pinned, about 1.5 screens; not pinned on a phone).** On screen: Montenegro held behind a
@@ -165,7 +182,7 @@ preview"); on touch the preview sits inline.
 | Pametna poljoprivreda | Gdje vinova loza, maslina i voćke imaju najbolje uslove. | AKTIVNO, button "Otvori →" |
 | Solarni potencijal | Koliko sunca dobija krov ili parcela. | USKORO |
 | Monitoring kvaliteta vode | Stanje rijeka i jezera sa satelitskih snimaka. | USKORO |
-| Poslovna lokacija | Gdje otvoriti kafić, apoteku ili market: potražnja minus konkurencija. | USKORO |
+| Poslovna lokacija | Gdje otvoriti kafić, apoteku ili market: potražnja minus konkurencija. Za preduzetnike i menadžere. | USKORO |
 | Ekološka svijest | Promjene šuma i zelenih površina kroz godine. | USKORO |
 
 "Uskoro" rows are not links (`aria-disabled`), keep full-contrast text and show no preview. User: opens
@@ -179,7 +196,8 @@ changes them.
 - Opština: h1 "U kojoj opštini?"; map plus list. Back: "Promijeni kulturu".
 - Izbor načina: h1 "Šta vam treba?"; two choices "Imam svoju parcelu" / "Pronađi mi najbolja područja".
 - Oblaci: a third-party cloud animation (sourced and licensed in Task 2, not drawn by us) closes from left
-  and right like theatre curtains; the small Earth in the middle fills a ring as progress; steps
+  and right like theatre curtains; the small Earth in the middle (the same licensed texture, not drawn)
+  fills a ring as progress; steps
   "Učitavamo podatke", "Povezujemo područja", "Crtamo mapu", "Spremno".
 - Rezultat: the map zooms to the municipality and shows suitable areas in the ramp; a click opens the popup:
   factor breakdown, confidence, "Šta satelit ne vidi", one honest-label chip. No result: say so and offer
@@ -189,24 +207,32 @@ to the municipality; the popup appears without motion.
 
 ## Reference takeaways
 
+Rule: we study how each site works and rebuild it with open libraries (three.js, Lenis, GSAP, MapLibre)
+and NASA imagery. We copy a file verbatim only if it carries an open licence that is recorded in
+`design/ASSETS.md`. BYQ's Spline scene, art and text are never used. Code visible in a browser is not
+the same as licensed code, so open question 3 asks Vasilije to confirm or loosen this rule.
+
 | Site | What we take (technique) | What we do not take |
 |---|---|---|
-| vasilijes-geosavjet.webflow.io (a clone of BYQ Supply's Webflow template) | Earth behind a huge two-tone headline on near-black; small uppercase mono chips; one bright button with an arrow; the Earth leaving as you scroll, scroll-scrubbed (it uses GSAP) | The Spline scene, BYQ text, logo, mosaic of template screenshots, code, its exact colours and its font (unknown; looks like a neo-grotesk, a guess) |
-| grabandgo.pt | Smooth scroll feel (it uses Lenis); a media panel that starts tilted and straightens as you scroll; texts that appear one after another | Orange field, pill "Menu" button, rounded media corners, its Lottie files, photos, text, length |
-| marseille.laphase5.com/en/horseshoe/360 | Only the idea of one continuous camera move between places (orbit, Balkans, Montenegro, opština). Our screenshots caught only its loader, so this is from Vasilije's description | The 360 WebGL viewer, audio, buildings, every asset. He said it is not what he wants |
+| vasilijes-geosavjet.webflow.io (a clone of BYQ Supply's Webflow template) | Earth behind a huge two-tone headline on near-black; small uppercase mono chips; one bright button with an arrow; the Earth leaving as you scroll, scroll-scrubbed (it uses GSAP); we rebuild the Earth with three.js and NASA imagery | BYQ's Spline scene, art, text and logo (never used); the mosaic of template screenshots; any file without an open licence recorded in ASSETS.md; its exact colours; its font (unknown; looks like a neo-grotesk, a guess) |
+| grabandgo.pt | Smooth scroll feel (it uses Lenis, which we use too); a media panel that starts tilted and straightens as you scroll; texts that appear one after another | Orange field, pill "Menu" button, rounded media corners, photos, text, length; its Lottie files unless one carries an open licence recorded in ASSETS.md |
+| marseille.laphase5.com/en/horseshoe/360 | Only the idea of one continuous camera move between places (orbit, Balkans, Montenegro, opština). Our screenshots caught only its loader, so this is from Vasilije's description | The 360 WebGL viewer, audio, buildings; no file unless it carries an open licence recorded in ASSETS.md. He said it is not what he wants |
 
 ## Libraries and assets shortlist
 
 Candidates only. Task 2 verifies each and records it in `design/ASSETS.md` (URL, licence, attribution text,
-date). Anything without a written licence is rejected.
+date). Anything without a written licence is rejected. Every Earth, planet, satellite and cloud visual,
+including the small progress planet in the cloud curtain, comes from licensed textures, models or
+animations; nothing is hand-drawn by us. Free tools only: Spline is used only if Task 2 verifies that its
+free tier and its licence allow this use.
 
 | Need | Candidates | Must verify |
 |---|---|---|
 | Smooth scroll | Lenis | Licence (MIT?), can be switched off for reduced motion |
 | Scroll timeline | GSAP 3 + ScrollTrigger | The "standard no-charge" licence terms and any use limits |
-| 3D Earth | three.js sphere; three-globe / globe.gl; our own Spline scene from licensed textures | Licences; frame rate on a normal laptop; still-image export for the fallback |
+| 3D Earth | three.js sphere; three-globe / globe.gl; our own Spline scene from licensed textures (only if Spline's free tier and licence pass) | Licences; frame rate on a normal laptop; still-image export for the fallback |
 | Earth textures (day, night lights, clouds) | NASA Visible Earth Blue Marble and Black Marble; Solar System Scope textures | Licence and credit wording; size at 4K or less |
-| Montenegro at the end of the zoom | Our own Sentinel-2 composite from Google Earth Engine; EOX Sentinel-2 cloudless; NASA GIBS | Copernicus attribution; EOX licence differs by year (some non-commercial); about 150 m per pixel or finer |
+| Montenegro background image (snimak) at the end of the zoom | Our own Sentinel-2 composite from Google Earth Engine; EOX Sentinel-2 cloudless; NASA GIBS | Copernicus attribution; EOX licence differs by year (some non-commercial); about 150 m per pixel or finer for the snimak (a picture only, not analysis data) |
 | Cloud curtain | A LottieFiles cloud animation with lottie-web or dotlottie-web; a stock cloud video loop (Pexels, Pixabay); a three.js cloud example | Per-file licence, file size, can it follow real progress, works mirrored left and right |
 | Satellite model (only if kept) | NASA 3D Resources; a CC BY model on Sketchfab | Licence, size |
 | Fonts | Sans: Stack Sans Headline + Text (dealt by the taste skill), Host Grotesk, Hanken Grotesk. Mono: IBM Plex Mono, Martian Mono, JetBrains Mono. Avoid Inter, Geist, Space Grotesk (default look of generated sites) | OFL; on Google Fonts and in Figma; š č ć ž đ and capitals; weight 300 |
@@ -217,7 +243,10 @@ date). Anything without a written licence is rejected.
 
 1. Hero headline: A "Gdje raste / najbolje?", B "Crna Gora, / odozgo.", or your own words?
 2. `CLAUDE.md` asks for a satellite circling the planet; your Webflow page has none. Keep a satellite?
-3. "api for models": did you mean 3D models (the Earth, a satellite) from sites like Spline or Sketchfab,
-   or something else?
+3. Copying rule: we study each site and rebuild it with open libraries and NASA imagery, and copy a file
+   verbatim only if it has an open licence recorded in `design/ASSETS.md`; BYQ's Spline scene, art and text
+   are never used. Do you confirm this, or want it loosened? And by "api for models", did you mean 3D models
+   (the Earth, a satellite) from sites like Spline or Sketchfab, or something else?
 4. Ekološka svijest: what should it do? The line in Beat 4 is my guess.
-5. The four "uskoro" lines (solar, water, business, ecology): are they what you have in mind?
+5. The four "uskoro" lines (solar, water, business, ecology): are they what you have in mind? Are managers
+   the same audience as businesspeople (one Poslovna lokacija function), or do they need their own function?
