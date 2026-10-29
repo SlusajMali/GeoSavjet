@@ -83,3 +83,25 @@ def test_stack_with_ndvi_100m():
     stack, _ = layers.load_stack(100)
     for key in ("ndvi", "n_clear", "last_day"):
         assert stack[key].shape == (1911, 1601)
+
+
+def test_canyon_layer_of_a_window_does_not_depend_on_the_window_edge():
+    # detection looks 1 km around each cell, so a window is read with a margin: the same cells give the
+    # same values in a small window and in a bigger one around it (here at the Kolasin canyon)
+    from geosavjet.config import load_config
+
+    cfg = load_config()["canyon"]
+    small, _ = layers.load_canyon(20, layers.Window(3900, 5000, 60, 50), cfg)
+    big, _ = layers.load_canyon(20, layers.Window(3800, 4900, 300, 300), cfg)
+    assert small.shape == (50, 60)
+    assert np.array_equal(small, big[100:150, 100:160], equal_nan=True)
+    assert np.nansum(small) > 0  # the window crosses the Moraca canyon
+
+
+def test_canyon_layer_at_the_grid_corner_keeps_no_data():
+    from geosavjet.config import load_config
+
+    layer, _ = layers.load_canyon(20, layers.Window(0, 0, 80, 70), load_config()["canyon"])
+    elev, _ = layers.load_stack(20, window=layers.Window(0, 0, 80, 70), with_ndvi=False)
+    assert layer.shape == (70, 80)
+    assert np.array_equal(np.isnan(layer), np.isnan(elev["elevation"]))

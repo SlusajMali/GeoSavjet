@@ -43,12 +43,26 @@ def _dump(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def write_canyon(slug: str, canyon: np.ndarray, inside: np.ndarray, out_dir: Path, cell_m: int = 20) -> float:
+    """<slug>/canyon.bin.gz, uint8: 0 = open, 1 = canyon ("nepristupačno"), 255 = no data or outside the
+    municipality. Returns the canyon area inside the municipality in hectares."""
+    out = np.full(canyon.shape, NODATA, dtype="uint8")
+    known = inside & ~np.isnan(canyon)
+    out[known] = (canyon[known] == 1.0).astype("uint8")
+    path = out_dir / slug / "canyon.bin.gz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(out.tobytes(), compresslevel=9, mtime=0))
+    return int(np.count_nonzero(out == 1)) * cell_m * cell_m / 10000
+
+
 def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[dict],
-                       transform: Affine, out_dir: Path, cell_m: int = 20) -> None:
+                       transform: Affine, out_dir: Path, cell_m: int = 20,
+                       canyon_area_ha: float | None = None) -> None:
     """<crop>/<slug>.bin.gz (uint8 scores, 255 = none) and <crop>/<slug>.json (grid info, zones, summary).
 
     `zones` are the zones that pass the minimum size; good_area_ha counts every good cell, also those in smaller zones.
-    good_area_ha uses GOOD_THRESHOLD and assumes the caller already set `score` to NaN outside the municipality."""
+    good_area_ha uses GOOD_THRESHOLD and assumes the caller already set `score` to NaN outside the municipality.
+    canyon_area_ha (from write_canyon) is the land marked "nepristupačno"; None when no canyon layer was built."""
     height, width = score.shape
     write_bin(out_dir / crop_id / f"{slug}.bin.gz", score)
     best = zones[0] if zones else None
@@ -61,6 +75,7 @@ def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[d
             "good_area_ha": round(good_cells * cell_m * cell_m / 10000, 2),
             "best_area_ha": round(best["area_m2"] / 10000, 1) if best else None,
             "best_score": best["mean_score"] if best else None,
+            "canyon_area_ha": None if canyon_area_ha is None else round(canyon_area_ha, 2),
         },
         "nearest_with_zones": None,
         "zones": zones[:MAX_ZONES_IN_JSON],

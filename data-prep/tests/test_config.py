@@ -74,3 +74,49 @@ def test_rejects_unknown_weight_key(tmp_path):
     path.write_text(json.dumps(cfg), encoding="utf-8")
     with pytest.raises(ValueError):
         load_config(path)
+
+
+def test_canyon_thresholds_are_in_config_and_provisional():
+    canyon = load_config()["canyon"]
+    assert canyon["status"] == "privremene težine, čeka potvrdu agronoma"
+    for key in ("radius_m", "cold_air_depth_m", "sky_view_max", "cold_air_min", "min_area_m2"):
+        assert key in canyon, key
+
+
+def test_canyon_function_defaults_match_config():
+    import inspect
+
+    from geosavjet import terrain_traps as tt
+
+    canyon = load_config()["canyon"]
+    assert inspect.signature(tt.cold_air_pool).parameters["full_depth_m"].default == canyon["cold_air_depth_m"]
+    assert inspect.signature(tt.sky_view).parameters["radius_cells"].default * 20 == canyon["radius_m"]
+
+
+@pytest.mark.parametrize("key,bad", [
+    ("radius_m", 0), ("radius_m", "1000"), ("radius_m", True), ("cold_air_depth_m", -5),
+    ("cold_air_depth_m", None), ("sky_view_max", 0.0), ("sky_view_max", 1.2), ("cold_air_min", 0.0),
+    ("cold_air_min", 1.5), ("min_area_m2", -400), ("min_area_m2", 400.5), ("status", "final"),
+])
+def test_rejects_bad_canyon_thresholds(tmp_path, key, bad):
+    import json
+    from geosavjet.config import CONFIG_PATH
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    cfg.setdefault("canyon", {})[key] = bad
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_config(path)
+
+
+def test_rejects_missing_canyon_section(tmp_path):
+    import json
+    from geosavjet.config import CONFIG_PATH
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    cfg.pop("canyon", None)
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_config(path)
