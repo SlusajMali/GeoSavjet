@@ -43,21 +43,22 @@
 - [ ] **Step 3: Implement** the config key (validated), the `min_area_m2` filter, the counts passed to `nearest_municipality_with_zones`, and the `--out` guard.
 - [ ] **Step 4: Run tests.** Expected: all pass.
 
-### Task 2: Canyon, cold-air, shade and access limits
+### Task 2: Canyon mask (revised 2026-10-29 by Vasilije)
+
+> Vasilije dropped the multi-factor canyon logic: "just fully discard them, there is nothing to be grown inside them, it is government land anyway ... just have them on the map but as inaccessible so they cannot have any plants or data". So canyons are not scored with shade / cold-air / access factors. Canyon cells are only detected and marked **nepristupačno** (inaccessible): no score, no zones, no crop data, drawn on the map as inaccessible. No road raster, no `access_factor`, no new scoring factors.
 
 **Files:**
-- Create: `data-prep/geosavjet/terrain_traps.py`, `data-prep/scripts/07_export_roads.py`, `data-prep/scripts/08_report_traps.py`, `data-prep/tests/test_terrain_traps.py`
-- Modify: `data-prep/geosavjet/scoring.py`, `data-prep/geosavjet/layers.py`, `data-prep/config/crops.json` (`"traps"` thresholds, provisional)
+- Create: `data-prep/geosavjet/terrain_traps.py` (canyon detection only), `data-prep/scripts/08_report_canyons.py`, `data-prep/tests/test_terrain_traps.py`
+- Modify: `data-prep/geosavjet/scoring.py` (canyon cells get no score), `data-prep/geosavjet/outputs.py` and `data-prep/scripts/03_build_suitability.py` (write `<slug>/canyon.bin.gz`, uint8 0/1, and `summary.canyon_area_ha`), `data-prep/config/crops.json` (`"canyon"` thresholds, provisional, "privremene težine, čeka potvrdu agronoma")
 
 **Interfaces:**
-- Produces: `sky_view(elevation: np.ndarray, cell_m: float, radius_cells: int = 50) -> np.ndarray` (0..1, 1 = open sky, mean over 8 directions of 1 minus the sine of the highest horizon angle); `cold_air_pool(elevation, cell_m, radius_cells=50) -> np.ndarray` (0..1, high only where the cell sits well below a close rim on several sides); `access_factor(road_dist_m: np.ndarray, slope: np.ndarray) -> np.ndarray` (1 near a road or track and not steep, falling to 0 far from roads or on very steep ground); `data-prep/raw raster road_dist_20m.tif` at `C:\geosavjet-data\raw\raster\`.
-- `score_cells` adds factors `shade`, `cold_air`, `access` and includes them in the limiting `np.fmin.reduce`.
+- Produces: `sky_view(elevation, cell_m, radius_cells=50) -> np.ndarray` (0..1, 1 = open sky); `cold_air_pool(elevation, cell_m, radius_cells=50) -> np.ndarray` (0..1, high only where the cell sits well below a close rim on several sides); `canyon_mask(elevation, cell_m, cfg) -> np.ndarray[bool]` (True = canyon: narrow, deep, enclosed; broad valley floors and plains are never True); `score_cells` returns NaN for canyon cells; per municipality `canyon.bin.gz` (0 = open, 1 = canyon, 255 = no data) and `summary.canyon_area_ha`.
 
-- [ ] **Step 1: Write failing tests** on synthetic terrain: `test_sky_view_is_one_on_a_flat_plain`, `test_sky_view_is_low_at_the_bottom_of_a_narrow_canyon` (V canyon 200 m deep, 150 m wide), `test_cold_air_pool_is_high_in_a_canyon_and_near_zero_on_a_broad_valley_floor` (3 km wide, 100 m deep), `test_access_factor_drops_far_from_roads_and_on_steep_slopes`, `test_canyon_cell_scores_low_for_every_crop`, `test_terrain_measures_handle_the_grid_edge`.
+- [ ] **Step 1: Write failing tests** on synthetic terrain: `test_sky_view_is_one_on_a_flat_plain`, `test_sky_view_is_low_at_the_bottom_of_a_narrow_canyon` (V canyon 200 m deep, 150 m wide), `test_cold_air_pool_is_high_in_a_canyon_and_near_zero_on_a_broad_valley_floor` (3 km wide, 100 m deep), `test_canyon_mask_flags_the_canyon_and_not_the_broad_valley`, `test_canyon_cells_have_no_score_for_every_crop`, `test_canyon_mask_handles_the_grid_edge_and_nodata` (sea/lake stay no data).
 - [ ] **Step 2: Run.** Expected: FAIL (module missing).
-- [ ] **Step 3: Implement** `terrain_traps.py`, the scoring factors and the road-distance export (osmium roads and tracks from the OSM file, distance at 20 m). Thresholds come from config.
-- [ ] **Step 4: Run tests.** Expected: pass. Then add slow real-place tests: Kolašin canyon point (19.37729, 42.65872) olive at most 10; Čemovsko polje (19.28, 42.33) vine at least 60; Plantaže (19.20, 42.35) vine at least 50; Bar olive best zone mean score at least 70.
-- [ ] **Step 5: Report, do not rebuild yet.** Run `08_report_traps.py`: for 8 named places print the score of each crop before and after, with the reason (shade, cold air or access). Write `docs/reports/2026-10-29-terrain-traps.md`. **Gate: Vasilije checks this report first-hand. No full rebuild until they approve.**
+- [ ] **Step 3: Implement** `terrain_traps.py`, the scoring NaN rule and the canyon output. Thresholds from config.
+- [ ] **Step 4: Run tests.** Then slow real-place tests on small windows: Kolasin canyon point (19.37729, 42.65872) is masked; Cemovsko polje (19.28, 42.33), Plantaze (19.20, 42.35), Zeta plain, Niksic field and Bar olive hills have at most 2 percent of cells masked.
+- [ ] **Step 5: Report, do not rebuild yet.** `08_report_canyons.py` writes `docs/reports/2026-10-29-canyons.md`: for 8 named places, the share of cells and hectares masked, plus the list of municipalities with the largest masked share, and a note on anything that looks over-masked. **Gate: Vasilije checks this first-hand. No full rebuild until they approve.**
 
 ### Task 3: All crops at one spot
 
