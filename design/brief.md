@@ -154,7 +154,7 @@ across (110vw on a phone, clipped by its fixed layer so the page never scrolls s
 headline, centred (the page's one centred moment); the supporting line; one accent button.
 Moves: Earth spin only; headline, line and button enter in sequence once. User: reads, scrolls, or presses
 the button (smooth scroll to Beat 4).
-Headline (Vasilije chose option A at Gate 1): "Gdje raste / najbolje?" (each line at most
+Headline, exactly Vasilije's words (Gate 1): "A đe raste / najbolje?" (line 1 in `--ink`, line 2 in `--sky`; "đe" is deliberate, the colloquial Montenegrin voice of the project, an exception to the standard-form rule) (each line at most
 14 characters, so two lines fit at 390 px). Line: "Satelitski podaci i digitalni model terena, jasno
 objašnjenje i granice onoga što se odavde ne vidi." (adapted from the existing line, which wrongly says
 "terenski podaci": we have no field data). Button: "Počni →".
@@ -197,7 +197,7 @@ once. No hover preview. Phone: the bar wraps onto two lines and the separators d
 | Solarni potencijal | Koliko sunca dobija krov ili parcela. | USKORO |
 | Monitoring kvaliteta vode | Stanje rijeka i jezera sa satelitskih snimaka. | USKORO |
 | Poslovna lokacija | Gdje otvoriti kafić, apoteku ili market: potražnja minus konkurencija. Za preduzetnike i menadžere (one audience). | USKORO |
-| Ekološka svijest | Hint screen: the situation in Montenegro, how reasonable use helps, tips for using the app. | Proposed active (text only); see Still open |
+| Ekološka svijest | Hint screen: the situation in Montenegro, how reasonable use helps, tips for using the app. | Active at launch (text only), decided by Vasilije |
 
 "Uskoro" options are not links (`aria-disabled`), keep full-contrast text and carry a small mono "USKORO" tag.
 User: picks an option; scrolling on from the bar leads into the flow. Reduced motion: the content swaps
@@ -256,8 +256,8 @@ free tier and its licence allow this use.
 
 ## Decisions at Gate 1 (Vasilije's answers, 2026-10-29)
 
-1. **Hero headline:** option A, "Gdje raste / najbolje?". He typed "đe" in his answer; the standard
-   "Gdje" stays unless he says he wants the colloquial "Đe raste najbolje?".
+1. **Hero headline:** exactly "A đe raste / najbolje?". It is his own wording and the way the project
+   talks, not a typo; "đe" and the opening "A" stay. Do not "correct" it to "Gdje".
 2. **Satellite: keep one.** Small, pixelated, about the size of a cursor, so it stands out. It follows the
    cursor around the page from the moment the visitor starts scrolling down to choose an option, and
    disappears when an analysis starts (the cloud curtain). Details under "Cursor satellite" in the scroll story.
@@ -278,5 +278,3 @@ free tier and its licence allow this use.
 
 - Source of the pixel satellite: a licensed 3D model rendered at very low resolution, or a licensed pixel
   sprite. Task 2 picks one and records its licence.
-- Ekološka svijest: is it active at launch as a text-only screen (it needs no data), or "uskoro" like the
-  other three? Proposed: active, because it costs no data work.
