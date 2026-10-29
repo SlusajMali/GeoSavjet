@@ -135,6 +135,14 @@
   impeccable (run the skill, not only the hook), emil-design-eng and animate for motion.
 - Execution is Subagent-driven from 2026-10-29: a fresh implementer and a fresh reviewer per
   task, then one whole-branch review.
+- Skills are mandatory when the work matches, and the task report names which were used (the
+  reviewer sends the task back without that line): UI look = design-taste-frontend + impeccable +
+  frontend-design; type/spacing polish = emil-design-eng, apple-design; motion = animate +
+  animation-performance (+ animation-vocabulary, find-animation-opportunities, improve-animations
+  for audits); Figma = figma-use, figma-generate-library, figma-generate-design, figma-use-motion,
+  figma-design-to-code, figma-implement-motion; stress test = break-ui; map colours/legends =
+  dataviz; finish = impeccable audit + polish. User, 2026-10-29: "have you use them all when its
+  needed because thats why i imported them initialy."
 - Git (2026-10-29, the user allowed it): commit on `feature/v2`, one commit per finished
   task, so there is always a backup. Never work on `master`, never push. Committing is
   free; deleting files and changing data or the database still need the user's OK first.
