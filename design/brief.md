@@ -1,6 +1,6 @@
 # GeoSavjet design brief
 
-Status: draft for Gate 1 (Vasilije approves or changes it). Written 2026-10-29, Task 1 of the design phase.
+Status: Gate 1 answered by Vasilije on 2026-10-29; his answers are applied (see "Decisions at Gate 1"). Written 2026-10-29, Task 1 of the design phase.
 Scope: the look and the scroll story only. No screens, no code. Tasks 2 to 5 (Earth/scroll spike, Figma
 foundations, Figma screens, motion spec) follow this file. Skills used: `design-taste-frontend`
 (direction "One motif", hero blueprint not used because the hero is fixed by Vasilije) and `impeccable`
@@ -31,8 +31,8 @@ Where each point is answered:
 |---|---|
 | Round "AI boxes", header and text look awful | Look rules: radius, type scale, bans |
 | Planet looks bad, use someone's; clouds animated by someone else | Libraries and assets shortlist (Earth, clouds); Beat 5 |
-| "steal code and look and api for models" | Reference takeaways: we study how each site works and rebuild it with open libraries (three.js, Lenis, GSAP, MapLibre) and NASA imagery; we copy a file verbatim only if it carries an open licence recorded in `design/ASSETS.md`; BYQ's Spline scene, art and text are never used. Open question 3 |
-| More functionalities (businessmen and managers, solar, water), part by part, check back | Beat 4 (only one active, rest "uskoro"; Poslovna lokacija names both audiences); Open questions 4 and 5 |
+| "steal code and look and api for models" | Reference takeaways: we study how each site works and rebuild it with open libraries (three.js, Lenis, GSAP, MapLibre) and NASA imagery; we copy a file verbatim only if it carries an open licence recorded in `design/ASSETS.md`; BYQ's Spline scene, art and text are never used. Decision 3 |
+| More functionalities (businessmen and managers, solar, water), part by part, check back | Beat 4 (only one active, rest "uskoro"; Poslovna lokacija names both audiences); Decisions 4 and 5 |
 | Debrief, plan answers, "let me approve first", "use skills" | This file is Gate 1; skills named at the top |
 | The canyon is correctly unsuitable, report to him | Beat 5: the result must state "not suitable" with its reasons (data plan fixes the model) |
 | Grab and Go: animation as you scroll, memorable, shows how to use it, then open functionalities, shorter | Beats 3 and 4; scroll length rule |
@@ -141,12 +141,20 @@ scroll; scroll position drives the Earth. On a weak laptop (no WebGL, or the fra
 test) the Earth becomes a still image and every beat still works. At 390 px nothing overflows sideways.
 Keyboard: the top-bar links and the hero button jump to beats; a pinned beat never traps focus.
 
+**Cursor satellite.** One small satellite, pixelated (a low-resolution render of a licensed model or a
+licensed pixel sprite, scaled with nearest-neighbour, never hand-drawn by us), about the size of a cursor.
+From the first scroll down toward the options it trails the cursor around the page with a short ease, and it
+disappears (fades to nothing) when an analysis starts and the cloud curtain closes. It never takes clicks
+(`pointer-events: none`) and never covers the primary button's label. Touch screens have no cursor: there it
+sits beside the selected option and moves with the scroll. Reduced motion: it is still, parked next to the
+selected option. No WebGL or weak laptop: the same still sprite.
+
 **1. Hero (one screen).** On screen: the photoreal Earth, slowly spinning, centre-low and about 70vh
 across (110vw on a phone, clipped by its fixed layer so the page never scrolls sideways), night side with city lights toward the text; above it the two-tone `display`
 headline, centred (the page's one centred moment); the supporting line; one accent button.
 Moves: Earth spin only; headline, line and button enter in sequence once. User: reads, scrolls, or presses
 the button (smooth scroll to Beat 4).
-Text proposals: headline A "Gdje raste / najbolje?" or B "Crna Gora, / odozgo." (each line at most
+Headline (Vasilije chose option A at Gate 1): "Gdje raste / najbolje?" (each line at most
 14 characters, so two lines fit at 390 px). Line: "Satelitski podaci i digitalni model terena, jasno
 objašnjenje i granice onoga što se odavde ne vidi." (adapted from the existing line, which wrongly says
 "terenski podaci": we have no field data). Button: "Počni →".
@@ -172,21 +180,28 @@ i šta satelit ne vidi." Heading h1 "Kako radi".
 User: scrolls. Phone: each beat is its own block with its panel below, revealed once on entry.
 Reduced motion: all three beats and panels visible, flat, no tilt.
 
-**4. Funkcionalnosti (one screen).** On screen: h1 "Funkcionalnosti" and a list of five rows (no cards):
-name in `h2`, one line in `body`, a status chip. Montenegro stays behind under an 85% `--night` scrim.
-Pointing at the active row shows a preview of the result map in one fixed frame (dealt motion "index with
-preview"); on touch the preview sits inline.
+**4. Funkcionalnosti (one screen).** On screen: h1 "Funkcionalnosti" and, below it, the option bar that
+stays at the top of the page from here on. Five text options in `h3`, no boxes, no cards, separated by thin
+vertical lines (1 px `--sky`, as tall as the text):
 
-| Row | Line (proposal) | Chip |
+`Pametna poljoprivreda | Solarni potencijal | Monitoring kvaliteta vode | Poslovna lokacija | Ekološka svijest`
+
+Montenegro stays behind under an 85% `--night` scrim. Pametna poljoprivreda (the raster layer) is the default
+first option and is already selected (2 px `--leaf` underline); choosing an option changes the content under
+the bar, and for Pametna poljoprivreda that content is the crop choice (Beat 5), so the visitor can act at
+once. No hover preview. Phone: the bar wraps onto two lines and the separators drop at the line break.
+
+| Option | Line (proposal) | State |
 |---|---|---|
-| Pametna poljoprivreda | Gdje vinova loza, maslina i voćke imaju najbolje uslove. | AKTIVNO, button "Otvori →" |
+| Pametna poljoprivreda | Gdje vinova loza, maslina i voćke imaju najbolje uslove. | Default, active |
 | Solarni potencijal | Koliko sunca dobija krov ili parcela. | USKORO |
 | Monitoring kvaliteta vode | Stanje rijeka i jezera sa satelitskih snimaka. | USKORO |
-| Poslovna lokacija | Gdje otvoriti kafić, apoteku ili market: potražnja minus konkurencija. Za preduzetnike i menadžere. | USKORO |
-| Ekološka svijest | Promjene šuma i zelenih površina kroz godine. | USKORO |
+| Poslovna lokacija | Gdje otvoriti kafić, apoteku ili market: potražnja minus konkurencija. Za preduzetnike i menadžere (one audience). | USKORO |
+| Ekološka svijest | Hint screen: the situation in Montenegro, how reasonable use helps, tips for using the app. | Proposed active (text only); see Still open |
 
-"Uskoro" rows are not links (`aria-disabled`), keep full-contrast text and show no preview. User: opens
-Pametna poljoprivreda. Reduced motion: preview appears without crossfade.
+"Uskoro" options are not links (`aria-disabled`), keep full-contrast text and carry a small mono "USKORO" tag.
+User: picks an option; scrolling on from the bar leads into the flow. Reduced motion: the content swaps
+without a crossfade.
 
 **5. The flow (existing, re-skinned).** Opening Pametna poljoprivreda starts the working flow, full-screen
 sections, smooth scroll, no "Next", back links to change a choice. Existing strings stay unless Vasilije
@@ -210,7 +225,7 @@ to the municipality; the popup appears without motion.
 Rule: we study how each site works and rebuild it with open libraries (three.js, Lenis, GSAP, MapLibre)
 and NASA imagery. We copy a file verbatim only if it carries an open licence that is recorded in
 `design/ASSETS.md`. BYQ's Spline scene, art and text are never used. Code visible in a browser is not
-the same as licensed code, so open question 3 asks Vasilije to confirm or loosen this rule.
+the same as licensed code, so decision 3 below records his answer and our position.
 
 | Site | What we take (technique) | What we do not take |
 |---|---|---|
@@ -239,14 +254,29 @@ free tier and its licence allow this use.
 | Crop photos | Wikimedia Commons, Openverse, Unsplash | Licence and credit per photo |
 | Map | MapLibre GL (already in `web/`) | Licence line in ASSETS.md |
 
-## Open questions for Vasilije
+## Decisions at Gate 1 (Vasilije's answers, 2026-10-29)
 
-1. Hero headline: A "Gdje raste / najbolje?", B "Crna Gora, / odozgo.", or your own words?
-2. `CLAUDE.md` asks for a satellite circling the planet; your Webflow page has none. Keep a satellite?
-3. Copying rule: we study each site and rebuild it with open libraries and NASA imagery, and copy a file
-   verbatim only if it has an open licence recorded in `design/ASSETS.md`; BYQ's Spline scene, art and text
-   are never used. Do you confirm this, or want it loosened? And by "api for models", did you mean 3D models
-   (the Earth, a satellite) from sites like Spline or Sketchfab, or something else?
-4. Ekološka svijest: what should it do? The line in Beat 4 is my guess.
-5. The four "uskoro" lines (solar, water, business, ecology): are they what you have in mind? Are managers
-   the same audience as businesspeople (one Poslovna lokacija function), or do they need their own function?
+1. **Hero headline:** option A, "Gdje raste / najbolje?". He typed "đe" in his answer; the standard
+   "Gdje" stays unless he says he wants the colloquial "Đe raste najbolje?".
+2. **Satellite: keep one.** Small, pixelated, about the size of a cursor, so it stands out. It follows the
+   cursor around the page from the moment the visitor starts scrolling down to choose an option, and
+   disappears when an analysis starts (the cloud curtain). Details under "Cursor satellite" in the scroll story.
+3. **Copying and licences.** He means "api for models" as 3D models of the Earth and the look of countries.
+   Quality comes first: he does not want the design loosened, and says he would accept a licence risk. Our
+   position stays the careful one, and it costs no quality: we do not ship anyone's unlicensed file. The Earth
+   comes from NASA imagery, country shapes from Natural Earth (public domain), rendered in three.js. If a look
+   exists only as a restricted asset (for example BYQ's Spline scene), we recreate it from the open data
+   instead of copying it.
+4. **Ekološka svijest** is a hint screen: a short text about the situation in Montenegro, how reasonable use
+   helps, and tips on using the app and its functions to improve it. Facts and numbers in it carry a source;
+   no number without one. I draft the text, he reads and edits it before it ships.
+5. **Functionalnosti become an option bar at the top of the page**, plain text, no boxes, separated by thin
+   vertical lines. Pametna poljoprivreda (the raster layer) is the default first option. Managers and
+   businesspeople are one audience, so one function: Poslovna lokacija.
+
+## Still open
+
+- Source of the pixel satellite: a licensed 3D model rendered at very low resolution, or a licensed pixel
+  sprite. Task 2 picks one and records its licence.
+- Ekološka svijest: is it active at launch as a text-only screen (it needs no data), or "uskoro" like the
+  other three? Proposed: active, because it costs no data work.
