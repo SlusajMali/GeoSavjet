@@ -3,6 +3,9 @@ plus a 100 m country overview per crop. Default output: web/public/data/suitabil
 
 The output folder must not exist or must be empty: a build never writes into (or over) an earlier one.
 Zones smaller than min_zone_m2 (config/crops.json) are left out of the zone lists and counts.
+Canyon cells (config "canyon", geosavjet/terrain_traps.py) get no score ("nepristupačno"); each
+municipality also gets <slug>/canyon.bin.gz (0 open, 1 canyon, 255 no data) and summary.canyon_area_ha.
+The 100 m overview does not apply the canyon mask yet.
 
 Examples:
   03_build_suitability.py                                   everything, into web/public/data/suitability-v2
@@ -44,6 +47,7 @@ def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
 
 def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Path) -> None:
     centroids = {}
+    canyons: dict[str, tuple[np.ndarray, float]] = {}  # computed once per municipality, used for every crop
     for crop_id in crops:
         counts = {}
         for slug in slugs:
@@ -51,11 +55,15 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
             centroids[slug] = (transform.c + transform.a * window.width / 2,
                                transform.f + transform.e * window.height / 2)
             stack, _ = layers.load_stack(20, window=window, with_climate=True)
+            if slug not in canyons:
+                canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
+                canyons[slug] = (canyon.astype("float16"), outputs.write_canyon(slug, canyon, mask, out))
+            stack["canyon"] = canyons[slug][0].astype("float32")
             score, factors = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
             score[~mask] = np.nan
             zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
                                min_area_m2=cfg["min_zone_m2"])
-            outputs.write_municipality(crop_id, slug, score, zones, transform, out)
+            outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyons[slug][1])
             counts[slug] = len(zones)
             print(f"{crop_id:12s} {slug:14s} zones={len(zones):5d}"
                   + (f" best={zones[0]['mean_score']} {zones[0]['area_m2'] / 10000:.1f} ha" if zones else ""))

@@ -45,7 +45,10 @@ def landcover_score(shares: dict[str, np.ndarray], dominant: np.ndarray) -> np.n
 
 
 def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
-    """Return (score 0..100 float32, {factor: 0..1 array}). Excluded cells score 0."""
+    """Return (score 0..100 float32, {factor: 0..1 array}). Excluded cells score 0.
+
+    If `layers` has a "canyon" layer (1 = canyon, 0 = open, NaN = unknown), canyon cells get NaN: no score at
+    all ("nepristupačno", Vasilije's rule), so they never form zones or count as good land."""
     shares = {k: layers[k] for k in ("share_tree", "share_crop", "share_built", "share_water")}
     factors = {
         "elevation": trapezoid(layers["elevation"], crop["elevation"]["ideal"], crop["elevation"]["ok"]),
@@ -80,4 +83,6 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
     limiting = np.fmin.reduce([factors[k] for k in ("elevation", "slope", "landcover", "cold", "warmth")])
     score = score * limiting
     score = np.where(_excluded(shares), 0.0, score)
+    if "canyon" in layers:
+        score = np.where(layers["canyon"] == 1.0, np.nan, score)
     return score.astype("float32"), factors

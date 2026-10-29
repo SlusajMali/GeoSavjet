@@ -49,7 +49,8 @@ def test_json_has_summary_fields(tmp_path):
     data = json.loads((tmp_path / "maslina" / "bar.json").read_text(encoding="utf-8"))
     assert (data["width"], data["height"], data["cell_m"]) == (5, 4, 20)
     assert (data["x0"], data["y1"]) == (365000.0, 4750000.0)
-    assert data["summary"] == {"zone_count": 2, "good_area_ha": 0.8, "best_area_ha": 1.2, "best_score": 80.0}
+    assert data["summary"] == {"zone_count": 2, "good_area_ha": 0.8, "best_area_ha": 1.2, "best_score": 80.0,
+                               "canyon_area_ha": None}
     import gzip
     raw = gzip.decompress((tmp_path / "maslina" / "bar.bin.gz").read_bytes())
     assert len(raw) == 20 and set(raw) == {70}
@@ -58,7 +59,7 @@ def test_json_has_summary_fields(tmp_path):
 def test_empty_zone_list_summary(tmp_path):
     outputs.write_municipality("maslina", "zabljak", np.zeros((2, 2), "float32"), [], T, tmp_path)
     data = json.loads((tmp_path / "maslina" / "zabljak.json").read_text(encoding="utf-8"))
-    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.0, "best_area_ha": None, "best_score": None}
+    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.0, "best_area_ha": None, "best_score": None, "canyon_area_ha": None}
 
 
 def test_summary_counts_only_listed_zones(tmp_path):
@@ -84,7 +85,7 @@ def test_municipality_with_good_cells_but_only_tiny_zones(tmp_path):
     outputs.write_municipality("maslina", "bar", score, zones_of(score, min_area_m2=2000), T, tmp_path)
     data = json.loads((tmp_path / "maslina" / "bar.json").read_text(encoding="utf-8"))
     assert data["zones"] == []
-    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.12, "best_area_ha": None, "best_score": None}
+    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.12, "best_area_ha": None, "best_score": None, "canyon_area_ha": None}
 
 
 def test_zone_count_is_not_capped_by_the_json_list(tmp_path):
@@ -147,3 +148,19 @@ def test_index_lists_seven_crops_23_municipalities(tmp_path):
     assert len(idx["crops"]) == 7 and len(idx["municipalities"]) == 23
     assert idx["crops"][0].keys() >= {"id", "label", "region"}
     assert idx["status"] == "privremene težine, čeka potvrdu agronoma"
+
+
+def test_canyon_file_is_0_open_1_canyon_255_no_data(tmp_path):
+    canyon = np.array([[0.0, 1.0, 1.0], [np.nan, 0.0, 1.0]], dtype="float32")
+    inside = np.array([[True, True, True], [True, True, False]])
+    area = outputs.write_canyon("kolasin", canyon, inside, tmp_path)
+    back = outputs.read_bin(tmp_path / "kolasin" / "canyon.bin.gz", width=3, height=2)
+    assert back.tolist() == [[0, 1, 1], [255, 0, 255]]  # outside the municipality is no data too
+    assert area == pytest.approx(2 * 400 / 10000)
+
+
+def test_summary_reports_canyon_area(tmp_path):
+    outputs.write_municipality("maslina", "kolasin", np.zeros((2, 2), "float32"), [], T, tmp_path,
+                               canyon_area_ha=12.345)
+    data = json.loads((tmp_path / "maslina" / "kolasin.json").read_text(encoding="utf-8"))
+    assert data["summary"]["canyon_area_ha"] == 12.35
