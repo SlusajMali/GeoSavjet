@@ -315,3 +315,27 @@ free tier and its licence allow this use.
    are good for planting, with the layers readable. Terrain must be easy to read (satellite or terrain base), so that the point is
    seeing where to plant, not reading a score. Colours in Rezultat and the popup are less dull: more colour, pleasant to the
    eye, still colour-blind safe (see dataviz).
+
+## Decisions at Gate 2, round 2 (Vasilije's feedback, 2026-10-31)
+
+1. **New palette.** Midnight black `#02070A` and electric blue `#0297DE` are the two main colours, with a little cantaloupe
+   orange `#fc734d` as the accent. This replaces the blue/green/black palette and the leaf green. Map ramps stay colour-blind
+   safe (check with dataviz); the final ramp is the designer's call inside this palette.
+2. **The scene stays behind the whole flow and moves with it.** The Earth is not removed after "Počni". It stays behind the
+   option bar and the choice screens and keeps animating while the visitor scrolls. The pixel satellite is not fixed in the
+   right corner: on desktop it follows the mouse until the search starts; on touch screens it travels from left to right as the
+   visitor makes choices. It disappears when the search starts (cloud curtain).
+3. **Glass buttons.** Every box that holds an interactive choice is a frosted-glass button in the iOS style: blurred backdrop
+   over the moving scene. For crop choices the glass shows a blurred photo of the crop (later also panels, lakes for water,
+   fruit, vine and grapes for the other options).
+4. **Montenegro is the main subject, the planet is secondary.** After the zoom, Montenegro carries the page. Vineyard and slope
+   photos supplied by Vasilije sit in the background of the choice screens.
+5. **Result is the second visual segment.** The satellite is gone. The Earth is replaced by Montenegrin landscape photos
+   (`crop selection pics _ figma/montenegro_paisajes*.jpg`), slightly blurred, behind the main scene, which is the interactive
+   map of Montenegro with layers and a description of the chosen search.
+6. **Zoom and Kako radi** are fine; they may get finer details. Their Montenegro imagery must be sharp, never blurred.
+7. **Top bar.** After the first part ("Počni") the option bar is locked to the top as its own band in a different colour from the
+   scene behind it, visibly separate.
+8. **Phone option bar (controller's ruling, Vasilije left it to us):** three lines at 16 px instead of two lines at 12 px.
+9. **Photos supplied by Vasilije** are low resolution (about 550 px wide) and their licence is unconfirmed. They are fine
+   blurred inside glass; they must be confirmed (source and licence) before the site is published.
