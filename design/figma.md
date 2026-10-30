@@ -1,7 +1,7 @@
 # GeoSavjet in Figma
 
-Status: design Task 3 (Figma foundations), built 2026-10-30. Not yet approved by Vasilije. No screens yet
-(Task 4). Source of every value: `design/brief.md` (Gate 1, 2026-10-29).
+Status: design Task 3 (Figma foundations) built 2026-10-30; design Task 4 (screens) built 2026-10-30 in the
+new-account copy (section "Screens" below). Neither is approved by Vasilije yet. Source of every value: `design/brief.md` (Gate 1, 2026-10-29).
 
 - File: "GeoSavjet design", https://www.figma.com/design/nfq4TiVD86HJXM1uk1zkLE
 - File key: `nfq4TiVD86HJXM1uk1zkLE`. Plan: Starter (team 1503574713498835684), seat "View".
@@ -64,3 +64,63 @@ force capitals: write capitals in the text, units stay lowercase ("ANALIZA · 20
 | Satellite | `6:67` | Size=24 `6:65`, Size=48 `6:66` (image fill: frame 1 of `design/spikes/earth-scroll/public/sprites/landsat8-24.png`, NASA 3D Resources, see ASSETS.md) | |
 
 Each component's description in Figma carries its contrast numbers and motion notes for the build.
+
+## Task 4 file (new account)
+
+- File: "GeoSavjet design (Copy)", https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/GeoSavjet-design--Copy-
+- File key: `TdJXJkcQxKiJUKggVzuqFl`. Duplicate of the foundations file above (node ids may differ; find by name).
+  The old file `nfq4TiVD86HJXM1uk1zkLE` is retired and is not touched.
+
+Starter plan here too: at most 3 pages, so the empty "Page 1" (`0:1`) was renamed "Screens" (nothing deleted).
+Pages: Screens `0:1`, Foundations `4:2`, Components `4:3`. Component and variable ids are the same as in the old
+file (table above).
+
+## Screens (design Task 4, 2026-10-30, not yet approved by Vasilije)
+
+Page "Screens". Desktop frames are 1440 wide (x 0), phone frames 390 wide (x 1600), one row per screen.
+Inline screenshots taken during the build are in `design/figma-shots/task4/` (file names say when a shot
+predates a fix). Critique: `design/critique-screens.md`.
+
+| Screen | Desktop 1440 | Phone 390 |
+|---|---|---|
+| Hero A (centred, Earth centre-low) | [2006:16](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2006-16) | [2006:48](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2006-48) |
+| Hero B (left headline, Earth off the right edge) | [2006:32](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2006-32) | [2006:64](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2006-64) |
+| Zoom do Crne Gore | [2007:50](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2007-50) | [2007:75](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2007-75) |
+| Kako radi (tilted panel) | [2007:100](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2007-100) | [2007:139](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2007-139) |
+| Funkcionalnosti (option bar) | [2007:191](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2007-191) | [2007:249](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2007-249) |
+| Kultura | [2008:170](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2008-170) | [2008:239](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2008-239) |
+| Opština | [2008:286](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2008-286) | [2008:398](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2008-398) |
+| Izbor načina | [2008:487](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2008-487) | [2008:531](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2008-531) |
+| Oblaci (curtain) | [2009:308](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2009-308) | [2009:315](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2009-315) |
+| Rezultat | [2009:322](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2009-322) | [2009:392](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2009-392) |
+| Popup | [2009:450](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2009-450) | [2009:502](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2009-502) |
+
+Local components added on Screens (left of the frames): `Top bar/Desktop` 2006:2, `Top bar/Phone` 2006:9,
+`Crop tile` 2007:46 (text property "Naziv"). Everything else is an instance of the Components page.
+
+Imagery in the frames is a low-resolution preview (a few KB each, embedded in the build script, no extra call),
+named on its layer:
+- Earth: our orthographic render of NASA Blue Marble (day) and Black Marble (night) with no cloud layer (Gate 1b).
+  The spike stills `earth-hero-*.webp` carry clouds, so they were not used for the hero.
+- Montenegro: the spike still `earth-montenegro-desktop.webp` (Copernicus Sentinel-2 mosaic, Natural Earth outline).
+- Curtain: crop of the NASA Blue Marble cloud texture `earth_clouds_4k.jpg` (public domain), left and right.
+- Rezultat: real scores of `web/public/data/suitability/vinova_loza/podgorica` (20 m), coloured with the brief ramp
+  (bins 60-64, 65-69, 70-74, 75-79, 80+; below 60 "nije pogodno" with hatch; no data empty), outline from
+  `boundaries.json`. The bins are a design proposal.
+- Opština map: the 23 opštine of `web/public/data/boundaries.json` (geoBoundaries, ODbL) as editable vectors.
+- Crop photos: not licensed yet; tiles show "fotografija: čeka licencu".
+
+## Call log (new account)
+
+Budget: 20 MCP calls per month on this View seat; Task 4 implementer cap 14, controller reserve 6. Every Figma MCP
+call except `whoami` and `create_new_file` counts, errors included.
+
+- 0/14 (2026-10-30, session restart): honest tally from the implementer's own transcript: no Figma MCP call made yet.
+- 1/14 (2026-10-30): create_session on TdJXJkcQxKiJUKggVzuqFl. OK, session ec0ffde6-f6db-439d-8206-d8e7d5f81dc8.
+- 2/14 (2026-10-30): use_figma read-only discovery. OK: pages Page 1/Foundations/Components; 108 variables, 19 text styles, 12 component sets/components; ids identical to the old file.
+- 3/14 (2026-10-30): use_figma build Hero A/B. ERROR before any node was made: "The Starter plan only comes with 3 pages" (createPage). Fix: rename the empty "Page 1" (0 children) to "Screens" instead of creating a page.
+- 4/14 (2026-10-30): use_figma build. OK: renamed empty "Page 1" (0:1) to "Screens"; top bar components 2006:2, 2006:9; Hero A D 2006:16, Hero B D 2006:32, Hero A P 2006:48, Hero B P 2006:64; inline screenshots checked (double arrow on button, Hero B line 2 centred: fix next call).
+- 5/14 (2026-10-30): use_figma build. OK: hero fixes (label "Počni", Hero B left-aligned); Crop tile component 2007:46; Zoom D 2007:50, Zoom P 2007:75, Kako radi D 2007:100, Kako radi P 2007:139, Funkcionalnosti D 2007:191, Funkcionalnosti P 2007:249. Inline shots: tile photo collapsed, satellite overlaps h1 (fix next call).
+- 6/14 (2026-10-30): use_figma build. OK: tile/satellite fixes; Kultura D 2008:170, Kultura P 2008:239, Opština D 2008:286 (real 23-opština map from boundaries.json), Opština P 2008:398, Izbor načina D 2008:487, Izbor načina P 2008:531. Only 5 inline shots return per call (Izbor P unseen). Podgorica leaf fill too large (fix next call).
+- 7/14 (2026-10-30): use_figma build. OK with one error: Oblaci D 2009:308, Oblaci P 2009:315, Rezultat D 2009:322 (real Podgorica vinova loza scores), Rezultat P 2009:392, Popup D 2009:450, Popup P 2009:502; Podgorica selection changed to sky 35% + leaf 2 px edge. Error inside the call: curtain JPEG grayscale "Image type is unsupported" (fix: RGB JPEG). Popup header row collapsed; legend caption in link style.
+- 8/14 (2026-10-30): use_figma fixes + checks. OK: RGB cloud curtain on Oblaci D/P, popup header row, legend caption style, 16 phone tile captions; inline shots of Oblaci D/P, Funkcionalnosti P, Izbor P, Popup D. Building stopped here (8 used, 6 of the implementer cap unused).
