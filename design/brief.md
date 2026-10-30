@@ -7,8 +7,8 @@ foundations, Figma screens, motion spec) follow this file. Skills used: `design-
 (shape, then critique of the look rules).
 
 The idea: the satellite's descent from orbit to Montenegro becomes the one motif. The Earth's circle
-narrows into the country outline (our own `me.json`), and that outline returns behind the
-Funkcionalnosti list and around the result map.
+narrows into the Natural Earth country outline (public domain; `me.json` could not be verified, its source returned 403), and that outline returns behind the
+Funkcionalnosti list and around the result map. This outline will not align exactly with the app's own opština boundaries, so the final map uses web/public/data/boundaries.json.
 
 ## Vasilije's words (verbatim)
 
@@ -163,7 +163,7 @@ Reduced motion: the same Earth as a still image, no entrance, everything visible
 **2. Zoom to Montenegro (pinned, about 1.5 screens).** On screen: the Earth turns the Balkans into daylight
 and the camera closes in until Montenegro fills most of the screen; the hero text leaves upward; four data
 chips appear one by one at zoom thresholds: "SENTINEL-2 · 10 m izvorno", "COPERNICUS DEM · 30 m izvorno",
-"ESA WORLDCOVER · 10 m izvorno", then "ANALIZA · 20 m"; at the end the country outline from `me.json`
+"ESA WORLDCOVER · 10 m izvorno", then "ANALIZA · 20 m"; at the end the Natural Earth country outline (public domain; `me.json` could not be verified, its source returned 403)
 appears in `--ink`, 2 px. Moves: scroll scrubs the zoom both ways. User: scrolls.
 Text: h1 "Od orbite / do opštine." Line: "Podaci sa satelita, analiza na mreži od 20 metara." The text and
 chips sit in the dark space region, or on the 70% `--night` scrim where they cross the daylit Earth.
