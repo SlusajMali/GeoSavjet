@@ -5,6 +5,8 @@ The output folder must not exist or must be empty: a build never writes into (or
 Zones smaller than min_zone_m2 (config/crops.json) are left out of the zone lists and counts.
 Canyon cells (config "canyon", geosavjet/terrain_traps.py) get no score ("nepristupačno"); each
 municipality also gets <slug>/canyon.bin.gz (0 open, 1 canyon, 255 no data) and summary.canyon_area_ha.
+Each municipality also gets <slug>/all.bin.gz (uint8, height x width x crops, 255 = no data; canyon cells
+are 255 in every layer) and <slug>/all.json {crops, width, height}. With --crop it holds only that crop.
 The 100 m overview does not apply the canyon mask yet.
 
 Examples:
@@ -21,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data-prep"))
 
-from geosavjet import layers, outputs  # noqa: E402
+from geosavjet import allcrops, layers, outputs  # noqa: E402
 from geosavjet.config import load_config  # noqa: E402
 from geosavjet.scoring import score_cells  # noqa: E402
 from geosavjet.zones import find_zones, nearest_municipality_with_zones  # noqa: E402
@@ -46,28 +48,33 @@ def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
 
 
 def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Path) -> None:
+    """One municipality at a time: load its rasters and canyon mask once, score every crop, then write the
+    per-crop files and <slug>/all.bin.gz (all crops of the municipality, built from the grids just scored)."""
     centroids = {}
-    canyons: dict[str, tuple[np.ndarray, float]] = {}  # computed once per municipality, used for every crop
-    for crop_id in crops:
-        counts = {}
-        for slug in slugs:
-            window, transform, mask = layers.municipality_window(slug, 20)
-            centroids[slug] = (transform.c + transform.a * window.width / 2,
-                               transform.f + transform.e * window.height / 2)
-            stack, _ = layers.load_stack(20, window=window, with_climate=True)
-            if slug not in canyons:
-                canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
-                canyons[slug] = (canyon.astype("float16"), outputs.write_canyon(slug, canyon, mask, out))
-            stack["canyon"] = canyons[slug][0].astype("float32")
+    counts: dict[str, dict[str, int]] = {crop_id: {} for crop_id in crops}
+    for slug in slugs:
+        window, transform, mask = layers.municipality_window(slug, 20)
+        centroids[slug] = (transform.c + transform.a * window.width / 2,
+                           transform.f + transform.e * window.height / 2)
+        stack, _ = layers.load_stack(20, window=window, with_climate=True)
+        canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
+        canyon_ha = outputs.write_canyon(slug, canyon, mask, out)
+        stack["canyon"] = canyon.astype("float16").astype("float32")
+        scores = []
+        for crop_id in crops:
             score, factors = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
             score[~mask] = np.nan
             zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
                                min_area_m2=cfg["min_zone_m2"])
-            outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyons[slug][1])
-            counts[slug] = len(zones)
+            outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha)
+            scores.append(score)
+            counts[crop_id][slug] = len(zones)
             print(f"{crop_id:12s} {slug:14s} zones={len(zones):5d}"
                   + (f" best={zones[0]['mean_score']} {zones[0]['area_m2'] / 10000:.1f} ha" if zones else ""))
-        outputs.update_nearest(out, crop_id, nearest_municipality_with_zones(counts, centroids))
+        allcrops.write_all(slug, crops, scores, out)  # canyon cells are NaN for every crop, so 255 in every layer
+        del scores
+    for crop_id in crops:
+        outputs.update_nearest(out, crop_id, nearest_municipality_with_zones(counts[crop_id], centroids))
 
 
 def main() -> None:
