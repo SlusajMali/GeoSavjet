@@ -144,13 +144,17 @@ def _reservoir_cells(resolution: int, seed_lon: float, seed_lat: float, water_sh
 
 
 def load_canyon(resolution: int, window: Window | None, cfg: dict) -> tuple[np.ndarray, Affine]:
-    """Canyon layer (1 = canyon, 0 = open, NaN = no elevation) for one window of the 20 or 100 m grid.
+    """Canyon layer (1 = canyon, 0 = open, NaN = no elevation) for one window of the 20 m grid, or of the 100 m
+    grid when cfg["reservoirs"] is empty (the reservoir banks are only supported on the 20 m grid).
 
     The elevation is read with a margin of cfg["radius_m"] around the window (cut at the grid edge), so a
     window gives the same values as the whole grid. After the terrain rule, every land cell within
     buffer_m of the water of each reservoir in cfg["reservoirs"] (the Piva reservoir) is canyon too; the
     water itself stays open. `cfg` is config["canyon"]."""
     reservoirs = cfg.get("reservoirs", [])
+    if reservoirs and resolution != 20:
+        raise ValueError("canyon reservoirs are only supported on the 20 m grid (the dam cell is not reliably "
+                         f"water at {resolution} m), got resolution {resolution}")
     margin_m = max([cfg["radius_m"], *(r["buffer_m"] for r in reservoirs)])
     pad = max(1, math.ceil(margin_m / resolution))
     suffix = "_20m" if resolution == 20 else ""
