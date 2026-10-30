@@ -115,6 +115,26 @@ def test_water_cells_are_never_canyon():
     assert (layer[:, mid] == 0.0).all() and layer[50, mid - 1] == 1.0
 
 
+def test_water_limit_comes_from_config():
+    z, mid = v_canyon(n=101)
+    water = np.zeros(z.shape)
+    water[:, mid] = 0.4  # a floor cell 40 % covered by water
+    strict = tt.canyon_layer(z, CELL, dict(CANYON, water_share_max=0.3), share_water=water)
+    loose = tt.canyon_layer(z, CELL, dict(CANYON, water_share_max=0.5), share_water=water)
+    assert (strict[:, mid] == 0.0).all() and (loose[20:-20, mid] == 1.0).all()  # away from the open grid ends
+
+
+def test_water_is_removed_before_small_patches_are_dropped():
+    # water covers the whole canyon except a 3 x 3 block of floor and wall (9 cells = 3600 m2, under the
+    # 4000 m2 minimum): that block must not stay marked as a lone fragment beside the river
+    z, mid = v_canyon(n=101)
+    assert tt.canyon_mask(z, CELL, CANYON)[49:52, mid - 1:mid + 2].all()
+    water = np.ones(z.shape)
+    water[49:52, mid - 1:mid + 2] = 0.0
+    assert not tt.canyon_mask(z, CELL, CANYON, share_water=water).any()
+    assert np.nansum(tt.canyon_layer(z, CELL, CANYON, share_water=water)) == 0.0
+
+
 def ideal_cell(crop: dict, **over) -> dict[str, np.ndarray]:
     """One cropland cell where every crop factor is ideal for `crop`."""
     mid = lambda key: sum(crop[key]["ideal"]) / 2  # noqa: E731

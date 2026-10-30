@@ -13,9 +13,9 @@ from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
 from scipy.ndimage import distance_transform_edt
 from rasterio.windows import Window, from_bounds
+from rasterio.windows import transform as window_transform
 
 from geosavjet import terrain_traps
-from rasterio.windows import transform as window_transform
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
