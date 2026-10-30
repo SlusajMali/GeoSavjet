@@ -291,3 +291,27 @@ free tier and its licence allow this use.
 4. **Functionalnosti in the middle.** The option bar (Pametna poljoprivreda, Solarni potencijal, Monitoring kvaliteta vode,
    Poslovna lokacija, Ekološka svijest) sits after the introduction. All of them are to be built, one segment at a time; USKORO
    disappears from a tag when its segment ships.
+
+## Decisions at Gate 2, round 1 (Vasilije's feedback on the Figma screens, 2026-10-30)
+
+1. **Hero A is chosen.** The centred layout is good and stays. Two changes: the headline font becomes slightly rounder ("bubbly":
+   softer letter shapes, not italic and not cursive, not hard and sharp like the current one), and the small line below it
+   ("Satelitski podaci i digitalni model terena...") uses the same font as the headline.
+2. **The Earth is a spinning model, never a blurry still.** The Figma frames are stills only; the page shows the live
+   spinning Earth. The still fallback image must be sharp too. Space behind it is not pitch black: it has small white and
+   yellow dots as stars.
+3. **Same Earth behind every section.** The Earth, the satellite and the starfield stay behind the flow sections (Kultura,
+   Opština, Izbor načina, and the rest) and keep animating while the visitor scrolls. The option bar at the top is black and
+   visually separated; the space scene lies below it, behind the buttons. The pitch-black flow screens of the first draft are
+   rejected.
+4. **Two intro segments are enough.** "Kako radi" and the options segment. They may look like a presentation; that is fine
+   because they show what the site does.
+5. **Funkcionalnosti merges with Kultura.** The explanatory line "Gdje vinova loza, maslina i voćke imaju najbolje uslove." is
+   removed. Under the option bar sits the crop choice with the heading "Šta želite saditi". The Kultura look (typographic crop
+   list) is the one to use; the separate Funkcionalnosti screen is dropped unless it is a transition.
+6. **Opština stays as drawn.** **Izbor načina** with "Šta vam treba" is good.
+7. **Oblaci:** keep the idea, but sharp, not blurry; a good-looking animation.
+8. **Rezultat must be a real map the farmer can zoom.** A large map of the municipality, zoomable down to the exact parts that
+   are good for planting, with the layers readable. Terrain must be easy to read (satellite or terrain base), so that the point is
+   seeing where to plant, not reading a score. Colours in Rezultat and the popup are less dull: more colour, pleasant to the
+   eye, still colour-blind safe (see dataviz).
