@@ -173,3 +173,43 @@ feedback; its no-result state, canyon popup, wording fix, honest-label chips and
 - [P3] Opština v2 desktop: the source line overlaps the Earth at the bottom; the Earth is a still in Figma (live
   spinning model in code, per motion.md).
 - [P3] Stars are procedural dots; the Earth texture sources are licensed (ASSETS.md).
+
+---
+
+# Re-score after Gate 2 round 2 (v3 frames, 2026-10-31)
+
+⚠️ DEGRADED: single-context (Agent tool forbidden; detector does not apply to Figma). Evidence:
+`design/figma-shots/task4-r3/` (15 shots; frames not shot: Hero P, Zoom P, Kako radi P, Opština P, Izbor P,
+Oblaci P, Popup P, canyon D, nema rezultata P).
+
+| # | Heuristic | v2 | v3 | Why |
+|---|---|---|---|---|
+| 1 | Visibility of system status | 3 | 3 | Locked band with the selected option in cantaloupe; curtain steps |
+| 2 | Match system / real world | 4 | 4 | Real crop photos inside the choices, real landscapes, sharp Montenegro |
+| 3 | User control and freedom | 3 | 3 | Back links, zoom, layers |
+| 4 | Consistency and standards | 3 | 4 | Every choice is the same glass button; zoom no longer covered by the popup |
+| 5 | Error prevention | 3 | 3 | Regions on crop tiles |
+| 6 | Recognition rather than recall | 3 | 4 | Crops recognisable by photo, not only by name |
+| 7 | Flexibility and efficiency | 3 | 3 | Zoom, layer switch |
+| 8 | Aesthetic and minimalist design | 3 | 3 | Calmer two-colour palette; Rezultat background busy behind the map |
+| 9 | Error recovery | 3 | 3 | No-result and canyon states in v3 |
+| 10 | Help and documentation | 3 | 3 | Kako radi with the real glass tiles |
+| **Total** | | **31/40** | **33/40** | |
+
+## Done in this round
+- Palette: midnight #02070A, electric blue #0297DE, cantaloupe #FC734D accent, set in the variables (contrast
+  table in `design/figma.md`); map ramp blue to cantaloupe, dataviz CVD check passes.
+- Locked option band after "Počni" (midnight with a 1 px blue line); phone bar on three lines at 16 px.
+- Glass buttons: crop tiles with Vasilije's blurred photos, opština list, Izbor choices, result and popup panels.
+- Montenegro carries the page from the zoom: sharp Sentinel-2 imagery at native resolution in Zoom and Kako radi;
+  the Earth is smaller behind the flow; the satellite moves left to right across the three choice steps.
+- Result: landscape photo background, large map with layers, description panel; zoom moved to the map's left edge
+  so the popup no longer covers it.
+
+## Still open
+- [P2] Canyon popup on phone: the panel's content is wider than 358 px, so "Zatvori" and line ends are clipped.
+- [P2] "Nema rezultata" v3: back links in blue over the bright landscape photo are low contrast; a dark strip remains
+  at the frame bottom (the background was not resized after the band shift).
+- [P2] Rezultat backgrounds are busy behind the map; the blur could be stronger (photos are low resolution).
+- [P2] Ramp steps 2 and 3: ΔE 10.5 for full colour vision (floor 15), carried by lightness, outlines and legend.
+- [P3] Nine frames were not re-shot in this round (list above); the Figma budget of this account is exhausted.
