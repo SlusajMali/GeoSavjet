@@ -1,0 +1,7 @@
+[{"viewport":[1440,900]},{"goto":"http://localhost:5180/","wait":5000},
+{"log":"window.__mode","label":"mode"},
+{"shot":"reduced-motion-hero"},
+{"eval":"(()=>{const z=document.getElementById('zoom');scrollTo(0,z.offsetTop+innerHeight*0.8);return scrollY})()","after":800},{"shot":"reduced-motion-zoom"},
+{"eval":"(()=>{const f=document.getElementById('funkcionalnosti');scrollTo(0,f.offsetTop);return scrollY})()","after":800},{"shot":"reduced-motion-funk"},
+{"viewport":[390,844],"touch":true},{"goto":"http://localhost:5180/","wait":4000},{"shot":"reduced-motion-phone-390"},
+{"log":"({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth})","label":"overflow"}]

@@ -1,0 +1,1 @@
+[{"viewport":[1440,900]},{"goto":"http://localhost:5180/","wait":9000},{"eval":"window.__gotoP(1)","after":4000},{"log":"window.__earth.stats.frames","label":"frames-a"},{"after":3000},{"log":"window.__earth.stats.frames","label":"frames-b (idle at end, should not grow)"}]
