@@ -1,7 +1,8 @@
-"""Checks against real places. They read the built files in web/public/data/suitability,
-so run scripts/03_build_suitability.py first. The expectations come from what these places
+"""Checks against real places. They read the built files in web/public/data/suitability
+(or the folder in GEOSAVJET_SUIT), so run scripts/03_build_suitability.py first. The expectations come from what these places
 are, not from tuning the model to pass."""
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,9 @@ from pyproj import Transformer
 
 from geosavjet import outputs
 
-SUIT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "suitability"
+# GEOSAVJET_SUIT points these checks at another built folder (the v2 rebuild); default is the old build
+SUIT = Path(os.environ.get("GEOSAVJET_SUIT")
+            or Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "suitability")
 pytestmark = [pytest.mark.slow,
               pytest.mark.skipif(not (SUIT / "index.json").exists(), reason="suitability files not built")]
 _TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32634", always_xy=True)
