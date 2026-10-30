@@ -1,0 +1,4 @@
+[{"viewport":[1440,900]},{"goto":"http://localhost:5180/","wait":5000},
+{"log":"window.__mode","label":"mode"},
+{"shot":"no-webgl-hero"},
+{"eval":"(()=>{const z=document.getElementById('zoom');scrollTo(0,z.offsetTop+innerHeight*0.8);return scrollY})()","after":800},{"shot":"no-webgl-zoom"}]

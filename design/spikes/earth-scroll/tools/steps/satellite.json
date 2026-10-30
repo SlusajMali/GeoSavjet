@@ -1,0 +1,10 @@
+[{"viewport":[1440,900]},{"goto":"http://localhost:5180/","wait":9000},
+{"mouse":[[300,300],[340,320],[400,340]]},
+{"eval":"window.scrollBy(0,0); window.__lenis.scrollTo(260,{immediate:true}); window.dispatchEvent(new Event('scroll'))","after":400},
+{"mouse":[[420,360],[520,400],[640,430],[760,450],[880,460],[1000,470],[1080,470]],"mouseGap":16},
+{"after":40},{"shot":"satellite-moving"},
+{"after":900},{"shot":"satellite-settled"},
+{"eval":"(()=>{const f=document.getElementById('funkcionalnosti');window.__lenis.scrollTo(f.offsetTop,{immediate:true});return 1})()","after":1200},
+{"eval":"(()=>{const r=document.getElementById('start').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()"},
+{"mouse":[[150,520],[120,560],[100,575]],"mouseGap":30,"after":700},{"shot":"satellite-near-button"},
+{"click":"#start","after":700},{"shot":"satellite-gone-after-start"}]
