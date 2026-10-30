@@ -278,3 +278,16 @@ free tier and its licence allow this use.
 
 - Source of the pixel satellite: a licensed 3D model rendered at very low resolution, or a licensed pixel
   sprite. Task 2 picks one and records its licence.
+
+## Decisions at Gate 1b (Vasilije's answers, 2026-10-30)
+
+1. **Headline layout.** "A đe raste najbolje?" may sit on one line or on two. The slash in "A đe raste / najbolje?" used in
+   these notes only marks the line break; it is never shown on the page.
+2. **No clouds in the hero or the zoom.** The Earth in the hero and the zoom to Montenegro has no cloud layer. Clouds belong
+   only to the search transition: after the visitor picks all options and the Montenegro layers load, clouds close in from the
+   sides for one or two seconds as the waiting screen. The clouds need no licensed video: use an existing free animation or our
+   own (the public-domain NASA cloud texture already in the Earth test is the first candidate).
+3. **Extras kept.** Faint country borders, a soft blue haze at the Earth's edge and a dark layer under the headline text are approved.
+4. **Functionalnosti in the middle.** The option bar (Pametna poljoprivreda, Solarni potencijal, Monitoring kvaliteta vode,
+   Poslovna lokacija, Ekološka svijest) sits after the introduction. All of them are to be built, one segment at a time; USKORO
+   disappears from a tag when its segment ships.
