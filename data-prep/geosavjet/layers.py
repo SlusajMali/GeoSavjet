@@ -1,4 +1,5 @@
 """Read the exported rasters and the municipality borders."""
+import math
 import os
 import unicodedata
 from functools import lru_cache
@@ -9,6 +10,7 @@ import numpy as np
 import rasterio
 from affine import Affine
 from dotenv import load_dotenv
+from pyproj import Transformer
 from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
 from scipy.ndimage import distance_transform_edt
@@ -112,12 +114,45 @@ def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = N
     return stack, transform
 
 
+@lru_cache(maxsize=4)
+def _reservoir_cells(resolution: int, seed_lon: float, seed_lat: float, water_share: float) -> tuple[np.ndarray, np.ndarray]:
+    """(rows, columns) on the whole grid of the water cells of the reservoir that holds the seed point.
+
+    The water is found by reading a window around the seed and doubling it until the water no longer touches
+    a window edge (or the window is the whole grid), so a window of any size later sees the same water, also
+    the part that is 40 km from the seed. Raises ValueError when the seed is not water."""
+    suffix = "_20m" if resolution == 20 else ""
+    with rasterio.open(RASTER_DIR / f"landcover{suffix}.tif") as src:
+        band = list(src.descriptions).index("share_water") + 1
+        full = Window(0, 0, src.width, src.height)
+        x, y = Transformer.from_crs("EPSG:4326", CRS, always_xy=True).transform(seed_lon, seed_lat)
+        col, row = ~src.transform @ (x, y)
+        col, row = int(col), int(row)
+        half = max(50, round(10_000 / resolution))  # 10 km
+        while True:
+            win = Window(col - half, row - half, 2 * half + 1, 2 * half + 1).intersection(full)
+            share = src.read(band, window=win).astype("float32")
+            water = terrain_traps.reservoir_water(share, (row - int(win.row_off), col - int(win.col_off)), water_share)
+            touches = ((win.row_off > 0 and water[0].any()) or (win.col_off > 0 and water[:, 0].any())
+                       or (win.row_off + win.height < full.height and water[-1].any())
+                       or (win.col_off + win.width < full.width and water[:, -1].any()))
+            if not touches:
+                break
+            half *= 2
+    rows, cols = np.nonzero(water)
+    return rows + int(win.row_off), cols + int(win.col_off)
+
+
 def load_canyon(resolution: int, window: Window | None, cfg: dict) -> tuple[np.ndarray, Affine]:
     """Canyon layer (1 = canyon, 0 = open, NaN = no elevation) for one window of the 20 or 100 m grid.
 
     The elevation is read with a margin of cfg["radius_m"] around the window (cut at the grid edge), so a
-    window gives the same values as the whole grid. `cfg` is config["canyon"]."""
-    pad = max(1, round(cfg["radius_m"] / resolution))
+    window gives the same values as the whole grid. After the terrain rule, every land cell within
+    buffer_m of the water of each reservoir in cfg["reservoirs"] (the Piva reservoir) is canyon too; the
+    water itself stays open. `cfg` is config["canyon"]."""
+    reservoirs = cfg.get("reservoirs", [])
+    margin_m = max([cfg["radius_m"], *(r["buffer_m"] for r in reservoirs)])
+    pad = max(1, math.ceil(margin_m / resolution))
     suffix = "_20m" if resolution == 20 else ""
     with rasterio.open(RASTER_DIR / f"terrain{suffix}.tif") as src:
         full = Window(0, 0, src.width, src.height)
@@ -127,9 +162,41 @@ def load_canyon(resolution: int, window: Window | None, cfg: dict) -> tuple[np.n
         z = src.read(list(src.descriptions).index("elevation") + 1, window=padded).astype("float32")
         transform = window_transform(win, src.transform)
     water, _ = _read(f"landcover{suffix}", ["share_water"], padded)
-    layer = terrain_traps.canyon_layer(z, resolution, cfg, share_water=water["share_water"])
+    share = water["share_water"]
+    layer = terrain_traps.canyon_layer(z, resolution, cfg, share_water=share)
+    for res in reservoirs:
+        rows, cols = _reservoir_cells(resolution, res["seed_lon"], res["seed_lat"], res["water_share"])
+        rows, cols = rows - int(padded.row_off), cols - int(padded.col_off)
+        inside = (rows >= 0) & (rows < z.shape[0]) & (cols >= 0) & (cols < z.shape[1])
+        lake = np.zeros(z.shape, dtype=bool)
+        lake[rows[inside], cols[inside]] = True
+        land = ~np.isnan(z) & ~(np.nan_to_num(share) > res["water_share"])
+        layer[terrain_traps.buffer_land(lake, land, resolution, res["buffer_m"])] = 1.0
     r0, c0 = int(win.row_off - padded.row_off), int(win.col_off - padded.col_off)
     return layer[r0:r0 + int(win.height), c0:c0 + int(win.width)], transform
+
+
+def overview_canyon(cfg: dict, window: Window | None = None, band_rows: int = 160) -> np.ndarray:
+    """100 m cells that are canyon (inaccessible) on the overview map: True when at least 13 of the 25 cells
+    of 20 m inside the 100 m cell are canyon (owner ruling 2026-10-30; terrain_traps.block_canyon).
+
+    `window` is in cells of the 100 m grid (None = the whole country); the 20 m grid has the same origin and
+    5 times as many cells. The 20 m canyon layer (with the Piva banks) is made `band_rows` rows of 100 m
+    cells at a time, so the 20 m grid is never held whole. `cfg` is config["canyon"]."""
+    with rasterio.open(RASTER_DIR / "terrain.tif") as coarse, rasterio.open(RASTER_DIR / "terrain_20m.tif") as fine:
+        full = Window(0, 0, coarse.width, coarse.height)
+        aligned = (coarse.transform.c == fine.transform.c and coarse.transform.f == fine.transform.f
+                   and fine.width == 5 * coarse.width and fine.height == 5 * coarse.height)
+    if not aligned:
+        raise ValueError("the 20 m grid must have the origin of the 100 m grid and 5 times its cells")
+    win = window if window is not None else full
+    out = np.zeros((int(win.height), int(win.width)), dtype=bool)
+    for r in range(0, int(win.height), band_rows):
+        h = min(band_rows, int(win.height) - r)
+        band = Window(5 * int(win.col_off), 5 * (int(win.row_off) + r), 5 * int(win.width), 5 * h)
+        canyon, _ = load_canyon(20, band, cfg)
+        out[r:r + h] = terrain_traps.block_canyon(canyon)
+    return out
 
 
 def _borders() -> gpd.GeoDataFrame:

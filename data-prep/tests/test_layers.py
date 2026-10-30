@@ -105,3 +105,98 @@ def test_canyon_layer_at_the_grid_corner_keeps_no_data():
     elev, _ = layers.load_stack(20, window=layers.Window(0, 0, 80, 70), with_ndvi=False)
     assert layer.shape == (70, 80)
     assert np.array_equal(np.isnan(layer), np.isnan(elev["elevation"]))
+
+
+# ---- Piva rule: land within 100 m of the reservoir water is canyon (owner, 2026-10-30) ----
+
+def _dam_cell():
+    from pyproj import Transformer
+    from affine import Affine
+
+    x, y = Transformer.from_crs("EPSG:4326", layers.CRS, always_xy=True).transform(18.8335, 43.2556)
+    col, row = ~Affine(20, 0, 288300, 0, -20, 4824700) @ (x, y)
+    return int(row), int(col)
+
+
+def _without_reservoirs(cfg):
+    return {**cfg, "reservoirs": []}
+
+
+def test_piva_banks_are_canyon_and_the_water_is_not():
+    from geosavjet.config import load_config
+
+    cfg = load_config()["canyon"]
+    row, col = _dam_cell()
+    win = layers.Window(col - 100, row - 100, 201, 201)
+    with_r, _ = layers.load_canyon(20, win, cfg)
+    without, _ = layers.load_canyon(20, win, _without_reservoirs(cfg))
+    stack, _ = layers.load_stack(20, window=win, with_ndvi=False)
+    water = stack["share_water"] > 0.5
+    assert water.any() and (with_r[water] != 1.0).all()           # water is never canyon
+    known = ~np.isnan(without)
+    assert (with_r[known] >= without[known]).all()                # the rule only adds canyon
+    assert np.nansum(with_r) > np.nansum(without) + 100           # many cells added around the dam
+    # every land cell that touches the water (4 neighbours) is canyon now
+    touch = np.zeros_like(water)
+    touch[1:] |= water[:-1]; touch[:-1] |= water[1:]; touch[:, 1:] |= water[:, :-1]; touch[:, :-1] |= water[:, 1:]
+    land_touching = touch & ~water & ~np.isnan(stack["elevation"])
+    assert land_touching.any() and (with_r[land_touching] == 1.0).all()
+    # no-data stays no-data
+    assert np.array_equal(np.isnan(with_r), np.isnan(without))
+
+
+def test_piva_banks_do_not_depend_on_the_window_edge():
+    # the reservoir is 45 km long: a window must find its water even when the water leaves the window
+    from geosavjet.config import load_config
+
+    cfg = load_config()["canyon"]
+    row, col = _dam_cell()
+    small, _ = layers.load_canyon(20, layers.Window(col - 30, row - 40, 50, 60), cfg)
+    big, _ = layers.load_canyon(20, layers.Window(col - 130, row - 140, 400, 400), cfg)
+    assert np.array_equal(small, big[100:160, 100:150], equal_nan=True)
+
+
+def test_piva_banks_are_found_in_a_window_far_from_the_dam():
+    from geosavjet.config import load_config
+
+    cfg = load_config()["canyon"]
+    res = cfg["reservoirs"][0]
+    rows, cols = layers._reservoir_cells(20, res["seed_lon"], res["seed_lat"], res["water_share"])
+    drow, dcol = _dam_cell()
+    far = int(np.argmax((rows - drow) ** 2 + (cols - dcol) ** 2))
+    assert ((rows[far] - drow) ** 2 + (cols[far] - dcol) ** 2) ** 0.5 > 600  # more than 12 km away, over the old window
+    win = layers.Window(int(cols[far]) - 40, int(rows[far]) - 40, 81, 81)
+    with_r, _ = layers.load_canyon(20, win, cfg)
+    without, _ = layers.load_canyon(20, win, _without_reservoirs(cfg))
+    assert np.nansum(with_r) > np.nansum(without)
+
+
+def test_reservoir_water_has_the_size_found_in_the_terrain_check():
+    # docs/reports/2026-10-30-terrain-check.md: 29 349 water cells
+    from geosavjet.config import load_config
+
+    res = load_config()["canyon"]["reservoirs"][0]
+    rows, cols = layers._reservoir_cells(20, res["seed_lon"], res["seed_lat"], res["water_share"])
+    assert len(rows) == len(cols) == 29349
+
+
+# ---- 100 m overview: 13 of 25 canyon cells of 20 m close the 100 m cell (owner, 2026-10-30) ----
+
+def test_overview_canyon_of_kolasin_matches_the_terrain_check():
+    # docs/reports/2026-10-30-terrain-check.md section 4: Kolasin 1976 cells of 100 m
+    from geosavjet.config import load_config
+
+    window, _, mask = layers.municipality_window("kolasin", 100)
+    blocked = layers.overview_canyon(load_config()["canyon"], window)
+    assert blocked.shape == mask.shape and blocked.dtype == bool
+    assert int((blocked & mask).sum()) == 1976
+
+
+def test_overview_canyon_does_not_depend_on_the_band_size():
+    from geosavjet.config import load_config
+
+    cfg = load_config()["canyon"]
+    window = layers.Window(1000, 1000, 40, 33)  # 100 m cells in the Kolasin / Moraca area
+    a = layers.overview_canyon(cfg, window, band_rows=10)
+    b = layers.overview_canyon(cfg, window, band_rows=200)
+    assert a.shape == (33, 40) and np.array_equal(a, b)

@@ -160,3 +160,91 @@ def test_canyon_cells_have_no_score_for_every_crop(crop_id):
     assert open_ground[0] >= 95.0 and no_layer[0] == open_ground[0]
     nodata, _ = score_cells(ideal_cell(crop, canyon=np.nan), crop, CFG["weights"])
     assert nodata[0] == open_ground[0]  # an unknown canyon value does not remove a score
+
+
+# ---- Piva rule (owner, 2026-10-30): land within buffer_m of the seeded reservoir is canyon ----
+
+def _lake_grid():
+    """20 x 30 cells of 20 m: a connected lake (row 10, cols 2..12), a separate pond (rows 3..4, cols 20..21)."""
+    share = np.zeros((20, 30), dtype="float32")
+    share[10, 2:13] = 1.0
+    share[3:5, 20:22] = 1.0
+    return share
+
+
+def test_reservoir_water_is_the_connected_part_that_holds_the_seed():
+    share = _lake_grid()
+    share[10, 13] = 0.5  # exactly the limit is land: "more than 50 % water"
+    water = tt.reservoir_water(share, (10, 5), 0.5)
+    assert water.sum() == 11
+    assert water[10, 2:13].all() and not water[3:5, 20:22].any() and not water[10, 13]
+
+
+def test_reservoir_water_seed_on_land_is_an_error():
+    with pytest.raises(ValueError):
+        tt.reservoir_water(_lake_grid(), (0, 0), 0.5)
+
+
+def test_reservoir_water_seed_outside_the_array_is_an_error():
+    with pytest.raises(ValueError):
+        tt.reservoir_water(_lake_grid(), (50, 5), 0.5)
+
+
+def test_buffer_land_marks_land_within_the_distance_only():
+    share = _lake_grid()
+    water = tt.reservoir_water(share, (10, 5), 0.5)
+    land = share <= 0.5
+    near = tt.buffer_land(water, land, 20.0, 100.0)  # 100 m = 5 cells
+    assert near[5, 5] and near[15, 5]            # exactly 5 cells above / below the lake
+    assert not near[4, 5] and not near[16, 5]    # 6 cells away
+    assert near[10, 17] and not near[10, 18]     # 5 cells beyond the east end
+    assert not near[10, 5]                       # water stays open
+    assert not near[3:5, 20:22].any() and not near[5:8, 20:22].any()  # the other pond is not the reservoir
+    assert not near[~land].any()
+
+
+def test_buffer_land_respects_the_land_mask_and_a_euclidean_distance():
+    water = np.zeros((9, 9), dtype=bool)
+    water[4, 4] = True
+    land = np.ones((9, 9), dtype=bool)
+    land[4, 6] = False  # e.g. no elevation
+    near = tt.buffer_land(water, land, 20.0, 40.0)  # 2 cells
+    assert near[4, 2] and near[2, 4] and near[3, 3]    # (1,1) is 28 m away
+    assert not near[4, 6]                             # not land
+    assert not near[2, 2]                             # 2 diagonal = 57 m
+    assert not near[4, 4]
+
+
+def test_buffer_land_without_water_is_empty():
+    near = tt.buffer_land(np.zeros((5, 5), dtype=bool), np.ones((5, 5), dtype=bool), 20.0, 100.0)
+    assert not near.any()
+
+
+# ---- 100 m overview rule (owner, 2026-10-30): 13 of 25 canyon cells close the 100 m cell ----
+
+def test_block_canyon_needs_13_of_25():
+    canyon = np.zeros((10, 10), dtype="float32")
+    first = np.zeros(25, dtype="float32")
+    first[:13] = 1
+    canyon[0:5, 0:5] = first.reshape(5, 5)   # 13 -> inaccessible
+    first[12] = 0
+    canyon[0:5, 5:10] = first.reshape(5, 5)  # 12 -> still open
+    canyon[5:10, 0:5] = 1            # 25
+    out = tt.block_canyon(canyon)
+    assert out.shape == (2, 2)
+    assert out.tolist() == [[True, False], [True, False]]
+
+
+def test_block_canyon_ignores_nan_and_pads_a_short_edge():
+    canyon = np.full((7, 7), np.nan, dtype="float32")
+    canyon[0:5, 0:5] = 0
+    canyon[0:3, 0:5] = 1   # 15 canyon cells
+    canyon[5:7, 0:7] = 1   # edge blocks: (1,0) has 10 real canyon cells, (1,1) has 4
+    out = tt.block_canyon(canyon)
+    assert out.shape == (2, 2)
+    assert out[0, 0] and not out[0, 1] and not out[1, 0] and not out[1, 1]
+
+
+def test_block_canyon_edge_block_can_close_with_13_real_cells():
+    canyon = np.ones((5, 8), dtype="float32")  # second block has 5 x 3 = 15 real cells
+    assert tt.block_canyon(canyon).tolist() == [[True, True]]
