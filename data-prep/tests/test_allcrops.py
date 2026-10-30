@@ -1,5 +1,6 @@
 import gzip
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -51,7 +52,9 @@ def test_rank_at_orders_best_first_and_skips_nodata():
 
 
 # ---- slow: real place -------------------------------------------------------------------------------
-SUIT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "suitability"
+# GEOSAVJET_SUIT points the slow test at another built folder (the v2 rebuild); default is the old build
+SUIT = Path(os.environ.get("GEOSAVJET_SUIT")
+            or Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "suitability")
 _TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32634", always_xy=True)
 
 
@@ -62,6 +65,8 @@ def all_values_at(lon: float, lat: float):
     order = [c["id"] for c in index["crops"]]
     x, y = _TO_UTM.transform(lon, lat)
     for m in index["municipalities"]:
+        if not (SUIT / order[0] / f"{m['slug']}.json").exists():
+            continue  # partial build
         d = json.loads((SUIT / order[0] / f"{m['slug']}.json").read_text(encoding="utf-8"))
         col, row = int((x - d["x0"]) / d["cell_m"]), int((d["y1"] - y) / d["cell_m"])
         if not (0 <= col < d["width"] and 0 <= row < d["height"]):
