@@ -79,7 +79,7 @@ def test_rejects_unknown_weight_key(tmp_path):
 def test_canyon_thresholds_are_in_config_and_provisional():
     canyon = load_config()["canyon"]
     assert canyon["status"] == "privremene težine, čeka potvrdu agronoma"
-    for key in ("radius_m", "cold_air_depth_m", "sky_view_max", "cold_air_min", "min_area_m2"):
+    for key in ("radius_m", "cold_air_depth_m", "sky_view_max", "cold_air_min", "min_area_m2", "water_share_max"):
         assert key in canyon, key
 
 
@@ -91,12 +91,16 @@ def test_canyon_function_defaults_match_config():
     canyon = load_config()["canyon"]
     assert inspect.signature(tt.cold_air_pool).parameters["full_depth_m"].default == canyon["cold_air_depth_m"]
     assert inspect.signature(tt.sky_view).parameters["radius_cells"].default * 20 == canyon["radius_m"]
+    # the water limit has no default in the code: it is read from the config every time
+    assert not hasattr(tt, "WATER_SHARE")
 
 
 @pytest.mark.parametrize("key,bad", [
     ("radius_m", 0), ("radius_m", "1000"), ("radius_m", True), ("cold_air_depth_m", -5),
     ("cold_air_depth_m", None), ("sky_view_max", 0.0), ("sky_view_max", 1.2), ("cold_air_min", 0.0),
     ("cold_air_min", 1.5), ("min_area_m2", -400), ("min_area_m2", 400.5), ("status", "final"),
+    ("water_share_max", 0.0), ("water_share_max", 1.5), ("water_share_max", "0.5"), ("water_share_max", None),
+    ("water_share_max", True),
 ])
 def test_rejects_bad_canyon_thresholds(tmp_path, key, bad):
     import json

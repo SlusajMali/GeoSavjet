@@ -34,6 +34,9 @@ def _check_canyon(canyon) -> None:
     for key in ("sky_view_max", "cold_air_min"):
         if not _number(canyon.get(key)) or not 0 < canyon[key] < 1:
             raise ValueError(f"canyon.{key} must be a number between 0 and 1, got {canyon.get(key)!r}")
+    water = canyon.get("water_share_max")
+    if not _number(water) or not 0 < water <= 1:
+        raise ValueError(f"canyon.water_share_max must be a number above 0 and at most 1, got {water!r}")
     area = canyon.get("min_area_m2")
     if not isinstance(area, int) or isinstance(area, bool) or area < 0:
         raise ValueError(f"canyon.min_area_m2 must be a whole number of at least 0, got {area!r}")

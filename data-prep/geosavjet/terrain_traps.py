@@ -20,7 +20,6 @@ from scipy import ndimage
 DIRECTIONS = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
 RADIUS_CELLS = 50  # 1 km at 20 m (1.4 km along the diagonals)
 FULL_DEPTH_M = 100.0  # a rim this much higher than the cell on both sides counts in full for cold air
-WATER_SHARE = 0.5  # a cell mostly covered by water (river, reservoir) is never marked as canyon
 
 
 def _scan(padded: np.ndarray, z: np.ndarray, step: tuple[int, int], cell_m: float, r: int):
@@ -84,15 +83,19 @@ def cold_air_pool(elevation: np.ndarray, cell_m: float, radius_cells: int = RADI
     return terrain_traps(elevation, cell_m, radius_cells, full_depth_m)[1]
 
 
-def canyon_mask(elevation: np.ndarray, cell_m: float, cfg: dict) -> np.ndarray:
+def canyon_mask(elevation: np.ndarray, cell_m: float, cfg: dict, share_water: np.ndarray | None = None) -> np.ndarray:
     """True = canyon: narrow, deep and enclosed. A cell is a canyon when its sky view is at most
-    cfg["sky_view_max"] AND its cold-air index is at least cfg["cold_air_min"]; connected patches
-    (8 neighbours) smaller than cfg["min_area_m2"] are dropped. Broad valley floors and plains have an
-    open side within the radius, so their cold-air index is about 0 and they are never True."""
+    cfg["sky_view_max"] AND its cold-air index is at least cfg["cold_air_min"]. Cells whose water share is
+    above cfg["water_share_max"] (river, reservoir) are removed first; then connected patches (8 neighbours)
+    smaller than cfg["min_area_m2"] are dropped, so a strip of bank beside a river is not left as a fragment.
+    Broad valley floors and plains have an open side within the radius, so their cold-air index is about 0
+    and they are never True."""
     radius = max(1, round(cfg["radius_m"] / cell_m))
     sky, pool = terrain_traps(elevation, cell_m, radius, cfg["cold_air_depth_m"])
     with np.errstate(invalid="ignore"):
         mask = (sky <= cfg["sky_view_max"]) & (pool >= cfg["cold_air_min"])  # NaN compares False
+    if share_water is not None:
+        mask &= ~(np.nan_to_num(share_water) > cfg["water_share_max"])
     if mask.any() and cfg["min_area_m2"] > cell_m * cell_m:
         labels, n = ndimage.label(mask, structure=np.ones((3, 3), dtype=bool))
         cells = np.bincount(labels.ravel(), minlength=n + 1)
@@ -105,9 +108,6 @@ def canyon_mask(elevation: np.ndarray, cell_m: float, cfg: dict) -> np.ndarray:
 def canyon_layer(elevation: np.ndarray, cell_m: float, cfg: dict, share_water: np.ndarray | None = None) -> np.ndarray:
     """canyon_mask as float32: 1 = canyon, 0 = open, NaN = no elevation data. Water cells are 0."""
     z = np.asarray(elevation, dtype="float32")
-    mask = canyon_mask(z, cell_m, cfg)
-    if share_water is not None:
-        mask &= ~(np.nan_to_num(share_water) > WATER_SHARE)
-    out = mask.astype("float32")
+    out = canyon_mask(z, cell_m, cfg, share_water=share_water).astype("float32")
     out[np.isnan(z)] = np.nan
     return out
