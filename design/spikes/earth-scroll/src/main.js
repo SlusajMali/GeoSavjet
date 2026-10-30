@@ -9,7 +9,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const bake = params.has("bake");
 function hasWebGL() {
-  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2")); }
   catch { return false; }
 }
 const webgl = hasWebGL();
@@ -65,33 +65,44 @@ async function liveMode() {
   const enter = () => { if (!entered) { entered = true; root.classList.add("entered"); } };
   // the still poster is already on screen, so the text enters as soon as the fonts are in (at most 600 ms)
   document.fonts.ready.then(enter); setTimeout(enter, 600);
-  const [{ gsap }, { ScrollTrigger }, { default: Lenis }, { createEarth }] = await Promise.all([
-    import("gsap"), import("gsap/ScrollTrigger"), import("lenis"), import("./earth.js"),
-  ]);
-  gsap.registerPlugin(ScrollTrigger);
-
-  const canvas = document.getElementById("earth");
-
-  const earth = await createEarth(canvas, { onReady: () => root.classList.add("earth-ready") });
-  window.__earth = earth;
-  if (bake) return; // bake.html drives stills from here
-
-  const lenis = new Lenis({ lerp: 0.09, anchors: true, autoRaf: false });
-  window.__lenis = lenis;
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-
-  // one progress value for the whole descent: from the top of the page to the end of the pinned zoom
+  let gsap, ScrollTrigger, Lenis, earth, lenis;
   const endPx = () => zoom.offsetTop + zoom.offsetHeight - innerHeight;
-  ScrollTrigger.create({
-    start: 0, end: endPx, invalidateOnRefresh: true,
-    onUpdate: (self) => {
-      const p = self.progress;
-      earth.setProgress(p);
-      for (const c of chips) c.classList.toggle("on", p >= Number(c.dataset.at));
-    },
-  });
+  try {
+    let createEarth;
+    [{ gsap }, { ScrollTrigger }, { default: Lenis }, { createEarth }] = await Promise.all([
+      import("gsap"), import("gsap/ScrollTrigger"), import("lenis"), import("./earth.js"),
+    ]);
+    gsap.registerPlugin(ScrollTrigger);
+
+    const canvas = document.getElementById("earth");
+
+    earth = await createEarth(canvas, { onReady: () => root.classList.add("earth-ready") });
+    window.__earth = earth;
+    if (bake) return; // bake.html drives stills from here
+
+    lenis = new Lenis({ lerp: 0.09, anchors: true, autoRaf: false });
+    window.__lenis = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    // one progress value for the whole descent: from the top of the page to the end of the pinned zoom
+    ScrollTrigger.create({
+      start: 0, end: endPx, invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        earth.setProgress(p);
+        for (const c of chips) c.classList.toggle("on", p >= Number(c.dataset.at));
+      },
+    });
+  } catch (err) {
+    // WebGL or texture failure: fall back to the static still layout so the zoom text and chips stay visible
+    console.warn("Earth live mode failed, using still mode:", err);
+    root.classList.remove("is-live");
+    root.classList.add("is-still");
+    stillMode();
+    return;
+  }
 
   gsap.to(".hero-inner", {
     y: () => -0.18 * innerHeight, autoAlpha: 0, ease: "none",
