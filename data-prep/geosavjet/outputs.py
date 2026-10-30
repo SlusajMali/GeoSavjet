@@ -22,7 +22,8 @@ def check_output_folder(out_dir: Path) -> None:
                               "or ask him to remove the old one")
 
 
-def _encode(score: np.ndarray) -> np.ndarray:
+def encode_scores(score: np.ndarray) -> np.ndarray:
+    """Scores 0..100 (NaN = none) to uint8, 255 = none. One encoding for every .bin file."""
     out = np.full(score.shape, NODATA, dtype="uint8")
     ok = ~np.isnan(score)
     out[ok] = np.clip(np.rint(score[ok]), 0, 100).astype("uint8")
@@ -32,7 +33,7 @@ def _encode(score: np.ndarray) -> np.ndarray:
 def write_bin(path: Path, score: np.ndarray) -> None:
     """uint8 scores, gzip-compressed (the browser unpacks it with DecompressionStream)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(gzip.compress(_encode(score).tobytes(), compresslevel=9, mtime=0))
+    path.write_bytes(gzip.compress(encode_scores(score).tobytes(), compresslevel=9, mtime=0))
 
 
 def read_bin(path: Path, width: int, height: int) -> np.ndarray:
