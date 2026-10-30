@@ -1,5 +1,6 @@
 """Load and validate the crop configuration (weights and ranges)."""
 import json
+import math
 from pathlib import Path
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "crops.json"
@@ -9,6 +10,8 @@ RANGE_KEYS = ("elevation", "slope", "tmin_coldest", "tmean_growing", "precip_ann
 REGIONS = {"north", "south", "all"}
 SUN = {"south", "neutral"}
 CELL_M2 = 20 * 20  # one 20 m x 20 m cell; a zone cannot be smaller than this
+MAX_RESERVOIR_BUFFER_M = 1000  # the window margin grows with the buffer; 1 km is the canyon radius used today
+RESERVOIR_KEYS = {"name", "seed_lon", "seed_lat", "buffer_m", "water_share"}
 PROVISIONAL = "privremene težine, čeka potvrdu agronoma"
 
 
@@ -19,7 +22,7 @@ def _check_range(crop_id: str, name: str, spec: dict) -> None:
 
 
 def _number(x) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
 def _check_canyon(canyon) -> None:
@@ -49,17 +52,24 @@ def _check_reservoirs(reservoirs) -> None:
     cells with a water share above water_share that contain it."""
     if not isinstance(reservoirs, list):
         raise ValueError(f"canyon.reservoirs must be a list (may be empty), got {reservoirs!r}")
+    names = set()
     for i, r in enumerate(reservoirs):
         where = f"canyon.reservoirs[{i}]"
         if not isinstance(r, dict):
             raise ValueError(f"{where} must be an object, got {r!r}")
+        if set(r) - RESERVOIR_KEYS:
+            raise ValueError(f"{where} has unknown keys {sorted(set(r) - RESERVOIR_KEYS)}, allowed: {sorted(RESERVOIR_KEYS)}")
         if not isinstance(r.get("name"), str) or not r["name"].strip():
             raise ValueError(f"{where}.name must be a non-empty text, got {r.get('name')!r}")
+        if r["name"].strip().casefold() in names:
+            raise ValueError(f"{where}.name {r['name']!r} is used twice")
+        names.add(r["name"].strip().casefold())
         for key, limit in (("seed_lon", 180), ("seed_lat", 90)):
             if not _number(r.get(key)) or not -limit <= r[key] <= limit:
                 raise ValueError(f"{where}.{key} must be a number between -{limit} and {limit}, got {r.get(key)!r}")
-        if not _number(r.get("buffer_m")) or r["buffer_m"] <= 0:
-            raise ValueError(f"{where}.buffer_m must be a positive number of metres, got {r.get('buffer_m')!r}")
+        if not _number(r.get("buffer_m")) or not 0 < r["buffer_m"] <= MAX_RESERVOIR_BUFFER_M:
+            raise ValueError(f"{where}.buffer_m must be a number of metres above 0 and at most "
+                             f"{MAX_RESERVOIR_BUFFER_M}, got {r.get('buffer_m')!r}")
         if not _number(r.get("water_share")) or not 0 < r["water_share"] < 1:
             raise ValueError(f"{where}.water_share must be a number above 0 and below 1, got {r.get('water_share')!r}")
 

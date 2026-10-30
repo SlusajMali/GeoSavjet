@@ -200,3 +200,13 @@ def test_overview_canyon_does_not_depend_on_the_band_size():
     a = layers.overview_canyon(cfg, window, band_rows=10)
     b = layers.overview_canyon(cfg, window, band_rows=200)
     assert a.shape == (33, 40) and np.array_equal(a, b)
+
+
+def test_reservoirs_are_only_supported_on_the_20_m_grid():
+    from geosavjet.config import load_config
+
+    cfg = load_config()["canyon"]
+    with pytest.raises(ValueError, match="20 m"):
+        layers.load_canyon(100, layers.Window(0, 0, 10, 10), cfg)
+    layer, _ = layers.load_canyon(100, layers.Window(0, 0, 10, 10), _without_reservoirs(cfg))  # no reservoirs: fine
+    assert layer.shape == (10, 10)

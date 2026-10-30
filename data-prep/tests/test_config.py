@@ -145,6 +145,13 @@ def _reservoir(**changes):
     [_reservoir(buffer_m=0)], [_reservoir(buffer_m=-100)], [_reservoir(buffer_m="100")], [_reservoir(buffer_m=True)],
     [_reservoir(water_share=0)], [_reservoir(water_share=1)], [_reservoir(water_share="0.5")],
     [_reservoir(water_share=None)],
+    [_reservoir(buffer_m=float("nan"))], [_reservoir(buffer_m=float("inf"))], [_reservoir(buffer_m=1000.5)],
+    [_reservoir(buffer_m=5000)], [_reservoir(seed_lon=float("nan"))], [_reservoir(seed_lat=float("inf"))],
+    [_reservoir(water_share=float("nan"))],
+    [_reservoir(), _reservoir(seed_lon=19.0)],             # two reservoirs with the same name
+    [_reservoir(), _reservoir(name=" Piva ")],             # same name apart from spaces
+    [{**_reservoir(), "colour": "blue"}],                  # unknown key
+    [{k: v for k, v in _reservoir().items() if k != "buffer_m"}],
 ])
 def test_rejects_bad_reservoirs(tmp_path, reservoirs):
     import json
@@ -166,5 +173,30 @@ def test_rejects_missing_reservoirs_key(tmp_path):
     del cfg["canyon"]["reservoirs"]
     path = tmp_path / "bad.json"
     path.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_config(path)
+
+
+def test_accepts_two_reservoirs_with_different_names_and_the_largest_buffer(tmp_path):
+    import json
+    from geosavjet.config import CONFIG_PATH
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    cfg["canyon"]["reservoirs"] = [_reservoir(buffer_m=1000), _reservoir(name="Drugo", seed_lon=19.0)]
+    path = tmp_path / "ok.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    assert len(load_config(path)["canyon"]["reservoirs"]) == 2
+
+
+@pytest.mark.parametrize("key", ["radius_m", "cold_air_depth_m", "sky_view_max", "cold_air_min", "water_share_max"])
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_rejects_nan_and_inf_in_canyon_thresholds(tmp_path, key, bad):
+    import json
+    from geosavjet.config import CONFIG_PATH
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    cfg["canyon"][key] = bad
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")  # json writes NaN / Infinity, which json.loads reads back
     with pytest.raises(ValueError):
         load_config(path)

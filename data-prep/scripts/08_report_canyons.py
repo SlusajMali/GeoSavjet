@@ -205,12 +205,28 @@ def notes(c: dict, places: list[dict], losses: list[dict], totals: dict, kol_aft
                f"near Smokovac and the Cijevna canyon (not checked cell by cell). Of that, "
                f"{pg_loss['vinova_loza']['lost_ha']:.1f} ha was good vine land and {pg_loss['maslina']['lost_ha']:.1f} ha "
                "good olive land in the old build. Worth a look on the map after the rebuild.")
-    out.append("- **Not done yet:** the 100 m country overview map does not use the mask yet, so it still shows canyon "
-               "land with a score. The 20 m municipality files do use it.")
+    out.append("- **Overview map:** the 100 m country overview now uses the mask (see the owner rules in the rule section). "
+               "The numbers in this report count 20 m cells and do not cover the overview.")
     out.append(f"- **Limits of the data:** the mask comes from a 30 m elevation model resampled to 20 m, so a canyon "
                f"narrower than about 60 m (2 to 3 cells) can be missed. Patches under {c['min_area_m2']} m² are left "
                "open on purpose, so that small stream gullies in farmland are not marked.")
     return "\n".join(out)
+
+
+def owner_rules_text(c: dict) -> str:
+    """The two owner rules of 2026-10-30, written from the config (never typed numbers): the reservoir banks
+    and the 100 m overview. Used in the rule section of the report."""
+    lines = []
+    for r in c.get("reservoirs", []):
+        lines.append(f"- **{r['name']} reservoir banks (owner rule, not the terrain rule):** every land cell within "
+                     f"{r['buffer_m']:g} m of the water of the {r['name']} reservoir is a canyon too. The water is the "
+                     f"connected cells with more than {r['water_share'] * 100:.0f} % water that contain the point "
+                     f"{r['seed_lon']}, {r['seed_lat']} (the dam). The canyon hectares and shares below include these banks.")
+    n = terrain_traps.OVERVIEW_MIN_CELLS
+    lines.append(f"- **100 m overview map (owner rule):** a 100 m cell has no score when at least {n} of its 25 cells "
+                 f"of 20 m are canyon (more than half). Canyon cells in blocks with fewer than {n} stay with a score "
+                 f"on the overview; the 20 m municipality files use the mask cell by cell.")
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -246,6 +262,10 @@ A 20 m cell is a canyon ("nepristupačno": no score, no zones, no crop data) whe
 Both look {c['radius_m']} m around each cell. Cells with more than {c['water_share_max'] * 100:.0f} % water are never marked;
 after that, patches under {c['min_area_m2']} m² are not marked. All numbers are provisional ("privremene težine, čeka
 potvrdu agronoma") and sit in `data-prep/config/crops.json` under `"canyon"`.
+
+Two owner rules sit on top of it (ruled 2026-10-30):
+
+{owner_rules_text(c)}
 
 ## 1. Named places (2 km x 2 km around the point)
 
