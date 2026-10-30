@@ -127,3 +127,49 @@ and the states that are not drawn yet (no result, unsuitable place, loading of t
 - Hero A (centred, Earth low) or Hero B (left headline, Earth leaving at the right)?
 - On phone, should the option bar scroll sideways in one line instead of wrapping to four lines?
 - Should the crop tiles say where each crop fits (sjever / primorje) before you pick?
+
+---
+
+# Re-score after Gate 2 round 1 (v2 frames, 2026-10-30)
+
+⚠️ DEGRADED: single-context (Agent tool forbidden by the controller; detector does not apply to Figma). Evidence:
+`design/figma-shots/task4-r2/`. Fix round 1 (`design/figma-shots/task4-fix/`) was superseded by Vasilije's Gate 2
+feedback; its no-result state, canyon popup, wording fix, honest-label chips and "11.855" carried over.
+
+| # | Heuristic | Before | Now | Why |
+|---|---|---|---|---|
+| 1 | Visibility of system status | 3 | 3 | Curtain shows all four steps on a scrim; selected option underlined in the pinned band |
+| 2 | Match system / real world | 4 | 4 | Real terrain and satellite colour, real zones, real names |
+| 3 | User control and freedom | 3 | 3 | Back links kept; map has zoom and a layer switch |
+| 4 | Consistency and standards | 3 | 3 | Same space scene behind every flow step; desktop popup covers the zoom buttons |
+| 5 | Error prevention | 3 | 3 | Crop regions (sjever / primorje) shown before the choice |
+| 6 | Recognition rather than recall | 3 | 3 | Chosen crop and opština repeated |
+| 7 | Flexibility and efficiency | 2 | 3 | Zoom, layer switch on the result |
+| 8 | Aesthetic and minimalist design | 3 | 3 | Sharp Earth with stars, no voids in Opcije; Rezultat top is dense with hatch |
+| 9 | Error recovery | 2 | 3 | No-result state with "Pogledaj opštinu Pljevlja"; canyon "nije pogodno" with reasons |
+| 10 | Help and documentation | 3 | 3 | Kako radi; popup limits |
+| **Total** | | **29/40** | **31/40** | |
+
+## Done in this round
+- Hero A v2: Nunito (via the `font/sans` variable, so all 19 styles and every frame changed), sharp Earth render,
+  white and yellow stars. Hero B marked "(verworfen)".
+- Opcije: one screen for Funkcionalnosti + Kultura, black option band, space scene with Earth and satellite below,
+  typographic crop list with regions; the explanatory line is gone.
+- Opština v2, Izbor načina v2: same layout on the space scene under the black band.
+- Oblaci v2: sharp NASA cloud crops at native resolution, blue-white, dark centre band with planet and step list.
+- Rezultat v2 and both popups: large terrain map (Sentinel-2 colour, DEM hillshade), zones outlined, zoom + / −,
+  layer switch, legend, livelier ramp (dataviz CVD check passes); the score is secondary text.
+
+## Still open (priority order)
+- [P1] Phone option bar fits two lines only at 12 px, below the 16 px body floor and hard to tap. Proposal for
+  Vasilije: allow three lines at 16 px, or a one-line sideways list on phone.
+- [P2] Desktop popup panels cover the zoom buttons; move the controls to the left edge when a popup is open.
+- [P2] Rezultat top half reads busy (hatch over the mountains); consider hatch only when the "Zone" layer is on, or
+  lighter hatch at low zoom.
+- [P2] Ramp steps 2 and 3 are ΔE 12.1 apart for full colour vision (validator floor 15): they rely on the lightness
+  step, outlines and legend.
+- [P2] "Rezultat, nema rezultata" still has the old black background; Zoom and Kako radi were not revisited in
+  this round (scrims, panel size).
+- [P3] Opština v2 desktop: the source line overlaps the Earth at the bottom; the Earth is a still in Figma (live
+  spinning model in code, per motion.md).
+- [P3] Stars are procedural dots; the Earth texture sources are licensed (ASSETS.md).
