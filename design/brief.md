@@ -337,5 +337,5 @@ free tier and its licence allow this use.
 7. **Top bar.** After the first part ("Počni") the option bar is locked to the top as its own band in a different colour from the
    scene behind it, visibly separate.
 8. **Phone option bar (controller's ruling, Vasilije left it to us):** three lines at 16 px instead of two lines at 12 px.
-9. **Photos supplied by Vasilije** are low resolution (about 550 px wide) and their licence is unconfirmed. They are fine
-   blurred inside glass; they must be confirmed (source and licence) before the site is published.
+9. **Photos supplied by Vasilije** are his own photographs (taken by him), free to use; no licence check is needed. They are
+   low resolution (about 550 px wide), so use them blurred inside glass; they are not suited to sharp full-screen use.
