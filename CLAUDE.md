@@ -146,6 +146,16 @@
 - Git (2026-10-29, the user allowed it): commit on `feature/v2`, one commit per finished
   task, so there is always a backup. Never work on `master`, never push. Committing is
   free; deleting files and changing data or the database still need the user's OK first.
+- Autonomy (2026-10-30, the user): technical work (data, code, build, tests) runs without
+  check-ins; ONLY the design look needs his approval (Figma screens, Gate 2). Come back to him
+  for design and for technical decisions that change what he sees. Every tool and skill above
+  stays mandatory. Batch open questions into one list instead of asking one by one.
+- Limited free tools (Figma MCP: 20 calls per month on a View seat): the controller owns the
+  budget. No agent calls Figma unless the controller says so; calls are few, large and batched;
+  read-only calls (screenshots, variable reads) count too; every call is logged in
+  `design/figma.md`. When the budget is gone, stop and wait for the user to connect another
+  account (2026-10-30: the user will do that; nothing Figma-related runs until he says so).
+  Check a new account's seat with `whoami` (free) before spending anything.
 
 ## Skills
 - Superpowers: use by default for every real task. Brainstorm and plan with me before
