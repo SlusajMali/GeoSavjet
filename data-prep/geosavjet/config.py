@@ -40,6 +40,28 @@ def _check_canyon(canyon) -> None:
     area = canyon.get("min_area_m2")
     if not isinstance(area, int) or isinstance(area, bool) or area < 0:
         raise ValueError(f"canyon.min_area_m2 must be a whole number of at least 0, got {area!r}")
+    _check_reservoirs(canyon.get("reservoirs"))
+
+
+def _check_reservoirs(reservoirs) -> None:
+    """Reservoirs whose banks are canyon (see layers.load_canyon): a list of {name, seed_lon, seed_lat,
+    buffer_m, water_share}. The seed is a point on the water (the dam); the water body is the connected
+    cells with a water share above water_share that contain it."""
+    if not isinstance(reservoirs, list):
+        raise ValueError(f"canyon.reservoirs must be a list (may be empty), got {reservoirs!r}")
+    for i, r in enumerate(reservoirs):
+        where = f"canyon.reservoirs[{i}]"
+        if not isinstance(r, dict):
+            raise ValueError(f"{where} must be an object, got {r!r}")
+        if not isinstance(r.get("name"), str) or not r["name"].strip():
+            raise ValueError(f"{where}.name must be a non-empty text, got {r.get('name')!r}")
+        for key, limit in (("seed_lon", 180), ("seed_lat", 90)):
+            if not _number(r.get(key)) or not -limit <= r[key] <= limit:
+                raise ValueError(f"{where}.{key} must be a number between -{limit} and {limit}, got {r.get(key)!r}")
+        if not _number(r.get("buffer_m")) or r["buffer_m"] <= 0:
+            raise ValueError(f"{where}.buffer_m must be a positive number of metres, got {r.get('buffer_m')!r}")
+        if not _number(r.get("water_share")) or not 0 < r["water_share"] < 1:
+            raise ValueError(f"{where}.water_share must be a number above 0 and below 1, got {r.get('water_share')!r}")
 
 
 def load_config(path: Path | None = None) -> dict:

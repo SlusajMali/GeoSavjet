@@ -124,3 +124,47 @@ def test_rejects_missing_canyon_section(tmp_path):
     path.write_text(json.dumps(cfg), encoding="utf-8")
     with pytest.raises(ValueError):
         load_config(path)
+
+
+def test_piva_reservoir_is_in_the_canyon_config():
+    (piva,) = load_config()["canyon"]["reservoirs"]
+    assert piva == {"name": "Piva", "seed_lon": 18.8335, "seed_lat": 43.2556, "buffer_m": 100, "water_share": 0.5}
+
+
+def _reservoir(**changes):
+    r = {"name": "Piva", "seed_lon": 18.8335, "seed_lat": 43.2556, "buffer_m": 100, "water_share": 0.5}
+    r.update(changes)
+    return r
+
+
+@pytest.mark.parametrize("reservoirs", [
+    None, "Piva", {"name": "Piva"}, ["Piva"], [{}],
+    [_reservoir(name="")], [_reservoir(name=5)],
+    [_reservoir(seed_lon=181)], [_reservoir(seed_lon="18.8")], [_reservoir(seed_lon=True)], [_reservoir(seed_lon=None)],
+    [_reservoir(seed_lat=-91)], [_reservoir(seed_lat="43.2")],
+    [_reservoir(buffer_m=0)], [_reservoir(buffer_m=-100)], [_reservoir(buffer_m="100")], [_reservoir(buffer_m=True)],
+    [_reservoir(water_share=0)], [_reservoir(water_share=1)], [_reservoir(water_share="0.5")],
+    [_reservoir(water_share=None)],
+])
+def test_rejects_bad_reservoirs(tmp_path, reservoirs):
+    import json
+    from geosavjet.config import CONFIG_PATH
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    cfg["canyon"]["reservoirs"] = reservoirs
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_config(path)
+
+
+def test_rejects_missing_reservoirs_key(tmp_path):
+    import json
+    from geosavjet.config import CONFIG_PATH
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    del cfg["canyon"]["reservoirs"]
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_config(path)

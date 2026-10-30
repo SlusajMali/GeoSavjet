@@ -18,7 +18,11 @@
     "sky_view_max": 0.65,
     "cold_air_min": 0.25,
     "min_area_m2": 4000,
-    "water_share_max": 0.5
+    "water_share_max": 0.5,
+    "reservoirs_rule": "owner ruling 2026-10-30 (privremeno, čeka potvrdu agronoma): every land cell within buffer_m of the reservoir water is canyon. The water is the connected cells with a water share above water_share that contain the seed point (the dam); land = elevation known and water share at most water_share. Applied in layers.load_canyon after the terrain rule, so the scores, canyon.bin.gz, canyon_area_ha and the 100 m overview all follow",
+    "reservoirs": [
+      {"name": "Piva", "seed_lon": 18.8335, "seed_lat": 43.2556, "buffer_m": 100, "water_share": 0.5}
+    ]
   },
   "rules": "land cover, elevation, slope, cold and warmth CAP the score (the most limiting one multiplies it); the weights above only mix the rest",
   "climate_source": "WorldClim v1 (1960-1990 normals, 1 km) and ERA5-Land humidity (2001-2020, about 11 km); temperatures are adjusted to local elevation with 6.5 C per 1000 m",

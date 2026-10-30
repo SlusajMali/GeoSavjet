@@ -111,3 +111,45 @@ def canyon_layer(elevation: np.ndarray, cell_m: float, cfg: dict, share_water: n
     out = canyon_mask(z, cell_m, cfg, share_water=share_water).astype("float32")
     out[np.isnan(z)] = np.nan
     return out
+
+
+# ---- Reservoir banks (owner, 2026-10-30): land near the Piva reservoir is canyon ----
+
+def reservoir_water(share_water: np.ndarray, seed_rc: tuple[int, int], water_share: float) -> np.ndarray:
+    """Water cells of one reservoir: the connected cells (4 neighbours) with a water share above
+    `water_share` that contain the cell `seed_rc` (row, column). The seed must lie in the array and be water,
+    so a seed that falls on land (wrong coordinates, wrong grid) is an error and never silently ignored."""
+    water = np.nan_to_num(np.asarray(share_water, dtype="float32")) > water_share
+    row, col = seed_rc
+    if not (0 <= row < water.shape[0] and 0 <= col < water.shape[1]):
+        raise ValueError(f"reservoir seed cell {seed_rc} lies outside the array {water.shape}")
+    if not water[row, col]:
+        raise ValueError(f"reservoir seed cell {seed_rc} is not water (share {share_water[row, col]!r})")
+    labels, _ = ndimage.label(water)
+    return labels == labels[row, col]
+
+
+def buffer_land(water: np.ndarray, land: np.ndarray, cell_m: float, buffer_m: float) -> np.ndarray:
+    """True for land cells whose centre is at most `buffer_m` metres (straight line) from the centre of a
+    water cell. Water cells and cells that are not land are False."""
+    if not water.any():
+        return np.zeros(water.shape, dtype=bool)
+    dist = ndimage.distance_transform_edt(~water, sampling=cell_m)
+    return (dist <= buffer_m) & land & ~water
+
+
+# ---- 100 m overview (owner, 2026-10-30): a 100 m cell is canyon when 13 of its 25 20 m cells are ----
+
+OVERVIEW_MIN_CELLS = 13  # more than half of the 25 cells of 20 m in one 100 m cell
+
+
+def block_canyon(canyon: np.ndarray, factor: int = 5, min_cells: int = OVERVIEW_MIN_CELLS) -> np.ndarray:
+    """Coarse canyon mask: True for each block of factor x factor cells with at least `min_cells` canyon cells
+    (value 1; NaN and 0 do not count). Blocks start at the array origin, so the array must start on the coarse
+    grid. A short edge block is counted on the cells it has."""
+    h, w = canyon.shape
+    bh, bw = -(-h // factor), -(-w // factor)
+    is_canyon = np.zeros((bh * factor, bw * factor), dtype="int32")
+    is_canyon[:h, :w] = canyon == 1.0
+    counts = is_canyon.reshape(bh, factor, bw, factor).sum(axis=(1, 3))
+    return counts >= min_cells

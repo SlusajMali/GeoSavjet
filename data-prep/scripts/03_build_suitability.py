@@ -7,7 +7,9 @@ Canyon cells (config "canyon", geosavjet/terrain_traps.py) get no score ("nepris
 municipality also gets <slug>/canyon.bin.gz (0 open, 1 canyon, 255 no data) and summary.canyon_area_ha.
 Each municipality also gets <slug>/all.bin.gz (uint8, height x width x crops, 255 = no data; canyon cells
 are 255 in every layer) and <slug>/all.json {crops, width, height}. With --crop it holds only that crop.
-The 100 m overview does not apply the canyon mask yet.
+The 100 m overview gets no score in a 100 m cell when at least 13 of its 25 cells of 20 m are canyon
+(layers.overview_canyon; this makes the overview step compute the 20 m canyon layer of the whole country).
+The Piva reservoir banks (config canyon.reservoirs) are canyon at 20 m, so they follow into all of this.
 
 Examples:
   03_build_suitability.py                                   everything, into web/public/data/suitability-v2
@@ -32,13 +34,15 @@ DEFAULT_OUT = ROOT / "web" / "public" / "data" / "suitability-v2"
 
 
 def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
-    """100 m score per crop, cells outside every municipality are 'no data'."""
+    """100 m score per crop; cells outside every municipality and canyon cells (13 of 25 cells of 20 m) are 'no data'."""
     stack, transform = layers.load_stack(100, with_climate=True)
     masks = layers.municipality_masks(stack["elevation"].shape, transform)
     inside = np.any(list(masks.values()), axis=0)
+    canyon = layers.overview_canyon(cfg["canyon"])
+    print(f"overview canyon cells: {int(canyon.sum())}")
     for crop_id in crops:
         score, _ = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
-        score[~inside] = np.nan
+        score[~inside | canyon] = np.nan
         outputs.write_bin(out / "overview" / f"{crop_id}.bin.gz", score)
         print(f"overview {crop_id}")
     outputs._dump(out / "overview" / "meta.json", {
