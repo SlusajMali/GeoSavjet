@@ -150,6 +150,42 @@ Decisions taken in this round:
   (Copernicus Sentinel-2 mosaic colour times a hillshade of the Copernicus DEM 20 m grid) and the zones overlay
   (real vinova loza scores, 20 m, outlined). They sit in an asset strip left of the frames (x -3400).
 
+## Screens v3 (Gate 2 round 2, 2026-10-31; not yet approved)
+
+Source: `design/brief.md` "Decisions at Gate 2, round 2". Columns: desktop x 7500, phone x 9100. Replaced v2 frames
+were renamed "(zamijenjeno)"; nothing was deleted. Shots: `design/figma-shots/task4-r3/`.
+
+**The variables changed globally**, so every older frame (v1, v2) now also shows the new palette:
+`color/night` #02070A, `color/night-2` #0B1822, `color/sky` = electric blue #0297DE (secondary text, links,
+separators), `color/leaf` = cantaloupe #FC734D (key action, selected state, highlight), `color/ramp/1..5` =
+#2A5DA8 #0F86C8 #3FA9DA #FC8A63 #FED0B5. Contrast on #02070A: ink 17.31, blue 6.25, cantaloupe 7.42, night text on
+cantaloupe 7.42 (ink on blue is only 2.77, so blue is never a text background). Ramp, dataviz validator (dark,
+#02070A): CVD separation PASS, contrast vs surface PASS, lightness rises at every step; normal-vision floor 10.5
+between steps 2 and 3 (below 15: carried by lightness, outlines and legend).
+
+| Screen | Desktop 1440 | Phone 390 |
+|---|---|---|
+| Hero A v3 | [2032:1087](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1087) | [2032:1103](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1103) |
+| Zoom v3 (sharp Montenegro) | [2032:1119](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1119) | [2032:1144](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1144) |
+| Kako radi v3 (glass panel) | [2032:1169](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1169) | [2032:1215](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1215) |
+| Opcije v3 (glass crop tiles) | [2032:1243](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1243) | [2032:1329](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2032-1329) |
+| Opština v3 | [2033:1284](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1284) | [2033:1431](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1431) |
+| Izbor načina v3 (vineyard background) | [2033:1567](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1567) | [2033:1646](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1646) |
+| Oblaci v3 | [2033:1715](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1715) | [2033:1726](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1726) |
+| Rezultat v3 | [2033:1736](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1736) | [2033:1798](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1798) |
+| Popup v3 | [2033:1860](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1860) | [2033:1950](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-1950) |
+| Popup v3, nije pogodno (kanjon) | [2033:2040](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-2040) | [2033:2102](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-2102) |
+| Rezultat, nema rezultata v3 | [2033:2164](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-2164) | [2033:2248](https://www.figma.com/design/TdJXJkcQxKiJUKggVzuqFl/?node-id=2033-2248) |
+
+New local components: `Top band v3/Desktop` 2032:977 and `Top band v3/Phone` 2032:1008 (locked band after
+"Počni": solid midnight, 1 px electric-blue line, option bar; phone bar on three lines at 16 px),
+`Crop tile glass` 2032:1040 (blurred crop photo, --night 42% glass, 1 px light edge, radius 2, background blur).
+Satellite x per step: Opcije 180 / 24, Opština 700 / 170, Izbor načina 1220 / 316 (desktop / phone).
+
+Note for the build: translucent paints bound to a colour variable lost their opacity in the plugin API, so glass
+fills are raw translucent colours (ink 9%, night 74%) and the tile glass uses node opacity. In code these are
+CSS `color-mix()` / `rgb(from var(--night) r g b / 0.74)` on the tokens.
+
 ## Call log (new account)
 
 Budget: 20 MCP calls per month on this View seat; Task 4 implementer cap 14, controller reserve 6. Every Figma MCP
@@ -173,3 +209,8 @@ call except `whoami` and `create_new_file` counts, errors included.
 - 14/16 (2026-10-30, Gate 2 round 1): use_figma. OK: Opcije phone band fixed; Opština v2 D 2020:565 / P 2020:664, Izbor načina v2 D 2020:766 / P 2020:796 (space scene under a black option band), Oblaci v2 D 2020:830 / P 2020:841 (sharp NASA clouds at native resolution). Inside-call error (first time): font/sans switch to Nunito needs all fonts in the file loaded ("unloaded font Noto Sans Medium ..."); retry next call with a load-and-retry loop.
 - 15/16 (2026-10-30, Gate 2 round 1): use_figma. OK: font/sans = Nunito (load-and-retry worked; all 19 text styles now Nunito + JetBrains Mono); primitives color/ramp/1..5 set to the livelier ramp #3E5FB0 #1C9E98 #3DBB6E #9ED93E #F6EC6A; old Rezultat/Popup/canyon frames renamed (zamijenjeno). Inside-call error (first time): 6 new map frames half-built, "Can only set layoutPositioning = ABSOLUTE if the parent node has layoutMode !== NONE"; rebuild next call without absolute positioning.
 - 16/16 (2026-10-30, Gate 2 round 1): use_figma. OK: rebuilt Rezultat v2 D 2022:703 / P 2022:801, Popup v2 D 2022:885 / P 2022:1009, Popup v2 nije pogodno (kanjon) D 2022:1119 / P 2022:1215 (large terrain map, zones outlined, zoom + / -, layer switch, legend, livelier ramp, honest labels). Round cap reached; no further calls.
+- Tally check (2026-10-31, Gate 2 round 2 start): 16 calls used on this account; none after call 16. Round-2 cap: 4 calls (17-20), the last on this account.
+- 17/20 (2026-10-31, Gate 2 round 2): upload_assets count 20: 9 script images (v3 hero D/P, scene D/P with smaller secondary Earth, curtain D/P in the new palette, sharp Montenegro D/P from our Sentinel-2 mosaic at native resolution, zones overlay in the new ramp) + 11 user-supplied photos (crops, vineyard, Montenegro landscapes).
+- 18/20 (2026-10-31, Gate 2 round 2): use_figma. OK: palette in variables (night #02070A, night-2 #0B1822, sky = electric blue #0297DE, leaf role = cantaloupe #FC734D, ramp #2A5DA8 #0F86C8 #3FA9DA #FC8A63 #FED0B5); components Top band v3/Desktop 2032:977, Top band v3/Phone 2032:1008 (3 lines at 16 px), Crop tile glass 2032:1040; frames Hero A v3 D 2032:1087 / P 2032:1103, Zoom v3 D 2032:1119 / P 2032:1144, Kako radi v3 D 2032:1169 / P 2032:1215, Opcije v3 D 2032:1243 / P 2032:1329. Inside-call errors (first time): phone tiles moved a child inside an instance ("cannot be overridden in an instance"); glass and tile overlay rendered opaque (paint opacity on variable-bound fills was lost).
+- 19/20 (2026-10-31, Gate 2 round 2): use_figma. OK, no errors: glass made translucent (raw translucent fills + background blur; variable-bound paints lose their opacity), tile overlay via node opacity, phone tiles rebuilt; Opština v3 D 2033:1284 / P 2033:1431 (glass list, satellite at x 700 / 170), Izbor načina v3 D 2033:1567 / P 2033:1646 (vineyard photo background, glass choices, satellite x 1220 / 316), Oblaci v3 D 2033:1715 / P 2033:1726, Rezultat v3 D 2033:1736 / P 2033:1798, Popup v3 D 2033:1860 / P 2033:1950, Popup v3 kanjon D 2033:2040 / P 2033:2102, Rezultat nema rezultata v3 D 2033:2164 / P 2033:2248.
+- 20/20 (2026-10-31, Gate 2 round 2): use_figma, last call. OK: translucent selection fills on the v3 maps (Podgorica, Pljevlja), source line moved on the v3 result maps; verification shots. THIS ACCOUNT'S MONTHLY FIGMA MCP BUDGET IS EXHAUSTED (20 of 20); every further call needs the new account and a duplicate of this file.
