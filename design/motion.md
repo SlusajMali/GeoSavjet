@@ -715,3 +715,11 @@ Rules:
   travel; layers swap by cross-fade.
 - Reduced motion: no scrubbing; each slide shows its final state, background swaps by instant cut.
 - Progress: a thin line at the bottom fills 1/10 per slide (already in the Figma slides).
+
+### 14a. Amendment (Vasilije, 2026-10-31, later): no Earth on Ekološka svijest
+
+The travelling background object is no longer the Earth. It is a sequence of Montenegro photographs (nature, water,
+cities) that cross-fade with scroll, each with a slow push-in (scale 1.00 to 1.06, transform only), with the data
+layers (njive, voda, šuma) appearing on top at the right moments. Everything else in section 14 stands (free scroll,
+seamless 30% overlap between slides, lighter on phones, reduced motion = instant swap). Other sections (Poslovna
+lokacija, Solarni potencijal, Monitoring vode) get their own motion, defined with their previews; see brief-v5.md.
