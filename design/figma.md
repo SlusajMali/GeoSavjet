@@ -261,3 +261,18 @@ Budget after this block: 17 of 20 used, 3 left (this account's month). More desi
 | Poslovna lokacija, izbor tipa v1 (six types) | 4023:2374 | not drawn |
 
 Known leftovers: on the desktop result the left text panel ends at y 981 and the GEO icon overlaps its last rows (needs shorter text or a collapsed rank 1); the option bar does not underline "Poslovna lokacija" yet (instance override); no phone "izbor tipa". Numbers on the result screen are real output of the scoring module for rank 1 to 3.
+
+### Round 3c (2026-10-31, later): Ekološka svijest slides
+
+Budget after this block: 19 of 20 used (17 + the failed call 18 + call 19), 1 left. Nothing more is drawn until a new account is connected.
+- 18 use_figma: failed (`get_characters` on a removed node, "The node with id ... does not exist"); still counted. Cause: text nodes were collected before `remove()` and read afterwards.
+- 19 use_figma: Poslovna lokacija result panel shortened (subtitle removed, transit and offices merged on one line; panel now ends at y 854, frame resized) and four Ekološka svijest slides drawn (slides 1, 4, 6, 10 of 10) from `design/ekoloska-svijest-content.md`.
+
+| Screen | Desktop 1440 |
+|---|---|
+| Ekološka svijest, slajd 1 (Ekološka država) | 4025:2293 |
+| Ekološka svijest, slajd 4 (Njive i livade) | 4025:2335 |
+| Ekološka svijest, slajd 6 (Klima i maslina) | 4025:2381 |
+| Ekološka svijest, slajd 10 (Izvori) | 4025:2424 |
+
+Known leftovers: slajd 1 sits on the same Earth scene as the other slides (no per-slide scene change yet); the option bar still does not underline the active section; GEO icon may still graze the last row of the Poslovna panel; slides 2, 3, 5, 7, 8, 9 and all phone versions are not drawn.

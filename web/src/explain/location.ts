@@ -3,19 +3,19 @@
 import type { BusinessType, Place } from "../analysis/location";
 
 const CATEGORY_LABEL: Record<string, string> = {
-  cafe: "kafića i barova",
-  restaurant: "restorana i brze hrane",
-  pharmacy: "apoteka",
-  clinic: "ambulanti i bolnica",
-  supermarket: "marketa",
-  school: "škola i vrtića",
-  university: "fakulteta",
-  lodging: "smještajnih objekata",
-  attraction: "znamenitosti",
-  transit: "stajališta i stanica",
-  workplace: "kancelarija i ustanova",
-  shop_any: "radnji",
-  courier: "kurirskih službi i pošta",
+  cafe: "Kafići i barovi",
+  restaurant: "Restorani i brza hrana",
+  pharmacy: "Apoteke",
+  clinic: "Ambulante i bolnice",
+  supermarket: "Marketi",
+  school: "Škole i vrtići",
+  university: "Fakulteti",
+  lodging: "Smještaj",
+  attraction: "Znamenitosti",
+  transit: "Stajališta i stanice",
+  workplace: "Kancelarije i ustanove",
+  shop_any: "Radnje",
+  courier: "Kuriri i pošte",
 };
 
 const COMMON_CANNOT_SEE = [
@@ -56,14 +56,14 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
     label: "procjena",
   });
   for (const a of b.attractors) {
-    const names = a.names.length ? ` (${a.names.join(", ")})` : "";
-    lines.push({ text: `Privlači posjetioce: ${a.count} ${CATEGORY_LABEL[a.category] ?? a.category}${names}.`, label: "stvarni podaci" });
+    const names = a.names.length ? ` (${a.names.slice(0, 3).join(", ")})` : "";
+    lines.push({ text: `${CATEGORY_LABEL[a.category] ?? a.category}: ${a.count}${names}`, label: "stvarni podaci" });
   }
   if (b.competitors.count === 0) {
     lines.push({ text: "U krugu nema upisanih konkurenata istog tipa.", label: "stvarni podaci" });
   } else {
     const near = b.competitors.nearestM === null ? "" : b.competitors.nearestM === 0 ? " Najbliži je u istom šestouglu." : ` Najbliži je udaljen oko ${distance(b.competitors.nearestM)} (vazdušna udaljenost, ne po putu).`;
-    const names = b.competitors.names.length ? ` Među njima: ${b.competitors.names.join(", ")}.` : "";
+    const names = b.competitors.names.length ? ` Među njima: ${b.competitors.names.slice(0, 3).join(", ")}.` : "";
     lines.push({ text: `Upisanih konkurenata istog tipa: ${b.competitors.count}.${near}${names}`, label: "stvarni podaci" });
   }
   const confidence =
