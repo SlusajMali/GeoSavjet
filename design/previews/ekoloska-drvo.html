@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="bs"><head><meta charset="utf-8"><title>Ekološka svijest, dizajn v4 (drvo i lišće)</title><meta name="viewport" content="width=1440">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Newsreader:opsz,wght@6..72,300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+:root{
+  --forest:#1F4D3A; --deep:#14352A; --moss:#8FA67A; --cream:#F4EDD8; --burg:#7A2230; --earth:#4A3228;
+  --font-body:"Newsreader",serif; --font-head:"Fraunces",serif;
+  --ink:var(--cream); --ground:var(--deep); --page:#14352A;
+  --band:var(--deep); --band-ink:var(--cream); --band-line:var(--burg);
+}
+html{overflow-x:hidden}
+.runway{height:13500px}
+.stage{position:fixed;left:50%;top:0;margin-left:-720px}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none}
+.slide .ph{position:absolute;inset:0;background-size:cover;background-position:center;will-change:transform}
+.slide .tint{position:absolute;inset:0;background:var(--deep);opacity:.22}
+.panel{position:absolute;left:56px;bottom:56px;width:580px;background:var(--forest);color:var(--cream);padding:40px 42px 38px}
+.panel.r{left:auto;right:56px}
+.panel h2{font-family:var(--font-head);font-weight:600;font-size:46px;line-height:1.08;letter-spacing:-.02em;font-variation-settings:"opsz" 72;margin-bottom:18px}
+.panel p{font-size:20px;line-height:1.5;font-weight:400}
+.panel .fact{margin-top:18px;font-size:15px;line-height:1.4;color:var(--moss)}
+.panel .fact b{color:var(--cream);font-weight:600}
+.sheet{position:absolute;right:56px;top:96px;width:560px;height:520px;background:var(--cream);color:var(--deep);padding:34px 36px}
+.sheet h2{font-family:var(--font-head);font-weight:600;font-size:24px;line-height:1.2;margin-bottom:6px}
+.sheet .cap{font-size:15px;line-height:1.4;color:#3d4a3f}
+.sheet .src{position:absolute;left:36px;right:36px;bottom:22px;font-size:13px;line-height:1.35;color:#3d4a3f}
+.big{position:absolute;left:56px;top:110px;font-family:var(--font-head);font-weight:300;font-size:300px;letter-spacing:-.05em;line-height:.9;color:var(--cream);font-variation-settings:"opsz" 144}
+.big small{display:block;font-family:var(--font-body);font-size:24px;letter-spacing:0;font-weight:400;margin-top:14px;max-width:420px;line-height:1.35}
+.prog{position:fixed;left:0;top:38px;width:4px;background:var(--burg);z-index:40;height:0}
+/* decade bars */
+.bars{position:relative;height:300px;margin-top:26px}
+.bars .zero{position:absolute;left:0;right:0;top:218px;height:2px;background:var(--deep);opacity:.55}
+.bar{position:absolute;bottom:82px;width:52px;transform-origin:50% 100%;transform:scaleY(0);transition:transform .9s cubic-bezier(.23,1,.32,1)}
+.bar.neg{top:218px;bottom:auto;transform-origin:50% 0}
+.on .bar{transform:scaleY(1)}
+.bar span{position:absolute;left:-10px;right:-10px;text-align:center;font:600 15px var(--font-body);color:var(--deep)}
+.bar.pos span{top:-22px}.bar.neg span{bottom:-22px}
+.bar i{position:absolute;left:-10px;right:-10px;font:normal 13px var(--font-body);text-align:center;color:#3d4a3f;top:calc(100% + 10px)}
+.bar.neg i{top:-70px}
+/* farmland bar */
+.stack{display:flex;height:64px;margin-top:30px;transform-origin:0 50%;transform:scaleX(0);transition:transform .9s cubic-bezier(.23,1,.32,1)}
+.on .stack{transform:scaleX(1)}
+.stack div{height:100%}
+.leg{margin-top:20px;display:grid;gap:11px;font-size:17px}
+.leg div{display:flex;align-items:center;gap:12px}.leg i{width:20px;height:20px;flex:none}.leg b{margin-left:auto;font-weight:600}
+/* irrigation illustration */
+.irr{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.col h4{font-family:var(--font-head);font-weight:600;font-size:19px;margin-bottom:8px}
+.col p{font-size:15px;line-height:1.35;margin-top:10px;color:#2b3a30}
+.cs{position:relative;width:100%;height:290px;background:#CFE0E8;overflow:hidden}
+.cs .soil{position:absolute;left:0;right:0;top:112px;bottom:0;background:var(--earth)}
+.cs .grass{position:absolute;left:0;right:0;top:104px;height:10px;background:var(--moss)}
+.cs .plant{position:absolute;left:50%;margin-left:-3px;top:50px;width:6px;height:56px;background:var(--forest)}
+.cs .leaf{position:absolute;top:44px;width:30px;height:15px;background:var(--forest)}
+.cs .leaf.a{left:50%;margin-left:-32px;border-radius:15px 0 15px 0}.cs .leaf.b{left:50%;margin-left:2px;border-radius:0 15px 0 15px}
+.cs .root{position:absolute;left:50%;margin-left:-3px;top:112px;width:6px;height:70px;background:#C9B79A}
+.cs .root:before,.cs .root:after{content:"";position:absolute;top:30px;width:34px;height:4px;background:#C9B79A}
+.cs .root:before{right:3px;transform:rotate(-24deg);transform-origin:100% 50%}.cs .root:after{left:3px;transform:rotate(24deg);transform-origin:0 50%}
+.cs .wet{position:absolute;left:50%;top:112px;width:150px;height:130px;margin-left:-75px;background:#2D6C86;opacity:0;border-radius:0 0 75px 75px;transform-origin:50% 0;transform:scale(.2)}
+.cs .drop{position:absolute;width:6px;height:11px;background:#2D6C86;border-radius:3px 3px 6px 6px;opacity:0}
+.cs .film{position:absolute;left:0;width:100%;top:108px;height:7px;background:#2D6C86;opacity:0;transform:translateX(-100%)}
+.cs .pipe{position:absolute;left:50%;margin-left:6px;top:6px;width:28px;height:7px;background:var(--deep)}
+.on .a1 .drop{animation:fall 6s linear infinite}
+.on .a1 .film{animation:flow 6s ease-in infinite}
+.on .a1 .wet{animation:wetA 6s ease-out infinite}
+.on .a2 .drop{animation:fall2 6s ease-in infinite}
+.on .a2 .wet{animation:wetB 6s ease-out infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(0)}6%{opacity:1}30%{opacity:1;transform:translateY(100px)}34%,100%{opacity:0;transform:translateY(100px)}}
+@keyframes flow{0%,26%{opacity:0;transform:translateX(-100%)}32%{opacity:.9;transform:translateX(-100%)}70%{opacity:.9;transform:translateX(100%)}78%,100%{opacity:0;transform:translateX(100%)}}
+@keyframes wetA{0%,30%{opacity:0;transform:scale(.2)}45%,85%{opacity:.5;transform:scale(.38,.22)}100%{opacity:0}}
+@keyframes fall2{0%{opacity:0;transform:translateY(0)}8%{opacity:1}26%{opacity:1;transform:translateY(100px)}30%{opacity:0;transform:translateY(100px)}58%{opacity:0;transform:translateY(0)}64%{opacity:1}82%{opacity:1;transform:translateY(100px)}86%,100%{opacity:0;transform:translateY(100px)}}
+@keyframes wetB{0%,24%{opacity:0;transform:scale(.2)}50%{opacity:.6;transform:scale(.7,.6)}80%{opacity:.62;transform:scale(1,.92)}100%{opacity:0;transform:scale(1,.92)}}
+.srcs{columns:2;column-gap:36px;font-size:15.5px;line-height:1.5;margin-top:16px}
+.srcs div{break-inside:avoid;margin-bottom:8px}
+.panel>*,.sheet>*{transition:opacity .2s ease-out,transform .2s ease-out}
+.slide:not(.on) .panel>*{opacity:0;transform:translateY(10px)}
+.slide.on .panel>*{transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}
+.slide.on .panel>*:nth-child(2){transition-delay:70ms}.slide.on .panel>*:nth-child(3){transition-delay:140ms}
+
+.bgl{position:absolute;inset:0;z-index:1;background:var(--deep)}
+.bg1{position:absolute;inset:0;opacity:0;visibility:hidden}
+.bg1::after{content:"";position:absolute;inset:0;background:var(--deep);opacity:.22}
+.bg1.dk::after{opacity:.5}
+.bg1 .ph{position:absolute;inset:0;background-size:cover;background-position:center;will-change:transform}
+#ash{position:absolute;inset:0;z-index:2;background:#777;mix-blend-mode:saturation;opacity:.85;pointer-events:none}
+#tree{position:absolute;left:0;top:0;width:1440px;height:900px;z-index:3;pointer-events:none}
+#leaves{position:absolute;left:0;top:0;width:1440px;height:900px;z-index:150;pointer-events:none}
+.slide{z-index:10}
+.big{left:40px;top:70px;font-size:230px}
+.panel{left:40px;width:600px;padding:34px 40px 32px}
+.panel.r{left:auto;right:40px}
+.panel h2{font-size:40px;margin-bottom:14px}
+.panel p{font-size:18.5px;line-height:1.5}
+.panel .fact{font-size:14px}
+.panel.wide{width:740px;left:40px}
+.sheet{right:40px}
+.sheet path.skl{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 1.8s cubic-bezier(.6,0,.2,1)}
+.on .sheet path.skl{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.sheet path.skl{stroke-dashoffset:0;transition:none}}
+</style></head><body>
+<div class="prog" id="prog"></div>
+<h1 style="position:absolute;width:2px;height:2px;overflow:hidden;clip-path:inset(50%)">Ekološka svijest</h1>
+<div class="runway"></div>
+<div class="stage" id="stage">
+<div class="bgl" id="bgl"><div class="bg1"><div class="ph" style="background-image:url(img/eko_durmitor.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_bobotov.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_prokletije.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_pond.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_bobotov.jpg);background-position:30% 40%"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_sedlo.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_skadar.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_biogradska.jpg);"></div></div><div class="bg1"><div class="ph" style="background-image:url(img/eko_durmitor.jpg);background-position:70% 50%"></div></div><div class="bg1 dk"><div class="ph" style="background-image:url(img/eko_prokletije.jpg);"></div></div></div><div id="ash"></div><canvas id="tree" width="1440" height="900"></canvas>
+<nav class="band" aria-label="Glavna navigacija" style="z-index:200"><span class="mark">GeoSavjet</span><ul><li>Pametna poljoprivreda</li><li>Poslovna lokacija</li><li>Solarni potencijal</li><li>Monitoring kvaliteta vode</li><li class="on">Ekološka svijest</li></ul><span class="lang">Crna Gora</span></nav>
+<section class="slide" data-i="0"><div class="big">1991<small>Žabljak, 20. septembar, Deklaracija o ekološkoj državi</small></div><div class="panel "><h2>Ekološka država na papiru, a na terenu imamo posla</h2><p>Pamtimo 1991. i Žabljak, kad je Skupština proglasila Crnu Goru ekološkom državom, i to još stoji u prvom članu Ustava, ali ako se malo provozaš van grada, vidjećeš da jedno je ono što piše, a drugo ono što ostavljamo iza sebe. Ništa nam ne stiže na tacni, ni lijepa zemlja ni čista rijeka, pa zato krećemo od iskrenosti: titula je obaveza, a ne nagrada.</p></div></section><section class="slide" data-i="1"><div class="panel r"><h2>Prije nego što sadiš, pogledaj šta kaže podatak</h2><p>Kad god razmišljaš gdje bi loza, maslina ili voćka najbolje uspijevali, lako je pogriješiti ako se oslanjaš samo na osjećaj, zato GeoSavjet gleda satelitske snimke, visinski model i klimu i slaže ih u kartu zona sa objašnjenjem. Odluka je ipak tvoja, mi samo palimo svjetlo da vidiš dalje.</p><p class=fact><b>Oko 1,39 miliona ćelija</b>, svaka velika jedan hektar, unutar granica 23 opštine. Naši podaci.</p></div></section><section class="slide" data-i="2"><div class="panel "><h2>Karta ne zna sve, i to ćemo ti reći odmah</h2><p>Svaka oznaka na karti je ili stvaran podatak ili procjena, a zona je tek početak razmišljanja, jer satelit ne vidi tlo, vlasništvo ni lokalni mraz. Kolašin je dobar primjer: kad smo uklonili kanjone u kojima se hladan vazduh zadržava, od dvije zone za vinograde i masline nije ostala niti jedna, i radije ćemo ti to priznati nego te ostaviti da saznaš praksom.</p></div></section><section class="slide" data-i="3"><div class="panel "><h2>Njiva je malo, a livada mnogo</h2><p>Od poljoprivredne površine koja se koristi, čak 94,6 odsto čine livade i pašnjaci, a oranice samo 2,7 odsto, i kad to vidiš na jednom mjestu, jasno je zašto je svaka plodna ravnica dragocjena. Zemlja koja može da rodi nije za bacanje, ni doslovno ni u prenesenom smislu, a znamo da se baš na rubovima naših gradova nekad gomila ono što nam više ne treba, deponije smeća.</p><p class="fact">Rečenica o deponijama je naše zapažanje sa terena, bez brojke.</p></div>
+ <div class="sheet"><h2>Šta se u Crnoj Gori koristi za poljoprivredu</h2><p class="cap">Udio u korišćenoj poljoprivrednoj površini, 2023. godine (263.522 hektara).</p>
+  <div class="stack"><div style="width:94.6%;background:var(--moss)"></div><div style="width:2.7%;background:var(--burg)"></div><div style="width:2%;background:var(--forest)"></div><div style="width:.7%;background:#B58585"></div></div>
+  <div class="leg"><div><i style="background:var(--moss)"></i>Livade i pašnjaci<b>94,6 %</b></div><div><i style="background:var(--burg)"></i>Oranice<b>2,7 %</b></div><div><i style="background:var(--forest)"></i>Trajni zasadi<b>2 %</b></div><div><i style="background:#B58585"></i>Bašte<b>0,7 %</b></div></div>
+  <p class="src">MONSTAT, prema Četvrtom nacionalnom izvještaju o klimi (2024), str. 70. Satelit na cijeloj teritoriji nalazi oko 1,3 % njiva, a to je udio u ukupnoj površini zemlje.</p></div></section><section class="slide" data-i="4"><div class="panel "><h2>Posljednja decenija bila je najtoplija</h2><p>Od osamdesetih svaka decenija je bila toplija od prethodne, a u posljednjoj punoj deceniji prosječna temperatura bila je 1,7 °C iznad one iz perioda od 1961. do 1990. Čovjek se brzo navikne da je “ovog ljeta vruće”, ali loza, maslina i voćke ne mogu da se naviknu preko noći, zato su naše karte uključile i klimu.</p></div>
+ <div class="sheet"><h2>Koliko je toplije nego u periodu 1961 do 1990</h2><p class="cap">Odstupanje prosječne godišnje temperature, u °C, po deceniji.</p><div class="bars" id="bars"></div>
+  <p class="src">Hidrometeorološki i seizmološki zavod, prema izvještaju iz 2024, tabela 48. Posljednji stub su samo tri godine, 2021 do 2023.</p></div></section><section class="slide" data-i="5"><div class="panel "><h2>Rijeke na sjeveru zaslužuju bolje od đubreta na obali</h2><p>Ko je išao uz neku od naših sjevernih rijeka, vidio je koliko smeća završi na njenim obalama, pa kad dođe kiša ili otapanje snijega, odnese ga voda i nastavlja dalje niz tok. Voda je ono što nam stvarno daje život, a toplije godine će tražiti još više nje, zato izvještaj preporučuje navodnjavanje kap po kap i skupljanje vode u kišnijim periodima, jer svaka kap računa.</p><p class=fact>Izvor za navodnjavanje: Četvrti izvještaj, str. 281, 283 i 284. Rečenica o smeću na obalama je naše zapažanje sa terena.</p></div><div class="sheet" style="height:560px;top:80px"><h2>Kuda ide voda</h2><div class="irr">
+ <div class="col"><h4>Pljusak</h4><div class="cs a1"><div class="soil"></div><div class="grass"></div><div class="plant"></div><div class="leaf a"></div><div class="leaf b"></div><div class="root"></div><div class="wet"></div><div class="film"></div>
+  <i class="drop" style="left:30%;top:8px;animation-delay:0s"></i><i class="drop" style="left:46%;top:2px;animation-delay:.25s"></i><i class="drop" style="left:62%;top:10px;animation-delay:.12s"></i><i class="drop" style="left:78%;top:4px;animation-delay:.35s"></i><i class="drop" style="left:14%;top:6px;animation-delay:.2s"></i></div>
+  <p>Zemlja ne stigne da upije sve, pa dio vode otekne površinom.</p></div>
+ <div class="col"><h4>Kap po kap</h4><div class="cs a2"><div class="pipe"></div><div class="soil"></div><div class="grass"></div><div class="plant"></div><div class="leaf a"></div><div class="leaf b"></div><div class="root"></div><div class="wet"></div><i class="drop" style="left:50%;margin-left:17px;top:14px"></i></div>
+  <p>Voda polako ide uz korijen i ostaje tamo gdje biljci treba.</p></div></div>
+ <p class="src">Ilustracija prema preporukama iz Četvrtog nacionalnog izvještaja, str. 281, 283 i 284.</p></div></section><section class="slide" data-i="6"><div class="panel "><h2>Skadarsko jezero diše s godišnjim dobima</h2><p>Najveće jezero na Balkanu mijenja površinu od 360 do 500 kvadratnih kilometara, zavisno od kiše i godišnjeg doba, a tri petine pripadaju nama. Zato ga treba čuvati kao nešto što nam je povjereno, a ne kao nešto što nam pripada. Na karti ćeš vidjeti naš okvir jezera iz modula za vodu, i važno je da znaš da je to naša linija, a ne zvanična površina.</p><p class="fact">Izvor: izvještaj iz 2024, str. 55, 58 i 98. Stvarni podaci.</p></div>
+ <div class="sheet skadar"><h2>Skadarsko jezero u posljednje tri godine</h2><p class="cap">Naša linija: površina vode u našem referentnom okviru, mjesečni medijan, u km². To je naš okvir, a ne zvanična površina jezera.</p>
+  <svg id="sk" width="488" height="230" viewBox="0 0 488 230" role="img" aria-label="Površina vode Skadarskog jezera, 36 mjeseci" style="display:block;margin-top:10px;overflow:visible"></svg>
+  <p class="src">Sentinel-2, naš izračun iz modula Monitoring kvaliteta vode, od oktobra 2023. do septembra 2026.</p></div></section><section class="slide" data-i="7"><div class="panel "><h2>Šuma je naše bogatstvo, a divlje deponije naša rana</h2><p>Šuma pokriva oko 59 odsto zemlje, a 13,41 odsto teritorije je pod zaštitom, uključujući pet nacionalnih parkova, i to je razlog da budemo ponosni. Ali isto tako je istina da se van gradova na previše mjesta bacaju stare stvari i otpad tamo gdje im nije mjesto, a požari su ostavili ožiljke, jer je od 2005. do 2015. bilo oko 800 velikih, koji su oštetili više od 18.000 hektara šume. Naša karta pokazuje gdje je šuma, a gdje će gorjeti ne može da kaže.</p><p class=fact>Izvor: izvještaj iz 2024, str. 41 i 60. Rečenica o divljim deponijama je naše zapažanje, bez brojke.</p></div></section><section class="slide" data-i="8"><div class="panel r"><h2>Šta možeš ti, a šta možemo svi zajedno</h2><p>Veliki problemi počinju malim navikama, pa i promjena može da krene od jedne osobe koja ne baci kesu pored puta i odnese je do kontejnera. Ako obrađuješ zemlju, biraj sorte koje bolje podnose vrućinu i đubri onoliko koliko treba, a prije bilo koje sadnje uzmi uzorak zemlje i pitaj savjetodavnu službu, jer odluku o sadnji ne treba prepustiti samo karti. Zemlja nam nije data da je potrošimo, nego da je ostavimo bolju nego što smo je našli.</p><p class=fact>Prve dvije preporuke su iz izvještaja (str. 281 i 283), a savjet o uzorku zemlje je naš.</p></div></section><section class="slide" data-i="9"><div class="panel wide"><h2>Izvori, zahvalnice i jedno obećanje</h2><p>Svaka brojka na ovim stranama ima izvor i naše račune možeš provjeriti, a konačnu odluku o sadnji uvijek donosi čovjek. Mala smo zemlja, ali upravo zato svaki korak ima težinu, i obećavamo da ćemo raditi koliko možemo da titula ekološke države jednog dana bude istina, a ne samo rečenica u Ustavu.</p><div class="srcs"><div>Ministarstvo ekologije, održivog razvoja i razvoja sjevera, Četvrti nacionalni izvještaj o klimi, 2024.</div><div>Evropska agencija za životnu sredinu, Europe's environment 2025: Montenegro.</div><div>Vlada Crne Gore, 20 godina ekološke države.</div><div>ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM, Sentinel-2, WorldClim.</div><div>Granice: geoBoundaries, OpenStreetMap contributors (ODbL).</div><div>Fotografije: Wikimedia Commons, spisak autora i licenci je u design/photo-credits-web.md.</div></div></div></section>
+<canvas id="leaves" width="1440" height="900"></canvas>
+<div class="geo-slot" style="z-index:180"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-ekoloska" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip1"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
+.geo:active{ transform:scale(.95); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip1)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+</div>
+</div>
+<script>// Ekološka svijest, v4: scroll story with a tree that heals and leaves that cover the screen between slides.
+// Everything is driven by one number p (0 to 9): the slide position. ?at=2.5 pins p for screenshots.
+(()=>{
+const N=10,W=1440,HH=900;
+const $=s=>document.querySelector(s);
+const slides=[...document.querySelectorAll('.slide')];
+const bgs=[...document.querySelectorAll('.bg1')];
+const ash=$('#ash'),prog=$('#prog'),tc=$('#tree'),lc=$('#leaves');
+const dpr=Math.min(2,window.devicePixelRatio||1);
+[tc,lc].forEach(c=>{c.width=W*dpr;c.height=HH*dpr});
+const tx=tc.getContext('2d'),lx=lc.getContext('2d');
+const manual=new URLSearchParams(location.search).get('at');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t)));
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const dark=(h,f)=>rgb(hex(h).map(v=>Math.round(v*f)));
+
+// ---- story curves ----
+const HEALTH=[0,.1,.2,.3,.38,.5,.62,.75,.88,1];      // tree health at each slide
+const TX=[.80,.20,.80,.50,.50,.50,.50,.80,.20,.82];  // tree x (share of width) at each slide, opposite the text panel
+function health(p){const k=Math.min(N-2,Math.floor(p));return lerp(HEALTH[k],HEALTH[k+1],sm((p-k-.4)/.6))}
+function treeX(p){if(RM)return W*TX[Math.round(p)];const k=Math.min(N-2,Math.floor(p));return W*lerp(TX[k],TX[k+1],sm((p-k-.25)/.75))}
+
+// ---- the tree: generated once, drawn as a function of health ----
+const MAXD=7,R=rng(7),nodes=[];
+function mk(par,depth,ang,len,w,birth){
+  const n={par,depth,ang,len,w,birth,kids:[],ph:R()*6.28,broken:false,leafStart:.25+R()*.5,dry:R()<.12,leaves:[],fruit:false,v:Math.floor(R()*4),bend:(R()-.5)*(depth?22:6)};
+  nodes.push(n);if(par)par.kids.push(n);return n}
+// a leader that keeps going up and shorter side branches, so the crown is lopsided like a real tree
+function grow(n){
+  if(n.depth>=MAXD)return;
+  const d=n.depth,side=R()<.5?-1:1;
+  n.broken=(d===3||d===4)?R()<.25:(d===2?R()<.08:false);
+  let specs;
+  if(d===0)specs=[[-side*(22+R()*10),.78,.74],[side*(3+R()*8),.85,.78],[side*(24+R()*12),.7,.64]];
+  else if(R()<.18)specs=[[-side*(30+R()*16),.54,.55],[side*(5+R()*10),.74,.7],[side*(30+R()*16),.56,.55]];
+  else specs=[[side*(5+R()*12),.76,.7],[-side*(26+R()*22),.56,.55]];
+  for(const [a,lf,wf] of specs){
+    const dd=d+1;
+    let birth=dd<=5?0:dd===6?.12+R()*.08:.38+R()*.08;
+    if(n.broken)birth=Math.max(birth,.28+R()*.1);
+    const c=mk(n,dd,a,n.len*lf*(.9+R()*.2),n.w*wf,birth);
+    if(dd>=5){const cnt=dd===5?1:dd===6?2:3;for(let i=0;i<cnt;i++)c.leaves.push({t:.45+R()*.55,side:(R()<.5?-1:1)*(2+R()*7),ang:(R()<.5?-1:1)*(25+R()*55)*Math.PI/180,size:11+R()*7})}
+    if(dd===MAXD&&R()<.15)c.fruit=true;
+    grow(c);
+  }
+}
+const root=mk(null,0,0,165,34,0);grow(root);
+
+const BARK0=[106,98,88],BARK1=[78,54,42];
+const AUT=['#a8872f','#b08a3c','#9a7a35','#a8782f'].map(hex),GRN=['#4f8a4a','#3f7a45','#6a9a4e','#2f6a3f'].map(hex),DEEP=['#2f6a3f','#27593a','#3a7545','#1f4d3a'].map(hex);
+let G; // per-frame leaf groups
+function rec(n,x,y,absAng,h,t,bark){
+  const g=n.birth<=0?1:cl((h-n.birth)/.2);if(g<=0)return;
+  const eg=g*g*(3-2*g);
+  const rel=n.depth===0?0:n.ang*(1+(1-h)*.5)+Math.sign(n.ang||1)*(1-h)*3.5*n.depth;
+  const sw=RM?0:Math.sin(t*.9+n.ph)*(.3+h*1.2)*(n.depth/MAXD);
+  const aa=absAng+rel+sw,a=aa*Math.PI/180;
+  const aaEnd=aa+n.bend*(.5+.5*(1-h)),a2=aaEnd*Math.PI/180;       // each branch bends once, dead ones more
+  const L=n.len*(n.broken?.5:1)*eg;
+  const xm=x+Math.cos(a)*L*.5,ym=y+Math.sin(a)*L*.5;
+  const x1=xm+Math.cos(a2)*L*.5,y1=ym+Math.sin(a2)*L*.5;
+  const w0=n.w*(.45+.55*eg),hw0=w0/2,hwm=w0*.85/2,hw1=w0*.7/2;
+  tx.fillStyle=bark;
+  seg(x,y,xm,ym,hw0,hwm,a);seg(xm,ym,x1,y1,hwm,hw1,a2);
+  if(hw1>2){tx.beginPath();tx.arc(x1,y1,hw1,0,6.2832);tx.fill()}
+  if(hwm>2){tx.beginPath();tx.arc(xm,ym,hwm,0,6.2832);tx.fill()}
+  if(n.depth<=3&&hw0>3){const nx=-Math.sin(a),ny=Math.cos(a);tx.strokeStyle=G.barkDark;tx.lineWidth=1.3;tx.beginPath();tx.moveTo(x+nx*hw0*.35,y+ny*hw0*.35);tx.lineTo(x1+nx*hw1*.35,y1+ny*hw1*.35);tx.stroke()}
+  const nx=-Math.sin(a2),ny=Math.cos(a2);
+  if(n.depth>=5){
+    const dryAmt=n.dry?1-sm((h-.12)/.3):0,lf=sm((h-n.leafStart)/.25);
+    for(const l of n.leaves){
+      const px=x+(x1-x)*l.t+nx*l.side,py=y+(y1-y)*l.t+ny*l.side,rot=a+l.ang;
+      if(dryAmt>.02)G.dry.push(px,py,rot,l.size*.62*dryAmt);
+      if(lf>.02)G.live[n.v].push(px,py,rot,l.size*lf);
+    }
+    if(n.fruit&&h>.85)G.fruit.push(x1,y1,5*sm((h-.85)/.15));
+  }
+  for(const k of n.kids)rec(k,x1,y1,aaEnd,h,t,bark);
+}
+function seg(x,y,x2,y2,h0,h1,a){const nx=-Math.sin(a),ny=Math.cos(a);
+  tx.beginPath();tx.moveTo(x+nx*h0,y+ny*h0);tx.lineTo(x2+nx*h1,y2+ny*h1);tx.lineTo(x2-nx*h1,y2-ny*h1);tx.lineTo(x-nx*h0,y-ny*h0);tx.closePath();tx.fill()}
+function drawTree(h,x0,t){
+  tx.setTransform(dpr,0,0,dpr,0,0);tx.clearRect(0,0,W,HH);
+  const bark=rgb(mix(BARK0,BARK1,sm(h/.6)));
+  G={dry:[],live:[[],[],[],[]],fruit:[],barkDark:rgb(mix(BARK0,BARK1,sm(h/.6)).map(v=>Math.round(v*.72)))};
+  rec(root,x0,905,-90,h,t,bark);
+  const ell=(arr,col)=>{tx.fillStyle=col;tx.beginPath();for(let i=0;i<arr.length;i+=4){const rx=arr[i+3];tx.moveTo(arr[i]+Math.cos(arr[i+2])*rx,arr[i+1]+Math.sin(arr[i+2])*rx);tx.ellipse(arr[i],arr[i+1],rx,rx*.48,arr[i+2],0,6.2832)}tx.fill()};
+  ell(G.dry,'#7b5a35');
+  const a=sm((h-.3)/.4),b=sm((h-.75)/.25);
+  for(let v=0;v<4;v++)ell(G.live[v],rgb(mix(mix(AUT[v],GRN[v],a),DEEP[v],b)));
+  if(G.fruit.length){tx.fillStyle='#7A2230';tx.beginPath();for(let i=0;i<G.fruit.length;i+=3){tx.moveTo(G.fruit[i]+G.fruit[i+2],G.fruit[i+1]);tx.arc(G.fruit[i],G.fruit[i+1],G.fruit[i+2],0,6.2832)}tx.fill()}
+}
+
+// ---- the leaves that cover the screen between slides ----
+const DEADC=['#7a5a3c','#8c6a42','#6a4e36','#9a7448','#5a4636','#a3834f'],ALIVEC=['#3f6f4a','#5a8a4e','#8FA67A','#2f5d41','#6b9a52','#4d7f45','#3a7545','#7A2230','#79a35a','#2f6a3f','#4f8a4a','#a8b878'];
+function sprite(col){const c=document.createElement('canvas');c.width=256;c.height=116;const g=c.getContext('2d');
+  g.fillStyle=col;g.beginPath();g.moveTo(8,58);g.bezierCurveTo(70,-4,190,-4,248,58);g.bezierCurveTo(190,120,70,120,8,58);g.fill();
+  g.strokeStyle=dark(col,.7);g.lineWidth=3;g.beginPath();g.moveTo(0,58);g.lineTo(236,58);g.stroke();return c}
+const SPR_D=DEADC.map(sprite),SPR_A=ALIVEC.map(sprite);
+const leaves=[],RL=rng(31),COLS=36,ROWS=25;
+for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++)leaves.push({hx:-60+(i+RL())/COLS*(W+120),hy:-60+(j+RL())/ROWS*(HH+120),r1:RL(),r2:RL(),r3:RL(),cr:RL(),size:130+RL()*110,rot:RL()*6.28,spin:(RL()-.5)*5,ph:RL()*6.28});
+const NL=leaves.length;
+function drawLeaves(p,h){
+  lx.setTransform(dpr,0,0,dpr,0,0);lx.clearRect(0,0,W,HH);
+  if(RM)return;
+  const k=Math.floor(p);if(k<0||k>N-2)return;
+  const u=(p-k-.22)/.56;if(u<=0||u>=1)return;
+  const wind=TX[k]<.5?1:TX[k]>.5?-1:(k%2?1:-1);
+  const cx=W*TX[k],cy=470,pA=sm((h-.1)/.6);
+  for(let i=0;i<NL;i++){
+    const L=leaves[i],Hs=leaves[(i+k*307)%NL],hx=Hs.hx,hy=Hs.hy;
+    const dist=Math.min(1,Math.hypot(hx-cx,hy-cy)/1300);
+    const T=.20+.17*dist+.03*L.r1,S=Math.max(.005,T-(.14+.05*L.r2));
+    if(u<S)continue;
+    const up=wind>0?hx/W:(W-hx)/W,Lt=.56+.14*cl(up)+.06*L.r3;
+    let x,y,sc=1,rot=L.rot;
+    if(u<T){const f=(u-S)/(T-S),e=1-Math.pow(1-f,3),sx=cx+(L.r2-.5)*380,sy=cy+(L.r3-.5)*300;
+      x=lerp(sx,hx,e)+Math.sin(f*9+L.ph)*26*(1-e);y=lerp(sy,hy,e)+Math.cos(f*7+L.ph)*18*(1-e);sc=.35+.65*e;rot=L.rot+L.spin*(1-e)*2}
+    else if(u<Lt){x=hx+Math.sin(u*14+L.ph)*3;y=hy+Math.cos(u*11+L.ph)*3}
+    else{const f=cl((u-Lt)/.24),e=f*f;x=hx+wind*(1100+700*L.r2)*e+Math.sin(f*10+L.ph)*40*f;y=hy+(1100+400*L.r3)*e;rot=L.rot+L.spin*f*3;if(f>=1)continue}
+    const s=L.size*sc/256,c=Math.cos(rot)*s,d=Math.sin(rot)*s;
+    lx.setTransform(dpr*c,dpr*d,-dpr*d,dpr*c,dpr*x,dpr*y);
+    lx.drawImage(L.cr<pA?SPR_A[i%12]:SPR_D[i%6],-128,-58);
+  }
+}
+
+// ---- slides, photos, progress ----
+function paint(p){
+  const h=health(p),w=RM?.3:.04;
+  slides.forEach((s,i)=>{
+    const si=i===0?1:sm((p-(i-.51-w/2))/w),so=i===N-1?0:sm((p-(i+.51-w/2))/w),o=si*(1-so);
+    s.style.opacity=o;s.style.visibility=o>0.001?'visible':'hidden';
+    s.classList.toggle('on',Math.abs(p-i)<.5);
+    const d=cl(p-i,-1,1);
+    s.querySelectorAll('.panel,.sheet,.big').forEach(el=>{el.style.transform=RM?'none':`translateY(${(d*30).toFixed(1)}px)`});
+    const b=bgs[i];b.style.opacity=o;b.style.visibility=o>0.001?'visible':'hidden';
+    b.firstElementChild.style.transform=RM?'none':`scale(${(1.05-d*.05).toFixed(4)})`;
+  });
+  ash.style.opacity=((1-sm(h/.8))*.85).toFixed(3);
+  prog.style.height=((p/(N-1))*(innerHeight-38))+'px';
+  return h;
+}
+function render(p,t){p=cl(p,0,N-1);const h=paint(p);drawTree(h,treeX(p),t);drawLeaves(p,h)}
+
+// ---- Skadar line (36 months, web/public/data/water/series/skadarsko.json) ----
+(()=>{const sk=document.getElementById('sk');if(!sk)return;
+  const v=[214.6,227.9,223.1,223.7,223.9,222.8,221.9,218.9,214.3,214.2,213.6,216.7,218.7,219.9,222.9,223.7,223.2,223.1,222.4,218.0,214.5,213.7,213.0,213.2,215.9,219.0,222.1,225.6,224.5,223.4,221.8,217.1,213.7,212.9,212.5,212.8];
+  const WW=440,HC=176,lo=210,hi=230,X=i=>i/(v.length-1)*WW,Y=a=>8+HC-(a-lo)/(hi-lo)*HC;
+  let g='';[212,220,228].forEach(a=>g+=`<line x1="0" x2="${WW}" y1="${Y(a)}" y2="${Y(a)}" stroke="#14352A" stroke-opacity=".18"/><text x="${WW+8}" y="${Y(a)+4}" font-size="13" fill="#14352A">${a}</text>`);
+  [['2024.',3],['2025.',15],['2026.',27]].forEach(([l,i])=>g+=`<text x="${X(i)}" y="${HC+32}" font-size="13" fill="#14352A">${l}</text>`);
+  const d='M'+v.map((a,i)=>X(i).toFixed(1)+' '+Y(a).toFixed(1)).join('L');
+  sk.innerHTML=g+`<path class="skl" d="${d}" fill="none" stroke="#2D6C86" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(35)}" cy="${Y(v[35])}" r="5" fill="#2D6C86"/><text x="${X(35)-78}" y="${Y(v[35])+32}" font-size="14" font-weight="600" fill="#14352A">212,8 km²</text>`;
+})();
+
+// ---- decade bars (design/ekoloska-temperature-decades.json, NC4 table 48) ----
+(()=>{const dec=[['1961–70',.14],['1971–80',-.23],['1981–90',.09],['1991–00',.56],['2001–10',1.10],['2011–20',1.70],['2021–23',2.02]];
+  const sc=62;let h='<div class="zero"></div>';
+  dec.forEach(([l,v],k)=>{const x=k*72+6,hh=Math.abs(v)*sc;h+=`<div class="bar ${v<0?'neg':'pos'}" style="left:${x}px;height:${hh}px;background:${v<0?'#8FA67A':(v>1?'#7A2230':'#B5707A')};transition-delay:${k*90}ms"><span>${(v>0?'+':'')+String(v).replace('.',',')}</span></div><div style="position:absolute;left:${x-10}px;top:262px;width:72px;text-align:center;font-size:13px;color:#3d4a3f">${l}</div>`});
+  document.getElementById('bars').innerHTML=h})();
+
+// ---- drive ----
+if(manual!==null){document.querySelector('.runway').style.height='900px';render(parseFloat(manual),2.0)}
+else{
+  let P=0;const f=()=>{P=cl(scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*(N-1),0,N-1)};
+  addEventListener('scroll',f,{passive:true});f();
+  if(RM){const once=()=>{f();render(P,0)};addEventListener('scroll',once,{passive:true});once()}
+  else{const loop=now=>{render(P,now/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+})();
+</script>
+<script src="geo-sat.js"></script>
+</body></html>
