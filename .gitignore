@@ -40,3 +40,11 @@ backend/data/index.sqlite
 backend/data/*.sqlite-journal
 backend/data/trace.jsonl
 backend/data/*.log
+# GEO retrieval upgrade: v2 index and downloaded reranker models (rebuild / re-download, see backend/README.md)
+backend/data/index_v2.sqlite*
+backend/data/models/
+backend/evals/reports/*.tmp
+
+# design previews: generated images and screenshots (rebuild with design/previews/build_images.py and render.sh)
+design/previews/img/
+design/previews/shots/

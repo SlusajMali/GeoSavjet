@@ -84,3 +84,16 @@ tutor, not just the letters "GEO". It lives bottom-left (icon, about 56 px) and 
 - Plan: do the new worlds as static HTML design previews (design only, not app code) that Vasilije opens in the
   browser and approves, and use the few Figma calls for the GEO character and one overview frame, if the month resets
   or a new account is connected. UI app code still starts only after he approves the looks.
+
+## 8. Round 5 (2026-10-31): previews replace Figma, bans, satellite GEO
+
+- Vasilije's feedback: the Figma v2 screens looked AI-made. His ban list is now in `CLAUDE.md` section 1 (no glass, no soft
+  radius, no pure white, no Inter/Geist/Space Grotesk, no short negation sentences, and so on).
+- Rule he gave: colours from the palette images, hero layout from the layout images, then compare with the "_example" images.
+- Worlds are redone as static HTML previews in `design/previews/` (solarni, voda, poslovna, ekoloska, geo). Figma is kept for the final handoff.
+- Fonts: Solarni Bricolage Grotesque, Voda Archivo (expanded), Poslovna Schibsted Grotesk, Ekološka Fraunces + Newsreader.
+- Poslovna ground is a cool paper `#E9EEF9` (not pure white); shapes use sharp diagonal chamfers, not soft radii.
+- GEO is the satellite from `Layouts, pallets, designs/GEO_rag.jpg`, redrawn as `design/geo-character/geo-sat.svg` (same peach body,
+  blue wings, antenna dish, blush). Wings, dish and blush take the section accent. Hover: wings open, wide smile, eyes follow the
+  pointer, dish wiggles. Click: three signal arcs leave the dish. States: listening, thinking, answering, refusing, error.
+  The old robot (`geo.svg`) stays in the folder as history.

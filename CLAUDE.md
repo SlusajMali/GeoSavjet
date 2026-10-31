@@ -35,6 +35,19 @@
       frontend-design will fine-tune them. The user approves the look before code.
     - Avoid generic AI-dashboard habits: neon, glow, emoji icons, every section in a
       rounded card, rainbow charts with legends, template-looking layouts.
+    - NEVER in the new section worlds (user, 2026-10-31): harsh gradients, lucide icons, pure
+      white backgrounds, rainbow colouring, drop shadows on everything, three feature cards in a
+      row, emojis, liquid glass / glass panels, em dashes, Inter / Geist / Space Grotesk fonts,
+      colour stripes, fake testimonials, bento grids, terminal windows, "it's not X, it's Y" and
+      other short negation sentences, checkmark bullets, pricing tiers, soft corner radius,
+      purple and black, skeleton loaders, radial orbs, dot grids, sparkle icons, animated arrows,
+      hover animations on everything, neon, basic pastel. Text must contrast strongly with its
+      background. Copy: relaxed, medium-long sentences with commas, concise overall, Vasilije's voice.
+    - Per-section worlds: take COLOURS from his palette images, take the hero LAYOUT from his layout
+      images, then compare with the "_example" images and aim for their look. Previews live in
+      design/previews (static HTML). GEO is the cute satellite from "GEO_rag.jpg"
+      (design/geo-character/geo-sat.svg): section-coloured wings, eyes follow the pointer, wings
+      open and it smiles on hover, signal arcs on click.
     - Animations are wanted and should feel polished: smooth scroll between full-screen
       sections, the cloud-curtain search transition (see user flow), map zoom. Keep each
       one purposeful; performance on a normal laptop matters.
@@ -87,6 +100,17 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-10-31 (late, Gate 2 round 5): Vasilije found the Figma v2 screens "looked AI" (see the NEVER list in
+  section 1). Redone as static HTML previews in design/previews (no Figma calls; Figma account has ~7 of 20 calls
+  left, keep for final handoff): solarni (Sinjajevina photo toned plum/rose, thick heading, solar blocks on the
+  real slopes), voda (marquee over dark teal Piva photo, no glass, real Skadar 36-month line), poslovna (Wacaco-like
+  shaped panels: title top-left, dark-blue Podgorica map top-right, photo + A/B/C bottom, GEO product bottom-right),
+  ekoloska (real scroll story, 10 slides, crossfade + push-in, irrigation cross-section animation). Text of all ten
+  Ekološka slides is in design/ekoloska-svijest-tekst.md for his corrections. GEO is now the satellite from
+  GEO_rag.jpg (geo-sat.svg). A subagent is upgrading the GEO RAG (hybrid FTS5+vectors, rerank, query rewrite, retrieval
+  eval); its files are uncommitted until it reports. NOTE: "people in catchment" for Podgorica centre shows about 990,
+  which looks too low for 500 m: check the WorldPop aggregation before showing that number. Waiting for his feedback;
+  UI code still waits for Gate 2.
 - STATUS 2026-10-31 (end of session, orchestrated by subagents): data/analysis layers for three new nav
   sections are built, tested and committed on `feature/v2`, with NO UI yet (UI waits for Gate 2 approval):
   Poslovna lokacija (web/src/analysis/location.ts, 6 business types, H3 r8/r9), Solarni potencijal

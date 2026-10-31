@@ -1,0 +1,20 @@
+<!doctype html><html lang="bs"><head><meta charset="utf-8"><title>GEO satelit, hover i klik</title><meta name="viewport" content="width=1440">
+<link rel="stylesheet" href="common.css">
+<style>:root{--font-body:system-ui,sans-serif;--ink:#fff;--ground:#16304B;--page:#16304B}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:34px}.c{text-align:center;color:#E8F3F9;font-size:15px;width:220px}.c svg{width:220px;height:151px;display:block;margin:0 auto 8px}
+.t{position:absolute;left:0;right:0;text-align:center;color:#E8F3F9;font-size:17px}</style></head><body>
+<div class="stage">
+<p class="t" style="top:40px">Pet dijelova aplikacije, isti GEO, različita boja krila, antene i rumenila</p>
+<div class="row" style="top:90px">
+<div class="c"><!--GEO sec-agri-->poljoprivreda</div><div class="c"><!--GEO sec-poslovna-->poslovna lokacija</div><div class="c"><!--GEO sec-solarni-->solarni potencijal</div><div class="c"><!--GEO sec-voda-->voda</div><div class="c"><!--GEO sec-ekoloska-->ekološka svijest</div></div>
+<p class="t" style="top:330px">Isto, kad je miš iznad njega (krila se otvore, širi osmijeh, oči prate miš)</p>
+<div class="row" style="top:380px">
+<div class="c"><!--GEO sec-agri-->hover</div><div class="c"><!--GEO sec-poslovna-->hover</div><div class="c"><!--GEO sec-solarni-->hover</div><div class="c"><!--GEO sec-voda-->hover</div><div class="c"><!--GEO sec-ekoloska-->hover</div></div>
+<p class="t" style="top:620px">Stanja: sluša, razmišlja, odgovara, odbija, greška</p>
+<div class="row" style="top:670px">
+<div class="c"><!--GEO sec-agri-->sluša</div><div class="c"><!--GEO sec-agri-->razmišlja</div><div class="c"><!--GEO sec-agri-->odgovara</div><div class="c"><!--GEO sec-agri-->odbija</div><div class="c"><!--GEO sec-agri-->greška</div></div></div>
+<script>
+const rows=document.querySelectorAll('.row');
+rows[1].querySelectorAll('.geo').forEach(g=>g.classList.add('is-hover'));
+['is-listening','is-thinking','is-answering','is-refusing','is-error'].forEach((c,i)=>{const g=rows[2].querySelectorAll('.geo')[i];g.classList.remove('is-idle');g.classList.add(c)});
+</script><script src="geo-sat.js"></script></body></html>
