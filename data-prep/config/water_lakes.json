@@ -1,0 +1,20 @@
+{
+  "_note": "Lakes and reservoirs for Monitoring kvaliteta vode. Polygons come from OpenStreetMap (natural=water) matched by name inside bbox [west, south, east, north]. outer_m (optional, default 100) = how far the reference area for water extent reaches beyond the shore (small forest lakes use less, because forest shade and snow look like water). inner_m = how far the core (where chlorophyll/turbidity proxies are read) is pulled in from the shore, to avoid mixed land/water pixels. scale_m = pixel size used for the Earth Engine statistics (coarser for the biggest lake to keep requests small). All of this is a builder choice, not an official list.",
+  "outer_m": 100,
+  "lakes": [
+    {"id": "skadarsko", "label": "Skadarsko jezero", "kind": "prirodno jezero", "region": "Podgorica, Bar, Cetinje (crnogorski dio)", "osm_name": "Skadarsko jezero", "bbox": [19.0, 42.0, 19.55, 42.4], "inner_m": 100, "scale_m": 40, "clip_to_country": true},
+    {"id": "pivsko", "label": "Pivsko jezero", "kind": "akumulacija", "region": "Plužine", "osm_name": "Pivsko jezero", "bbox": [18.7, 42.55, 19.0, 43.1], "inner_m": 30, "scale_m": 20},
+    {"id": "slano", "label": "Slano jezero", "kind": "akumulacija", "region": "Nikšić", "osm_name": "Slano jezero", "bbox": [18.8, 42.7, 19.0, 42.85], "inner_m": 30, "scale_m": 20},
+    {"id": "krupac", "label": "Krupačko jezero", "kind": "akumulacija", "region": "Nikšić", "osm_name": "Krupačko jezero", "bbox": [18.8, 42.7, 19.0, 42.85], "inner_m": 30, "scale_m": 20},
+    {"id": "vrtac", "label": "Vrtac (retencija)", "kind": "retenciono jezero", "region": "Nikšić", "osm_name": "Retencija Vrtac", "bbox": [18.8, 42.7, 19.0, 42.85], "inner_m": 30, "scale_m": 20},
+    {"id": "sasko", "label": "Šasko jezero", "kind": "prirodno jezero", "region": "Ulcinj", "osm_name": "Šasko jezero", "bbox": [19.2, 41.9, 19.45, 42.1], "inner_m": 30, "scale_m": 20},
+    {"id": "plavsko", "label": "Plavsko jezero", "kind": "prirodno jezero", "region": "Plav", "osm_name": "Plavsko jezero", "bbox": [19.9, 42.55, 20.0, 42.65], "inner_m": 30, "scale_m": 20},
+    {"id": "crno", "label": "Crno jezero (Žabljak)", "kind": "glacijalno jezero", "region": "Žabljak", "osm_name": "Crno Jezero", "bbox": [19.05, 43.12, 19.15, 43.18], "inner_m": 15, "outer_m": 30, "scale_m": 10},
+    {"id": "biogradsko", "label": "Biogradsko jezero", "kind": "glacijalno jezero", "region": "Kolašin", "osm_name": "Biogradsko jezero", "bbox": [19.55, 42.88, 19.65, 42.93], "inner_m": 15, "outer_m": 30, "scale_m": 10},
+    {"id": "liverovici", "label": "Jezero Liverovići", "kind": "akumulacija", "region": "Nikšić", "osm_name": "Jezero Liverovići", "bbox": [19.0, 42.72, 19.1, 42.77], "inner_m": 20, "outer_m": 50, "scale_m": 20}
+  ],
+  "excluded": [
+    {"id": "buljarica", "reason": "Morska obala, ne jezero: optika mora (plićak, pijesak, talasi) traži drugi postupak. Nije obuhvaćeno."},
+    {"id": "bilecko", "reason": "Većim dijelom u BiH; u crnogorskom izvodu je samo dio akvatorije. Nije obuhvaćeno."}
+  ]
+}
