@@ -60,15 +60,15 @@ Page text is Bosnian, Latin script, ijekavica. Structure labels are English.
 - **Motion:** Number counts up from 0,0 to +1,7 °C (tabular figures, 1.2 s, ease-out); a thin horizontal baseline "1961–1990" stays still while a second line rises above it (translateY).
 - **Data visual:** Preferred: bars per decade drawn from the IHMS table that NC4 prints (needs Vasilije's OK to extract it, see question 4). Fallback from our own data: the WorldClim temperature surface we already use in `climate_1km.tif`, labelled honestly as the 1960 to 1990 baseline ("kako je bilo", not "kako je sad").
 
-## Slide 6: maslina-sjever
+## Slide 6: navodnjavanje
 
-- **Headline:** Maslina se može pomjeriti prema sjeveru
-- **Body:** Državni izvještaj procjenjuje: u najtoplijem scenariju područje pogodno za maslinu raste sa 17 na 30,2 odsto kopna, prema sjeveru i većim visinama. To je scenario, ne prognoza. Naša karta prikazuje stanje danas. (35 riječi)
-- **Real fact:** Under the most intense greenhouse-gas scenario, the area suitable for olive cultivation in Montenegro could expand northward and to higher altitudes, from the current 17% to 30,2% of the land area; the same passage warns of higher irrigation needs and possible yield loss. Label: procjena (scenario from published literature, summarised in NC4).
-  - Source: NC4, section on climate impacts on crops (olive), PDF p. 283, same URL as slide 4 (accessed 2026-10-31).
-  - Note: the "2024 Agriculture and Forestry review" named in the brief could not be found by search on 2026-10-31, so it is NOT cited. See question 1.
-- **Motion:** Two bars (17% and 30,2%) grow with scaleX one after the other; the second is drawn with a dashed outline to mark it as a scenario. No future map is faked.
-- **Data visual:** Our olive suitability result for the southern coast and Zeta plain today, with a quiet arrow-line drawn northward only as an annotation. Do not render a "2050 map": we have no data for it.
+- **Headline:** Svaka kap vode računa
+- **Body:** Kiša često stigne kao pljusak i otekne prije nego dođe do korijena. Zato državni izvještaj preporučuje navodnjavanje kap po kap i skupljanje vode u kišnijim periodima. Toplije godine znače veću potrebu za vodom. (35 riječi)
+- **Real fact:** NC4 warns of higher irrigation needs under warmer scenarios and lists efficient irrigation, drainage and water collection during wetter periods, and drip irrigation for vines, as farm measures; it also notes that water is often lost through surface runoff before it infiltrates to root depth. Label: stvarni podaci (recommendations and observations of the report authors, not our own advice).
+  - Source: NC4, PDF pp. 281, 283 and 284, same URL as slide 4 (accessed 2026-10-31). Slide 9 reuses the measures list; keep slide 9 on soil sampling and fertiliser so the two do not repeat.
+  - **Changed 2026-10-31 on Vasilije's decision:** the olive-moves-north slide (17% to 30,2%) was dropped because olives do not survive northern winters (frost below 0 °C). No olive-north claim is made anywhere on the page.
+- **Motion:** A single drop line: a thin vertical line draws down (stroke-dashoffset) to a root-depth marker while the runoff curve peels away to the side; no counting.
+- **Data visual:** None invented. Quiet diagram only (surface, root zone, runoff arrow), drawn from the NC4 sentence; optional small crop of our result map labelled "navodnjavanje nije uračunato u ocjenu".
 
 ## Slide 7: voda
 
@@ -94,7 +94,7 @@ Page text is Bosnian, Latin script, ijekavica. Structure labels are English.
 ## Slide 9: sta-mozete-vi
 
 - **Headline:** Šta može zemljoradnik, a šta svako od nas
-- **Body:** Zemljoradnik: navodnjavanje kap po kap, skupljanje vode u kišnijim periodima, sorte otpornije na vrućinu. Svako: prije sadnje uzmite uzorak zemlje i pitajte savjetodavnu službu, a đubrivo sipajte tek koliko treba. (33 riječi)
+- **Body:** Zemljoradnik: sorte otpornije na vrućinu i đubrivo tek koliko treba. Svako: prije sadnje uzmite uzorak zemlje i pitajte savjetodavnu službu, a odluku o sadnji ne prepuštajte samo karti. (31 riječ)
 - **Real fact:** The national climate report lists these farm measures: "improvement of irrigation systems in terms of efficient water use, drainage and water collection during wetter periods, as well as the introduction of varieties resistant to higher temperatures"; for vines it names drip irrigation. A separate EEA country profile notes extensive nitrate use in some parts of the country and a steadily increasing area under organic farming. Label: stvarni podaci (recommendations of the report authors, not our own advice).
   - Source 1: NC4, PDF pp. 281 and 283, same URL as slide 4 (accessed 2026-10-31).
   - Source 2: European Environment Agency, "Europe's environment 2025: Montenegro", published 2025-09-29, https://www.eea.europa.eu/en/europe-environment-2025/countries/montenegro/ (accessed 2026-10-31; page text is partly truncated, only complete sentences used).
@@ -140,10 +140,14 @@ Gap to close before shipping (from the rows in `design/ASSETS.md`, not invented 
 - Pesticide use per hectare (EEA): no comparison could be verified.
 - Any political comment, any "we are saving the planet" claim, any promise that the app improves yields.
 
-## Questions for Vasilije
+## Decisions by Vasilije (2026-10-31)
 
-1. The brief mentions an "Agriculture and Forestry 2024 review" on olive growing moving north. I could not find it. Do you have the link or title? Until then slide 6 uses the national climate report (17% to 30,2%, scenario).
-2. Voice: "vi" (as in the earlier draft) for all ten slides, or a warmer "ti" for this page only?
-3. Slide 3 uses our own Kolašin frost check as the honesty example. OK to show an internal result publicly, or prefer a neutral example?
-4. May I extract the decade-by-decade temperature bars from the table printed in the national report (slide 5), or do you want the simpler single +1,7 °C figure?
-5. Slide 7 needs one new Earth Engine export (Skadar water, two seasons). Build it now, or use the existing water layer as a still?
+1. Olive-north slide: dropped (olives do not suit northern winters). Replaced by slide 6 "navodnjavanje".
+2. Voice: "vi" for all ten slides, respectful and warm.
+3. Slide 3: the internal Kolašin frost check may be shown publicly.
+4. Slide 5: extract the decade-by-decade temperature bars from the NC4 table (PDF p. 251). Pending: values must be copied exactly and labelled stvarni podaci.
+5. Slide 7: use the existing water layer (Skadarsko, `web/public/data/water/`) and ESA WorldCover permanent water as a still. No new Earth Engine export now.
+
+## Story motion (brief from Vasilije, 2026-10-31)
+
+The page is a story told in the front; the rest sits behind and follows the topic so the visitor learns from it. Transitions between slides must feel seamless, "grab and go": no hard cuts, scroll carries one slide into the next. One background object (Earth, then the Montenegro outline, then the data layer for the slide) travels and transforms with scroll progress, transform and opacity only. Detailed motion spec to be written (design/motion.md) after the three open questions are answered.
