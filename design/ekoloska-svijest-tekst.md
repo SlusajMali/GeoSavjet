@@ -1,68 +1,51 @@
-# Ekološka svijest: tekst svih deset slajdova (za Vasilijevu korekturu)
+1. Ekološka država na papiru, a na terenu imamo posla
 
-Ovo je tekst koji piše na stranici, napisan opuštenije, sa dužim rečenicama i zarezima, u obraćanju sa "vi". Ispravljaj slobodno, svaku riječ. Brojke i izvori su provjereni (izvor je u zagradi), pa ako mijenjaš rečenicu, ostavi brojku.
+Pamtimo 1991. i Žabljak, kad je Skupština proglasila Crnu Goru ekološkom državom, i to još stoji u prvom članu Ustava, ali ako se malo provozaš van grada, vidjećeš da jedno je ono što piše, a drugo ono što ostavljamo iza sebe. Ništa nam ne stiže na tacni, ni lijepa zemlja ni čista rijeka, pa zato krećemo od iskrenosti: titula je obaveza, a ne nagrada.
 
-Na svakom slajdu je ista struktura: naslov, jedan pasus, a ispod ili pored njega po jedna stvarna brojka sa izvorom. Pozadina je fotografija iz Crne Gore, bez Zemlje.
+Brojka, izvor i ekran ostaju kao u fajlu (1991, Durmitor, Vlada CG, Ustav član 1).
+2. Prije nego što sadiš, pogledaj šta kaže podatak
 
-## 1. Crna Gora je ekološka država, a to piše i u Ustavu
-Skupština je 1991. u Žabljaku usvojila Deklaraciju o ekološkoj državi, a prvi član Ustava i danas kaže da je Crna Gora ekološka država, pa smo na ovim stranicama prošli kroz ono što zemlja zaista ima, šta joj prijeti i odakle je koja brojka.
-- Na ekranu: ogromna "1991" preko fotografije Durmitora, ispod "Žabljak, 20. septembar, Deklaracija o ekološkoj državi".
-- Izvor: Vlada Crne Gore, "20 years of Ecological State"; Ustav, član 1.
+Kad god razmišljaš gdje bi loza, maslina ili voćka najbolje uspijevali, lako je pogriješiti ako se oslanjaš samo na osjećaj, zato GeoSavjet gleda satelitske snimke, visinski model i klimu i slaže ih u kartu zona sa objašnjenjem. Odluka je ipak tvoja, mi samo palimo svjetlo da vidiš dalje.
 
-## 2. Na pitanje gdje, odgovor treba da dođe iz podataka
-GeoSavjet pita gdje će vinova loza, maslina ili voćka najbolje uspijevati, pa gleda satelitske snimke, visinski model i klimu, i sve to slaže u kartu zona sa objašnjenjem, a odluku, naravno, donosite vi.
-- Brojka: oko 1,39 miliona ćelija, svaka velika jedan hektar, unutar granica 23 opštine (naši podaci).
-- Na ekranu: fotografija nabranih stijena sa Bobotovog kuka, a ćelije karte se pale redom preko nje.
+Brojka (1,39 miliona ćelija, 23 opštine) i ekran ostaju.
+3. Karta ne zna sve, i to ćemo ti reći odmah
 
-## 3. Karta ima svoje granice i mi ih kažemo odmah
-Svaka oznaka na karti je ili stvarni podatak, ili procjena, ili demo, a zona je tek polazna tačka za razmišljanje, pa uz rezultat uvijek piše koliko smo sigurni i šta satelit ne može da vidi, kao što su tlo, vlasništvo i lokalni mraz.
-- Brojka: Kolašin, masline. Kad smo uklonili kanjone u kojima se hladan zrak zadržava, od dvije zone nije ostala nijedna (naši podaci, interna provjera).
-- Na ekranu: Prokletije, a ispod pasusa tri oznake (stvarni podaci, procjena, demo).
+Svaka oznaka na karti je ili stvaran podatak ili procjena, a zona je tek početak razmišljanja, jer satelit ne vidi tlo, vlasništvo ni lokalni mraz. Kolašin je dobar primjer: kad smo uklonili kanjone u kojima se hladan vazduh zadržava, od dvije zone za vinograde i masline nije ostala niti jedna, i radije ćemo ti to priznati nego te ostaviti da saznaš praksom.
 
-## 4. Njiva je malo, a livada mnogo
-Od poljoprivredne površine koja se koristi, čak 94,6 odsto čine livade i pašnjaci, a oranice samo 2,7 odsto, pa je svaka plodna ravnica dragocjena i vrijedi je birati pažljivo.
-- Brojke (MONSTAT, 2023, preko Četvrtog nacionalnog izvještaja, str. 70): livade i pašnjaci 94,6 %, oranice 2,7 %, trajni zasadi 2 %, bašte 0,7 %. Ukupno 263.522 hektara.
-- Napomena ispod: satelit na cijeloj teritoriji nalazi oko 1,3 % njiva, a to je udio u ukupnoj površini zemlje, pa se ne poredi direktno (naši podaci).
-- Na ekranu: jedan dugačak stub koji se otvori s lijeva na desno.
+Brojka i ekran ostaju.
+4. Njiva je malo, a livada mnogo
 
-## 5. Posljednja decenija bila je najtoplija
-Od osamdesetih svaka decenija je bila toplija od prethodne, a u posljednjoj punoj deceniji prosječna temperatura bila je 1,7 °C iznad one iz perioda od 1961. do 1990., što za vinovu lozu, maslinu i voćke znači drugačije uslove nego prije, zato naše karte uključuju i klimu.
-- Brojke (Hidrometeorološki zavod, izvještaj 2024, tabela 48): 1961 do 1970 +0,14; 1971 do 1980 −0,23; 1981 do 1990 +0,09; 1991 do 2000 +0,56; 2001 do 2010 +1,10; 2011 do 2020 +1,70; 2021 do 2023 +2,02.
-- Napomena: posljednji stub su samo tri godine. Izvještaj na jednom drugom mjestu za 1991 do 2000 navodi +1,1, pa koristimo samo tabelu 48.
-- Na ekranu: sedam stubova koji rastu jedan za drugim.
+Od poljoprivredne površine koja se koristi, čak 94,6 odsto čine livade i pašnjaci, a oranice samo 2,7 odsto, i kad to vidiš na jednom mjestu, jasno je zašto je svaka plodna ravnica dragocjena. Zemlja koja može da rodi nije za bacanje, ni doslovno ni u prenesenom smislu, a znamo da se baš na rubovima naših gradova nekad gomila ono što nam više ne treba, deponije smeća.
 
-## 6. Svaka kap vode računa
-Kiša često stigne kao pljusak i veliki dio otekne prije nego što dođe do korijena, zato izvještaj preporučuje navodnjavanje kap po kap i skupljanje vode u kišnijim periodima, jer će toplije godine tražiti više vode.
-- Izvor: Četvrti nacionalni izvještaj, str. 281, 283 i 284 (to su preporuke autora izvještaja, ne naš savjet).
-- Na ekranu: dva presjeka tla jedan pored drugog. Lijevo pljusak: kapi padnu, voda se razlije po površini i otekne, a samo mali dio ostane uz površinu. Desno kap po kap: jedna po jedna kap pada uz biljku i vlaga se polako širi oko korijena. Nema linija, samo ispunjeni oblici, a animacija se ponavlja svakih šest sekundi.
-- Ispod: "Ilustracija prema preporukama iz Četvrtog nacionalnog izvještaja".
+Brojke, napomena o satelitu i ekran ostaju.
+5. Posljednja decenija bila je najtoplija
 
-## 7. Skadarsko jezero diše s godišnjim dobima
-Najveće jezero na Balkanu mijenja površinu od 360 do 500 kvadratnih kilometara, zavisno od kiše i godišnjeg doba, a tri petine jezera pripadaju Crnoj Gori.
-- Izvor: izvještaj 2024, str. 55, 58 i 98 (stvarni podaci).
-- Na ekranu: fotografija meandra Rijeke Crnojevića, a nakon nje prelaz u modul Monitoring kvaliteta vode.
+Od osamdesetih svaka decenija je bila toplija od prethodne, a u posljednjoj punoj deceniji prosječna temperatura bila je 1,7 °C iznad one iz perioda od 1961. do 1990. Čovjek se brzo navikne da je “ovog ljeta vruće”, ali loza, maslina i voćke ne mogu da se naviknu preko noći, zato su naše karte uključile i klimu.
 
-## 8. Šuma je bogatstvo koje treba čuvati
-Šuma pokriva oko 59 odsto zemlje, a 13,41 odsto teritorije je pod zaštitom, uključujući pet nacionalnih parkova, dok su požari dio slike, jer je od 2005. do 2015. bilo oko 800 velikih, koji su oštetili više od 18.000 hektara šume.
-- Ispod pasusa: "Naša karta pokazuje gdje je šuma, a gdje će gorjeti ne može da kaže."
-- Izvor: izvještaj 2024, str. 41 i 60; udio šume 59,04 % je naš račun iz ESA WorldCover.
-- Na ekranu: šuma Biogradske gore.
+Brojke (tabela 48), napomena o posljednja tri godine i ekran ostaju.
+6. Rijeke na sjeveru zaslužuju bolje od đubreta na obali
 
-## 9. Šta možete vi, a šta svako od nas
-Ako obrađujete zemlju, birajte sorte koje bolje podnose vrućinu i đubrite onoliko koliko treba, a prije bilo koje sadnje uzmite uzorak zemlje i pitajte savjetodavnu službu, jer odluku o sadnji ne treba prepustiti samo karti.
-- Prve dvije preporuke su iz izvještaja (str. 281 i 283), a savjet o uzorku zemlje je naš i tako je i napisan.
-- Na ekranu: livada na Durmitoru.
+Ko je išao uz neku od naših sjevernih rijeka, vidio je koliko smeća završi na njenim obalama, pa kad dođe kiša ili otapanje snijega, odnese ga voda i nastavlja dalje niz tok. Voda je ono što nam stvarno daje život, a toplije godine će tražiti još više nje, zato izvještaj preporučuje navodnjavanje kap po kap i skupljanje vode u kišnijim periodima, jer svaka kap računa.
 
-## 10. Izvori i zahvalnice
-Svaka brojka na ovim stranama ima izvor, naše izračune možete provjeriti, a konačnu odluku o sadnji uvijek donosi čovjek.
-- Ispod: spisak izvora u dvije kolone, pa fotografije sa autorima i licencama (spisak je u `design/photo-credits-web.md`).
+Izvor za navodnjavanje: Četvrti izvještaj, str. 281, 283 i 284 (preporuke autora izvještaja). Ekran sa dva presjeka tla ostaje.
+Rečenica o smeću na obalama je naše zapažanje sa terena. Ako hoćeš, tražim joj izvor da bude potkrijepljena brojkom.
+7. Skadarsko jezero diše s godišnjim dobima
 
-## Šta sam promijenio u odnosu na prethodnu verziju
-- Rečenice su duže i sa zarezima, bez kratkih odrednica.
-- Izbačene su sve konstrukcije tipa "nije X, nego Y" i sav "šema, ne mjerenje" jezik.
-- Slajd 6 više nema vodu koja teče niz linije do korijena. Sad su dva jednostavna presjeka koji prikazuju šta izvještaj zaista kaže.
-- Sve brojke su iste kao prije.
+Najveće jezero na Balkanu mijenja površinu od 360 do 500 kvadratnih kilometara, zavisno od kiše i godišnjeg doba, a tri petine pripadaju nama. Zato ga treba čuvati kao nešto što nam je povjereno, a ne kao nešto što nam pripada. Na karti ćeš vidjeti naš okvir jezera iz modula za vodu, i važno je da znaš da je to naša linija, a ne zvanična površina.
 
-## Pitanja za tebe
-1. Da li ti odgovara obraćanje sa "vi" i ton kao u prvom slajdu?
-2. Slajd 7 je sada samo fotografija i dvije rečenice. Hoćeš li da tu ostane i naša linija Skadarskog jezera iz modula za vodu, uz napomenu da je to naš okvir, a ne zvanična površina?
+Izvor (str. 55, 58 i 98) i ekran ostaju, uz dodatak naše linije jezera.
+8. Šuma je naše bogatstvo, a divlje deponije naša rana
+
+Šuma pokriva oko 59 odsto zemlje, a 13,41 odsto teritorije je pod zaštitom, uključujući pet nacionalnih parkova, i to je razlog da budemo ponosni. Ali isto tako je istina da se van gradova na previše mjesta bacaju stare stvari i otpad tamo gdje im nije mjesto, a požari su ostavili ožiljke, jer je od 2005. do 2015. bilo oko 800 velikih, koji su oštetili više od 18.000 hektara šume. Naša karta pokazuje gdje je šuma, a gdje će gorjeti ne može da kaže.
+
+Brojke i izvori ostaju. Rečenica o divljim deponijama je naše zapažanje, bez brojke.
+9. Šta možeš ti, a šta možemo svi zajedno
+
+Veliki problemi počinju malim navikama, pa i promjena može da krene od jedne osobe koja ne baci kesu pored puta i odnese je do kontejnera. Ako obrađuješ zemlju, biraj sorte koje bolje podnose vrućinu i đubri onoliko koliko treba, a prije bilo koje sadnje uzmi uzorak zemlje i pitaj savjetodavnu službu, jer odluku o sadnji ne treba prepustiti samo karti. Zemlja nam nije data da je potrošimo, nego da je ostavimo bolju nego što smo je našli.
+
+Prve dvije preporuke iz izvještaja (str. 281 i 283), savjet o uzorku zemlje je naš. Ekran ostaje.
+10. Izvori, zahvalnice i jedno obećanje
+
+Svaka brojka na ovim stranama ima izvor i naše račune možeš provjeriti, a konačnu odluku o sadnji uvijek donosi čovjek. Mala smo zemlja, ali upravo zato svaki korak ima težinu, i obećavamo da ćemo raditi koliko možemo da titula ekološke države jednog dana bude istina, a ne samo rečenica u Ustavu.
+
+Spisak izvora i fotografije ostaju kao u fajlu.
