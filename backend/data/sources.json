@@ -1,0 +1,76 @@
+{
+  "viticulture_ijgi_2024.pdf": {
+    "title": "Viticulture in Montenegro under climate change (ISPRS Int. J. Geo-Inf. 13(8):270, 2024)",
+    "url": "https://mdpi-res.com/d_attachment/ijgi/ijgi-13-00270/article_deploy/ijgi-13-00270.pdf",
+    "topics": [
+      "kultura",
+      "pretraga",
+      "zemljiste_voda"
+    ]
+  },
+  "olive_markoc_2024.pdf": {
+    "title": "Olive growing in Montenegro, review (Markoč et al., Agriculture and Forestry, 2024)",
+    "url": "https://www.agricultforest.ac.me/data/20240630-3%20Markoc%20et%20al.pdf",
+    "topics": [
+      "kultura",
+      "pretraga",
+      "bolesti"
+    ]
+  },
+  "olive_ioc_policy_montenegro_2012.pdf": {
+    "title": "Olive policy profile, Montenegro (International Olive Council, 2012)",
+    "url": "https://www.internationaloliveoil.org/wp-content/uploads/2019/11/ENGLISH_POLICY_MONTENEGRO-2012_OK.pdf",
+    "topics": [
+      "kultura",
+      "podrske"
+    ]
+  },
+  "frost_fao_vol1.pdf": {
+    "title": "Frost protection: fundamentals, practice and economics, Vol. 1 (FAO)",
+    "url": "https://www.fao.org/4/y7223e/y7223e00.pdf",
+    "topics": [
+      "kultura",
+      "pretraga",
+      "zemljiste_voda"
+    ]
+  },
+  "frost_fao_vol2.pdf": {
+    "title": "Frost protection: fundamentals, practice and economics, Vol. 2 (FAO)",
+    "url": "https://www.fao.org/4/y7231e/y7231e00.pdf",
+    "topics": [
+      "kultura",
+      "pretraga",
+      "zemljiste_voda"
+    ]
+  },
+  "agrobudzet_2026_decree.pdf": {
+    "title": "Uredba o agrobudžetu za 2026 (Službeni list Crne Gore)",
+    "url": "https://www.sluzbenilist.me/propisi/397216/download",
+    "topics": [
+      "podrske"
+    ]
+  },
+  "ecocrop_tutorial.pdf": {
+    "title": "FAO EcoCrop tutorial (crop requirements and suitability)",
+    "url": "https://ftp.itc.nl/pub/EOAfrica/TM7/TM7.3/ECOCROP_Tutorial.pdf",
+    "topics": [
+      "kultura",
+      "pretraga"
+    ]
+  },
+  "advisory.json": {
+    "title": "Kontakti regionalnih poljoprivrednih centara (GeoSavjet)",
+    "url": "https://www.gov.me/clanak/222904--kontakt-telefoni-za-informisanje-poljoprivrednih-proizvodaca",
+    "topics": [
+      "podrske",
+      "pretraga"
+    ]
+  },
+  "geosavjet_explanations.md": {
+    "title": "GeoSavjet: kako čitati rezultat pretrage (tekst aplikacije)",
+    "url": null,
+    "topics": [
+      "pretraga"
+    ]
+  }
+}
