@@ -1,0 +1,50 @@
+{
+  "_note": "privremene tezine, ceka potvrdu (class project, set by the builder, not validated). pop = weight of one resident; attractors = people-equivalents per mapped place; competitors = weight per same-type place; lambda = how hard competition cuts the score; radius_m = catchment radius (straight line).",
+  "categories": {
+    "cafe": {"amenity": ["cafe", "bar", "pub"]},
+    "restaurant": {"amenity": ["restaurant", "fast_food"]},
+    "pharmacy": {"amenity": ["pharmacy"]},
+    "clinic": {"amenity": ["clinic", "doctors", "hospital", "dentist"]},
+    "supermarket": {"shop": ["supermarket", "convenience", "mall", "department_store"]},
+    "school": {"amenity": ["school", "kindergarten"]},
+    "university": {"amenity": ["university", "college"]},
+    "lodging": {"tourism": ["hotel", "hostel", "guest_house", "apartment", "motel", "camp_site"]},
+    "attraction": {"tourism": ["attraction", "museum", "viewpoint", "gallery"]},
+    "transit": {"highway": ["bus_stop"], "railway": ["station", "halt"]},
+    "workplace": {"office": ["*"], "amenity": ["bank", "townhall", "post_office"]},
+    "shop_any": {"shop": ["*"]},
+    "courier": {"office": ["courier"], "amenity": ["post_office"], "shop": ["courier"]}
+  },
+  "business_types": {
+    "kafic": {
+      "label": "Kafić", "radius_m": 500, "lambda": 0.6, "pop": 1.0,
+      "attractors": {"university": 300, "school": 100, "transit": 20, "workplace": 15, "lodging": 40, "attraction": 60, "shop_any": 8},
+      "competitors": {"cafe": 1.0, "restaurant": 0.3}
+    },
+    "restoran": {
+      "label": "Restoran", "radius_m": 800, "lambda": 0.6, "pop": 0.6,
+      "attractors": {"lodging": 60, "attraction": 80, "workplace": 20, "transit": 15, "university": 150},
+      "competitors": {"restaurant": 1.0, "cafe": 0.2}
+    },
+    "apoteka": {
+      "label": "Apoteka", "radius_m": 900, "lambda": 0.9, "pop": 1.0,
+      "attractors": {"clinic": 400, "supermarket": 20},
+      "competitors": {"pharmacy": 1.0}
+    },
+    "market": {
+      "label": "Market", "radius_m": 600, "lambda": 0.8, "pop": 1.0,
+      "attractors": {"transit": 10, "school": 30},
+      "competitors": {"supermarket": 1.0}
+    },
+    "dostavna_baza": {
+      "label": "Dostavna baza", "radius_m": 4000, "max_res": 8, "lambda": 0.3, "pop": 1.0, "road_bonus": 0.5,
+      "attractors": {"shop_any": 3, "restaurant": 3},
+      "competitors": {"courier": 1.0}
+    },
+    "skola": {
+      "label": "Škola", "radius_m": 1500, "lambda": 0.9, "pop": 1.0,
+      "attractors": {},
+      "competitors": {"school": 1.0}
+    }
+  }
+}
