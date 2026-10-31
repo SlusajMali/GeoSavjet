@@ -283,3 +283,26 @@ Vasilije reconnected the Figma MCP with a new account: `figma.webdesigner1@gmail
 the same file key `c7sXKuhDvDkeoen0rP1v7H` and all node ids (checked: 116 top-level frames on Screens, components intact).
 Budget on this account: 20 per month; used so far: 2 (create_session, one read-only use_figma, session `52c5e09d-6196-48dc-b46c-293779e2f17c`).
 Old account scepanovic7001: 19 of 20 used, no longer connected.
+
+### Round 4 (2026-10-31, evening): new worlds (account figma.webdesigner1)
+
+Budget on this account: about 13 of 20 used (create_session, 2 reads, 1 failed createPage because the Starter plan allows only 3
+pages, 3 failed scripts that were fixed and re-run, 3 upload_assets, 3 successful build calls), about 7 left.
+Lessons: Starter plan = 3 pages only (no new page; new frames live on Screens at x = 25000); vectorPaths accept only M, L, C, Z (no S);
+`setRangeFontName` takes {family, style} only; a failed script leaves its partial frames, so the retry removes them first.
+Nav order changed in the Top band component 2032:977 (Poslovna lokacija is now second) and all instances follow.
+Photo hashes: kotor-dusk 7030b117, kotor-oldtown 1a19040d, podgorica 6e32dc24, solar sunset 0bb03af1, sinjajevina 7be7a49c,
+lovcen 376b666a, piva 68761dd5, skadar meander 0c5bd2cc, crno f736b4f1, durmitor meadow 40342aef, biogradska 6dc91964,
+prokletije 86073f02, sedlo 8d2d8af9, pond b091c777. Map of Podgorica 59d09a23. GEO PNGs: agri 9adebcb8, poslovna 206e2004,
+solarni a0d9447d, voda 482ac436, ekoloska ee585302.
+
+| Screen | Desktop 1440 |
+|---|---|
+| Poslovna lokacija v2 (deep blue, white, bubblegum pink; real surroundings map) | 4043:2650 |
+| Solarni potencijal v1 (plum, burgundy, rose) | 4039:2413 |
+| Monitoring vode v1 (near-black, aqua, teal) | 4039:2476 |
+| Ekološka svijest v2, slajd 1 / 4 / 5 / 6 (forest, cream, burgundy; photos, no Earth) | 4041:2467 / 4041:2514 / 4041:2562 / 4041:2627 |
+
+Not drawn yet: phone versions, Ekološka slides 2, 3, 7 to 10, Poslovna izbor tipa, Solarni and Voda detail screens, Poslovna v2 phone.
+Known flaws: the nav band is still the dark agriculture strip with no per-world colour; the active-item underline is not visible; the
+Solarni panel row is only a sketch; the Voda marquee is cropped on purpose.
