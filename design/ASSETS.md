@@ -76,3 +76,12 @@ fallbacks confirmed every one of the 10 letters comes from the font itself, not 
 | Paid stock clouds (Envato Elements, Adobe Stock, iStock) | Paid; the project uses free tools only |
 | LottieFiles "Clouds" by Animo Arts (https://lottiefiles.com/free-animation/clouds-qvxrKzLZMc) | Licence is fine (Lottie Simple License), but it is a single flat cartoon cloud; it does not fit a photoreal Earth. Not chosen |
 | Basemap imagery from Esri World Imagery, Google, Mapbox Satellite | Need an API key or forbid caching and reuse of tiles in our own texture; not considered further |
+
+## Web photos for the new section worlds (2026-10-31)
+
+22 Wikimedia Commons photographs of Montenegro (CC BY / CC BY-SA, authors and licences in `design/photo-credits-web.md`;
+files in `C:\geosavjet-data\raw\photos-web\`, outside the repo). Used in Figma so far: solar_01, water_04, ecology_01,
+ecology_02, ecology_03, ecology_05 (plus 8 more uploaded, not yet used). Attribution (author + licence) must be shown on
+the site credits page and on each slide that uses a photo.
+Poslovna lokacija map picture: our own render from OpenStreetMap data (ODbL), `C:\geosavjet-data\raw\poslovna-map\`.
+GEO character: our own design, `design/geo-character/`.
