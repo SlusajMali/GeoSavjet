@@ -34,3 +34,9 @@ web/public/data/suitability*/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# GEO Savjetnik backend: built index, request traces, logs (rebuild with backend/scripts/ingest.py)
+backend/data/index.sqlite
+backend/data/*.sqlite-journal
+backend/data/trace.jsonl
+backend/data/*.log

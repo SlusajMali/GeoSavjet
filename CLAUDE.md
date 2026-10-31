@@ -87,6 +87,19 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-10-31 (end of session, orchestrated by subagents): data/analysis layers for three new nav
+  sections are built, tested and committed on `feature/v2`, with NO UI yet (UI waits for Gate 2 approval):
+  Poslovna lokacija (web/src/analysis/location.ts, 6 business types, H3 r8/r9), Solarni potencijal
+  (PVGIS-calibrated, mean error 3.7% at 10 places, top 3 sites per opština), Monitoring kvaliteta vode (10
+  lakes, Sentinel-2 indices 2019-2026, never says safe/unsafe). GEO Savjetnik backend in backend/ (FastAPI +
+  Ollama qwen2.5:7b + SQLite RAG, 24 documents, 70 pytest pass, 6-18 s per answer on CPU; Bosnian grammar of
+  Qwen is shaky, a multilingual embedding model such as bge-m3 would probably help; run: cd backend, python
+  -m uvicorn geo.app:create_app --factory --port 8000). Ekološka svijest: 10 sourced slides in
+  design/ekoloska-svijest-content.md. Figma: 19 of 20 calls used on the current account (slides 1, 4, 6, 10 and
+  the Poslovna screens drawn); a NEW Figma account is needed for Solarni, Voda, remaining Ekološka slides and
+  phone versions (run `whoami` first). Tests: 117 vitest pass, tsc clean. Open: Vasilije must approve Figma v4,
+  Poslovna and Ekološka screens; free public host for GEO (see backend/README.md, re-check terms); GEO eval
+  failures on some on-topic questions; all weights/thresholds are provisional.
 - STATUS 2026-10-31 (Gate 2 round 3): Figma now lives in a NEW account, file key
   `c7sXKuhDvDkeoen0rP1v7H` (14 of 20 monthly MCP calls used, 6 left; log in design/figma.md). Round 3
   screens (v4) are drawn: Opština in three region states with Vasilije's landscape photos, stronger blur
