@@ -214,3 +214,36 @@ call except `whoami` and `create_new_file` counts, errors included.
 - 18/20 (2026-10-31, Gate 2 round 2): use_figma. OK: palette in variables (night #02070A, night-2 #0B1822, sky = electric blue #0297DE, leaf role = cantaloupe #FC734D, ramp #2A5DA8 #0F86C8 #3FA9DA #FC8A63 #FED0B5); components Top band v3/Desktop 2032:977, Top band v3/Phone 2032:1008 (3 lines at 16 px), Crop tile glass 2032:1040; frames Hero A v3 D 2032:1087 / P 2032:1103, Zoom v3 D 2032:1119 / P 2032:1144, Kako radi v3 D 2032:1169 / P 2032:1215, Opcije v3 D 2032:1243 / P 2032:1329. Inside-call errors (first time): phone tiles moved a child inside an instance ("cannot be overridden in an instance"); glass and tile overlay rendered opaque (paint opacity on variable-bound fills was lost).
 - 19/20 (2026-10-31, Gate 2 round 2): use_figma. OK, no errors: glass made translucent (raw translucent fills + background blur; variable-bound paints lose their opacity), tile overlay via node opacity, phone tiles rebuilt; Opština v3 D 2033:1284 / P 2033:1431 (glass list, satellite at x 700 / 170), Izbor načina v3 D 2033:1567 / P 2033:1646 (vineyard photo background, glass choices, satellite x 1220 / 316), Oblaci v3 D 2033:1715 / P 2033:1726, Rezultat v3 D 2033:1736 / P 2033:1798, Popup v3 D 2033:1860 / P 2033:1950, Popup v3 kanjon D 2033:2040 / P 2033:2102, Rezultat nema rezultata v3 D 2033:2164 / P 2033:2248.
 - 20/20 (2026-10-31, Gate 2 round 2): use_figma, last call. OK: translucent selection fills on the v3 maps (Podgorica, Pljevlja), source line moved on the v3 result maps; verification shots. THIS ACCOUNT'S MONTHLY FIGMA MCP BUDGET IS EXHAUSTED (20 of 20); every further call needs the new account and a duplicate of this file.
+
+## Round 3 (new account, file `c7sXKuhDvDkeoen0rP1v7H`, 2026-10-31)
+
+Seat check: `whoami` shows "Vasilije Šćepanović's team", Starter plan, seat View (same as before: 20 MCP calls per month).
+Session `469f1512-b938-4d89-a5a9-d50005addd03`. Changes were made in place on the duplicate; the old account keeps v3 untouched.
+
+| Screen (v4) | Desktop 1440 | Phone 390 |
+|---|---|---|
+| Opština, Središnji region (Podgorica, `paisajes4`) | 2033:1284 | 2033:1431 |
+| Opština, Primorski region (Budva, `paisajes`) | 4006:1900 | 4006:2038 |
+| Opština, Sjeverni region (Kolašin, `paisajes5`) | 4006:2154 | 4006:2292 |
+| Rezultat (`paisajes4`, blur 22, GEO icon) | 2033:1736 | 2033:1798 |
+| Popup (map 1376 x 1029, card 560 px, GEO icon) | 2033:1860 | 2033:1950 |
+| Popup, nije pogodno (kanjon; `paisajes5`) | 2033:2040 | 2033:2102 |
+| Rezultat, nema rezultata (`paisajes3`) | 2033:2164 | 2033:2248 |
+| GEO Savjetnik, otvoren (new) | 4008:2062 | 4008:2183 |
+
+New component `GEO/Ikona (Savjetnik)` 4007:2058 (56 px glass circle, cantaloupe 1.5 px ring, text "GEO"). Satellite: 24 px on desktop
+frames, removed from phone frames (motion.md section 13). Uploaded photos: `montenegro_paisajes5` hash 92d311ca, `montenegro_paisajes4` hash 7c2432d6.
+Known leftovers: the open desktop panel covers the layer switch and zoom buttons at the map's top-left while open (it is an
+overlay); the Izvori line on Rezultat desktop touches the map's top edge (carried over from v3).
+
+### Call log
+
+Budget 20; 14 used, 6 left.
+- 1 create_session. 2-3 use_figma read-only discovery (frame trees, styles, components, image hashes).
+- 4 upload_assets (2 photos, POSTed with curl; sizes matched to identify the hashes).
+- 5 use_figma: Opština three states D/P (clones), blur and scrim on Rezultat and nema rezultata (phone nema-rezultata photo corrected from `paisajes2` to `paisajes3`).
+- 6 use_figma: Popup D map and card resize, GEO component and icons on Popup D/P. 7 fix: popup card is auto-layout, children set to fill the 560 px width, factor bars rescaled.
+- 8 use_figma: canyon popup D/P, scrim 0.62 on Opština. 9 get_screenshot: failed (transport dropped, still counted).
+- 10 use_figma: GEO panel frames D/P. 11 use_figma: panel shrink, satellite 24 px and removed on phone. 12 get_screenshot: Popup/panel D.
+- 13 use_figma: lower-case list items in GEO answers, four inline checks. 14 use_figma: GEO icon on Rezultat D/P.
+- Lesson: inline `node.screenshot()` is returned only when the result is stored in a variable and small (about 650 px or less); large ones are dropped.

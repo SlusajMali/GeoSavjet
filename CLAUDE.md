@@ -87,6 +87,16 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-10-31 (Gate 2 round 3): Figma now lives in a NEW account, file key
+  `c7sXKuhDvDkeoen0rP1v7H` (14 of 20 monthly MCP calls used, 6 left; log in design/figma.md). Round 3
+  screens (v4) are drawn: Opština in three region states with Vasilije's landscape photos, stronger blur
+  behind Rezultat/Popup, bigger Popup (map 1376 px, card 560 px), GEO icon + "GEO Savjetnik" panel
+  (spec: design/geo-savjetnik.md; the RAG assistant is called GEO, runs on our own host/key, answers only
+  from sourced documents, refuses off-topic with "To nema veze s ovom pretragom..."). Motion answers in
+  design/motion.md section 13 (satellite 24 px, none on phone, phone popup = full-screen "Zatvori",
+  "Počni" = 1 s). Waiting for Vasilije's "approved" on the v4 screens (Gate 2), then the build plan.
+  Open: free model provider for GEO's host; agronomy source documents still to find (each needs a
+  licence and source); Tuzi/Zeta are not in our 23-opština boundary file.
 - STATUS 2026-10-29: raster layers (terrain, landcover, NDVI 2025 + 2026, climate) built and
   verified; climate-aware suitability build done (161 results, 43 MB, 9 known-place checks
   pass). A web prototype v0 exists in web/ (Vite + TS + MapLibre, 35 tests pass). It was built
