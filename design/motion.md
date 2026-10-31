@@ -677,3 +677,17 @@ frame-time guard).
    phone frame), or a full-screen panel with only "Zatvori"?
 5. **"Počni" button.** Fly through the whole zoom and Kako radi to Funkcionalnosti in 1.6 s, so the Earth
    plays fast (default), or jump straight there with no scroll?
+
+## 13. Gate 2 round 3 answers (Vasilije, 2026-10-31); these replace the defaults in section 12
+
+1. **Curtain on fast loads:** hybrid (default). No curtain under 0.4 s; otherwise a full close, with the ring filling as real steps finish.
+2. **Satellite size:** 24 px (cursor size). The 48 px instance in the Figma frames is a drawing size and is changed to 24 px.
+3. **Satellite after the result:** it comes back when the visitor scrolls up, to follow the search around, and disappears again
+   when they go down to search; it may reappear later. **On phones there is no satellite at all** (this replaces the round 2
+   rule that it travels left to right on touch screens). The phone frames lose their satellite.
+4. **Phone popup:** a full-screen panel with "Zatvori" (no swipe-down sheet). Sections 7 and 11 that mention a sheet or a
+   swipe past 30% are replaced by: the panel covers the screen, "Zatvori" closes it, focus returns to the clicked area.
+5. **"Počni":** fly through the zoom in about 1 s (not 1.6 s). The fast-forward budget in section 5 and the checklist use 1 s.
+6. **GEO panel** (new beat): desktop, the glass panel grows from the GEO icon (scale 0.9 to 1 and fade, 180 ms ease-out,
+   transform and opacity only, origin bottom-left); phone, the full-screen panel fades in over 160 ms. Reduced motion: no
+   movement, instant. Closing with "Zatvori" or Escape returns focus to the icon.

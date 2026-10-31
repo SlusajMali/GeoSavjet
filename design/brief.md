@@ -339,3 +339,29 @@ free tier and its licence allow this use.
 8. **Phone option bar (controller's ruling, Vasilije left it to us):** three lines at 16 px instead of two lines at 12 px.
 9. **Photos supplied by Vasilije** are his own photographs (taken by him), free to use; no licence check is needed. They are
    low resolution (about 550 px wide), so use them blurred inside glass; they are not suited to sharp full-screen use.
+
+## Decisions at Gate 2, round 3 (Vasilije's feedback, 2026-10-31)
+
+1. **New Figma account.** The file was duplicated into a new account (file key `c7sXKuhDvDkeoen0rP1v7H`, View seat on a
+   Starter plan, 20 MCP calls per month). Call log: `design/figma.md`. The old account stays as a backup of v3.
+2. **Pictures approved.** The photo implementation from round 2 is good.
+3. **Popup (v4): bigger result screen.** The map grows to 1376 px wide (full width of the page), the popup card to 560 px.
+   Applies to the popup and the canyon popup, desktop. Phone keeps its layout (full-screen panel with "Zatvori").
+4. **Background blur.** The photo behind the result screens is blurred much more (22 px layer blur, 60% night scrim) because
+   the photo's own text showed at the bottom. It applies to Rezultat, Popup, canyon popup, "nema rezultata" and the Opština
+   screen (18 px).
+5. **Region photos follow the chosen municipality** (Opština background, then carried to Rezultat and Popup):
+   - Primorski region (Bar, Budva, Herceg Novi, Kotor, Tivat, Ulcinj): `montenegro_paisajes`.
+   - Središnji region (Cetinje, Danilovgrad, Nikšić, Podgorica, Tuzi, Zeta): `montenegro_paisajes4`.
+   - Sjeverni region (Andrijevica, Berane, Bijelo Polje, Gusinje, Kolašin, Mojkovac, Petnjica, Plav, Pljevlja, Plužine,
+     Rožaje, Šavnik, Žabljak): `montenegro_paisajes5`.
+   - "Nema rezultata" screen: always `montenegro_paisajes3`, whatever the region.
+   Figma shows the Opština screen in three states (Podgorica, Budva, Kolašin). Note: Tuzi and Zeta are not among the 23
+   opštine in our boundary file (they sit inside Podgorica there); they appear only if the list later offers them.
+6. **GEO Savjetnik** (the RAG assistant; the name is GEO, not "GIO"): a small round "GEO" icon bottom-left on the result
+   and popup screens opens a question panel. Full spec: `design/geo-savjetnik.md`. Scope-limited: off-topic and rude
+   questions get "To nema veze s ovom pretragom, pa ne mogu odgovoriti." It must run on our own server with our own key,
+   not on anybody's personal account. Documents need a source each.
+7. **Phone option bar:** three lines at 16 px (already in v3).
+8. **Motion answers** are recorded in `design/motion.md` (section "Gate 2 round 3 answers").
+9. **Server optimisation note** is turned into a checklist in `design/geo-savjetnik.md`.
