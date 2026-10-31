@@ -1,0 +1,16 @@
+/* Shared by the design previews: fixed 1440 x 900 stage, the thin top band, GEO helper. Tokens come from each page. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page,#111)}
+body{font-family:var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1440px;height:900px;overflow:hidden;margin:0 auto;background:var(--ground)}
+.band{position:absolute;left:0;right:0;top:0;height:38px;background:var(--band);color:var(--band-ink);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:20;font-size:13.5px}
+.band .mark{font-weight:700;letter-spacing:.01em}
+.band ul{display:flex;gap:30px;list-style:none;height:100%}
+.band li{position:relative;display:flex;align-items:center;opacity:.78}
+.band li.on{opacity:1}
+.band li.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--band-line)}
+.band .lang{opacity:.78}
+.geo-slot{position:absolute;z-index:30;width:84px;height:84px}
+.geo-slot svg{width:100%;height:100%}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,2075 @@
+<!doctype html><html lang="bs"><head><meta charset="utf-8"><title>GEO satelit, hover i klik</title><meta name="viewport" content="width=1440">
+<link rel="stylesheet" href="common.css">
+<style>:root{--font-body:system-ui,sans-serif;--ink:#fff;--ground:#16304B;--page:#16304B}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:34px}.c{text-align:center;color:#E8F3F9;font-size:15px;width:220px}.c svg{width:220px;height:151px;display:block;margin:0 auto 8px}
+.t{position:absolute;left:0;right:0;text-align:center;color:#E8F3F9;font-size:17px}</style></head><body>
+<div class="stage">
+<p class="t" style="top:40px">Pet dijelova aplikacije, isti GEO, različita boja krila, antene i rumenila</p>
+<div class="row" style="top:90px">
+<div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip1"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip1)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+poljoprivreda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-poslovna" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip2"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip2)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+poslovna lokacija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-solarni" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip3"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip3)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+solarni potencijal</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-voda" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip4"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip4)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+voda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-ekoloska" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip5"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip5)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+ekološka svijest</div></div>
+<p class="t" style="top:330px">Isto, kad je miš iznad njega (krila se otvore, širi osmijeh, oči prate miš)</p>
+<div class="row" style="top:380px">
+<div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip6"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip6)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-poslovna" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip7"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip7)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-solarni" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip8"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip8)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-voda" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip9"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip9)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-ekoloska" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip10"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip10)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+hover</div></div>
+<p class="t" style="top:620px">Stanja: sluša, razmišlja, odgovara, odbija, greška</p>
+<div class="row" style="top:670px">
+<div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip11"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip11)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+sluša</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip12"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip12)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+razmišlja</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip13"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip13)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+odgovara</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip14"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip14)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+odbija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body-clip15"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
+  </defs>
+  <style>
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+/* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
+.geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
+.geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
+.geo.sec-solarni  { --wing:#E7BAB5; --wing-hi:#F6DEDA; --wing-line:#924147; --dish:#B58585; --blush:#E58A99; }
+.geo.sec-voda     { --wing:#61C0D2; --wing-hi:#9BE0EA; --wing-line:#1E5E66; --dish:#458A8F; --blush:#F28CA0; }
+.geo.sec-ekoloska { --wing:#8FA67A; --wing-hi:#B9CBA6; --wing-line:#1F4D3A; --dish:#7A2230; --blush:#E3797F; }
+
+.ln  { stroke:var(--line); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+.body{ fill:var(--body); } .side{ fill:var(--body-side); } .low{ fill:var(--body-low); }
+.seam{ stroke:#C98270; stroke-width:3; fill:none; stroke-linecap:round; }
+.shine{ fill:#FFE6DC; opacity:.9; }
+.nav { fill:var(--navy); }
+.dish{ fill:var(--dish); }
+.wing{ fill:var(--wing); }
+.wing-hi{ fill:var(--wing-hi); opacity:.55; }
+.cell{ stroke:var(--wing-line); stroke-width:4; fill:none; stroke-linecap:round; }
+.eye { fill:var(--eye); } .glint{ fill:#fff; }
+.brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.m-smile{ opacity:1; }
+.m-grin { fill:#5A1E45; }
+.m-open { fill:#5A1E45; }
+.sig path{ fill:none; stroke:var(--wing); stroke-width:7; stroke-linecap:round; opacity:0; }
+.led{ fill:var(--wing-hi); opacity:0; }
+
+/* Motion hooks. transform and opacity only. */
+.tilt{ transform-box:view-box; }
+.float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
+.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
+.dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
+.look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
+
+/* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
+.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
+.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
+.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
+.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
+.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
+.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
+.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+.geo:active{ transform:scale(.93); }
+.geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
+/* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
+.is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
+.is-ping .sig path:nth-child(2){ animation-delay:.12s; } .is-ping .sig path:nth-child(3){ animation-delay:.24s; }
+
+/* States. One cue plus one motion each. */
+.is-listening .eyes{ animation:none; transform:scale(1.14); }
+.is-listening .sig path{ animation:geo-ping 1.4s ease-out infinite; }
+.is-listening .sig path:nth-child(2){ animation-delay:.2s; } .is-listening .sig path:nth-child(3){ animation-delay:.4s; }
+.is-thinking .dishg{ animation:geo-spin 1.6s linear infinite; }
+.is-thinking .eyes{ animation:none; } .is-thinking .look{ transform:translate(4px,-6px); }
+.is-thinking .led{ opacity:1; animation:geo-led .7s steps(2,end) infinite; }
+.is-thinking .m-smile{ opacity:0; } .is-thinking .m-flat{ opacity:1; }
+.is-answering .m-smile{ opacity:0; } .is-answering .m-open{ opacity:1; animation:geo-talk .38s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.is-refusing .float, .is-error .float{ animation-play-state:paused; }
+.is-refusing .m-smile, .is-error .m-smile{ opacity:0; }
+.is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
+.is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
+
+@keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
+@keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
+@keyframes geo-led   { 0%{ opacity:0;} 100%{ opacity:.9;} }
+@keyframes geo-ping  { 0%{ opacity:0; transform:scale(.55);} 25%{ opacity:.95;} 100%{ opacity:0; transform:scale(1.5);} }
+@keyframes geo-spin  { to{ transform:rotate(360deg);} }
+@keyframes geo-talk  { from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+.sig path{ transform-box:fill-box; transform-origin:50% 100%; }
+@media (prefers-reduced-motion: reduce){
+  .geo *{ animation:none !important; transition:none !important; }
+  .geo:hover .wl,.geo:hover .wr{ transform:none; }
+}
+  </style>
+
+  <g transform="translate(320 220) rotate(-26) translate(-356 -312)"><g class="float">
+    <!-- signal arcs, only visible on click and while listening -->
+    <g class="sig" transform="translate(364 140)">
+      <path d="M-26 -8 A30 30 0 0 1 26 -8"/><path d="M-44 -18 A52 52 0 0 1 44 -18"/><path d="M-62 -28 A74 74 0 0 1 62 -28"/>
+    </g>
+    <!-- antenna -->
+    <rect class="nav ln" x="362" y="172" width="14" height="34" rx="3"/>
+    <g class="dishg"><rect class="dish ln" x="325" y="147" width="78" height="26" rx="13"/></g>
+    <!-- left wing -->
+    <g class="wl">
+      <rect class="nav ln" x="214" y="311" width="26" height="16" rx="3"/>
+      <path class="wing ln" d="M58 272 L222 265 L222 350 L58 345 Z"/>
+      <path class="wing-hi" d="M64 277 L136 274 L136 306 L64 308 Z M146 274 L216 271 L216 304 L146 306 Z"/>
+      <path class="cell" d="M140 269 V347 M60 308 H220"/>
+      <circle class="led" cx="100" cy="294" r="6"/>
+    </g>
+    <!-- right wing -->
+    <g class="wr">
+      <rect class="nav ln" x="446" y="302" width="52" height="17" rx="4"/>
+      <path class="wing ln" d="M490 262 L655 255 L655 348 L490 352 Z"/>
+      <path class="wing-hi" d="M496 267 L570 264 L570 302 L496 304 Z M580 264 L650 261 L650 300 L580 302 Z"/>
+      <path class="cell" d="M575 258 V350 M492 306 H653"/>
+      <circle class="led" cx="615" cy="283" r="6"/>
+    </g>
+    <!-- body -->
+    <rect class="body" x="232" y="200" width="228" height="260" rx="56"/>
+    <g clip-path="url(#geo-body-clip15)">
+      <rect class="side" x="405" y="190" width="70" height="290"/>
+      <rect class="low" x="220" y="428" width="260" height="40"/>
+      <ellipse class="shine" cx="300" cy="212" rx="44" ry="9"/>
+    </g>
+    <path class="seam" d="M405 214 V444"/>
+    <rect class="body ln" x="232" y="200" width="228" height="260" rx="56" style="fill:none"/>
+    <!-- side hub of the right wing -->
+    <circle class="nav ln" cx="440" cy="310" r="21"/><circle cx="440" cy="310" r="11" style="fill:#331338"/>
+    <!-- bottom nozzle -->
+    <rect class="low ln" x="322" y="447" width="60" height="24" rx="8"/>
+    <!-- face -->
+    <path class="brow" d="M258 278 C254 262 282 258 304 268 C324 258 352 262 366 276"/>
+    <ellipse class="blush" cx="258" cy="364" rx="15" ry="10"/><ellipse class="blush" cx="376" cy="364" rx="15" ry="10"/>
+    <g class="eyes"><g class="look">
+      <circle class="eye" cx="272" cy="337" r="25"/><circle class="eye" cx="346" cy="337" r="25"/>
+      <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
+      <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
+    </g></g>
+    <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
+    <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
+    <path class="mouth m-flat" d="M299 361 H319"/>
+    <path class="mouth m-wavy" d="M297 362 Q303 354 309 362 T321 362"/>
+    <ellipse class="mouth m-open" cx="309" cy="362" rx="8" ry="7"/>
+  </g></g>
+</svg>
+greška</div></div></div>
+<script>
+const rows=document.querySelectorAll('.row');
+rows[1].querySelectorAll('.geo').forEach(g=>g.classList.add('is-hover'));
+['is-listening','is-thinking','is-answering','is-refusing','is-error'].forEach((c,i)=>{const g=rows[2].querySelectorAll('.geo')[i];g.classList.remove('is-idle');g.classList.add(c)});
+</script><script src="geo-sat.js"></script></body></html>
