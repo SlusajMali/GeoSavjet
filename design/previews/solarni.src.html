@@ -23,16 +23,16 @@
 @keyframes glint{0%,70%,100%{opacity:0}78%{opacity:.85}88%{opacity:0}}
 .wordmark{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-weight:800;font-size:19px;letter-spacing:.02em;color:var(--deep);z-index:5}
 h1{position:absolute;left:0;right:0;top:70px;text-align:center;font-weight:800;font-size:176px;line-height:.86;letter-spacing:-.035em;text-transform:uppercase;color:var(--deep);font-variation-settings:"opsz" 96;z-index:5}
-.sub{position:absolute;left:0;right:0;margin:0 auto;top:372px;width:700px;text-align:center;font-size:19.5px;line-height:1.45;color:var(--deep);z-index:5;font-weight:500}
+.sub{position:absolute;left:0;right:0;margin:0 auto;top:394px;width:700px;text-align:center;font-size:19.5px;line-height:1.45;color:var(--deep);z-index:5;font-weight:500}
 .tag{position:absolute;top:240px;width:230px;font-size:15.5px;line-height:1.4;color:var(--deep);z-index:5;font-weight:500}
 .tag b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1;margin-bottom:6px}
 .tag.l{left:56px}.tag.r{right:56px;text-align:right}
-.cta{position:absolute;left:50%;margin-left:-100px;width:200px;white-space:nowrap;text-align:center;bottom:64px;z-index:6;background:var(--rose);color:var(--deep);font-weight:700;font-size:17px;padding:17px 34px;border-radius:999px;text-decoration:none}
-.small{position:absolute;bottom:20px;font-size:12.5px;line-height:1.4;color:var(--blush);z-index:6;max-width:330px;background:var(--deep);padding:6px 10px}
+.cta{cursor:pointer;position:absolute;left:50%;margin-left:-100px;width:200px;white-space:nowrap;text-align:center;bottom:64px;z-index:6;background:var(--rose);color:var(--deep);font-weight:700;font-size:17px;padding:17px 34px;border-radius:999px;text-decoration:none}
+.small{position:absolute;bottom:20px;font-size:13px;line-height:1.4;color:var(--blush);z-index:6;max-width:330px;background:var(--deep);padding:6px 10px}
 .small.l{left:146px}.small.r{right:24px;text-align:right}
 .geo-slot{left:22px;bottom:12px;width:112px;height:80px}
-.in{opacity:0;transform:translateY(18px);animation:rise .6s cubic-bezier(.23,1,.32,1) forwards}
-@keyframes rise{to{opacity:1;transform:none}}
+
+@media (hover:hover) and (pointer:fine){.cta:hover{background:var(--blush)}}
 </style>
 </head>
 <body>
@@ -46,11 +46,11 @@ h1{position:absolute;left:0;right:0;top:70px;text-align:center;font-weight:800;f
     <span class="lang">Crna Gora</span>
   </nav>
 
-  <h1 class="in" style="animation-delay:.15s">Solarni<br>potencijal</h1>
-  <p class="sub in" style="animation-delay:.35s">Prošli smo kroz cijelu Crnu Goru, kroz sunce, nagib i teren, pa u svakoj opštini izdvojili tri mjesta na kojima bi solarni paneli imali najviše smisla.</p>
-  <p class="tag l in" style="animation-delay:.5s"><b>23</b>opštine, a za svaku po tri predložena mjesta</p>
-  <p class="tag r in" style="animation-delay:.55s"><b>3,7 %</b>prosječna razlika prema evropskom PVGIS izračunu</p>
-  <a class="cta in" style="animation-delay:.7s" href="#">Pogledaj mjesta</a>
+  <h1 class="in" style="animation-delay:0.07s">Solarni<br>potencijal</h1>
+  <p class="sub in" style="animation-delay:0.17s">Prošli smo kroz cijelu Crnu Goru, kroz sunce, nagib i teren, pa u svakoj opštini izdvojili tri mjesta na kojima bi solarni paneli imali najviše smisla.</p>
+  <p class="tag l in" style="animation-delay:0.25s"><b>23</b>opštine, a za svaku po tri predložena mjesta</p>
+  <p class="tag r in" style="animation-delay:0.28s"><b>3,7 %</b>prosječna razlika prema evropskom PVGIS izračunu</p>
+  <a class="cta in" style="animation-delay:0.35s" href="#">Pogledaj mjesta</a>
   <p class="small l">Podaci: PVGIS, Copernicus DEM, ESA WorldCover. Ocjene su procjena.</p>
   <p class="small r">Fotografija: Sinjajevina, Wikimedia Commons, CC BY-SA</p>
   <div class="geo-slot"><!--GEO sec-solarni--></div>

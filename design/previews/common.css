@@ -16,3 +16,16 @@ a{color:inherit}
 a[href]{transition:scale 160ms cubic-bezier(.23,1,.32,1)}
 a[href]:active{scale:.97}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.in{opacity:1!important;transform:none!important}.draw{stroke-dashoffset:0!important}}
+
+/* Emil pass: strong ease-out, press feedback on everything pressable, hover only where a real pointer exists. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.in{animation:rise .6s var(--ease-out) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.cta,.ctrl a,.res>div{transition:transform 140ms var(--ease-out),background-color 140ms ease-out,color 140ms ease-out}
+.cta:active,.ctrl a:active{transform:scale(.97)}
+.res>div:active{transform:scale(.99)}
+a:focus-visible,.res>div:focus-visible,.band li:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.band li{cursor:pointer;transition:opacity 100ms ease-out}
+@media (hover:hover) and (pointer:fine){
+  .band li:hover{opacity:1}
+}

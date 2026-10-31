@@ -12,7 +12,7 @@
     <clipPath id="geo-body-clip1"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -32,7 +32,7 @@
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -50,15 +50,20 @@
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -151,7 +156,7 @@ poljoprivreda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class=
     <clipPath id="geo-body-clip2"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -171,7 +176,7 @@ poljoprivreda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class=
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -189,15 +194,20 @@ poljoprivreda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class=
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -290,7 +300,7 @@ poslovna lokacija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" cl
     <clipPath id="geo-body-clip3"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -310,7 +320,7 @@ poslovna lokacija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" cl
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -328,15 +338,20 @@ poslovna lokacija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" cl
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -429,7 +444,7 @@ solarni potencijal</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" c
     <clipPath id="geo-body-clip4"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -449,7 +464,7 @@ solarni potencijal</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" c
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -467,15 +482,20 @@ solarni potencijal</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" c
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -568,7 +588,7 @@ voda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-i
     <clipPath id="geo-body-clip5"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -588,7 +608,7 @@ voda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-i
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -606,15 +626,20 @@ voda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-i
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -710,7 +735,7 @@ ekološka svijest</div></div>
     <clipPath id="geo-body-clip6"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -730,7 +755,7 @@ ekološka svijest</div></div>
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -748,15 +773,20 @@ ekološka svijest</div></div>
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -849,7 +879,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
     <clipPath id="geo-body-clip7"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -869,7 +899,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -887,15 +917,20 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -988,7 +1023,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
     <clipPath id="geo-body-clip8"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1008,7 +1043,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1026,15 +1061,20 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1127,7 +1167,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
     <clipPath id="geo-body-clip9"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1147,7 +1187,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1165,15 +1205,20 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1266,7 +1311,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
     <clipPath id="geo-body-clip10"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1286,7 +1331,7 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1304,15 +1349,20 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1408,7 +1458,7 @@ hover</div></div>
     <clipPath id="geo-body-clip11"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1428,7 +1478,7 @@ hover</div></div>
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1446,15 +1496,20 @@ hover</div></div>
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1547,7 +1602,7 @@ sluša</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
     <clipPath id="geo-body-clip12"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1567,7 +1622,7 @@ sluša</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1585,15 +1640,20 @@ sluša</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1686,7 +1746,7 @@ razmišlja</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="ge
     <clipPath id="geo-body-clip13"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1706,7 +1766,7 @@ razmišlja</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="ge
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1724,15 +1784,20 @@ razmišlja</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="ge
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1825,7 +1890,7 @@ odgovara</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo 
     <clipPath id="geo-body-clip14"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1845,7 +1910,7 @@ odgovara</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo 
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -1863,15 +1928,20 @@ odgovara</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo 
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -1964,7 +2034,7 @@ odbija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
     <clipPath id="geo-body-clip15"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -1984,7 +2054,7 @@ odbija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -2002,15 +2072,20 @@ odbija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */

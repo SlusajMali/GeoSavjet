@@ -78,6 +78,10 @@ html{overflow-x:hidden}
 @keyframes wetB{0%,24%{opacity:0;transform:scale(.2)}50%{opacity:.6;transform:scale(.7,.6)}80%{opacity:.62;transform:scale(1,.92)}100%{opacity:0;transform:scale(1,.92)}}
 .srcs{columns:2;column-gap:36px;font-size:15.5px;line-height:1.5;margin-top:16px}
 .srcs div{break-inside:avoid;margin-bottom:8px}
+.panel>*,.sheet>*{transition:opacity .2s ease-out,transform .2s ease-out}
+.slide:not(.on) .panel>*{opacity:0;transform:translateY(10px)}
+.slide.on .panel>*{transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}
+.slide.on .panel>*:nth-child(2){transition-delay:70ms}.slide.on .panel>*:nth-child(3){transition-delay:140ms}
 </style>
 </head>
 <body>
@@ -85,7 +89,7 @@ html{overflow-x:hidden}
 <h1 style="position:absolute;width:2px;height:2px;overflow:hidden;clip-path:inset(50%)">Ekološka svijest</h1>
 <div class="runway"></div>
 <div class="stage" id="stage">
-  <nav class="band" aria-label="Glavna navigacija" style="z-index:50">
+  <nav class="band" aria-label="Glavna navigacija" style="z-index:200">
     <span class="mark">GeoSavjet</span>
     <ul><li>Pametna poljoprivreda</li><li>Poslovna lokacija</li><li>Solarni potencijal</li><li>Monitoring kvaliteta vode</li><li class="on">Ekološka svijest</li></ul>
     <span class="lang">Crna Gora</span>
@@ -149,13 +153,14 @@ dec.forEach(([l,v],k)=>{const x=k*72+6,hh=Math.abs(v)*sc;h+=`<div class="bar ${v
 document.getElementById('bars').innerHTML=h;
 const slides=[...document.querySelectorAll('.slide')];const N=slides.length;const prog=document.getElementById('prog');
 const manual=new URLSearchParams(location.search).get('at');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paint(p){slides.forEach((s,i)=>{const d=p-i,a=Math.abs(d);
   const o=a<=.2?1:Math.max(0,1-(a-.2)/.45);s.style.opacity=o;s.style.visibility=o>0?'visible':'hidden';
   s.style.zIndex=Math.round(100-a*10);
-  s.querySelector('.ph').style.transform=`scale(${1.05-Math.max(-.5,Math.min(.5,d))*.05})`;
-  const pan=s.querySelector('.panel');if(pan)pan.style.transform=`translateY(${Math.max(-1,Math.min(1,d))*46}px)`;
-  const sh=s.querySelector('.sheet');if(sh)sh.style.transform=`translateY(${Math.max(-1,Math.min(1,d))*-30}px)`;
-  s.classList.toggle('on',a<.35);});
+  s.querySelector('.ph').style.transform=RM?'none':`scale(${1.05-Math.max(-.5,Math.min(.5,d))*.05})`;
+  const pan=s.querySelector('.panel');if(pan){pan.style.transform=RM?'none':`translateY(${Math.max(-1,Math.min(1,d))*46}px)`;pan.style.filter=(!RM&&a>.2)?`blur(${Math.min(3,(a-.2)*8).toFixed(1)}px)`:'none';}
+  const sh=s.querySelector('.sheet');if(sh){sh.style.transform=RM?'none':`translateY(${Math.max(-1,Math.min(1,d))*-30}px)`;sh.style.filter=(!RM&&a>.2)?`blur(${Math.min(3,(a-.2)*8).toFixed(1)}px)`:'none';}
+  s.classList.toggle('on',a<.6);});
   prog.style.height=((p/(N-1))*(innerHeight-38))+'px';}
 if(manual!==null){document.querySelector('.runway').style.height='900px';paint(parseFloat(manual));}
 else{const f=()=>paint(Math.min(N-1,Math.max(0,scrollY/(document.body.scrollHeight-innerHeight)*(N-1))));addEventListener('scroll',f,{passive:true});f();}
