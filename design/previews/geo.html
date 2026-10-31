@@ -42,13 +42,14 @@
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -57,7 +58,8 @@
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -179,13 +181,14 @@ poljoprivreda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class=
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -194,7 +197,8 @@ poljoprivreda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class=
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -316,13 +320,14 @@ poslovna lokacija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" cl
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -331,7 +336,8 @@ poslovna lokacija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" cl
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -453,13 +459,14 @@ solarni potencijal</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" c
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -468,7 +475,8 @@ solarni potencijal</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" c
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -590,13 +598,14 @@ voda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-i
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -605,7 +614,8 @@ voda</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-i
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -730,13 +740,14 @@ ekološka svijest</div></div>
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -745,7 +756,8 @@ ekološka svijest</div></div>
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -867,13 +879,14 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -882,7 +895,8 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1004,13 +1018,14 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1019,7 +1034,8 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1141,13 +1157,14 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1156,7 +1173,8 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1278,13 +1296,14 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1293,7 +1312,8 @@ hover</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1418,13 +1438,14 @@ hover</div></div>
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1433,7 +1454,8 @@ hover</div></div>
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1555,13 +1577,14 @@ sluša</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1570,7 +1593,8 @@ sluša</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1692,13 +1716,14 @@ razmišlja</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="ge
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1707,7 +1732,8 @@ razmišlja</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="ge
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1829,13 +1855,14 @@ odgovara</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo 
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1844,7 +1871,8 @@ odgovara</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo 
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
@@ -1966,13 +1994,14 @@ odbija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 /* Motion hooks. transform and opacity only. */
 .tilt{ transform-box:view-box; }
 .float{ transform-box:view-box; transform-origin:320px 220px; animation:geo-float 4.6s ease-in-out infinite alternate; }
-.wl,.wr{ transform-box:view-box; transition:transform .5s cubic-bezier(.23,1,.32,1); }
+.wl,.wr{ transform-box:view-box; transition:transform .3s cubic-bezier(.23,1,.32,1); }
 .wl{ transform-origin:222px 316px; } .wr{ transform-origin:455px 310px; }
 .dishg{ transform-box:view-box; transform-origin:364px 190px; transition:transform .4s cubic-bezier(.23,1,.32,1); }
 .eyes{ transform-box:fill-box; transform-origin:center; animation:geo-blink 5.5s ease-in-out infinite; }
 .look{ transform:translate(calc(var(--lx,0) * 1px), calc(var(--ly,0) * 1px)); transition:transform .18s cubic-bezier(.23,1,.32,1); }
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
+@media (hover:hover) and (pointer:fine){
 .geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
 .geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
 .geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
@@ -1981,7 +2010,8 @@ odbija</div><div class="c"><svg xmlns="http://www.w3.org/2000/svg" class="geo is
 .geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
 .geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
 .geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-.geo:active{ transform:scale(.93); }
+}
+.geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
 .is-ping .sig path{ animation:geo-ping .8s cubic-bezier(.23,1,.32,1) 1; }
