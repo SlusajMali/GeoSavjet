@@ -45,9 +45,10 @@ h1{font-weight:800;font-size:84px;line-height:.92;letter-spacing:-.04em;color:va
 .prod-t span{display:block;font-weight:500;font-size:13.5px;margin-top:6px}
 .band{position:absolute}
 .credit{position:absolute;left:600px;top:850px;width:480px;font-size:11.5px;line-height:1.4;color:#F4F7FF;z-index:4}
-.in{opacity:0;transform:translateY(16px);animation:rise .6s cubic-bezier(.23,1,.32,1) forwards}
-@keyframes rise{to{opacity:1;transform:none}}
+
 .ring{position:absolute;z-index:4;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.ctrl .a:hover{background:#17398F}.ctrl .b:hover{background:#FFA3C6}.ctrl .c:hover{background:#C3D0EE}.res>div:hover{background:rgba(255,255,255,.07)}}
+.res>div{margin:0 -14px;padding-left:14px;padding-right:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -58,23 +59,23 @@ h1{font-weight:800;font-size:84px;line-height:.92;letter-spacing:-.04em;color:va
     <span class="lang">Crna Gora</span>
   </nav>
 
-  <div class="title in" style="animation-delay:.1s"><h1>Kafić u<br>Podgorici</h1></div>
-  <div class="row in" style="animation-delay:.25s"><div class="thumb"></div><p>Pogledali smo gdje ljudi žive, rade i uče i gdje kafića već ima dovoljno, pa smo za vas izdvojili tri mjesta na kojima bi se otvaranje najviše isplatilo.</p></div>
-  <div class="ctrl in" style="animation-delay:.4s"><a class="a" href="#">Podgorica</a><a class="b" href="#">Promijeni opštinu</a><a class="c" href="#">Promijeni tip</a></div>
+  <div class="title in" style="animation-delay:0.05s"><h1>Kafić u<br>Podgorici</h1></div>
+  <div class="row in" style="animation-delay:0.12s"><div class="thumb"></div><p>Pogledali smo gdje ljudi žive, rade i uče i gdje kafića već ima dovoljno, pa smo za vas izdvojili tri mjesta na kojima bi se otvaranje najviše isplatilo.</p></div>
+  <div class="ctrl in" style="animation-delay:0.20s"><a class="a" href="#">Podgorica</a><a class="b" href="#">Promijeni opštinu</a><a class="c" href="#">Promijeni tip</a></div>
 
-  <div class="shape m in" style="animation-delay:.2s" role="img" aria-label="Karta Podgorice s tri predložena mjesta A, B i C"></div>
+  <div class="shape m in" style="animation-delay:0.10s" role="img" aria-label="Karta Podgorice s tri predložena mjesta A, B i C"></div>
   <div class="shape p"><div class="scrim"></div></div>
 
-  <section class="res in" style="animation-delay:.5s" aria-label="Tri predložena mjesta">
-    <div><div><p class="k">Mjesto A</p><div class="n">89<small>/100</small></div></div><div><h2>Kod Ekonomskog fakulteta</h2><p><b>27 kafića</b> već radi u krugu od 500 m, ali tri fakulteta, dvanaest stajališta i četrnaest kancelarija stalno dovode ljude.</p></div></div>
-    <div><div><p class="k">Mjesto B</p><div class="n">63<small>/100</small></div></div><div><h2>Stara varoš i Pobrežje</h2><p><b>21 kafić</b> u krugu, a blizu su Velika pijaca, četiri hotela i mnogo radnji, pa je promet veći nego što broj stanovnika kaže.</p></div></div>
-    <div><div><p class="k">Mjesto C</p><div class="n">60<small>/100</small></div></div><div><h2>Kod Univerziteta Crne Gore</h2><p><b>62 kafića</b> u krugu, najviše od tri mjesta, ali i 126 radnji i 41 kancelarija u neposrednoj blizini.</p></div></div>
+  <section class="res in" style="animation-delay:0.25s" aria-label="Tri predložena mjesta">
+    <div tabindex="0"><div><p class="k">Mjesto A</p><div class="n">89<small>/100</small></div></div><div><h2>Kod Ekonomskog fakulteta</h2><p><b>27 kafića</b> već radi u krugu od 500 m, ali tri fakulteta, dvanaest stajališta i četrnaest kancelarija stalno dovode ljude.</p></div></div>
+    <div tabindex="0"><div><p class="k">Mjesto B</p><div class="n">63<small>/100</small></div></div><div><h2>Stara varoš i Pobrežje</h2><p><b>21 kafić</b> u krugu, a blizu su Velika pijaca, četiri hotela i mnogo radnji, pa je promet veći nego što broj stanovnika kaže.</p></div></div>
+    <div tabindex="0"><div><p class="k">Mjesto C</p><div class="n">60<small>/100</small></div></div><div><h2>Kod Univerziteta Crne Gore</h2><p><b>62 kafića</b> u krugu, najviše od tri mjesta, ali i 126 radnji i 41 kancelarija u neposrednoj blizini.</p></div></div>
   </section>
-  <p class="how in" style="animation-delay:.7s"><b>Kako smo došli do ocjene.</b> Brojimo ljude, fakulteta, škole i radnje u krugu od 500 m, pa oduzmemo kafiće koji tu već rade, i sve svedemo na skalu od 0 do 100. Udaljenost je vazdušna, ne po putu.</p>
+  <p class="how in" style="animation-delay:0.35s"><b>Kako smo došli do ocjene.</b> Brojimo ljude, fakulteta, škole i radnje u krugu od 500 m, pa oduzmemo kafiće koji tu već rade, i sve svedemo na skalu od 0 do 100. Udaljenost je vazdušna, ne po putu.</p>
 
-  <div class="shape prod in" style="animation-delay:.6s"></div>
+  <div class="shape prod in" style="animation-delay:0.30s"></div>
   <div class="geo-big"><!--GEO sec-poslovna--></div>
-  <p class="prod-t in" style="animation-delay:.8s">Pitajte GEO-a zašto je A ispred B<span>Odgovara samo iz izvora koje smo mu dali.</span></p>
+  <p class="prod-t in" style="animation-delay:0.40s">Pitajte GEO-a zašto je A ispred B<span>Odgovara samo iz izvora koje smo mu dali.</span></p>
   <p class="credit">Karta: OpenStreetMap contributors (ODbL). Fotografija: Podgorica, Wikimedia Commons.</p>
 </div>
 <script src="geo-sat.js"></script>

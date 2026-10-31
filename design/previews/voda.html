@@ -34,10 +34,12 @@
 .nums b{display:block;font-size:64px;font-weight:300;font-stretch:112%;letter-spacing:-.02em;line-height:1}
 .nums span{display:block;font-size:14px;margin:6px 0 22px;max-width:260px;margin-left:auto;line-height:1.4}
 .geo-slot{left:22px;bottom:12px;width:112px;height:80px}
-.in{opacity:0;transform:translateY(16px);animation:rise .6s cubic-bezier(.23,1,.32,1) forwards}
-@keyframes rise{to{opacity:1;transform:none}}
+
 .draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:ln 2.4s .8s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes ln{to{stroke-dashoffset:0}}
+@media (hover:hover) and (pointer:fine){.cta:hover{background:var(--light)}}
+.ro{pointer-events:none;opacity:0}.ro.on{opacity:1}
+.ro text{font-family:var(--font-body);font-size:13px;fill:var(--paper)}
 </style>
 </head>
 <body>
@@ -54,19 +56,19 @@
   <div class="marq" aria-hidden="true"><div class="t" id="mq"></div></div>
   <h1 style="position:absolute;width:2px;height:2px;overflow:hidden;clip-path:inset(50%)">Monitoring kvaliteta vode</h1>
 
-  <p class="lead in" style="animation-delay:.3s">Satelit Sentinel-2 slika naša jezera svakih nekoliko dana, a mi iz tih snimaka čitamo koliko ima vode, koliko algi i koliko mutnoće, pa vam pokažemo kako se jezero mijenja iz mjeseca u mjesec, dok presudu o kvalitetu vode ostavljamo laboratorijama.</p>
+  <p class="lead in" style="animation-delay:0.15s">Satelit Sentinel-2 slika naša jezera svakih nekoliko dana, a mi iz tih snimaka čitamo koliko ima vode, koliko algi i koliko mutnoće, pa vam pokažemo kako se jezero mijenja iz mjeseca u mjesec, dok presudu o kvalitetu vode ostavljamo laboratorijama.</p>
 
-  <div class="chart in" style="animation-delay:.6s">
+  <div class="chart in" style="animation-delay:0.30s">
     <h2>Skadarsko jezero u posljednje tri godine</h2>
     <p>Površina vode u našem referentnom okviru, mjesečni medijan, u kvadratnim kilometrima. Jezero se u proljeće proširi, a u kasno ljeto povuče.</p>
     <svg id="ch" width="520" height="150" viewBox="0 0 520 150" role="img" aria-label="Površina vode Skadarskog jezera, 36 mjeseci"></svg>
   </div>
-  <div class="nums in" style="animation-delay:.8s">
+  <div class="nums in" style="animation-delay:0.40s">
     <b>227,9</b><span>km² u najširem mjesecu, novembra 2023.</span>
     <b>212,8</b><span>km² u posljednjem izmjerenom mjesecu, septembra 2026.</span>
   </div>
 
-  <a class="cta in" style="animation-delay:.9s" href="#">Izaberi jezero</a>
+  <a class="cta in" style="animation-delay:0.45s" href="#">Izaberi jezero</a>
   <p class="corner l">Deset jezera, podaci od januara 2019. do septembra 2026.</p>
   <p class="corner r">Sentinel-2, satelitski pokazatelji. Fotografija: Pivsko jezero, Wikimedia Commons, CC BY-SA.</p>
   <div class="geo-slot"><svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-voda" viewBox="0 0 640 440" width="160" height="110" role="button" tabindex="0" aria-label="GEO, pomoćnik: pitajte me">
@@ -75,7 +77,7 @@
     <clipPath id="geo-body-clip18"><rect x="232" y="200" width="228" height="260" rx="56"/></clipPath>
   </defs>
   <style>
-.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .25s cubic-bezier(.23,1,.32,1); }
+.geo { --line:#331338; --body:#FFBFA6; --body-side:#F8AE98; --body-low:#F3A18C; --navy:#4D5995; --eye:#3E1245; --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; overflow:visible; cursor:pointer; transition:transform .18s cubic-bezier(.23,1,.32,1); }
 /* Section accents: wings, dish and blush change, the peach body stays so GEO is always the same character. */
 .geo.sec-agri     { --wing:#80B6E4; --wing-hi:#A9CEF0; --wing-line:#4D5995; --dish:#F2A58F; --blush:#F96D88; }
 .geo.sec-poslovna { --wing:#FF8FB8; --wing-hi:#FFC1D8; --wing-line:#0F2A6B; --dish:#7FA2F0; --blush:#FF6FA3; }
@@ -95,7 +97,7 @@
 .eye { fill:var(--eye); } .glint{ fill:#fff; }
 .brow{ fill:none; stroke:#B07564; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .blush{ fill:var(--blush); opacity:.8; transition:opacity .2s; }
-.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+.mouth{ fill:none; stroke:var(--line); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .12s ease-out; }
 .m-smile{ opacity:1; }
 .m-grin { fill:#5A1E45; }
 .m-open { fill:#5A1E45; }
@@ -113,15 +115,20 @@
 
 /* Hover: it perks up, smiles wide, spreads its wings a little and its eyes follow the pointer (geo-sat.js sets --lx and --ly). */
 @media (hover:hover) and (pointer:fine){
-.geo:hover .wl, .geo.is-hover .wl{ transform:rotate(-8deg); }
-.geo:hover .wr, .geo.is-hover .wr{ transform:rotate(8deg); }
-.geo:hover .dishg, .geo.is-hover .dishg{ animation:geo-wiggle .7s ease-in-out 1; }
-.geo:hover .m-smile, .geo.is-hover .m-smile{ opacity:0; }
-.geo:hover .m-grin, .geo.is-hover .m-grin{ opacity:1; }
-.geo:hover .blush, .geo.is-hover .blush{ opacity:1; }
-.geo:hover .float, .geo.is-hover .float{ animation-duration:1.8s; }
-.geo:hover .led, .geo.is-hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
-}
+.geo.is-hover .wl, .geo:focus-visible .wl{ transform:rotate(-8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wl{ transform:rotate(-8deg); } }
+.geo.is-hover .wr, .geo:focus-visible .wr{ transform:rotate(8deg); }
+@media (hover:hover) and (pointer:fine){ .geo:hover .wr{ transform:rotate(8deg); } }
+.geo.is-hover .dishg, .geo:focus-visible .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .dishg{ animation:geo-wiggle .45s cubic-bezier(.23,1,.32,1) 1; } }
+.geo.is-hover .m-smile, .geo:focus-visible .m-smile{ opacity:0; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-smile{ opacity:0; } }
+.geo.is-hover .m-grin, .geo:focus-visible .m-grin{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .m-grin{ opacity:1; } }
+.geo.is-hover .blush, .geo:focus-visible .blush{ opacity:1; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .blush{ opacity:1; } }
+.geo.is-hover .led, .geo:focus-visible .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; }
+@media (hover:hover) and (pointer:fine){ .geo:hover .led{ opacity:1; animation:geo-led 1s steps(2,end) infinite; } }
 .geo:active{ transform:scale(.95); }
 .geo:focus-visible{ outline:3px solid var(--wing); outline-offset:6px; }
 /* Click: three signal arcs leave the dish (class is-ping is set for 800 ms by geo-sat.js). */
@@ -219,7 +226,17 @@ const W=520,H=120,lo=210,hi=230;const X=i=>i/(v.length-1)*W,Y=a=>H-(a-lo)/(hi-lo
 let d='M'+v.map((a,i)=>X(i).toFixed(1)+' '+Y(a).toFixed(1)).join('L');
 let g='';[212,220,228].forEach(a=>g+=`<line x1="0" x2="${W}" y1="${Y(a)}" y2="${Y(a)}" stroke="#F0F0F0" stroke-opacity=".18"/><text class="ax" x="${W+6}" y="${Y(a)+4}">${a}</text>`);
 ['2024','2025','2026'].forEach((y,k)=>{const i=[3,15,27][k];g+=`<text class="ax" x="${X(i)}" y="${H+22}">${y}.</text>`});
-document.getElementById('ch').innerHTML=g+`<path class="draw" d="${d}" fill="none" stroke="#6FD8DB" stroke-width="2.6" stroke-linejoin="round"/>`;
+const ch=document.getElementById('ch');
+ch.innerHTML=g+`<path class="draw" d="${d}" fill="none" stroke="#6FD8DB" stroke-width="2.6" stroke-linejoin="round"/><g class="ro" id="ro"><line id="rl" y1="0" y2="${H}" stroke="#F0F0F0" stroke-opacity=".5"/><circle id="rc" r="5" fill="#6FD8DB" stroke="#050F10" stroke-width="2"/><text id="rt" y="-8"></text></g><rect width="${W}" height="${H}" fill="transparent" id="hit"/>`;
+// instant read-out under the pointer (no animation, it is used often)
+const MN=['januar','februar','mart','april','maj','juni','juli','august','septembar','oktobar','novembar','decembar'];
+const lab=i=>{const k=9+i;return MN[k%12]+' '+(2023+Math.floor(k/12))+'.'};
+const hit=document.getElementById('hit'),ro=document.getElementById('ro');
+function show(e){const r=ch.getBoundingClientRect();const i=Math.max(0,Math.min(v.length-1,Math.round((e.clientX-r.left)/r.width*(v.length-1))));
+ const x=X(i),y=Y(v[i]);document.getElementById('rl').setAttribute('x1',x);document.getElementById('rl').setAttribute('x2',x);
+ const c=document.getElementById('rc');c.setAttribute('cx',x);c.setAttribute('cy',y);
+ const t=document.getElementById('rt');t.textContent=lab(i)+' '+String(v[i]).replace('.',',')+' km²';t.setAttribute('x',Math.min(W-170,Math.max(0,x-60)));ro.classList.add('on');}
+hit.addEventListener('pointermove',show);hit.addEventListener('pointerleave',()=>ro.classList.remove('on'));
 </script>
 <script src="geo-sat.js"></script>
 </body>
