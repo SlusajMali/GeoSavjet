@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="geo is-idle sec-agri" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="GEO, pomoćnik">
+  <title>GEO</title>
+  <defs>
+    <clipPath id="geo-body"><circle cx="48" cy="52" r="24"/></clipPath>
+  </defs>
+  <style>
+.geo, .geoi { --geo-accent: #0F86C8; --geo-accent-2: #43B17A; --geo-ink: #06121F; overflow: visible; }
+
+/* Body (Earth): 3 blues, 2 greens. Shade is a soft terminator, no gloss. */
+.ocean { fill: #2677B5; }
+.rim   { fill: #3A92CF; opacity: .5; }
+.land  { fill: #4BA66A; }
+.land2 { fill: #357F50; }
+.term  { fill: #0B2A4F; opacity: .34; }
+.outline { fill: none; stroke: var(--geo-ink); stroke-width: 1.1; opacity: .7; }
+
+/* Ring */
+.ring-under { fill: none; stroke: var(--geo-ink); stroke-width: 5.4; stroke-linecap: butt; opacity: .5; }
+.ring-a { fill: none; stroke: var(--geo-accent); stroke-width: 3.2; stroke-linecap: round; }
+.ring-b { fill: none; stroke: var(--geo-accent-2); stroke-width: 1.5; stroke-linecap: round; }
+
+/* Face */
+.visor { fill: #0B1E33; }
+.eye   { fill: #E8F3F9; }
+.mouth { fill: none; stroke: #E8F3F9; stroke-width: 1.5; stroke-linecap: round; opacity: 0; transition: opacity .15s linear; }
+.m-smile { opacity: 1; }
+.m-dots circle { fill: #E8F3F9; }
+.m-dots { opacity: 0; }
+.m-open { fill: #0B1E33; }
+
+/* Limbs and console */
+.arm  { stroke: #9DB8CC; stroke-width: 3.6; stroke-linecap: round; fill: none; }
+.arm-under { stroke: var(--geo-ink); stroke-width: 5; stroke-linecap: round; fill: none; opacity: .5; }
+.hand { fill: #C9DCEA; stroke: var(--geo-ink); stroke-width: .8; }
+.antenna { stroke: #9DB8CC; stroke-width: 1.6; stroke-linecap: round; }
+.ant-tip { fill: var(--geo-accent-2); stroke: var(--geo-ink); stroke-width: .8; }
+.con-frame { fill: var(--geo-accent-2); stroke: var(--geo-ink); stroke-width: 1; }
+.con-screen { fill: #0B1E33; }
+.con-line { fill: var(--geo-accent); }
+.con-dot { fill: var(--geo-accent); }
+.con-cross { fill: none; stroke: #E58A78; stroke-width: 1.7; stroke-linecap: round; opacity: 0; }
+
+/* Motion hooks. transform and opacity only. */
+.ring-turn { transform-box: view-box; transform-origin: 48px 52px;
+  animation: geo-turn 12s ease-in-out -6s infinite alternate; }
+.eyes { transform-box: fill-box; transform-origin: center;
+  animation: geo-blink 6s ease-in-out infinite; transition: transform .2s cubic-bezier(.23,1,.32,1); }
+.ant-tip { transform-box: fill-box; transform-origin: center; }
+.tilt { transform-box: view-box; transform-origin: 48px 78px;
+  transition: transform .5s cubic-bezier(.23,1,.32,1); }
+
+/* States. Each one has a static cue (mouth, cross, dots) plus one motion. */
+.is-listening .eyes { animation: none; transform: scale(1.18); }
+.is-listening .ant-tip { animation: geo-ping 1.6s ease-out infinite; }
+
+.is-thinking .ring-turn { animation-duration: 2.4s; animation-delay: -1.2s; }
+.is-thinking .eyes { animation: none; }
+.is-thinking .m-smile { opacity: 0; }
+.is-thinking .m-dots { opacity: 1; }
+.is-thinking .m-dots circle { animation: geo-dot 1.2s ease-in-out infinite; }
+.is-thinking .m-dots circle:nth-child(2) { animation-delay: .2s; }
+.is-thinking .m-dots circle:nth-child(3) { animation-delay: .4s; }
+
+.is-answering .m-smile { opacity: 0; }
+.is-answering .m-open { opacity: 1; }
+.is-answering .con-line, .is-answering .con-dot { animation: geo-type 1.1s ease-in-out infinite alternate; }
+.is-answering .con-line.l2 { animation-delay: .18s; }
+.is-answering .con-line.l3 { animation-delay: .36s; }
+
+.is-refusing .ring-turn, .is-error .ring-turn { animation-play-state: paused; }
+.is-refusing .eyes, .is-error .eyes { animation: none; }
+.is-refusing .m-smile, .is-error .m-smile { opacity: 0; }
+.is-refusing .m-flat { opacity: 1; }
+.is-refusing .tilt { transform: rotate(-5deg); }
+
+.is-error .m-frown { opacity: 1; }
+.is-error .con-cross { opacity: 1; }
+.is-error .con-line, .is-error .con-dot { opacity: 0; }
+.con-line, .con-dot, .con-cross { transition: opacity .2s linear; }
+
+@keyframes geo-turn  { from { transform: scaleY(.8); } to { transform: scaleY(1.12); } }
+@keyframes geo-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes geo-ping  { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.5); opacity: .45; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes geo-dot   { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes geo-type  { from { opacity: 1; } to { opacity: .25; } }
+
+/* Icon: ring turns slowly, stops when refusing or failing. */
+.geoi .ring-turn { transform-origin: 28px 29px; animation-duration: 14s; animation-delay: -7s; }
+.geoi.is-thinking .ring-turn { animation-duration: 2.4s; animation-delay: -1.2s; }
+.geoi.is-refusing .ring-turn, .geoi.is-error .ring-turn { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .geo *, .geoi * { animation: none !important; transition: none !important; }
+  .is-listening .eyes { transform: none; }
+  .is-refusing .tilt { transform: none; }
+}
+/* Section accents: --geo-accent = ring and screen lines, --geo-accent-2 = console frame. */
+.geo.sec-agri, .geoi.sec-agri { --geo-accent: #0F86C8; --geo-accent-2: #43B17A; }
+.geo.sec-poslovna, .geoi.sec-poslovna { --geo-accent: #FF8FB8; --geo-accent-2: #C65A8C; }
+.geo.sec-solarni, .geoi.sec-solarni { --geo-accent: #E7BAB5; --geo-accent-2: #924147; }
+.geo.sec-voda, .geoi.sec-voda { --geo-accent: #61C0D2; --geo-accent-2: #458A8F; }
+.geo.sec-ekoloska, .geoi.sec-ekoloska { --geo-accent: #8FA67A; --geo-accent-2: #7A2230; }
+  </style>
+  <!-- ring, back half (behind the body); local frame is tilted -16 degrees -->
+  <g transform="rotate(-16 48 52)"><g class="ring-turn">
+    <path class="ring-under" d="M8 52 A40 9 0 0 1 88 52"/>
+    <path class="ring-a" d="M8 52 A40 9 0 0 1 88 52"/>
+    <path class="ring-b" d="M14 52 A34 6 0 0 1 82 52"/>
+  </g></g>
+  <g class="tilt">
+    <!-- antenna -->
+    <path class="antenna" d="M48 28 V20"/>
+    <circle class="ant-tip" cx="48" cy="18" r="2.4"/>
+    <!-- left arm (free) -->
+    <path class="arm-under" d="M27 62 L23 69"/>
+    <path class="arm" d="M27 62 L23 69"/>
+    <circle class="hand" cx="22.5" cy="70.5" r="3"/>
+    <!-- body: Earth -->
+    <circle class="ocean" cx="48" cy="52" r="24"/>
+    <g clip-path="url(#geo-body)">
+      <path class="land" d="M29 38 C32 31 40 28 44 31 C47 34 42 37 38 36 C34 40 28 42 29 38Z"/>
+      <path class="land2" d="M31 36 C34 34 37 35 35 37 C33 38 31 38 31 36Z"/>
+      <path class="land" d="M23 52 C27 50 31 53 30 59 C28 63 23 62 22 57Z"/>
+      <path class="land" d="M60 33 C65 31 69 35 67 40 C64 42 60 39 60 33Z"/>
+      <path class="land" d="M57 66 C63 61 72 64 71 70 C69 75 61 76 57 73 C55 70 55 68 57 66Z"/>
+      <path class="land2" d="M62 69 C66 67 70 69 69 72 C66 74 62 73 62 69Z"/>
+      <!-- soft rim light, upper left: body minus a circle shifted down-right -->
+      <path class="rim" fill-rule="evenodd" d="M24 52 A24 24 0 1 0 72 52 A24 24 0 1 0 24 52Z M26.6 54.6 A24 24 0 1 0 74.6 54.6 A24 24 0 1 0 26.6 54.6Z"/>
+      <!-- terminator: body minus a circle shifted up-left -->
+      <path class="term" fill-rule="evenodd" d="M24 52 A24 24 0 1 0 72 52 A24 24 0 1 0 24 52Z M18 46 A24 24 0 1 0 66 46 A24 24 0 1 0 18 46Z"/>
+    </g>
+    <circle class="outline" cx="48" cy="52" r="24"/>
+    <!-- face -->
+    <rect class="visor" x="33" y="38" width="30" height="12.5" rx="6.25"/>
+    <g class="eyes"><circle class="eye" cx="41.5" cy="44.2" r="2.3"/><circle class="eye" cx="54.5" cy="44.2" r="2.3"/></g>
+    <path class="mouth m-smile" d="M43.5 53 Q48 56.5 52.5 53"/>
+    <path class="mouth m-flat" d="M44.5 54.5 H51.5"/>
+    <path class="mouth m-frown" d="M44 56 Q48 53 52 56"/>
+    <ellipse class="mouth m-open" cx="48" cy="54.5" rx="2.6" ry="1.9"/>
+    <g class="m-dots"><circle cx="44.5" cy="54.5" r="1"/><circle cx="48" cy="54.5" r="1"/><circle cx="51.5" cy="54.5" r="1"/></g>
+  </g>
+  <!-- ring, front half (in front of the body) -->
+  <g transform="rotate(-16 48 52)"><g class="ring-turn">
+    <path class="ring-under" d="M8 52 A40 9 0 0 0 88 52"/>
+    <path class="ring-a" d="M8 52 A40 9 0 0 0 88 52"/>
+    <path class="ring-b" d="M14 52 A34 6 0 0 0 82 52"/>
+  </g></g>
+  <g class="tilt">
+    <!-- right arm and console (the hand holds it from below) -->
+    <path class="arm-under" d="M67 62 L68 71"/>
+    <path class="arm" d="M67 62 L68 71"/>
+    <g transform="translate(68 59) rotate(-9)">
+      <rect class="con-frame" x="0" y="0" width="17" height="23" rx="3"/>
+      <rect class="con-screen" x="2" y="2.5" width="13" height="13" rx="1.6"/>
+      <rect class="con-line l1" x="4" y="5" width="9" height="1.5" rx=".75"/>
+      <rect class="con-line l2" x="4" y="8.2" width="6" height="1.5" rx=".75"/>
+      <rect class="con-line l3" x="4" y="11.4" width="7.5" height="1.5" rx=".75"/>
+      <path class="con-cross" d="M5.4 6 L11.6 12.2 M11.6 6 L5.4 12.2"/>
+      <circle class="con-dot" cx="8.5" cy="19.3" r="1.8"/>
+    </g>
+    <circle class="hand" cx="68.5" cy="72.5" r="3"/>
+  </g>
+</svg>
