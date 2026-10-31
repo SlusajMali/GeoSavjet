@@ -145,7 +145,7 @@ Gap to close before shipping (from the rows in `design/ASSETS.md`, not invented 
 1. Olive-north slide: dropped (olives do not suit northern winters). Replaced by slide 6 "navodnjavanje".
 2. Voice: "vi" for all ten slides, respectful and warm.
 3. Slide 3: the internal Kolašin frost check may be shown publicly.
-4. Slide 5: extract the decade-by-decade temperature bars from the NC4 table (PDF p. 251). Pending: values must be copied exactly and labelled stvarni podaci.
+4. Slide 5: decade-by-decade temperature bars from NC4 Table 48 (PDF p. 252, printed p. 251). DONE: values in `design/ekoloska-temperature-decades.json` (deviation from the 1961-1990 normal of 10,42 °C: 61-70 +0,14; 71-80 -0,23; 81-90 +0,09; 91-00 +0,56; 01-10 +1,10; 11-20 +1,70; 21-23 +2,02). Label stvarni podaci. Caveats to print: 21-23 is only three years; NC4 p. 249 says 1991-2000 averaged +1,1 °C (station table 47), which conflicts with Table 48, so we use Table 48 only and say so in a small note.
 5. Slide 7: use the existing water layer (Skadarsko, `web/public/data/water/`) and ESA WorldCover permanent water as a still. No new Earth Engine export now.
 
 ## Story motion (brief from Vasilije, 2026-10-31)
