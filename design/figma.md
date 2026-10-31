@@ -247,3 +247,17 @@ Budget 20; 14 used, 6 left.
 - 10 use_figma: GEO panel frames D/P. 11 use_figma: panel shrink, satellite 24 px and removed on phone. 12 get_screenshot: Popup/panel D.
 - 13 use_figma: lower-case list items in GEO answers, four inline checks. 14 use_figma: GEO icon on Rezultat D/P.
 - Lesson: inline `node.screenshot()` is returned only when the result is stored in a variable and small (about 650 px or less); large ones are dropped.
+
+### Round 3b (2026-10-31, later): GEO panel tweak and Poslovna lokacija screens
+
+Budget after this block: 17 of 20 used, 3 left (this account's month). More design needs another Figma account.
+- 15 use_figma: GEO panel gets topic tabs (Ova pretraga, Kultura, Bolesti i štetočine, Zemljište i voda, Podrške) and the source becomes a small bracketed footnote "(izvor: ...)"; the scope line was removed; desktop panel now 460 x 669 px.
+- 16 upload_assets: hexagon drawing of REAL kafić scores for central Podgorica (H3 res 9, 544 cells; our scoring module, `web/scripts/location-design-data.ts`) as editable SVG vectors, node 4021:2135.
+- 17 use_figma (an earlier attempt failed on a duplicate parameter name and still counted): Poslovna lokacija v1 screens.
+
+| Screen | Desktop | Phone |
+|---|---|---|
+| Poslovna lokacija, rezultat v1 (Kafić, Podgorica, top 3 with breakdown) | 4023:2135 | 4023:2254 |
+| Poslovna lokacija, izbor tipa v1 (six types) | 4023:2374 | not drawn |
+
+Known leftovers: on the desktop result the left text panel ends at y 981 and the GEO icon overlaps its last rows (needs shorter text or a collapsed rank 1); the option bar does not underline "Poslovna lokacija" yet (instance override); no phone "izbor tipa". Numbers on the result screen are real output of the scoring module for rank 1 to 3.
