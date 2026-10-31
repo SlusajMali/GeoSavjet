@@ -40,3 +40,26 @@ TRUST_PROXY = os.environ.get("GEO_TRUST_PROXY", "0") == "1"
 MAX_PARALLEL_MODEL_CALLS = int(os.environ.get("GEO_MAX_PARALLEL", "1"))
 CORS_ORIGINS = [o for o in os.environ.get(
     "GEO_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if o]
+
+# -- retrieval pipeline (hybrid search -> rerank -> evidence threshold). Every stage can be switched off. ------
+def _flag(name: str, default: str) -> bool:
+    return os.environ.get(name, default).lower() in ("1", "true", "yes", "on")
+
+
+HYBRID = _flag("GEO_HYBRID", "1")              # use the hybrid pipeline when the index supports it (HybridStore)
+HYBRID_DB_PATH = Path(os.environ.get("GEO_HYBRID_DB_PATH", str(DATA_DIR / "index_v2.sqlite")))
+DENSE_MODEL = os.environ.get("GEO_DENSE_MODEL", "bge-m3")   # which per-model vectors of the hybrid index to search
+LEXICAL = _flag("GEO_LEXICAL", "1")            # FTS5 / BM25 channel
+REWRITE = _flag("GEO_REWRITE", "1")            # deterministic normalisation + synonym expansion
+LLM_REWRITE = _flag("GEO_LLM_REWRITE", "0")    # extra qwen multi-query rewrite (slow; off unless it measurably helps)
+RERANK = _flag("GEO_RERANK", "1")
+RERANK_MODEL = os.environ.get("GEO_RERANK_MODEL", "mmarco-mminilm")
+MODELS_DIR = DATA_DIR / "models"
+SYNONYMS_PATH = Path(os.environ.get("GEO_SYNONYMS_PATH", str(DATA_DIR / "synonyms.json")))
+CANDIDATES = int(os.environ.get("GEO_CANDIDATES", "40"))       # per channel before fusion
+RERANK_TOP = int(os.environ.get("GEO_RERANK_TOP", "12"))       # fused candidates the cross-encoder reads (20 cost 1.7 s)
+RERANK_MAXLEN = int(os.environ.get("GEO_RERANK_MAXLEN", "256"))  # tokens per question+chunk pair
+LEXICAL_WEIGHT = float(os.environ.get("GEO_LEXICAL_WEIGHT", "0.5"))  # RRF weight of BM25 vs 1.0 for vectors
+RRF_K = int(os.environ.get("GEO_RRF_K", "60"))
+# Weak-evidence threshold on the cross-encoder logit: best chunk below it -> "no data" line, no model call.
+RERANK_MIN = float(os.environ.get("GEO_RERANK_MIN", "-2.0"))

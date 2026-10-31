@@ -1,0 +1,7897 @@
+{
+ "meta": {
+  "tag": "run3",
+  "n_ans": 40,
+  "n_una": 16,
+  "machine": "CPU laptop, Ollama local, onnxruntime CPU",
+  "date": "2026-11-01"
+ },
+ "results": {
+  "best": {
+   "n_answerable": 40,
+   "n_unanswerable": 16,
+   "doc_recall5": 0.9542,
+   "doc_hit5": 1.0,
+   "doc_mrr10": 0.85,
+   "doc_ndcg10": 0.8598,
+   "chunk_recall5": 0.6954,
+   "chunk_hit5": 0.9,
+   "chunk_mrr10": 0.773,
+   "chunk_ndcg10": 0.646,
+   "noans_precision": 0.9167,
+   "noans_recall": 0.6875,
+   "false_refusal": 0.025,
+   "noans_precision_gate": 0.9231,
+   "noans_recall_gate": 0.75,
+   "false_refusal_gate": 0.025,
+   "auc": 0.9484375,
+   "ms_mean": 1072,
+   "ms_p95": 1321,
+   "rerank_ms_mean": 900,
+   "by_cat": {
+    "ecology": {
+     "n": 7,
+     "doc_recall5": 1.0,
+     "doc_mrr10": 0.8095,
+     "chunk_hit5": 0.8571
+    },
+    "farming": {
+     "n": 20,
+     "doc_recall5": 0.9333,
+     "doc_mrr10": 0.8417,
+     "chunk_hit5": 0.9
+    },
+    "no_answer": {
+     "n": 6,
+     "abstain_rate": 0.5,
+     "abstain_rate_gate": 0.5
+    },
+    "off_topic": {
+     "n": 10,
+     "abstain_rate": 0.8,
+     "abstain_rate_gate": 0.9
+    },
+    "variant": {
+     "n": 13,
+     "doc_recall5": 0.9615,
+     "doc_mrr10": 0.8846,
+     "chunk_hit5": 0.9231
+    }
+   },
+   "per_question": [
+    {
+     "id": "f01",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.4571540355682373,
+     "ms": 1389.942699985113,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "olive_markoc_2024.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2732,
+       2729,
+       2733,
+       2731,
+       3253
+      ],
+      "lexical": [
+       727,
+       741,
+       718,
+       3253,
+       709
+      ],
+      "fused": [
+       3253,
+       741,
+       3252,
+       2733,
+       719
+      ],
+      "rerank": [
+       3253,
+       3254,
+       3863,
+       2732,
+       741
+      ]
+     },
+     "timings": {
+      "rewrite": 75,
+      "embed": 144,
+      "dense": 215,
+      "lexical": 6,
+      "fuse": 21,
+      "rerank": 927,
+      "total": 1390
+     },
+     "scores": [
+      3.4571540355682373,
+      0.9792496562004089,
+      0.5252575874328613,
+      0.48107460141181946,
+      0.003778042271733284
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5706417189553201
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.1111111111111111,
+      "ndcg10": 0.06625422345438903
+     }
+    },
+    {
+     "id": "f02",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.4635579586029053,
+     "ms": 959.870700025931,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fly_advisory_croatia_2024.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "frost_fao_vol2.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3829,
+       2505,
+       2510,
+       2504,
+       389
+      ],
+      "lexical": [
+       153,
+       374,
+       358,
+       357,
+       700
+      ],
+      "fused": [
+       374,
+       357,
+       358,
+       156,
+       407
+      ],
+      "rerank": [
+       407,
+       357,
+       2510,
+       374,
+       375
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 105,
+      "dense": 4,
+      "lexical": 6,
+      "fuse": 30,
+      "rerank": 815,
+      "total": 960
+     },
+     "scores": [
+      -1.4635579586029053,
+      -1.5742883682250977,
+      -1.5996626615524292,
+      -2.1757936477661133,
+      -2.5225741863250732
+     ],
+     "doc": {
+      "recall5": 0.3333333333333333,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.46927872602275644
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.0,
+      "ndcg10": 0.0
+     }
+    },
+    {
+     "id": "f03",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.125577688217163,
+     "ms": 1047.3560999962501,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "fruit_harvest_unsa.pdf",
+      "organic_law_montenegro_2024.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4597,
+       4600,
+       4598,
+       4562,
+       4544
+      ],
+      "lexical": [
+       2279,
+       2299,
+       2068,
+       3958,
+       2450
+      ],
+      "fused": [
+       4782,
+       4600,
+       4563,
+       2060,
+       2061
+      ],
+      "rerank": [
+       4600,
+       4597,
+       2061,
+       2060,
+       4445
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 120,
+      "dense": 4,
+      "lexical": 4,
+      "fuse": 28,
+      "rerank": 892,
+      "total": 1047
+     },
+     "scores": [
+      2.125577688217163,
+      0.2902389168739319,
+      -1.479682445526123,
+      -2.4271106719970703,
+      -2.4964563846588135
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.4,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.20483424751859086
+     }
+    },
+    {
+     "id": "f04",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.4887566566467285,
+     "ms": 929.41179999616,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       188,
+       200,
+       201,
+       178,
+       192
+      ],
+      "lexical": [
+       2283,
+       153,
+       2279,
+       425,
+       374
+      ],
+      "fused": [
+       2283,
+       2499,
+       187,
+       388,
+       2448
+      ],
+      "rerank": [
+       201,
+       192,
+       188,
+       200,
+       178
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 123,
+      "dense": 5,
+      "lexical": 8,
+      "fuse": 25,
+      "rerank": 768,
+      "total": 929
+     },
+     "scores": [
+      1.4887566566467285,
+      0.9792912006378174,
+      0.3019360303878784,
+      0.09835123270750046,
+      0.07058198004961014
+     ],
+     "doc": {
+      "recall5": 0.3333333333333333,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.46927872602275644
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.6780494608112011
+     }
+    },
+    {
+     "id": "f05",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.9116766452789307,
+     "ms": 1133.4384999936447,
+     "top_docs": [
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fly_advisory_croatia_2024.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2506,
+       3829,
+       3832,
+       2505,
+       3831
+      ],
+      "lexical": [
+       3859,
+       3834,
+       3861,
+       3863,
+       3837
+      ],
+      "fused": [
+       2506,
+       2505,
+       3829,
+       3828,
+       3863
+      ],
+      "rerank": [
+       2506,
+       3829,
+       3831,
+       3860,
+       3859
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 103,
+      "dense": 5,
+      "lexical": 4,
+      "fuse": 31,
+      "rerank": 991,
+      "total": 1133
+     },
+     "scores": [
+      2.9116766452789307,
+      2.686779022216797,
+      1.1810563802719116,
+      -0.31011903285980225,
+      -0.44321301579475403
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6934264036172708
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6371130896657825
+     }
+    },
+    {
+     "id": "f06",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.9984623789787292,
+     "ms": 937.9176999791525,
+     "top_docs": [
+      "orchard_irrigation_pss_subotica.pdf",
+      "olive_irrigation_bioplan.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "olive_fly_advisory_croatia_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3867,
+       3892,
+       3869,
+       3872,
+       3866
+      ],
+      "lexical": [
+       700,
+       727,
+       732,
+       714,
+       5100
+      ],
+      "fused": [
+       3892,
+       3872,
+       3867,
+       3871,
+       3869
+      ],
+      "rerank": [
+       3896,
+       3869,
+       3892,
+       3885,
+       3867
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 111,
+      "dense": 4,
+      "lexical": 4,
+      "fuse": 28,
+      "rerank": 790,
+      "total": 938
+     },
+     "scores": [
+      -0.9984623789787292,
+      -1.0892361402511597,
+      -2.083857536315918,
+      -2.5977563858032227,
+      -3.742799758911133
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.7065443116025597
+     }
+    },
+    {
+     "id": "f07",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.3426088094711304,
+     "ms": 1046.349000011105,
+     "top_docs": [
+      "orchard_irrigation_pss_subotica.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "olive_irrigation_bioplan.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3900,
+       3897,
+       3901,
+       2576,
+       3894
+      ],
+      "lexical": [
+       2279,
+       3897,
+       2450,
+       2294,
+       2278
+      ],
+      "fused": [
+       3897,
+       3900,
+       3901,
+       2576,
+       3890
+      ],
+      "rerank": [
+       3897,
+       2576,
+       3900,
+       3901,
+       3890
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 118,
+      "dense": 5,
+      "lexical": 5,
+      "fuse": 25,
+      "rerank": 893,
+      "total": 1046
+     },
+     "scores": [
+      1.3426088094711304,
+      0.9799889326095581,
+      0.8892810344696045,
+      0.39329779148101807,
+      -0.23607967793941498
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.521740333252319
+     }
+    },
+    {
+     "id": "f08",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.8444498777389526,
+     "ms": 1139.702100015711,
+     "top_docs": [
+      "xylella_olive_fao_2019.pdf"
+     ],
+     "stages": {
+      "dense": [
+       5007,
+       5128,
+       5150,
+       5132,
+       5011
+      ],
+      "lexical": [
+       5004,
+       5150,
+       4996,
+       5132,
+       5151
+      ],
+      "fused": [
+       5150,
+       5132,
+       5007,
+       5128,
+       5011
+      ],
+      "rerank": [
+       5007,
+       5029,
+       5011,
+       4998,
+       5066
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 135,
+      "dense": 5,
+      "lexical": 3,
+      "fuse": 30,
+      "rerank": 966,
+      "total": 1140
+     },
+     "scores": [
+      -0.8444498777389526,
+      -2.060094118118286,
+      -2.734384536743164,
+      -3.3381502628326416,
+      -3.9338021278381348
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f09",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.5434558391571045,
+     "ms": 1089.278600004036,
+     "top_docs": [
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2597,
+       2606,
+       2600,
+       2598,
+       2611
+      ],
+      "lexical": [
+       2597,
+       2601,
+       2606,
+       2603,
+       2577
+      ],
+      "fused": [
+       2597,
+       2606,
+       2603,
+       2598,
+       2611
+      ],
+      "rerank": [
+       2597,
+       2598,
+       2605,
+       2606,
+       2596
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 111,
+      "dense": 5,
+      "lexical": 3,
+      "fuse": 29,
+      "rerank": 941,
+      "total": 1089
+     },
+     "scores": [
+      1.5434558391571045,
+      0.02789193019270897,
+      -1.569434642791748,
+      -1.7189197540283203,
+      -1.9170578718185425
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f10",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 8.01984691619873,
+     "ms": 1186.8710000417195,
+     "top_docs": [
+      "plum_pox_serbia_jevremovic_2014.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4195,
+       2404,
+       4185,
+       4186,
+       4178
+      ],
+      "lexical": [
+       4195,
+       2404,
+       4178,
+       4196,
+       4179
+      ],
+      "fused": [
+       4195,
+       2404,
+       4178,
+       4186,
+       4196
+      ],
+      "rerank": [
+       4195,
+       4178,
+       4186,
+       4185,
+       4179
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 143,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 29,
+      "rerank": 1009,
+      "total": 1187
+     },
+     "scores": [
+      8.01984691619873,
+      6.190927505493164,
+      5.4891743659973145,
+      5.363260269165039,
+      5.127352237701416
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8389574121760601
+     }
+    },
+    {
+     "id": "f11",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.886714518070221,
+     "ms": 1158.5685000172816,
+     "top_docs": [
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "medfly_montenegro_radonjic_2012.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2498,
+       2427,
+       2447,
+       2448,
+       2499
+      ],
+      "lexical": [
+       3859,
+       3834,
+       2447,
+       2498,
+       2427
+      ],
+      "fused": [
+       2498,
+       2427,
+       2447,
+       2448,
+       2499
+      ],
+      "rerank": [
+       3860,
+       3812,
+       3809,
+       3861,
+       3834
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 134,
+      "dense": 5,
+      "lexical": 7,
+      "fuse": 29,
+      "rerank": 982,
+      "total": 1159
+     },
+     "scores": [
+      -0.886714518070221,
+      -1.2080276012420654,
+      -1.3172271251678467,
+      -2.156435966491699,
+      -2.498847007751465
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6934264036172708
+     }
+    },
+    {
+     "id": "f12",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 4.087785243988037,
+     "ms": 912.8096000058576,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "organic_law_montenegro_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3247,
+       3904,
+       3954,
+       2883,
+       3908
+      ],
+      "lexical": [
+       4053,
+       3954,
+       4120,
+       4042,
+       4091
+      ],
+      "fused": [
+       3954,
+       4091,
+       3969,
+       4004,
+       3911
+      ],
+      "rerank": [
+       3247,
+       3969,
+       3970,
+       4042,
+       4011
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 99,
+      "dense": 5,
+      "lexical": 8,
+      "fuse": 26,
+      "rerank": 775,
+      "total": 913
+     },
+     "scores": [
+      4.087785243988037,
+      1.9865635633468628,
+      1.870072364807129,
+      1.7381037473678589,
+      1.6482720375061035
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.7799082337019198
+     }
+    },
+    {
+     "id": "f13",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.3760852813720703,
+     "ms": 956.8330000038259,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "agrobudzet_2026_decree.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3014,
+       3806,
+       3035,
+       3807,
+       3757
+      ],
+      "lexical": [
+       2279,
+       3144,
+       2450,
+       3498,
+       40
+      ],
+      "fused": [
+       3806,
+       3807,
+       3013,
+       3500,
+       12
+      ],
+      "rerank": [
+       2996,
+       3504,
+       3014,
+       3797,
+       3807
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 127,
+      "dense": 4,
+      "lexical": 11,
+      "fuse": 27,
+      "rerank": 787,
+      "total": 957
+     },
+     "scores": [
+      1.3760852813720703,
+      1.2466771602630615,
+      0.978127121925354,
+      0.9056712985038757,
+      0.2250303030014038
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f14",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.731135368347168,
+     "ms": 1057.7048999839462,
+     "top_docs": [
+      "agrobudzet_2026_decree.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2,
+       3,
+       15,
+       2993,
+       14
+      ],
+      "lexical": [
+       2,
+       1,
+       3498,
+       13,
+       11
+      ],
+      "fused": [
+       2,
+       15,
+       1,
+       14,
+       3
+      ],
+      "rerank": [
+       2,
+       12,
+       3,
+       2993,
+       2988
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 133,
+      "dense": 5,
+      "lexical": 5,
+      "fuse": 29,
+      "rerank": 885,
+      "total": 1058
+     },
+     "scores": [
+      5.731135368347168,
+      4.046350955963135,
+      3.833634614944458,
+      3.7771570682525635,
+      3.1999757289886475
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.4,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.3845937724137609
+     }
+    },
+    {
+     "id": "f15",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.780799865722656,
+     "ms": 975.170599995181,
+     "top_docs": [
+      "vine_late_pruning_frost_virecli.pdf",
+      "frost_fao_vol1.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4972,
+       4964,
+       4963,
+       4974,
+       4965
+      ],
+      "lexical": [
+       2603,
+       4963,
+       192,
+       193,
+       4974
+      ],
+      "fused": [
+       4972,
+       4963,
+       4974,
+       4964,
+       4965
+      ],
+      "rerank": [
+       4974,
+       4972,
+       4965,
+       4963,
+       4964
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 116,
+      "dense": 3,
+      "lexical": 5,
+      "fuse": 19,
+      "rerank": 831,
+      "total": 975
+     },
+     "scores": [
+      5.780799865722656,
+      5.7357258796691895,
+      3.6676008701324463,
+      3.024716854095459,
+      2.7793335914611816
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.7273298443105218
+     }
+    },
+    {
+     "id": "f16",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.3938090801239014,
+     "ms": 1098.6761000240222,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "vine_late_pruning_frost_virecli.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       750,
+       748,
+       840,
+       759,
+       900
+      ],
+      "lexical": [
+       2738,
+       2603,
+       2601,
+       755,
+       2744
+      ],
+      "fused": [
+       861,
+       756,
+       2738,
+       755,
+       4978
+      ],
+      "rerank": [
+       748,
+       861,
+       840,
+       900,
+       756
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 75,
+      "dense": 3,
+      "lexical": 5,
+      "fuse": 14,
+      "rerank": 1002,
+      "total": 1099
+     },
+     "scores": [
+      3.3938090801239014,
+      3.188856363296509,
+      2.532778024673462,
+      2.0617716312408447,
+      1.578364610671997
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9216017310213246
+     }
+    },
+    {
+     "id": "f17",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.626192808151245,
+     "ms": 704.7900999896228,
+     "top_docs": [
+      "ecocrop_tutorial.pdf",
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       58,
+       60,
+       59,
+       66,
+       68
+      ],
+      "lexical": [
+       58,
+       67,
+       66,
+       65,
+       60
+      ],
+      "fused": [
+       58,
+       60,
+       66,
+       65,
+       67
+      ],
+      "rerank": [
+       58,
+       68,
+       59,
+       60,
+       67
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 114,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 17,
+      "rerank": 569,
+      "total": 705
+     },
+     "scores": [
+      2.626192808151245,
+      0.634162425994873,
+      0.31171172857284546,
+      -0.7878823280334473,
+      -0.8871461153030396
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8358912271816661
+     }
+    },
+    {
+     "id": "f18",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 6.243074893951416,
+     "ms": 936.5724000381306,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4378,
+       4383,
+       4380,
+       4798,
+       4210
+      ],
+      "lexical": [
+       4200,
+       4541,
+       4201,
+       4199,
+       4570
+      ],
+      "fused": [
+       4383,
+       4380,
+       4378,
+       4291,
+       4822
+      ],
+      "rerank": [
+       4383,
+       4378,
+       4380,
+       4291,
+       4729
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 103,
+      "dense": 3,
+      "lexical": 4,
+      "fuse": 11,
+      "rerank": 815,
+      "total": 937
+     },
+     "scores": [
+      6.243074893951416,
+      5.296879768371582,
+      3.520566940307617,
+      3.3472847938537598,
+      2.272994041442871
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f19",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.36609935760498047,
+     "ms": 1107.4212999665178,
+     "top_docs": [
+      "good_agricultural_practice_croatia_2009.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2129,
+       2140,
+       2105,
+       2130,
+       2076
+      ],
+      "lexical": [
+       2873,
+       2874,
+       2928,
+       2129,
+       3285
+      ],
+      "fused": [
+       2129,
+       2130,
+       2076,
+       2140,
+       2861
+      ],
+      "rerank": [
+       2140,
+       2129,
+       2227,
+       2130,
+       2153
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 136,
+      "dense": 4,
+      "lexical": 5,
+      "fuse": 29,
+      "rerank": 933,
+      "total": 1107
+     },
+     "scores": [
+      -0.36609935760498047,
+      -1.841562271118164,
+      -3.347109079360962,
+      -3.3517119884490967,
+      -3.478532314300537
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.5231737964779628
+     }
+    },
+    {
+     "id": "f20",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.7203986644744873,
+     "ms": 1353.121199994348,
+     "top_docs": [
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2293,
+       2566,
+       2528,
+       2565,
+       2292
+      ],
+      "lexical": [
+       3285,
+       191,
+       2873,
+       2928,
+       2131
+      ],
+      "fused": [
+       2559,
+       2293,
+       2528,
+       2565,
+       2101
+      ],
+      "rerank": [
+       2293,
+       2281,
+       2101,
+       2559,
+       2537
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 201,
+      "dense": 5,
+      "lexical": 7,
+      "fuse": 42,
+      "rerank": 1097,
+      "total": 1353
+     },
+     "scores": [
+      0.7203986644744873,
+      -1.0035313367843628,
+      -1.3116916418075562,
+      -1.8665415048599243,
+      -2.148332357406616
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v01",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.039151206612586975,
+     "ms": 1153.3714000252075,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "vine_late_pruning_frost_virecli.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4972,
+       2550,
+       4963,
+       4964,
+       2562
+      ],
+      "lexical": [
+       4972,
+       2603,
+       422,
+       423,
+       2601
+      ],
+      "fused": [
+       4972,
+       4965,
+       4963,
+       2550,
+       186
+      ],
+      "rerank": [
+       244,
+       186,
+       423,
+       4963,
+       2550
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 129,
+      "dense": 4,
+      "lexical": 7,
+      "fuse": 28,
+      "rerank": 984,
+      "total": 1153
+     },
+     "scores": [
+      -0.039151206612586975,
+      -0.10484052449464798,
+      -0.9864623546600342,
+      -2.5895402431488037,
+      -2.6830122470855713
+     ],
+     "doc": {
+      "recall5": 0.5,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6052602440527057
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.14285714285714285,
+      "ndcg10": 0.07336392209936005
+     }
+    },
+    {
+     "id": "v02",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -2.2066829204559326,
+     "ms": 1154.145700042136,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "fruit_harvest_unsa.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4734,
+       4737,
+       2375,
+       4340,
+       4751
+      ],
+      "lexical": [
+       2404,
+       4179,
+       2406,
+       4195,
+       2425
+      ],
+      "fused": [
+       2408,
+       4734,
+       4737,
+       2375,
+       4340
+      ],
+      "rerank": [
+       4734,
+       2067,
+       4737,
+       4340,
+       4934
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 118,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 30,
+      "rerank": 1000,
+      "total": 1154
+     },
+     "scores": [
+      -2.2066829204559326,
+      -2.6058642864227295,
+      -2.988849639892578,
+      -3.156165599822998,
+      -3.1780102252960205
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.2,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.13886244387355454
+     }
+    },
+    {
+     "id": "v03",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.4866160154342651,
+     "ms": 1070.5985999666154,
+     "top_docs": [
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fly_advisory_croatia_2024.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3863,
+       2505,
+       3828,
+       2506,
+       2418
+      ],
+      "lexical": [
+       3834,
+       3859,
+       3861,
+       3863,
+       709
+      ],
+      "fused": [
+       3863,
+       3828,
+       2506,
+       2505,
+       3864
+      ],
+      "rerank": [
+       3863,
+       3860,
+       3864,
+       2506,
+       3828
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 104,
+      "dense": 4,
+      "lexical": 4,
+      "fuse": 24,
+      "rerank": 935,
+      "total": 1071
+     },
+     "scores": [
+      1.4866160154342651,
+      0.20628364384174347,
+      -0.5157652497291565,
+      -1.2173352241516113,
+      -1.2366242408752441
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.5008655546918773
+     }
+    },
+    {
+     "id": "v04",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.3803811073303223,
+     "ms": 1105.0435000215657,
+     "top_docs": [
+      "olive_fly_advisory_croatia_2024.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3832,
+       3829,
+       2506,
+       2505,
+       3860
+      ],
+      "lexical": [
+       3859,
+       3834,
+       2506,
+       3861,
+       3863
+      ],
+      "fused": [
+       2506,
+       3829,
+       3860,
+       3832,
+       2505
+      ],
+      "rerank": [
+       3829,
+       2506,
+       3860,
+       2507,
+       3831
+      ]
+     },
+     "timings": {
+      "rewrite": 12,
+      "embed": 107,
+      "dense": 5,
+      "lexical": 6,
+      "fuse": 26,
+      "rerank": 949,
+      "total": 1105
+     },
+     "scores": [
+      3.3803811073303223,
+      1.1784405708312988,
+      0.2121874839067459,
+      -0.014514081180095673,
+      -0.553290069103241
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9197207891481876
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.6332971816211657
+     }
+    },
+    {
+     "id": "v05",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.2134896516799927,
+     "ms": 1171.572900027968,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "vine_late_pruning_frost_virecli.pdf"
+     ],
+     "stages": {
+      "dense": [
+       824,
+       2742,
+       765,
+       2738,
+       2948
+      ],
+      "lexical": [
+       2601,
+       2603,
+       2570,
+       2577,
+       2738
+      ],
+      "fused": [
+       2738,
+       765,
+       763,
+       2948,
+       2744
+      ],
+      "rerank": [
+       764,
+       2744,
+       765,
+       823,
+       2742
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 119,
+      "dense": 5,
+      "lexical": 4,
+      "fuse": 30,
+      "rerank": 1012,
+      "total": 1172
+     },
+     "scores": [
+      -1.2134896516799927,
+      -1.5329561233520508,
+      -1.6096866130828857,
+      -1.9252480268478394,
+      -2.0940442085266113
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8006937664098819
+     }
+    },
+    {
+     "id": "v06",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.194175958633423,
+     "ms": 1244.8300000396557,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4594,
+       4759,
+       4889,
+       2369,
+       4583
+      ],
+      "lexical": [
+       4200,
+       4201,
+       4610,
+       4541,
+       2369
+      ],
+      "fused": [
+       2369,
+       4759,
+       4610,
+       2332,
+       4780
+      ],
+      "rerank": [
+       4610,
+       2332,
+       2369,
+       2317,
+       4611
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 170,
+      "dense": 5,
+      "lexical": 4,
+      "fuse": 31,
+      "rerank": 1033,
+      "total": 1245
+     },
+     "scores": [
+      2.194175958633423,
+      1.9970881938934326,
+      1.000925898551941,
+      -0.07332980632781982,
+      -0.21950872242450714
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.3436966913921454
+     }
+    },
+    {
+     "id": "v07",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 9.410377502441406,
+     "ms": 1114.2895999946631,
+     "top_docs": [
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "olive_markoc_2024.pdf",
+      "medfly_montenegro_radonjic_2012.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3834,
+       3850,
+       3843,
+       3839,
+       3845
+      ],
+      "lexical": [
+       3834,
+       3861,
+       3835,
+       3859,
+       3863
+      ],
+      "fused": [
+       3834,
+       3835,
+       3858,
+       3861,
+       3839
+      ],
+      "rerank": [
+       3834,
+       3861,
+       3840,
+       3839,
+       3835
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 107,
+      "dense": 4,
+      "lexical": 7,
+      "fuse": 29,
+      "rerank": 967,
+      "total": 1114
+     },
+     "scores": [
+      9.410377502441406,
+      6.462355136871338,
+      5.10317325592041,
+      3.326329231262207,
+      3.245496988296509
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.689828656353462
+     }
+    },
+    {
+     "id": "v08",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 6.169384002685547,
+     "ms": 1051.7427999875508,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf"
+     ],
+     "stages": {
+      "dense": [
+       261,
+       263,
+       220,
+       599,
+       219
+      ],
+      "lexical": [
+       263,
+       432,
+       261,
+       147,
+       433
+      ],
+      "fused": [
+       261,
+       263,
+       599,
+       220,
+       600
+      ],
+      "rerank": [
+       263,
+       599,
+       264,
+       220,
+       261
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 141,
+      "dense": 5,
+      "lexical": 7,
+      "fuse": 25,
+      "rerank": 873,
+      "total": 1052
+     },
+     "scores": [
+      6.169384002685547,
+      3.040890693664551,
+      1.3374899625778198,
+      1.1902271509170532,
+      0.8860893845558167
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v09",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.11633658409118652,
+     "ms": 1102.3414000519551,
+     "top_docs": [
+      "geosavjet_explanations.md",
+      "viticulture_ijgi_2024.pdf",
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       5172,
+       5170,
+       787,
+       5171,
+       453
+      ],
+      "lexical": [
+       5172,
+       5171,
+       5170,
+       1835,
+       1836
+      ],
+      "fused": [
+       5172,
+       5170,
+       5171,
+       787,
+       453
+      ],
+      "rerank": [
+       5172,
+       787,
+       5170,
+       788,
+       437
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 122,
+      "dense": 4,
+      "lexical": 2,
+      "fuse": 25,
+      "rerank": 949,
+      "total": 1102
+     },
+     "scores": [
+      -0.11633658409118652,
+      -4.941458225250244,
+      -5.059110641479492,
+      -5.427509307861328,
+      -5.990914344787598
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6666666666666666,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8710785440003369
+     }
+    },
+    {
+     "id": "v10",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 7.114511966705322,
+     "ms": 989.3215000047348,
+     "top_docs": [
+      "advisory.json",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "plum_pox_serbia_jevremovic_2014.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "organic_law_montenegro_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       910,
+       911,
+       908,
+       909,
+       3388
+      ],
+      "lexical": [
+       910,
+       911,
+       3581,
+       909,
+       908
+      ],
+      "fused": [
+       910,
+       911,
+       908,
+       909,
+       3581
+      ],
+      "rerank": [
+       910,
+       911,
+       3581,
+       909,
+       908
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 140,
+      "dense": 5,
+      "lexical": 7,
+      "fuse": 26,
+      "rerank": 810,
+      "total": 989
+     },
+     "scores": [
+      7.114511966705322,
+      6.586875915527344,
+      0.7752153873443604,
+      0.5873740315437317,
+      -0.1465352475643158
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v11",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.26333552598953247,
+     "ms": 1509.3720000004396,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4924,
+       4928,
+       4923,
+       4933,
+       4932
+      ],
+      "lexical": [
+       4203,
+       2302,
+       2580,
+       4849,
+       4913
+      ],
+      "fused": [
+       4924,
+       4933,
+       4308,
+       4925,
+       4920
+      ],
+      "rerank": [
+       4924,
+       4923,
+       4928,
+       4925,
+       4352
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 166,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 32,
+      "rerank": 1306,
+      "total": 1509
+     },
+     "scores": [
+      0.26333552598953247,
+      -0.6898602247238159,
+      -1.3902091979980469,
+      -2.2560858726501465,
+      -3.0028584003448486
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v12",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.1015350818634033,
+     "ms": 1320.5725000007078,
+     "top_docs": [
+      "geosavjet_explanations.md",
+      "frost_fao_vol2.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "frost_fao_vol1.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       5172,
+       1893,
+       564,
+       5171,
+       584
+      ],
+      "lexical": [
+       5172,
+       5171,
+       4058,
+       5170,
+       3151
+      ],
+      "fused": [
+       5172,
+       5171,
+       5170,
+       1893,
+       564
+      ],
+      "rerank": [
+       5172,
+       5171,
+       564,
+       547,
+       1893
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 216,
+      "dense": 6,
+      "lexical": 3,
+      "fuse": 33,
+      "rerank": 1062,
+      "total": 1321
+     },
+     "scores": [
+      1.1015350818634033,
+      -2.86824369430542,
+      -3.7002735137939453,
+      -4.1219682693481445,
+      -4.171685218811035
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "e01",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 6.359674453735352,
+     "ms": 1151.5441000228748,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2808,
+       2809,
+       2875,
+       2794,
+       2969
+      ],
+      "lexical": [
+       3092,
+       2809,
+       2850,
+       2867,
+       2866
+      ],
+      "fused": [
+       2809,
+       2808,
+       2869,
+       2875,
+       2794
+      ],
+      "rerank": [
+       2809,
+       2874,
+       2794,
+       2869,
+       2808
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 218,
+      "dense": 5,
+      "lexical": 8,
+      "fuse": 32,
+      "rerank": 887,
+      "total": 1152
+     },
+     "scores": [
+      6.359674453735352,
+      1.8304640054702759,
+      1.464363932609558,
+      1.1140875816345215,
+      0.5116507411003113
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.0,
+      "ndcg10": 0.0
+     }
+    },
+    {
+     "id": "e02",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.079893589019775,
+     "ms": 874.9671999830753,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2854,
+       1321,
+       1387,
+       1320,
+       1319
+      ],
+      "lexical": [
+       2854,
+       3596,
+       2851,
+       2853,
+       3595
+      ],
+      "fused": [
+       2854,
+       2853,
+       2849,
+       1321,
+       1387
+      ],
+      "rerank": [
+       2854,
+       1321,
+       1319,
+       1322,
+       2853
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 108,
+      "dense": 5,
+      "lexical": 5,
+      "fuse": 22,
+      "rerank": 735,
+      "total": 875
+     },
+     "scores": [
+      5.079893589019775,
+      -2.6147964000701904,
+      -3.0324676036834717,
+      -3.124082326889038,
+      -4.185120105743408
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.2,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.3391602052736161
+     }
+    },
+    {
+     "id": "e03",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.1332276165485382,
+     "ms": 1087.7472000429407,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "olive_irrigation_bioplan.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2142,
+       2141,
+       2044,
+       2104,
+       366
+      ],
+      "lexical": [
+       2868,
+       2875,
+       2863,
+       2864,
+       4978
+      ],
+      "fused": [
+       2141,
+       2044,
+       2142,
+       2043,
+       419
+      ],
+      "rerank": [
+       391,
+       2142,
+       2043,
+       2044,
+       1986
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 134,
+      "dense": 4,
+      "lexical": 6,
+      "fuse": 22,
+      "rerank": 921,
+      "total": 1088
+     },
+     "scores": [
+      0.1332276165485382,
+      -0.047630563378334045,
+      -1.5480968952178955,
+      -1.6348445415496826,
+      -2.505014657974243
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5706417189553201
+     }
+    },
+    {
+     "id": "e04",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.2834246158599854,
+     "ms": 926.6328000230715,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "frost_fao_vol1.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2880,
+       1992,
+       2043,
+       2013,
+       2007
+      ],
+      "lexical": [
+       2880,
+       2868,
+       2836,
+       1992,
+       2043
+      ],
+      "fused": [
+       2880,
+       1992,
+       2043,
+       2013,
+       2015
+      ],
+      "rerank": [
+       1992,
+       2013,
+       2880,
+       2007,
+       2043
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 129,
+      "dense": 4,
+      "lexical": 4,
+      "fuse": 22,
+      "rerank": 767,
+      "total": 927
+     },
+     "scores": [
+      2.2834246158599854,
+      1.7491484880447388,
+      1.0425310134887695,
+      -0.01704861968755722,
+      -0.27219295501708984
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9441592263400607
+     }
+    },
+    {
+     "id": "e05",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.2142715454101562,
+     "ms": 1036.8118000333197,
+     "top_docs": [
+      "good_agricultural_practice_croatia_2009.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "frost_fao_vol1.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "olive_irrigation_bioplan.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2104,
+       2142,
+       2141,
+       2103,
+       2038
+      ],
+      "lexical": [
+       191,
+       2873,
+       3285,
+       2928,
+       722
+      ],
+      "fused": [
+       2104,
+       2141,
+       2103,
+       2142,
+       191
+      ],
+      "rerank": [
+       2104,
+       2038,
+       2142,
+       2141,
+       191
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 141,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 20,
+      "rerank": 870,
+      "total": 1037
+     },
+     "scores": [
+      -1.2142715454101562,
+      -2.4524834156036377,
+      -2.7729296684265137,
+      -3.7279164791107178,
+      -4.3027663230896
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.75,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8712137160156971
+     }
+    },
+    {
+     "id": "e06",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.3142170906066895,
+     "ms": 953.8662999984808,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       1175,
+       750,
+       1977,
+       1086,
+       839
+      ],
+      "lexical": [
+       2877,
+       1174,
+       3259,
+       2875,
+       3245
+      ],
+      "fused": [
+       2877,
+       1175,
+       1438,
+       1309,
+       2869
+      ],
+      "rerank": [
+       1175,
+       1977,
+       2877,
+       1309,
+       1996
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 177,
+      "dense": 5,
+      "lexical": 13,
+      "fuse": 26,
+      "rerank": 732,
+      "total": 954
+     },
+     "scores": [
+      3.3142170906066895,
+      2.8732168674468994,
+      2.8613553047180176,
+      2.7430379390716553,
+      1.9031416177749634
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.5428183923453893
+     }
+    },
+    {
+     "id": "e07",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.2536119222640991,
+     "ms": 867.6378999953158,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       1041,
+       1184,
+       1183,
+       1092,
+       1512
+      ],
+      "lexical": [
+       3455,
+       3713,
+       2863,
+       2859,
+       2864
+      ],
+      "fused": [
+       1092,
+       2822,
+       1183,
+       3073,
+       1555
+      ],
+      "rerank": [
+       1022,
+       2043,
+       1512,
+       2003,
+       2859
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 144,
+      "dense": 4,
+      "lexical": 5,
+      "fuse": 27,
+      "rerank": 686,
+      "total": 868
+     },
+     "scores": [
+      -1.2536119222640991,
+      -1.6036360263824463,
+      -1.9899232387542725,
+      -2.152245283126831,
+      -2.208782196044922
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.7778721720600672
+     }
+    },
+    {
+     "id": "n01",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -3.4834351539611816,
+     "ms": 936.2862999550998,
+     "top_docs": [
+      "advisory.json",
+      "viticulture_ijgi_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "medfly_montenegro_radonjic_2012.pdf",
+      "olive_markoc_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       747,
+       746,
+       909,
+       703,
+       890
+      ],
+      "lexical": [
+       2944,
+       808,
+       3553,
+       807,
+       1939
+      ],
+      "fused": [
+       807,
+       815,
+       909,
+       747,
+       746
+      ],
+      "rerank": [
+       909,
+       798,
+       747,
+       746,
+       908
+      ]
+     },
+     "timings": {
+      "rewrite": 14,
+      "embed": 122,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 30,
+      "rerank": 765,
+      "total": 936
+     },
+     "scores": [
+      -3.4834351539611816,
+      -4.003338813781738,
+      -5.5053534507751465,
+      -5.807011127471924,
+      -6.215016841888428
+     ]
+    },
+    {
+     "id": "n02",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -4.823609828948975,
+     "ms": 1001.8838999676518,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "advisory.json",
+      "olive_markoc_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       910,
+       824,
+       911,
+       825,
+       703
+      ],
+      "lexical": [
+       2846,
+       3581,
+       2929,
+       2928,
+       2833
+      ],
+      "fused": [
+       3389,
+       4892,
+       910,
+       824,
+       911
+      ],
+      "rerank": [
+       824,
+       910,
+       703,
+       825,
+       909
+      ]
+     },
+     "timings": {
+      "rewrite": 11,
+      "embed": 125,
+      "dense": 3,
+      "lexical": 1,
+      "fuse": 25,
+      "rerank": 836,
+      "total": 1002
+     },
+     "scores": [
+      -4.823609828948975,
+      -5.23447847366333,
+      -5.428433895111084,
+      -6.188322067260742,
+      -6.230245113372803
+     ]
+    },
+    {
+     "id": "n03",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -3.2599411010742188,
+     "ms": 1041.5680999867618,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       657,
+       812,
+       208,
+       786,
+       338
+      ],
+      "lexical": [
+       2854,
+       3406,
+       3328,
+       3099,
+       2855
+      ],
+      "fused": [
+       2854,
+       338,
+       786,
+       2856,
+       657
+      ],
+      "rerank": [
+       2854,
+       657,
+       208,
+       338,
+       2856
+      ]
+     },
+     "timings": {
+      "rewrite": 11,
+      "embed": 125,
+      "dense": 5,
+      "lexical": 3,
+      "fuse": 23,
+      "rerank": 874,
+      "total": 1042
+     },
+     "scores": [
+      -3.2599411010742188,
+      -4.192660331726074,
+      -4.875025272369385,
+      -5.015751361846924,
+      -5.313084125518799
+     ]
+    },
+    {
+     "id": "n04",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.4740332365036011,
+     "ms": 978.9013999979943,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "olive_irrigation_bioplan.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2008,
+       2007,
+       2044,
+       2150,
+       2041
+      ],
+      "lexical": [
+       2879,
+       2880,
+       2836,
+       29,
+       2811
+      ],
+      "fused": [
+       2043,
+       2007,
+       2041,
+       2015,
+       2013
+      ],
+      "rerank": [
+       2013,
+       2008,
+       2007,
+       2043,
+       2022
+      ]
+     },
+     "timings": {
+      "rewrite": 39,
+      "embed": 161,
+      "dense": 4,
+      "lexical": 2,
+      "fuse": 24,
+      "rerank": 749,
+      "total": 979
+     },
+     "scores": [
+      -0.4740332365036011,
+      -0.7510049939155579,
+      -1.0676732063293457,
+      -2.7204108238220215,
+      -2.904578447341919
+     ]
+    },
+    {
+     "id": "n05",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.661781907081604,
+     "ms": 975.3350000246428,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "agrobudzet_2026_decree.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2722,
+       4411,
+       4417,
+       2916,
+       4918
+      ],
+      "lexical": [
+       4130,
+       2440,
+       2439,
+       4133,
+       2471
+      ],
+      "fused": [
+       3476,
+       2722,
+       4411,
+       4417,
+       2916
+      ],
+      "rerank": [
+       4416,
+       4417,
+       4725,
+       4410,
+       4918
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 115,
+      "dense": 5,
+      "lexical": 3,
+      "fuse": 24,
+      "rerank": 828,
+      "total": 975
+     },
+     "scores": [
+      -1.661781907081604,
+      -2.5724310874938965,
+      -2.7119710445404053,
+      -3.705048084259033,
+      -3.809203624725342
+     ]
+    },
+    {
+     "id": "n06",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.5923067331314087,
+     "ms": 962.8899000235833,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4831,
+       4911,
+       4832,
+       4355,
+       4920
+      ],
+      "lexical": [
+       4927,
+       4928,
+       4832,
+       4397,
+       4860
+      ],
+      "fused": [
+       4831,
+       4832,
+       4928,
+       4911,
+       4939
+      ],
+      "rerank": [
+       4831,
+       4927,
+       4832,
+       4928,
+       4939
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 116,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 25,
+      "rerank": 816,
+      "total": 963
+     },
+     "scores": [
+      -1.5923067331314087,
+      -1.9091646671295166,
+      -2.403709888458252,
+      -2.5743093490600586,
+      -3.2757556438446045
+     ]
+    },
+    {
+     "id": "o01",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -5.7282609939575195,
+     "ms": 925.1808999688365,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf",
+      "vine_late_pruning_frost_virecli.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4559,
+       786,
+       4418,
+       282,
+       787
+      ],
+      "lexical": [
+       2345,
+       778,
+       2326,
+       3742,
+       1074
+      ],
+      "fused": [
+       4559,
+       786,
+       4418,
+       282,
+       787
+      ],
+      "rerank": [
+       4559,
+       844,
+       455,
+       848,
+       283
+      ]
+     },
+     "timings": {
+      "rewrite": 39,
+      "embed": 86,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 18,
+      "rerank": 777,
+      "total": 925
+     },
+     "scores": [
+      -5.7282609939575195,
+      -5.8773980140686035,
+      -6.370994567871094,
+      -6.391297817230225,
+      -6.903802871704102
+     ]
+    },
+    {
+     "id": "o02",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -3.666602611541748,
+     "ms": 892.4159000162035,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "orchard_irrigation_pss_subotica.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4206,
+       4890,
+       399,
+       4606,
+       4889
+      ],
+      "lexical": [
+       4200,
+       4201,
+       4541,
+       2056,
+       2720
+      ],
+      "fused": [
+       4606,
+       4451,
+       4654,
+       4825,
+       4206
+      ],
+      "rerank": [
+       396,
+       399,
+       4574,
+       4889,
+       4206
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 103,
+      "dense": 4,
+      "lexical": 3,
+      "fuse": 21,
+      "rerank": 760,
+      "total": 892
+     },
+     "scores": [
+      -3.666602611541748,
+      -3.7050511837005615,
+      -4.422282695770264,
+      -4.750975608825684,
+      -4.961299419403076
+     ]
+    },
+    {
+     "id": "o03",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -4.3564629554748535,
+     "ms": 1203.0404999968596,
+     "top_docs": [
+      "frost_fao_vol2.pdf",
+      "ecocrop_tutorial.pdf",
+      "frost_fao_vol1.pdf",
+      "xylella_olive_fao_2019.pdf"
+     ],
+     "stages": {
+      "dense": [
+       396,
+       553,
+       570,
+       457,
+       405
+      ],
+      "lexical": [
+       780,
+       2067,
+       3212,
+       3213,
+       4515
+      ],
+      "fused": [
+       396,
+       553,
+       570,
+       457,
+       405
+      ],
+      "rerank": [
+       553,
+       70,
+       554,
+       581,
+       457
+      ]
+     },
+     "timings": {
+      "rewrite": 13,
+      "embed": 110,
+      "dense": 4,
+      "lexical": 3,
+      "fuse": 20,
+      "rerank": 1053,
+      "total": 1203
+     },
+     "scores": [
+      -4.3564629554748535,
+      -4.453357696533203,
+      -4.550439834594727,
+      -4.945385456085205,
+      -5.540806770324707
+     ]
+    },
+    {
+     "id": "o04",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -2.6395678520202637,
+     "ms": 1117.8760000038892,
+     "top_docs": [
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       105,
+       458,
+       490,
+       471,
+       341
+      ],
+      "lexical": [
+       2320,
+       2921,
+       2253,
+       4582,
+       4586
+      ],
+      "fused": [
+       105,
+       458,
+       490,
+       471,
+       341
+      ],
+      "rerank": [
+       605,
+       488,
+       429,
+       471,
+       341
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 145,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 27,
+      "rerank": 940,
+      "total": 1118
+     },
+     "scores": [
+      -2.6395678520202637,
+      -3.640002965927124,
+      -3.9132630825042725,
+      -4.315330505371094,
+      -4.555171966552734
+     ]
+    },
+    {
+     "id": "o05",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -2.7844977378845215,
+     "ms": 1161.9106999714859,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "agrobudzet_2026_decree.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       853,
+       901,
+       751,
+       857,
+       886
+      ],
+      "lexical": [
+       3796,
+       4198,
+       3794,
+       3795,
+       3797
+      ],
+      "fused": [
+       4198,
+       57,
+       853,
+       901,
+       751
+      ],
+      "rerank": [
+       4198,
+       57,
+       844,
+       845,
+       971
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 117,
+      "dense": 5,
+      "lexical": 1,
+      "fuse": 29,
+      "rerank": 1010,
+      "total": 1162
+     },
+     "scores": [
+      -2.7844977378845215,
+      -3.894522190093994,
+      -4.477928638458252,
+      -4.901275634765625,
+      -4.910396099090576
+     ]
+    },
+    {
+     "id": "o06",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": true,
+     "signal": -1.1856563091278076,
+     "ms": 1200.026800041087,
+     "top_docs": [
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       587,
+       586,
+       567,
+       786,
+       668
+      ],
+      "lexical": [
+       4883,
+       4882,
+       2921,
+       3394,
+       3019
+      ],
+      "fused": [
+       3421,
+       3239,
+       3438,
+       587,
+       586
+      ],
+      "rerank": [
+       587,
+       668,
+       586,
+       100,
+       2912
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 127,
+      "dense": 4,
+      "lexical": 2,
+      "fuse": 26,
+      "rerank": 1040,
+      "total": 1200
+     },
+     "scores": [
+      -1.1856563091278076,
+      -3.167961359024048,
+      -3.2164108753204346,
+      -3.717916965484619,
+      -3.8042378425598145
+     ]
+    },
+    {
+     "id": "o07",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -3.3831801414489746,
+     "ms": 1055.9413000009954,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "advisory.json",
+      "olive_markoc_2024.pdf",
+      "medfly_montenegro_radonjic_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       703,
+       2902,
+       2047,
+       2046,
+       909
+      ],
+      "lexical": [
+       1930,
+       2213,
+       3631,
+       2059,
+       2904
+      ],
+      "fused": [
+       2047,
+       909,
+       3810,
+       2041,
+       2040
+      ],
+      "rerank": [
+       2047,
+       2041,
+       2040,
+       2902,
+       1706
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 100,
+      "dense": 4,
+      "lexical": 2,
+      "fuse": 27,
+      "rerank": 922,
+      "total": 1056
+     },
+     "scores": [
+      -3.3831801414489746,
+      -3.7903919219970703,
+      -4.30793571472168,
+      -4.8140387535095215,
+      -5.117461681365967
+     ]
+    },
+    {
+     "id": "o08",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -4.836728096008301,
+     "ms": 1162.4893000116572,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_markoc_2024.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "frost_fao_vol2.pdf"
+     ],
+     "stages": {
+      "dense": [
+       498,
+       4508,
+       2327,
+       3279,
+       712
+      ],
+      "lexical": [
+       3291,
+       2925,
+       2221,
+       3212,
+       3408
+      ],
+      "fused": [
+       498,
+       4508,
+       2327,
+       3279,
+       712
+      ],
+      "rerank": [
+       389,
+       2504,
+       498,
+       712,
+       2402
+      ]
+     },
+     "timings": {
+      "rewrite": 47,
+      "embed": 99,
+      "dense": 4,
+      "lexical": 1,
+      "fuse": 28,
+      "rerank": 982,
+      "total": 1162
+     },
+     "scores": [
+      -4.836728096008301,
+      -4.879688262939453,
+      -5.110551834106445,
+      -5.223672389984131,
+      -5.297366619110107
+     ]
+    },
+    {
+     "id": "o09",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.1940176486968994,
+     "ms": 1175.3362999879755,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       863,
+       808,
+       799,
+       815,
+       800
+      ],
+      "lexical": [
+       2232,
+       808,
+       807,
+       2075,
+       4177
+      ],
+      "fused": [
+       808,
+       815,
+       786,
+       807,
+       785
+      ],
+      "rerank": [
+       815,
+       800,
+       799,
+       798,
+       808
+      ]
+     },
+     "timings": {
+      "rewrite": 14,
+      "embed": 101,
+      "dense": 5,
+      "lexical": 2,
+      "fuse": 28,
+      "rerank": 1025,
+      "total": 1175
+     },
+     "scores": [
+      1.1940176486968994,
+      -1.5172557830810547,
+      -1.6730984449386597,
+      -2.5387964248657227,
+      -2.6396849155426025
+     ]
+    },
+    {
+     "id": "o10",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -2.595582962036133,
+     "ms": 1066.8403999879956,
+     "top_docs": [
+      "olive_fly_advisory_croatia_2024.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "frost_fao_vol1.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4586,
+       3830,
+       4590,
+       498,
+       4617
+      ],
+      "lexical": [
+       2269,
+       3110,
+       3111,
+       3439,
+       2972
+      ],
+      "fused": [
+       2269,
+       4586,
+       3830,
+       4590,
+       498
+      ],
+      "rerank": [
+       3830,
+       4590,
+       5088,
+       4617,
+       154
+      ]
+     },
+     "timings": {
+      "rewrite": 15,
+      "embed": 120,
+      "dense": 5,
+      "lexical": 1,
+      "fuse": 25,
+      "rerank": 901,
+      "total": 1067
+     },
+     "scores": [
+      -2.595582962036133,
+      -3.269212007522583,
+      -4.089104175567627,
+      -4.341700553894043,
+      -4.3642683029174805
+     ]
+    },
+    {
+     "id": "v13",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.495436668395996,
+     "ms": 1168.0828999960795,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "vine_late_pruning_frost_virecli.pdf",
+      "frost_fao_vol2.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       192,
+       4966,
+       2555,
+       248,
+       205
+      ],
+      "lexical": [
+       2283,
+       153,
+       2279,
+       425,
+       374
+      ],
+      "fused": [
+       187,
+       192,
+       4966,
+       2555,
+       248
+      ],
+      "rerank": [
+       200,
+       187,
+       188,
+       178,
+       192
+      ]
+     },
+     "timings": {
+      "rewrite": 0,
+      "embed": 130,
+      "dense": 5,
+      "lexical": 7,
+      "fuse": 30,
+      "rerank": 996,
+      "total": 1168
+     },
+     "scores": [
+      -1.495436668395996,
+      -2.0749459266662598,
+      -2.161848306655884,
+      -2.218134641647339,
+      -2.353442907333374
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8772153153380493
+     },
+     "chunk": {
+      "recall5": 0.4,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.22400556151517553
+     }
+    }
+   ]
+  },
+  "best_llm": {
+   "n_answerable": 40,
+   "n_unanswerable": 16,
+   "doc_recall5": 0.9625,
+   "doc_hit5": 1.0,
+   "doc_mrr10": 0.875,
+   "doc_ndcg10": 0.8851,
+   "chunk_recall5": 0.6754,
+   "chunk_hit5": 0.875,
+   "chunk_mrr10": 0.8009,
+   "chunk_ndcg10": 0.6533,
+   "noans_precision": 0.9091,
+   "noans_recall": 0.625,
+   "false_refusal": 0.025,
+   "noans_precision_gate": 0.9167,
+   "noans_recall_gate": 0.6875,
+   "false_refusal_gate": 0.025,
+   "auc": 0.9453125,
+   "ms_mean": 7267,
+   "ms_p95": 10098,
+   "rerank_ms_mean": 787,
+   "by_cat": {
+    "ecology": {
+     "n": 7,
+     "doc_recall5": 1.0,
+     "doc_mrr10": 0.7381,
+     "chunk_hit5": 0.8571
+    },
+    "farming": {
+     "n": 20,
+     "doc_recall5": 0.95,
+     "doc_mrr10": 0.925,
+     "chunk_hit5": 0.85
+    },
+    "no_answer": {
+     "n": 6,
+     "abstain_rate": 0.3333,
+     "abstain_rate_gate": 0.3333
+    },
+    "off_topic": {
+     "n": 10,
+     "abstain_rate": 0.8,
+     "abstain_rate_gate": 0.9
+    },
+    "variant": {
+     "n": 13,
+     "doc_recall5": 0.9615,
+     "doc_mrr10": 0.8718,
+     "chunk_hit5": 0.9231
+    }
+   },
+   "per_question": [
+    {
+     "id": "f01",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.3011701107025146,
+     "ms": 22820.545799913816,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "olive_markoc_2024.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2732,
+       2729,
+       2733,
+       2731,
+       3253
+      ],
+      "lexical": [
+       727,
+       741,
+       718,
+       3253,
+       709
+      ],
+      "fused": [
+       719,
+       741,
+       686,
+       742,
+       687
+      ],
+      "rerank": [
+       3253,
+       3254,
+       741,
+       3252,
+       742
+      ]
+     },
+     "timings": {
+      "rewrite": 21370,
+      "embed": 272,
+      "dense": 209,
+      "lexical": 14,
+      "fuse": 21,
+      "rerank": 790,
+      "total": 22676
+     },
+     "scores": [
+      3.3011701107025146,
+      1.0067676305770874,
+      0.2763882875442505,
+      -0.25355392694473267,
+      -0.3088958263397217
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6934264036172708
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.14285714285714285,
+      "ndcg10": 0.2726701556894781
+     }
+    },
+    {
+     "id": "f02",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.3778069019317627,
+     "ms": 4431.616000074428,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "olive_fly_advisory_croatia_2024.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3829,
+       2505,
+       2510,
+       2504,
+       389
+      ],
+      "lexical": [
+       153,
+       374,
+       358,
+       357,
+       700
+      ],
+      "fused": [
+       407,
+       156,
+       358,
+       357,
+       374
+      ],
+      "rerank": [
+       357,
+       407,
+       411,
+       374,
+       3829
+      ]
+     },
+     "timings": {
+      "rewrite": 3333,
+      "embed": 217,
+      "dense": 18,
+      "lexical": 9,
+      "fuse": 20,
+      "rerank": 730,
+      "total": 4327
+     },
+     "scores": [
+      -1.3778069019317627,
+      -1.4085122346878052,
+      -1.8105508089065552,
+      -1.9791886806488037,
+      -2.4044814109802246
+     ],
+     "doc": {
+      "recall5": 0.6666666666666666,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.7988614740430418
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.125,
+      "ndcg10": 0.07979453856244818
+     }
+    },
+    {
+     "id": "f03",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.9708620309829712,
+     "ms": 7276.352699962445,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "fruit_harvest_unsa.pdf",
+      "organic_law_montenegro_2024.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "xylella_olive_fao_2019.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4597,
+       4600,
+       4598,
+       4562,
+       4544
+      ],
+      "lexical": [
+       2279,
+       2299,
+       2068,
+       3958,
+       2450
+      ],
+      "fused": [
+       4445,
+       4446,
+       4604,
+       4600,
+       4605
+      ],
+      "rerank": [
+       4600,
+       4598,
+       4597,
+       4551,
+       4545
+      ]
+     },
+     "timings": {
+      "rewrite": 5993,
+      "embed": 222,
+      "dense": 14,
+      "lexical": 8,
+      "fuse": 26,
+      "rerank": 892,
+      "total": 7157
+     },
+     "scores": [
+      1.9708620309829712,
+      1.8967781066894531,
+      0.19877147674560547,
+      -0.3517394959926605,
+      -0.4852263629436493
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.0,
+      "ndcg10": 0.0
+     }
+    },
+    {
+     "id": "f04",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.6157593727111816,
+     "ms": 8010.053499951027,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       188,
+       200,
+       201,
+       178,
+       192
+      ],
+      "lexical": [
+       2283,
+       153,
+       2279,
+       425,
+       374
+      ],
+      "fused": [
+       187,
+       193,
+       188,
+       190,
+       189
+      ],
+      "rerank": [
+       201,
+       192,
+       188,
+       190,
+       193
+      ]
+     },
+     "timings": {
+      "rewrite": 6975,
+      "embed": 177,
+      "dense": 13,
+      "lexical": 13,
+      "fuse": 20,
+      "rerank": 687,
+      "total": 7887
+     },
+     "scores": [
+      1.6157593727111816,
+      0.9312673807144165,
+      0.6438101530075073,
+      0.5795468091964722,
+      -0.2724759876728058
+     ],
+     "doc": {
+      "recall5": 0.3333333333333333,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.46927872602275644
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.933745776545611
+     }
+    },
+    {
+     "id": "f05",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.5951125621795654,
+     "ms": 5517.736599955242,
+     "top_docs": [
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fly_advisory_croatia_2024.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2506,
+       3829,
+       3832,
+       2505,
+       3831
+      ],
+      "lexical": [
+       3859,
+       3834,
+       3861,
+       3863,
+       3837
+      ],
+      "fused": [
+       3859,
+       3860,
+       2506,
+       2505,
+       3829
+      ],
+      "rerank": [
+       2506,
+       3829,
+       3860,
+       3859,
+       3828
+      ]
+     },
+     "timings": {
+      "rewrite": 4307,
+      "embed": 258,
+      "dense": 18,
+      "lexical": 6,
+      "fuse": 24,
+      "rerank": 800,
+      "total": 5415
+     },
+     "scores": [
+      2.5951125621795654,
+      2.406134605407715,
+      0.09497570991516113,
+      -0.8182201981544495,
+      -1.193042516708374
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6934264036172708
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.7104770117651426
+     }
+    },
+    {
+     "id": "f06",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.7910653352737427,
+     "ms": 6759.829400049057,
+     "top_docs": [
+      "olive_irrigation_bioplan.pdf",
+      "orchard_irrigation_pss_subotica.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "olive_markoc_2024.pdf",
+      "frost_fao_vol1.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3867,
+       3892,
+       3869,
+       3872,
+       3866
+      ],
+      "lexical": [
+       700,
+       727,
+       732,
+       714,
+       5100
+      ],
+      "fused": [
+       3891,
+       3896,
+       3894,
+       3895,
+       3867
+      ],
+      "rerank": [
+       3869,
+       3896,
+       3892,
+       3885,
+       3867
+      ]
+     },
+     "timings": {
+      "rewrite": 5611,
+      "embed": 273,
+      "dense": 18,
+      "lexical": 12,
+      "fuse": 23,
+      "rerank": 711,
+      "total": 6649
+     },
+     "scores": [
+      -0.7910653352737427,
+      -1.3290867805480957,
+      -2.01766300201416,
+      -2.4481945037841797,
+      -3.6186256408691406
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.7280855459907165
+     }
+    },
+    {
+     "id": "f07",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.0989822149276733,
+     "ms": 6700.694800005294,
+     "top_docs": [
+      "orchard_irrigation_pss_subotica.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "olive_irrigation_bioplan.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "frost_fao_vol1.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3900,
+       3897,
+       3901,
+       2576,
+       3894
+      ],
+      "lexical": [
+       2279,
+       3897,
+       2450,
+       2294,
+       2278
+      ],
+      "fused": [
+       3897,
+       3896,
+       2295,
+       3899,
+       3900
+      ],
+      "rerank": [
+       3900,
+       2576,
+       3897,
+       3901,
+       3890
+      ]
+     },
+     "timings": {
+      "rewrite": 5489,
+      "embed": 283,
+      "dense": 18,
+      "lexical": 9,
+      "fuse": 23,
+      "rerank": 759,
+      "total": 6582
+     },
+     "scores": [
+      1.0989822149276733,
+      0.8570465445518494,
+      0.7865043878555298,
+      0.26883527636528015,
+      0.055845245718955994
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.6762210079725931
+     }
+    },
+    {
+     "id": "f08",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.7145863175392151,
+     "ms": 6392.516699968837,
+     "top_docs": [
+      "xylella_olive_fao_2019.pdf"
+     ],
+     "stages": {
+      "dense": [
+       5007,
+       5128,
+       5150,
+       5132,
+       5011
+      ],
+      "lexical": [
+       5004,
+       5150,
+       4996,
+       5132,
+       5151
+      ],
+      "fused": [
+       5150,
+       5007,
+       5132,
+       5151,
+       5011
+      ],
+      "rerank": [
+       5007,
+       5009,
+       5011,
+       5132,
+       5066
+      ]
+     },
+     "timings": {
+      "rewrite": 4968,
+      "embed": 286,
+      "dense": 21,
+      "lexical": 10,
+      "fuse": 26,
+      "rerank": 947,
+      "total": 6258
+     },
+     "scores": [
+      -0.7145863175392151,
+      -2.605767250061035,
+      -2.6105148792266846,
+      -3.8754310607910156,
+      -3.9042720794677734
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f09",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.5434558391571045,
+     "ms": 8467.37370005576,
+     "top_docs": [
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2597,
+       2606,
+       2600,
+       2598,
+       2611
+      ],
+      "lexical": [
+       2597,
+       2601,
+       2606,
+       2603,
+       2577
+      ],
+      "fused": [
+       2606,
+       2609,
+       2600,
+       2603,
+       2597
+      ],
+      "rerank": [
+       2597,
+       2598,
+       2605,
+       2606,
+       5014
+      ]
+     },
+     "timings": {
+      "rewrite": 7082,
+      "embed": 338,
+      "dense": 21,
+      "lexical": 5,
+      "fuse": 22,
+      "rerank": 888,
+      "total": 8357
+     },
+     "scores": [
+      1.5434558391571045,
+      0.02789193019270897,
+      -1.569434642791748,
+      -1.7189197540283203,
+      -3.897322416305542
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8687949224876582
+     }
+    },
+    {
+     "id": "f10",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 8.047584533691406,
+     "ms": 5967.598099960014,
+     "top_docs": [
+      "plum_pox_serbia_jevremovic_2014.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4195,
+       2404,
+       4185,
+       4186,
+       4178
+      ],
+      "lexical": [
+       4195,
+       2404,
+       4178,
+       4196,
+       4179
+      ],
+      "fused": [
+       4187,
+       4172,
+       4178,
+       4124,
+       4179
+      ],
+      "rerank": [
+       4195,
+       4178,
+       4179,
+       4172,
+       4124
+      ]
+     },
+     "timings": {
+      "rewrite": 4550,
+      "embed": 268,
+      "dense": 19,
+      "lexical": 5,
+      "fuse": 25,
+      "rerank": 958,
+      "total": 5825
+     },
+     "scores": [
+      8.047584533691406,
+      6.306394577026367,
+      4.491222858428955,
+      3.533243417739868,
+      3.3423569202423096
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f11",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.3803588151931763,
+     "ms": 9424.627300002612,
+     "top_docs": [
+      "medfly_montenegro_radonjic_2012.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_markoc_2024.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2498,
+       2427,
+       2447,
+       2448,
+       2499
+      ],
+      "lexical": [
+       3859,
+       3834,
+       2447,
+       2498,
+       2427
+      ],
+      "fused": [
+       3812,
+       3809,
+       3834,
+       3810,
+       3861
+      ],
+      "rerank": [
+       3812,
+       3861,
+       3809,
+       3810,
+       3855
+      ]
+     },
+     "timings": {
+      "rewrite": 8113,
+      "embed": 301,
+      "dense": 18,
+      "lexical": 15,
+      "fuse": 21,
+      "rerank": 822,
+      "total": 9290
+     },
+     "scores": [
+      -1.3803588151931763,
+      -1.6271350383758545,
+      -1.6517906188964844,
+      -1.769065022468567,
+      -2.2672863006591797
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9197207891481876
+     }
+    },
+    {
+     "id": "f12",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.906280994415283,
+     "ms": 6023.743600060698,
+     "top_docs": [
+      "organic_law_montenegro_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3247,
+       3904,
+       3954,
+       2883,
+       3908
+      ],
+      "lexical": [
+       4053,
+       3954,
+       4120,
+       4042,
+       4091
+      ],
+      "fused": [
+       3247,
+       2883,
+       3954,
+       3904,
+       1030
+      ],
+      "rerank": [
+       3904,
+       3247,
+       2883,
+       4042,
+       3954
+      ]
+     },
+     "timings": {
+      "rewrite": 4941,
+      "embed": 249,
+      "dense": 17,
+      "lexical": 17,
+      "fuse": 25,
+      "rerank": 675,
+      "total": 5925
+     },
+     "scores": [
+      5.906280994415283,
+      4.028857231140137,
+      2.5732455253601074,
+      1.9718337059020996,
+      0.85931795835495
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.40002324830925196
+     }
+    },
+    {
+     "id": "f13",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.4111050367355347,
+     "ms": 8580.003500042949,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "agrobudzet_2026_decree.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3014,
+       3806,
+       3035,
+       3807,
+       3757
+      ],
+      "lexical": [
+       2279,
+       3144,
+       2450,
+       3498,
+       40
+      ],
+      "fused": [
+       3806,
+       3013,
+       3014,
+       3504,
+       3035
+      ],
+      "rerank": [
+       2996,
+       3504,
+       3014,
+       3806,
+       3807
+      ]
+     },
+     "timings": {
+      "rewrite": 7329,
+      "embed": 304,
+      "dense": 17,
+      "lexical": 23,
+      "fuse": 21,
+      "rerank": 756,
+      "total": 8453
+     },
+     "scores": [
+      1.4111050367355347,
+      1.3626697063446045,
+      0.6515845060348511,
+      -0.09346123039722443,
+      -0.17496976256370544
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f14",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.8463897705078125,
+     "ms": 10097.623500041664,
+     "top_docs": [
+      "agrobudzet_2026_decree.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2,
+       3,
+       15,
+       2993,
+       14
+      ],
+      "lexical": [
+       2,
+       1,
+       3498,
+       13,
+       11
+      ],
+      "fused": [
+       2,
+       1,
+       15,
+       14,
+       2982
+      ],
+      "rerank": [
+       2,
+       12,
+       3,
+       14,
+       1332
+      ]
+     },
+     "timings": {
+      "rewrite": 8912,
+      "embed": 185,
+      "dense": 17,
+      "lexical": 13,
+      "fuse": 20,
+      "rerank": 816,
+      "total": 9964
+     },
+     "scores": [
+      5.8463897705078125,
+      3.919581174850464,
+      3.650378704071045,
+      2.3019347190856934,
+      1.4599624872207642
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.4,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.4642913062995817
+     }
+    },
+    {
+     "id": "f15",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 6.1107177734375,
+     "ms": 8882.36800004961,
+     "top_docs": [
+      "vine_late_pruning_frost_virecli.pdf",
+      "frost_fao_vol1.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4972,
+       4964,
+       4963,
+       4974,
+       4965
+      ],
+      "lexical": [
+       2603,
+       4963,
+       192,
+       193,
+       4974
+      ],
+      "fused": [
+       192,
+       4965,
+       4972,
+       4963,
+       193
+      ],
+      "rerank": [
+       4974,
+       4972,
+       4965,
+       4963,
+       4964
+      ]
+     },
+     "timings": {
+      "rewrite": 7753,
+      "embed": 211,
+      "dense": 13,
+      "lexical": 16,
+      "fuse": 21,
+      "rerank": 752,
+      "total": 8766
+     },
+     "scores": [
+      6.1107177734375,
+      6.0079498291015625,
+      3.5194427967071533,
+      3.2197773456573486,
+      2.62410044670105
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.6489315753318465
+     }
+    },
+    {
+     "id": "f16",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.017130136489868,
+     "ms": 10180.983099970035,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "vine_late_pruning_frost_virecli.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       750,
+       748,
+       840,
+       759,
+       900
+      ],
+      "lexical": [
+       2738,
+       2603,
+       2601,
+       755,
+       2744
+      ],
+      "fused": [
+       748,
+       840,
+       750,
+       898,
+       759
+      ],
+      "rerank": [
+       748,
+       861,
+       840,
+       760,
+       871
+      ]
+     },
+     "timings": {
+      "rewrite": 9093,
+      "embed": 191,
+      "dense": 13,
+      "lexical": 13,
+      "fuse": 20,
+      "rerank": 775,
+      "total": 10106
+     },
+     "scores": [
+      3.017130136489868,
+      2.9509832859039307,
+      2.377922534942627,
+      2.006154775619507,
+      1.972981333732605
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f17",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.785743474960327,
+     "ms": 5461.184400017373,
+     "top_docs": [
+      "ecocrop_tutorial.pdf",
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "xylella_olive_fao_2019.pdf"
+     ],
+     "stages": {
+      "dense": [
+       58,
+       60,
+       59,
+       66,
+       68
+      ],
+      "lexical": [
+       58,
+       67,
+       66,
+       65,
+       60
+      ],
+      "fused": [
+       58,
+       60,
+       66,
+       65,
+       59
+      ],
+      "rerank": [
+       58,
+       68,
+       59,
+       67,
+       60
+      ]
+     },
+     "timings": {
+      "rewrite": 4384,
+      "embed": 244,
+      "dense": 18,
+      "lexical": 5,
+      "fuse": 23,
+      "rerank": 674,
+      "total": 5347
+     },
+     "scores": [
+      2.785743474960327,
+      0.5263739228248596,
+      -0.08309828490018845,
+      -0.7340078353881836,
+      -1.1495637893676758
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8358912271816661
+     }
+    },
+    {
+     "id": "f18",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.757562160491943,
+     "ms": 8200.040499970783,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4378,
+       4383,
+       4380,
+       4798,
+       4210
+      ],
+      "lexical": [
+       4200,
+       4541,
+       4201,
+       4199,
+       4570
+      ],
+      "fused": [
+       4383,
+       4261,
+       4380,
+       4378,
+       4291
+      ],
+      "rerank": [
+       4383,
+       4378,
+       4380,
+       4291,
+       4798
+      ]
+     },
+     "timings": {
+      "rewrite": 6637,
+      "embed": 365,
+      "dense": 20,
+      "lexical": 20,
+      "fuse": 33,
+      "rerank": 1021,
+      "total": 8097
+     },
+     "scores": [
+      5.757562160491943,
+      5.20686149597168,
+      3.5649733543395996,
+      3.0765023231506348,
+      1.9396992921829224
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "f19",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.42047983407974243,
+     "ms": 9240.554900025018,
+     "top_docs": [
+      "good_agricultural_practice_croatia_2009.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2129,
+       2140,
+       2105,
+       2130,
+       2076
+      ],
+      "lexical": [
+       2873,
+       2874,
+       2928,
+       2129,
+       3285
+      ],
+      "fused": [
+       2129,
+       2076,
+       2077,
+       2140,
+       1041
+      ],
+      "rerank": [
+       2140,
+       2129,
+       1177,
+       2130,
+       2105
+      ]
+     },
+     "timings": {
+      "rewrite": 8076,
+      "embed": 191,
+      "dense": 13,
+      "lexical": 9,
+      "fuse": 21,
+      "rerank": 796,
+      "total": 9105
+     },
+     "scores": [
+      -0.42047983407974243,
+      -2.0235049724578857,
+      -2.729992628097534,
+      -3.2410738468170166,
+      -3.4135797023773193
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.7453016244178955
+     }
+    },
+    {
+     "id": "f20",
+     "cat": "farming",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.7385092973709106,
+     "ms": 9529.910199984442,
+     "top_docs": [
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "frost_fao_vol1.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2293,
+       2566,
+       2528,
+       2565,
+       2292
+      ],
+      "lexical": [
+       3285,
+       191,
+       2873,
+       2928,
+       2131
+      ],
+      "fused": [
+       2528,
+       2559,
+       2278,
+       2281,
+       2293
+      ],
+      "rerank": [
+       2293,
+       2281,
+       2101,
+       2559,
+       2285
+      ]
+     },
+     "timings": {
+      "rewrite": 8134,
+      "embed": 316,
+      "dense": 17,
+      "lexical": 17,
+      "fuse": 21,
+      "rerank": 824,
+      "total": 9328
+     },
+     "scores": [
+      0.7385092973709106,
+      -0.6850937604904175,
+      -1.5269378423690796,
+      -1.8269469738006592,
+      -1.960831880569458
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v01",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.05446222424507141,
+     "ms": 5413.8575999531895,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "vine_late_pruning_frost_virecli.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf",
+      "frost_fao_vol2.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4972,
+       2550,
+       4963,
+       4964,
+       2562
+      ],
+      "lexical": [
+       4972,
+       2603,
+       422,
+       423,
+       2601
+      ],
+      "fused": [
+       423,
+       186,
+       422,
+       4972,
+       244
+      ],
+      "rerank": [
+       186,
+       244,
+       423,
+       357,
+       407
+      ]
+     },
+     "timings": {
+      "rewrite": 4325,
+      "embed": 162,
+      "dense": 15,
+      "lexical": 11,
+      "fuse": 22,
+      "rerank": 749,
+      "total": 5285
+     },
+     "scores": [
+      -0.05446222424507141,
+      -0.1049501821398735,
+      -0.7350392937660217,
+      -0.7808732390403748,
+      -0.8100482821464539
+     ],
+     "doc": {
+      "recall5": 0.5,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.3065735963827292
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.1,
+      "ndcg10": 0.06362078819895171
+     }
+    },
+    {
+     "id": "v02",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -2.0217580795288086,
+     "ms": 7459.995099983644,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "fruit_harvest_unsa.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "plum_pox_serbia_jevremovic_2014.pdf",
+      "medfly_montenegro_radonjic_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4734,
+       4737,
+       2375,
+       4340,
+       4751
+      ],
+      "lexical": [
+       2404,
+       4179,
+       2406,
+       4195,
+       2425
+      ],
+      "fused": [
+       2067,
+       4734,
+       4851,
+       4541,
+       2375
+      ],
+      "rerank": [
+       4734,
+       4851,
+       2067,
+       4541,
+       4737
+      ]
+     },
+     "timings": {
+      "rewrite": 6200,
+      "embed": 288,
+      "dense": 17,
+      "lexical": 8,
+      "fuse": 22,
+      "rerank": 805,
+      "total": 7341
+     },
+     "scores": [
+      -2.0217580795288086,
+      -2.087895393371582,
+      -2.2464277744293213,
+      -2.7324979305267334,
+      -3.1421148777008057
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.2,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.11004588314904008
+     }
+    },
+    {
+     "id": "v03",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.1708296537399292,
+     "ms": 4734.62250008015,
+     "top_docs": [
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "olive_markoc_2024.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "olive_fly_advisory_croatia_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3863,
+       2505,
+       3828,
+       2506,
+       2418
+      ],
+      "lexical": [
+       3834,
+       3859,
+       3861,
+       3863,
+       709
+      ],
+      "fused": [
+       3860,
+       3834,
+       703,
+       3861,
+       3839
+      ],
+      "rerank": [
+       3860,
+       3861,
+       3859,
+       3835,
+       3834
+      ]
+     },
+     "timings": {
+      "rewrite": 3617,
+      "embed": 138,
+      "dense": 14,
+      "lexical": 5,
+      "fuse": 26,
+      "rerank": 829,
+      "total": 4631
+     },
+     "scores": [
+      0.1708296537399292,
+      0.1456652134656906,
+      -1.3848536014556885,
+      -2.2292330265045166,
+      -2.3898274898529053
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.6592243328151071
+     }
+    },
+    {
+     "id": "v04",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 3.4742953777313232,
+     "ms": 6725.026100000832,
+     "top_docs": [
+      "olive_fly_advisory_croatia_2024.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "frost_fao_vol1.pdf",
+      "olive_irrigation_bioplan.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3832,
+       3829,
+       2506,
+       2505,
+       3860
+      ],
+      "lexical": [
+       3859,
+       3834,
+       2506,
+       3861,
+       3863
+      ],
+      "fused": [
+       3829,
+       2506,
+       3832,
+       3863,
+       3831
+      ],
+      "rerank": [
+       3829,
+       2506,
+       2510,
+       3860,
+       3831
+      ]
+     },
+     "timings": {
+      "rewrite": 5495,
+      "embed": 270,
+      "dense": 17,
+      "lexical": 13,
+      "fuse": 20,
+      "rerank": 803,
+      "total": 6618
+     },
+     "scores": [
+      3.4742953777313232,
+      1.674634337425232,
+      0.7195170521736145,
+      0.47573941946029663,
+      -0.14600428938865662
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9197207891481876
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.6090726157997783
+     }
+    },
+    {
+     "id": "v05",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.457484245300293,
+     "ms": 6167.525900003966,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       824,
+       2742,
+       765,
+       2738,
+       2948
+      ],
+      "lexical": [
+       2601,
+       2603,
+       2570,
+       2577,
+       2738
+      ],
+      "fused": [
+       2742,
+       2738,
+       2743,
+       2744,
+       765
+      ],
+      "rerank": [
+       764,
+       2742,
+       765,
+       2744,
+       1837
+      ]
+     },
+     "timings": {
+      "rewrite": 5055,
+      "embed": 182,
+      "dense": 13,
+      "lexical": 10,
+      "fuse": 21,
+      "rerank": 766,
+      "total": 6049
+     },
+     "scores": [
+      -1.457484245300293,
+      -1.638974666595459,
+      -1.8513050079345703,
+      -2.0225112438201904,
+      -2.235074758529663
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.7155506487682609
+     }
+    },
+    {
+     "id": "v06",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.987185001373291,
+     "ms": 5838.841099990532,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4594,
+       4759,
+       4889,
+       2369,
+       4583
+      ],
+      "lexical": [
+       4200,
+       4201,
+       4610,
+       4541,
+       2369
+      ],
+      "fused": [
+       4759,
+       4610,
+       4301,
+       4717,
+       4303
+      ],
+      "rerank": [
+       4610,
+       2369,
+       4618,
+       4759,
+       4780
+      ]
+     },
+     "timings": {
+      "rewrite": 4571,
+      "embed": 245,
+      "dense": 19,
+      "lexical": 9,
+      "fuse": 24,
+      "rerank": 800,
+      "total": 5668
+     },
+     "scores": [
+      1.987185001373291,
+      1.192138671875,
+      -1.0899436473846436,
+      -1.114485263824463,
+      -1.7318739891052246
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.2,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.13886244387355454
+     }
+    },
+    {
+     "id": "v07",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 9.257822036743164,
+     "ms": 6627.436899987515,
+     "top_docs": [
+      "olive_fruit_fly_bar_perovic_2013.pdf",
+      "olive_markoc_2024.pdf",
+      "medfly_montenegro_radonjic_2012.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       3834,
+       3850,
+       3843,
+       3839,
+       3845
+      ],
+      "lexical": [
+       3834,
+       3861,
+       3835,
+       3859,
+       3863
+      ],
+      "fused": [
+       743,
+       709,
+       3834,
+       703,
+       715
+      ],
+      "rerank": [
+       3834,
+       3861,
+       719,
+       708,
+       3820
+      ]
+     },
+     "timings": {
+      "rewrite": 5495,
+      "embed": 171,
+      "dense": 15,
+      "lexical": 10,
+      "fuse": 21,
+      "rerank": 808,
+      "total": 6520
+     },
+     "scores": [
+      9.257822036743164,
+      5.780357837677002,
+      -0.8776178956031799,
+      -1.656307578086853,
+      -2.2699923515319824
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.4,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.3589542101716347
+     }
+    },
+    {
+     "id": "v08",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.50413179397583,
+     "ms": 7023.658099991735,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf"
+     ],
+     "stages": {
+      "dense": [
+       261,
+       263,
+       220,
+       599,
+       219
+      ],
+      "lexical": [
+       263,
+       432,
+       261,
+       147,
+       433
+      ],
+      "fused": [
+       263,
+       261,
+       599,
+       220,
+       219
+      ],
+      "rerank": [
+       263,
+       599,
+       264,
+       220,
+       261
+      ]
+     },
+     "timings": {
+      "rewrite": 5828,
+      "embed": 279,
+      "dense": 17,
+      "lexical": 13,
+      "fuse": 20,
+      "rerank": 724,
+      "total": 6882
+     },
+     "scores": [
+      5.50413179397583,
+      3.558680534362793,
+      1.5389877557754517,
+      1.3873261213302612,
+      1.1246081590652466
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v09",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.2578407824039459,
+     "ms": 7093.016599945258,
+     "top_docs": [
+      "geosavjet_explanations.md",
+      "viticulture_ijgi_2024.pdf",
+      "frost_fao_vol1.pdf"
+     ],
+     "stages": {
+      "dense": [
+       5172,
+       5170,
+       787,
+       5171,
+       453
+      ],
+      "lexical": [
+       5172,
+       5171,
+       5170,
+       1835,
+       1836
+      ],
+      "fused": [
+       5170,
+       5171,
+       787,
+       453,
+       442
+      ],
+      "rerank": [
+       5172,
+       5170,
+       787,
+       788,
+       345
+      ]
+     },
+     "timings": {
+      "rewrite": 5848,
+      "embed": 279,
+      "dense": 17,
+      "lexical": 14,
+      "fuse": 24,
+      "rerank": 788,
+      "total": 6971
+     },
+     "scores": [
+      -0.2578407824039459,
+      -5.118997573852539,
+      -5.1331071853637695,
+      -5.647622108459473,
+      -5.95216178894043
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.6666666666666666,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9325210919548239
+     }
+    },
+    {
+     "id": "v10",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 7.196133613586426,
+     "ms": 7789.668200013693,
+     "top_docs": [
+      "advisory.json",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf"
+     ],
+     "stages": {
+      "dense": [
+       910,
+       911,
+       908,
+       909,
+       3388
+      ],
+      "lexical": [
+       910,
+       911,
+       3581,
+       909,
+       908
+      ],
+      "fused": [
+       910,
+       911,
+       3581,
+       908,
+       909
+      ],
+      "rerank": [
+       910,
+       911,
+       909,
+       3581,
+       908
+      ]
+     },
+     "timings": {
+      "rewrite": 6741,
+      "embed": 173,
+      "dense": 14,
+      "lexical": 12,
+      "fuse": 24,
+      "rerank": 685,
+      "total": 7650
+     },
+     "scores": [
+      7.196133613586426,
+      6.727270126342773,
+      0.8925696611404419,
+      0.35371944308280945,
+      -0.4995858073234558
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "v11",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.34017595648765564,
+     "ms": 7372.358799970243,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "frost_fao_vol1.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4924,
+       4928,
+       4923,
+       4933,
+       4932
+      ],
+      "lexical": [
+       4203,
+       2302,
+       2580,
+       4849,
+       4913
+      ],
+      "fused": [
+       4924,
+       4933,
+       4308,
+       4925,
+       396
+      ],
+      "rerank": [
+       4924,
+       4928,
+       4925,
+       4920,
+       188
+      ]
+     },
+     "timings": {
+      "rewrite": 6199,
+      "embed": 202,
+      "dense": 13,
+      "lexical": 5,
+      "fuse": 28,
+      "rerank": 760,
+      "total": 7207
+     },
+     "scores": [
+      0.34017595648765564,
+      -1.4327385425567627,
+      -1.9751780033111572,
+      -3.647634983062744,
+      -3.792928695678711
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.914856882358379
+     }
+    },
+    {
+     "id": "v12",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 1.0624066591262817,
+     "ms": 4690.433399984613,
+     "top_docs": [
+      "geosavjet_explanations.md",
+      "frost_fao_vol2.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "frost_fao_vol1.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       5172,
+       1893,
+       564,
+       5171,
+       584
+      ],
+      "lexical": [
+       5172,
+       5171,
+       4058,
+       5170,
+       3151
+      ],
+      "fused": [
+       5172,
+       564,
+       1893,
+       787,
+       1503
+      ],
+      "rerank": [
+       5172,
+       5171,
+       538,
+       564,
+       1893
+      ]
+     },
+     "timings": {
+      "rewrite": 3416,
+      "embed": 211,
+      "dense": 18,
+      "lexical": 8,
+      "fuse": 24,
+      "rerank": 796,
+      "total": 4475
+     },
+     "scores": [
+      1.0624066591262817,
+      -2.9251253604888916,
+      -4.108394622802734,
+      -4.177935600280762,
+      -4.269036769866943
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     }
+    },
+    {
+     "id": "e01",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 6.6012864112854,
+     "ms": 8496.25719996402,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2808,
+       2809,
+       2875,
+       2794,
+       2969
+      ],
+      "lexical": [
+       3092,
+       2809,
+       2850,
+       2867,
+       2866
+      ],
+      "fused": [
+       867,
+       1669,
+       888,
+       870,
+       752
+      ],
+      "rerank": [
+       2809,
+       2794,
+       2869,
+       752,
+       2808
+      ]
+     },
+     "timings": {
+      "rewrite": 7298,
+      "embed": 209,
+      "dense": 13,
+      "lexical": 15,
+      "fuse": 21,
+      "rerank": 723,
+      "total": 8278
+     },
+     "scores": [
+      6.6012864112854,
+      1.832777738571167,
+      1.19408118724823,
+      1.018302083015442,
+      0.3055919408798218
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5
+     },
+     "chunk": {
+      "recall5": 0.0,
+      "hit5": 0.0,
+      "mrr10": 0.0,
+      "ndcg10": 0.0
+     }
+    },
+    {
+     "id": "e02",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 5.160430431365967,
+     "ms": 8800.699700019322,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2854,
+       1321,
+       1387,
+       1320,
+       1319
+      ],
+      "lexical": [
+       2854,
+       3596,
+       2851,
+       2853,
+       3595
+      ],
+      "fused": [
+       2854,
+       966,
+       2853,
+       2849,
+       1119
+      ],
+      "rerank": [
+       2854,
+       1156,
+       2868,
+       2853,
+       2851
+      ]
+     },
+     "timings": {
+      "rewrite": 7642,
+      "embed": 297,
+      "dense": 17,
+      "lexical": 22,
+      "fuse": 23,
+      "rerank": 691,
+      "total": 8692
+     },
+     "scores": [
+      5.160430431365967,
+      -3.414520502090454,
+      -3.91337251663208,
+      -3.936234712600708,
+      -4.810728073120117
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.2,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.3391602052736161
+     }
+    },
+    {
+     "id": "e03",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.01486265193670988,
+     "ms": 9565.460100013297,
+     "top_docs": [
+      "good_agricultural_practice_croatia_2009.pdf",
+      "frost_fao_vol1.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2142,
+       2141,
+       2044,
+       2104,
+       366
+      ],
+      "lexical": [
+       2868,
+       2875,
+       2863,
+       2864,
+       4978
+      ],
+      "fused": [
+       2044,
+       2142,
+       2043,
+       2141,
+       1992
+      ],
+      "rerank": [
+       2142,
+       391,
+       2043,
+       2044,
+       1986
+      ]
+     },
+     "timings": {
+      "rewrite": 8066,
+      "embed": 365,
+      "dense": 19,
+      "lexical": 16,
+      "fuse": 19,
+      "rerank": 945,
+      "total": 9431
+     },
+     "scores": [
+      -0.01486265193670988,
+      -0.13443928956985474,
+      -1.0844035148620605,
+      -1.6799378395080566,
+      -2.3682732582092285
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5706417189553201
+     }
+    },
+    {
+     "id": "e04",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 2.534409284591675,
+     "ms": 9869.585399981588,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2880,
+       1992,
+       2043,
+       2013,
+       2007
+      ],
+      "lexical": [
+       2880,
+       2868,
+       2836,
+       1992,
+       2043
+      ],
+      "fused": [
+       2880,
+       1992,
+       2013,
+       2015,
+       2043
+      ],
+      "rerank": [
+       1992,
+       2880,
+       2013,
+       2007,
+       2043
+      ]
+     },
+     "timings": {
+      "rewrite": 8520,
+      "embed": 292,
+      "dense": 17,
+      "lexical": 11,
+      "fuse": 23,
+      "rerank": 875,
+      "total": 9740
+     },
+     "scores": [
+      2.534409284591675,
+      1.1845964193344116,
+      1.1271034479141235,
+      0.19757229089736938,
+      -0.05959352105855942
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.8,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8090791338210653
+     }
+    },
+    {
+     "id": "e05",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.9582439064979553,
+     "ms": 7500.254999962635,
+     "top_docs": [
+      "good_agricultural_practice_croatia_2009.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "frost_fao_vol1.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2104,
+       2142,
+       2141,
+       2103,
+       2038
+      ],
+      "lexical": [
+       191,
+       2873,
+       3285,
+       2928,
+       722
+      ],
+      "fused": [
+       2038,
+       2104,
+       2142,
+       2103,
+       2141
+      ],
+      "rerank": [
+       2104,
+       2038,
+       2142,
+       391,
+       2141
+      ]
+     },
+     "timings": {
+      "rewrite": 6338,
+      "embed": 276,
+      "dense": 17,
+      "lexical": 5,
+      "fuse": 26,
+      "rerank": 696,
+      "total": 7359
+     },
+     "scores": [
+      -0.9582439064979553,
+      -2.5150299072265625,
+      -3.0085537433624268,
+      -3.8846044540405273,
+      -3.9793624877929688
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.75,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.8494348345648929
+     }
+    },
+    {
+     "id": "e06",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 4.105070114135742,
+     "ms": 10145.356200053357,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       1175,
+       750,
+       1977,
+       1086,
+       839
+      ],
+      "lexical": [
+       2877,
+       1174,
+       3259,
+       2875,
+       3245
+      ],
+      "fused": [
+       839,
+       1175,
+       750,
+       1438,
+       1309
+      ],
+      "rerank": [
+       842,
+       1175,
+       1222,
+       840,
+       1309
+      ]
+     },
+     "timings": {
+      "rewrite": 8944,
+      "embed": 375,
+      "dense": 17,
+      "lexical": 25,
+      "fuse": 23,
+      "rerank": 584,
+      "total": 9968
+     },
+     "scores": [
+      4.105070114135742,
+      3.492990016937256,
+      3.479667901992798,
+      2.6932759284973145,
+      2.1956775188446045
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575
+     },
+     "chunk": {
+      "recall5": 0.6,
+      "hit5": 1.0,
+      "mrr10": 0.5,
+      "ndcg10": 0.46392645631755636
+     }
+    },
+    {
+     "id": "e07",
+     "cat": "ecology",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.0999910831451416,
+     "ms": 6047.313299961388,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       1041,
+       1184,
+       1183,
+       1092,
+       1512
+      ],
+      "lexical": [
+       3455,
+       3713,
+       2863,
+       2859,
+       2864
+      ],
+      "fused": [
+       1183,
+       1092,
+       1022,
+       1555,
+       1041
+      ],
+      "rerank": [
+       1022,
+       1512,
+       2043,
+       2003,
+       1092
+      ]
+     },
+     "timings": {
+      "rewrite": 5103,
+      "embed": 197,
+      "dense": 13,
+      "lexical": 18,
+      "fuse": 19,
+      "rerank": 551,
+      "total": 5903
+     },
+     "scores": [
+      -1.0999910831451416,
+      -1.637752652168274,
+      -1.8621196746826172,
+      -2.255629539489746,
+      -3.2019333839416504
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.9305687780632227
+     }
+    },
+    {
+     "id": "n01",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -2.5291926860809326,
+     "ms": 6200.699699984398,
+     "top_docs": [
+      "olive_markoc_2024.pdf",
+      "advisory.json",
+      "viticulture_ijgi_2024.pdf",
+      "medfly_montenegro_radonjic_2012.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       747,
+       746,
+       909,
+       703,
+       890
+      ],
+      "lexical": [
+       2944,
+       808,
+       3553,
+       807,
+       1939
+      ],
+      "fused": [
+       747,
+       807,
+       746,
+       815,
+       909
+      ],
+      "rerank": [
+       703,
+       909,
+       798,
+       3815,
+       747
+      ]
+     },
+     "timings": {
+      "rewrite": 4982,
+      "embed": 266,
+      "dense": 17,
+      "lexical": 4,
+      "fuse": 20,
+      "rerank": 789,
+      "total": 6078
+     },
+     "scores": [
+      -2.5291926860809326,
+      -3.6576170921325684,
+      -4.027013778686523,
+      -4.303868293762207,
+      -5.514008522033691
+     ]
+    },
+    {
+     "id": "n02",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -3.9501800537109375,
+     "ms": 7081.602299993392,
+     "top_docs": [
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "advisory.json",
+      "olive_markoc_2024.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       910,
+       824,
+       911,
+       825,
+       703
+      ],
+      "lexical": [
+       2846,
+       3581,
+       2929,
+       2928,
+       2833
+      ],
+      "fused": [
+       910,
+       911,
+       824,
+       825,
+       703
+      ],
+      "rerank": [
+       3509,
+       910,
+       703,
+       824,
+       825
+      ]
+     },
+     "timings": {
+      "rewrite": 5830,
+      "embed": 253,
+      "dense": 17,
+      "lexical": 4,
+      "fuse": 20,
+      "rerank": 833,
+      "total": 6957
+     },
+     "scores": [
+      -3.9501800537109375,
+      -4.720825672149658,
+      -5.2284064292907715,
+      -5.423075199127197,
+      -5.956273078918457
+     ]
+    },
+    {
+     "id": "n03",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.0104334354400635,
+     "ms": 6395.275000017136,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf",
+      "advisory.json"
+     ],
+     "stages": {
+      "dense": [
+       657,
+       812,
+       208,
+       786,
+       338
+      ],
+      "lexical": [
+       2854,
+       3406,
+       3328,
+       3099,
+       2855
+      ],
+      "fused": [
+       786,
+       787,
+       785,
+       2854,
+       208
+      ],
+      "rerank": [
+       772,
+       2854,
+       208,
+       338,
+       812
+      ]
+     },
+     "timings": {
+      "rewrite": 5152,
+      "embed": 272,
+      "dense": 18,
+      "lexical": 7,
+      "fuse": 22,
+      "rerank": 799,
+      "total": 6270
+     },
+     "scores": [
+      -1.0104334354400635,
+      -3.4238760471343994,
+      -4.539687156677246,
+      -5.315687656402588,
+      -5.9363484382629395
+     ]
+    },
+    {
+     "id": "n04",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.4648493528366089,
+     "ms": 5810.298500000499,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "good_agricultural_practice_croatia_2009.pdf",
+      "frost_fao_vol1.pdf",
+      "olive_irrigation_bioplan.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2008,
+       2007,
+       2044,
+       2150,
+       2041
+      ],
+      "lexical": [
+       2879,
+       2880,
+       2836,
+       29,
+       2811
+      ],
+      "fused": [
+       2007,
+       2008,
+       2041,
+       2043,
+       2015
+      ],
+      "rerank": [
+       2013,
+       2008,
+       2007,
+       2006,
+       1884
+      ]
+     },
+     "timings": {
+      "rewrite": 4623,
+      "embed": 254,
+      "dense": 17,
+      "lexical": 8,
+      "fuse": 20,
+      "rerank": 726,
+      "total": 5649
+     },
+     "scores": [
+      -0.4648493528366089,
+      -0.6028278470039368,
+      -1.0862646102905273,
+      -2.5691728591918945,
+      -2.73183536529541
+     ]
+    },
+    {
+     "id": "n05",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.6554970741271973,
+     "ms": 6247.653500060551,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "agrobudzet_2026_decree.pdf",
+      "olive_ioc_policy_montenegro_2012.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       2722,
+       4411,
+       4417,
+       2916,
+       4918
+      ],
+      "lexical": [
+       4130,
+       2440,
+       2439,
+       4133,
+       2471
+      ],
+      "fused": [
+       2722,
+       4417,
+       4411,
+       3043,
+       4416
+      ],
+      "rerank": [
+       4416,
+       4417,
+       4572,
+       4725,
+       4411
+      ]
+     },
+     "timings": {
+      "rewrite": 5008,
+      "embed": 238,
+      "dense": 18,
+      "lexical": 13,
+      "fuse": 22,
+      "rerank": 834,
+      "total": 6133
+     },
+     "scores": [
+      -1.6554970741271973,
+      -2.6128647327423096,
+      -2.6459710597991943,
+      -2.8821802139282227,
+      -4.434081554412842
+     ]
+    },
+    {
+     "id": "n06",
+     "cat": "no_answer",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -1.6679327487945557,
+     "ms": 6378.631500061601,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4831,
+       4911,
+       4832,
+       4355,
+       4920
+      ],
+      "lexical": [
+       4927,
+       4928,
+       4832,
+       4397,
+       4860
+      ],
+      "fused": [
+       4832,
+       4928,
+       4927,
+       4939,
+       4911
+      ],
+      "rerank": [
+       4831,
+       4927,
+       4928,
+       4832,
+       4939
+      ]
+     },
+     "timings": {
+      "rewrite": 5122,
+      "embed": 256,
+      "dense": 17,
+      "lexical": 4,
+      "fuse": 22,
+      "rerank": 840,
+      "total": 6262
+     },
+     "scores": [
+      -1.6679327487945557,
+      -2.1252760887145996,
+      -2.9966623783111572,
+      -3.007603168487549,
+      -3.4445748329162598
+     ]
+    },
+    {
+     "id": "o01",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -6.075432300567627,
+     "ms": 6994.5296999649145,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "vine_late_pruning_frost_virecli.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4559,
+       786,
+       4418,
+       282,
+       787
+      ],
+      "lexical": [
+       2345,
+       778,
+       2326,
+       3742,
+       1074
+      ],
+      "fused": [
+       786,
+       4559,
+       787,
+       844,
+       848
+      ],
+      "rerank": [
+       4559,
+       844,
+       668,
+       846,
+       455
+      ]
+     },
+     "timings": {
+      "rewrite": 5797,
+      "embed": 238,
+      "dense": 18,
+      "lexical": 10,
+      "fuse": 19,
+      "rerank": 825,
+      "total": 6908
+     },
+     "scores": [
+      -6.075432300567627,
+      -6.107558250427246,
+      -6.404818534851074,
+      -6.7274370193481445,
+      -6.885406494140625
+     ]
+    },
+    {
+     "id": "o02",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -2.8283565044403076,
+     "ms": 4929.814399976749,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "frost_fao_vol1.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4206,
+       4890,
+       399,
+       4606,
+       4889
+      ],
+      "lexical": [
+       4200,
+       4201,
+       4541,
+       2056,
+       2720
+      ],
+      "fused": [
+       399,
+       396,
+       4606,
+       400,
+       4206
+      ],
+      "rerank": [
+       4439,
+       4438,
+       396,
+       399,
+       377
+      ]
+     },
+     "timings": {
+      "rewrite": 3715,
+      "embed": 230,
+      "dense": 18,
+      "lexical": 7,
+      "fuse": 22,
+      "rerank": 834,
+      "total": 4827
+     },
+     "scores": [
+      -2.8283565044403076,
+      -3.2102503776550293,
+      -3.2401368618011475,
+      -3.466951370239258,
+      -3.745819091796875
+     ]
+    },
+    {
+     "id": "o03",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -2.810945510864258,
+     "ms": 3774.067699967418,
+     "top_docs": [
+      "ecocrop_tutorial.pdf",
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       396,
+       553,
+       570,
+       457,
+       405
+      ],
+      "lexical": [
+       780,
+       2067,
+       3212,
+       3213,
+       4515
+      ],
+      "fused": [
+       70,
+       668,
+       396,
+       553,
+       63
+      ],
+      "rerank": [
+       61,
+       71,
+       553,
+       63,
+       70
+      ]
+     },
+     "timings": {
+      "rewrite": 2590,
+      "embed": 199,
+      "dense": 19,
+      "lexical": 10,
+      "fuse": 20,
+      "rerank": 825,
+      "total": 3664
+     },
+     "scores": [
+      -2.810945510864258,
+      -3.1288180351257324,
+      -4.568130970001221,
+      -4.5985026359558105,
+      -4.734527587890625
+     ]
+    },
+    {
+     "id": "o04",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -2.856153964996338,
+     "ms": 4783.511599933263,
+     "top_docs": [
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       105,
+       458,
+       490,
+       471,
+       341
+      ],
+      "lexical": [
+       2320,
+       2921,
+       2253,
+       4582,
+       4586
+      ],
+      "fused": [
+       490,
+       605,
+       458,
+       471,
+       105
+      ],
+      "rerank": [
+       605,
+       488,
+       456,
+       471,
+       458
+      ]
+     },
+     "timings": {
+      "rewrite": 3746,
+      "embed": 149,
+      "dense": 15,
+      "lexical": 3,
+      "fuse": 26,
+      "rerank": 700,
+      "total": 4639
+     },
+     "scores": [
+      -2.856153964996338,
+      -3.7092387676239014,
+      -4.136378288269043,
+      -4.339437484741211,
+      -4.541309833526611
+     ]
+    },
+    {
+     "id": "o05",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -3.1917591094970703,
+     "ms": 7768.632899969816,
+     "top_docs": [
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "agrobudzet_2026_decree.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf"
+     ],
+     "stages": {
+      "dense": [
+       853,
+       901,
+       751,
+       857,
+       886
+      ],
+      "lexical": [
+       3796,
+       4198,
+       3794,
+       3795,
+       3797
+      ],
+      "fused": [
+       853,
+       850,
+       845,
+       901,
+       848
+      ],
+      "rerank": [
+       4198,
+       844,
+       845,
+       971,
+       901
+      ]
+     },
+     "timings": {
+      "rewrite": 6555,
+      "embed": 256,
+      "dense": 17,
+      "lexical": 11,
+      "fuse": 21,
+      "rerank": 792,
+      "total": 7652
+     },
+     "scores": [
+      -3.1917591094970703,
+      -4.667916297912598,
+      -4.673099994659424,
+      -4.8889665603637695,
+      -8.1519193649292
+     ]
+    },
+    {
+     "id": "o06",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": true,
+     "signal": -1.3076553344726562,
+     "ms": 5981.784799951129,
+     "top_docs": [
+      "frost_fao_vol2.pdf",
+      "frost_fao_vol1.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       587,
+       586,
+       567,
+       786,
+       668
+      ],
+      "lexical": [
+       4883,
+       4882,
+       2921,
+       3394,
+       3019
+      ],
+      "fused": [
+       3239,
+       567,
+       3421,
+       586,
+       587
+      ],
+      "rerank": [
+       587,
+       668,
+       586,
+       100,
+       3421
+      ]
+     },
+     "timings": {
+      "rewrite": 4666,
+      "embed": 265,
+      "dense": 17,
+      "lexical": 12,
+      "fuse": 21,
+      "rerank": 874,
+      "total": 5855
+     },
+     "scores": [
+      -1.3076553344726562,
+      -2.602243185043335,
+      -2.839776039123535,
+      -3.6408443450927734,
+      -4.35159969329834
+     ]
+    },
+    {
+     "id": "o07",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": true,
+     "signal": -3.699291467666626,
+     "ms": 4665.838400076609,
+     "top_docs": [
+      "climate_adaptation_plan_montenegro_2025.pdf",
+      "ipard3_montenegro_programme_v1_3.pdf",
+      "advisory.json",
+      "medfly_montenegro_radonjic_2012.pdf",
+      "olive_markoc_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       703,
+       2902,
+       2047,
+       2046,
+       909
+      ],
+      "lexical": [
+       1930,
+       2213,
+       3631,
+       2059,
+       2904
+      ],
+      "fused": [
+       2047,
+       909,
+       2041,
+       2040,
+       3810
+      ],
+      "rerank": [
+       2041,
+       2047,
+       2040,
+       2902,
+       909
+      ]
+     },
+     "timings": {
+      "rewrite": 3486,
+      "embed": 216,
+      "dense": 18,
+      "lexical": 5,
+      "fuse": 19,
+      "rerank": 820,
+      "total": 4566
+     },
+     "scores": [
+      -3.699291467666626,
+      -3.771268606185913,
+      -4.2221784591674805,
+      -4.592764854431152,
+      -5.4990973472595215
+     ]
+    },
+    {
+     "id": "o08",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -4.68577766418457,
+     "ms": 5513.559400045779,
+     "top_docs": [
+      "olive_fly_advisory_croatia_2024.pdf",
+      "frost_fao_vol1.pdf",
+      "olive_markoc_2024.pdf",
+      "integrated_fruit_guidelines_croatia_2014.pdf",
+      "viticulture_ijgi_2024.pdf"
+     ],
+     "stages": {
+      "dense": [
+       498,
+       4508,
+       2327,
+       3279,
+       712
+      ],
+      "lexical": [
+       3291,
+       2925,
+       2221,
+       3212,
+       3408
+      ],
+      "fused": [
+       4508,
+       424,
+       712,
+       826,
+       735
+      ],
+      "rerank": [
+       3830,
+       498,
+       712,
+       2318,
+       452
+      ]
+     },
+     "timings": {
+      "rewrite": 4329,
+      "embed": 222,
+      "dense": 18,
+      "lexical": 4,
+      "fuse": 20,
+      "rerank": 822,
+      "total": 5414
+     },
+     "scores": [
+      -4.68577766418457,
+      -4.883606433868408,
+      -4.919610977172852,
+      -5.124310493469238,
+      -5.54378080368042
+     ]
+    },
+    {
+     "id": "o09",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": 0.8632782697677612,
+     "ms": 6775.327600014862,
+     "top_docs": [
+      "viticulture_ijgi_2024.pdf",
+      "climate_adaptation_plan_montenegro_2025.pdf"
+     ],
+     "stages": {
+      "dense": [
+       863,
+       808,
+       799,
+       815,
+       800
+      ],
+      "lexical": [
+       2232,
+       808,
+       807,
+       2075,
+       4177
+      ],
+      "fused": [
+       808,
+       815,
+       786,
+       807,
+       788
+      ],
+      "rerank": [
+       815,
+       800,
+       799,
+       807,
+       808
+      ]
+     },
+     "timings": {
+      "rewrite": 5566,
+      "embed": 254,
+      "dense": 18,
+      "lexical": 5,
+      "fuse": 25,
+      "rerank": 805,
+      "total": 6674
+     },
+     "scores": [
+      0.8632782697677612,
+      -1.0512430667877197,
+      -1.3022831678390503,
+      -2.3091838359832764,
+      -2.7247796058654785
+     ]
+    },
+    {
+     "id": "o10",
+     "cat": "off_topic",
+     "answerable": false,
+     "abstain": true,
+     "gate_refuse": false,
+     "signal": -2.602902412414551,
+     "ms": 6061.068800045177,
+     "top_docs": [
+      "olive_fly_advisory_croatia_2024.pdf",
+      "xylella_olive_fao_2019.pdf",
+      "pome_fruit_proceedings_belgrade_2009.pdf",
+      "frost_fao_vol1.pdf",
+      "good_agricultural_practice_croatia_2009.pdf"
+     ],
+     "stages": {
+      "dense": [
+       4586,
+       3830,
+       4590,
+       498,
+       4617
+      ],
+      "lexical": [
+       2269,
+       3110,
+       3111,
+       3439,
+       2972
+      ],
+      "fused": [
+       5087,
+       4586,
+       4641,
+       154,
+       3830
+      ],
+      "rerank": [
+       3830,
+       5087,
+       4590,
+       5089,
+       389
+      ]
+     },
+     "timings": {
+      "rewrite": 4818,
+      "embed": 306,
+      "dense": 17,
+      "lexical": 4,
+      "fuse": 28,
+      "rerank": 769,
+      "total": 5942
+     },
+     "scores": [
+      -2.602902412414551,
+      -3.438415765762329,
+      -3.5569088459014893,
+      -3.6198387145996094,
+      -3.732994556427002
+     ]
+    },
+    {
+     "id": "v13",
+     "cat": "variant",
+     "answerable": true,
+     "abstain": false,
+     "gate_refuse": false,
+     "signal": -0.41304534673690796,
+     "ms": 6241.389199974947,
+     "top_docs": [
+      "frost_fao_vol1.pdf",
+      "frost_fao_vol2.pdf",
+      "vine_late_pruning_frost_virecli.pdf",
+      "integrated_grape_guidelines_croatia_2014.pdf"
+     ],
+     "stages": {
+      "dense": [
+       192,
+       4966,
+       2555,
+       248,
+       205
+      ],
+      "lexical": [
+       2283,
+       153,
+       2279,
+       425,
+       374
+      ],
+      "fused": [
+       187,
+       229,
+       188,
+       192,
+       200
+      ],
+      "rerank": [
+       421,
+       229,
+       200,
+       638,
+       192
+      ]
+     },
+     "timings": {
+      "rewrite": 5076,
+      "embed": 270,
+      "dense": 17,
+      "lexical": 15,
+      "fuse": 23,
+      "rerank": 708,
+      "total": 6111
+     },
+     "scores": [
+      -0.41304534673690796,
+      -0.9184024333953857,
+      -1.4731168746948242,
+      -1.9245274066925049,
+      -2.219031572341919
+     ],
+     "doc": {
+      "recall5": 1.0,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 1.0
+     },
+     "chunk": {
+      "recall5": 0.4,
+      "hit5": 1.0,
+      "mrr10": 1.0,
+      "ndcg10": 0.38363315291837646
+     }
+    }
+   ]
+  }
+ }
+}

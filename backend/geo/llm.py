@@ -34,6 +34,14 @@ class OllamaProvider:
         self.embed_model = embed_model
         self._http = httpx.Client(timeout=timeout)
 
+    def with_embed_model(self, model: str) -> "OllamaProvider":
+        """A sibling provider that embeds with another model (the hybrid index may use bge-m3)."""
+        if model == self.embed_model:
+            return self
+        other = OllamaProvider(self.url, self.chat_model, model)
+        other._http = self._http
+        return other
+
     def chat(self, system: str, user: str, max_tokens: int = 220) -> str:
         body = {
             "model": self.chat_model,
@@ -50,8 +58,11 @@ class OllamaProvider:
             raise LLMError(f"chat failed: {exc}") from exc
 
     def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
-        # nomic-embed-text expects a task prefix.
-        prefix = "search_query: " if kind == "query" else "search_document: "
+        # nomic-embed-text expects a task prefix; bge-m3 and most multilingual models take plain text.
+        if self.embed_model.startswith("nomic-embed"):
+            prefix = "search_query: " if kind == "query" else "search_document: "
+        else:
+            prefix = ""
         try:
             r = self._http.post(f"{self.url}/api/embed",
                                 json={"model": self.embed_model, "input": [prefix + t for t in texts],
