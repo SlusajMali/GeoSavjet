@@ -691,3 +691,27 @@ frame-time guard).
 6. **GEO panel** (new beat): desktop, the glass panel grows from the GEO icon (scale 0.9 to 1 and fade, 180 ms ease-out,
    transform and opacity only, origin bottom-left); phone, the full-screen panel fades in over 160 ms. Reduced motion: no
    movement, instant. Closing with "Zatvori" or Escape returns focus to the icon.
+
+## 14. Ekološka svijest scroll story (Vasilije, 2026-10-31)
+
+Answers: (1) free, continuous scroll, no snap; (2) background traveller = the same Earth as the landing page, which
+approaches, becomes the Montenegro outline, then shows the data layer of the current slide (njive, voda, šuma);
+(3) phone: same story and same sequence, but lighter ("it doesn't have to be heavily animated on the phone").
+Claude's reading of 3: phone keeps the same background sequence with fewer, cheaper effects (opacity and transform
+only, no parallax, no blur, shorter distances); if he meant a different thing, change this line.
+
+Rules:
+- One scroll-driven timeline for the whole page (progress 0 to 1), scrubbed by scroll position (Lenis already in the
+  app). Slides are 100 to 140 vh tall; text sits in front and moves slightly slower than the background.
+- Seamless: no hard cuts. Each slide's background state interpolates into the next over the last 30% of the slide
+  (Earth zoom to outline, outline to layer, layer to next layer by cross-fade of opacity). Text enters at 15% and
+  leaves at 85% of its slide (opacity + 12 px translate).
+- Background sequence: 1 Earth near; 2 grid of cells forms on the outline; 3 outline stays, tags appear; 4 cropland
+  cells lit; 5 temperature decade bars draw (scaleX, 120 ms stagger); 6 drop line and runoff arrow; 7 Skadar still
+  (low and high water cross-fade); 8 tree cover layer; 9 result map crop; 10 Earth returns, still.
+- Performance: transform and opacity only; layers pre-rendered as images or one canvas; one active layer in front
+  and one in preparation; pause when the tab is hidden. Desktop target 60 fps on a normal laptop.
+- Phone: same order; replace the 3D-like Earth zoom with a 2D scale + fade, no satellite, no parallax, shorter
+  travel; layers swap by cross-fade.
+- Reduced motion: no scrubbing; each slide shows its final state, background swaps by instant cut.
+- Progress: a thin line at the bottom fills 1/10 per slide (already in the Figma slides).
