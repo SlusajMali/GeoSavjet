@@ -1,0 +1,18 @@
+{
+  "source": "Montenegro NC4 (Fourth National Communication, submitted with BTR1), https://cdn.climatepolicyradar.org/navigator/MNE/2024/montenegro-biennial-transparency-report-btr1-national-communications-nc4_9f6fc91e019a1fb40c5ef1ec9eafea69.pdf ; local copy C:/geosavjet-data/raw/nc4/nc4.pdf",
+  "pdf_page": 252,
+  "printed_page": 251,
+  "caption": "Table 48 Mean decadal deviation of air temperature (°C) from climatological normal (Figure 57: Deviation of mean annual air temperature from the climatological normal 1961-1990 in Montenegro and the trend of decadal temperature changes)",
+  "unit": "°C deviation of mean annual air temperature (printed with decimal comma, e.g. +1,70)",
+  "baseline": "1961-1990 climatological normal; Montenegro normal printed as 10,42 °C",
+  "decades": [
+    {"label": "1961-1970", "printed_label": "61-70", "value": "+0,14"},
+    {"label": "1971-1980", "printed_label": "71-80", "value": "-0,23"},
+    {"label": "1981-1990", "printed_label": "81-90", "value": "+0,09"},
+    {"label": "1991-2000", "printed_label": "91-00", "value": "+0,56"},
+    {"label": "2001-2010", "printed_label": "01-10", "value": "+1,10"},
+    {"label": "2011-2020", "printed_label": "11-20", "value": "+1,70"},
+    {"label": "2021-2023", "printed_label": "21-23", "value": "+2,02"}
+  ],
+  "note": "Table is real text (not an image). Column header text extracts as \"'61-'90.96 61-70 ...\" where 96 is a footnote marker. Header has 7 decade columns and the row has 10,42 plus 7 values, so mapping is one-to-one. Narrative on PDF p.251 (printed 250) confirms: 'since 1981, each decade has been warmer than the last; the warmest is the last decade 2011-2020 at +1.7 0C'; and 'the warmest year so far is 2023 with a deviation of +2.37 0C'. Caveat: 2021-2023 is only 3 years. Report inconsistency: text on PDF p.249 says 1991-2000 was warmer by an average of 1.1 °C vs 1961-1990 (station-based Table 47), but Table 48 shows +0,56 for 91-00 (and +1,10 for 01-10). Table 49 (regional, Žabljak/Podgorica/Bar, PDF p.252-253) has a different layout and a 51-60 column, not extracted here."
+}
