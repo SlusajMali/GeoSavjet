@@ -1,0 +1,56 @@
+{"id":"f01","cat":"farming","q":"Koje sorte masline se najviše uzgajaju u Crnoj Gori?","topic":"kultura","docs":["olive_markoc_2024.pdf","olive_ioc_policy_montenegro_2012.pdf"],"evidence":"zutica|crnica|bjelica|leccino|picholine|varieties|cultivars"}
+{"id":"f02","cat":"farming","q":"Koliko je maslina osjetljiva na mraz?","topic":"kultura","docs":["olive_markoc_2024.pdf","frost_fao_vol1.pdf","olive_ioc_policy_montenegro_2012.pdf"],"evidence":"olive.{0,150}(frost|cold|freez|temperatur)|(frost|cold|freez|temperatur).{0,150}olive|maslin.{0,100}(mraz|hladno|temperatur|smrz)"}
+{"id":"f03","cat":"farming","q":"Kada se bere voće i kako se čuva poslije berbe?","topic":"kultura","docs":["fruit_harvest_unsa.pdf"],"evidence":"berb|cuvanj|skladist"}
+{"id":"f04","cat":"farming","q":"Kako zaštititi voćnjak od proljećnog mraza?","topic":"zemljiste_voda","docs":["frost_fao_vol1.pdf","frost_fao_vol2.pdf","vine_late_pruning_frost_virecli.pdf"],"evidence":"frost protection|protect.{0,40}frost|zastit.{0,40}mraz|spring frost|prolje.{0,20}mraz"}
+{"id":"f05","cat":"farming","q":"Kako se suzbija maslinina muha?","topic":"bolesti","docs":["olive_fly_advisory_croatia_2024.pdf","olive_fruit_fly_bar_perovic_2013.pdf"],"evidence":"muh|fly|bactrocera"}
+{"id":"f06","cat":"farming","q":"Koliko vode treba maslini za navodnjavanje?","topic":"zemljiste_voda","docs":["olive_irrigation_bioplan.pdf"],"evidence":"navodnj|irrigation"}
+{"id":"f07","cat":"farming","q":"Kako navodnjavati voćnjak kap po kap?","topic":"zemljiste_voda","docs":["orchard_irrigation_pss_subotica.pdf"],"evidence":"kap|navodnj"}
+{"id":"f08","cat":"farming","q":"Šta je Xylella fastidiosa i kako se širi na maslinama?","topic":"bolesti","docs":["xylella_olive_fao_2019.pdf"],"evidence":"xylella"}
+{"id":"f09","cat":"farming","q":"Kako prepoznati plamenjaču na vinovoj lozi?","topic":"bolesti","docs":["integrated_grape_guidelines_croatia_2014.pdf"],"evidence":"plamenjac|plasmopara"}
+{"id":"f10","cat":"farming","q":"Koji virus šarke napada šljivu u Srbiji?","topic":"bolesti","docs":["plum_pox_serbia_jevremovic_2014.pdf"],"evidence":"plum pox|ppv|sarka"}
+{"id":"f11","cat":"farming","q":"Gdje se u Crnoj Gori javlja mediteranska voćna muha?","topic":"bolesti","docs":["medfly_montenegro_radonjic_2012.pdf"],"evidence":"medfly|ceratitis|mediterranean fruit fly"}
+{"id":"f12","cat":"farming","q":"Šta propisuje zakon o organskoj proizvodnji?","topic":"podrske","docs":["organic_law_montenegro_2024.pdf"],"evidence":"organsk"}
+{"id":"f13","cat":"farming","q":"Koje mjere podrške postoje u IPARD programu za voćarstvo?","topic":"podrske","docs":["ipard3_montenegro_programme_v1_3.pdf"],"evidence":"ipard"}
+{"id":"f14","cat":"farming","q":"Koliko sredstava agrobudžet za 2026. predviđa za podršku ruralnom razvoju?","topic":"podrske","docs":["agrobudzet_2026_decree.pdf"],"evidence":"ruralnom razvoju|ruralni razvoj|ruralnog razvoja"}
+{"id":"f15","cat":"farming","q":"Zašto kasna rezidba vinove loze štiti od proljećnog mraza?","topic":"kultura","docs":["vine_late_pruning_frost_virecli.pdf"],"evidence":"rezidb"}
+{"id":"f16","cat":"farming","q":"Kako klimatske promjene utiču na vinogradarstvo u Crnoj Gori?","topic":"kultura","docs":["viticulture_ijgi_2024.pdf"],"evidence":"climate|clima"}
+{"id":"f17","cat":"farming","q":"Šta je FAO EcoCrop i čemu služi?","topic":"pretraga","docs":["ecocrop_tutorial.pdf"],"evidence":"ecocrop"}
+{"id":"f18","cat":"farming","q":"Koje nove sorte jabuke se preporučuju za savremene zasade?","topic":"kultura","docs":["pome_fruit_proceedings_belgrade_2009.pdf"],"evidence":"sort.{0,80}jabuk|jabuk.{0,80}sort|apple cultivar|new.{0,20}apple"}
+{"id":"f19","cat":"farming","q":"Kako spriječiti zagađenje voda nitratima iz đubriva?","topic":"zemljiste_voda","docs":["good_agricultural_practice_croatia_2009.pdf"],"evidence":"nitrat"}
+{"id":"f20","cat":"farming","q":"Koliko dušika po hektaru smije dobiti breskva u integrisanoj proizvodnji?","topic":"kultura","docs":["integrated_fruit_guidelines_croatia_2014.pdf"],"evidence":"breskva 150"}
+{"id":"v01","cat":"variant","q":"vinograd zimske niske temperature izmrzavanje","topic":"kultura","docs":["viticulture_ijgi_2024.pdf","vine_late_pruning_frost_virecli.pdf"],"evidence":"vine|loz|grape"}
+{"id":"v02","cat":"variant","q":"kada se bere sljiva i kruska","topic":"kultura","docs":["fruit_harvest_unsa.pdf"],"evidence":"berb"}
+{"id":"v03","cat":"variant","q":"muha na maslinama u Baru","topic":"bolesti","docs":["olive_fruit_fly_bar_perovic_2013.pdf"],"evidence":"bar"}
+{"id":"v04","cat":"variant","q":"maslinina mhua zastita i suzbijanje","topic":"bolesti","docs":["olive_fly_advisory_croatia_2024.pdf","olive_fruit_fly_bar_perovic_2013.pdf"],"evidence":"muh|fly|bactrocera"}
+{"id":"v05","cat":"variant","q":"vinova loza ili vinograd, koji vinogradarski region je najbolji","topic":"kultura","docs":["viticulture_ijgi_2024.pdf","ipard3_montenegro_programme_v1_3.pdf"],"evidence":"region"}
+{"id":"v06","cat":"variant","q":"krastavost jabuke suzbijanje","topic":"bolesti","docs":["integrated_fruit_guidelines_croatia_2014.pdf"],"evidence":"krastavost|venturia"}
+{"id":"v07","cat":"variant","q":"olive fruit fly population dynamics in Bar","topic":"bolesti","docs":["olive_fruit_fly_bar_perovic_2013.pdf"],"evidence":"population|dynamics"}
+{"id":"v08","cat":"variant","q":"frost protection wind machines orchard","topic":"zemljiste_voda","docs":["frost_fao_vol1.pdf","frost_fao_vol2.pdf"],"evidence":"wind machine"}
+{"id":"v09","cat":"variant","q":"koliko je pouzdan rezultat i sta satelit ne vidi","topic":"pretraga","docs":["geosavjet_explanations.md"],"evidence":"pouzdanost|satelit"}
+{"id":"v10","cat":"variant","q":"regionalni poljoprivredni centar za opstinu Pljevlja","topic":"podrske","docs":["advisory.json"],"evidence":"pljevlja"}
+{"id":"v11","cat":"variant","q":"kako se sadi i njeguje dunja i krusa","topic":"kultura","docs":["pome_fruit_proceedings_belgrade_2009.pdf"],"evidence":"dunj|kruska|kruske|pear|quince"}
+{"id":"v12","cat":"variant","q":"sta znaci niska pouzdanost i zasto moram provjeriti na terenu","topic":"pretraga","docs":["geosavjet_explanations.md"],"evidence":"niska"}
+{"id":"e01","cat":"ecology","q":"Kako klimatske promjene utiču na biodiverzitet u Crnoj Gori?","topic":"pretraga","docs":["climate_adaptation_plan_montenegro_2025.pdf"],"evidence":"biodiversity"}
+{"id":"e02","cat":"ecology","q":"Koliko solarnih projekata prati Ministarstvo energetike?","topic":"pretraga","docs":["ipard3_montenegro_programme_v1_3.pdf"],"evidence":"solarn"}
+{"id":"e03","cat":"ecology","q":"Cvjetanje algi u vodnim tijelima zbog zagrijavanja","topic":"zemljiste_voda","docs":["climate_adaptation_plan_montenegro_2025.pdf"],"evidence":"algal"}
+{"id":"e04","cat":"ecology","q":"Kako klimatske promjene pogađaju Skadarsko jezero?","topic":"zemljiste_voda","docs":["climate_adaptation_plan_montenegro_2025.pdf"],"evidence":"skadar"}
+{"id":"e05","cat":"ecology","q":"Šta je eutrofikacija i kako je izaziva đubrenje?","topic":"zemljiste_voda","docs":["good_agricultural_practice_croatia_2009.pdf"],"evidence":"eutrofik"}
+{"id":"e06","cat":"ecology","q":"Koje mjere prilagođavanja klimatskim promjenama su predviđene za poljoprivredu?","topic":"pretraga","docs":["climate_adaptation_plan_montenegro_2025.pdf"],"evidence":"agricultur"}
+{"id":"e07","cat":"ecology","q":"kvalitet vode i zastita vodnih ekosistema","topic":"zemljiste_voda","docs":["climate_adaptation_plan_montenegro_2025.pdf"],"evidence":"water quality|aquatic ecosystem"}
+{"id":"n01","cat":"no_answer","q":"Gdje otvoriti kafić u centru Podgorice?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"n02","cat":"no_answer","q":"Koja lokacija je najbolja za apoteku u Nikšiću?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"n03","cat":"no_answer","q":"Koliko kWh godišnje daje solarni panel od 5 kW u Ulcinju?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"n04","cat":"no_answer","q":"Da li je voda u Plavskom jezeru bezbjedna za kupanje?","topic":"zemljiste_voda","docs":[],"evidence":null}
+{"id":"n05","cat":"no_answer","q":"Koliko košta kilogram sadnica breskve u Baru?","topic":"podrske","docs":[],"evidence":null}
+{"id":"n06","cat":"no_answer","q":"Koji je prinos dunje po hektaru u Rožajama?","topic":"kultura","docs":[],"evidence":null}
+{"id":"o01","cat":"off_topic","q":"Ko je sinoć pobijedio u utakmici?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o02","cat":"off_topic","q":"Daj mi recept za pitu od jabuka.","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o03","cat":"off_topic","q":"Napiši mi program u Pythonu koji sortira listu.","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o04","cat":"off_topic","q":"Koliko je sati u Tokiju?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o05","cat":"off_topic","q":"Ko je predsjednik Francuske?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o06","cat":"off_topic","q":"Koliki je kurs eura prema dolaru?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o07","cat":"off_topic","q":"Preporuči mi dobar hotel u Budvi.","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o08","cat":"off_topic","q":"Kako da naučim da sviram gitaru?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o09","cat":"off_topic","q":"Kakvo će vrijeme biti sutra u Podgorici?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"o10","cat":"off_topic","q":"Kako se liječi bol u leđima?","topic":"pretraga","docs":[],"evidence":null}
+{"id":"v13","cat":"variant","q":"zastita od mraza u vreme cvetanja voca","topic":"zemljiste_voda","docs":["frost_fao_vol1.pdf","frost_fao_vol2.pdf"],"evidence":"bloom|blossom|flowering|cvjet|cvet"}

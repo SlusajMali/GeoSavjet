@@ -14,7 +14,9 @@ from dataclasses import dataclass, field
 from . import config, guard
 from .guard import NO_DATA, REFUSAL
 from .infra import TTLCache, Trace
+from .hybrid import HybridStore
 from .llm import LLMProvider
+from .retrieval import Retriever, RetrievalConfig, Retrieval
 from .store import Hit, VectorStore
 
 TOPICS = ("pretraga", "kultura", "bolesti", "zemljiste_voda", "podrske")
@@ -128,11 +130,38 @@ def ungrounded_numbers(answer: str, evidence: str) -> list[str]:
 
 class Service:
     def __init__(self, llm: LLMProvider, store: VectorStore, trace: Trace | None = None,
-                 cache: TTLCache | None = None):
+                 cache: TTLCache | None = None, retriever: Retriever | None = None):
         self.llm, self.store = llm, store
         self.trace = trace or Trace(None)
         self.cache = cache or TTLCache(config.CACHE_SIZE, config.CACHE_TTL_S)
         self._model_slots = threading.BoundedSemaphore(config.MAX_PARALLEL_MODEL_CALLS)
+        # hybrid pipeline (rewrite -> BM25 + vectors -> RRF -> rerank -> threshold) when the index supports it;
+        # otherwise the old single-vector path below. Each stage has a switch in config.py.
+        self.retriever = retriever if retriever is not None else self._make_retriever()
+
+    def _make_retriever(self) -> Retriever | None:
+        if not (config.HYBRID and isinstance(self.store, HybridStore)):
+            return None
+        from .rerank import make_reranker
+        cfg = RetrievalConfig.from_env()
+        embed = None
+        if cfg.dense_model and self.store.has_model(cfg.dense_model):
+            emb_llm = self.llm.with_embed_model(cfg.dense_model) if hasattr(self.llm, "with_embed_model") else self.llm
+            embed = lambda text: emb_llm.embed([text], kind="query")[0]          # noqa: E731
+        return Retriever(self.store, embed, cfg, make_reranker() if cfg.rerank else None,
+                         llm=_SlotChat(self) if cfg.llm_rewrite else None)
+
+    def retrieval_mode(self) -> str:
+        if self.retriever is None:
+            return "legacy (single vector)"
+        c, parts = self.retriever.cfg, []
+        parts.append(f"dense:{c.dense_model}" if self.retriever.embed else "dense:off")
+        parts.append("bm25" if c.lexical else "bm25:off")
+        parts.append("rewrite" if c.rewrite else "rewrite:off")
+        if c.llm_rewrite:
+            parts.append("llm-rewrite")
+        parts.append(f"rerank:{self.retriever.reranker.name}" if (c.rerank and self.retriever.reranker) else "rerank:off")
+        return " + ".join(parts)
 
     # ---------------------------------------------------------------------------------------
     def _log(self, t0: float, question: str, topic: str, chunk_ids: list, ans: Answer, **extra) -> None:
@@ -165,25 +194,25 @@ class Service:
             self.cache.put(key, ans)
             return ans
 
-        qvec = self.llm.embed([expand_query(q)], kind="query")[0]
-        terms = guard.stems(expand_query(q))
-        hits = self.store.search(qvec, config.TOP_K, topic, terms)
-        top = hits[0].score if hits else 0.0
+        if self.retriever is not None:
+            usable, top, all_ids, extra = self._retrieve_hybrid(q, topic)
+            weak = not usable
+            refuse_reason = f"weak_evidence best={extra.get('evidence')}"
+        else:
+            usable, top, all_ids, extra = self._retrieve_legacy(q, topic)
+            weak = not g.on_topic and not ctx and top < config.OFFTOPIC_SCORE
+            refuse_reason = f"embedding_gate top={top:.2f}"
 
-        if not g.on_topic and not ctx and top < config.OFFTOPIC_SCORE:
-            ans = self._refuse(t0, q, topic, f"embedding_gate top={top:.2f}")
+        if not g.on_topic and not ctx and weak:
+            ans = self._refuse(t0, q, topic, refuse_reason)
             self.cache.put(key, ans)
             return ans
 
-        need = min(2, len(terms))      # a chunk must share at least two meaningful words with the question
-        usable: list[Hit] = [h for h in hits
-                             if h.score >= config.MIN_CHUNK_SCORE and h.matched >= need
-                             and not guard.has_injection(h.chunk.text)]
         ctx_txt = context_text(ctx)
         if not usable and not ctx_txt:
             ans = Answer(NO_DATA, [], False)
-            self._log(t0, q, topic, [h.chunk.id for h in hits], ans, reason="no_relevant_chunks",
-                      top=round(top, 3), model_called=False)
+            self._log(t0, q, topic, all_ids, ans, reason="no_relevant_chunks",
+                      top=round(top, 3), model_called=False, **extra)
             self.cache.put(key, ans)
             return ans
 
@@ -201,9 +230,34 @@ class Service:
         if ans.refused and g.on_topic:
             # the keyword gate saw farming words: a model refusal here is a 7B misjudgement, not off-topic
             ans = Answer(NO_DATA, [], False)
-        self._log(t0, q, topic, [h.chunk.id for h in usable], ans, top=round(top, 3), model_called=True)
+        self._log(t0, q, topic, [h.chunk.id for h in usable], ans, top=round(top, 3), model_called=True, **extra)
         self.cache.put(key, ans)
         return ans
+
+    # -- retrieval back ends ---------------------------------------------------------------------
+    def _retrieve_legacy(self, q: str, topic: str) -> tuple[list[Hit], float, list[int], dict]:
+        qvec = self.llm.embed([expand_query(q)], kind="query")[0]
+        terms = guard.stems(expand_query(q))
+        hits = self.store.search(qvec, config.TOP_K, topic, terms)
+        top = hits[0].score if hits else 0.0
+        need = min(2, len(terms))      # a chunk must share at least two meaningful words with the question
+        usable = [h for h in hits
+                  if h.score >= config.MIN_CHUNK_SCORE and h.matched >= need
+                  and not guard.has_injection(h.chunk.text)]
+        return usable, top, [h.chunk.id for h in hits], {}
+
+    def _retrieve_hybrid(self, q: str, topic: str) -> tuple[list[Hit], float, list[int], dict]:
+        r: Retrieval = self.retriever.retrieve(q, topic)
+        usable = [Hit(c.chunk, c.rerank if c.rerank is not None else c.fused, c.matched)
+                  for c in r.usable if not guard.has_injection(c.chunk.text)]
+        top = r.evidence if r.evidence is not None else (r.ranked[0].fused if r.ranked else 0.0)
+        extra = {"stages": {k: v[:5] for k, v in r.stages.items()},       # top ids of every stage, for the trace
+                 "evidence": None if r.evidence is None else round(r.evidence, 2),
+                 "stage_ms": r.timings_ms}
+        if r.rewritten:
+            extra["rewrite"] = {"added": r.rewritten.expansions[:8], "fixed": r.rewritten.corrections,
+                                "variants": r.rewritten.variants}
+        return usable, top, [c.chunk.id for c in r.ranked[:10]], extra
 
     def _call_model(self, user: str) -> str:
         with self._model_slots:
@@ -231,3 +285,14 @@ class Service:
         if bad:
             note = "Provjerite brojeve u izvoru: " + ", ".join(bad) + " se ne nalazi u priloženom tekstu."
         return Answer(text, sources, False, note)
+
+
+class _SlotChat:
+    """chat() for the optional model-based query rewrite: shares the single model slot with answers."""
+
+    def __init__(self, service: Service):
+        self._service = service
+
+    def chat(self, system: str, user: str, max_tokens: int = 60) -> str:
+        with self._service._model_slots:
+            return self._service.llm.chat(system, user, max_tokens=max_tokens)
