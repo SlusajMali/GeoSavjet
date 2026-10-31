@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "design/previews/voda.src.html"
+        ],
+        "createdAt": "2026-10-31T22:23:56.494Z",
+        "reason": "user confirmed: Vasilije likes the moving left-to-right title text in the water section"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "design/previews/poslovna.src.html"
+        ],
+        "createdAt": "2026-10-31T22:23:57.643Z",
+        "reason": "intentional: the solid blue text area is a separate zone, the photo shows clear in the right window of the same shape"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "design/previews/voda.src.html"
+        ],
+        "createdAt": "2026-10-31T22:26:13.405Z",
+        "reason": "false positive: the 176 px marquee title is a div, not a heading tag, so the detector only sees 17 px vs 19 px"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "design/previews/poslovna.src.html"
+        ],
+        "createdAt": "2026-10-31T22:26:14.235Z",
+        "reason": "false positive: light text sits on a dark blue shape that is a sibling element; measured text against the real blue is 6:1 or better (pink on blue 6.3, sky on blue above 9)"
+      }
+    ]
+  }
+}
