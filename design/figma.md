@@ -276,3 +276,10 @@ Budget after this block: 19 of 20 used (17 + the failed call 18 + call 19), 1 le
 | Ekološka svijest, slajd 10 (Izvori) | 4025:2424 |
 
 Known leftovers: slajd 1 sits on the same Earth scene as the other slides (no per-slide scene change yet); the option bar still does not underline the active section; GEO icon may still graze the last row of the Poslovna panel; slides 2, 3, 5, 7, 8, 9 and all phone versions are not drawn.
+
+### Account change (2026-10-31, evening)
+
+Vasilije reconnected the Figma MCP with a new account: `figma.webdesigner1@gmail.com` (View seat, Starter). The copied file keeps
+the same file key `c7sXKuhDvDkeoen0rP1v7H` and all node ids (checked: 116 top-level frames on Screens, components intact).
+Budget on this account: 20 per month; used so far: 2 (create_session, one read-only use_figma, session `52c5e09d-6196-48dc-b46c-293779e2f17c`).
+Old account scepanovic7001: 19 of 20 used, no longer connected.
