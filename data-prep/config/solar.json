@@ -1,0 +1,116 @@
+{
+  "_note": "Privremene tezine i pragovi (cekaju potvrdu strucnjaka za solarnu energiju). Cloud parameters in 'model' are overwritten by 11_solar_calibrate.py.",
+  "model": {
+    "cloud_a": 0.7876,
+    "cloud_b": 0.0326,
+    "cloud_d": -0.0151,
+    "cloud_e": -0.0196,
+    "cloud_f": -0.0758,
+    "cloud_g": -0.0549,
+    "linke": 3.0,
+    "optical_loss": 0.06,
+    "albedo": 0.2,
+    "t_amp": 9.5,
+    "t_day_offset": 4.0,
+    "noct_k": 0.028,
+    "gamma": -0.0035,
+    "system_loss": 0.14
+  },
+  "eligible": {
+    "_note": "ESA WorldCover classes allowed for a ground plant. 10 tree, 50 built, 80 water, 90 wetland, 95 mangrove, 70 snow are never allowed.",
+    "classes": {
+      "20": "shrub",
+      "30": "grass",
+      "40": "crop",
+      "60": "bare"
+    },
+    "max_slope_deg": 15,
+    "max_elevation_m": 1800,
+    "min_site_ha": 3
+  },
+  "site_score": {
+    "_note": "Score of a candidate site (an H3 res 8 cell with enough eligible land): weights sum to 1; each factor is 0..1.",
+    "weights": {
+      "yield": 0.35,
+      "terrain": 0.15,
+      "landcover": 0.1,
+      "road": 0.15,
+      "grid": 0.15,
+      "settlement": 0.05,
+      "size": 0.05
+    },
+    "yield_kwh_kwp": {
+      "zero": 1000,
+      "full": 1450
+    },
+    "slope_deg": {
+      "full": 3,
+      "zero": 15
+    },
+    "north_facing_penalty": 0.5,
+    "landcover_factor": {
+      "bare": 1.0,
+      "grass": 1.0,
+      "shrub": 0.8,
+      "crop": 0.6
+    },
+    "road_m": {
+      "full": 100,
+      "zero": 3000
+    },
+    "grid_m": {
+      "full": 200,
+      "zero": 5000
+    },
+    "settlement_m": {
+      "full": 500,
+      "zero": 5000
+    },
+    "size_ha": {
+      "full": 10
+    },
+    "high_elevation": {
+      "from_m": 1200,
+      "to_m": 1800,
+      "max_penalty": 0.2
+    },
+    "min_gap_rings": 2
+  },
+  "confidence": {
+    "low_if_shade_loss_pct_over": 8,
+    "low_if_elevation_m_over": 1300,
+    "low_if_mean_slope_over": 10,
+    "low_if_eligible_ha_under": 5,
+    "yield_uncertainty_pct": 10,
+    "_note": "Never 'visoka' in v1: no ground-truth measurements. yield_uncertainty_pct is a safe margin over the PVGIS check (validation.json)."
+  },
+  "osm": {
+    "road_classes": [
+      "motorway",
+      "trunk",
+      "primary",
+      "secondary",
+      "tertiary",
+      "unclassified",
+      "residential",
+      "service",
+      "living_street",
+      "motorway_link",
+      "trunk_link",
+      "primary_link",
+      "secondary_link",
+      "tertiary_link"
+    ],
+    "place_classes": [
+      "city",
+      "town",
+      "village",
+      "hamlet",
+      "suburb"
+    ],
+    "power_lines": [
+      "line",
+      "minor_line"
+    ]
+  }
+}

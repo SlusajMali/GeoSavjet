@@ -1,0 +1,1 @@
+{"crs": "EPSG:32634", "x0": 288300.0, "y1": 4824700.0, "cell_m": 100, "width": 1601, "height": 1911, "base": 600.0, "step": 4.0, "nodata": 255, "unit": "kWh po kWp godisnje", "tilt_deg": 30.0, "azimuth_deg": 180.0}
