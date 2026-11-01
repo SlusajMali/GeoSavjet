@@ -91,7 +91,7 @@ body.eko{
 #pre.go{transform:translateY(-100%)}
 .bare .slide,.bare .band,.bare .prog{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.l{transform:none!important;transition:none!important}#pre{display:none}}
-.bgl{position:absolute;inset:0;z-index:1;opacity:var(--photo-a,.94);-webkit-mask-image:linear-gradient(#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(#000 0,#000 62%,transparent 100%)}
+.bgl{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--photo-a,.96);-webkit-mask-image:linear-gradient(#000 0,#000 32%,rgba(0,0,0,.6) 50%,rgba(0,0,0,.2) 68%,transparent 88%);mask-image:linear-gradient(#000 0,#000 32%,rgba(0,0,0,.6) 50%,rgba(0,0,0,.2) 68%,transparent 88%)}
 .bg1{position:absolute;inset:0;opacity:0;visibility:hidden}
 .bg1::after{content:"";position:absolute;inset:0;background:var(--deep);opacity:.22}
 .bg1.dk::after{opacity:.5}
