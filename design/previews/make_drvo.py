@@ -22,6 +22,26 @@ old = open('ekoloska.src.html', encoding='utf-8').read()
 css = old[old.index('<style>'):old.index('</style>')]
 css = css.replace('.runway{height:9000px}', '.runway{height:13500px}')
 css += '''
+.eb{display:flex;align-items:center;gap:12px;font:600 12.5px var(--font-body);letter-spacing:.22em;text-transform:uppercase;color:#C9D6B5;margin-bottom:16px}
+.eb::before{content:"";width:8px;height:8px;background:#C9D6B5}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.l{display:inline-block;transform:translateY(108%);transition:transform .9s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.slide.on .l{transform:none}
+.slide:not(.on) .l{transition-duration:.2s;transition-delay:0s}
+.big .w{padding-top:.12em;margin-top:-.12em}
+.cue{position:absolute;right:40px;bottom:30px;display:flex;align-items:center;gap:12px;font:600 12.5px var(--font-body);letter-spacing:.22em;text-transform:uppercase;color:var(--cream)}
+.cue::before{content:"";width:40px;height:2px;background:var(--moss)}
+.mq{position:absolute;left:0;right:0;top:92px;overflow:hidden;white-space:nowrap}
+.mt{display:inline-flex;align-items:center;gap:44px;font:300 92px/1 var(--font-head);font-variation-settings:"opsz" 144;letter-spacing:-.02em;color:var(--cream);animation:mq 24s linear infinite;will-change:transform}
+.mt i{display:inline-block;width:22px;height:22px;background:var(--moss);flex:none}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#pre{position:fixed;inset:0;z-index:1000;background:var(--deep);color:var(--cream);display:flex;align-items:flex-end;justify-content:space-between;padding:40px;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+#pre .pl{font:600 40px/1 var(--font-head);letter-spacing:-.01em;transition:opacity .3s}
+#pre .pc{font:300 120px/1 var(--font-head);font-variant-numeric:tabular-nums;transition:opacity .3s}
+#pre .pc i{font-style:normal;color:var(--moss)}
+#pre.fade .pl,#pre.fade .pc{opacity:0}
+#pre.go{transform:translateY(-100%)}
+@media (prefers-reduced-motion:reduce){.l{transform:none!important;transition:none!important}#pre{display:none}}
 .bgl{position:absolute;inset:0;z-index:1;background:var(--deep)}
 .bg1{position:absolute;inset:0;opacity:0;visibility:hidden}
 .bg1::after{content:"";position:absolute;inset:0;background:var(--deep);opacity:.22}
@@ -47,11 +67,11 @@ css += '''
 
 def panel(k, extra='', cls=''):
     t, p = slides[k]
-    return f'<div class="panel {cls}"><h2>{e(t)}</h2><p>{e(p)}</p>{extra}</div>'
+    return f'<div class="panel {cls}"><p class="eb">{k+1:02d} / 10</p><h2>{e(t)}</h2><p>{e(p)}</p>{extra}</div>'
 
 
 S = []
-S.append(f'<section class="slide" data-i="0"><div class="big">1991<small>Žabljak, 20. septembar, Deklaracija o ekološkoj državi</small></div>{panel(0)}</section>')
+S.append(f'<section class="slide" data-i="0"><div class="big">1991<small>Žabljak, 20. septembar, Deklaracija o ekološkoj državi</small></div>{panel(0)}<div class="cue">Skroluj dalje</div></section>')
 S.append(f'<section class="slide" data-i="1">{panel(1, "<p class=fact><b>Oko 1,39 miliona ćelija</b>, svaka velika jedan hektar, unutar granica 23 opštine. Naši podaci.</p>", "r")}</section>')
 S.append(f'<section class="slide" data-i="2">{panel(2)}</section>')
 S.append(f'''<section class="slide" data-i="3">{panel(3, '<p class="fact">Rečenica o deponijama je naše zapažanje sa terena, bez brojke.</p>')}
@@ -82,7 +102,8 @@ srcs = ('<div class="srcs"><div>Ministarstvo ekologije, održivog razvoja i razv
         '<div>ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM, Sentinel-2, WorldClim.</div>'
         '<div>Granice: geoBoundaries, OpenStreetMap contributors (ODbL).</div>'
         '<div>Fotografije: Wikimedia Commons, spisak autora i licenci je u design/photo-credits-web.md.</div></div>')
-S.append(f'<section class="slide" data-i="9">{panel(9, srcs, "wide")}</section>')
+mq = '<span>Čuvamo vodu</span><i></i><span>Sadimo pametno</span><i></i><span>Mislimo na decenije</span><i></i><span>Pitamo zemlju</span><i></i>'
+S.append(f'<section class="slide" data-i="9"><div class="mq" aria-hidden="true"><div class="mt">{mq * 4}</div></div>{panel(9, srcs, "wide")}</section>')
 
 bgs = ['eko_durmitor', 'eko_bobotov', 'eko_prokletije', 'eko_pond', 'eko_bobotov', 'eko_sedlo', 'eko_skadar', 'eko_biogradska', 'eko_durmitor', 'eko_prokletije']
 pos = ['', '', '', '', 'background-position:30% 40%', '', '', '', 'background-position:70% 50%', '']
@@ -96,6 +117,7 @@ out = f'''<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Newsreader:opsz,wght@6..72,300..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 {css}</style></head><body>
+<div id="pre" aria-hidden="true"><span class="pl">Ekološka svijest</span><span class="pc"><b id="pn" style="font-weight:300">0</b><i>%</i></span></div>
 <div class="prog" id="prog"></div>
 <h1 style="position:absolute;width:2px;height:2px;overflow:hidden;clip-path:inset(50%)">Ekološka svijest</h1>
 <div class="runway"></div>
@@ -107,6 +129,8 @@ out = f'''<!doctype html>
 <div class="geo-slot" style="z-index:180"><!--GEO sec-ekoloska--></div>
 </div>
 <script>{script}</script>
+<script type="importmap">{{"imports":{{"lenis":"https://cdn.jsdelivr.net/npm/lenis@1.3.19/dist/lenis.mjs"}}}}</script>
+<script type="module">import Lenis from 'lenis';if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&new URLSearchParams(location.search).get('at')===null){{const l=new Lenis({{duration:1.15,smoothWheel:true}});const r=t=>{{l.raf(t);requestAnimationFrame(r)}};requestAnimationFrame(r)}}</script>
 <script src="geo-sat.js"></script>
 </body></html>'''
 open('ekoloska-drvo.src.html', 'w', encoding='utf-8').write(out)
