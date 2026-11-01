@@ -213,8 +213,8 @@ export function createPlanet(canvas: HTMLCanvasElement, options: PlanetOptions =
 
     let tx: number, ty: number, ts: number, p = curP;
     if (backdrop) {
-      // first pose of the landing, planet low so only its limb shows; scroll lifts it a little
-      tx = 0; ty = -5.75 + 0.55 * p; ts = 2.15; p = 0;
+      // the Earth big, low and to the right of centre so its limb and glow show below the photo; scroll lifts it a little
+      tx = 1.1; ty = -5.0 + 0.5 * p; ts = 2.5; p = 0;
     } else {
       const sx = cl(innerWidth / 1200, 0.5, 1);
       tx = sample(SX, p) * sx; ty = sample(SY, p); ts = sample(SS, p);

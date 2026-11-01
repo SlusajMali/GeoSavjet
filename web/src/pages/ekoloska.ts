@@ -139,7 +139,7 @@ function render(p: number, t: number) {
 // ---- the planet behind everything, dim and low, drifting up a little as the story goes on ----
 let P = 0;
 createPlanet(document.getElementById("planet") as HTMLCanvasElement, {
-  mode: "backdrop", dim: 0.6, fps: 30,
+  mode: "backdrop", dim: 0.9, fps: 30,
   progress: () => (manual !== null ? manual : P) / (N - 1),
 });
 
