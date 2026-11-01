@@ -334,3 +334,16 @@ animated; no phone versions; the leaf frame has only a caption on top.
 ### Round 7 (2026-11-01): last call on account figma.webdesigner1
 - 20/20 used. use_figma (session 3ab7e1a6): the three round 6 Početna frames (4051:2602 to 2604) renamed "(zamijenjeno, vidi Hero A v3)" and one note text 4057:2602 placed above them. The valid Početna design is Hero A v3 (2032:1087), Zoom v3 (2032:1119), Kako radi v3 (2032:1169), Opcije v3 (2032:1243).
 - Accounts and budgets: A (first, file nfq4TiVD..., 20 of 20), B scepanovic7001 (19 of 20, 1 left, month counted from 2026-10-30/31), C figma.webdesigner1 (20 of 20). Whether the count resets on the calendar month (2026-11-01) is unverified.
+
+## Round 8 (2026-11-01): section screens on figma.webdesigner2
+
+- Account `figma.webdesigner2` (View seat, Starter), file key `VAcJkP4oJC6rinPmn4gCSz` ("GeoSavjet design"). Calls used: about 10 of 20
+  (create_session 1, use_figma 3, get_screenshot 6). About 10 left on this account. webdesigner1: 0 left, scepanovic7001: about 1 left.
+- Drawn as editable skeletons in the shared palette (Nunito, JetBrains Mono, Fraunces for Ekološka), 1440x900, no screenshots of the real pages inside:
+  - Poslovna lokacija: Hero `4061:2602`, Alat `4061:2732` (controls left, map right)
+  - Solarni potencijal: Hero `4061:2878`, Alat `4061:2971` (map left, controls right)
+  - Monitoring vode: Hero `4061:3352` (water bands), Karta `4061:3375`
+  - Ekološka svijest: Slajd 1 `4061:3419`, Slajd 5 `4061:3446`
+- Screenshots reviewed for Poslovna Alat, Solarni Alat, Voda Hero, Ekološka Slajd 1; Voda Hero and Solarni slider labels were fixed.
+  Not reviewed: Poslovna/Solarni Hero, Voda Karta, Ekološka Slajd 5. Phone versions not drawn.
+- The real pages in `web/` are the source of truth; these frames are a layout skeleton for Vasilije's review.
