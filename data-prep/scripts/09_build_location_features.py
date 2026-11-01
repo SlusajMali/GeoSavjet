@@ -94,7 +94,7 @@ def read_osm():
 
 def read_population():
     """Return arrays lat, lon, people for every populated 100 m pixel."""
-    path = RAW / "population" / "mne_ppp_2020.tif"
+    path = RAW / "population" / "mne_ppp_2020_constrained.tif"
     with rasterio.open(path) as ds:
         arr = ds.read(1, masked=True)
         rows, cols = np.where((~arr.mask) & (arr.data > 0))
