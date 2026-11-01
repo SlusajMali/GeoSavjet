@@ -1,0 +1,41 @@
+{
+ "generated": "2026-11-01",
+ "note": "Satellitski i volonterski slojevi, bez laboratorijskih mjerenja. Granice opština: geoBoundaries (CC BY 4.0).",
+ "layers": [
+  {
+   "file": "lakes.json + series/*.json",
+   "what": "10 praćenih jezera, mjesečni Sentinel-2 pokazatelji 2019 do 2026",
+   "kind": "stvarni podaci (satelitski pokazatelji)",
+   "source": "Copernicus Sentinel-2 L2A preko Google Earth Engine, oblačna maska CloudScore+; oblik obale: OpenStreetMap",
+   "licence": "Sentinel: Copernicus slobodan i otvoren pristup; OSM: ODbL 1.0"
+  },
+  {
+   "file": "bodies.json, wetlands.json, rivers.json, streams.json",
+   "what": "vodna tijela, močvare, rijeke i potoci presječeni po opštinama",
+   "kind": "stvarni podaci (volonterska karta, nepotpuna)",
+   "source": "OpenStreetMap preko Geofabrik izvoda za Crnu Goru",
+   "licence": "ODbL 1.0, (c) OpenStreetMap contributors"
+  },
+  {
+   "file": "hydro.json",
+   "what": "modelirani prosječni višegodišnji protok velikih tokova (m3/s), debljina linije prati protok",
+   "kind": "procjena (model, ne mjerenje)",
+   "source": "HydroRIVERS v10, HydroSHEDS (Lehner and Grill 2013)",
+   "licence": "HydroSHEDS slobodna upotreba uz navođenje izvora, https://www.hydrosheds.org/products/hydrorivers"
+  },
+  {
+   "file": "occurrence.png, occurrence.json",
+   "what": "koliko je dugo tačka bila pod vodom 1984 do 2021 (0 do 100 posto snimaka)",
+   "kind": "stvarni podaci (Landsat istorija, 60 m, ne današnje stanje)",
+   "source": "JRC Global Surface Water v1.4 (Pekel et al. 2016, Nature) preko Google Earth Engine, JRC/GSW1_4/GlobalSurfaceWater",
+   "licence": "Copernicus program, slobodna upotreba uz navođenje izvora"
+  },
+  {
+   "file": "../boundaries.json",
+   "what": "granice 23 opštine",
+   "kind": "stvarni podaci",
+   "source": "geoBoundaries ADM1 (Crna Gora)",
+   "licence": "CC BY 4.0"
+  }
+ ]
+}
