@@ -100,6 +100,14 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-11-01 (evening, round 8): the site is now ONE multi-page Vite app in web/ (pages: index = Pametna poljoprivreda landing,
+  poslovna, solarni, voda, ekoloska, poljoprivreda = old v0 crop flow, still unstyled in the new look). Shared look in web/src/site
+  (site.css, shell.ts, starfield.ts), brief for agents in design/site-brief.md. Poslovna, Solarni and Voda are real GIS tools (user picks,
+  page computes, MapLibre with no external tiles); Ekološka has a full-window Earth backdrop. All committed on feature/v2, tsc clean,
+  148 vitest pass, vite build ok (dist 136 MB, mostly public/data/suitability*). Figma: 8 editable skeleton screens drawn on
+  figma.webdesigner2 (see design/figma.md Round 8), about 10 of 20 calls left there. Open: deploy host (Cloudflare Pages or Netlify, gzip
+  big JSON, needs Vasilije's OK), restyle poljoprivreda.html, formal impeccable audit + break-ui pass, Voda rust-coloured ink, GEO panel on
+  the new site, Solarni top 3 clusters at Ulcinj, real-browser check of scroll feel and fps (only headless verified).
 - STATUS 2026-11-01 (day, Gate 2 round 7): Vasilije rejected the round 6 Početna: it had drifted from the approved Figma v3 (Hero A v3,
   Zoom v3, Kako radi v3, Opcije v3). `design/previews/pocetna.html` (source pocetna.tpl.html) is rebuilt to follow them: Nunito + JetBrains
   Mono, palette night #02070A / blue #0297DE / cantaloupe #FC734D, hero "A đe raste najbolje?" with one "Počni" button and NO eyebrow
