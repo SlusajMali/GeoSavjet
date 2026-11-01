@@ -723,3 +723,22 @@ cities) that cross-fade with scroll, each with a slow push-in (scale 1.00 to 1.0
 layers (njive, voda, šuma) appearing on top at the right moments. Everything else in section 14 stands (free scroll,
 seamless 30% overlap between slides, lighter on phones, reduced motion = instant swap). Other sections (Poslovna
 lokacija, Solarni potencijal, Monitoring vode) get their own motion, defined with their previews; see brief-v5.md.
+
+## 15. Welcome planet and Ekološka Marcus-style details (Vasilije, 2026-11-01)
+
+Source of the motion language: Ascend (scroll-driven WebGL planet) and Marcus Vane (preloader, letter reveals, marquee, small details).
+We take the motion only, not the look. Both live as previews in design/previews (pocetna.html, ekoloska-drvo.html), Lenis smooth scroll.
+
+Pametna poljoprivreda welcome (p = scroll progress 0..1 over three screens):
+- Planet stops (x, y, scale): p0 (0, -5.3, 2.15), p.45 (-3.0, .35, 1.0), p1 (3.4, .05, 2.3). Linear interpolation between stops, eased by Lenis.
+- Entrance: planet floats up 1.9 s ease-out on load. Spin continues slowly; at p = 1 Montenegro faces the camera and the marker pings.
+- GEO orbits on a ring, hidden when behind the planet. Eyes follow the pointer. No GEO on phone.
+- Text per screen fades and moves 24 px with the scroll window; buttons are square, no hover animation except a 160 ms colour change.
+
+Ekološka svijest:
+- Preloader 0 to 100 % over 2 s, then the sheet wipes up 600 ms ease-in-out. Skipped when prefers-reduced-motion is set.
+- Headings reveal letter by letter, 18 ms stagger, 500 ms each, ease-out, once per slide.
+- Between slides about 900 leaves cover the screen (window p in [k + .22, k + .78]): arrive, hold, then blow downwind. Leaf colour follows tree health.
+- Slide 10 marquee: 40 s per loop, linear, pauses under reduced-motion.
+- Scroll cue "Skroluj dalje" fades out after the first scroll.
+Reduced motion: replace all of the above by static key states (the Figma frames).
