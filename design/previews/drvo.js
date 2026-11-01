@@ -10,6 +10,7 @@ const dpr=Math.min(2,window.devicePixelRatio||1);
 [tc,lc].forEach(c=>{c.width=W*dpr;c.height=HH*dpr});
 const tx=tc.getContext('2d'),lx=lc.getContext('2d');
 const manual=new URLSearchParams(location.search).get('at');
+if(new URLSearchParams(location.search).has('bare'))document.body.classList.add('bare');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
