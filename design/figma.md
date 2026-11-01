@@ -330,3 +330,7 @@ Fonts: Epilogue (Početna), Fraunces + Newsreader (Ekološka). Frames are static
 reveals, preloader and marquee exist only in the HTML previews, specified in motion.md section 15.
 Known flaws: GEO satellite is baked into the background render of Početna (not a separate layer); slide 10 marquee is plain text, not
 animated; no phone versions; the leaf frame has only a caption on top.
+
+### Round 7 (2026-11-01): last call on account figma.webdesigner1
+- 20/20 used. use_figma (session 3ab7e1a6): the three round 6 Početna frames (4051:2602 to 2604) renamed "(zamijenjeno, vidi Hero A v3)" and one note text 4057:2602 placed above them. The valid Početna design is Hero A v3 (2032:1087), Zoom v3 (2032:1119), Kako radi v3 (2032:1169), Opcije v3 (2032:1243).
+- Accounts and budgets: A (first, file nfq4TiVD..., 20 of 20), B scepanovic7001 (19 of 20, 1 left, month counted from 2026-10-30/31), C figma.webdesigner1 (20 of 20). Whether the count resets on the calendar month (2026-11-01) is unverified.

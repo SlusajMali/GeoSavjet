@@ -109,14 +109,19 @@ html{overflow-x:hidden}
 #tree{position:absolute;left:0;top:0;width:1440px;height:900px;z-index:3;pointer-events:none}
 #leaves{position:absolute;left:0;top:0;width:1440px;height:900px;z-index:150;pointer-events:none}
 .slide{z-index:10}
-.big{left:40px;top:70px;font-size:230px}
-.panel{left:40px;width:600px;padding:34px 40px 32px}
-.panel.r{left:auto;right:40px}
-.panel h2{font-size:40px;margin-bottom:14px}
-.panel p{font-size:18.5px;line-height:1.5}
+.big{left:40px;top:128px;font-size:230px}
+.panel{left:40px;width:560px;padding:30px 78px 32px 40px;background:rgba(20,53,42,.9);clip-path:polygon(0 0,100% 0,calc(100% - 38px) 100%,0 100%)}
+.panel.r{left:auto;right:40px;padding:30px 40px 32px 78px;clip-path:polygon(38px 0,100% 0,100% 100%,0 100%)}
+.panel h2{font-size:38px;margin-bottom:12px}
+.panel p{font-size:18px;line-height:1.5}
 .panel .fact{font-size:14px}
-.panel.wide{width:740px;left:40px}
-.sheet{right:40px}
+.panel.wide{width:760px;left:40px;padding-right:90px}
+.sheet{right:40px;clip-path:polygon(0 36px,36px 0,100% 0,100% 100%,0 100%)}
+/* the heading rises letter by letter, the rest of the text comes and goes together with it */
+.slide:not(.on) .panel>*:not(h2){opacity:0;transform:none}
+.slide.on .panel>*:not(h2){opacity:1;transform:none;transition:opacity .45s cubic-bezier(.23,1,.32,1) .16s}
+.slide.on .panel>*:nth-child(n){transition-delay:.16s}
+.geo-slot{left:26px;top:52px}
 .sheet path.skl{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 1.8s cubic-bezier(.6,0,.2,1)}
 .on .sheet path.skl{stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){.sheet path.skl{stroke-dashoffset:0;transition:none}}

@@ -2,94 +2,173 @@
 <html lang="bs">
 <head>
 <meta charset="utf-8">
-<title>Pametna poljoprivreda, početna, dizajn v1 (planeta i GEO)</title>
+<title>Pametna poljoprivreda, početna, dizajn v2 (Figma Hero A v3)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --night:#03070F; --night2:#06101C; --blue:#2F6BFF; --blue-hi:#8FB0FF; --green:#5BD18B; --green-ink:#04170D; --paper:#E6F0EA; --muted:#A9BDB8;
-  --font:"Epilogue",system-ui,sans-serif;
-  --ease-out:cubic-bezier(.16,1,.3,1);
-  --band:#06101C; --band-ink:#E6F0EA; --band-line:#5BD18B;
+  --night:#02070A; --night2:#0B1822; --blue:#0297DE; --melon:#FC734D; --ink:#E8EEF3; --muted:#B9C6CF; --green:#5BD18B;
+  --font:"Nunito",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --edge:rgba(232,238,243,.22);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{font-family:var(--font);color:var(--paper);background:var(--night);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:var(--font);color:var(--ink);background:var(--night);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 #gl{position:fixed;inset:0;width:100vw;height:100svh;display:block;z-index:0;pointer-events:none}
-.sat{position:fixed;left:0;top:0;width:150px;z-index:1;pointer-events:none;opacity:0;transition:opacity .3s ease-out;will-change:transform}
-.sat.show{opacity:1}
+.sat{position:fixed;left:0;top:0;width:150px;z-index:1;pointer-events:none;opacity:0;transition:opacity .1s ease-out;will-change:transform}
+.sat.show{opacity:1;transition:opacity .3s ease-out}
 .sat svg{width:100%;height:auto;display:block}
-.band{position:fixed;left:0;right:0;top:0;height:38px;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--band);color:var(--band-ink);font-size:13.5px;font-weight:500}
-.band .mark{font-weight:800;letter-spacing:.02em}
-.band ul{display:flex;gap:30px;list-style:none;height:100%}
-.band li{position:relative;display:flex;align-items:center;opacity:.8}
-.band li.on{opacity:1}
-.band li.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--band-line)}
-.band .lang{opacity:.8}
+
+/* top: wordmark and two links on the open page, the black option band slides down at the choice screen */
+.top{position:fixed;left:0;right:0;top:0;z-index:20;height:90px;pointer-events:none}
+.top>*{pointer-events:auto}
+.top .bg{position:absolute;left:0;right:0;top:0;height:90px;background:var(--night);border-bottom:1px solid var(--blue);transform:translateY(-101%);transition:transform .5s var(--ease-out);pointer-events:none}
+.top.locked .bg{transform:none}
+.top .r1{position:absolute;left:0;right:0;top:0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;font-size:15px}
+.top .mark{font-weight:700;letter-spacing:.01em;font-size:17px}
+.top .lk{display:flex;gap:26px;font-weight:600}
+.top .lk a{color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.top .opts{position:absolute;left:0;right:0;top:42px;height:47px;display:flex;gap:34px;padding:0 32px;list-style:none;opacity:0;visibility:hidden;transition:opacity .3s ease-out .12s,visibility 0s .45s}
+.top.locked .opts{opacity:1;visibility:visible;transition:opacity .3s ease-out .12s}
+.opts a{position:relative;display:flex;align-items:center;height:100%;font-size:17px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
+.opts a.on{opacity:1}
+.opts a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--melon)}
+@media (hover:hover) and (pointer:fine){.opts a:hover{opacity:1}}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* scroll cue, bottom right, only at the top of the page */
+.cue{position:fixed;right:34px;bottom:30px;z-index:15;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:.04em;color:rgba(232,238,243,.78);text-shadow:0 0 14px rgba(232,238,243,.35);pointer-events:none;opacity:1;transition:opacity .35s ease-out}
+.cue.off{opacity:0}
+.cue svg{width:18px;height:26px;animation:bob 1.7s var(--ease-out) infinite}
+@keyframes bob{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+
 .s{position:relative;z-index:2;min-height:100svh;padding:0 clamp(24px,6vw,96px)}
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:14vh}
-.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:22px}
-.eyebrow::before{content:"";width:8px;height:8px;background:var(--green)}
-h1,h2{font-weight:800;letter-spacing:-.03em;line-height:1.02;color:var(--paper)}
-h1{font-size:clamp(36px,5.2vw,76px);max-width:none}
-h2{font-size:clamp(34px,4.6vw,66px);max-width:14ch}
-.ln{display:block;overflow:hidden;padding-bottom:.08em}
+h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+h1{font-size:min(9.4vw,14.5vh,136px)}
+h2{font-size:clamp(44px,6vw,92px)}
+.bl{color:var(--blue)}
+.ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
 .ln>span{display:block;transform:translateY(112%);transition:transform 1s var(--ease-out);transition-delay:var(--d,0ms)}
 .in .ln>span{transform:none}
-.lead{margin-top:22px;max-width:54ch;font-size:clamp(16px,1.35vw,19.5px);line-height:1.6;color:var(--muted)}
-.lead b{color:var(--paper);font-weight:600}
-.fade{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:var(--d,0ms)}
+.lead{margin-top:22px;max-width:56ch;font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:var(--ink)}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:var(--d,0ms)}
 .in .fade,.fade.in{opacity:1;transform:none}
-.acts{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.btn{display:inline-block;font-weight:700;font-size:15.5px;padding:15px 26px;transition:transform .16s ease-out,background-color .2s}
+.btn{display:inline-block;font-weight:700;font-size:16px;padding:14px 30px;background:var(--melon);color:var(--night);border-radius:2px;transition:transform .14s var(--ease-out),background-color .14s ease-out}
 .btn:active{transform:scale(.97)}
-.btn.p{background:var(--green);color:var(--green-ink)}
-.btn.o{border:2px solid var(--green);color:var(--paper)}
-@media (hover:hover) and (pointer:fine){.btn.p:hover{background:#7FE0A6}.btn.o:hover{background:rgba(91,209,139,.14)}}
-.two,.three{display:flex;align-items:center;min-height:125vh}
-.two{justify-content:flex-end}
-.col{max-width:540px}.three .col{max-width:470px}
-.col .lead{margin-top:22px}
-.note{margin-top:22px;font-size:14.5px;line-height:1.5;color:var(--paper);border-left:3px solid var(--green);padding-left:16px;max-width:46ch}
-.foot{position:relative;z-index:2;padding:40px clamp(24px,6vw,96px) 36px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-@media (max-width:760px){.band ul{display:none}.two{justify-content:flex-start}.sat{width:96px}}
-@media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}}
-.bare .band,.bare main,.bare .foot{visibility:hidden}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#FF8A68}}
+
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:15vh}
+.hero .lead{max-width:50ch;margin-top:20px;font-size:clamp(15px,1.15vw,17px);line-height:1.55;color:var(--muted)}
+.hero .btn{margin-top:30px}
+
+.two{display:flex;align-items:center;justify-content:flex-end;min-height:125vh}
+.col{max-width:560px}
+.chips{margin-top:26px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.chips span{font:500 13px/1 var(--mono);letter-spacing:.02em;padding:9px 12px;background:rgba(2,7,10,.78);border:1px solid rgba(2,151,222,.55);border-radius:2px}
+.note{margin-top:22px;font-size:15px;line-height:1.5;max-width:46ch;color:var(--muted)}
+
+.how{display:flex;align-items:center;justify-content:space-between;gap:48px;min-height:125vh}
+.steps{max-width:470px}
+.steps h2{font-size:clamp(44px,5.4vw,80px);margin-bottom:46px}
+.steps h3{font-size:clamp(24px,2.2vw,32px);font-weight:600;letter-spacing:-.01em;margin-top:34px}
+.steps p{margin-top:8px;font-size:16.5px;line-height:1.5;color:var(--muted);max-width:36ch}
+.glass{width:min(560px,46vw);padding:26px;background:rgba(232,238,243,.08);backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);border:1px solid var(--edge);border-radius:2px;transform:perspective(1300px) rotateY(12deg) rotate(-3deg)}
+.glass h3{font-size:19px;font-weight:600;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;overflow:hidden;min-height:150px;border:1px solid var(--edge);border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;isolation:isolate;transition:transform .14s var(--ease-out)}
+.tile:active{transform:scale(.98)}
+.tile .ph{position:absolute;inset:-12px;z-index:-2;background-size:cover;background-position:center;filter:blur(5px) saturate(1.05)}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(2,7,10,.42)}
+.tile b{font-size:clamp(22px,2vw,30px);font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.tile i{font:500 11.5px/1 var(--mono);font-style:normal;letter-spacing:.04em;margin-top:8px;color:var(--ink)}
+.tile[aria-pressed=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
+.tile[disabled]{cursor:default}
+
+.three{display:flex;align-items:center;min-height:110vh}
+.three .col{max-width:640px}.three h2{font-size:clamp(40px,5vw,76px)}.three .lead{max-width:48ch}
+.three .btn{margin-top:34px}
+
+.opt{padding-top:128px;padding-bottom:56px;min-height:100svh}
+.opt h2{font-size:clamp(40px,5vw,72px);margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.opt .tile{min-height:clamp(150px,24vh,230px)}
+.credit{margin-top:28px;font-size:12.5px;color:var(--muted);max-width:60ch}
+
+@media (max-width:900px){
+  .top .r1{padding:0 16px}.top .opts{padding:0 16px;gap:18px;overflow-x:auto;white-space:nowrap}.opts a{font-size:15px}
+  .two{justify-content:flex-start}.how{flex-direction:column;align-items:flex-start;justify-content:center;padding-top:90px;padding-bottom:60px}
+  .glass{width:100%;transform:none}.grid{grid-template-columns:1fr 1fr}.sat{width:96px}.cue{right:16px}
+}
+@media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}.cue svg{animation:none}}
+.bare .top,.bare main,.bare .cue{visibility:hidden}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div class="sat" id="sat"><!--GEO sec-agri--></div>
-<header class="band">
-  <span class="mark">GeoSavjet</span>
-  <nav aria-label="Glavna navigacija"><ul><li class="on">Pametna poljoprivreda</li><li>Poslovna lokacija</li><li>Solarni potencijal</li><li>Monitoring kvaliteta vode</li><li>Ekološka svijest</li></ul></nav>
-  <span class="lang">Crna Gora</span>
+<header class="top" id="top">
+  <div class="bg"></div>
+  <div class="r1"><a class="mark" href="#pocetak">GeoSavjet</a><nav class="lk" aria-label="Brzi linkovi"><a href="#kako">Kako radi</a><a href="#opcije">Funkcionalnosti</a></nav></div>
+  <nav class="opts" aria-label="Glavna navigacija">
+    <a class="on" href="#opcije">Pametna poljoprivreda</a><a href="poslovna.html">Poslovna lokacija</a><a href="solarni.html">Solarni potencijal</a><a href="voda.html">Monitoring kvaliteta vode</a><a href="ekoloska-drvo.html">Ekološka svijest</a>
+  </nav>
 </header>
+<div class="cue" id="cue" aria-hidden="true"><span>Skrolujte dolje</span><svg viewBox="0 0 18 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M9 2v21M2.5 16.5L9 23l6.5-6.5"/></svg></div>
 <main>
-  <section class="s hero" id="top">
-    <p class="eyebrow fade" style="--d:60ms">Pametna poljoprivreda, Crna Gora</p>
-    <h1><span class="ln"><span style="--d:120ms">Gdje će ti loza i maslina</span></span><span class="ln"><span style="--d:240ms">uspijevati najbolje?</span></span></h1>
-    <p class="lead fade" style="--d:480ms">Pogledali smo satelitske snimke, visinski model i klimu cijele Crne Gore, pa ti pokazujemo zone u kojima tvoja kultura ima najviše izgleda, uz objašnjenje i iskreno upozorenje o tome šta satelit ne vidi.</p>
-    <div class="acts fade" style="--d:620ms"><a class="btn p" href="#kultura">Počni od kulture</a><a class="btn o" href="#kako">Kako to računamo</a></div>
+  <section class="s hero" id="pocetak">
+    <h1><span class="ln"><span style="--d:80ms">A đe raste</span></span><span class="ln"><span class="bl" style="--d:200ms">najbolje?</span></span></h1>
+    <p class="lead fade" style="--d:420ms">Satelitski podaci i digitalni model terena, jasno objašnjenje i granice onoga što se odavde ne vidi.</p>
+    <a class="btn fade" style="--d:560ms" href="#zoom" data-go>Počni &rarr;</a>
   </section>
-  <section class="s two" id="kako"><div class="col" data-io>
-    <p class="eyebrow fade">Šta gledamo</p>
-    <h2><span class="ln"><span>Satelit, teren</span></span><span class="ln"><span style="--d:90ms">i klima na</span></span><span class="ln"><span style="--d:180ms">jednoj karti</span></span></h2>
-    <p class="lead fade" style="--d:260ms">Sentinel-2 nam kaže koliko je biljka zelena, visinski model Copernicus govori o nagibu i nadmorskoj visini, a klimatski podaci o mrazu i padavinama, pa sve to složimo u zone sa ocjenom od 0 do 100 i objašnjenjem koje možeš pročitati.</p>
-    <p class="note fade" style="--d:340ms">Svaka oznaka na karti je stvarni podatak, procjena ili demo, i to ti uvijek napišemo.</p>
+  <section class="s two" id="zoom"><div class="col" data-io>
+    <h2><span class="ln"><span>Od orbite</span></span><span class="ln"><span class="bl" style="--d:110ms">do opštine.</span></span></h2>
+    <p class="lead fade" style="--d:240ms">Sentinel-2 nam kaže koliko je biljka zelena, visinski model Copernicus govori o nagibu i nadmorskoj visini, a klimatski podaci o mrazu i padavinama, pa sve to složimo u zone sa ocjenom od 0 do 100 i objašnjenjem koje možeš pročitati.</p>
+    <div class="chips fade" style="--d:330ms"><span>SENTINEL-2 · 10 m izvorno</span><span>COPERNICUS DEM · 30 m izvorno</span><span>ESA WORLDCOVER · 10 m izvorno</span><span>ANALIZA · 20 m</span></div>
+    <p class="note fade" style="--d:400ms">Svaka oznaka na karti je stvarni podatak, procjena ili demo, i to ti uvijek napišemo.</p>
   </div></section>
-  <section class="s three" id="kultura"><div class="col" data-io>
-    <p class="eyebrow fade">Crna Gora, 23 opštine</p>
-    <h2><span class="ln"><span>Odluku donosiš</span></span><span class="ln"><span style="--d:90ms">ti, a mi samo</span></span><span class="ln"><span style="--d:180ms">palimo svjetlo</span></span></h2>
+  <section class="s how" id="kako">
+    <div class="steps" data-io>
+      <h2><span class="ln"><span>Kako radi</span></span></h2>
+      <h3 class="fade" style="--d:120ms">Izaberite kulturu</h3><p class="fade" style="--d:150ms">Vinova loza, maslina ili voćka. Svaka ima svoje težine.</p>
+      <h3 class="fade" style="--d:210ms">Izaberite mjesto</h3><p class="fade" style="--d:240ms">Opština na mapi ili vaša parcela.</p>
+      <h3 class="fade" style="--d:300ms">Pogledajte rezultat</h3><p class="fade" style="--d:330ms">Pogodna područja, razlozi, sigurnost procjene i šta satelit ne vidi.</p>
+    </div>
+    <div class="glass fade" data-io style="--d:200ms" role="group" aria-label="Primjer izbora kulture">
+      <h3>Šta želite saditi?</h3>
+      <div class="tiles">
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_vinova.jpg)"></span><b>Vinova loza</b><i>sjever i primorje</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_maslina.jpg)"></span><b>Maslina</b><i>primorje</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_jabuka.jpg)"></span><b>Jabuka</b><i>sjever</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_sljiva.jpg)"></span><b>Šljiva</b><i>sjever</i></button>
+      </div>
+    </div>
+  </section>
+  <section class="s three" id="odluka"><div class="col" data-io>
+    <h2><span class="ln"><span>Odluku donosiš</span></span><span class="ln"><span style="--d:90ms">ti, a mi samo</span></span><span class="ln"><span class="bl" style="--d:180ms">palimo svjetlo</span></span></h2>
     <p class="lead fade" style="--d:260ms">Zona na karti je polazna tačka za razmišljanje, pa uz svaki rezultat piše koliko smo sigurni i šta satelit ne može da vidi, kao što su tlo, vlasništvo i lokalni mraz.</p>
-    <div class="acts fade" style="--d:340ms;justify-content:flex-start"><a class="btn p" href="#">Izaberi kulturu</a></div>
+    <a class="btn fade" style="--d:340ms" href="#opcije" data-go>Izaberi kulturu</a>
   </div></section>
+  <section class="s opt" id="opcije">
+    <h2>Šta želite saditi?</h2>
+    <div class="grid" role="group" aria-label="Izbor kulture">
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_vinova.jpg)"></span><b>Vinova loza</b><i>sjever i primorje</i></button>
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_maslina.jpg)"></span><b>Maslina</b><i>primorje</i></button>
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_jabuka.jpg)"></span><b>Jabuka</b><i>sjever</i></button>
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_sljiva.jpg)"></span><b>Šljiva</b><i>sjever</i></button>
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_kruska.jpg)"></span><b>Kruška</b><i>sjever</i></button>
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_dunja.jpg)"></span><b>Dunja</b><i>sjever</i></button>
+      <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_breskva.jpg)"></span><b>Breskva</b><i>primorje</i></button>
+      <button class="tile" disabled><span class="ph" style="background-image:url(img/crop_jos.jpg)"></span><b>Još kultura</b><i>USKORO</i></button>
+    </div>
+    <p class="credit">Planeta: NASA Blue Marble i Black Marble, javno vlasništvo. Prikaz je ilustracija.</p>
+  </section>
 </main>
-<footer class="foot"><span>Planeta: NASA Blue Marble i Black Marble, javno vlasništvo. Prikaz je ilustracija.</span><span>GeoSavjet</span></footer>
 
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.3.19/dist/lenis.mjs"}}</script>
 <script type="module">
@@ -107,7 +186,13 @@ document.querySelectorAll('[data-io]').forEach(el=>io.observe(el));
 document.querySelector('.hero').classList.add('in');
 
 // ---- smooth scroll ----
-if(!RM&&manual===null){const lenis=new Lenis({duration:1.15,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
+let lenis=null;
+if(!RM&&manual===null){lenis=new Lenis({duration:1.15,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
+// anchors scroll smoothly, "Počni" and "Izaberi kulturu" just move the page down
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();if(lenis)lenis.scrollTo(el,{duration:1.6,easing:x=>1-Math.pow(1-x,4)});else el.scrollIntoView({behavior:RM?'auto':'smooth'})}));
+// crop tiles: one choice at a time (demo only)
+document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const grp=b.parentElement;grp.querySelectorAll('[data-pick]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'))}));
+const topEl=document.getElementById('top'),cueEl=document.getElementById('cue'),optEl=document.getElementById('opcije');
 
 // ---- scene ----
 const canvas=document.getElementById('gl');
@@ -178,9 +263,9 @@ const RO=2.85;{const pts=[];for(let i=0;i<=256;i++){const a=i/256*6.2832;pts.pus
  orbit.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x8fb0ff,transparent:true,opacity:.28})))}
 
 // ---- scroll choreography ----
-const SX=[{p:0,v:0},{p:.45,v:-3.0},{p:1,v:3.4}];
-const SY=[{p:0,v:-5.3},{p:.45,v:.35},{p:1,v:.05}];
-const SS=[{p:0,v:2.15},{p:.45,v:1.0},{p:1,v:2.3}];
+const SX=[{p:0,v:0},{p:.24,v:-3.0},{p:.5,v:2.3},{p:.77,v:3.4},{p:1,v:3.4}];
+const SY=[{p:0,v:-5.3},{p:.24,v:.35},{p:.5,v:.1},{p:.77,v:.05},{p:1,v:.05}];
+const SS=[{p:0,v:2.15},{p:.24,v:1.0},{p:.5,v:1.0},{p:.77,v:2.3},{p:1,v:2.3}];
 const ALPHA=-(MNE.lon+90)*Math.PI/180,BETA=MNE.lat*Math.PI/180;
 const satEl=document.getElementById('sat');
 let curP=0,curX=0,curY=0,curS=2.15,entry=0,spinPh=0,orbA=1.2,tNow=0;
@@ -188,11 +273,33 @@ const ENTRY=RM||manual!==null?0:1.9;let entryT=ENTRY?0:ENTRY+1;
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();mk.material.uniforms.res.value.set(innerWidth,innerHeight);window.__stars.material.uniforms.res.value.set(innerWidth,innerHeight)}
 resize();addEventListener('resize',resize);
 const cp=new THREE.Vector3(),sp=new THREE.Vector3(),c0=new THREE.Vector3(),tmp=new THREE.Vector3();
+// the satellite's place on the page and whether the planet hides it
+function satAt(a){
+  tmp.set(Math.cos(a)*RO,0,Math.sin(a)*RO);orbit.localToWorld(sp.copy(tmp));
+  const Rw=R*curS,dd=sp.clone().sub(cp),f=cp.clone().sub(c0),A=dd.dot(dd),B=2*f.dot(dd),C=f.dot(f)-Rw*Rw,disc=B*B-4*A*C;
+  let hid=false;if(disc>0){const t1=(-B-Math.sqrt(disc))/(2*A);hid=t1>0&&t1<1}
+  const v=sp.clone().project(camera),px=(v.x*.5+.5)*innerWidth,py=(-v.y*.5+.5)*innerHeight,k=cl(8/cp.distanceTo(sp),.5,1.6);
+  let cr=0,gap=0;
+  // going behind the planet: hide as soon as the wing nearest the limb touches the planet edge (the center test alone hid it too late)
+  const view=c0.clone().sub(cp),Dc=view.length();view.normalize();
+  const depth=sp.clone().sub(c0).dot(view);
+  tmp.set(Math.cos(a+.03)*RO,0,Math.sin(a+.03)*RO);orbit.localToWorld(tmp);
+  const away=tmp.sub(c0).dot(view)>depth;
+  if(Dc>Rw){
+    const Rpx=(innerHeight/2)/Math.tan(camera.fov*Math.PI/360)*Rw/Math.sqrt(Dc*Dc-Rw*Rw);
+    const cv=c0.clone().project(camera),cx=(cv.x*.5+.5)*innerWidth,cy=(-cv.y*.5+.5)*innerHeight;
+    const dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy)||1;
+    const hw=(satEl.offsetWidth||150)*k/2,hh=(satEl.offsetHeight||150)*k/2,ext=hw*Math.abs(dx)/dist+hh*Math.abs(dy)/dist;
+    cr=dist-Rpx;gap=dist-ext-Rpx;
+    if(!hid&&away&&depth>0&&gap<3)hid=true}
+  return{px,py,k,hid,cr,gap}}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;if(manual!==null)tNow=2.0;else tNow+=dt;
-  if(manual!==null&&!window.__sc){window.__sc=1;document.querySelectorAll('[data-io]').forEach(e=>e.classList.add('in'));const m=document.querySelector('main');m.style.transform='translateY('+(-cl(parseFloat(manual))*(document.documentElement.scrollHeight-innerHeight))+'px)'}
-  const target=manual!==null?cl(parseFloat(manual)):cl(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));
+  if(manual!==null){if(!window.__sc){window.__sc=1;document.querySelectorAll('[data-io]').forEach(e=>e.classList.add('in'))}document.querySelector('main').style.transform='translateY('+(-cl(parseFloat(manual))*optEl.offsetTop)+'px)'}
+  const target=manual!==null?cl(parseFloat(manual)):cl(scrollY/Math.max(1,optEl.offsetTop));
+  const locked=manual!==null?target>.97:optEl.getBoundingClientRect().top<innerHeight*.55;
+  topEl.classList.toggle('locked',locked);cueEl.classList.toggle('off',manual!==null?target>.02:scrollY>24);
   curP=manual!==null?target:curP+(target-curP)*Math.min(1,dt*4.5);
   const sx=cl(innerWidth/1200,.5,1);
   const tx=sample(SX,curP)*sx,ty=sample(SY,curP),ts=sample(SS,curP);
@@ -200,20 +307,20 @@ function frame(now){
   if(entryT<=ENTRY){entryT+=dt;const e=1-Math.pow(1-cl(entryT/ENTRY),3);entry=-6.5*(1-e)}else entry=0;
   if(!RM)spinPh+=dt*.05;
   world.position.set(curX,curY+entry,0);world.scale.setScalar(curS);
-  const t3=sm((curP-.5)/.5);
+  const t3=sm((curP-.5)/.27);
   tilt.rotation.x=lerp(.32,BETA,t3);tilt.rotation.z=.22*(1-t3);
   yaw.rotation.y=Math.atan2(camera.position.x-world.position.x,camera.position.z)*t3; // turn the target spot toward the camera, not just toward +z
-  spin.rotation.y=ALPHA+(1-sm(curP*1.15))*(2.6+spinPh)+(1-sm(curP))*0;
+  spin.rotation.y=ALPHA+(1-sm(curP*1.25))*(2.6+spinPh);
   cloudMat.uniforms.t.value=tNow;mk.material.uniforms.t.value=tNow;window.__stars.material.uniforms.t.value=tNow;
   halo.quaternion.copy(camera.quaternion);
   clouds.rotation.y=tNow*.012;
   // satellite on the orbit ring, projected to the page
-  orbA=(manual!==null?1.2:orbA+(RM?0:dt*.32));
-  tmp.set(Math.cos(orbA)*RO,0,Math.sin(orbA)*RO);orbit.localToWorld(sp.copy(tmp));
+  orbA=(manual!==null?parseFloat(new URLSearchParams(location.search).get('orb')||1.2):orbA+(RM?0:dt*.32));
   cp.copy(camera.position);c0.copy(world.position);
-  const dd=sp.clone().sub(cp),f=cp.clone().sub(c0),a=dd.dot(dd),b=2*f.dot(dd),c=f.dot(f)-Math.pow(R*curS,2),disc=b*b-4*a*c;
-  let hid=false;if(disc>0){const t1=(-b-Math.sqrt(disc))/(2*a);hid=t1>0&&t1<1}
-  const v=sp.clone().project(camera),px=(v.x*.5+.5)*innerWidth,py=(-v.y*.5+.5)*innerHeight,k=cl(8/cp.distanceTo(sp),.5,1.6);
+  const S=satAt(orbA),px=S.px,py=S.py,k=S.k;let hid=S.hid;
+  if(new URLSearchParams(location.search).has('scan')&&!window.__scanned){window.__scanned=1;scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const out=[];let prev=null;
+    for(let a=0;a<6.2832;a+=.004){const q=satAt(a);if(prev!==null&&q.hid!==prev.hid)out.push((q.hid?'HIDE':'SHOW')+' orb='+a.toFixed(3)+' centerDistMinusR='+q.cr.toFixed(1)+' wingGap='+q.gap.toFixed(1)+' px='+q.px.toFixed(0)+','+q.py.toFixed(0));prev=q}
+    const pre=document.createElement('pre');pre.id='scan';pre.textContent=out.join('|');document.body.appendChild(pre)}
   satEl.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%) scale(${k.toFixed(3)})`;
   satEl.classList.toggle('show',!hid&&entry>-3);
   renderer.render(scene,camera);

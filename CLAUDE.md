@@ -100,6 +100,17 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-11-01 (day, Gate 2 round 7): Vasilije rejected the round 6 Početna: it had drifted from the approved Figma v3 (Hero A v3,
+  Zoom v3, Kako radi v3, Opcije v3). `design/previews/pocetna.html` (source pocetna.tpl.html) is rebuilt to follow them: Nunito + JetBrains
+  Mono, palette night #02070A / blue #0297DE / cantaloupe #FC734D, hero "A đe raste najbolje?" with one "Počni" button and NO eyebrow
+  (he wants minimal text on showcase screens, no "how do we calculate it" button), no top band on the first screens (wordmark GeoSavjet left,
+  "Kako radi" and "Funkcionalnosti" links right), scroll cue bottom right (fog text + bobbing arrow, visible only at the top), "Od orbite do
+  opštine." with his text plus data chips, "Kako radi" with a tilted glass panel of crop tiles, his "Odluku donosiš ti" screen with
+  "Izaberi kulturu", then the choice screen where the black option band slides down (two rows, as in the Figma top band) over glass crop
+  tiles with blurred photos. Kept: WebGL planet, orbiting GEO, green Montenegro ping, Lenis. The satellite now disappears as soon as its
+  nearer wing touches the planet edge (it appears as before). Ekološka v4 (`make_drvo.py`): panels are slanted shapes with less padding
+  (no plain cards), body text fades in and out together with the heading, GEO moved below the band at the top left. Figma: no new frames;
+  the three round 6 Početna frames (4051:2602 to 2604) are outdated. Open: he must view both previews in a real browser.
 - STATUS 2026-11-01 (night, Gate 2 round 6): Vasilije added `website prompts/` (ascend.docx, marcus vane.docx): take MOTION and
   presentation language only, not their design. Built as static previews in design/previews (open in a browser, WebGL needs
   internet for three.js and lenis from CDN): `pocetna.html` (Pametna poljoprivreda welcome: scroll-driven WebGL planet from NASA
