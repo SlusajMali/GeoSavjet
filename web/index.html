@@ -1,75 +1,14 @@
 <!doctype html>
 <html lang="bs">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Gdje u Crnoj Gori uspijeva ono što želite saditi. Procjena na osnovu satelitskih i terenskih podataka." />
-    <title>GeoSavjet</title>
-  </head>
-  <body>
-    <canvas id="sky" aria-hidden="true"></canvas>
-
-    <main id="page">
-      <section id="welcome" class="screen">
-        <p class="eyebrow">GeoSavjet</p>
-        <h1>Gdje u Crnoj Gori uspijeva ono što želite saditi?</h1>
-        <p class="lede">Satelitski i terenski podaci, jasno objašnjenje i granice onoga što se odavde ne vidi.</p>
-        <p class="hint">Listajte nadolje</p>
-      </section>
-
-      <section id="crops" class="screen">
-        <h2>Šta želite saditi?</h2>
-        <div id="crop-grid" class="crop-grid"></div>
-      </section>
-
-      <section id="municipality" class="screen" hidden>
-        <a class="back" href="#crops">Promijeni kulturu</a>
-        <h2>U kojoj opštini?</h2>
-        <div class="muni-layout">
-          <div id="muni-map" class="map-frame"></div>
-          <ul id="muni-list" class="muni-list"></ul>
-        </div>
-      </section>
-
-      <section id="mode" class="screen" hidden>
-        <a class="back" href="#municipality">Promijeni opštinu</a>
-        <h2>Šta vam treba?</h2>
-        <div class="mode-grid">
-          <button class="mode-card" data-mode="parcel" type="button">
-            <span class="mode-title">Imam svoju parcelu</span>
-            <span class="mode-text">Kliknite na mapi gdje je i vidite da li je pogodna.</span>
-          </button>
-          <button class="mode-card" data-mode="areas" type="button">
-            <span class="mode-title">Pronađi mi najbolja područja</span>
-            <span class="mode-text">Pokazaćemo gdje u opštini ta kultura najbolje uspijeva.</span>
-          </button>
-        </div>
-      </section>
-
-      <section id="result" class="screen" hidden>
-        <div class="result-head">
-          <p id="result-summary" class="summary" aria-live="polite"></p>
-          <a id="result-else" class="back" href="#crops">Tražite nešto drugo?</a>
-        </div>
-        <div id="result-map" class="map-frame map-frame--tall"></div>
-        <p id="result-status" class="status"></p>
-        <div id="result-help" class="help"></div>
-      </section>
-    </main>
-
-    <div id="curtain" aria-hidden="true">
-      <div class="cloud cloud--left"></div>
-      <div class="cloud cloud--right"></div>
-      <div class="planet" id="curtain-planet">
-        <svg viewBox="0 0 120 120" width="120" height="120">
-          <circle cx="60" cy="60" r="46" class="planet-body" />
-          <circle cx="60" cy="60" r="54" class="planet-track" />
-          <circle cx="60" cy="60" r="54" class="planet-ring" id="curtain-ring" />
-        </svg>
-        <p id="curtain-text" class="planet-text">Tražimo područja</p>
-      </div>
-    </div>
-
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pametna poljoprivreda | GeoSavjet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="page"><section class="s full"><h1>Pametna poljoprivreda</h1></section></main>
+<script type="module" src="/src/pages/landing.ts"></script>
+</body>
 </html>

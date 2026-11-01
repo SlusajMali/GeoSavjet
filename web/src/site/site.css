@@ -1,0 +1,85 @@
+/* GeoSavjet site shell: tokens, header band, buttons, tiles, glass, reveal. Shared by every page. */
+:root{
+  --night:#02070A; --night2:#0B1822; --blue:#0297DE; --melon:#FC734D; --ink:#E8EEF3; --muted:#B9C6CF; --green:#5BD18B;
+  --font:"Nunito",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --edge:rgba(232,238,243,.22);
+  --band-h:90px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--night)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font-family:var(--font);color:var(--ink);background:var(--night);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:left}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#backdrop{position:fixed;inset:0;width:100vw;height:100svh;display:block;z-index:0;pointer-events:none}
+
+/* header: wordmark and two links, plus the black option band under them */
+.top{position:fixed;left:0;right:0;top:0;z-index:50;height:var(--band-h);pointer-events:none}
+.top>*{pointer-events:auto}
+.top .bg{position:absolute;left:0;right:0;top:0;height:var(--band-h);background:var(--night);border-bottom:1px solid var(--blue);transform:translateY(-101%);transition:transform .5s var(--ease-out);pointer-events:none}
+.top.locked .bg{transform:none}
+.top .r1{position:absolute;left:0;right:0;top:0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;font-size:15px}
+.top .mark{font-weight:700;letter-spacing:.01em;font-size:17px}
+.top .lk{display:flex;gap:26px;font-weight:600}
+.top .lk a{color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.top .opts{position:absolute;left:0;right:0;top:42px;height:47px;display:flex;gap:34px;padding:0 32px;list-style:none;opacity:0;visibility:hidden;transition:opacity .3s ease-out .12s,visibility 0s .45s}
+.top.locked .opts{opacity:1;visibility:visible;transition:opacity .3s ease-out .12s}
+.opts a{position:relative;display:flex;align-items:center;height:100%;font-size:17px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
+.opts a.on{opacity:1}
+.opts a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--melon)}
+@media (hover:hover) and (pointer:fine){.opts a:hover{opacity:1}}
+
+/* type */
+h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+h1{font-size:clamp(44px,6.4vw,104px)}
+h2{font-size:clamp(36px,5vw,76px)}
+h3{font-weight:600;letter-spacing:-.01em}
+.bl{color:var(--blue)}
+.lead{margin-top:20px;max-width:56ch;font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:var(--ink)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-weight:500;letter-spacing:.02em}
+
+/* layout */
+.page{position:relative;z-index:2;padding-top:var(--band-h)}
+.s{position:relative;padding:0 clamp(24px,6vw,96px)}
+.s.full{min-height:calc(100svh - var(--band-h))}
+
+/* reveal on scroll */
+.ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.ln>span{display:block;transform:translateY(112%);transition:transform 1s var(--ease-out);transition-delay:var(--d,0ms)}
+.in .ln>span{transform:none}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:var(--d,0ms)}
+.in .fade,.fade.in{opacity:1;transform:none}
+
+/* buttons, tiles, glass */
+.btn{display:inline-block;font-weight:700;font-size:16px;padding:14px 30px;background:var(--melon);color:var(--night);border-radius:2px;transition:transform .14s var(--ease-out),background-color .14s ease-out}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#FF8A68}.btn.ghost:hover{background:rgba(232,238,243,.08)}}
+.glass{background:rgba(232,238,243,.08);backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);border:1px solid var(--edge);border-radius:2px}
+.solid{background:var(--night2);border:1px solid rgba(2,151,222,.45);border-radius:2px}
+.tile{position:relative;overflow:hidden;min-height:150px;border:1px solid var(--edge);border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;isolation:isolate;transition:transform .14s var(--ease-out)}
+.tile:active{transform:scale(.98)}
+.tile .ph{position:absolute;inset:-12px;z-index:-2;background-size:cover;background-position:center;filter:blur(5px) saturate(1.05)}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(2,7,10,.42)}
+.tile b{font-size:clamp(22px,2vw,30px);font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.tile i{font:500 11.5px/1 var(--mono);font-style:normal;letter-spacing:.04em;margin-top:8px}
+.tile[aria-pressed=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
+.tile[disabled]{cursor:default}
+.chip{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:.03em;padding:8px 10px;border:1px solid rgba(2,151,222,.55);border-radius:2px;background:rgba(2,7,10,.78)}
+.chip.real{border-color:var(--green)}.chip.est{border-color:var(--melon)}.chip.demo{border-color:var(--muted)}
+
+/* scroll cue */
+.cue{position:fixed;right:34px;bottom:30px;z-index:45;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:.04em;color:rgba(232,238,243,.78);text-shadow:0 0 14px rgba(232,238,243,.35);pointer-events:none;transition:opacity .35s ease-out}
+.cue.off{opacity:0}
+.cue svg{width:18px;height:26px;animation:bob 1.7s var(--ease-out) infinite}
+@keyframes bob{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+
+@media (max-width:900px){
+  .top .r1{padding:0 16px}.top .opts{padding:0 16px;gap:18px;overflow-x:auto;white-space:nowrap}.opts a{font-size:15px}.cue{right:16px}
+}
+@media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}.cue svg{animation:none}}
