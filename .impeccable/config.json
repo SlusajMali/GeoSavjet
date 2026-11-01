@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-10-31T22:26:14.235Z",
         "reason": "false positive: light text sits on a dark blue shape that is a sibling element; measured text against the real blue is 6:1 or better (pink on blue 6.3, sky on blue above 9)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-11-01T16:15:58.524Z",
+        "reason": "false positive, evidence: index.html has no inline CSS (sizes live in src/site/landing.css and site.css); real hero h1 is about 130 px vs 16 to 19 px body, ratio above 7; decided by controller, not user confirmed"
       }
     ]
   }
