@@ -35,6 +35,13 @@ async function boot() {
     setTimeout(() => picker.refit(), 50);
   });
 
+  // arriving from the landing page with ?kultura=<id>: preselect that crop and move on to the municipality step
+  const wanted = new URLSearchParams(location.search).get("kultura");
+  if (wanted) {
+    const tile = document.querySelector<HTMLButtonElement>(`.crop-tile[data-crop="${CSS.escape(wanted)}"]`);
+    if (tile) setTimeout(() => tile.click(), 200);
+  }
+
   async function search(mode: Mode) {
     if (!choice.cropId || !choice.slug) return;
     await curtain.close();
