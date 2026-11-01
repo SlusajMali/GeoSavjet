@@ -306,3 +306,27 @@ solarni a0d9447d, voda 482ac436, ekoloska ee585302.
 Not drawn yet: phone versions, Ekološka slides 2, 3, 7 to 10, Poslovna izbor tipa, Solarni and Voda detail screens, Poslovna v2 phone.
 Known flaws: the nav band is still the dark agriculture strip with no per-world colour; the active-item underline is not visible; the
 Solarni panel row is only a sketch; the Voda marquee is cropped on purpose.
+
+### Round 6 (2026-11-01, night): Ascend + Marcus Vane motion previews as key-state frames (account figma.webdesigner1)
+
+Calls this round: create_session, upload_assets (7 bare background renders in one call), use_figma (build, ok), 2 get_screenshot
+(Ekološka slide 5, Početna 2), use_figma (fix panel overflow and clipped last bar). Total on this account: about 19 of 20 used,
+about 1 left. Do not spend it until Vasilije has approved the previews in a real browser.
+Session id 3ab7e1a6-7f1d-47bd-8f45-3a95e4f4d6d5. Frames live on Screens at x = 32460 and up, 1440x900, 1540 px apart.
+Backgrounds are renders of the HTML previews (`design/previews/pocetna.html?at=N&bare`, `ekoloska-drvo.html?at=N&bare`), text, nav,
+buttons, panels and the chart sheet are editable Figma layers on top.
+
+| Frame | Node |
+|---|---|
+| Pametna poljoprivreda, početna 1 od 3 (planeta nisko) | 4051:2602 |
+| Pametna poljoprivreda, početna 2 od 3 (planeta lijevo) | 4051:2603 |
+| Pametna poljoprivreda, početna 3 od 3 (zoom na Evropu) | 4051:2604 |
+| Ekološka svijest v4, slajd 1 (mrtvo drvo) | 4051:2605 |
+| Ekološka svijest v4, slajd 5 (drvo ozdravlja, temperaturni stubovi) | 4051:2606 |
+| Ekološka svijest v4, slajd 10 (zdravo drvo, izvori) | 4051:2607 |
+| Ekološka svijest v4, prijelaz (lišće prekriva ekran) | 4051:2608 |
+
+Fonts: Epilogue (Početna), Fraunces + Newsreader (Ekološka). Frames are static key states: the planet rise, leaf blow-away, letter
+reveals, preloader and marquee exist only in the HTML previews, specified in motion.md section 15.
+Known flaws: GEO satellite is baked into the background render of Početna (not a separate layer); slide 10 marquee is plain text, not
+animated; no phone versions; the leaf frame has only a caption on top.
