@@ -27,6 +27,22 @@ const TX=[.80,.20,.80,.50,.50,.50,.50,.80,.20,.82];  // tree x (share of width) 
 function health(p){const k=Math.min(N-2,Math.floor(p));return lerp(HEALTH[k],HEALTH[k+1],sm((p-k-.4)/.6))}
 function treeX(p){if(RM)return W*TX[Math.round(p)];const k=Math.min(N-2,Math.floor(p));return W*lerp(TX[k],TX[k+1],sm((p-k-.25)/.75))}
 
+// ---- Marcus Vane style text: headings rise letter by letter, preloader counts to 100 and wipes up ----
+function split(el,step,base){const txt=el.textContent;el.setAttribute('aria-label',txt);el.textContent='';let i=0;
+  txt.split(' ').forEach((w,wi,arr)=>{const ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
+    [...w].forEach(ch=>{const l=document.createElement('span');l.className='l';l.style.setProperty('--d',(base+i*step)+'ms');l.textContent=ch;ws.appendChild(l);i++});
+    el.appendChild(ws);if(wi<arr.length-1)el.appendChild(document.createTextNode(' '))})}
+document.querySelectorAll('.panel h2').forEach(h=>split(h,22,140));
+{const big=document.querySelector('.big');if(big){const n=big.firstChild,s=document.createElement('span');s.textContent=n.textContent;big.replaceChild(s,n);split(s,90,200)}}
+let waiting=false;
+{const pre=document.getElementById('pre');
+ if(manual!==null||RM){pre&&pre.remove()}
+ else{waiting=true;document.documentElement.style.overflow='hidden';scrollTo(0,0);
+  const pn=document.getElementById('pn'),t0=performance.now();
+  const tick=now=>{const f=Math.min(1,(now-t0)/2000);pn.textContent=Math.round(f*100);
+   if(f<1)requestAnimationFrame(tick);else{pre.classList.add('fade');setTimeout(()=>{pre.classList.add('go');waiting=false;document.documentElement.style.overflow='';setTimeout(()=>pre.remove(),800)},500)}};
+  requestAnimationFrame(tick)}}
+
 // ---- the tree: generated once, drawn as a function of health ----
 const MAXD=7,R=rng(7),nodes=[];
 function mk(par,depth,ang,len,w,birth){
@@ -137,7 +153,7 @@ function paint(p){
   slides.forEach((s,i)=>{
     const si=i===0?1:sm((p-(i-.51-w/2))/w),so=i===N-1?0:sm((p-(i+.51-w/2))/w),o=si*(1-so);
     s.style.opacity=o;s.style.visibility=o>0.001?'visible':'hidden';
-    s.classList.toggle('on',Math.abs(p-i)<.5);
+    s.classList.toggle('on',Math.abs(p-i)<.5&&!waiting);
     const d=cl(p-i,-1,1);
     s.querySelectorAll('.panel,.sheet,.big').forEach(el=>{el.style.transform=RM?'none':`translateY(${(d*30).toFixed(1)}px)`});
     const b=bgs[i];b.style.opacity=o;b.style.visibility=o>0.001?'visible':'hidden';
