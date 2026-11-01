@@ -1,0 +1,36 @@
+// Cheap 2D starfield backdrop: small white and yellow dots on midnight black, slow twinkle, a faint blue horizon glow at the bottom.
+export function initStarfield(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w = 0, h = 0;
+  const stars = Array.from({ length: 260 }, () => ({
+    x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.1, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.2,
+    c: Math.random() < 0.18 ? "255,236,170" : "232,238,243",
+  }));
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const draw = (t: number) => {
+    ctx.fillStyle = "#02070A";
+    ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w * 0.5, h * 1.25, 0, w * 0.5, h * 1.25, h * 0.9);
+    g.addColorStop(0, "rgba(2,151,222,.22)");
+    g.addColorStop(1, "rgba(2,151,222,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (const s of stars) {
+      const a = reduced ? 0.7 : 0.45 + 0.4 * Math.sin((t / 1000) * s.s + s.p);
+      ctx.fillStyle = `rgba(${s.c},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, 6.2832);
+      ctx.fill();
+    }
+    if (!reduced) requestAnimationFrame(draw);
+  };
+  resize();
+  addEventListener("resize", () => { resize(); if (reduced) draw(0); });
+  requestAnimationFrame(draw);
+}
