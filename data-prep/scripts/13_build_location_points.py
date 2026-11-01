@@ -1,0 +1,80 @@
+r"""Extract the real OSM points of interest and the road network for the Poslovna lokacija map layers.
+
+Reads: C:\geosavjet-data\raw\osm\montenegro-latest.osm.pbf, categories from data-prep/config/business_types.json.
+Writes (web/public/data/location/):
+  points.json  {categories, points: {category: [[lon, lat, name|null], ...]}}  (stvarni podaci, OpenStreetMap)
+  roads.json   {classes, lines: {class: [[[lon, lat], ...], ...]}}             (motorway..tertiary, simplified ~8 m)
+Nothing is scored here. Source and licence: OpenStreetMap contributors, ODbL (see sources.json next to the files).
+"""
+import json
+import os
+from pathlib import Path
+
+import osmium
+from dotenv import load_dotenv
+from shapely.geometry import LineString
+
+ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env")
+RAW = Path(os.environ.get("DATA_DIR", r"C:\geosavjet-data")) / "raw"
+OUT = ROOT / "web" / "public" / "data" / "location"
+CONFIG = json.loads((ROOT / "data-prep" / "config" / "business_types.json").read_text(encoding="utf-8"))
+CATS = list(CONFIG["categories"].keys())
+ROAD_CLASSES = ["motorway", "trunk", "primary", "secondary", "tertiary"]
+
+
+def categories_of(tags):
+    found = []
+    for cat, rules in CONFIG["categories"].items():
+        for key, values in rules.items():
+            v = tags.get(key)
+            if v is None:
+                continue
+            if "*" in values or v in values:
+                found.append(cat)
+                break
+    return found
+
+
+def main():
+    points = {c: [] for c in CATS}
+    lines = {c: [] for c in ROAD_CLASSES}
+    fp = osmium.FileProcessor(str(RAW / "osm" / "montenegro-latest.osm.pbf"), osmium.osm.NODE | osmium.osm.WAY).with_locations()
+    for o in fp:
+        tags = o.tags
+        if o.is_node():
+            if len(tags) == 0 or not o.location.valid():
+                continue
+            lon, lat = o.location.lon, o.location.lat
+        else:
+            hw = tags.get("highway")
+            locs = [(n.lon, n.lat) for n in o.nodes if n.location.valid()]
+            if len(locs) < 2:
+                continue
+            if hw in ROAD_CLASSES:
+                s = LineString(locs).simplify(0.00008)
+                lines[hw].append([[round(x, 5), round(y, 5)] for x, y in s.coords])
+                continue
+            if len(tags) == 0:
+                continue
+            lon = sum(p[0] for p in locs) / len(locs)
+            lat = sum(p[1] for p in locs) / len(locs)
+        for cat in categories_of(tags):
+            points[cat].append([round(lon, 5), round(lat, 5), tags.get("name")])
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "points.json").write_text(json.dumps({"categories": CATS, "points": points}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (OUT / "roads.json").write_text(json.dumps({"classes": ROAD_CLASSES, "lines": lines}, separators=(",", ":")), encoding="utf-8")
+    (OUT / "sources.json").write_text(json.dumps({
+        "points.json": "OpenStreetMap contributors via Geofabrik montenegro-latest.osm.pbf (downloaded 2026-10-29), ODbL",
+        "roads.json": "OpenStreetMap contributors via Geofabrik montenegro-latest.osm.pbf, ODbL; highway motorway, trunk, primary, secondary, tertiary, simplified 0.00008 deg",
+        "features_r8.json / features_r9": "OSM places and roads counted per H3 cell, WorldPop 2020 population (CC BY 4.0)",
+        "built_by": "data-prep/scripts/13_build_location_points.py and 09_build_location_features.py",
+    }, indent=1), encoding="utf-8")
+    for c in CATS:
+        print(c, len(points[c]))
+    for c in ROAD_CLASSES:
+        print(c, len(lines[c]))
+
+
+if __name__ == "__main__":
+    main()
