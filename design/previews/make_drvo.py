@@ -41,6 +41,7 @@ css += '''
 #pre .pc i{font-style:normal;color:var(--moss)}
 #pre.fade .pl,#pre.fade .pc{opacity:0}
 #pre.go{transform:translateY(-100%)}
+.bare .slide,.bare .band,.bare .prog{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.l{transform:none!important;transition:none!important}#pre{display:none}}
 .bgl{position:absolute;inset:0;z-index:1;background:var(--deep)}
 .bg1{position:absolute;inset:0;opacity:0;visibility:hidden}

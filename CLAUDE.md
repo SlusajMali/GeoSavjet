@@ -100,6 +100,16 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-11-01 (night, Gate 2 round 6): Vasilije added `website prompts/` (ascend.docx, marcus vane.docx): take MOTION and
+  presentation language only, not their design. Built as static previews in design/previews (open in a browser, WebGL needs
+  internet for three.js and lenis from CDN): `pocetna.html` (Pametna poljoprivreda welcome: scroll-driven WebGL planet from NASA
+  Blue/Black Marble embedded as data URIs, GEO satellite orbiting the planet, Montenegro marker, planet zooms onto Europe at the
+  end; source pocetna.tpl.html + make_pocetna.py), `ekoloska-drvo.html` (Ekološka v4: dead tree heals over 10 slides with his own
+  texts, leaves blown across the screen between slides, plus Marcus Vane style preloader 0-100, letter-by-letter headings,
+  marquee on slide 10, Lenis; source make_drvo.py + drvo.js). GEO RAG retrieval upgrade committed (backend, 98 tests,
+  recall@5 0.758 to 0.954, false refusals 15% to 2%, threshold provisional). Figma: whoami checked (View seat), about 7 of 20
+  calls left; frames for the new previews are drawn only if the budget log in design/figma.md says so. Open: he must open both
+  previews in a real browser (headless screenshots cannot show animation), approve or change, then Figma handoff.
 - STATUS 2026-10-31 (late, Gate 2 round 5): Vasilije found the Figma v2 screens "looked AI" (see the NEVER list in
   section 1). Redone as static HTML previews in design/previews (no Figma calls; Figma account has ~7 of 20 calls
   left, keep for final handoff): solarni (Sinjajevina photo toned plum/rose, thick heading, solar blocks on the
