@@ -1,2 +1,73 @@
+// Landing page (Pametna poljoprivreda welcome). The planet canvas is the backdrop; the shell gives the header band, Lenis and the reveals.
 import { initShell } from "../site/shell";
-initShell({ active: "poljoprivreda", locked: false });
+import "../site/landing.css";
+import { createPlanet } from "../site/planet";
+import { geoSvg, initGeo } from "../site/geo";
+
+const q = new URLSearchParams(location.search);
+// debug only: ?debug&at=0.5&orb=1.2&scan&bare pins the scroll position of the scene for screenshots
+const debug = q.has("debug");
+const at = debug && q.get("at") !== null ? parseFloat(q.get("at")!) : null;
+if (debug && q.has("bare")) document.body.classList.add("bare");
+
+const shell = initShell({ active: "poljoprivreda", locked: false, starfield: false, cue: true });
+initGeo();
+
+const opt = document.getElementById("opcije")!;
+const satEl = document.getElementById("sat")!;
+satEl.innerHTML = geoSvg("sec-agri");
+
+// hero reveals at once, the rest when it enters the viewport (shell handles [data-io])
+document.querySelector(".hero")!.classList.add("in");
+
+// the black option band slides down when the choice screen is about half way up
+const onScroll = () => { if (at === null) shell.setLocked(opt.getBoundingClientRect().top < innerHeight * 0.55); };
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", onScroll);
+onScroll();
+
+// header links point at sections of this page: scroll instead of reloading
+document.querySelectorAll<HTMLAnchorElement>('.top a[href^="/#"]').forEach((a) =>
+  a.addEventListener("click", (e) => {
+    const el = document.querySelector<HTMLElement>(a.getAttribute("href")!.slice(1));
+    if (el) { e.preventDefault(); shell.scrollTo(el); }
+  }),
+);
+
+// "Kako radi": the four tiles are a demo, one choice at a time and nothing happens
+document.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((b) =>
+  b.addEventListener("click", () => {
+    b.parentElement!.querySelectorAll("[data-pick]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  }),
+);
+
+// the choice screen: a real choice, the tile keeps its cantaloupe edge for a moment and the page follows the link
+document.querySelectorAll<HTMLAnchorElement>("a.tile[href]").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    a.classList.add("sel");
+    setTimeout(() => { location.href = a.href; }, 160);
+  }),
+);
+
+const progress = () => (at !== null ? at : Math.min(1, Math.max(0, scrollY / Math.max(1, opt.offsetTop))));
+if (at !== null) {
+  // pinned pose: show every reveal and slide the page up by the same share, as the scroll would
+  document.querySelectorAll("[data-io]").forEach((e) => e.classList.add("in"));
+  const main = document.querySelector("main") as HTMLElement;
+  const slide = () => {
+    main.style.transform = `translateY(${-Math.min(1, Math.max(0, at)) * opt.offsetTop}px)`;
+    requestAnimationFrame(slide);
+  };
+  slide();
+  shell.setLocked(at > 0.97);
+  document.querySelector(".cue")?.classList.toggle("off", at > 0.02);
+}
+
+createPlanet(document.getElementById("gl") as HTMLCanvasElement, {
+  mode: "landing",
+  progress,
+  satellite: satEl,
+  debug: debug ? { at, orb: q.get("orb") !== null ? parseFloat(q.get("orb")!) : null, scan: q.has("scan") } : undefined,
+});
