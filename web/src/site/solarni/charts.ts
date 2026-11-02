@@ -79,6 +79,18 @@ export function animateSun(svg: SVGSVGElement): void {
   };
   place(0.5);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // the three curves draw themselves once, when the figure scrolls into view (stroke offset only)
+  svg.querySelectorAll<SVGPathElement>(".curve").forEach((c, i) => {
+    const l = c.getTotalLength();
+    const dashed = c.classList.contains("c2");
+    c.style.opacity = "0";
+    new IntersectionObserver((es, ob) => {
+      if (!es[0].isIntersecting) return;
+      ob.disconnect();
+      c.style.opacity = "";
+      c.animate(dashed ? [{ opacity: 0 }, { opacity: 1 }] : [{ strokeDasharray: `${l} ${l}`, strokeDashoffset: l }, { strokeDasharray: `${l} ${l}`, strokeDashoffset: 0 }], { duration: 1600, delay: i * 250, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" });
+    }, { threshold: 0.4 }).observe(svg);
+  });
   let visible = true;
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(svg);
   const PERIOD = 42000;

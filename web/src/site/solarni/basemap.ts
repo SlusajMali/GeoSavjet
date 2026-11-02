@@ -73,6 +73,8 @@ function topLayers(): LayerSpecification[] {
       paint: { "text-color": INK, "text-halo-color": NIGHT, "text-halo-width": 1.6, "text-halo-blur": 0.4 },
     });
   return [
+    // OSM building footprints (real data), off until the layer is switched on
+    vec("building", "building", "fill", { minzoom: 13, layout: { visibility: "none" }, paint: { "fill-color": "#E8EEF3", "fill-opacity": 0.55, "fill-outline-color": NIGHT } }),
     vec("border", "boundary", "line", {
       filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
       paint: { "line-color": MUTED, "line-opacity": 0.7, "line-width": 1.1, "line-dasharray": [4, 2] },
@@ -85,6 +87,7 @@ function topLayers(): LayerSpecification[] {
 
 export interface BaseHandle {
   setMode(mode: BaseMode): void;
+  setBuildings(on: boolean): void;
 }
 
 /**
@@ -112,5 +115,6 @@ export function attachBasemap(map: MapLibreMap, before: string, mode: BaseMode, 
     for (const l of baseLayers()) map.setLayoutProperty(l.id, "visibility", sat ? "none" : "visible");
   };
   setMode(mode);
-  return { setMode };
+  const setBuildings = (on: boolean): void => { map.setLayoutProperty("bm-building", "visibility", on ? "visible" : "none"); };
+  return { setMode, setBuildings };
 }

@@ -11,10 +11,10 @@
 <body>
 <main class="page sol">
 
-  <!-- ONE composition under the band: the mirror of Layout_design2. Map left, title and conditions right, results bottom, GEO bottom left. -->
+  <!-- ONE composition under the band: the exact left-right mirror of the Poslovna composition (layout.ts). Map top left, title top right, results bottom right, GEO bottom left. -->
   <section class="comp" id="alat" aria-label="Alat za solarni potencijal">
 
-    <div class="pl pl-map">
+    <div class="pl pl-map" data-shape="map">
       <div class="pl-in">
         <div id="map" aria-label="Karta Crne Gore sa slojevima za solarni potencijal"></div>
         <div class="mc mc-views solid" id="viewsw" role="group" aria-label="Šta bojimo na karti"></div>
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div class="pl pl-title">
+    <div class="pl pl-title" data-shape="intro">
       <div class="pl-in">
         <h1 id="h-hero" data-io>Gdje sunce <span class="bl">radi najviše?</span></h1>
         <p class="lead">Odaberite opštinu i uslove, pa karta pokaže gdje bi solarna elektrana na zemlji imala najviše smisla. Klik na kartu pokazuje prinos i ograničenja baš na tom mjestu.</p>
@@ -51,7 +51,7 @@
       </div>
     </div>
 
-    <div class="pl pl-res">
+    <div class="pl pl-res" data-shape="results">
       <div class="pl-in">
         <section class="col col-sel" id="sel" aria-live="polite" aria-label="Odabrano mjesto"></section>
         <section class="col col-places" id="places" aria-label="Tri predložena mjesta"></section>
@@ -59,7 +59,7 @@
       </div>
     </div>
 
-    <div class="pl pl-geo">
+    <div class="pl pl-geo" data-shape="geo">
       <div class="pl-in" id="geo-slot"></div>
     </div>
   </section>

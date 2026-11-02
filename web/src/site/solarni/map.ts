@@ -1,6 +1,7 @@
 // MapLibre map for the Solarni page. Our own layers are added first and never depend on a tile server; the free basemap (basemap.ts)
 // is slipped underneath afterwards, so a failed tile request leaves every layer of ours drawn.
 import {
+  type ExpressionSpecification,
   AttributionControl,
   Map as MapLibreMap,
   Marker,
@@ -15,15 +16,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "../../map/worker";
 import { cellToBoundary } from "h3-js";
 import type { Feature, FeatureCollection, Polygon } from "geojson";
+import type { CanvasSource } from "maplibre-gl";
 import { geometryBounds, type Bounds } from "../../analysis/bounds";
 import { MAP_TEXT } from "../../map/basemap";
 import { BASE_GLYPHS, attachBasemap, type BaseHandle, type BaseMode } from "./basemap";
 import type { SolarData } from "./data";
-import type { Evaluation, PickedSite } from "./model";
-import { SCORE_DOMAIN, YIELD_DOMAIN, rampExpression } from "./ramp";
+import type { PickedSite } from "./model";
 import type { RasterImage } from "./yieldRaster";
-
-export type View = "score" | "yield" | "raster";
 
 export interface Overlays {
   /** municipality borders */
@@ -31,11 +30,19 @@ export interface Overlays {
   protectedAreas: boolean;
   grid: boolean;
   slope: boolean;
-  /** outline of every candidate hexagon */
+  /** outline of every candidate hexagon (the analysis grid, off by default) */
   hexes: boolean;
+  /** 100 m yield picture, translucent */
+  yield: boolean;
+  /** the cells that pass the conditions, with the wave */
+  lit: boolean;
+  /** ESA WorldCover classes */
+  cover: boolean;
+  /** OSM building footprints (zoom 13 and closer) */
+  buildings: boolean;
 }
 
-export const defaultOverlays = (): Overlays => ({ borders: true, protectedAreas: false, grid: false, slope: false, hexes: false });
+export const defaultOverlays = (): Overlays => ({ borders: true, protectedAreas: false, grid: false, slope: false, hexes: false, yield: true, lit: true, cover: false, buildings: false });
 
 const wide = () => matchMedia("(min-width: 1001px)").matches;
 const COUNTRY: Bounds = [18.43, 41.85, 20.36, 43.56];
@@ -69,7 +76,6 @@ export class SolarMap {
   private hexCache = new Map<string, Polygon>();
   private markers: Marker[] = [];
   private rasters = new Set<string>();
-  private view: View = "raster";
   private muniSlugs: string[];
   private base: BaseHandle | null = null;
   private allSet = false;
@@ -108,7 +114,7 @@ export class SolarMap {
   }
 
   private pad() {
-    return wide() ? { top: 64, bottom: 28, left: 300, right: 70 } : { top: 60, bottom: 24, left: 16, right: 16 };
+    return wide() ? { top: 64, bottom: 70, left: 300, right: 70 } : { top: 60, bottom: 24, left: 16, right: 16 };
   }
 
   private hex(id: string): Polygon {
@@ -126,8 +132,7 @@ export class SolarMap {
     const d = this.data;
     m.addSource("munis", { type: "geojson", data: d.boundaries });
     m.addSource("all", { type: "geojson", data: emptyFc() });
-    m.addSource("match", { type: "geojson", data: emptyFc() });
-    m.addSource("sel", { type: "geojson", data: emptyFc() });
+    m.addSource("foot", { type: "geojson", data: emptyFc() });
     m.addSource("prot", { type: "geojson", data: d.protectedGeo });
     m.addSource("grid", { type: "geojson", data: d.gridGeo });
     m.addSource("probe", { type: "geojson", data: emptyFc() });
@@ -135,18 +140,18 @@ export class SolarMap {
     // fill-opacity is tiny but not zero: the layer is only there so the pointer can tell which opština it is over
     m.addLayer({ id: "muni-fill", type: "fill", source: "munis", paint: { "fill-color": NIGHT, "fill-opacity": 0.01 } });
     m.addLayer({ id: "muni-dim", type: "fill", source: "munis", filter: ["==", ["get", "slug"], ""], paint: { "fill-color": NIGHT, "fill-opacity": 0.62 } });
-    m.addLayer({ id: "all-fill", type: "fill", source: "all", paint: { "fill-color": BLUE, "fill-opacity": 0.1 } });
     m.addLayer({ id: "all-line", type: "line", source: "all", layout: { visibility: "none" }, paint: { "line-color": INK, "line-opacity": 0.28, "line-width": 0.6 } });
-    m.addLayer({ id: "match-fill", type: "fill", source: "match", paint: { "fill-color": rampExpression("score", ...SCORE_DOMAIN), "fill-opacity": 0.92 } });
-    m.addLayer({ id: "match-line", type: "line", source: "match", paint: { "line-color": NIGHT, "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.2, 11, 0.9] } });
     m.addLayer({ id: "prot-fill", type: "fill", source: "prot", layout: { visibility: "none" }, paint: { "fill-color": GREEN, "fill-opacity": 0.14 } });
     m.addLayer({ id: "prot-line", type: "line", source: "prot", layout: { visibility: "none" }, paint: { "line-color": GREEN, "line-width": 1.4, "line-dasharray": [3, 2] } });
     m.addLayer({ id: "grid-line", type: "line", source: "grid", filter: ["!=", ["get", "kind"], "substation"], layout: { visibility: "none" }, paint: { "line-color": INK, "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.6] } });
     m.addLayer({ id: "grid-sub", type: "circle", source: "grid", filter: ["==", ["get", "kind"], "substation"], layout: { visibility: "none" }, paint: { "circle-radius": 3, "circle-color": NIGHT, "circle-stroke-color": INK, "circle-stroke-width": 1.4 } });
     m.addLayer({ id: "muni-line", type: "line", source: "munis", paint: { "line-color": BLUE, "line-width": 1, "line-opacity": 0.85 } });
     m.addLayer({ id: "muni-sel", type: "line", source: "munis", filter: ["==", ["get", "slug"], ""], paint: { "line-color": INK, "line-width": 2.2 } });
-    m.addLayer({ id: "sel-fill", type: "fill", source: "sel", paint: { "fill-color": MELON, "fill-opacity": 0.2 } });
-    m.addLayer({ id: "sel-line", type: "line", source: "sel", paint: { "line-color": MELON, "line-width": 3 } });
+    // site footprints: real edges of the lit 100 m cells, no fill. A dark halo keeps them readable on the satellite picture.
+    const fw = (a: number, b: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 8, a, 13, b];
+    m.addLayer({ id: "foot-halo", type: "line", source: "foot", paint: { "line-color": NIGHT, "line-opacity": 0.8, "line-width": fw(2.4, 4.4) }, layout: { "line-cap": "square" } });
+    m.addLayer({ id: "foot-top", type: "line", source: "foot", filter: ["==", ["get", "sel"], 0], paint: { "line-color": INK, "line-width": fw(1, 1.8) }, layout: { "line-cap": "square" } });
+    m.addLayer({ id: "foot-sel", type: "line", source: "foot", filter: ["==", ["get", "sel"], 1], paint: { "line-color": MELON, "line-width": fw(1.6, 2.8) }, layout: { "line-cap": "square" } });
     m.addLayer({ id: "probe", type: "circle", source: "probe", paint: { "circle-radius": 5, "circle-color": MELON, "circle-stroke-color": NIGHT, "circle-stroke-width": 2 } });
 
     // the free basemap goes in last, under everything above; if it fails the page says so and carries on
@@ -175,49 +180,29 @@ export class SolarMap {
     });
   }
 
-  /** Draw every candidate hexagon dimly and the matching ones in colour. */
-  async setEvaluation(ev: Evaluation, allCandidates: string[]): Promise<void> {
+  /** The analysis grid as outlines only (the optional "Mreža šestouglova" layer). */
+  async setHexes(allCandidates: string[]): Promise<void> {
     await this.ready;
-    if (!this.allSet) {
-      (this.map.getSource("all") as GeoJSONSource).setData({
-        type: "FeatureCollection",
-        features: allCandidates.map((id): Feature => ({ type: "Feature", properties: { id }, geometry: this.hex(id) })),
-      });
-      this.allSet = true;
-    }
-    const features: Feature[] = ev.matching.map((s) => ({
-      type: "Feature",
-      properties: { id: s.cell.id, score: s.score, y: Math.round(s.cell.yieldEligible!) },
-      geometry: this.hex(s.cell.id),
-    }));
-    (this.map.getSource("match") as GeoJSONSource).setData({ type: "FeatureCollection", features });
+    if (this.allSet) return;
+    (this.map.getSource("all") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: allCandidates.map((id): Feature => ({ type: "Feature", properties: { id }, geometry: this.hex(id) })),
+    });
+    this.allSet = true;
   }
 
-  async setView(view: View): Promise<void> {
+  /** Real footprints (lit-cell edges) of the top sites and the selected one. */
+  async setFootprints(fc: FeatureCollection): Promise<void> {
     await this.ready;
-    this.view = view;
-    const m = this.map;
-    m.setPaintProperty("match-fill", "fill-color", rampExpression(view === "yield" ? "y" : "score", ...(view === "yield" ? YIELD_DOMAIN : SCORE_DOMAIN)));
-    const raster = view === "raster";
-    // in the raster view the hexagons that pass the conditions are only outlined, so the yield underneath stays readable
-    m.setPaintProperty("match-fill", "fill-opacity", raster ? 0 : 0.92);
-    m.setPaintProperty("all-fill", "fill-opacity", raster ? 0 : 0.1);
-    m.setPaintProperty("match-line", "line-color", raster ? INK : NIGHT);
-    m.setPaintProperty("match-line", "line-opacity", raster ? 0.9 : 0.55);
-    m.setPaintProperty("match-line", "line-width", raster ? ["interpolate", ["linear"], ["zoom"], 7, 0.5, 11, 1.4] : ["interpolate", ["linear"], ["zoom"], 7, 0.2, 11, 0.9]);
-    if (this.rasters.has("yield")) m.setLayoutProperty("yield", "visibility", raster ? "visible" : "none");
+    (this.map.getSource("foot") as GeoJSONSource).setData(fc);
   }
 
-  get currentView(): View {
-    return this.view;
-  }
-
-  has(raster: "yield" | "slope"): boolean {
+  has(raster: "yield" | "slope" | "cover"): boolean {
     return this.rasters.has(raster);
   }
 
   /** Add or refresh an image-source raster (the yield picture or the slope shading). */
-  async setRaster(kind: "yield" | "slope", img: RasterImage, visible: boolean): Promise<void> {
+  async setRaster(kind: "yield" | "slope" | "cover", img: RasterImage, visible: boolean): Promise<void> {
     await this.ready;
     const m = this.map;
     if (!this.rasters.has(kind)) {
@@ -228,9 +213,9 @@ export class SolarMap {
           type: "raster",
           source: kind,
           layout: { visibility: visible ? "visible" : "none" },
-          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": kind === "yield" ? 0.86 : 0.9 },
+          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": kind === "yield" ? 0.56 : kind === "cover" ? 0.6 : 0.9 },
         },
-        kind === "yield" ? "muni-dim" : "all-fill",
+        kind === "slope" ? "all-line" : "muni-dim",
       );
       this.rasters.add(kind);
     } else {
@@ -247,13 +232,35 @@ export class SolarMap {
     for (const id of ["muni-line"]) m.setLayoutProperty(id, "visibility", vis(o.borders));
     m.setLayoutProperty("all-line", "visibility", vis(o.hexes));
     if (this.rasters.has("slope")) m.setLayoutProperty("slope", "visibility", vis(o.slope));
+    if (this.rasters.has("yield")) m.setLayoutProperty("yield", "visibility", vis(o.yield));
+    if (this.rasters.has("cover")) m.setLayoutProperty("cover", "visibility", vis(o.cover));
+    if (m.getLayer("lit")) m.setLayoutProperty("lit", "visibility", vis(o.lit));
+    this.base?.setBuildings(o.buildings);
+  }
+
+  /** Show the canvas of lit cells as a map layer (updated by LitWave). */
+  async setLitCanvas(canvas: HTMLCanvasElement, coordinates: RasterImage["coordinates"], visible: boolean): Promise<void> {
+    await this.ready;
+    const m = this.map;
+    if (m.getSource("lit")) return;
+    m.addSource("lit", { type: "canvas", canvas, coordinates, animate: false });
+    m.addLayer({ id: "lit", type: "raster", source: "lit", layout: { visibility: visible ? "visible" : "none" }, paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": 0.95 } }, "muni-dim");
+  }
+
+  /** Poll the canvas only while the wave is moving. */
+  litPlay(on: boolean): void {
+    const src = this.map.getSource("lit") as CanvasSource | undefined;
+    if (!src) return;
+    if (on) src.play();
+    else src.pause();
+    this.map.triggerRepaint();
   }
 
   async setBase(mode: BaseMode): Promise<void> {
     await this.ready;
     this.base?.setMode(mode);
     // the yield picture is a little more see-through over satellite, so the ground shows through
-    if (this.rasters.has("yield")) this.map.setPaintProperty("yield", "raster-opacity", mode === "sat" ? 0.62 : 0.86);
+    if (this.rasters.has("yield")) this.map.setPaintProperty("yield", "raster-opacity", mode === "sat" ? 0.5 : 0.56);
   }
 
   /** Highlight and fit a municipality, or the whole country when idx is null. */
@@ -269,13 +276,6 @@ export class SolarMap {
     }
     const p = this.pad();
     this.map.fitBounds(b as LngLatBoundsLike, { padding: idx === null ? p : { top: p.top + 12, bottom: p.bottom + 12, left: p.left + 20, right: p.right + 20 }, duration: reduce() ? 0 : 1100, maxZoom: 11 });
-  }
-
-  async select(id: string | null): Promise<void> {
-    await this.ready;
-    (this.map.getSource("sel") as GeoJSONSource).setData(
-      id ? { type: "FeatureCollection", features: [{ type: "Feature", properties: { id }, geometry: this.hex(id) }] } : emptyFc(),
-    );
   }
 
   async setTop(sites: PickedSite[], onClick: (id: string) => void): Promise<void> {

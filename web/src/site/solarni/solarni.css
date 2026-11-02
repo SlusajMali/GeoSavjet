@@ -1,21 +1,12 @@
-/* Solarni potencijal. Shared tokens come from site.css. One composition under the band, the mirror of Layout_design2:
-   map left, notched title block right, results bottom, slanted GEO block bottom left. Every panel covers the whole composition box and is
-   cut out with a clip-path polygon, so all cuts share one coordinate system and the gap between panels is one uniform strip.
+/* Solarni potencijal. Shared tokens come from site.css. ONE composition under the band, the exact left-right mirror of the Poslovna one:
+   the geometry is computed in layout.ts from poslovna/shapes.ts (same margin, same single gap), mirrored, and applied as clip-path.
    Natural colours only for data: dark blue to teal to green to sun yellow. Orange is the sun and the selected place. */
 .sol{
   --line:rgba(2,151,222,.45);
   --sun:#F8D84A;
   --pn-t:#0B1822;          /* title block: night2 */
   --pn-r:#0C2233;          /* results block: a step bluer */
-  --g:12px;--g2:6px;--c:16px;
-  --a:90px;--b:150px;      /* run and rise of the long diagonal (title block against map) */
-  --s:calc(var(--g)*1.25); /* horizontal width of the gap along that diagonal, so its perpendicular width is also --g */
-  --H:max(calc(100svh - var(--band-h) - 16px),780px);
-  --xt:50cqw;              /* where the title block starts (cqw: width of .comp, also inside the grid) */
-  --yt:calc(var(--H)*.52); /* bottom of the title block */
-  --ym:calc(var(--H)*.64); /* bottom of the map */
-  --xv:calc(var(--xt) + var(--a));
-  --xd1:12cqw;--e:110px;--f:40px; /* GEO block: flat run, 45 degree cut, lean of its right edge */
+  --H:max(680px,calc(100svh - var(--band-h)));
 }
 .sol h1{font-size:clamp(30px,3.15vw,48px);line-height:1.04}
 .sol h2{font-size:clamp(32px,4.2vw,64px)}
@@ -32,33 +23,27 @@
 .in .lt,.lt.in{opacity:1;filter:none;transform:none}
 
 /* ---------- the composition ---------- */
-.comp{position:relative;height:var(--H);margin:8px clamp(12px,1.6vw,24px) 0;container-type:inline-size}
+.comp{position:relative;height:var(--H)}
 .sol [hidden]{display:none!important}
-.pl{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .7s var(--ease-out);transition-delay:var(--d,0ms)}
+.pl{position:relative;color:var(--ink);opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out);transition-delay:var(--d,0ms)}
+.comp.sl-js .pl{position:absolute}
 .comp.go .pl{opacity:1;transform:none}
-.pl-map{--d:0ms;background:var(--night);
-  clip-path:polygon(var(--c) 0,calc(var(--xt) - var(--g2)) 0,calc(var(--xt) - var(--g2)) calc(var(--yt) - var(--b)),calc(var(--xt) - var(--s)/2) calc(var(--yt) - var(--b)),
-    calc(var(--xv) - var(--s)/2) var(--yt),calc(var(--xv) - var(--s)/2) calc(var(--ym) - var(--g2)),var(--c) calc(var(--ym) - var(--g2)),0 calc(var(--ym) - var(--g2) - var(--c)),0 var(--c))}
-.pl-title{--d:90ms;background:var(--pn-t);
-  clip-path:polygon(calc(var(--xt) + var(--g2)) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(var(--yt) - var(--g2) - var(--c)),calc(100% - var(--c)) calc(var(--yt) - var(--g2)),
-    calc(var(--xv) + var(--s)/2) calc(var(--yt) - var(--g2)),calc(var(--xt) + var(--s)/2) calc(var(--yt) - var(--b)),calc(var(--xt) + var(--g2)) calc(var(--yt) - var(--b)))}
-.pl-res{--d:180ms;background:var(--pn-r);
-  clip-path:polygon(calc(var(--xd1) + var(--g)*1.414) calc(var(--ym) + var(--g2)),calc(var(--xv) + var(--g) - var(--s)/2) calc(var(--ym) + var(--g2)),calc(var(--xv) + var(--g) - var(--s)/2) calc(var(--yt) + var(--g2)),
-    calc(100% - var(--c)) calc(var(--yt) + var(--g2)),100% calc(var(--yt) + var(--g2) + var(--c)),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,
-    calc(var(--xd1) + var(--e) + var(--f) + var(--g)) 100%,calc(var(--xd1) + var(--e) + var(--g)) calc(var(--ym) + var(--g2) + var(--e) - var(--g)*.414))}
-.pl-geo{--d:270ms;background:var(--blue);color:var(--night);
-  clip-path:polygon(var(--c) calc(var(--ym) + var(--g2)),var(--xd1) calc(var(--ym) + var(--g2)),calc(var(--xd1) + var(--e)) calc(var(--ym) + var(--g2) + var(--e)),
-    calc(var(--xd1) + var(--e) + var(--f)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 calc(var(--ym) + var(--g2) + var(--c)))}
-
-.pl-in{position:absolute}
-.pl-map .pl-in{left:0;top:0;width:calc(var(--xv) - var(--s)/2);height:calc(var(--ym) - var(--g2))}
+.pl-map{--d:0ms;background:var(--night)}
+.pl-title{--d:60ms;background:var(--pn-t)}
+.pl-res{--d:120ms;background:var(--pn-r)}
+.pl-geo{--d:180ms;background:var(--blue);color:var(--night)}
+.pn-edge{position:absolute;left:0;top:0;z-index:7;pointer-events:none}
+.pn-edge polygon{fill:none;stroke:var(--line);stroke-width:1.5}
+.pl-in{position:absolute;inset:0}
 #map{position:absolute;inset:0}
-.pl-title .pl-in{left:calc(var(--xt) + 30px);right:30px;top:26px}
+.pl-title .pl-in{left:var(--tx,30px);right:30px;top:24px;bottom:auto}
 .pl-title h1{margin:0}
-.pl-title .lead{margin-top:12px;max-width:62ch;font-size:clamp(14.5px,1.12vw,16.5px);line-height:1.5}
-.pl-res .pl-in{left:calc(var(--xd1) + var(--e) + var(--f) + var(--g) + 22px);right:22px;top:calc(var(--yt) + var(--g2) + 18px);bottom:16px;
-  display:grid;grid-template-columns:calc(var(--xv) - 16px - (var(--xd1) + var(--e) + var(--f) + var(--g) + 22px)) minmax(0,1fr) minmax(0,1fr);column-gap:34px;align-items:start}
-.pl-geo .pl-in{left:20px;bottom:18px;width:calc(var(--xd1) + var(--e) + var(--f) - 52px);color:var(--night)}
+.pl-title .lead{margin-top:10px;max-width:62ch;font-size:clamp(14px,1.08vw,16px);line-height:1.5}
+.pl-res .col{position:absolute}
+.pl-res .col-sel{left:var(--ax,22px);top:var(--ay,0);width:var(--aw,300px)}
+.pl-res .col-places{left:var(--bx,0);top:var(--by,0);width:calc((var(--bw,500px) - 26px)*.5)}
+.pl-res .col-pv{left:calc(var(--bx,0) + (var(--bw,500px) - 26px)*.5 + 26px);top:var(--by,0);width:calc((var(--bw,500px) - 26px)*.5)}
+.pl-geo .pl-in{left:20px;bottom:16px;top:auto;right:auto;width:var(--gw,260px);color:var(--night)}
 
 /* ---------- map chrome ---------- */
 .mc{position:absolute;z-index:3}
@@ -68,7 +53,7 @@
 .mc-views .tg,.seg-base .tg{background:var(--night2)}
 .mc-views .tg,.seg-base .tg{border:0;border-right:1px solid var(--edge)}
 .mc-views .tg:last-child,.seg-base .tg:last-child{border-right:0}
-.mc-top{right:calc(var(--a) + 12px);top:12px;display:flex;gap:8px;align-items:flex-start}
+.mc-top{right:var(--mr,12px);top:12px;display:flex;gap:8px;align-items:flex-start}
 .seg-base{display:flex;padding:0}
 #layers-btn{padding:10px 13px;border:1px solid var(--line);background:var(--night2)}
 #layers-btn[aria-expanded=true]{background:#0E3F5E}
@@ -79,14 +64,14 @@
 #q-res button{display:block;width:100%;padding:8px 12px;font-size:14px;line-height:1.3}
 #q-res button i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
 #q-res .q-src{padding:6px 12px;font-size:12px;color:var(--muted)}
-.layers{right:calc(var(--a) + 12px);top:56px;width:min(330px,calc(100% - 24px));padding:12px 14px}
+.layers{right:var(--mr,12px);top:56px;width:min(330px,calc(100% - 24px));padding:12px 14px}
 .layers h3{font-size:15px;margin-bottom:8px}
 .lr{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;width:100%;padding:9px 0;border-top:1px solid var(--edge)}
 .lr .sw{width:14px;height:14px;border:1.5px solid var(--ink);border-radius:2px}
 .lr[aria-pressed=true] .sw{background:var(--blue);border-color:var(--blue)}
 .lr-t{font-size:14px;font-weight:600}
 .lr .chip{padding:4px 6px;font-size:10.5px;white-space:nowrap}
-.mc-low{left:12px;bottom:12px;width:min(290px,calc(100% - 70px));display:flex;flex-direction:column;gap:6px}
+.mc-low{left:12px;bottom:var(--mb,12px);width:min(290px,calc(100% - 70px));display:flex;flex-direction:column;gap:6px}
 .mapbar{padding:8px 11px;font-size:13px;line-height:1.45;margin:0}
 .mapbar b{font-size:16px;font-weight:500;margin-right:3px}
 .mapbar .chip{padding:3px 5px;font-size:10.5px;margin-left:3px}
@@ -98,7 +83,7 @@
 .lg-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink)}
 .lg-f{margin-top:6px;font-size:11.5px;line-height:1.4;color:var(--muted)}
 .mapnote{left:50%;transform:translateX(-50%);top:12px;padding:8px 12px;font-size:13px;max-width:min(420px,calc(100% - 340px));text-align:center}
-.drawer{left:12px;top:96px;bottom:12px;width:min(340px,calc(100% - 24px));display:flex;flex-direction:column;z-index:5}
+.drawer{left:12px;top:96px;bottom:var(--mb,12px);width:min(340px,calc(100% - 24px));display:flex;flex-direction:column;z-index:5}
 .dr-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--edge)}
 .dr-h .tg{padding:7px 10px;font-size:13px}
 .dr-b{padding:14px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
@@ -109,7 +94,7 @@
 .sol .maplibregl-ctrl-group button{width:34px;height:34px;background-color:transparent}
 .sol .maplibregl-ctrl-group button+button{border-top:1px solid var(--edge)}
 .sol .maplibregl-ctrl-icon{filter:invert(1)}
-.sol .maplibregl-ctrl-bottom-right{bottom:10px;right:calc(var(--a) * 0 + 12px)}
+.sol .maplibregl-ctrl-bottom-right{bottom:var(--mb,10px);right:var(--mr,12px)}
 .sol .maplibregl-ctrl-attrib{background:rgba(2,7,10,.8)!important;color:var(--muted);font:500 11px var(--mono)}
 .sol .maplibregl-ctrl-attrib a{color:var(--ink)}
 .sol .maplibregl-ctrl-attrib-button{filter:invert(1);background-color:transparent}
@@ -139,9 +124,9 @@
 .pp .tg{margin-top:8px;padding:7px 10px;font-size:13px}
 
 /* ---------- panels inside the composition ---------- */
-.ctl{margin-top:14px;margin-left:calc(var(--a) - 14px);display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-items:end}
+.ctl{margin-top:12px;margin-left:calc(var(--cx,0px) - var(--tx,0px));display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-items:end}
 .ctl .fm{grid-column:1;margin:0}
-.ctl .actions{grid-column:2;margin:0;display:flex;gap:8px;justify-content:flex-start}
+.ctl .actions{grid-column:2;grid-row:1;margin:0;display:flex;gap:8px;justify-content:flex-start}
 .ctl .actions .btn{padding:10px 14px;font-size:14px}
 .ctl .sls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
 .ctl .sl{margin-bottom:6px}
@@ -151,7 +136,6 @@
 
 .col{min-width:0}
 .col-h{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;margin-bottom:8px}
-.pl-res .col-sel{margin-top:calc(var(--ym) - var(--yt))}
 .rk{flex:none;width:28px;height:28px;display:grid;place-items:center;background:var(--melon);color:var(--night);font:700 15px var(--mono);border-radius:2px}
 .rk.x{background:transparent;color:var(--ink);border:1px solid var(--edge)}
 .nm{font-size:15.5px;line-height:1.3;margin-bottom:8px}
@@ -305,25 +289,25 @@ svg .bar.pk{fill:var(--sun)}
 .wts li b{grid-row:1;grid-column:2;text-align:right;font-size:13px;font-weight:500}
 .wts li>span{grid-column:1}
 
-/* ---------- narrower than a laptop: the panels stack, each keeps one cut corner ---------- */
-@media (max-width:1180px){
-  .comp{container-type:normal;height:auto;display:grid;gap:var(--g);margin-top:8px}
-  .pl{position:relative;inset:auto;opacity:1;transform:none;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+/* ---------- narrow: the panels stack, each keeps the cut corners (layout.ts stacks at 1000px) ---------- */
+@media (max-width:1000px){
+  .comp{height:auto;display:flex;flex-direction:column;gap:10px;padding:10px 12px 0}
+  .pl{opacity:1;transform:none}
   .pl-title{order:1}.pl-map{order:2}.pl-res{order:3}.pl-geo{order:4}
-  .pl-in{position:relative!important;inset:auto!important;width:auto!important;height:auto!important}
-  .pl-title .pl-in{padding:26px 22px 24px}
+  .pl-in,.pl-res .col{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
+  .pl-title .pl-in{padding:28px 22px 24px}
   .pl-map .pl-in{height:auto!important}
   #map{position:relative;inset:auto;height:66svh;min-height:420px}
   .mc-top{right:12px}
   .layers{right:12px}
+  .sol .maplibregl-ctrl-bottom-right{bottom:10px;right:12px}
   .mc-low{position:relative;left:auto;bottom:auto;width:auto;margin:0;display:block;border-top:1px solid var(--line);background:var(--night2)}
   .mc-low .solid{border:0;border-bottom:1px solid var(--edge)}
   .mapnote{max-width:calc(100% - 24px)}
   .drawer{top:96px;bottom:auto;max-height:70%}
   .ctl{margin-left:0}
-  .pl-res .pl-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px 28px;padding:24px 22px 26px}
-  .pl-res .col-sel{margin-top:0}
-  .pl-geo .pl-in{padding:22px 22px 26px}
+  .pl-res .pl-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px 28px;padding:26px 22px 28px}
+  .pl-geo .pl-in{padding:24px 22px 28px;color:var(--night)}
   .geo-box{flex-direction:row;align-items:center;gap:16px}
   .det-grid,.proof-grid{grid-template-columns:1fr}
   .how-grid{grid-template-columns:1fr}
@@ -331,7 +315,7 @@ svg .bar.pk{fill:var(--sun)}
 }
 @media (max-width:640px){
   .ctl{grid-template-columns:1fr}
-  .ctl .actions{grid-column:1}
+  .ctl .actions{grid-column:1;grid-row:auto}
   .ctl .sls{grid-template-columns:1fr}
   .mc-views{right:12px;flex-wrap:wrap}
   .mc-top{left:12px;right:auto;top:56px}
@@ -353,3 +337,8 @@ svg .bar.pk{fill:var(--sun)}
   .lt{opacity:1;filter:none;transform:none;transition:none}
   .pl{opacity:1;transform:none;transition:none}
 }
+
+/* land-cover legend (real WorldCover classes) */
+.lg-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:7px}
+.lg-sw li{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.3}
+.lg-sw i{flex:none;width:11px;height:11px;border:1px solid rgba(232,238,243,.5)}

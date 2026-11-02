@@ -10,7 +10,8 @@ import { searchPlace, pvgisCalc, pvgisOptimal, weatherNow, type PvgisResult, typ
 import { animateSun, monthlySvg, monthsMiniSvg, ringSvg, sunPathSvg, validationMiniSvg, validationSvg } from "./charts";
 import { loadTerrain, loadYieldBytes, type SolarData, type TerrainPlanes } from "./data";
 import { buildIcon, iconSvg } from "./icon";
-import { SolarMap, defaultOverlays, type Overlays, type View } from "./map";
+import { SolarMap, defaultOverlays, type Overlays } from "./map";
+import { LitWave, footprint, hexRings, litBytes, litPicture, rasterizeRings, ringsOfGeo, type LitInputs } from "./lit";
 import {
   COUNTRY_MIN_GAP_M,
   REASON_TEXT,
@@ -29,8 +30,8 @@ import {
   type Reason,
   type ScoredCell,
 } from "./model";
-import { SCORE_DOMAIN, SLOPE_DOMAIN, YIELD_DOMAIN, rampCss } from "./ramp";
-import { buildSlopeImage, buildYieldImage, gridIndex } from "./yieldRaster";
+import { SLOPE_DOMAIN, YIELD_DOMAIN, rampCss } from "./ramp";
+import { COVER_COLORS, buildCoverImage, buildSlopeImage, buildYieldImage, gridIndex } from "./yieldRaster";
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -105,12 +106,34 @@ function sliderHtml(d: SliderDef, k: Constraints): string {
 
 /** The map layers a user can switch on, with the honest label of each. */
 const LAYER_ROWS: Array<{ key: keyof Overlays; t: string; chip: "real" | "est"; chipT: string; note: string }> = [
+  { key: "yield", t: "Prinos, ćelije od 100 m", chip: "est", chipT: "procjena", note: "Model prinosa, prozirno preko podloge" },
+  { key: "lit", t: "Ćelije koje ispunjavaju uslove", chip: "real", chipT: "stvarni podaci", note: "Nagib, visina, zemljište i prinos po ćeliji" },
   { key: "borders", t: "Granice opština", chip: "real", chipT: "stvarni podaci", note: "geoBoundaries" },
+  { key: "cover", t: "Vrsta zemljišta", chip: "real", chipT: "stvarni podaci", note: "ESA WorldCover 10 m, prikazano na 100 m" },
   { key: "slope", t: "Nagib terena", chip: "real", chipT: "stvarni podaci", note: "Copernicus DEM, svjetlije je strmije" },
+  { key: "buildings", t: "Zgrade", chip: "real", chipT: "stvarni podaci", note: "OSM, vide se pri većem zumu" },
   { key: "protectedAreas", t: "Zaštićena područja", chip: "est", chipT: "djelimično", note: "OSM, Natura 2000 uglavnom nedostaje" },
   { key: "grid", t: "Dalekovodi i trafostanice", chip: "real", chipT: "stvarni podaci", note: "OSM, upisani vodovi bez slobodne snage" },
-  { key: "hexes", t: "Mreža šestouglova", chip: "real", chipT: "stvarni podaci", note: "H3, oko 74 ha svaki" },
+  { key: "hexes", t: "Mreža analize, obrisi", chip: "real", chipT: "stvarni podaci", note: "H3 šestouglovi od oko 74 ha, samo obrisi" },
 ];
+
+/** Numbers that count up once when their panel is drawn. Skipped under reduced motion or when the value did not change. */
+function countUp(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>("[data-n]").forEach((el) => {
+    const to = Number(el.dataset.n);
+    const prev = el.dataset.shown;
+    el.dataset.shown = String(to);
+    if (reduced() || !Number.isFinite(to) || prev === String(to)) return;
+    const from = prev ? Number(prev) : 0;
+    const t0 = performance.now(), ms = 800;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / ms);
+      el.textContent = thou(from + (to - from) * (1 - Math.pow(1 - t, 4)));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
 
 export function initSolarTool(data: SolarData, _shell?: Shell): void {
   const { fs, cfg } = data;
@@ -158,9 +181,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     <small>Sloj je djelimičan, a provjera uzima centar šestougla.</small>`;
 
   // ---- map chrome ----
-  $("viewsw").innerHTML = `<button type="button" class="tg" data-view="raster" aria-pressed="true">Prinos 100 m</button>
-    <button type="button" class="tg" data-view="score" aria-pressed="false">Ocjena mjesta</button>
-    <button type="button" class="tg" data-view="yield" aria-pressed="false">Proizvodnja</button>`;
+  $("viewsw").innerHTML = `<button type="button" class="tg" data-ov="yield" aria-pressed="true">Prinos</button>
+    <button type="button" class="tg" data-ov="lit" aria-pressed="true">Pogodne ćelije</button>`;
   $("basesw").innerHTML = `<button type="button" class="tg" data-base="dark" aria-pressed="true">Karta</button><button type="button" class="tg" data-base="sat" aria-pressed="false">Satelit</button>`;
   const overlays = defaultOverlays();
   const layerHtml = () =>
@@ -208,20 +230,20 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
 
   // ---- legend ----
   const legend = () => {
-    const v = map.currentView;
-    const [lo, hi] = v === "score" ? SCORE_DOMAIN : YIELD_DOMAIN;
-    const title = v === "score" ? "Ocjena mjesta od 0 do 100, procjena" : v === "yield" ? "Godišnja proizvodnja šestougla, kWh po kWp, procjena" : "Prinos po ćeliji od 100 m, kWh po kWp, procjena";
-    const foot =
-      v === "raster"
-        ? "Svijetli obrisi su šestouglovi koji ispunjavaju vaše uslove. Panel nagnut 30° prema jugu."
-        : "Blijedo plavo: šestougao koji ne ispunjava uslove. Narandžasto: odabrano mjesto.";
+    const [lo, hi] = YIELD_DOMAIN;
+    const yieldPart = overlays.yield
+      ? `<div class="lg-t">Prinos po ćeliji od 100 m, kWh po kWp, procjena</div>
+      <div class="lg-bar" style="background:linear-gradient(90deg,${rampCss()})"></div>
+      <div class="lg-l mono"><span>${thou(lo)} ili manje</span><span>${thou(hi)} ili više</span></div>`
+      : "";
+    const litPart = overlays.lit ? `<p class="lg-f">Svijetle ćelije ispunjavaju vaše uslove za teren, zemljište i prinos. Panel nagnut 30° prema jugu.</p>` : "";
+    const cover = overlays.cover
+      ? `<div class="lg-t lg-s">Vrsta zemljišta, ESA WorldCover, stvarni podaci</div><ul class="lg-sw">${COVER_COLORS.map(([, n, c]) => `<li><i style="background:rgb(${c.join(",")})"></i>${n}</li>`).join("")}</ul>`
+      : "";
     const slope = overlays.slope
       ? `<div class="lg-t lg-s">Nagib terena, stvarni podaci</div><div class="lg-bar lg-slope"></div><div class="lg-l mono"><span>${SLOPE_DOMAIN[0]}°</span><span>${SLOPE_DOMAIN[1]}° ili više</span></div>`
       : "";
-    $("legend").innerHTML = `<div class="lg-t">${title}</div>
-      <div class="lg-bar" style="background:linear-gradient(90deg,${rampCss()})"></div>
-      <div class="lg-l mono"><span>${thou(lo)}${v === "score" ? "" : " ili manje"}</span><span>${thou(hi)} ili više</span></div>
-      <p class="lg-f">${foot}</p>${slope}`;
+    $("legend").innerHTML = `${yieldPart}${litPart}${cover}${slope}` || `<div class="lg-t">Nijedan sloj podataka nije uključen</div>`;
   };
   legend();
 
@@ -232,11 +254,74 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     scored = new Map(ev.matching.map((s) => [s.cell.id, s]));
     if (!selectedId || (!scored.has(selectedId) && !ev.failed.has(selectedId))) selectedId = top[0]?.id ?? null;
     else if (!scored.has(selectedId) && !userPicked) selectedId = top[0]?.id ?? null;
-    void map.setEvaluation(ev, candidateIds);
     void map.setTop(top, (id) => pick(id, "marker"));
-    void map.select(selectedId);
     renderAll();
+    scheduleLit();
   }
+
+  // ---- the lit cells: real 100 m cells that pass the conditions, drawn as a canvas layer with a wave from the chosen spot ----
+  const wave = new LitWave((on) => map.litPlay(on));
+  let litLoading: Promise<LitInputs> | null = null;
+  let litCur: Uint8Array | null = null;
+  let litHa = 0;
+  let litSeq = 0;
+  let litTimer = 0;
+  let litAdded = false;
+  let sweepFrom: [number, number] | null = null;
+  const ensureLitInputs = (): Promise<LitInputs> =>
+    (litLoading ??= (async () => {
+      const [yb, tr] = await Promise.all([yieldBytes ? Promise.resolve(yieldBytes) : loadYieldBytes(data.rasterMeta), ensureTerrain()]);
+      yieldBytes ??= yb;
+      return { yieldBytes: yb, terrain: tr, meta: data.rasterMeta, protMask: rasterizeRings(ringsOfGeo(data.protectedGeo), data.rasterMeta) };
+    })());
+  const scheduleLit = () => {
+    clearTimeout(litTimer);
+    litTimer = window.setTimeout(() => void updateLit(), 170);
+  };
+  async function updateLit(): Promise<void> {
+    const seq = ++litSeq;
+    try {
+      const inp = await ensureLitInputs();
+      const hexMask = rasterizeRings(hexRings(ev.matching.map((m) => m.cell.id)), data.rasterMeta);
+      const bytes = litBytes(inp, k, hexMask, k.minYield);
+      const pic = await litPicture(bytes, data.rasterMeta);
+      if (seq !== litSeq) return;
+      litCur = bytes;
+      let n = 0;
+      for (let i = 0; i < bytes.length; i++) if (bytes[i] !== 255) n++;
+      litHa = n; // one 100 m cell is one hectare
+      wave.size(pic);
+      if (!litAdded) {
+        litAdded = true;
+        await map.setLitCanvas(wave.canvas, pic.grid.coordinates, overlays.lit);
+      }
+      const s = pickedOf(selectedId) ?? top[0] ?? null;
+      wave.show(pic, sweepFrom ?? (s ? [s.lon, s.lat] : null), reduced());
+      sweepFrom = null;
+      renderBar();
+      updateFoot();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  /** Outlines of the top sites and the selected one, from the real lit cells. */
+  function updateFoot(): void {
+    if (!litCur) return;
+    const ids = new Set(top.map((t) => t.id));
+    if (selectedId) ids.add(selectedId);
+    const features = [...ids].map((id) => {
+      const f = footprint(id, litCur!, data.rasterMeta);
+      f.properties = { id, sel: id === selectedId ? 1 : 0 };
+      return f;
+    });
+    void map.setFootprints({ type: "FeatureCollection", features });
+  }
+  /** The wave again, from a spot the person clicked or chose. */
+  function sweep(lon: number, lat: number): void {
+    const pic = wave.picture;
+    if (pic && overlays.lit) wave.show(pic, [lon, lat], reduced(), 950);
+  }
+  void map.setHexes(candidateIds);
   const schedule = () => {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(recompute);
@@ -257,8 +342,9 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const n = ev.matching.length;
     const verb = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "ispunjavaju" : "ispunjava";
     $("mapbar").innerHTML = n
-      ? `Uslove ${verb} <b class="mono">${thou(n)}</b> od ${thou(inMuni)} ${hexGen(inMuni)}, oko ${thou(ha)} ha <i class="chip real">stvarni podaci</i>`
+      ? `Uslove ${verb} <b class="mono" data-n="${n}">${thou(n)}</b> od ${thou(inMuni)} ${hexGen(inMuni)}, oko ${thou(ha)} ha${litHa ? `, od toga ${thou(litHa)} ha ćelija od 100 m` : ""} <i class="chip real">stvarni podaci</i>`
       : `Uslove ne ispunjava nijedan od ${thou(inMuni)} ${hexGen(inMuni)}`;
+    countUp($("mapbar"));
   }
 
   const placeName = (s: PickedSite) => {
@@ -289,13 +375,14 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     $("sel").innerHTML = `<h3 class="col-h"><span class="rk${rank ? "" : " x"}">${rank || "+"}</span>Odabrano mjesto</h3>
       <p class="nm"><b>${esc(placeName(s))}</b></p>
       <dl class="kp4">
-        <div><dt>Snaga, kWp</dt><dd class="mono">${thou(s.kwp)}</dd></div>
-        <div><dt>Godišnje, MWh</dt><dd class="mono">${thou(s.mwhYear)}</dd></div>
-        <div><dt>Po kWp, kWh</dt><dd class="mono">${thou(s.kwhPerKwp)}</dd></div>
-        <div><dt>Zemljište, ha</dt><dd class="mono">${Math.round(s.eligibleHa)}</dd></div>
+        <div><dt>Snaga, kWp</dt><dd class="mono" data-n="${Math.round(s.kwp)}">${thou(s.kwp)}</dd></div>
+        <div><dt>Godišnje, MWh</dt><dd class="mono" data-n="${Math.round(s.mwhYear)}">${thou(s.mwhYear)}</dd></div>
+        <div><dt>Po kWp, kWh</dt><dd class="mono" data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</dd></div>
+        <div><dt>Zemljište, ha</dt><dd class="mono" data-n="${Math.round(s.eligibleHa)}">${Math.round(s.eligibleHa)}</dd></div>
       </dl>
       <p class="meta"><span class="chip est">procjena</span> ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost. Model ne vidi sjenu zgrada i drveća, ni slobodnu snagu mreže.</p>
       <p class="acts"><button type="button" class="tg" data-fly="${s.id}">Približi na karti</button><a class="tg" href="#detalji">Faktori ocjene</a></p>`;
+    countUp($("sel"));
   }
 
   // ---- panel: Montenegro icon with 23, and the three places of the selected or hovered opština ----
@@ -312,7 +399,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const rows = list.length
       ? list
           .map(
-            (s, i) => `<li><button type="button" data-place="${s.id}" class="pl-row${s.id === selectedId ? " on" : ""}"><span class="rk">${i + 1}</span><span class="pl-n"><b>${esc(shortName(s))}</b><i>${esc(names[s.muni])}</i></span><span class="pl-v mono">${thou(s.kwhPerKwp)}<small>kWh po kWp</small></span></button></li>`,
+            (s, i) => `<li><button type="button" data-place="${s.id}" class="pl-row${s.id === selectedId ? " on" : ""}"><span class="rk">${i + 1}</span><span class="pl-n"><b>${esc(shortName(s))}</b><i>${esc(names[s.muni])}</i></span><span class="pl-v mono"><span data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</span><small>kWh po kWp</small></span></button></li>`,
           )
           .join("")
       : `<li class="pl-none">Za ${esc(scope)} nijedno mjesto ne ispunjava uslove.</li>`;
@@ -324,6 +411,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     if (el.dataset.h !== html) {
       el.dataset.h = html;
       el.innerHTML = html;
+      countUp(el);
     }
   }
 
@@ -547,6 +635,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       tr: "wait", state: "load", wx: "wait",
     };
     ps = p;
+    sweep(lon, lat);
     toggleDrawer(false);
     toggleLayers(false);
     $("probe").hidden = false;
@@ -620,7 +709,9 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     if (id === selectedId && from === "card") return;
     selectedId = id;
     userPicked = id !== null;
-    void map.select(id);
+    updateFoot();
+    const ps2 = pickedOf(id);
+    if (ps2 && from !== "map") sweep(ps2.lon, ps2.lat);
     renderSel();
     renderPlaces();
     renderResults();
@@ -732,7 +823,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   });
 
   // ---- layers: the colour view, the base, the overlays ----
-  const raster = { yield: "idle" as "idle" | "loading" | "ready" | "error", slope: "idle" as "idle" | "loading" | "ready" | "error" };
+  type Load = "idle" | "loading" | "ready" | "error";
+  const raster = { yield: "idle" as Load, slope: "idle" as Load, cover: "idle" as Load };
   async function ensureYield(): Promise<void> {
     if (raster.yield !== "idle") return;
     raster.yield = "loading";
@@ -740,13 +832,30 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     try {
       yieldBytes = await loadYieldBytes(data.rasterMeta);
       const img = await buildYieldImage(yieldBytes, data.rasterMeta);
-      await map.setRaster("yield", img, map.currentView === "raster");
+      await map.setRaster("yield", img, overlays.yield);
       void map.setBase(baseMode);
       raster.yield = "ready";
       noteOff();
     } catch (err) {
       raster.yield = "error";
       note("Karta prinosa se nije učitala, šestouglovi i dalje rade.", 9000);
+      console.error(err);
+    }
+  }
+  async function ensureCover(): Promise<void> {
+    if (raster.cover !== "idle") return;
+    raster.cover = "loading";
+    note("Učitavam vrste zemljišta, oko 3 MB.");
+    try {
+      const tr = await ensureTerrain();
+      const img = await buildCoverImage(tr.cover, data.rasterMeta);
+      await map.setRaster("cover", img, overlays.cover);
+      void map.setOverlays(overlays);
+      raster.cover = "ready";
+      noteOff();
+    } catch (err) {
+      raster.cover = "error";
+      note("Vrste zemljišta se nisu učitale.", 9000);
       console.error(err);
     }
   }
@@ -768,14 +877,6 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     }
   }
 
-  $("viewsw").addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-view]");
-    if (!b) return;
-    const v = b.dataset.view as View;
-    $("viewsw").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    void map.setView(v).then(legend);
-    if (v === "raster") void ensureYield();
-  });
   $("basesw").addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-base]");
     if (!b) return;
@@ -784,15 +885,25 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     void map.setBase(baseMode);
     note(`Podloga: ${BASE_CREDIT[baseMode]}.`, 3500);
   });
-  $("layers").addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-ov]");
-    if (!b) return;
+  const toggleOverlay = (b: HTMLElement): void => {
     const key = b.dataset.ov as keyof Overlays;
     overlays[key] = !overlays[key];
-    b.setAttribute("aria-pressed", String(overlays[key]));
+    root.querySelectorAll<HTMLElement>(`[data-ov="${key}"]`).forEach((x) => x.setAttribute("aria-pressed", String(overlays[key])));
     if (key === "slope" && overlays.slope) void ensureSlope();
+    if (key === "cover" && overlays.cover) void ensureCover();
+    if (key === "yield" && overlays.yield) void ensureYield();
     void map.setOverlays(overlays);
+    // switching the cells back on plays the wave again from the selected place
+    if (key === "lit" && overlays.lit) { const s = pickedOf(selectedId); if (s) sweep(s.lon, s.lat); }
     legend();
+  };
+  $("layers").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-ov]");
+    if (b) toggleOverlay(b);
+  });
+  $("viewsw").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-ov]");
+    if (b) toggleOverlay(b);
   });
   $("monthsel").addEventListener("change", () => {
     monthManual = true;
@@ -834,7 +945,6 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     $("cantsee").innerHTML = ex.cannotSee.map((t) => `<li>${esc(t)}</li>`).join("");
   }
 
-  void map.setView("raster");
   recompute();
   void ensureYield();
   // the composition fades in panel by panel (opacity and transform only)
