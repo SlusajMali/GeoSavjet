@@ -1,48 +1,52 @@
-// The Voda tool: map, layer switches, municipality / lake / river pickers, the month-by-month chart of one lake,
-// and the plain explanation. Everything is computed here in the browser from the files under public/data/water.
-import { lakeState, type LakeSeries } from "../../analysis/water";
-import { explainLake } from "../../explain/water";
-import { renderChart, chartCaption } from "./chart";
-import { loadWater, type LakeMeta, type WaterData } from "./data";
-import { WaterMap, type LakeColour, type LayerKey } from "./map";
-import {
-  METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthsOf, plural,
-  readingAt, readingSentence, reasonText, type Metric, type Reading, type Standing,
-} from "./model";
+// The Voda tool: one map of all monitored waters (lakes, river stretches, the sea off six coastal municipalities) plus every named
+// river of OpenStreetMap, a month slider, the status of the chosen water against its OWN history, a municipality level, free web
+// APIs as context and a small "Javi opažanje" demo block. Everything is computed here in the browser from public/data/water.
+import { statusAt, type BodyType, type Metric, type Status } from "../../analysis/waterstatus";
+import { CONFIDENCE_LABEL, DISCLAIMER, METRIC_NOTE, cannotSee, confidenceText, danaVedrih, runText, statusHeadline } from "../../explain/waterbody";
+import { namedWater, rainMonth, rainRecent, searchPlace, seaNow, SEA_POINTS, type ApiResult, type OsmWater, type Place } from "./api";
+import { ATTRIBUTION_SAT, ATTRIBUTION_VECTOR } from "./basemap";
+import { chartCaption, renderChart } from "./chart";
+import { loadWater, type Body, type RiverEntry, type WaterData } from "./data";
+import { CATEGORIES, exportText, loadObservations, mailtoHref, makeObservation, saveObservations, type CategoryId } from "./feedback";
+import { bboxOf, WaterMap, type BodyColour, type LayerKey } from "./map";
+import { METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthsOf, plural, type Reading, type Standing } from "./model";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const comma = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
 
-const METRICS: Metric[] = ["ndci", "red", "ext"];
-const METRIC_HINT: Record<Metric, string> = {
-  ndci: "Odnos crvenog i crveno-rubnog kanala. Samo pokazatelj hlorofila-a, nije kalibrisan.",
-  red: "Refleksija crvenog kanala nad vodom. Samo pokazatelj mutnoće, nije kalibrisan.",
-  ext: "Koliki dio okvira oko jezera satelit vidi kao vodu, u km².",
-};
+type Kind = "all" | BodyType;
+type Tab = "stanje" | "spisak" | "ne-vidi" | "javi";
+const KINDS: { id: Kind; label: string }[] = [{ id: "all", label: "Sve" }, { id: "lake", label: "Jezera" }, { id: "river", label: "Rijeke" }, { id: "sea", label: "More" }];
+const TABS: { id: Tab; label: string }[] = [{ id: "stanje", label: "Stanje" }, { id: "spisak", label: "Spisak i mjesta" }, { id: "ne-vidi", label: "Šta satelit ne vidi" }, { id: "javi", label: "Javi opažanje" }];
 
 interface LayerDef { key: LayerKey; label: string; chip: "real" | "est"; chipText: string; note: string; on: boolean }
 const LAYERS: LayerDef[] = [
-  { key: "lakes", label: "Praćena jezera", chip: "real", chipText: "stvarni podaci", note: "Sentinel-2, boja prati odabrani pokazatelj", on: true },
+  { key: "monitored", label: "Praćene vode", chip: "real", chipText: "stvarni podaci", note: "Sentinel-2, boja prati izabrani pokazatelj", on: true },
   { key: "occurrence", label: "Koliko je dugo voda tu", chip: "real", chipText: "stvarni podaci", note: "JRC, Landsat 1984 do 2021, ne današnje stanje", on: true },
   { key: "rivers", label: "Rijeke", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
-  { key: "streams", label: "Potoci", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno, od većeg zuma", on: false },
+  { key: "streams", label: "Potoci", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, od većeg zuma", on: false },
   { key: "bodies", label: "Jezera i bare", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
   { key: "reservoirs", label: "Akumulacije", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
   { key: "wetlands", label: "Močvare", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: false },
-  { key: "hydro", label: "Protok velikih tokova", chip: "est", chipText: "procjena", note: "HydroRIVERS, modelirani prosjek, debljina prati protok", on: false },
+  { key: "hydro", label: "Protok velikih tokova", chip: "est", chipText: "procjena", note: "HydroRIVERS, modelirani prosjek", on: false },
 ];
 
 interface State {
   metric: Metric;
   month: string;
   muni: string;
-  lake: string;
+  kind: Kind;
+  body: string;
   river: string;
+  tab: Tab;
   range: "36" | "all";
+  q: string;
 }
 
-export async function initTool(shell: { watch(root?: ParentNode): void; scrollTo(t: string | HTMLElement): void; lenis: { scrollTo(t: HTMLElement, o: { offset: number; duration: number }): void } | null }) {
-  const root = $("#karta");
+type Shell = { watch(root?: ParentNode): void; scrollTo(t: string | HTMLElement): void; lenis: { scrollTo(t: HTMLElement, o: { offset: number; duration: number }): void } | null };
+
+export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: number) => void = () => undefined) {
   const status = $("#tool-status");
   let data: WaterData;
   try {
@@ -52,258 +56,451 @@ export async function initTool(shell: { watch(root?: ParentNode): void; scrollTo
     status.textContent = `Podaci o vodama se nisu učitali (${(e as Error).message}). Osvježite stranicu ili pokušajte kasnije.`;
     return;
   }
-  const { lakes, series, index, summary, boundaries } = data;
-  const months = monthsOf([...series.values()]);
+  const { bodies, index, summary, boundaries } = data;
+  const months = monthsOf(bodies.map((b) => b.series));
   const last = summary.to && months.includes(summary.to) ? summary.to : months[months.length - 1];
   const muniName = new Map(boundaries.features.map((f) => [f.properties.slug, f.properties.name]));
-  const lakeOf = (id: string) => lakes.find((l) => l.id === id) as LakeMeta | undefined;
-  const lakeMunis = (id: string) => index.lakeMunicipalities[id] ?? [];
-  const lakesIn = (slug: string) => lakes.filter((l) => lakeMunis(l.id).includes(slug)).map((l) => l.id);
   const muniList = [...muniName.entries()].sort((a, b) => a[1].localeCompare(b[1], "bs"));
+  const bodyOf = (id: string) => bodies.find((b) => b.id === id);
+  const bodyOfRiver = (name: string) => bodies.find((b) => b.type === "river" && b.river === name);
+  const st: State = { metric: "ndci", month: last, muni: "", kind: "all", body: "", river: "", tab: "stanje", range: "36", q: "" };
+  const metricsFor = (b?: Body): Metric[] => (b && b.type !== "lake" ? ["ndci", "red"] : ["ndci", "red", "ext"]);
+  const hasExt = bodies.some((b) => b.type === "lake");
 
-  const st: State = { metric: "ndci", month: last, muni: "", lake: "", river: "", range: "36" };
-
-  // ---------------------------------------------------------------- markup of the dynamic parts
+  // ---------------------------------------------------------------- static markup
   const mapEl = $("#map");
-  const map = new WaterMap(mapEl, boundaries, lakes, data.occ, {
-    onLake: (id) => setLake(id, true),
+  let basemapState: string = "loading";
+  const attr = $("#attr");
+  const drawAttr = () => {
+    const sat = map.basemap?.satellite;
+    attr.textContent = basemapState === "ok" || sat ? (sat ? ATTRIBUTION_SAT : ATTRIBUTION_VECTOR) : basemapState === "failed" ? "Podloga nije dostupna, prikazane su samo naše vode i granice." : "";
+  };
+  const map: WaterMap = new WaterMap(mapEl, boundaries, bodies, data.occ, {
+    onBody: (id) => setBody(id, true),
     onRiver: (n) => setRiver(n),
     onMuni: (s) => setMuni(s),
-  });
+  }, (s) => { basemapState = s; drawAttr(); });
 
+  $("#kinds").innerHTML = KINDS.map((k) => `<button type="button" role="radio" class="seg-b" data-kind="${k.id}" aria-checked="${k.id === st.kind}">${k.label}</button>`).join("");
   $("#sel-muni").innerHTML = `<option value="">Cijela Crna Gora</option>` + muniList.map(([s, n]) => `<option value="${s}">${esc(n)}</option>`).join("");
-  $("#sel-lake").innerHTML = `<option value="">Nijedno</option>` + lakes.map((l) => `<option value="${l.id}">${esc(l.label)}</option>`).join("");
   $("#layers").innerHTML = LAYERS.map((l) => `<li><label class="sw"><input type="checkbox" data-layer="${l.key}"${l.on ? " checked" : ""}><span class="box" aria-hidden="true"></span><span class="sw-t"><b>${l.label}</b><i>${l.note}</i></span><span class="chip sm ${l.chip}">${l.chipText}</span></label></li>`).join("");
-  $("#metrics").innerHTML = METRICS.map((m) => `<button type="button" role="radio" class="seg-b" data-metric="${m}" aria-checked="${m === st.metric}">${METRIC_LABEL[m]}</button>`).join("");
+  $("#legend-sw").innerHTML = STANDING_ORDER.map((s) => `<li><span class="lg-box" style="background:${STANDING_COLOUR[s]}"></span><span data-lg="${s}"></span></li>`).join("") + `<li><span class="lg-box none"></span><span>nema vrijednosti ili poređenja</span></li>`;
   const slider = $<HTMLInputElement>("#month");
   slider.max = String(months.length - 1);
   slider.value = String(months.indexOf(st.month));
-  $("#legend-sw").innerHTML = STANDING_ORDER.map((s) => `<li><span class="lg-box" style="background:${STANDING_COLOUR[s]}"></span><span data-lg="${s}"></span></li>`).join("") +
-    `<li><span class="lg-box none"></span><span>nema poređenja ili vrijednosti</span></li>`;
-  if (data.worst) $("#worst-tag").hidden = false;
-  const NAMES: Record<string, string> = { buljarica: "Buljarica", bilecko: "Bilećko jezero" };
-  $("#excluded").textContent = "Nisu obuhvaćeni: " + summary.excluded.map((x) => `${NAMES[x.id] ?? x.id}, ${x.reason.replace(/ Nije obuhvaćeno\.$/, "").replace(/^(.)/, (c) => c.toLowerCase())}`).join(" ");
-
-  const riverSel = $<HTMLSelectElement>("#sel-river");
-  const fillRivers = () => {
-    const list = index.rivers.filter((r) => !st.muni || r.m.includes(st.muni));
-    riverSel.innerHTML = `<option value="">Nijedna</option>` + list.map((r) => `<option value="${esc(r.n)}">${esc(r.n)} (${String(r.km).replace(".", ",")} km)</option>`).join("");
-    riverSel.value = list.some((r) => r.n === st.river) ? st.river : "";
-  };
+  $("#tabs").innerHTML = TABS.map((t) => `<button type="button" role="tab" class="mini" data-tab="${t.id}" aria-selected="${t.id === st.tab}">${t.label}</button>`).join("");
+  $("#cannot").innerHTML = cannotSee("lake").slice(0, 2).concat(cannotSee("river").slice(0, 2), cannotSee("sea").slice(0, 2), cannotSee("sea").slice(3)).map((t) => `<li>${esc(t)}</li>`).join("");
 
   // ---------------------------------------------------------------- derived views
-  const seriesOf = (id: string): LakeSeries | undefined => series.get(id);
+  const statusOf = (b: Body, metric = st.metric): Status => statusAt(b.series, st.month, metric);
+  const word = (metric: Metric, s: Status) =>
+    s.reading.value === null ? "nema snimka" : s.direction === "nema" ? "nema poređenja" : s.direction === "uobicajeno" ? "uobičajeno" : `${STANDING_SHORT[metric][s.reading.standing as Exclude<Standing, "nema_poredenja">]} nego obično`;
 
-  const standings = () => {
-    const out = new Map<string, LakeColour & { r: Reading }>();
-    for (const l of lakes) {
-      const s = seriesOf(l.id);
-      if (!s) continue;
-      const r = readingAt(s, st.month, st.metric);
-      const text = r.value === null ? `nema vrijednosti (${reasonText(r.reason)})` : r.standing === "nema_poredenja" ? `${fmt(st.metric, r.value)}, nema poređenja` : r.standing === "uobicajeno" ? `${fmt(st.metric, r.value)}, uobičajeno za ovo doba godine` : `${fmt(st.metric, r.value)}, ${STANDING_SHORT[st.metric][r.standing]} nego obično`;
-      out.set(l.id, { standing: r.standing, text, r });
+  const colours = () => {
+    const out = new Map<string, BodyColour>();
+    for (const b of bodies) {
+      const s = statusOf(b);
+      const r = s.reading;
+      const text = r.value === null ? "nema snimka" : `${fmt(st.metric, r.value)}, ${word(st.metric, s)}`;
+      out.set(b.id, { standing: r.standing, text });
     }
     return out;
   };
 
   const drawLegend = () => {
-    document.querySelectorAll<HTMLElement>("[data-lg]").forEach((e) => {
-      const s = e.dataset.lg as Exclude<Standing, "nema_poredenja">;
-      e.textContent = STANDING_SHORT[st.metric][s];
-    });
+    document.querySelectorAll<HTMLElement>("[data-lg]").forEach((e) => { e.textContent = STANDING_SHORT[st.metric][e.dataset.lg as Exclude<Standing, "nema_poredenja">]; });
     $("#legend-title").textContent = `${METRIC_LABEL[st.metric]}, ${monthLabel(st.month)}`;
   };
 
-  const drawSummary = () => {
-    const box = $("#muni-sum");
-    if (!st.muni) {
-      box.innerHTML = `<span>Cijela Crna Gora: ${plural(lakes.length - (data.worst ? 3 : 0), "praćeno jezero", "praćena jezera", "praćenih jezera")}. Izaberite opštinu da vidite samo njene vode.</span>`;
-      return;
-    }
-    const s = index.municipalities[st.muni];
-    const here = lakesIn(st.muni).map((id) => lakeOf(id)!.label);
-    box.innerHTML = `<span><b>${esc(muniName.get(st.muni) ?? st.muni)}</b>: u OpenStreetMap-u ${String(s.rivers_km).replace(".", ",")} km rijeka, ${String(s.streams_km).replace(".", ",")} km potoka i ${plural(s.bodies, "vodno tijelo", "vodna tijela", "vodnih tijela")}. ${here.length ? `Praćena jezera: ${esc(here.join(", "))}.` : "Nema jezera među deset praćenih."}</span> <span class="chip sm est">procjena, OSM je nepotpun</span>`;
+  const inMuni = (b: Body) => !st.muni || b.m.includes(st.muni);
+  const visibleBodies = () => {
+    const q = st.q.trim().toLowerCase();
+    return bodies.filter((b) => (st.kind === "all" || b.type === st.kind) && inMuni(b) && (!q || b.label.toLowerCase().includes(q) || b.region.toLowerCase().includes(q)));
+  };
+  const monitoredNames = new Set(bodies.filter((b) => b.river).map((b) => b.river!));
+  const osmRivers = () => {
+    const q = st.q.trim().toLowerCase();
+    if (st.kind === "lake" || st.kind === "sea") return [] as RiverEntry[];
+    if (st.kind === "all" && !st.muni && q.length < 2) return [];
+    return index.rivers.filter((r) => !monitoredNames.has(r.n) && (!st.muni || r.m.includes(st.muni)) && (!q || r.n.toLowerCase().includes(q)));
   };
 
-  const drawFocus = () => {
-    const host = $("#focus-body");
-    const cols = standings();
-    if (!st.lake) {
-      host.innerHTML = `<p class="lead">Izaberite jezero na karti ili u izborniku, pa ćete vidjeti poređenje s njegovom vlastitom istorijom i koliko su podaci pouzdani. Ispod je pregled svih jezera za ${monthLabel(st.month)}</p>
-      <ul class="ov" aria-label="Pregled jezera">${lakes.map((l) => {
-        const c = cols.get(l.id)!;
-        const r = c.r;
-        const word = r.value === null ? `nema vrijednosti, ${reasonText(r.reason)}` : r.standing === "nema_poredenja" ? "nema poređenja, premalo istorije" : r.standing === "uobicajeno" ? "uobičajeno za ovo doba godine" : `${STANDING_SHORT[st.metric][r.standing]} nego obično`;
-        const days = r.rec ? (st.metric === "ext" ? r.rec.sceneExt : r.rec.sceneNdci) : 0;
-        return `<li><button type="button" class="ov-row" data-lake="${l.id}"><span class="lg-box${c.standing === "nema_poredenja" ? " none" : ""}" style="background:${c.standing === "nema_poredenja" ? "transparent" : STANDING_COLOUR[c.standing]}"></span><span class="ov-n">${esc(l.label)}<i>${esc(l.kind)}</i></span><span class="ov-v mono">${r.value === null ? "-" : fmt(st.metric, r.value)}</span><span class="ov-s">${esc(word)}</span><span class="ov-d mono">${days ? plural(days, "vedar dan", "vedra dana", "vedrih dana") : "bez vedrih dana"}</span></button></li>`;
-      }).join("")}</ul>`;
-      return;
+  // ---------------------------------------------------------------- list (panel C)
+  let osmShown = 80;
+  let live: { muni: string; res: ApiResult<OsmWater[]> | "loading" } | null = null;
+  let placeRes: { q: string; res: ApiResult<Place[]> | "loading" } | null = null;
+  const typeWord = (b: Body) => (b.type === "sea" ? "more uz opštinu" : b.type === "river" ? `rijeka${b.length_km ? `, ${comma(b.length_km)} km u OSM-u` : ""}` : b.kind);
+  const bodyRow = (b: Body) => {
+    const s = statusOf(b);
+    const none = s.reading.standing === "nema_poredenja";
+    return `<button type="button" class="row" data-body="${b.id}"${b.id === st.body ? ' aria-current="true"' : ""}><span class="lg-box${none ? " none" : ""}" style="background:${none ? "transparent" : STANDING_COLOUR[s.reading.standing]}"></span><b>${esc(b.label)}</b><i>${esc(typeWord(b))}, ${esc(word(st.metric, s))}</i></button>`;
+  };
+  const drawListInner = () => {
+    const vb = visibleBodies();
+    const rv = osmRivers();
+    const parts: string[] = [];
+    if (placeRes) {
+      const r = placeRes.res;
+      parts.push(`<p class="lh">Mjesta (Photon, uživo)</p>`);
+      if (r === "loading") parts.push(`<p class="note">Tražim...</p>`);
+      else if (!r.ok) parts.push(`<p class="note">Traženje mjesta trenutno ne radi (${esc(r.why)}). Spisak voda iz naših datoteka radi dalje.</p>`);
+      else if (!r.data.length) parts.push(`<p class="note">Nema rezultata u Crnoj Gori.</p>`);
+      else parts.push(r.data.map((p, i) => `<button type="button" class="row osm" data-place="${i}"><span class="lg-box none"></span><b>${esc(p.name)}</b><i>${esc(p.detail || "mjesto")}</i></button>`).join(""));
     }
-    const l = lakeOf(st.lake)!;
-    const s = seriesOf(l.id)!;
-    const ex = explainLake(lakeState(s), l.kind);
-    const r = readingAt(s, st.month, st.metric);
-    const real = (t: string) => `<span class="chip sm real">${t}</span>`;
-    host.innerHTML = `<div class="fg">
-      <div class="fg-a">
-        <h3 class="fh">${esc(l.label)}</h3>
-        <p class="fm mono">${esc(l.kind)}, ${esc(l.region)}, ${String(l.area_km2).replace(".", ",")} km² <span class="chip sm est">oblik obale: OSM</span></p>
-        <h4>Izabrani mjesec</h4>
-        <p class="fp">${esc(readingSentence(st.metric, r))} ${r.value !== null ? real("stvarni podaci") : ""} ${r.standing !== "nema_poredenja" && r.value !== null ? '<span class="chip sm est">procjena</span>' : ""}</p>
-        <h4>Najnovije stanje</h4>
-        <p class="fp"><b>${esc(ex.headline)}</b></p>
-        <ul class="fl">${ex.lines.map((x) => `<li>${esc(x.text)} <span class="chip sm ${x.label === "stvarni podaci" ? "real" : "est"}">${x.label}</span></li>`).join("")}</ul>
-      </div>
-      <div class="fg-b">
-        <h4>Koliko su podaci pouzdani</h4>
-        <p class="fp">${esc(ex.confidence)}</p>
-        ${ex.notes.length ? `<ul class="fl plain">${ex.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-        <h4>Šta satelit ne vidi na ovom jezeru</h4>
-        <ul class="fl plain">${ex.cannotSee.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
-        <p class="fp disc">${esc(ex.disclaimer)}</p>
-      </div></div>`;
+    const groups: Array<[string, Body[]]> = [["More", vb.filter((b) => b.type === "sea")], ["Jezera", vb.filter((b) => b.type === "lake")], ["Rijeke sa satelitskim pokazateljem", vb.filter((b) => b.type === "river")]];
+    for (const [h, list] of groups) if (list.length) parts.push(`<p class="lh">${h} (${list.length})</p>${list.map(bodyRow).join("")}`);
+    if (rv.length) {
+      parts.push(`<p class="lh">Ostali tokovi iz OpenStreetMap-a (${rv.length}), samo tok bez pokazatelja</p>`);
+      parts.push(rv.slice(0, osmShown).map((r) => `<button type="button" class="row osm" data-river="${esc(r.n)}"${r.n === st.river && !st.body ? ' aria-current="true"' : ""}><span class="lg-box none"></span><b>${esc(r.n)}</b><i>${r.t === "r" ? "rijeka" : "potok"}, ${comma(r.km)} km</i></button>`).join(""));
+      if (rv.length > osmShown) parts.push(`<button type="button" class="mini" id="more-osm" style="margin:8px 6px">Prikaži još ${Math.min(120, rv.length - osmShown)}</button>`);
+    }
+    if (st.muni && st.kind !== "river" && st.kind !== "sea") {
+      const l = live && live.muni === st.muni ? live.res : null;
+      if (l === "loading") parts.push(`<p class="note">Učitavam imenovana vodna tijela iz OpenStreetMap-a...</p>`);
+      else if (l && l.ok) {
+        const have = new Set(bodies.map((b) => b.label.toLowerCase()));
+        const extra = l.data.filter((w) => !have.has(w.name.toLowerCase()));
+        parts.push(`<p class="lh">Ostala imenovana vodna tijela, OSM uživo (${extra.length})</p>`);
+        parts.push(extra.map((w, i) => `<button type="button" class="row osm" data-live="${i}"><span class="lg-box none"></span><b>${esc(w.name)}</b><i>${esc(w.kind)}, bez satelitskog pokazatelja</i></button>`).join("") || `<p class="note">Nema dodatnih imenovanih voda.</p>`);
+      } else if (l && !l.ok) parts.push(`<p class="note">OpenStreetMap trenutno ne odgovara (${esc(l.why)}). Prikazano je ono što imamo u svojim datotekama.</p>`);
+      else parts.push(`<button type="button" class="mini" id="load-live" style="margin:10px 6px">Dopuni imenovanim vodama iz OSM-a (uživo)</button>`);
+    }
+    if (!parts.length) parts.push(`<p class="note">Nema voda za ovaj izbor. Probajte drugu opštinu ili vrstu.</p>`);
+    const host = document.getElementById("list");
+    if (!host) return;
+    const top = host.scrollTop;
+    host.innerHTML = parts.join("");
+    host.scrollTop = top;
+  };
+  /** a small line of the last 36 months of the chosen indicator, drawn from the real series (gaps stay gaps) */
+  const spark = (b: Body) => {
+    const ms = b.series.months.slice(-36);
+    const vals = ms.map((r) => r[st.metric]);
+    const nums = vals.filter((v): v is number => v !== null);
+    if (nums.length < 2) return `<svg viewBox="0 0 160 30" aria-hidden="true"><text x="0" y="20" class="tick" fill="#B9C6CF" font-size="10">nema niza vrijednosti</text></svg>`;
+    const lo = Math.min(...nums), hi = Math.max(...nums), rg = hi - lo || 1;
+    const x = (i: number) => (i / (ms.length - 1)) * 158 + 1, y = (v: number) => 27 - ((v - lo) / rg) * 24;
+    let d = "", pen = false, lastX = 0, lastY = 0;
+    vals.forEach((v, i) => { if (v === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; lastX = x(i); lastY = y(v); });
+    return `<svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><path class="spark" d="${d}"/><circle class="spark-now" cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="2.2"/></svg>`;
+  };
+  const drawTiles = () => {
+    const vb = visibleBodies();
+    $("#tiles").innerHTML = vb.map((b) => {
+      const s = statusOf(b);
+      const none = s.reading.standing === "nema_poredenja";
+      return `<button type="button" class="tile" data-body="${b.id}"${b.id === st.body ? ' aria-current="true"' : ""}><b>${esc(b.type === "sea" ? b.label.replace(/^More: /, "More, ") : b.label)}</b>${spark(b)}<span class="lg-box${none ? " none" : ""}" style="background:${none ? "transparent" : STANDING_COLOUR[s.reading.standing]}"></span><i>${esc(word(st.metric, s))}</i></button>`;
+    }).join("") || `<p class="note">Nema voda za ovaj izbor.</p>`;
+    $("#list-sum").textContent = `${plural(vb.length, "praćena voda", "praćene vode", "praćenih voda")} sa satelitskim nizom${st.muni ? `, ${muniName.get(st.muni)}` : ""}${st.kind !== "all" ? `, samo ${KINDS.find((k) => k.id === st.kind)!.label.toLowerCase()}` : ""}`;
+    const host = $("#tiles");
+    const cur = host.querySelector<HTMLElement>("[aria-current]");
+    if (cur) host.scrollLeft = Math.max(0, cur.offsetLeft - host.clientWidth / 2 + cur.offsetWidth / 2);
+  };
+  const drawList = () => { drawTiles(); drawListInner(); };
+
+  // ---------------------------------------------------------------- detail (panel B)
+  let ctxToken = 0;
+  const bodyMuniText = (b: Body) => b.m.map((s) => muniName.get(s) ?? s).join(", ");
+  const real = (t: string, cls = "real") => `<span class="chip sm ${cls}">${t}</span>`;
+
+  const overviewHtml = () => {
+    const tally = { gore: 0, dolje: 0, uobicajeno: 0, nema: 0 };
+    for (const b of bodies) { const s = statusOf(b); if (s.reading.value === null) tally.nema++; else tally[s.direction === "nema" ? "nema" : s.direction]++; }
+    const nl = bodies.filter((b) => b.type === "lake").length, nr = bodies.filter((b) => b.type === "river").length, ns = bodies.filter((b) => b.type === "sea").length;
+    return `<p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. U <b>${monthLabel(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.</p>
+      <p class="disc">${esc(METRIC_NOTE[st.metric])} ${real("stvarni podaci")} ${real("procjena", "est")}</p>`;
   };
 
-  // ---------------------------------------------------------------- chart strip
-  const strip = $("#strip");
-  const chartHost = $("#chart");
-  const cap = $("#chart-cap");
+  const osmRiverHtml = (name: string) => {
+    const r = index.rivers.find((x) => x.n === name);
+    if (!r) return overviewHtml();
+    return `<header class="bh"><div><h2 class="bt">${esc(name)}</h2><p class="bm mono">${r.t === "r" ? "rijeka" : "potok"} · ${comma(r.km)} km u OpenStreetMap-u · ${esc(r.m.map((s) => muniName.get(s) ?? s).join(", "))}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      <p class="stat">Za ovaj tok nema satelitskog pokazatelja.</p>
+      <p class="empty-t">Tačka satelitskog snimka je 10 m, a ovaj tok je prema našim provjerama preuzak da bi se voda odvojila od obale i sjenke. Prikazan je samo njegov tok iz OpenStreetMap-a ${real("stvarni podaci")}, koji je volonterski i može imati rupe.</p>
+      <div class="ctx" id="ctx"><p>Učitavam padavine...</p></div>`;
+  };
+
+  const bodyHtml = (b: Body) => {
+    const s = statusOf(b);
+    const r = s.reading;
+    const type = b.type;
+    const size = type === "river" ? `${comma(b.length_km ?? 0)} km toka u OSM-u` : type === "sea" ? `obalna linija ${comma(b.coast_km ?? 0)} km` : `${comma(b.area_km2, b.area_km2 < 1 ? 2 : 1)} km²`;
+    const caution = confidenceText(type, s).split("Razlog za oprez: ")[1];
+    return `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)} · ${size}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      <p class="stat">${esc(statusHeadline(type === "sea" ? "ovo more" : type === "river" ? "ovu rijeku" : "ovo jezero", st.metric, s))} ${r.value !== null ? real("stvarni podaci") : ""} ${r.standing !== "nema_poredenja" && r.value !== null ? real("procjena", "est") : ""}</p>
+      ${runText(s) ? `<p class="run">${esc(runText(s)!)}</p>` : ""}
+      <div class="chart" id="chart"></div>
+      <p class="chart-cap mono" id="chart-cap" aria-live="polite"></p>
+      <p class="chart-note"><span class="key line"></span>mjesečna vrijednost, prekid znači da nema upotrebljivog snimka <span class="key band"></span>uobičajeni raspon, 10. do 90. percentil ranijih godina <span class="key pick"></span>izabrani mjesec <button type="button" class="mini" id="range-toggle" aria-pressed="${st.range === "all"}">${st.range === "all" ? "Zadnjih 36 mjeseci" : "Cijela istorija od 2019."}</button></p>
+      <p class="conf"><b>Pouzdanost: ${CONFIDENCE_LABEL[s.confidence]}.</b> ${r.value !== null ? `${esc(danaVedrih(s.obs))} u ovom mjesecu, ${r.baselineN} ranijih vrijednosti za isto doba godine${s.cov !== null ? `, ${Math.round(s.cov * 100)} % površine vidljivo` : ""}.` : ""}</p>
+      ${caution ? `<p class="conf">Razlog za oprez: ${esc(caution)}</p>` : ""}
+      <div class="ctx" id="ctx"><p>Učitavam kontekst (vrijeme i more)...</p></div>
+      <p class="disc">${esc(METRIC_NOTE[st.metric])}</p>`;
+  };
+
+  const neVidiHtml = (b?: Body) => {
+    const type: BodyType = b?.type ?? "lake";
+    return `<p class="stat">${b ? `Šta satelit ne vidi: ${esc(b.label)}` : "Šta satelit ne vidi"}</p>
+      <ul class="fl">${cannotSee(type).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p class="disc">${esc(DISCLAIMER)}</p>`;
+  };
+
+  // ---- Javi opažanje (demo, browser only)
+  let observations = loadObservations();
+  let formMsg = { text: "", bad: false };
+  const javiHtml = (b?: Body) => {
+    const opts = bodies.map((x) => `<option value="${x.id}"${x.id === (b?.id ?? st.body) ? " selected" : ""}>${esc(x.label)}</option>`).join("");
+    const list = observations.map((o) => `<li><span><b>${esc(o.bodyLabel)}</b>, ${monthLabel(o.month)}${CATEGORIES.find((c) => c.id === o.category) ? `, ${CATEGORIES.find((c) => c.id === o.category)!.label}` : ""}<br>${esc(o.text)}</span><button type="button" class="mini" data-del="${o.id}">Obriši</button></li>`).join("");
+    return `<p class="demo-t"><span class="chip sm demo">demo</span> Još nema servera: opažanje ostaje samo u vašem pregledniku, a vi ga možete kopirati ili poslati mejlom projektu. Nije laboratorijski nalaz i ne provjerava se.</p>
+      <form class="form" id="obs-form" autocomplete="off">
+        <div class="two"><div><label for="o-body">Voda</label><select id="o-body"><option value="">Izaberite...</option>${opts}</select></div>
+        <div><label for="o-month">Mjesec</label><input id="o-month" type="month" min="2019-01" max="${last}" value="${st.month}"></div></div>
+        <div><label for="o-cat">Vrsta opažanja (nije obavezno)</label><select id="o-cat"><option value="">bez vrste</option>${CATEGORIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join("")}</select></div>
+        <div><label for="o-text">Šta ste vidjeli</label><textarea id="o-text" maxlength="600" placeholder="Opišite vodu, mjesto i vrijeme, bez ličnih podataka."></textarea></div>
+        <div class="btns"><button class="btn" type="submit">Sačuvaj u pregledniku</button></div>
+        <p class="msg${formMsg.bad ? " bad" : ""}" role="status" id="o-msg">${esc(formMsg.text)}</p>
+      </form>
+      ${observations.length ? `<h3 class="stat" style="margin-top:12px">Vaša opažanja (${observations.length})</h3><ul class="obs">${list}</ul>
+      <div class="btns" style="margin-top:10px"><button type="button" class="mini" id="o-copy">Kopiraj tekst</button><a class="mini" id="o-mail" href="${esc(mailtoHref(observations))}">Otvori u mejlu</a></div>` : ""}`;
+  };
+
+  const drawDetail = () => {
+    const host = $("#detail");
+    const b = st.body ? bodyOf(st.body) : undefined;
+    document.querySelectorAll<HTMLElement>("[data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === st.tab)));
+    if (st.tab === "spisak") { host.innerHTML = `<div id="list"></div>`; drawListInner(); return; }
+    if (st.tab === "ne-vidi") { host.innerHTML = neVidiHtml(b); return; }
+    if (st.tab === "javi") { host.innerHTML = javiHtml(b); return; }
+    host.innerHTML = b ? bodyHtml(b) : st.river ? osmRiverHtml(st.river) : overviewHtml();
+    if (b) drawChart(b);
+    const c = b ? { lon: b.centre[0], lat: b.centre[1], sea: b.type === "sea", id: b.id } : st.river ? riverCentre(st.river) : null;
+    if (c) void loadContext(c);
+  };
+  const riverCentre = (name: string) => {
+    const r = index.rivers.find((x) => x.n === name)!;
+    return { lon: (r.bb[0] + r.bb[2]) / 2, lat: (r.bb[1] + r.bb[3]) / 2, sea: false, id: name };
+  };
+
   let hoverRead: Reading | null = null;
-  const drawStrip = () => {
-    const l = st.lake ? lakeOf(st.lake) : undefined;
-    strip.hidden = !l;
-    document.body.classList.toggle("has-lake", !!l);
-    map.bottomPad = l ? 310 : 90;
-    if (!l) return;
-    const s = seriesOf(l.id)!;
-    $("#strip-t").textContent = l.label;
-    $("#strip-s").textContent = `${METRIC_LONG[st.metric]}, mjesečno`;
-    const all = s.months.map((r) => r.m);
+  const drawChart = (b: Body) => {
+    const host = document.getElementById("chart");
+    if (!host) return;
+    const all = b.series.months.map((r) => r.m);
     let vis = all;
-    if (st.range === "36") {
-      vis = all.slice(-36);
-      if (!vis.includes(st.month)) vis = all;
-    }
-    $("#range-36").setAttribute("aria-pressed", String(vis.length <= 36));
-    $("#range-all").setAttribute("aria-pressed", String(vis.length > 36));
-    renderChart(chartHost, {
-      series: s, metric: st.metric, months: vis, selected: st.month,
+    if (st.range === "36") { vis = all.slice(-36); if (!vis.includes(st.month)) vis = all; }
+    renderChart(host, {
+      series: b.series, metric: st.metric, months: vis, selected: st.month, height: 150,
       onPick: (m) => setMonth(m),
-      onHover: (r) => { hoverRead = r; drawCaption(); },
+      onHover: (r) => { hoverRead = r; drawCaption(b); },
     });
-    drawCaption();
+    drawCaption(b);
   };
-  const drawCaption = () => {
-    const l = st.lake ? lakeOf(st.lake) : undefined;
-    if (!l) return;
-    const r = hoverRead ?? readingAt(seriesOf(l.id)!, st.month, st.metric);
-    cap.textContent = chartCaption(st.metric, r);
+  const drawCaption = (b: Body) => {
+    const el = document.getElementById("chart-cap");
+    if (el) el.textContent = hoverRead ? chartCaption(st.metric, hoverRead) : chartCaption(st.metric, statusOf(b).reading);
   };
+
+  /** Context from free web APIs. Never blocks, never changes the satellite status, always labelled with its source. */
+  async function loadContext(c: { lon: number; lat: number; sea: boolean; id: string }) {
+    const token = ++ctxToken;
+    const month = st.month;
+    const put = (html: string) => { if (token === ctxToken) { const el = document.getElementById("ctx"); if (el) el.innerHTML = html; } };
+    const calm = (what: string, why: string) => `<p>${what}: trenutno nije dostupno (${esc(why)}). Satelitski podaci iznad rade i bez toga.</p>`;
+    const pt = c.sea ? (SEA_POINTS[c.id] ?? [c.lon, c.lat]) : [c.lon, c.lat];
+    const [rain, rainM, sea] = await Promise.all([rainRecent(c.lon, c.lat), rainMonth(c.lon, c.lat, month), c.sea ? seaNow(pt[0], pt[1]) : Promise.resolve(null)]);
+    const parts: string[] = [];
+    if (sea) {
+      parts.push(sea.ok
+        ? `<p>Temperatura površine mora ${sea.data.sst !== null ? `<b>${comma(sea.data.sst)} °C</b>` : "nema podatka"} (prosjek zadnjih 7 dana)${sea.data.waveMax !== null ? `, najveći talas <b>${comma(sea.data.waveMax)} m</b>` : ""}. ${real("uživo, model", "live")}<span class="src">Izvor: Open-Meteo Marine, najbliža tačka u modelu (mreža oko 5 km), nije mjerenje na plaži.</span></p>`
+        : calm("Temperatura mora i talasi", sea.why));
+    }
+    parts.push(rain.ok
+      ? `<p>Padavine u zadnjih ${rain.data.days} dana: <b>${comma(rain.data.mm)} mm</b>. ${real("uživo, model", "live")}<span class="src">Izvor: Open-Meteo, ${rain.data.from} do ${rain.data.to}.</span></p>`
+      : calm("Padavine zadnjih dana", rain.why));
+    if (rainM.ok) parts.push(`<p>Padavine u ${monthLabel(month)}: <b>${comma(rainM.data.mm, 0)} mm</b>. Jaka kiša može biti jedan od razloga više mutnoće, ali satelit to ne razdvaja od drugih uzroka. ${real("model", "est")}<span class="src">Izvor: Open-Meteo Archive.</span></p>`);
+    put(parts.join(""));
+  }
 
   // ---------------------------------------------------------------- state changes
-  const paintLakes = () => {
-    const c = standings();
-    map.setLakeColours(c);
-    return c;
+  const paint = () => {
+    map.setBodyColours(colours());
+    drawLegend();
+    $("#month-out").textContent = monthLabel(st.month);
+    slider.value = String(months.indexOf(st.month));
+    slider.setAttribute("aria-valuetext", monthLabel(st.month));
+    const allowed = metricsFor(st.body ? bodyOf(st.body) : undefined);
+    $("#metrics").innerHTML = (hasExt ? (["ndci", "red", "ext"] as Metric[]) : (["ndci", "red"] as Metric[])).map((m) => `<button type="button" role="radio" class="seg-b" data-metric="${m}" aria-checked="${m === st.metric}"${allowed.includes(m) ? "" : " disabled"}>${m === "ndci" ? "Hlorofil" : m === "red" ? "Mutnoća" : "Površina"}</button>`).join("");
+    $("#metrics").title = METRIC_LONG[st.metric];
   };
-  const render = (what: { colours?: boolean; focus?: boolean; strip?: boolean } = { colours: true, focus: true, strip: true }) => {
-    if (what.colours) {
-      paintLakes();
-      drawLegend();
-      $("#month-out").textContent = monthLabel(st.month);
-      slider.value = String(months.indexOf(st.month));
-      slider.setAttribute("aria-valuetext", monthLabel(st.month));
-      $("#metric-hint").textContent = METRIC_HINT[st.metric];
-      document.querySelectorAll<HTMLElement>(".seg-b").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.metric === st.metric)));
-    }
-    if (what.strip) drawStrip();
-    if (what.focus) drawFocus();
+  const refresh = (what: { list?: boolean; detail?: boolean } = { list: true, detail: true }) => {
+    paint();
+    if (what.list) drawTiles();
+    if (what.detail) drawDetail();
   };
 
-  function setMetric(m: Metric) { st.metric = m; render(); }
-  function setMonth(m: string) { if (months.includes(m)) { st.month = m; hoverRead = null; render(); } }
+  const ripple = (x?: number, y?: number, k = 1) => { if (x !== undefined && y !== undefined) pulse(x, y, k); };
+  const thumb = (): [number, number] => { const r = slider.getBoundingClientRect(); return [r.left + (r.width * months.indexOf(st.month)) / Math.max(1, months.length - 1), r.top + r.height / 2]; };
+  function setMetric(m: Metric) { st.metric = m; refresh(); const r = $("#metrics").getBoundingClientRect(); ripple(r.left + r.width / 2, r.top, 0.8); }
+  function setMonth(m: string) { if (months.includes(m)) { st.month = m; hoverRead = null; refresh(); ripple(...thumb(), 0.6); } }
+  function setKind(k: Kind) {
+    st.kind = k;
+    document.querySelectorAll<HTMLElement>("[data-kind]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.kind === k)));
+    osmShown = 80;
+    drawList();
+  }
   function setMuni(slug: string) {
     st.muni = slug;
     $<HTMLSelectElement>("#sel-muni").value = slug;
-    if (st.river && slug) {
-      const r = index.rivers.find((x) => x.n === st.river);
-      if (r && !r.m.includes(slug)) setRiver("", false);
-    }
-    fillRivers();
-    drawSummary();
-    map.setMuni(slug, lakesIn(slug));
-    if (st.lake && slug && !lakeMunis(st.lake).includes(slug)) setLake("", false);
+    osmShown = 80;
+    map.setMuni(slug, bodies.filter(inMuni).map((b) => b.id));
+    if (slug) { const f = boundaries.features.find((x) => x.properties.slug === slug)!; const bb = bboxOf(f); ripple(...map.clientPoint((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), 1.2); }
+    if (st.body && slug && !bodyOf(st.body)!.m.includes(slug)) setBody("", false);
+    live = null;
+    drawList();
   }
-  function setLake(id: string, fly: boolean) {
-    if (id && st.muni && !lakeMunis(id).includes(st.muni)) setMuni("");
-    st.lake = id;
+  function setBody(id: string, fly: boolean) {
+    if (id && st.muni && !bodyOf(id)!.m.includes(st.muni)) setMuni("");
+    st.body = id;
+    st.river = "";
     st.range = "36";
     hoverRead = null;
-    $<HTMLSelectElement>("#sel-lake").value = id;
-    map.selectLake(id);
-    render({ strip: true, focus: true });
+    const b = id ? bodyOf(id) : undefined;
+    if (b && !metricsFor(b).includes(st.metric)) st.metric = "ndci";
+    if (b) ripple(...map.clientPoint(b.centre[0], b.centre[1]), 1.3);
+    map.selectBody(id);
+    map.selectRiver(b?.type === "river" ? b.river! : "", undefined);
+    refresh();
     if (id && fly) {
-      map.flyToLake(id);
-      if (innerWidth <= 1000) {
-        // on a phone the chart sits under the map: bring it into view
-        const target = strip;
-        setTimeout(() => (shell.lenis ? shell.lenis.scrollTo(target, { offset: -104, duration: 1.1 }) : target.scrollIntoView({ block: "start" })), 500);
-      }
+      map.flyToBody(id);
+      if (innerWidth <= 1000) setTimeout(() => ($("#pb") as HTMLElement).scrollIntoView({ block: "start", behavior: "smooth" }), 600);
     }
   }
   function setRiver(name: string, fit = true) {
+    const mon = bodyOfRiver(name);
+    if (mon) { setBody(mon.id, true); return; }
     st.river = name;
-    riverSel.value = name;
+    st.body = "";
+    map.selectBody("");
     map.selectRiver(name, fit && name ? index.rivers.find((r) => r.n === name)?.bb : undefined);
+    refresh();
   }
+  function setTab(t: Tab) { st.tab = t; drawDetail(); }
 
   // ---------------------------------------------------------------- wiring
-  $("#metrics").addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-metric]");
-    if (b) setMetric(b.dataset.metric as Metric);
-  });
+  $("#kinds").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-kind]"); if (b) setKind(b.dataset.kind as Kind); });
+  $("#metrics").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-metric]"); if (b && !b.disabled) setMetric(b.dataset.metric as Metric); });
+  $("#tabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) setTab(b.dataset.tab as Tab); });
   slider.addEventListener("input", () => setMonth(months[Number(slider.value)]));
   $("#m-prev").addEventListener("click", () => setMonth(months[Math.max(0, months.indexOf(st.month) - 1)]));
   $("#m-next").addEventListener("click", () => setMonth(months[Math.min(months.length - 1, months.indexOf(st.month) + 1)]));
   $("#m-last").addEventListener("click", () => setMonth(last));
   $<HTMLSelectElement>("#sel-muni").addEventListener("change", (e) => setMuni((e.target as HTMLSelectElement).value));
-  $<HTMLSelectElement>("#sel-lake").addEventListener("change", (e) => setLake((e.target as HTMLSelectElement).value, true));
-  riverSel.addEventListener("change", () => setRiver(riverSel.value));
-  $("#layers").addEventListener("change", (e) => {
-    const t = e.target as HTMLInputElement;
-    if (t.dataset.layer) map.setVisible(t.dataset.layer as LayerKey, t.checked);
-  });
-  $("#range-36").addEventListener("click", () => { st.range = "36"; drawStrip(); });
-  $("#range-all").addEventListener("click", () => { st.range = "all"; drawStrip(); });
-  $("#strip-x").addEventListener("click", () => setLake("", false));
+  $("#layers").addEventListener("change", (e) => { const t = e.target as HTMLInputElement; if (t.dataset.layer) map.setVisible(t.dataset.layer as LayerKey, t.checked); });
   $("#z-in").addEventListener("click", () => map.zoomBy(1));
   $("#z-out").addEventListener("click", () => map.zoomBy(-1));
-  $("#z-all").addEventListener("click", () => { setMuni(""); setLake("", false); setRiver("", false); });
-  $("#focus-body").addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-lake]");
-    if (b) { setLake(b.dataset.lake!, true); shell.scrollTo("#karta"); }
+  $("#z-all").addEventListener("click", () => { setMuni(""); setBody("", false); setRiver("", false); map.clearPin(); });
+  $("#sat").addEventListener("click", (e) => {
+    const on = !(map.basemap?.satellite);
+    map.basemap?.setSatellite(on);
+    (e.currentTarget as HTMLElement).setAttribute("aria-pressed", String(on));
+    drawAttr();
   });
-  new ResizeObserver(() => { if (st.lake) drawStrip(); }).observe(chartHost);
+  const q = $<HTMLInputElement>("#q");
+  let qTimer = 0;
+  q.addEventListener("input", () => { clearTimeout(qTimer); qTimer = window.setTimeout(() => { st.q = q.value; osmShown = 80; placeRes = null; drawTiles(); if (st.tab === "spisak") drawListInner(); }, 140); });
+  const searchPlaces = async () => {
+    const text = q.value.trim();
+    if (text.length < 3) return;
+    placeRes = { q: text, res: "loading" };
+    st.tab = "spisak";
+    refresh({ detail: true });
+    const res = await searchPlace(text);
+    if (placeRes && placeRes.q === text) { placeRes = { q: text, res }; drawList(); }
+  };
+  $("#q-place").addEventListener("click", () => void searchPlaces());
+  q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); void searchPlaces(); } });
+
+  $("#tiles").addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>("[data-body]"); if (t) setBody(t.dataset.body!, true); });
+  $("#detail").addEventListener("click", async (e) => {
+    const t = e.target as HTMLElement;
+    const row = t.closest<HTMLElement>("[data-body],[data-river],[data-place],[data-live]");
+    if (t.closest("#more-osm")) { osmShown += 120; drawList(); return; }
+    if (t.closest("#load-live") && st.muni) {
+      const slug = st.muni;
+      const f = boundaries.features.find((x) => x.properties.slug === slug)!;
+      live = { muni: slug, res: "loading" };
+      drawList();
+      const res = await namedWater(bboxOf(f));
+      if (live && live.muni === slug) { live = { muni: slug, res }; drawList(); }
+      return;
+    }
+    if (!row) return;
+    if (row.dataset.body) setBody(row.dataset.body, true);
+    else if (row.dataset.river) setRiver(row.dataset.river);
+    else if (row.dataset.place && placeRes && placeRes.res !== "loading" && placeRes.res.ok) { const p = placeRes.res.data[Number(row.dataset.place)]; map.flyToPoint(p.lon, p.lat, p.name); }
+    else if (row.dataset.live && live && live.res !== "loading" && live.res.ok) {
+      const have = new Set(bodies.map((b) => b.label.toLowerCase()));
+      const w = live.res.data.filter((x) => !have.has(x.name.toLowerCase()))[Number(row.dataset.live)];
+      if (w) map.flyToPoint(w.lon, w.lat, w.name, 14);
+    }
+  });
+
+  $("#detail").addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest("[data-act=close]")) { setBody("", false); setRiver("", false); return; }
+    if (t.closest("#range-toggle")) { st.range = st.range === "36" ? "all" : "36"; drawDetail(); return; }
+    const del = t.closest<HTMLElement>("[data-del]");
+    if (del) { observations = observations.filter((o) => o.id !== del.dataset.del); saveObservations(observations); drawDetail(); return; }
+    if (t.closest("#o-copy")) {
+      const text = exportText(observations);
+      const done = () => { const m = document.getElementById("o-copy"); if (m) m.textContent = "Kopirano"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => window.prompt("Kopirajte tekst:", text));
+      else window.prompt("Kopirajte tekst:", text);
+    }
+  });
+  $("#detail").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const bodyId = ($("#o-body") as unknown as HTMLSelectElement).value;
+    const res = makeObservation({
+      body: bodyId, bodyLabel: bodyOf(bodyId)?.label ?? "", month: ($("#o-month") as unknown as HTMLInputElement).value,
+      category: ($("#o-cat") as unknown as HTMLSelectElement).value as CategoryId, text: ($("#o-text") as unknown as HTMLTextAreaElement).value,
+    });
+    if ("error" in res) { formMsg = { text: res.error, bad: true }; $("#o-msg").textContent = res.error; $("#o-msg").classList.add("bad"); return; }
+    observations = [res, ...observations];
+    const stored = saveObservations(observations);
+    formMsg = { text: stored ? "Sačuvano u ovom pregledniku. Kopirajte tekst ispod da ga pošaljete." : "Preglednik ne dozvoljava čuvanje (privatni prozor?). Kopirajte tekst da ga ne izgubite.", bad: !stored };
+    drawDetail();
+  });
 
   await map.ready;
   for (const l of LAYERS) map.setVisible(l.key, l.on);
-  fillRivers();
-  drawSummary();
-  render();
-  root.classList.add("ready");
+  map.setBodyColours(colours());
+  const measure = () => {
+    const stage = $("#stage");
+    const lw = ($(".pa") as HTMLElement).getBoundingClientRect().width;
+    void stage;
+    const narrow = innerWidth <= 1000;
+    map.pad = narrow ? { left: 20, right: 20, top: 32, bottom: 32 } : { left: Math.min(260, lw * 0.6), right: 28, top: 40, bottom: 40 };
+  };
+  measure();
+  addEventListener("resize", measure);
+  refresh();
   status.hidden = true;
   shell.watch(document);
-  // test hook for screenshots: ?lake=pivsko&muni=pluzine&metric=ext&month=2024-08
-  const q = new URLSearchParams(location.search);
-  if (q.get("muni")) setMuni(q.get("muni")!);
-  if (q.get("metric") && METRICS.includes(q.get("metric") as Metric)) setMetric(q.get("metric") as Metric);
-  if (q.get("month")) setMonth(q.get("month")!);
-  if (q.get("river")) setRiver(q.get("river")!);
-  if (q.get("lake") && lakeOf(q.get("lake")!)) setLake(q.get("lake")!, true);
-  q.get("layers")?.split(",").forEach((k) => {
+  // test hook for screenshots: ?muni=budva&body=m_budva&metric=ndci&month=2026-08&tab=javi&kind=sea&sat=1
+  const qp = new URLSearchParams(location.search);
+  if (qp.get("kind") && KINDS.some((k) => k.id === qp.get("kind"))) setKind(qp.get("kind") as Kind);
+  if (qp.get("muni")) setMuni(qp.get("muni")!);
+  if (qp.get("metric") && ["ndci", "red", "ext"].includes(qp.get("metric")!)) setMetric(qp.get("metric") as Metric);
+  if (qp.get("month")) setMonth(qp.get("month")!);
+  if (qp.get("river")) setRiver(qp.get("river")!);
+  if (qp.get("tab") && TABS.some((t) => t.id === qp.get("tab"))) st.tab = qp.get("tab") as Tab;
+  if (qp.get("body") && bodyOf(qp.get("body")!)) setBody(qp.get("body")!, true);
+  else if (qp.get("tab")) drawDetail();
+  if (qp.get("sat") === "1") $("#sat").click();
+  qp.get("layers")?.split(",").forEach((k) => {
     const box = document.querySelector<HTMLInputElement>(`[data-layer="${k}"]`);
     if (box) { box.checked = true; map.setVisible(k as LayerKey, true); }
   });
-  if (q.get("debug") === "1") (window as unknown as { __voda: unknown }).__voda = { map: map.map, state: st, setLake, setMuni, setMetric, setMonth, setRiver };
   return { map, state: st };
 }

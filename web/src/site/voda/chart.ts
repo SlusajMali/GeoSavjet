@@ -11,6 +11,8 @@ export interface ChartOptions {
   selected: string;
   onPick(month: string): void;
   onHover(r: Reading | null): void;
+  /** chart height in px (default 190) */
+  height?: number;
 }
 
 const NS = "http://www.w3.org/2000/svg";
@@ -24,7 +26,7 @@ const el = (tag: string, attrs: Record<string, string | number> = {}, text?: str
 const short = (metric: Metric, v: number) => (metric === "ext" ? (v < 10 ? v.toFixed(2) : v.toFixed(1)) : v.toFixed(3)).replace(".", ",");
 
 export function renderChart(host: HTMLElement, o: ChartOptions) {
-  const W = Math.max(280, host.clientWidth), H = W < 520 ? 200 : 205;
+  const W = Math.max(280, host.clientWidth), H = o.height ?? 190;
   const m = { l: W < 520 ? 44 : 54, r: 12, t: 14, b: 34 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const reads = o.months.map((mo) => readingAt(o.series, mo, o.metric));

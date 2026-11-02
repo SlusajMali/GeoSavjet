@@ -3,112 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monitoring kvaliteta vode | GeoSavjet</title>
-<meta name="description" content="Jezera, rijeke i potoci Crne Gore na jednoj karti, s mjesečnim satelitskim pokazateljima od 2019. godine i jasnom granicom onoga što satelit ne vidi.">
+<title>Monitoring kvaliteta vode - GeoSavjet</title>
+<meta name="description" content="Jezera, rijeke i more uz primorske opštine Crne Gore na jednoj karti, s mjesečnim satelitskim pokazateljem od 2019. godine, poređenim samo s istorijom iste vode, i jasnom granicom onoga što satelit ne vidi.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body class="voda-page">
+<canvas id="ink" aria-hidden="true"></canvas>
 <main class="page">
 
-  <section class="s hero" id="hero" aria-labelledby="h1">
-    <canvas id="ink" aria-hidden="true"></canvas>
-    <div class="scrim" aria-hidden="true"></div>
-    <div class="hero-in">
-      <h1 id="h1">Voda Crne Gore,<br><span class="bl">gledana iz orbite</span></h1>
-      <p class="lead">Deset jezera, rijeke i potoci na jednoj karti, uz mjesečne satelitske pokazatelje od 2019. godine i jasno objašnjenje šta odavde ne možemo vidjeti.</p>
-      <div class="hero-act rise">
-        <a class="btn" href="#karta">Otvori kartu</a>
-        <a class="btn ghost" href="#granice">Šta satelit ne vidi</a>
-      </div>
-    </div>
-    <p class="hero-foot rise"><span class="chip real">stvarni podaci</span> Sentinel-2, mjesečno, 2019 do 2026</p>
-  </section>
-
-  <section class="s tool" id="karta" aria-label="Karta voda">
+  <section class="tool" id="karta" aria-label="Monitoring kvaliteta vode">
     <p id="tool-status" class="tool-status" role="status">Učitavam karte voda...</p>
-    <div class="stage">
+    <div class="stage" id="stage">
+      <!-- map: tall column, right edge slanted -->
       <div id="map" class="map" role="application" aria-label="Interaktivna karta voda Crne Gore"></div>
 
-      <aside class="panel" aria-label="Izbor prikaza" data-lenis-prevent>
-        <div class="p-head">
-          <h2>Karta voda</h2>
-          <span id="worst-tag" class="chip sm demo" hidden>demo, najgori slučaj</span>
+      <!-- floating notched title block -->
+      <section class="pa" aria-labelledby="h1">
+        <h1 id="h1">Voda Crne Gore,<br><span class="bl">mjesec po mjesec</span></h1>
+        <div class="seg kinds" id="kinds" role="radiogroup" aria-label="Vrsta vode"></div>
+        <div class="two-f">
+          <div><label class="gl" for="sel-muni">Opština</label><select id="sel-muni"></select></div>
+          <div><label class="gl" for="q">Traži</label>
+            <div class="qrow"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Morača, Budva..."><button type="button" id="q-place" class="mini" title="Traži mjesto u OpenStreetMap-u preko Photona">Mjesto</button></div></div>
         </div>
+      </section>
 
-        <div class="grp">
-          <p class="gl" id="gl-metric">Pokazatelj</p>
-          <div class="seg" id="metrics" role="radiogroup" aria-labelledby="gl-metric"></div>
-          <p class="hint" id="metric-hint"></p>
-        </div>
-
-        <div class="grp">
-          <label class="gl" for="month">Mjesec <output id="month-out" class="mono" for="month"></output></label>
-          <input type="range" id="month" min="0" max="0" step="1" value="0">
+      <!-- slanted status block -->
+      <section class="pb" id="pb" aria-label="Stanje izabrane vode">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Prikaz"></div>
+        <div class="pb-ctl">
+          <div class="seg metrics" id="metrics" role="radiogroup" aria-label="Pokazatelj"></div>
+          <div class="mrow">
+            <label class="gl" for="month">Mjesec <output id="month-out" class="mono" for="month"></output></label>
+            <input type="range" id="month" min="0" max="0" step="1" value="0">
+          </div>
           <div class="steps">
-            <button type="button" id="m-prev" class="mini">Ranije</button>
-            <button type="button" id="m-next" class="mini">Kasnije</button>
-            <button type="button" id="m-last" class="mini">Zadnji mjesec</button>
+            <button type="button" id="m-prev" class="mini" aria-label="Raniji mjesec">&lsaquo;</button>
+            <button type="button" id="m-next" class="mini" aria-label="Kasniji mjesec">&rsaquo;</button>
+            <button type="button" id="m-last" class="mini">Zadnji</button>
           </div>
         </div>
+        <div class="pb-body" id="detail" data-lenis-prevent></div>
+      </section>
 
-        <div class="grp">
-          <label class="gl" for="sel-muni">Opština</label>
-          <select id="sel-muni"></select>
-          <p class="sum" id="muni-sum"></p>
-        </div>
+      <!-- bottom strip of slanted tiles -->
+      <section class="strip" aria-label="Praćene vode">
+        <p class="mono sub" id="list-sum" aria-live="polite"></p>
+        <div class="tiles" id="tiles" data-lenis-prevent></div>
+      </section>
 
-        <div class="grp two">
-          <div>
-            <label class="gl" for="sel-lake">Jezero</label>
-            <select id="sel-lake"></select>
-          </div>
-          <div>
-            <label class="gl" for="sel-river">Rijeka</label>
-            <select id="sel-river"></select>
-          </div>
-        </div>
+      <div class="legend" id="legend" aria-label="Legenda">
+        <p class="lg-t" id="legend-title"></p>
+        <ul class="lg" id="legend-sw"></ul>
+        <p class="lg-n">Boja kaže kako se voda razlikuje od svoje vlastite istorije za isto doba godine. Nije ocjena kvaliteta.</p>
+      </div>
 
-        <div class="grp">
-          <p class="gl">Slojevi</p>
-          <ul class="layers" id="layers"></ul>
-        </div>
-      </aside>
-
-      <div class="mctl" role="group" aria-label="Zumiranje">
+      <div class="mctl" role="group" aria-label="Karta">
         <button type="button" id="z-in" aria-label="Zumiraj">+</button>
         <button type="button" id="z-out" aria-label="Odzumiraj">&minus;</button>
         <button type="button" id="z-all" class="wide">Cijela zemlja</button>
+        <button type="button" id="sat" class="wide" aria-pressed="false">Satelitska podloga</button>
+        <details class="lay" id="lay"><summary>Slojevi</summary><ul class="layers" id="layers"></ul></details>
       </div>
-
-      <section class="strip" id="strip" hidden aria-label="Grafikon jezera">
-        <div class="strip-h">
-          <div>
-            <h3 id="strip-t"></h3>
-            <p id="strip-s" class="mono"></p>
-          </div>
-          <div class="strip-b">
-            <button type="button" id="range-36" class="mini" aria-pressed="true">36 mjeseci</button>
-            <button type="button" id="range-all" class="mini" aria-pressed="false">Od 2019.</button>
-            <button type="button" id="strip-x" class="mini">Zatvori</button>
-          </div>
-        </div>
-        <div id="chart" class="chart"></div>
-        <p class="chart-note"><span class="key line"></span>mjesečna vrijednost, prekid znači da nema upotrebljivog snimka <span class="key band"></span>uobičajeni raspon za isto doba godine, 10. do 90. percentil ranijih godina <span class="key pick"></span>izabrani mjesec <span class="chip sm real">stvarni podaci</span> <span class="chip sm est">raspon: procjena</span></p>
-        <p id="chart-cap" class="chart-cap mono" aria-live="polite"></p>
-      </section>
-
-      <div class="legend" id="legend">
-        <p class="lg-t" id="legend-title"></p>
-        <ul class="lg" id="legend-sw"></ul>
-        <p class="lg-n">Boja kaže kako se jezero razlikuje od svoje vlastite istorije za isto doba godine. To nije ocjena kvaliteta vode.</p>
-      </div>
+      <p class="attr mono" id="attr"></p>
     </div>
-  </section>
-
-  <section class="s focus" id="jezero" aria-labelledby="focus-h">
-    <h2 id="focus-h" data-io><span class="ln"><span>Jezero</span></span><span class="ln"><span class="bl">u fokusu</span></span></h2>
-    <div id="focus-body" class="focus-body"></div>
   </section>
 
   <section class="s limits" id="granice" aria-labelledby="lim-h">
@@ -116,26 +75,21 @@
     <div class="lim-grid" data-io>
       <div class="fade">
         <p class="lead">Ovo su pokazatelji iz svemira, ne laboratorijska mjerenja, pa karta nikada ne kaže da je voda ispravna ili neispravna. To rade ovlaštene laboratorije i nadležne službe.</p>
-        <ul class="plainlist">
-          <li>Bakterije i mikrobiološku ispravnost vode.</li>
-          <li>Azot, fosfor, teške metale, naftu i druge zagađivače.</li>
-          <li>Dubinu i zapreminu vode, jer satelit vidi samo gornji sloj.</li>
-          <li>Šta se dešava pod oblacima, ledom ili snijegom, pa takve mjesece ostavljamo praznim.</li>
-          <li>Razliku između algi i trske ili lokvanja, koji mogu dati sličan signal.</li>
-          <li>Pravnu ocjenu: ovo nije službeni nalaz ni dozvola za kupanje ili piće.</li>
-        </ul>
+        <ul class="plainlist" id="cannot"></ul>
       </div>
       <div class="fade" style="--d:120ms">
         <h3>Šta smo koristili</h3>
         <ul class="plainlist src">
-          <li><b>Praćena jezera.</b> Sentinel-2 L2A preko Google Earth Engine, mjesečni medijan vedrih dana, 2019 do 2026. Poređenje je uvijek s istim dobom godine u ranijim godinama istog jezera. <span class="chip sm real">stvarni podaci</span></li>
-          <li><b>Rijeke, potoci, jezera, močvare.</b> OpenStreetMap, volonterska karta koja ima rupe i greške. <span class="chip sm real">stvarni podaci</span></li>
-          <li><b>Koliko je dugo voda tu.</b> JRC Global Surface Water, Landsat 1984 do 2021, rezolucija oko 60 m. To je istorija, ne današnje stanje. <span class="chip sm real">stvarni podaci</span></li>
+          <li><b>Pokazatelji vode.</b> Sentinel-2 L2A preko Google Earth Engine, mjesečni medijan vedrih dana, 2019 do 2026, za jezera, uska mjesta na rijekama i priobalno more (pojas od 60 m do 2,5 km od obale, bez odsjaja sunca i pjene). Uvijek se poredi s istim dobom godine u ranijim godinama iste vode. <span class="chip sm real">stvarni podaci</span></li>
+          <li><b>Rijeke, potoci, jezera, močvare.</b> OpenStreetMap, volonterska karta koja ima rupe i greške. Satelitski pokazatelj imaju samo tokovi dovoljno široki za tačku od 10 m. <span class="chip sm real">stvarni podaci</span></li>
+          <li><b>Koliko je dugo voda tu.</b> JRC Global Surface Water, Landsat 1984 do 2021, oko 60 m. To je istorija, ne današnje stanje. <span class="chip sm real">stvarni podaci</span></li>
           <li><b>Protok velikih tokova.</b> HydroRIVERS, modelirani višegodišnji prosjek, ne mjerenje na mjernoj stanici. <span class="chip sm est">procjena</span></li>
-          <li><b>Granice opština.</b> geoBoundaries. Izvori i licence su u datoteci <a class="u" href="/data/water/sources.json">sources.json</a>.</li>
+          <li><b>Temperatura mora, talasi i padavine.</b> Open-Meteo, model i reanaliza, učitava se uživo i služi samo kao kontekst. <span class="chip sm est">procjena</span></li>
+          <li><b>Imenovana vodna tijela i traženje mjesta.</b> Overpass i Photon, oba nad OpenStreetMap-om, uživo. <span class="chip sm real">uživo</span></li>
+          <li><b>Granice opština.</b> geoBoundaries. Izvori i licence svih naših datoteka su u <a class="u" href="/data/water/sources.json">sources.json</a>.</li>
         </ul>
-        <p class="lead small" id="excluded"></p>
-        <p class="lead small">Sve granice i pragovi su privremeni, čeka potvrdu stručnjaka za vode.</p>
+        <p class="lead small">U našoj datoteci granica ima 23 opštine, pa Tuzi i Zeta nisu zasebne: njihova voda je prikazana pod Podgoricom.</p>
+        <p class="lead small">Sve granice, pragovi i ocjene pouzdanosti su privremeni, čeka potvrdu stručnjaka za vode.</p>
       </div>
     </div>
   </section>

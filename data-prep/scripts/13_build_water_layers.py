@@ -233,35 +233,43 @@ def build_index(M, Lrc=None, Lsc=None, Bc=None, Wc=None):
     for v in per.values():
         for k in ("rivers_km", "streams_km", "wetlands_km2"):
             v[k] = round(v[k], 1)
-    # named rivers: bbox, length, municipalities
-    Lu = Lrc.to_crs(UTM)
+    # every named river and stream: bbox, length, municipalities (t = "r" river or canal, "s" stream)
     names = {}
-    for r, ru in zip(Lrc.itertuples(), Lu.itertuples()):
-        if not isinstance(getattr(r, "n", None), str):
-            continue
-        d = names.setdefault(r.n, {"len": 0.0, "bb": [999, 999, -999, -999], "m": {}})
-        d["len"] += ru.geometry.length / 1000
-        bx = r.geometry.bounds
-        d["bb"] = [min(d["bb"][0], bx[0]), min(d["bb"][1], bx[1]), max(d["bb"][2], bx[2]), max(d["bb"][3], bx[3])]
-        d["m"][r.m] = d["m"].get(r.m, 0) + ru.geometry.length
+    for kind, src in (("r", Lrc), ("s", Lsc)):
+        su = src.to_crs(UTM)
+        for r, ru in zip(src.itertuples(), su.itertuples()):
+            if not isinstance(getattr(r, "n", None), str):
+                continue
+            d = names.setdefault((r.n, kind), {"len": 0.0, "bb": [999, 999, -999, -999], "m": {}})
+            d["len"] += ru.geometry.length / 1000
+            bx = r.geometry.bounds
+            d["bb"] = [min(d["bb"][0], bx[0]), min(d["bb"][1], bx[1]), max(d["bb"][2], bx[2]), max(d["bb"][3], bx[3])]
+            d["m"][r.m] = d["m"].get(r.m, 0) + ru.geometry.length
     rivers = sorted(
-        ({"n": n, "km": round(d["len"], 1), "bb": [round(x, 4) for x in d["bb"]], "m": [k for k, _ in sorted(d["m"].items(), key=lambda kv: -kv[1])]} for n, d in names.items() if d["len"] >= 3),
+        ({"n": n, "t": k, "km": round(d["len"], 1), "bb": [round(x, 4) for x in d["bb"]], "m": [m for m, _ in sorted(d["m"].items(), key=lambda kv: -kv[1])]}
+         for (n, k), d in names.items() if d["len"] >= (0.5 if k == "r" else 1.5)),
         key=lambda d: -d["km"],
     )
-    idx = {"municipalities": per, "lakeMunicipalities": lake_m, "rivers": rivers[:80]}
+    # a stream that also exists as a river of the same name is listed once, as the river
+    seen = {x["n"] for x in rivers if x["t"] == "r"}
+    rivers = [x for x in rivers if x["t"] == "r" or x["n"] not in seen]
+    idx = {"municipalities": per, "lakeMunicipalities": lake_m, "rivers": rivers}
     (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"  index.json: {len(rivers)} named rivers (top 80 kept)")
+    print(f"  index.json: {len(rivers)} named rivers (all named ones kept)")
 
 
 def write_sources():
     src = {
-        "generated": "2026-11-01",
+        "generated": "2026-11-02",
         "note": "Satellitski i volonterski slojevi, bez laboratorijskih mjerenja. Granice opština: geoBoundaries (CC BY 4.0).",
         "layers": [
             {"file": "lakes.json + series/*.json", "what": "10 praćenih jezera, mjesečni Sentinel-2 pokazatelji 2019 do 2026", "kind": "stvarni podaci (satelitski pokazatelji)", "source": "Copernicus Sentinel-2 L2A preko Google Earth Engine, oblačna maska CloudScore+; oblik obale: OpenStreetMap", "licence": "Sentinel: Copernicus slobodan i otvoren pristup; OSM: ODbL 1.0"},
             {"file": "bodies.json, wetlands.json, rivers.json, streams.json", "what": "vodna tijela, močvare, rijeke i potoci presječeni po opštinama", "kind": "stvarni podaci (volonterska karta, nepotpuna)", "source": "OpenStreetMap preko Geofabrik izvoda za Crnu Goru", "licence": "ODbL 1.0, (c) OpenStreetMap contributors"},
             {"file": "hydro.json", "what": "modelirani prosječni višegodišnji protok velikih tokova (m3/s), debljina linije prati protok", "kind": "procjena (model, ne mjerenje)", "source": "HydroRIVERS v10, HydroSHEDS (Lehner and Grill 2013)", "licence": "HydroSHEDS slobodna upotreba uz navođenje izvora, https://www.hydrosheds.org/products/hydrorivers"},
             {"file": "occurrence.png, occurrence.json", "what": "koliko je dugo tačka bila pod vodom 1984 do 2021 (0 do 100 posto snimaka)", "kind": "stvarni podaci (Landsat istorija, 60 m, ne današnje stanje)", "source": "JRC Global Surface Water v1.4 (Pekel et al. 2016, Nature) preko Google Earth Engine, JRC/GSW1_4/GlobalSurfaceWater", "licence": "Copernicus program, slobodna upotreba uz navođenje izvora"},
+            {"file": "monitor.json + series/*.json (more lakes, river stretches, sea strips)", "what": "13 dodatnih jezera (od 0,07 km2), uski izbor širokih rijeka (10 m tačke) i pojas mora od 60 m do 2,5 km od obale kod Herceg Novog, Kotora, Tivta, Budve, Bara i Ulcinja, mjesečni pokazatelji 2019 do 2026, bez odsjaja sunca", "kind": "stvarni podaci (satelitski pokazatelji)", "source": "Copernicus Sentinel-2 L2A preko Google Earth Engine, CloudScore+; obalna linija i oblik jezera: OpenStreetMap", "licence": "Sentinel: Copernicus slobodan i otvoren pristup; OSM: ODbL 1.0"},
+            {"file": "(uživo u pregledniku)", "what": "temperatura mora, talasi i padavine; imenovana vodna tijela; traženje mjesta", "kind": "procjena (model) i volonterski podaci, uživo, nikad ne zamjenjuje satelitske nizove", "source": "Open-Meteo Marine/Forecast/Archive (CC BY 4.0), Overpass API i Photon nad OpenStreetMap-om", "licence": "CC BY 4.0, ODbL 1.0"},
+            {"file": "(podloga karte)", "what": "tamna vektorska podloga i satelitski sloj", "kind": "stvarni podaci, opciono", "source": "OpenFreeMap / OpenMapTiles / OSM; Sentinel-2 cloudless by EOX", "licence": "ODbL 1.0; CC BY-NC 4.0"},
             {"file": "../boundaries.json", "what": "granice 23 opštine", "kind": "stvarni podaci", "source": "geoBoundaries ADM1 (Crna Gora)", "licence": "CC BY 4.0"},
         ],
     }

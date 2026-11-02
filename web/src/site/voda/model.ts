@@ -1,9 +1,7 @@
 // Pure helpers of the Voda page: what a lake looked like in one month compared with its OWN history,
 // colours, month labels. No DOM here, so it is covered by model.test.ts. All maths comes from analysis/water.ts.
-import {
-  MIN_BASELINE, classify, median, minEffect, quantile, robustZ, seasonalBaseline,
-  type LakeSeries, type Metric, type MonthRecord, type Reason, type Standing,
-} from "../../analysis/water";
+import { MIN_BASELINE, type LakeSeries, type Metric, type Reason, type Standing } from "../../analysis/water";
+import type { Reading } from "../../analysis/waterstatus";
 
 export type { Metric, Standing };
 
@@ -18,13 +16,16 @@ export const METRIC_LONG: Record<Metric, string> = {
   ext: "Površina vode",
 };
 
-/** Diverging blue to cantaloupe, safe for colour blindness. It marks deviation from the lake's own past, not quality. */
+/**
+ * Diverging blue to gold (the classic colour-blind-safe pair, lightness also changes along the ramp), usual in between.
+ * It marks the deviation from the body's own past, not quality. Orange stays reserved for actions and the selected state.
+ */
 export const STANDING_COLOUR: Record<Standing, string> = {
-  znatno_nize: "#0A5C99",
-  nize: "#3FA9E8",
-  uobicajeno: "#9DB3C2",
-  vise: "#F7AD8C",
-  znatno_vise: "#FC734D",
+  znatno_nize: "#2468C2",
+  nize: "#6FA9E6",
+  uobicajeno: "#CFE9EC",
+  vise: "#E9CF73",
+  znatno_vise: "#D69A14",
   nema_poredenja: "#0B1822",
 };
 export const STANDING_ORDER: Standing[] = ["znatno_nize", "nize", "uobicajeno", "vise", "znatno_vise"];
@@ -60,39 +61,8 @@ export function fmt(metric: Metric, v: number): string {
   return (metric === "ext" ? s.replace(".", ",") + " km²" : s.replace(".", ","));
 }
 
-export interface Reading {
-  month: string;
-  rec: MonthRecord | null;
-  value: number | null;
-  standing: Standing;
-  z: number | null;
-  /** earlier years, same time of year (month +-1), how many values */
-  baselineN: number;
-  median: number | null;
-  p10: number | null;
-  p90: number | null;
-  reason: Reason | null;
-}
-
-/** One lake, one metric, one month, against the lake's own earlier years. Never fills a gap. */
-export function readingAt(series: LakeSeries, month: string, metric: Metric): Reading {
-  const rec = series.months.find((r) => r.m === month) ?? null;
-  const base = seasonalBaseline(series.months, month, metric);
-  const stats = base.length ? { median: median(base), p10: quantile(base, 0.1), p90: quantile(base, 0.9) } : { median: null, p10: null, p90: null };
-  const value = rec ? rec[metric] : null;
-  const out: Reading = { month, rec, value, standing: "nema_poredenja", z: null, baselineN: base.length, ...stats, reason: null };
-  if (value === null) {
-    out.reason = rec ? (rec.why[metric === "ext" ? "ext" : "ndci"] ?? "nema_snimaka") : "nema_snimaka";
-    return out;
-  }
-  if (base.length < MIN_BASELINE) return out;
-  const z = robustZ(value, base);
-  out.z = z;
-  if (z === null) return out;
-  const med = stats.median as number;
-  out.standing = Math.abs(value - med) >= minEffect(metric, med) ? classify(z) : "uobicajeno";
-  return out;
-}
+export type { Reading } from "../../analysis/waterstatus";
+export { readingAt } from "../../analysis/waterstatus";
 
 /** The sentence for the chosen month. States the comparison only, never safe or unsafe. */
 export function readingSentence(metric: Metric, r: Reading): string {
