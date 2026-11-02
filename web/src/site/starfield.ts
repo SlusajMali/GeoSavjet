@@ -3,9 +3,12 @@ export function initStarfield(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let w = 0, h = 0;
+  // fixed seed: every page draws the same sky, so moving between sections keeps the same background
+  let seed = 20261101;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const stars = Array.from({ length: 260 }, () => ({
-    x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.1, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.2,
-    c: Math.random() < 0.18 ? "255,236,170" : "232,238,243",
+    x: rnd(), y: rnd(), r: 0.4 + rnd() * 1.1, p: rnd() * 6.28, s: 0.4 + rnd() * 1.2,
+    c: rnd() < 0.18 ? "255,236,170" : "232,238,243",
   }));
   const resize = () => {
     const dpr = Math.min(devicePixelRatio, 2);

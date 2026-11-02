@@ -40,10 +40,11 @@ export function initShell(opts: ShellOptions): Shell {
   header.id = "top";
   header.innerHTML = `<div class="bg"></div>
     <div class="r1"><a class="mark" href="/">GeoSavjet</a><nav class="lk" aria-label="Brzi linkovi"><a href="/#kako">Kako radi</a><a href="/#opcije">Funkcionalnosti</a></nav></div>
-    <nav class="opts" aria-label="Glavna navigacija">${SECTIONS.map(
+    <nav class="opts" aria-label="Glavna navigacija"><i class="pill" aria-hidden="true"></i>${SECTIONS.map(
       (s) => `<a href="${s.href}"${s.id === opts.active ? ' class="on" aria-current="page"' : ""}>${s.label}</a>`,
     ).join("")}</nav>`;
   document.body.prepend(header);
+  initPill(header.querySelector<HTMLElement>(".opts")!);
 
   if (opts.starfield !== false) {
     const c = document.createElement("canvas");
@@ -99,4 +100,50 @@ export function initShell(opts: ShellOptions): Shell {
   }
 
   return { header, lenis, setLocked: (on) => header.classList.toggle("locked", on), scrollTo, watch };
+}
+
+/**
+ * The soft blue pill behind the active section link. Clicking another link makes the pill travel to it on a springy,
+ * slightly jiggly motion (a damped spring on position and width, with a little squash from the speed) and only then
+ * the page changes, so the same pill is already under the right link on the next page.
+ */
+function initPill(nav: HTMLElement) {
+  const pill = nav.querySelector<HTMLElement>(".pill")!;
+  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
+  const active = links.findIndex((a) => a.classList.contains("on"));
+  if (active < 0) { pill.style.display = "none"; return; }
+  const rect = (i: number) => ({ x: links[i].offsetLeft, w: links[i].offsetWidth });
+  let x = 0, w = 0, vx = 0, vw = 0, tx = 0, tw = 0, raf = 0, last = 0;
+  const draw = () => {
+    const sq = Math.min(Math.abs(vx) / 2600, 0.3);
+    pill.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${((w / 100) * (1 + sq)).toFixed(4)},${(1 - sq * 0.45).toFixed(4)})`;
+  };
+  const snap = (i: number) => { cancelAnimationFrame(raf); raf = 0; const r = rect(i); x = tx = r.x; w = tw = r.w; vx = vw = 0; draw(); };
+  const step = (now: number) => {
+    const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
+    // damped spring, stiffness 330 and damping 15 (ratio about 0.41): one clear overshoot and a small wobble
+    vx += ((tx - x) * 330 - vx * 15) * dt; x += vx * dt;
+    vw += ((tw - w) * 330 - vw * 15) * dt; w += vw * dt;
+    draw();
+    if (Math.abs(tx - x) < 0.2 && Math.abs(tw - w) < 0.2 && Math.abs(vx) < 4 && Math.abs(vw) < 4) { x = tx; w = tw; vx = vw = 0; draw(); raf = 0; return; }
+    raf = requestAnimationFrame(step);
+  };
+  const travel = (i: number) => {
+    const r = rect(i); tx = r.x; tw = r.w; last = performance.now();
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  snap(active);
+  pill.classList.add("on");
+  addEventListener("resize", () => { if (!raf) snap(active); });
+  addEventListener("pageshow", () => snap(active));
+  document.fonts?.ready.then(() => { if (!raf) snap(active); });
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  links.forEach((a, i) =>
+    a.addEventListener("click", (e) => {
+      if (i === active || reduced || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      travel(i);
+      setTimeout(() => { location.href = a.href; }, 330);
+    }),
+  );
 }

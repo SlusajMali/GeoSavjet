@@ -26,11 +26,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .top .mark{font-weight:700;letter-spacing:.01em;font-size:17px}
 .top .lk{display:flex;gap:26px;font-weight:600}
 .top .lk a{color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.top .opts{position:absolute;left:0;right:0;top:42px;height:47px;display:flex;gap:34px;padding:0 32px;list-style:none;opacity:0;visibility:hidden;transition:opacity .3s ease-out .12s,visibility 0s .45s}
+.top .opts{position:absolute;left:0;right:0;top:42px;height:47px;display:flex;gap:8px;padding:0 18px;list-style:none;opacity:0;visibility:hidden;transition:opacity .3s ease-out .12s,visibility 0s .45s}
 .top.locked .opts{opacity:1;visibility:visible;transition:opacity .3s ease-out .12s}
-.opts a{position:relative;display:flex;align-items:center;height:100%;font-size:17px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
+.opts a{position:relative;z-index:1;display:flex;align-items:center;height:100%;padding:0 14px;font-size:17px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
 .opts a.on{opacity:1}
-.opts a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--melon)}
+/* the moving pill: soft blue, an orange foot, it travels between links on a spring (shell.ts) */
+.opts .pill{position:absolute;left:0;top:7px;bottom:0;width:100px;transform-origin:0 100%;background:rgba(2,151,222,.2);border:1px solid rgba(2,151,222,.45);border-bottom:0;border-radius:2px 2px 0 0;opacity:0;will-change:transform}
+.opts .pill.on{opacity:1}
+.opts .pill::after{content:"";position:absolute;left:-1px;right:-1px;bottom:0;height:3px;background:var(--melon)}
 @media (hover:hover) and (pointer:fine){.opts a:hover{opacity:1}}
 
 /* type */
@@ -80,6 +83,13 @@ h3{font-weight:600;letter-spacing:-.01em}
 @keyframes bob{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
 
 @media (max-width:900px){
-  .top .r1{padding:0 16px}.top .opts{padding:0 16px;gap:18px;overflow-x:auto;white-space:nowrap}.opts a{font-size:15px}.cue{right:16px}
+  .top .r1{padding:0 16px}.top .opts{padding:0 2px;gap:2px;overflow-x:auto;white-space:nowrap}.opts a{font-size:15px}.cue{right:16px}
 }
 @media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}.cue svg{animation:none}}
+
+/* section changes: the band and the sky stay put, only the content crossfades (Chromium; other browsers just load the page) */
+@view-transition{navigation:auto}
+.top{view-transition-name:band}
+#backdrop{view-transition-name:sky}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
