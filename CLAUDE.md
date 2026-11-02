@@ -24,6 +24,7 @@
   - Be honest: label data as stvarni podaci / procjena / demo. Never call a fixed formula
     or template "AI".
   - Use free options only (free tiers): Supabase, FastAPI, Google Earth Engine (unpaid use).
+  - External APIs are welcome wherever they improve a tool (user, 2026-11-02: "from now on APIs can be used"; he also wants to apply what he learns at school). Prefer free keyless APIs called from the browser (Overpass, Photon/Nominatim, Valhalla/OSRM, PVGIS, Open-Meteo, OpenFreeMap, EOX); APIs that need a key go through a server-side proxy, with a graceful empty state until the key exists.
   - No API keys in the frontend, ever. Keys live in .env, never committed.
   - Raw downloads stay out of Git and out of OneDrive (C:\geosavjet-data).
   - Design (must NOT look like a typical AI-generated site or dashboard):
