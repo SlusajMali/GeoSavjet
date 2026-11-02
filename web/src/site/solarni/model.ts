@@ -154,9 +154,13 @@ export function toPicked(c: SolarCell, fs: SolarFeatureSet, cfg: SolarConfig, in
   return { ...site, kwp, mwhYear: Math.round((kwp * site.kwhPerKwp) / 1000), inProtected };
 }
 
-/** Best n sites among the matching cells, at least `min_gap_rings` rings apart (same rule as topSites in analysis/solar.ts). */
-export function pickTop(ev: Evaluation, fs: SolarFeatureSet, cfg: SolarConfig, protectedIds: ReadonlySet<string>, n = 3): PickedSite[] {
-  const minM = cfg.site_score.min_gap_rings * 1220 * 0.9;
+/** For the whole-country list the three places must be this far apart (straight line), or they would all sit in one valley. */
+export const COUNTRY_MIN_GAP_M = 25000;
+
+/** Best n sites among the matching cells, at least `min_gap_rings` rings apart (same rule as topSites in analysis/solar.ts), and at least
+ *  COUNTRY_MIN_GAP_M apart when `countrywide` is set. */
+export function pickTop(ev: Evaluation, fs: SolarFeatureSet, cfg: SolarConfig, protectedIds: ReadonlySet<string>, n = 3, countrywide = false): PickedSite[] {
+  const minM = Math.max(cfg.site_score.min_gap_rings * 1220 * 0.9, countrywide ? COUNTRY_MIN_GAP_M : 0);
   const out: PickedSite[] = [];
   const ll: Array<[number, number]> = [];
   for (const { cell } of ev.matching) {

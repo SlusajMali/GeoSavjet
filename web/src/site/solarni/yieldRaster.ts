@@ -2,7 +2,7 @@
 import proj4 from "proj4";
 import { decodeYield } from "../../analysis/solar";
 import type { RasterMeta } from "./data";
-import { YIELD_DOMAIN, rampAt } from "./ramp";
+import { SLOPE_DOMAIN, YIELD_DOMAIN, rampAt } from "./ramp";
 
 proj4.defs("EPSG:32634", "+proj=utm +zone=34 +datum=WGS84 +units=m +no_defs");
 const toUtm = proj4("EPSG:4326", "EPSG:32634");
@@ -19,7 +19,37 @@ export interface RasterImage {
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
+/** Index of the 100 m cell that holds a lon/lat point, or -1 outside the grid. */
+export function gridIndex(lon: number, lat: number, meta: RasterMeta): number {
+  const [x, y] = toUtm.forward([lon, lat]);
+  const col = Math.floor((x - meta.x0) / meta.cell_m);
+  const row = Math.floor((meta.y1 - y) / meta.cell_m);
+  return col < 0 || row < 0 || col >= meta.width || row >= meta.height ? -1 : row * meta.width + col;
+}
+
 export async function buildYieldImage(bytes: Uint8Array, meta: RasterMeta, outW = 1500): Promise<RasterImage> {
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (let b = 0; b < 256; b++) {
+    const v = decodeYield(b, meta);
+    if (v === null) continue;
+    const [r, g, bl] = rampAt((v - YIELD_DOMAIN[0]) / (YIELD_DOMAIN[1] - YIELD_DOMAIN[0]));
+    lut.set([r, g, bl, 235], b * 4);
+  }
+  return buildGridImage(bytes, meta, lut, outW);
+}
+
+/** Slope plane (byte = degrees * 2) as light ink whose opacity grows with the slope. Flat ground stays clear. */
+export async function buildSlopeImage(bytes: Uint8Array, meta: RasterMeta, outW = 1500): Promise<RasterImage> {
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (let b = 0; b <= 120; b++) {
+    const deg = b / 2;
+    const t = Math.max(0, Math.min(1, (deg - SLOPE_DOMAIN[0]) / (SLOPE_DOMAIN[1] - SLOPE_DOMAIN[0])));
+    lut.set([232, 238, 243, Math.round(t * 215)], b * 4);
+  }
+  return buildGridImage(bytes, meta, lut, outW);
+}
+
+async function buildGridImage(bytes: Uint8Array, meta: RasterMeta, lut: Uint8ClampedArray, outW: number): Promise<RasterImage> {
   const xMax = meta.x0 + meta.width * meta.cell_m;
   const yMin = meta.y1 - meta.height * meta.cell_m;
   // lon/lat box that contains the whole grid
@@ -45,13 +75,6 @@ export async function buildYieldImage(bytes: Uint8Array, meta: RasterMeta, outW 
       lx[j * gx + i] = x;
       ly[j * gx + i] = y;
     }
-  }
-  const lut = new Uint8ClampedArray(256 * 4);
-  for (let b = 0; b < 256; b++) {
-    const v = decodeYield(b, meta);
-    if (v === null) continue;
-    const [r, g, bl] = rampAt((v - YIELD_DOMAIN[0]) / (YIELD_DOMAIN[1] - YIELD_DOMAIN[0]));
-    lut.set([r, g, bl, 235], b * 4);
   }
   const canvas = document.createElement("canvas");
   canvas.width = outW;

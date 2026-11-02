@@ -4,7 +4,9 @@ import { resolve } from "node:path";
 const page = (n: string) => resolve(import.meta.dirname, n);
 
 export default defineConfig({
-  server: { port: 5173, host: "127.0.0.1" },
+  // PVGIS sends no CORS header, so dev and preview forward /pvgis to it (production needs a small proxy, see design/site-brief.md round 2b)
+  server: { port: 5173, host: "127.0.0.1", proxy: { "/pvgis": { target: "https://re.jrc.ec.europa.eu", changeOrigin: true, rewrite: (p) => p.replace(/^\/pvgis/, "/api/v5_2") } } },
+  preview: { proxy: { "/pvgis": { target: "https://re.jrc.ec.europa.eu", changeOrigin: true, rewrite: (p) => p.replace(/^\/pvgis/, "/api/v5_2") } } },
   build: {
     rollupOptions: {
       input: {

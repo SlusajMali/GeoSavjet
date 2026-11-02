@@ -65,15 +65,36 @@ export async function loadSolarData(): Promise<SolarData> {
   return { cfg, fs, slugs: raw.slugs, boundaries, protectedGeo, gridGeo, protectedIds, validation, monthly: monthly.places, rasterMeta };
 }
 
-/** Download the 100 m yield grid: one byte per cell. Some servers (Vite dev) already gunzip it, so decompress only when the size does not match and the gzip magic bytes are there. */
-export async function loadYieldBytes(meta: RasterMeta): Promise<Uint8Array> {
-  const r = await fetch("/data/solar/yield_100m.bin.gz");
-  if (!r.ok) throw new Error("yield_100m.bin.gz: " + r.status);
+/** Fetch a .bin.gz file. Some servers (Vite dev) already gunzip it, so decompress only when the size does not match and the gzip magic bytes are there. */
+async function loadGz(url: string, expected: number): Promise<Uint8Array> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
   let buf = new Uint8Array(await r.arrayBuffer());
-  if (buf.length !== meta.width * meta.height && buf[0] === 0x1f && buf[1] === 0x8b) {
+  if (buf.length !== expected && buf[0] === 0x1f && buf[1] === 0x8b) {
     const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
     buf = new Uint8Array(await new Response(stream).arrayBuffer());
   }
-  if (buf.length !== meta.width * meta.height) throw new Error(`yield grid has ${buf.length} bytes, expected ${meta.width * meta.height}`);
+  if (buf.length !== expected) throw new Error(`${url} has ${buf.length} bytes, expected ${expected}`);
   return buf;
+}
+
+/** The 100 m yield grid: one byte per cell. */
+export function loadYieldBytes(meta: RasterMeta): Promise<Uint8Array> {
+  return loadGz("/data/solar/yield_100m.bin.gz", meta.width * meta.height);
+}
+
+export interface TerrainPlanes {
+  /** byte / 2 = degrees, 255 = no data */
+  slope: Uint8Array;
+  /** byte * 10 = metres, 255 = no data */
+  elevation: Uint8Array;
+  /** byte * 10 = ESA WorldCover class, 255 = no data */
+  cover: Uint8Array;
+}
+
+/** Slope, elevation and land cover on the same 100 m grid as the yield (about 3 MB, loaded on first use). */
+export async function loadTerrain(meta: RasterMeta): Promise<TerrainPlanes> {
+  const n = meta.width * meta.height;
+  const all = await loadGz("/data/solar/terrain_100m.bin.gz", n * 3);
+  return { slope: all.subarray(0, n), elevation: all.subarray(n, 2 * n), cover: all.subarray(2 * n, 3 * n) };
 }

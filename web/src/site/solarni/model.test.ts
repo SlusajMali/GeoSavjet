@@ -5,8 +5,10 @@ import { parseFeatures, type RawSolarFeatures, type SolarConfig } from "../../an
 import {
   aspectSector,
   defaultConstraints,
+  COUNTRY_MIN_GAP_M,
   evaluateAll,
   failReasons,
+  haversineM,
   pickTop,
   pointInPolys,
   polysFromGeoJSON,
@@ -107,5 +109,13 @@ describe("pickTop", () => {
       expect(s.kwp).toBe(Math.round(s.eligibleHa * 600));
       expect(s.mwhYear).toBeGreaterThan(0);
     }
+  });
+
+  it("keeps the whole-country top three far apart (at least 15 km asked, 25 km used)", () => {
+    const ev = evaluateAll(fs, cfg, defaultConstraints(), protIds);
+    const top = pickTop(ev, fs, cfg, protIds, 3, true);
+    expect(top.length).toBe(3);
+    for (let i = 0; i < top.length; i++)
+      for (let j = i + 1; j < top.length; j++) expect(haversineM([top[i].lat, top[i].lon], [top[j].lat, top[j].lon])).toBeGreaterThanOrEqual(Math.max(15000, COUNTRY_MIN_GAP_M));
   });
 });

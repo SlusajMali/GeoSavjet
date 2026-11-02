@@ -7,6 +7,9 @@ Writes (web/public/data/solar/, existing files are never overwritten):
   grid_lines.json    GeoJSON, power=line / minor_line / cable and substation points from OSM
   pvgis_monthly.json monthly PV energy (kWh per kWp) from PVGIS for the 10 named validation places
   layers_sources.json  source, licence and honesty notes for the files above
+  terrain_100m.bin.gz  (round 2) three byte planes on the same 100 m grid as yield_100m.bin.gz: slope, elevation, land cover
+  terrain_meta.json    encoding of those planes (see decode rules inside)
+Run with the argument `terrain` to build only the last two files from terrain.tif and landcover.tif.
 OSM protected areas are incomplete (Natura 2000 is mostly missing), so the page labels the layer "djelimicno, iz OSM-a".
 """
 import json
@@ -77,7 +80,45 @@ def read_osm():
     return protected, lines, subst
 
 
+def build_terrain_layers() -> None:
+    """Byte planes for the click read-out and the slope layer on the Solarni map (same grid as the yield raster)."""
+    import gzip
+
+    import numpy as np
+    import rasterio
+
+    meta_path = OUT / "terrain_meta.json"
+    bin_path = OUT / "terrain_100m.bin.gz"
+    if meta_path.exists() and bin_path.exists():
+        print("terrain layers exist; kept.")
+        return
+    ym = json.loads((OUT / "yield_meta.json").read_text(encoding="utf-8"))
+    raster_dir = layers.DATA_DIR / "raw" / "raster"
+    with rasterio.open(raster_dir / "terrain.tif") as t:
+        elev, slope, north, east = [t.read(i + 1) for i in range(4)]
+        assert (t.width, t.height) == (ym["width"], ym["height"]) and t.transform.c == ym["x0"], "terrain grid differs from the yield grid"
+    with rasterio.open(raster_dir / "landcover.tif") as lc:
+        cls = lc.read(1)
+    nodata = 255
+    valid = np.isfinite(elev) & np.isfinite(slope)
+    sl = np.where(valid, np.clip(np.round(slope * 2), 0, 120), nodata).astype(np.uint8)
+    el = np.where(valid, np.clip(np.round(elev / 10), 0, 250), nodata).astype(np.uint8)
+    cv = np.where(np.isfinite(cls), np.clip(np.round(cls / 10), 0, 10), nodata).astype(np.uint8)
+    blob = np.concatenate([sl.ravel(), el.ravel(), cv.ravel()]).tobytes()
+    bin_path.write_bytes(gzip.compress(blob, 9))
+    meta_path.write_text(json.dumps({
+        "width": ym["width"], "height": ym["height"], "nodata": nodata,
+        "planes": ["slope", "elevation", "cover"],
+        "decode": {"slope_deg": "byte / 2", "elevation_m": "byte * 10", "cover_class": "byte * 10, ESA WorldCover class code"},
+        "source": "Copernicus DEM 30 m (slope, elevation) and ESA WorldCover 10 m (cover), resampled to the 100 m grid in 02_export_raster.py",
+    }, separators=(",", ":")), encoding="utf-8")
+    print(f"{bin_path.name}: {bin_path.stat().st_size / 1024:.0f} KB")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "terrain":
+        build_terrain_layers()
+        return
     protected, lines, subst = read_osm()
     feats = []
     for g, name, pclass, kind in protected:
