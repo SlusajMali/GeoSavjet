@@ -231,7 +231,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       paint();
       return wrap;
     };
-    const g = (title: string) => box.append(el("h4", "", title));
+    const g = (title: string) => box.append(el("h3", "", title));
     g("Potražnja");
     box.append(row("pop", "pop", "Stanovnici u krugu", t.pop, (v) => `${numText(v, 2)} po stanovniku`));
     for (const k of Object.keys(t.attractors)) box.append(row("attractors", k, LAYER_LABEL[k] ?? k, t.attractors[k], (v) => `${numText(v, 0)} ljudi po mjestu`, 300));
@@ -256,7 +256,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const right = el("div");
     cols.append(left, right);
 
-    left.append(el("h4", "", "Šestouglovi"));
+    left.append(el("h3", "", "Šestouglovi"));
     const hv = el("div", "pl-radios");
     for (const v of HEX_LABEL ? HEX_VIEWS : []) {
       const lab = el("label", "pl-chk");
@@ -266,7 +266,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       hv.append(lab);
     }
     left.append(hv);
-    left.append(el("h4", "", "Mreža"));
+    left.append(el("h3", "", "Mreža"));
     const rv = el("div", "pl-radios");
     for (const r of [8, 9] as const) {
       const lab = el("label", "pl-chk");
@@ -278,7 +278,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const rn = el("p", "pl-hint"); rn.id = "pl-resnote";
     left.append(rv, rn);
 
-    right.append(el("h4", "", "Mjesta na karti"));
+    right.append(el("h3", "", "Mjesta na karti"));
     const dh = el("div", "pl-dh"); dh.append(chip("stvarni podaci"), el("span", "pl-hint", "OpenStreetMap, broj je mjesta u cijeloj zemlji"));
     right.append(dh);
     const item = (key: keyof Layers, text: string, cats: string[] | null, sw: (i: HTMLElement) => void) => {
@@ -299,7 +299,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     item("roads", "Glavni putevi", null, (i) => i.classList.add("line"));
     box.append(cols);
     const sv = el("div", "pl-svc");
-    sv.append(el("h4", "", "Servisi uživo"));
+    sv.append(el("h3", "", "Servisi uživo"));
     const list = el("ul");
     for (const [name, what, ok] of [[API.photon, "pretraga adrese i mjesta", true], [API.overpass, "mjesta oko tačke koju kliknete, i izvan naših fajlova", true], [API.valhalla, "put i izohrone pješice ili automobilom", true], [API.google, "ključ nije podešen, doći će preko servera", false]] as const) {
       const li = el("li");
