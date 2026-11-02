@@ -1,80 +1,119 @@
 import { Map as MapLibreMap, type GeoJSONSourceSpecification } from "maplibre-gl";
 import type { Boundaries } from "../data/extras";
 import { MAP_TEXT } from "../map/basemap";
-import { $, h } from "./dom";
+import { geometryBounds } from "../analysis/bounds";
+import { h } from "./dom";
 
-const STATE_COLOR = ["case",
-  ["boolean", ["feature-state", "selected"], false], "#3fbf88",
-  ["boolean", ["feature-state", "hover"], false], "#2a74c9",
-  "#0d2f52",
-];
+export const MONTENEGRO_BOUNDS: [number, number, number, number] = [18.4, 41.8, 20.4, 43.6];
 
-/** Montenegro with 23 clickable municipalities, next to the same 23 as a plain list. */
-export function initMunicipalityPicker(boundaries: Boundaries, onPick: (slug: string) => void) {
-  const list = $("#muni-list");
+export interface PickerHooks {
+  onPick: (slug: string) => void;
+  /** slug while the pointer or keyboard focus is on a municipality (map or list), null when it leaves */
+  onHover: (slug: string | null) => void;
+}
+
+/** Montenegro with 23 clickable municipalities, next to the same 23 as a plain list. Own layers only, no basemap tiles. */
+export function initMunicipalityPicker(boundaries: Boundaries, list: HTMLElement, mapEl: HTMLElement, hooks: PickerHooks) {
   const buttons = new Map<string, HTMLButtonElement>();
   let selected: string | null = null;
   let hovered: string | null = null;
+  let map: MapLibreMap | null = null;
 
-  const map = new MapLibreMap({
-    container: "muni-map",
-    style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#06121f" } }] },
-    bounds: [18.4, 41.8, 20.4, 43.6],
-    fitBoundsOptions: { padding: 16 },
-    cooperativeGestures: true,
-    locale: MAP_TEXT,
-    dragRotate: false,
-    attributionControl: { compact: true, customAttribution: "Granice: geoBoundaries (ODbL)" },
-  });
-
-  map.on("load", () => {
-    map.addSource("muni", { type: "geojson", data: boundaries as unknown as GeoJSONSourceSpecification["data"], promoteId: "slug" });
-    map.addLayer({ id: "muni-fill", type: "fill", source: "muni", paint: { "fill-color": STATE_COLOR as never, "fill-opacity": 0.95 } });
-    map.addLayer({ id: "muni-line", type: "line", source: "muni", paint: { "line-color": "#5aa2ea", "line-width": 1 } });
-    map.on("click", "muni-fill", (e) => {
-      const slug = e.features?.[0]?.properties?.slug as string | undefined;
-      if (slug) choose(slug);
-    });
-    map.on("mousemove", "muni-fill", (e) => {
-      const slug = e.features?.[0]?.properties?.slug as string | undefined;
-      if (!slug || slug === hovered) return;
-      if (hovered) map.setFeatureState({ source: "muni", id: hovered }, { hover: false });
-      hovered = slug;
-      map.setFeatureState({ source: "muni", id: slug }, { hover: true });
-      map.getCanvas().style.cursor = "pointer";
-    });
-    map.on("mouseleave", "muni-fill", () => {
-      if (hovered) map.setFeatureState({ source: "muni", id: hovered }, { hover: false });
-      hovered = null;
-      map.getCanvas().style.cursor = "";
-    });
-    if (selected) mark(selected);
-  });
+  const hover = (slug: string | null) => {
+    if (slug === hovered) return;
+    if (map?.getSource("muni") && hovered) map.setFeatureState({ source: "muni", id: hovered }, { hover: false });
+    hovered = slug;
+    if (map?.getSource("muni") && slug) map.setFeatureState({ source: "muni", id: slug }, { hover: true });
+    if (map) map.getCanvas().style.cursor = slug ? "pointer" : "";
+    hooks.onHover(slug);
+  };
 
   function mark(slug: string) {
-    if (selected && selected !== slug && map.isStyleLoaded()) map.setFeatureState({ source: "muni", id: selected }, { selected: false });
+    if (map?.getSource("muni")) {
+      if (selected && selected !== slug) map.setFeatureState({ source: "muni", id: selected }, { selected: false });
+      map.setFeatureState({ source: "muni", id: slug }, { selected: true });
+      map.setFilter("muni-sel", ["==", ["get", "slug"], slug]);
+    }
     selected = slug;
-    if (map.getSource("muni")) map.setFeatureState({ source: "muni", id: slug }, { selected: true });
     buttons.forEach((b, s) => b.setAttribute("aria-pressed", String(s === slug)));
   }
 
-  function choose(slug: string) {
+  const choose = (slug: string) => {
     mark(slug);
-    onPick(slug);
-  }
+    hooks.onPick(slug);
+  };
 
   for (const f of [...boundaries.features].sort((a, b) => a.properties.name.localeCompare(b.properties.name, "bs"))) {
-    const button = h("button", { text: f.properties.name, attrs: { type: "button", "aria-pressed": "false" } });
-    button.addEventListener("click", () => choose(f.properties.slug));
-    buttons.set(f.properties.slug, button);
+    const slug = f.properties.slug;
+    const button = h("button", { text: f.properties.name, attrs: { type: "button", "aria-pressed": "false", "data-slug": slug } });
+    button.addEventListener("click", () => choose(slug));
+    button.addEventListener("pointerenter", () => hover(slug));
+    button.addEventListener("pointerleave", () => hover(null));
+    button.addEventListener("focus", () => hover(slug));
+    button.addEventListener("blur", () => hover(null));
+    buttons.set(slug, button);
     list.append(h("li", {}, button));
   }
 
-  // The map is created while its section is hidden (size 0), so fit the country once the section shows.
-  return {
-    refit: () => {
+  /** Create the map once its section is visible (a hidden container has size 0). */
+  function mount() {
+    if (map) {
       map.resize();
-      map.fitBounds([18.4, 41.8, 20.4, 43.6], { padding: 16, animate: false });
+      map.fitBounds(MONTENEGRO_BOUNDS, { padding: 12, animate: false });
+      return;
+    }
+    map = new MapLibreMap({
+      container: mapEl,
+      style: { version: 8, sources: {}, layers: [] },
+      bounds: MONTENEGRO_BOUNDS,
+      fitBoundsOptions: { padding: 12 },
+      locale: MAP_TEXT,
+      dragRotate: false,
+      attributionControl: false,
+    });
+    const m = map;
+    m.on("error", (e) => console.warn("[karta opština]", e.error?.message ?? e));
+    // the whole country stays in view: no zoom, no pan
+    m.scrollZoom.disable();
+    m.dragPan.disable();
+    m.touchZoomRotate.disable();
+    m.doubleClickZoom.disable();
+    m.keyboard.disable();
+    new ResizeObserver(() => { m.resize(); m.fitBounds(MONTENEGRO_BOUNDS, { padding: 12, animate: false }); }).observe(mapEl);
+    m.on("load", () => {
+      m.addSource("muni", { type: "geojson", data: boundaries as unknown as GeoJSONSourceSpecification["data"], promoteId: "slug" });
+      m.addLayer({ id: "muni-fill", type: "fill", source: "muni", paint: { "fill-color": "#0B1822", "fill-opacity": 0.94 } });
+      m.addLayer({
+        id: "muni-hi", type: "fill", source: "muni",
+        paint: {
+          "fill-color": "#0297DE",
+          "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.38, ["boolean", ["feature-state", "hover"], false], 0.24, 0],
+          "fill-opacity-transition": { duration: 150, delay: 0 },
+        },
+      });
+      m.addLayer({ id: "muni-line", type: "line", source: "muni", paint: { "line-color": "#0297DE", "line-opacity": 0.75, "line-width": 1 } });
+      m.addLayer({ id: "muni-sel", type: "line", source: "muni", filter: ["==", ["get", "slug"], ""], paint: { "line-color": "#FC734D", "line-width": 2.2 } });
+      m.on("click", "muni-fill", (e) => {
+        const slug = e.features?.[0]?.properties?.slug as string | undefined;
+        if (slug) choose(slug);
+      });
+      m.on("mousemove", "muni-fill", (e) => {
+        const slug = e.features?.[0]?.properties?.slug as string | undefined;
+        hover(slug ?? null);
+      });
+      m.on("mouseleave", "muni-fill", () => hover(null));
+      if (selected) mark(selected);
+    });
+  }
+
+  return {
+    mount,
+    /** mark a municipality without firing onPick (used for ?opstina= and for the "nearest" jump) */
+    select: mark,
+    name: (slug: string) => boundaries.features.find((f) => f.properties.slug === slug)?.properties.name ?? slug,
+    bounds: (slug: string) => {
+      const f = boundaries.features.find((x) => x.properties.slug === slug);
+      return f ? geometryBounds(f.geometry) : MONTENEGRO_BOUNDS;
     },
   };
 }

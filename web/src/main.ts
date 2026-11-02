@@ -1,73 +1,198 @@
+// Pametna poljoprivreda: crop, municipality, choice, search transition (clouds), result map with zone cards, GEO Savjetnik.
+// One long page of full-screen steps: later steps stay hidden until reached, back links scroll up, no "Next" buttons.
 import "maplibre-gl/dist/maplibre-gl.css";
-import "./style.css";
 import "./map/worker";
+import { initShell } from "./site/shell";
+import { initGeo } from "./site/geo";
+import "./site/poljoprivreda.css";
+import { createGeoClient } from "./agent/geo";
 import { loadAdvisory, loadBoundaries } from "./data/extras";
 import { browserSource, loadIndex } from "./data/suitability";
-import { renderCrops } from "./ui/crops";
+import { renderCrops, selectCropTile } from "./ui/crops";
 import { createCurtain } from "./ui/curtain";
-import { $, h, reveal, wait } from "./ui/dom";
+import { $, h, wait } from "./ui/dom";
+import { initGeoPanel } from "./ui/geo-panel";
 import { initMunicipalityPicker } from "./ui/municipality";
+import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
 import { createResultView, type Mode } from "./ui/result";
-import { initSky } from "./ui/sky";
 
-initSky($("#sky") as HTMLCanvasElement);
+const shell = initShell({ active: "poljoprivreda", locked: true });
+initGeo();
 
-const choice: { cropId: string | null; slug: string | null } = { cropId: null, slug: null };
+const params = new URLSearchParams(location.search);
+// dev hooks for screenshots: ?kultura=vinova_loza&opstina=podgorica&korak=izbor|rezultat|nema|parcela|popup|geo|oblaci&napredak=2
+const step = params.get("korak");
+
+const choice: { cropId: string | null; slug: string | null; mode: Mode } = { cropId: null, slug: null, mode: "areas" };
+
+const section = (id: string) => $(`#${id}`);
+const hide = (...ids: string[]) => ids.forEach((id) => { section(id).hidden = true; });
+
+function go(id: string, immediate = false) {
+  const el = section(id);
+  el.hidden = false;
+  if (step && immediate) {
+    // screenshot hook: headless captures start at the top of the page, so the steps above are taken out of the flow
+    for (const s of ["kultura", "opstina", "izbor", "rezultat"]) { if (s === id) break; section(s).hidden = true; }
+    window.scrollTo(0, 0);
+  } else if (immediate) {
+    if (shell.lenis) shell.lenis.scrollTo(el, { immediate: true, force: true });
+    else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: "instant" });
+  } else {
+    shell.scrollTo(el);
+  }
+  const heading = el.querySelector<HTMLElement>("h1, h2");
+  setTimeout(() => heading?.focus({ preventScroll: true }), immediate ? 0 : 900);
+}
 
 async function boot() {
   const source = browserSource();
   const [index, boundaries, advisory] = await Promise.all([loadIndex(source), loadBoundaries(), loadAdvisory()]);
-  const curtain = createCurtain();
+  const cropLabel = (id: string) => index.crops.find((c) => c.id === id)?.label ?? id;
 
-  const picker = initMunicipalityPicker(boundaries, (slug) => {
-    choice.slug = slug;
-    reveal("mode");
+  // ---- step 1: crops
+  const grid = $("#crop-grid");
+  renderCrops(grid, index.crops, (id) => pickCrop(id));
+
+  // ---- step 2: municipality, with the region photo behind it
+  const opstina = section("opstina");
+  opstina.querySelectorAll<HTMLElement>(".bgp i[data-r]").forEach((i) => {
+    i.style.backgroundImage = `url(${REGION_PHOTO[i.dataset.r as Region]})`;
+  });
+  let hovered: string | null = null;
+  const regionTag = $("#region-tag");
+  const paintRegion = () => {
+    const slug = hovered ?? choice.slug;
+    opstina.dataset.region = slug ? regionOf(slug) : "";
+    regionTag.textContent = slug ? `${picker.name(slug).toUpperCase()} · ${REGION_NAME[regionOf(slug)].toUpperCase()}` : "";
+  };
+  const picker = initMunicipalityPicker(boundaries, $("#muni-list"), $("#muni-map"), {
+    onPick: (slug) => pickMunicipality(slug),
+    onHover: (slug) => { hovered = slug; paintRegion(); },
   });
 
-  const result = createResultView({
+  // ---- search transition and result
+  const curtain = createCurtain({ inertTargets: () => [$("#page"), shell.header], lenis: () => shell.lenis });
+  const geoClient = createGeoClient();
+  let result!: ReturnType<typeof createResultView>;
+  const geoPanel = initGeoPanel(geoClient, () => result.getContext());
+  result = createResultView({
     source, index, boundaries, advisory,
-    onChangeMunicipality: (slug) => { choice.slug = slug; void search("areas"); },
+    onChangeMunicipality: (slug) => { picker.select(slug); pickMunicipality(slug, true); void search(choice.mode); },
   });
 
-  renderCrops(index.crops, (cropId) => {
-    choice.cropId = cropId;
-    reveal("municipality");
-    setTimeout(() => picker.refit(), 50);
-  });
+  // the GEO icon belongs to the result screen
+  new IntersectionObserver((es) => geoPanel.showIcon(es.some((e) => e.isIntersecting && !section("rezultat").hidden)), { threshold: 0.35 }).observe(section("rezultat"));
 
-  // arriving from the landing page with ?kultura=<id>: preselect that crop and move on to the municipality step
-  const wanted = new URLSearchParams(location.search).get("kultura");
-  if (wanted) {
-    const tile = document.querySelector<HTMLButtonElement>(`.crop-tile[data-crop="${CSS.escape(wanted)}"]`);
-    if (tile) setTimeout(() => tile.click(), 200);
+  function pickCrop(id: string, immediate = false) {
+    choice.cropId = id;
+    selectCropTile(grid, id);
+    hide("izbor", "rezultat");
+    geoPanel.showIcon(false);
+    $("#op-crop").textContent = `Kultura: ${cropLabel(id)}`;
+    paintRegion();
+    section("opstina").hidden = false;
+    requestAnimationFrame(() => picker.mount());
+    go("opstina", immediate);
   }
 
+  function pickMunicipality(slug: string, immediate = false) {
+    choice.slug = slug;
+    hide("rezultat");
+    paintRegion();
+    $("#iz-sel").textContent = `${cropLabel(choice.cropId!)}, ${picker.name(slug)}`;
+    $("#iz-bg").style.setProperty("--photo", `url(${cropPhoto(choice.cropId!)})`);
+    $("#iz-msg").hidden = true;
+    go("izbor", immediate);
+  }
+
+  let searching = false;
   async function search(mode: Mode) {
-    if (!choice.cropId || !choice.slug) return;
-    await curtain.close();
+    if (searching || !choice.cropId || !choice.slug) return;
+    searching = true;
+    choice.mode = mode;
+    if (step === "oblaci") document.body.classList.add("pin-curtain");
+    $("#iz-msg").hidden = true;
+    document.querySelectorAll<HTMLElement>(".choice").forEach((b) => b.setAttribute("aria-busy", "true"));
+    let cancelled = false;
+    let stage = 0;
+    let curtained = false;
+    let slowTimer = 0;
+    curtain.onCancel(() => { cancelled = true; });
+    const work = result.prepare(choice.cropId, choice.slug, mode, {
+      stage: (n) => { stage = n; if (curtained) curtain.setStage(n); },
+      cancelled: () => cancelled,
+    });
+    // a failed or cancelled run must not leave an unhandled rejection while the curtain is still closing
+    const settled = work.then(() => true, () => false);
     try {
-      const minimum = wait(1300); // long enough to read, short enough not to annoy
-      await Promise.race([
-        result.show(choice.cropId, choice.slug, mode, curtain.setProgress),
-        wait(30_000).then(() => { throw new Error("Učitavanje traje predugo"); }),
-      ]);
-      await minimum;
-      $("#result").scrollIntoView({ behavior: "auto", block: "start" });
+      // design/motion.md 7.8: no curtain when the work is ready within 400 ms
+      const hook = !!step && step !== "oblaci"; // screenshot hooks skip the curtain: headless capture cannot follow its animation
+      if (!hook && (await Promise.race([settled, wait(400).then(() => null)])) === null) {
+        curtained = true;
+        await curtain.close();
+        curtain.setStage(stage);
+        slowTimer = window.setTimeout(() => curtain.setSlow(true), 8000);
+        if (step === "oblaci") { curtain.setStage(Number(params.get("napredak") ?? 2)); return; } // screenshot hook: keep the curtain closed
+      }
+      const ready = await Promise.race([work, wait(30_000).then(() => { throw new Error("Učitavanje traje predugo"); })]);
+      clearTimeout(slowTimer);
+      if (!ready || cancelled) {
+        if (curtained) await curtain.open(true);
+        go("izbor", true);
+        return;
+      }
+      if (curtained) {
+        go("rezultat", true); // behind the clouds
+        const opening = curtain.open();
+        await wait(350);
+        result.reveal(); // the flight starts while the clouds are half open
+        await opening;
+        $("#h-rezultat").focus({ preventScroll: true });
+      } else if (hook) {
+        go("rezultat", true);
+        result.reveal();
+      } else {
+        go("rezultat");
+        setTimeout(() => result.reveal(), 700);
+      }
     } catch (error) {
       console.error(error);
-      $("#result-summary").textContent = "Nešto nije u redu s učitavanjem podataka. Pokušajte ponovo.";
-      $("#result").hidden = false;
+      clearTimeout(slowTimer);
+      if (curtained) await curtain.open(true);
+      const msg = $("#iz-msg");
+      msg.textContent = "Nešto nije u redu s učitavanjem podataka. Pokušajte ponovo.";
+      msg.hidden = false;
+      go("izbor", true);
     } finally {
-      await curtain.open();
+      document.querySelectorAll<HTMLElement>(".choice").forEach((b) => b.removeAttribute("aria-busy"));
+      searching = false;
     }
   }
 
-  document.querySelectorAll<HTMLButtonElement>(".mode-card").forEach((card) =>
-    card.addEventListener("click", () => void search(card.dataset.mode as Mode)),
+  document.querySelectorAll<HTMLButtonElement>(".choice").forEach((b) => b.addEventListener("click", () => void search(b.dataset.mode as Mode)));
+  document.querySelectorAll<HTMLAnchorElement>("[data-back]").forEach((a) =>
+    a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.back!); if (a.dataset.back === "opstina") requestAnimationFrame(() => picker.mount()); }),
   );
+
+  // arriving from the landing page with ?kultura=<id> starts at the municipality step
+  const wanted = params.get("kultura");
+  if (wanted && index.crops.some((c) => c.id === wanted)) {
+    pickCrop(wanted, true);
+    const slug = params.get("opstina");
+    if (slug && index.municipalities.some((m) => m.slug === slug)) {
+      picker.select(slug);
+      if (step !== "opstina") pickMunicipality(slug, true);
+      else { choice.slug = slug; paintRegion(); }
+      if (step === "rezultat" || step === "popup" || step === "geo" || step === "nema" || step === "oblaci") await search("areas");
+      if (step === "parcela") await search("parcel");
+      if (step === "popup") { await wait(600); result.openBestZone(); }
+      if (step === "geo") { await wait(600); await geoPanel.open(); }
+    }
+  }
 }
 
 boot().catch((error) => {
   console.error(error);
-  $("#crops").prepend(h("p", { text: "Podaci se nisu učitali. Osvježite stranicu ili pokušajte kasnije." }));
+  $("#crop-grid").replaceChildren(h("p", { class: "lead", text: "Podaci se nisu učitali. Osvježite stranicu ili pokušajte kasnije." }));
 });

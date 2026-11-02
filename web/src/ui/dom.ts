@@ -19,11 +19,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-/** Show a section (if hidden) and glide to it. */
-export function reveal(id: string): void {
-  const section = $(`#${id}`);
-  section.hidden = false;
-  requestAnimationFrame(() => section.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
-}
-
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** One easing for the whole site. */
+export const EASE_OUT = "cubic-bezier(.23,1,.32,1)";

@@ -35,7 +35,8 @@ describe("scoresToRgba", () => {
   it("paints the selected zone differently from the other zones", () => {
     const plain = scoresToRgba(scores, labels, 0);
     const picked = scoresToRgba(scores, labels, 2);
-    expect(Array.from(picked.slice(0, 4))).toEqual(Array.from(plain.slice(0, 4))); // zone 1 unchanged
+    expect(Array.from(picked.slice(0, 3))).toEqual(Array.from(plain.slice(0, 3))); // zone 1 keeps its colour
+    expect(picked[3]).toBeLessThan(plain[3]); // and fades a little
     expect(Array.from(picked.slice(4, 8))).not.toEqual(Array.from(plain.slice(4, 8))); // zone 2 highlighted
   });
 
