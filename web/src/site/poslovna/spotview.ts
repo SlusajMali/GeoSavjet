@@ -76,7 +76,7 @@ const COSTING_TEXT = { pedestrian: "pješice", auto: "automobilom" } as const;
 
 function renderRoute(rt: RouteView, h: SpotHandlers): HTMLElement {
   const box = el("div", "pl-route");
-  box.append(el("h4", "", "Po putu, ne vazdušnom linijom"));
+  box.append(el("h3", "", "Po putu, ne vazdušnom linijom"));
   const seg = el("div", "pl-seg");
   seg.setAttribute("role", "radiogroup");
   seg.setAttribute("aria-label", "Način kretanja");
@@ -182,7 +182,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     box.append(bars, el("p", "pl-hint", SPOT.scoreNote));
   }
 
-  if (v.confidence) box.append(el("h4", "", "Koliko smo sigurni"), el("p", "pl-conf", v.confidence));
+  if (v.confidence) box.append(el("h3", "", "Koliko smo sigurni"), el("p", "pl-conf", v.confidence));
   if (v.cannotSee.length) {
     const d = el("details", "pl-cs");
     d.append(el("summary", "", "Šta podaci ne vide"));

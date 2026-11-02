@@ -38,7 +38,7 @@ body.eko{
 .leg div{display:flex;align-items:center;gap:12px}.leg i{width:20px;height:20px;flex:none}.leg b{margin-left:auto;font-weight:600}
 /* irrigation illustration */
 .irr{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
-.col h4{font-family:var(--font-head);font-weight:600;font-size:19px;margin-bottom:8px}
+.col h3{font-family:var(--font-head);font-weight:600;font-size:19px;margin-bottom:8px}
 .col p{font-size:15px;line-height:1.35;margin-top:10px;color:#2b3a30}
 .cs{position:relative;width:100%;height:290px;background:#CFE0E8;overflow:hidden}
 .cs .soil{position:absolute;left:0;right:0;top:112px;bottom:0;background:var(--earth)}

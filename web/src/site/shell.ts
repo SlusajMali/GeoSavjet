@@ -134,6 +134,8 @@ function initPill(nav: HTMLElement) {
   };
   snap(active);
   pill.classList.add("on");
+  // narrow screens scroll the link row: bring the active link into view (no smooth scroll, it is just the start position)
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, links[active].offsetLeft - 24);
   addEventListener("resize", () => { if (!raf) snap(active); });
   addEventListener("pageshow", () => snap(active));
   document.fonts?.ready.then(() => { if (!raf) snap(active); });
