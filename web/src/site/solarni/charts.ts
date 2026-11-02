@@ -141,3 +141,40 @@ export function validationSvg(v: Validation): string {
     .join("");
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Razlika naše procjene od PVGIS-a na deset mjesta" focusable="false">${ticks}${bars}</svg>`;
 }
+
+/** Mini ring: a part of the whole circle, here the average difference from PVGIS (3,7 percent). Track in blue, the part in the sun yellow. */
+export function ringSvg(pct: number, centre: string, aria: string): string {
+  const r = 44, c = 2 * Math.PI * r, f = Math.max(0.004, Math.min(1, pct / 100));
+  return `<svg viewBox="0 0 120 120" class="ring" role="img" aria-label="${aria}" focusable="false">
+    <circle cx="60" cy="60" r="${r}" class="ring-t"/>
+    <circle cx="60" cy="60" r="${r}" class="ring-v" stroke-dasharray="${(c * f).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="66" text-anchor="middle" class="ring-n">${centre}</text></svg>`;
+}
+
+/** Ten places as ten short vertical bars around the zero line (difference from PVGIS, range plus and minus 10 percent). Names are in the tooltips. */
+export function validationMiniSvg(v: Validation): string {
+  const rows = v.validation, w = 300, h = 96, mid = 48, bw = 18, gap = (w - rows.length * bw) / (rows.length + 1);
+  const sy = (e: number) => (Math.max(-10, Math.min(10, e)) / 10) * 40;
+  const bars = rows
+    .map((r, i) => {
+      const x = gap + i * (bw + gap), e = r.err_kwh_pct, hh = Math.max(2, Math.abs(sy(e)));
+      return `<rect x="${x.toFixed(1)}" y="${(e >= 0 ? mid - hh : mid).toFixed(1)}" width="${bw}" height="${hh.toFixed(1)}" class="bar"><title>${r.name}: ${e > 0 ? "+" : ""}${dec(e)} %</title></rect>`;
+    })
+    .join("");
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Razlika naše procjene od PVGIS-a na ${rows.length} mjesta" focusable="false">
+    <line x1="0" x2="${w}" y1="${mid - 40}" y2="${mid - 40}" class="ax"/><line x1="0" x2="${w}" y1="${mid + 40}" y2="${mid + 40}" class="ax"/><line x1="0" x2="${w}" y1="${mid}" y2="${mid}" class="hz"/>
+    ${bars}<text x="2" y="9" class="tx">+10 %</text><text x="2" y="${h - 2}" class="tx">-10 %</text></svg>`;
+}
+
+/** Twelve monthly values (kWh per kWp) as small bars with one-letter month labels, for the click popup. */
+export function monthsMiniSvg(values: number[]): string {
+  const w = 264, h = 84, l = 2, b = 66, bw = (w - l) / 12, max = Math.max(...values);
+  const pk = values.indexOf(max), letters = "JFMAMJJASOND";
+  const bars = values
+    .map((v, i) => {
+      const hh = (v / max) * (b - 14), x = l + i * bw + 1;
+      return `<rect x="${x.toFixed(1)}" y="${(b - hh).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${hh.toFixed(1)}" class="bar${i === pk ? " pk" : ""}"><title>${MONTHS[i]}: ${dec(v)} kWh po kWp</title></rect><text x="${(x + (bw - 2) / 2).toFixed(1)}" y="${b + 13}" text-anchor="middle" class="tx">${letters[i]}</text>`;
+    })
+    .join("");
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Mjesečna proizvodnja jednog kilovata snage" focusable="false">${bars}<text x="${(l + pk * bw + bw / 2).toFixed(1)}" y="${(b - (b - 14) - 4).toFixed(1)}" text-anchor="middle" class="tx lb">${dec(max, 0)}</text></svg>`;
+}

@@ -1,16 +1,17 @@
-// One calm sequential ramp (single blue hue, dark to light, lightness rises with the value) for score, yield and the legend.
-// Lightness alone carries the order, so it stays readable for every kind of colour blindness. Cantaloupe is NOT in the ramp:
-// it is kept for the selected site and the top three markers.
+// Natural sequential ramp for yield and score: dark blue, teal, green, then the warm yellow of the sun. Lightness rises with the value
+// (OKLab L about .40, .52, .60, .72, .82, .88), so order survives every kind of colour blindness; the blue to yellow axis carries the rest.
+// Cantaloupe is NOT in the ramp: it is kept for the sun, the selected site and the top three pins.
 import type { ExpressionSpecification } from "maplibre-gl";
 
 export type RGB = [number, number, number];
 
 export const RAMP: RGB[] = [
-  [14, 52, 80],
-  [11, 90, 140],
-  [2, 151, 222],
-  [124, 203, 240],
-  [234, 246, 252],
+  [23, 63, 115],
+  [29, 110, 148],
+  [31, 143, 138],
+  [95, 180, 110],
+  [189, 208, 79],
+  [248, 216, 74],
 ];
 
 export const rampCss = (): string => RAMP.map((c, i) => `rgb(${c.join(",")}) ${Math.round((i / (RAMP.length - 1)) * 100)}%`).join(",");
@@ -33,3 +34,5 @@ export function rampExpression(prop: string, lo: number, hi: number): Expression
 
 export const SCORE_DOMAIN: [number, number] = [30, 90];
 export const YIELD_DOMAIN: [number, number] = [1100, 1450];
+/** Slope shading: transparent on flat ground, light ink on steep ground. Domain in degrees. */
+export const SLOPE_DOMAIN: [number, number] = [0, 30];

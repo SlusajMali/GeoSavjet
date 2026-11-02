@@ -4,60 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Solarni potencijal Crne Gore: gdje solarna elektrana na zemlji ima najviše smisla, prema terenu, zemljištu, putevima i mreži.">
-<title>Solarni potencijal | GeoSavjet</title>
+<title>Solarni potencijal, GeoSavjet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 <main class="page sol">
 
-  <section class="s hero" id="uvod">
-    <div class="hero-txt">
-      <h1 id="h-hero" data-io>Gdje sunce<br><span class="bl">radi najviše?</span></h1>
-      <p class="lead fade" data-io style="--d:520ms">Odaberite opštinu i uslove, pa karta pokaže gdje bi solarna elektrana na zemlji imala najviše smisla, uz procjenu snage, proizvodnje i svega što model ne vidi.</p>
-      <p class="fade" data-io style="--d:640ms"><a class="btn" href="#alat">Otvori kartu</a></p>
-    </div>
-    <figure class="sunpath fade" data-io style="--d:300ms">
-      <div id="sunpath"></div>
-      <figcaption><span class="chip est">procjena</span> Visina sunca iznad horizonta tokom dana, na 42,8° sjeverne širine, računato iz položaja Zemlje. Panel u našem modelu je nagnut 30° prema jugu.</figcaption>
-    </figure>
-  </section>
+  <!-- ONE composition under the band: the mirror of Layout_design2. Map left, title and conditions right, results bottom, GEO bottom left. -->
+  <section class="comp" id="alat" aria-label="Alat za solarni potencijal">
 
-  <section class="s tool" id="alat">
-    <div class="tool-head">
-      <h2 id="h-tool" data-io>Postavite uslove,<br><span class="bl">karta odgovara.</span></h2>
-      <p class="lead fade" data-io style="--d:400ms">Sve se računa u vašem pregledniku, na stvarnim slojevima terena, zemljišta, puteva i dalekovoda. Težine ocjene su privremene, čekaju potvrdu stručnjaka.</p>
-    </div>
-
-    <div class="tool-grid">
-      <div class="map-col">
-        <div class="mapwrap">
-          <div id="map" aria-label="Karta Crne Gore sa šestouglovima pogodnim za solarnu elektranu"></div>
-          <div class="mapbar solid" id="mapbar" aria-live="polite"></div>
-          <div class="viewsw solid" id="viewsw" role="group" aria-label="Šta prikazati na karti"></div>
+    <div class="pl pl-map">
+      <div class="pl-in">
+        <div id="map" aria-label="Karta Crne Gore sa slojevima za solarni potencijal"></div>
+        <div class="mc mc-views solid" id="viewsw" role="group" aria-label="Šta bojimo na karti"></div>
+        <div class="mc mc-top">
+          <div class="solid seg-base" id="basesw" role="group" aria-label="Podloga karte"></div>
+          <button type="button" class="tg solid" id="layers-btn" aria-expanded="false" aria-controls="layers">Slojevi</button>
+        </div>
+        <form class="mc mc-search" id="search" role="search" autocomplete="off">
+          <input id="q" type="search" class="solid" placeholder="Traži mjesto u Crnoj Gori" aria-label="Traži mjesto u Crnoj Gori" aria-controls="q-res" enterkeyhint="search">
+          <ul class="solid" id="q-res" hidden></ul>
+        </form>
+        <div class="mc layers solid" id="layers" hidden></div>
+        <aside class="mc mc-low">
+          <p class="mapbar solid" id="mapbar" aria-live="polite"></p>
           <div class="maplegend solid" id="legend"></div>
-          <div class="mapnote" id="mapnote" hidden></div>
+        </aside>
+        <div class="mc mapnote solid" id="mapnote" hidden role="status"></div>
+        <div class="mc drawer solid" id="probe" hidden>
+          <div class="dr-h"><h3>Očitanje s karte</h3><button type="button" class="tg" id="probe-x" aria-label="Zatvori očitanje">Zatvori</button></div>
+          <div class="dr-b pp" id="probe-body" aria-live="polite"></div>
+        </div>
+        <div class="mc drawer solid" id="drawer" hidden>
+          <div class="dr-h"><h3>Svi uslovi</h3><button type="button" class="tg" id="drawer-x" aria-label="Zatvori uslove">Zatvori</button></div>
+          <div class="dr-b" id="drawer-body"></div>
         </div>
       </div>
+    </div>
 
-      <div class="panel-col" id="panel">
-        <form class="pn solid fade" data-io id="controls" autocomplete="off" onsubmit="return false"></form>
-        <div class="pn solid fade" data-io id="results" aria-live="polite"></div>
+    <div class="pl pl-title">
+      <div class="pl-in">
+        <h1 id="h-hero" data-io>Gdje sunce <span class="bl">radi najviše?</span></h1>
+        <p class="lead">Odaberite opštinu i uslove, pa karta pokaže gdje bi solarna elektrana na zemlji imala najviše smisla. Klik na kartu pokazuje prinos i ograničenja baš na tom mjestu.</p>
+        <form class="ctl" id="controls" autocomplete="off" onsubmit="return false"></form>
       </div>
+    </div>
+
+    <div class="pl pl-res">
+      <div class="pl-in">
+        <section class="col col-sel" id="sel" aria-live="polite" aria-label="Odabrano mjesto"></section>
+        <section class="col col-places" id="places" aria-label="Tri predložena mjesta"></section>
+        <section class="col col-pv" id="pvgis" aria-label="Provjera prema PVGIS-u"></section>
+      </div>
+    </div>
+
+    <div class="pl pl-geo">
+      <div class="pl-in" id="geo-slot"></div>
+    </div>
+  </section>
+
+  <section class="s detail" id="detalji">
+    <h2 id="h-tool" data-io>Sve o odabranim<br><span class="bl">mjestima.</span></h2>
+    <p class="lead">Faktori ocjene, činjenice o mjestu i ono što model ne vidi. Sve se računa u vašem pregledniku, na stvarnim slojevima terena, zemljišta, puteva i dalekovoda.</p>
+    <div class="det-grid">
+      <div class="pn solid" id="results" aria-live="polite"></div>
+      <figure class="pn solid sunpath">
+        <div class="pn-h"><h3>Gdje je sunce nad Crnom Gorom</h3><span class="chip est">procjena</span></div>
+        <div id="sunpath"></div>
+        <figcaption>Visina sunca iznad horizonta tokom dana, na 42,8° sjeverne širine, računato iz položaja Zemlje. Panel u našem modelu je nagnut 30° prema jugu.</figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="s proof" id="provjera">
     <h2 id="h-proof" data-io>Koliko možemo<br><span class="bl">vjerovati prinosu.</span></h2>
     <div class="proof-grid">
-      <div class="pn solid fade" data-io>
+      <div class="pn solid">
         <div class="pn-h"><h3>Provjera prema PVGIS-u</h3><span class="chip est">procjena</span></div>
         <div class="bignums" id="valnums"></div>
         <div class="chart" id="valchart"></div>
         <p class="note" id="valtext"></p>
         <details class="tbl"><summary>Prikaži tabelu</summary><div id="valtable"></div></details>
       </div>
-      <div class="pn solid fade" data-io style="--d:90ms">
+      <div class="pn solid">
         <div class="pn-h"><h3>Proizvodnja po mjesecima</h3><span class="chip est">procjena, PVGIS</span></div>
         <label class="field"><span>Mjesto</span><select id="monthsel"></select></label>
         <div class="chart" id="monthchart"></div>
@@ -66,15 +96,15 @@
     </div>
 
     <div class="how-grid">
-      <div class="fade" data-io>
+      <div>
         <h3>Šta smo koristili</h3>
         <ul class="src" id="sources"></ul>
       </div>
-      <div class="fade" data-io style="--d:90ms">
+      <div>
         <h3>Težine ocjene <span class="mono tmp">privremene težine, čeka potvrdu stručnjaka</span></h3>
         <ul class="wts" id="weights"></ul>
       </div>
-      <div class="fade" data-io style="--d:180ms">
+      <div>
         <h3>Šta model ne vidi</h3>
         <ul class="cant" id="cantsee"></ul>
         <p class="note">Konačnu odluku donosi čovjek, a ova karta služi da se za početak pogleda na pravo mjesto. Za katastar vidite Upravu za nekretnine.</p>

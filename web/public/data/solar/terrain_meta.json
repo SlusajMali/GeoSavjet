@@ -1,0 +1,1 @@
+{"width":1601,"height":1911,"nodata":255,"planes":["slope","elevation","cover"],"decode":{"slope_deg":"byte / 2","elevation_m":"byte * 10","cover_class":"byte * 10, ESA WorldCover class code"},"source":"Copernicus DEM 30 m (slope, elevation) and ESA WorldCover 10 m (cover), resampled to the 100 m grid in 02_export_raster.py"}
