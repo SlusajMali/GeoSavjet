@@ -67,6 +67,11 @@ export const SOURCES: Array<{ what: string; source: string; label: "stvarni poda
   { what: "Glavni putevi", source: "OpenStreetMap, isti izvor", label: "stvarni podaci" },
   { what: "Broj stanovnika po ćeliji", source: "WorldPop 2020, 100 m, raspoređen po šestouglovima H3", label: "procjena" },
   { what: "Granice 23 opštine", source: "geoBoundaries, ODbL", label: "stvarni podaci" },
+  { what: "Ulična podloga i nazivi mjesta", source: "OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, učitava se pri otvaranju stranice", label: "stvarni podaci" },
+  { what: "Pretraga adrese i mjesta", source: "Photon (komoot), OpenStreetMap, poziva se uživo kad kucate", label: "stvarni podaci" },
+  { what: "Mjesta oko kliknute tačke", source: "Overpass API, OpenStreetMap uživo, uz pripremljeni fajl kao rezervu", label: "stvarni podaci" },
+  { what: "Put i izohrone pješice ili automobilom", source: "Valhalla (FOSSGIS), OpenStreetMap, poziva se uživo kad zatražite", label: "stvarni podaci" },
+  { what: "Satelitska podloga", source: "Sentinel-2 cloudless by EOX, CC BY-NC 4.0 (samo nekomercijalna upotreba)", label: "stvarni podaci" },
   { what: "Ocjena, potražnja i konkurencija", source: "Naš račun u pregledniku, opisan ispod", label: "procjena" },
   { what: "Težine faktora i poluprečnici", source: "Postavio autor, nisu provjereni", label: "demo" },
 ];
@@ -134,3 +139,29 @@ export function plural(n: number, one: string, few: string, many: string): strin
 
 export const competitorsText = (n: number): string => `${numText(n, 0)} ${plural(n, "upisan konkurent", "upisana konkurenta", "upisanih konkurenata")}`;
 export const cellsText = (n: number): string => `${numText(n, 0)} ${plural(n, "ćelija", "ćelije", "ćelija")}`;
+
+/** Texts of the "Izabrano mjesto" panel (click anywhere on the map). */
+export const SPOT = {
+  empty: "Kliknite bilo gdje na karti i dobićete broj ljudi, konkurenata, škola, stajališta i puteva u krugu oko te tačke, kao i ocjenu za to mjesto.",
+  radiusNote: "Krug je vazdušna udaljenost, ne po putu.",
+  scoreNote: "Ocjena računa isti krug kao i mreža (poluprečnik vrste posla), a brojevi ispod koriste krug koji ste izabrali.",
+  noScore: "Za ovu tačku nema ocjene, jer je izvan opštine koju ste izabrali ili nema podataka o stanovnicima.",
+  loading: "Brojim mjesta u krugu...",
+  noPoints: "Slojevi mjesta se još učitavaju.",
+  basemapDown: "Podloga se nije učitala, naši slojevi rade dalje.",
+};
+
+export function beatsText(share: number): string {
+  return `Bolje od ${Math.round(share * 100)} % ćelija u opštini`;
+}
+
+export function gapText(top: string, topScore: number, score: number): string {
+  const d = topScore - score;
+  if (d <= 0) return `Jednako ili bolje od mjesta ${top} (${topScore})`;
+  return `${numText(d, 0)} ${plural(d, "bod", "boda", "bodova")} ispod mjesta ${top} (${topScore})`;
+}
+
+export function distText(m: number | null): string {
+  if (m === null) return "nema u krugu";
+  return m >= 1000 ? `najbliže ${numText(m / 1000, 1)} km` : `najbliže ${numText(m, 0)} m`;
+}

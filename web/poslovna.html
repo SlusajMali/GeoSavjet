@@ -3,19 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poslovna lokacija | GeoSavjet</title>
-<meta name="description" content="Izaberite vrstu posla i opštinu, a karta pokazuje gdje je više mušterija, a manje konkurencije.">
+<title>Poslovna lokacija, GeoSavjet</title>
+<meta name="description" content="Izaberite vrstu posla i opštinu, a karta pokazuje gdje je više mušterija, a manje konkurencije. Kliknite bilo gdje na karti da analizirate tu tačku.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-<main class="page">
-  <section class="s pl-hero" id="pocetak">
-    <h1><span class="ln"><span style="--d:80ms">A đe otvoriti</span></span><span class="ln"><span class="bl" style="--d:200ms">svoj posao?</span></span></h1>
-    <p class="lead fade" style="--d:420ms">Izaberite vrstu posla i opštinu, a karta pokazuje gdje je više mušterija, a manje konkurencije.</p>
-    <a class="btn fade" style="--d:560ms" href="#alat">Počni</a>
-  </section>
-  <section class="s pl-tool" id="alat"><div id="pl-tool"></div></section>
+<main class="page pl">
+  <section class="pl-comp" id="alat" aria-label="Alat za izbor poslovne lokacije"></section>
   <section class="s pl-expl" id="pl-expl"></section>
 </main>
 <script type="module" src="/src/pages/poslovna.ts"></script>

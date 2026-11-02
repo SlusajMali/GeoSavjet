@@ -2,5 +2,13 @@
  "points.json": "OpenStreetMap contributors via Geofabrik montenegro-latest.osm.pbf (downloaded 2026-10-29), ODbL",
  "roads.json": "OpenStreetMap contributors via Geofabrik montenegro-latest.osm.pbf, ODbL; highway motorway, trunk, primary, secondary, tertiary, simplified 0.00008 deg",
  "features_r8.json / features_r9": "OSM places and roads counted per H3 cell, WorldPop 2020 population (CC BY 4.0)",
+ "live_services (called from the browser, not stored)": {
+  "OpenFreeMap vector tiles": "https://openfreemap.org, OpenMapTiles schema, data OpenStreetMap contributors, ODbL; free, no key",
+  "EOX Sentinel-2 cloudless satellite tiles": "https://s2maps.eu, contains modified Copernicus Sentinel data, CC BY-NC 4.0 (non-commercial; check before any commercial use)",
+  "Photon geocoder": "https://photon.komoot.io, OpenStreetMap data ODbL; free fair-use, no key",
+  "Overpass API": "https://overpass-api.de, OpenStreetMap data ODbL; free fair-use, no key",
+  "Valhalla routing (FOSSGIS)": "https://valhalla1.openstreetmap.de, OpenStreetMap data ODbL; free fair-use, no key",
+  "Google Places": "not used; needs a key, only through a future server-side proxy"
+ },
  "built_by": "data-prep/scripts/13_build_location_points.py and 09_build_location_features.py"
 }
