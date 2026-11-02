@@ -32,9 +32,10 @@ export function formatArea(m2: number): string {
 function zonesPhrase(n: number): string {
   const last = n % 10;
   const lastTwo = n % 100;
-  if (last === 1 && lastTwo !== 11) return `${n} područje pogodno`;
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} područja pogodna`;
-  return `${n} područja pogodnih`;
+  const num = withThousands(n);
+  if (last === 1 && lastTwo !== 11) return `${num} područje pogodno`;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${num} područja pogodna`;
+  return `${num} područja pogodnih`;
 }
 
 export interface SummaryInput {

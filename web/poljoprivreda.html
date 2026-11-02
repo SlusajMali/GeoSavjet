@@ -1,75 +1,108 @@
 <!doctype html>
 <html lang="bs">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Gdje u Crnoj Gori uspijeva ono što želite saditi. Procjena na osnovu satelitskih i terenskih podataka." />
-    <title>GeoSavjet</title>
-  </head>
-  <body>
-    <canvas id="sky" aria-hidden="true"></canvas>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pametna poljoprivreda | GeoSavjet</title>
+<meta name="description" content="Gdje u Crnoj Gori uspijeva ono što želite saditi. Procjena na osnovu satelitskih i terenskih podataka, sa objašnjenjem i granicama onoga što se odavde ne vidi.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="page agri" id="page">
 
-    <main id="page">
-      <section id="welcome" class="screen">
-        <p class="eyebrow">GeoSavjet</p>
-        <h1>Gdje u Crnoj Gori uspijeva ono što želite saditi?</h1>
-        <p class="lede">Satelitski i terenski podaci, jasno objašnjenje i granice onoga što se odavde ne vidi.</p>
-        <p class="hint">Listajte nadolje</p>
-      </section>
+  <!-- 1. Kultura (only when the visitor did not pick the crop on the landing page) -->
+  <section class="st" id="kultura" aria-labelledby="h-kultura">
+    <h1 id="h-kultura" tabindex="-1">Šta želite <span class="bl">saditi?</span></h1>
+    <p class="lead">Izaberite kulturu, pa opštinu. Karta pokazuje gdje u opštini ta kultura najbolje uspijeva, uz procjenu koliko smo sigurni.</p>
+    <div class="crops" id="crop-grid" role="group" aria-label="Izbor kulture"></div>
+  </section>
 
-      <section id="crops" class="screen">
-        <h2>Šta želite saditi?</h2>
-        <div id="crop-grid" class="crop-grid"></div>
-      </section>
-
-      <section id="municipality" class="screen" hidden>
-        <a class="back" href="#crops">Promijeni kulturu</a>
-        <h2>U kojoj opštini?</h2>
-        <div class="muni-layout">
-          <div id="muni-map" class="map-frame"></div>
-          <ul id="muni-list" class="muni-list"></ul>
-        </div>
-      </section>
-
-      <section id="mode" class="screen" hidden>
-        <a class="back" href="#municipality">Promijeni opštinu</a>
-        <h2>Šta vam treba?</h2>
-        <div class="mode-grid">
-          <button class="mode-card" data-mode="parcel" type="button">
-            <span class="mode-title">Imam svoju parcelu</span>
-            <span class="mode-text">Kliknite na mapi gdje je i vidite da li je pogodna.</span>
-          </button>
-          <button class="mode-card" data-mode="areas" type="button">
-            <span class="mode-title">Pronađi mi najbolja područja</span>
-            <span class="mode-text">Pokazaćemo gdje u opštini ta kultura najbolje uspijeva.</span>
-          </button>
-        </div>
-      </section>
-
-      <section id="result" class="screen" hidden>
-        <div class="result-head">
-          <p id="result-summary" class="summary" aria-live="polite"></p>
-          <a id="result-else" class="back" href="#crops">Tražite nešto drugo?</a>
-        </div>
-        <div id="result-map" class="map-frame map-frame--tall"></div>
-        <p id="result-status" class="status"></p>
-        <div id="result-help" class="help"></div>
-      </section>
-    </main>
-
-    <div id="curtain" aria-hidden="true">
-      <div class="cloud cloud--left"></div>
-      <div class="cloud cloud--right"></div>
-      <div class="planet" id="curtain-planet">
-        <svg viewBox="0 0 120 120" width="120" height="120">
-          <circle cx="60" cy="60" r="46" class="planet-body" />
-          <circle cx="60" cy="60" r="54" class="planet-track" />
-          <circle cx="60" cy="60" r="54" class="planet-ring" id="curtain-ring" />
-        </svg>
-        <p id="curtain-text" class="planet-text">Tražimo područja</p>
+  <!-- 2. Opština -->
+  <section class="st" id="opstina" aria-labelledby="h-opstina" hidden>
+    <div class="bgp" aria-hidden="true"><i data-r="primorski"></i><i data-r="sredisnji"></i><i data-r="sjeverni"></i></div>
+    <p class="crumbs"><span id="op-crop">Kultura</span><a href="#kultura" data-back="kultura">Promijeni kulturu</a></p>
+    <h2 id="h-opstina" tabindex="-1">U kojoj <span class="bl">opštini?</span></h2>
+    <div class="op-grid">
+      <ul class="mlist" id="muni-list" aria-label="Opštine"></ul>
+      <div class="mbox" data-lenis-prevent>
+        <div id="muni-map" role="application" aria-label="Karta Crne Gore sa 23 opštine, izbor je i u listi lijevo"></div>
+        <p class="rtag mono" id="region-tag" aria-live="polite"></p>
+        <p class="src mono">Granice opština: geoBoundaries (ODbL)</p>
       </div>
     </div>
+  </section>
 
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+  <!-- 3. Izbor načina -->
+  <section class="st" id="izbor" aria-labelledby="h-izbor" hidden>
+    <div class="bgp" id="iz-bg" aria-hidden="true"><i></i></div>
+    <p class="crumbs"><span id="iz-sel">Kultura, opština</span><a href="#opstina" data-back="opstina">Promijeni opštinu</a></p>
+    <h2 id="h-izbor" tabindex="-1">Šta vam <span class="bl">treba?</span></h2>
+    <div class="choices">
+      <button class="glass choice cut" type="button" data-mode="parcel"><h3>Imam svoju parcelu</h3><p>Kliknite na mapi gdje je i vidite ocjenu za izabranu kulturu.</p></button>
+      <button class="glass choice cut" type="button" data-mode="areas"><h3>Pronađi mi najbolja područja</h3><p>Pokazaćemo gdje u opštini ta kultura najbolje uspijeva.</p></button>
+    </div>
+    <p class="msg" id="iz-msg" role="alert" hidden></p>
+  </section>
+
+  <!-- 4. Rezultat -->
+  <section class="st res" id="rezultat" aria-labelledby="h-rezultat" hidden>
+    <div class="bgp blur" id="res-bg" aria-hidden="true"><i></i></div>
+    <div class="res-grid">
+      <div class="info glass cut" id="res-info">
+        <p class="crumbs"><a href="#opstina" data-back="opstina">Promijeni opštinu</a><a href="#kultura" data-back="kultura">Promijeni kulturu</a></p>
+        <h2 id="h-rezultat" tabindex="-1"></h2>
+        <p class="sum" id="res-sum" aria-live="polite"></p>
+        <button class="btn" type="button" id="res-nearest" hidden></button>
+        <form class="find" id="res-find" role="search" hidden>
+          <label for="res-find-q">Nađite mjesto ili selo</label>
+          <div class="row"><input id="res-find-q" type="search" maxlength="80" placeholder="npr. Golubovci" autocomplete="off"><button class="btn" type="submit">Traži</button></div>
+          <ul id="res-find-list" aria-live="polite"></ul>
+        </form>
+        <p class="chips" id="res-chips"></p>
+        <p class="note" id="res-note"></p>
+        <div class="help" id="res-help"></div>
+        <div class="wxo" id="res-wx"></div>
+      </div>
+      <div class="mapx cut" id="res-map-box" data-lenis-prevent>
+        <div id="result-map" role="application" aria-label="Karta pogodnosti"></div>
+        <div class="tools" id="res-tools" role="group" aria-label="Slojevi karte">
+          <button type="button" class="tb" data-layer="sat" aria-pressed="true">Satelit i teren</button>
+          <button type="button" class="tb" data-layer="zones" aria-pressed="true">Zone</button>
+          <button type="button" class="tb" data-layer="borders" aria-pressed="true">Granice</button>
+        </div>
+        <div class="zoom" id="res-zoom"><button type="button" class="tb" data-zoom="in" aria-label="Približi">+</button><button type="button" class="tb" data-zoom="out" aria-label="Udalji">&minus;</button></div>
+        <div class="legend" id="res-legend">
+          <b>Ocjena pogodnosti, 0 do 100</b>
+          <div class="bins" aria-hidden="true"><i style="background:#2A5DA8"></i><i style="background:#0F86C8"></i><i style="background:#3FA9DA"></i><i style="background:#FC8A63"></i><i style="background:#FED0B5"></i></div>
+          <div class="ticks mono"><span>60 niska</span><span>100 visoka</span></div>
+          <div class="sw mono"><span><i class="wash"></i>nije pogodno</span><span><i class="none"></i>nema podataka</span></div>
+        </div>
+        <p class="tag mono" id="res-tag" hidden></p>
+      </div>
+      <aside class="card" id="card" role="dialog" aria-modal="false" aria-label="Objašnjenje područja" hidden></aside>
+    </div>
+  </section>
+</main>
+
+<!-- search transition: clouds close from both sides, the small planet fills as the work gets done -->
+<div id="curtain" aria-hidden="true">
+  <div class="cu-back"></div>
+  <img class="cl cl-l" src="img/cloud_l.webp" alt="" decoding="async">
+  <img class="cl cl-r" src="img/cloud_r.webp" alt="" decoding="async">
+  <div class="cu-mid">
+    <div class="pl" role="progressbar" aria-label="Napredak pretrage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="pl-globe"></span>
+      <svg viewBox="0 0 140 140" aria-hidden="true"><circle class="trk" cx="70" cy="70" r="66"/><circle class="arc" id="cu-arc" cx="70" cy="70" r="66"/></svg>
+    </div>
+    <ol class="cu-steps" id="cu-steps" aria-live="polite">
+      <li>Učitavamo podatke</li><li>Povezujemo područja</li><li>Crtamo mapu</li><li>Spremno</li>
+    </ol>
+    <p class="cu-slow mono" id="cu-slow" hidden>Sporija veza, još učitavamo.</p>
+    <button class="cu-cancel" type="button" id="cu-cancel">Odustani</button>
+  </div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>

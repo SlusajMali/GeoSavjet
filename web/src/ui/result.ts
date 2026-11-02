@@ -1,67 +1,105 @@
-import { Map as MapLibreMap, Popup, type GeoJSONSourceSpecification, type ImageSource } from "maplibre-gl";
-import { geometryBounds } from "../analysis/bounds";
+import { Map as MapLibreMap, Marker, type GeoJSONSourceSpecification, type ImageSource } from "maplibre-gl";
+import { geometryBounds, type Bounds } from "../analysis/bounds";
 import { cornersLonLat, labelZones, lonLatToCell, NODATA } from "../analysis/grid";
 import { matchListedZone, zoneStats, type ZoneStats } from "../analysis/zones";
+import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
 import { loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
-import { noZonesLine, summaryLine } from "../explain/templates";
-import { basemapStyle, MAP_TEXT } from "../map/basemap";
+import { factorRows, noZonesLine, summaryLine } from "../explain/templates";
+import { fetchOutlook, searchPlaces, type Place } from "../map/api";
+import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
-import { $, h } from "./dom";
-import { pointPopup, zonePopup } from "./popup";
+import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
+import { pointCard, weatherBlock, zoneCard } from "./popup";
+import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
 
 const GOOD = 60; // same threshold the Python build uses for zones
 /** Zones smaller than this are not counted in the headline (they stay visible on the map). Provisional. */
 const MIN_HEADLINE_ZONE_M2 = 10_000;
+const COUNTRY: Bounds = [18.4, 41.8, 20.4, 43.6];
 
 export type Mode = "areas" | "parcel";
-export type Progress = (fraction: number, label: string) => void;
+
+export interface PrepareHooks {
+  /** a real stage finished: 1 data and zones, 2 overlay painted, 3 target view idle, 4 overview idle (ready) */
+  stage(n: number): void;
+  cancelled(): boolean;
+}
 
 interface Deps {
   source: Source;
   index: SuitabilityIndex;
   boundaries: Boundaries;
   advisory: Advisory;
+  /** "Pogledaj opštinu X" in the nema rezultata state */
   onChangeMunicipality: (slug: string) => void;
 }
 
+const idle = (m: MapLibreMap, ms: number) =>
+  new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    m.once("idle", finish);
+    setTimeout(finish, ms); // tiles are optional: never wait for them for long
+  });
+
 export function createResultView(deps: Deps) {
+  const section = $("#rezultat");
+  const card = $("#card");
+  const tools = $("#res-tools");
+  const legend = $("#res-legend");
+  const coarse = matchMedia("(pointer: coarse)").matches;
+
   let map: MapLibreMap | null = null;
-  let popup: Popup | null = null;
-  let imageUrl: string | null = null;
   let loaded: Promise<void> | null = null;
+  let imageUrl: string | null = null;
+  let marker: Marker | null = null;
 
-  let result: MunicipalityResult;
-  let labels: Int32Array;
-  let stats: ZoneStats[];
+  let result: MunicipalityResult | null = null;
+  let labels: Int32Array = new Int32Array(0);
+  let stats: ZoneStats[] = [];
   let cropLabel = "";
+  let slug = "";
+  let empty = false;
+  let target: Bounds = COUNTRY;
+  let selectedZone: { stat: ZoneStats; zone: ReturnType<typeof matchListedZone> } | null = null;
+  const prefs = { sat: true, zones: true, borders: true };
 
-  const name = (slug: string) => deps.boundaries.features.find((f) => f.properties.slug === slug)?.properties.name ?? slug;
+  const name = (s: string) => deps.boundaries.features.find((f) => f.properties.slug === s)?.properties.name ?? s;
+  const feature = (s: string) => deps.boundaries.features.find((f) => f.properties.slug === s);
 
   function ensureMap(): Promise<void> {
     if (loaded) return loaded;
     map = new MapLibreMap({
       container: "result-map",
-      style: basemapStyle(),
-      bounds: [18.4, 41.8, 20.4, 43.6],
-      cooperativeGestures: true,
+      style: basemapStyle({ satellite: true }),
+      bounds: COUNTRY,
+      cooperativeGestures: coarse,
       locale: MAP_TEXT,
       dragRotate: false,
       maxPitch: 0,
       attributionControl: { compact: true, customAttribution: "Granice: geoBoundaries (ODbL)" },
     });
-    map.on("click", onMapClick);
-    // "style.load", not "load": "load" also waits for every basemap tile, so a slow connection would hold the search.
-    loaded = new Promise((resolve) => map!.once("style.load", () => {
-      map!.addSource("muni", { type: "geojson", data: deps.boundaries as unknown as GeoJSONSourceSpecification["data"] });
-      map!.addLayer({ id: "muni-dim", type: "fill", source: "muni", paint: { "fill-color": "#040a12", "fill-opacity": 0.6 } }, "places");
-      map!.addLayer({ id: "muni-line", type: "line", source: "muni", paint: { "line-color": "#9bcbff", "line-width": 1.6 } }, "places");
+    const m = map;
+    m.on("click", onMapClick);
+    new ResizeObserver(() => m.resize()).observe($("#res-map-box"));
+    // "style.load", not "load": "load" also waits for every basemap tile, and the tiles are optional.
+    loaded = new Promise((resolve) => m.once("style.load", () => {
+      m.addSource("muni", { type: "geojson", data: deps.boundaries as unknown as GeoJSONSourceSpecification["data"] });
+      const none = ["==", ["get", "slug"], ""] as never;
+      m.addLayer({ id: "muni-dim", type: "fill", source: "muni", paint: { "fill-color": "#02070A", "fill-opacity": 0.62 } }, "places");
+      m.addLayer({ id: "muni-sel-fill", type: "fill", source: "muni", filter: none, paint: { "fill-color": "#E8EEF3", "fill-opacity": 0.16 } }, "places");
+      m.addLayer({ id: "muni-near-fill", type: "fill", source: "muni", filter: none, paint: { "fill-color": "#0297DE", "fill-opacity": 0.38 } }, "places");
+      m.addLayer({ id: "muni-line", type: "line", source: "muni", paint: { "line-color": "#E8EEF3", "line-width": 1.8 } }, "places");
+      m.addLayer({ id: "muni-sel-line", type: "line", source: "muni", filter: none, paint: { "line-color": "#E8EEF3", "line-width": 2 } }, "places");
+      m.addLayer({ id: "muni-near-line", type: "line", source: "muni", filter: none, paint: { "line-color": "#FC734D", "line-width": 2.2 } }, "places");
       resolve();
     }));
     return loaded;
   }
 
   async function paint(selected: number): Promise<void> {
+    if (!result || !map) return;
     const canvas = document.createElement("canvas");
     canvas.width = result.width;
     canvas.height = result.height;
@@ -71,96 +109,293 @@ export function createResultView(deps: Deps) {
     if (imageUrl) URL.revokeObjectURL(imageUrl);
     imageUrl = URL.createObjectURL(blob);
     const coordinates = cornersLonLat(result);
-    const m = map!;
-    const existing = m.getSource("scores") as ImageSource | undefined;
+    const existing = map.getSource("scores") as ImageSource | undefined;
     if (existing) {
       existing.updateImage({ url: imageUrl, coordinates });
     } else {
-      m.addSource("scores", { type: "image", url: imageUrl, coordinates });
-      m.addLayer({ id: "scores", type: "raster", source: "scores", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, "muni-line");
+      map.addSource("scores", { type: "image", url: imageUrl, coordinates });
+      map.addLayer({ id: "scores", type: "raster", source: "scores", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, "muni-line");
     }
+    applyPrefs();
+  }
+
+  /** Layer switches on the map (satellite, zones, borders) plus the empty state, which never shows the zone layer. */
+  function applyPrefs() {
+    const m = map;
+    if (!m || !m.getLayer("muni-line")) return;
+    setSatellite(m, prefs.sat);
+    if (m.getLayer("scores")) m.setLayoutProperty("scores", "visibility", prefs.zones && !empty ? "visible" : "none");
+    for (const id of ["muni-line", "muni-sel-line", "muni-near-line"]) m.setLayoutProperty(id, "visibility", prefs.borders ? "visible" : "none");
+  }
+
+  /** result: dim everything outside the municipality. empty: a plain country map with the municipality and the nearest one marked. */
+  function applyState(s: string, nearest: string | null) {
+    const m = map!;
+    const eq = (v: string | null) => ["==", ["get", "slug"], v ?? ""] as never;
+    marker?.remove();
+    marker = null;
+    if (!empty) {
+      m.setFilter("muni-dim", ["!=", ["get", "slug"], s] as never);
+      m.setPaintProperty("muni-dim", "fill-color", "#02070A");
+      m.setPaintProperty("muni-dim", "fill-opacity", 0.62);
+      m.setFilter("muni-line", eq(s));
+      m.setPaintProperty("muni-line", "line-color", "#E8EEF3");
+      m.setPaintProperty("muni-line", "line-width", 1.8);
+      m.setFilter("muni-sel-fill", eq(null));
+      m.setFilter("muni-sel-line", eq(null));
+      m.setFilter("muni-near-fill", eq(null));
+      m.setFilter("muni-near-line", eq(null));
+    } else {
+      m.setFilter("muni-dim", null as never);
+      m.setPaintProperty("muni-dim", "fill-color", "#0B1822");
+      m.setPaintProperty("muni-dim", "fill-opacity", 0.96);
+      m.setFilter("muni-line", null as never);
+      m.setPaintProperty("muni-line", "line-color", "#0297DE");
+      m.setPaintProperty("muni-line", "line-width", 1);
+      m.setFilter("muni-sel-fill", eq(s));
+      m.setFilter("muni-sel-line", eq(s));
+      m.setFilter("muni-near-fill", eq(nearest));
+      m.setFilter("muni-near-line", eq(nearest));
+      const el = h("p", { class: "tag mono", text: `${name(s).toUpperCase()} · NEMA POGODNIH` });
+      const [w, so, e, n] = geometryBounds(feature(s)!.geometry);
+      marker = new Marker({ element: el, anchor: "right", offset: [-14, 0] }).setLngLat([(w + e) / 2, (so + n) / 2]).addTo(m);
+    }
+    applyPrefs();
+  }
+
+  function selectZone(label: number, lngLat?: { lng: number; lat: number }) {
+    if (!result || label <= 0) return;
+    const stat = stats[label - 1];
+    const zone = matchListedZone(stat, result.zones);
+    selectedZone = { stat, zone };
+    const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
+    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, weather: fetchOutlook(at0.lng, at0.lat) }, closeCard));
+    void paint(label);
+    flyToCard(lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] });
   }
 
   function onMapClick(e: { lngLat: { lng: number; lat: number } }) {
-    if (!result) return;
+    inspect(e.lngLat);
+  }
+
+  /** open the card for a map point (a click or a place found by the search) */
+  function inspect(ll: { lng: number; lat: number }) {
+    if (!result || empty) return;
+    const e = { lngLat: ll };
     const cell = lonLatToCell(result, e.lngLat.lng, e.lngLat.lat);
     const raw = cell ? result.scores[cell.row * result.width + cell.col] : NODATA;
     const label = cell ? labels[cell.row * result.width + cell.col] : 0;
-    popup?.remove();
-    let content: HTMLElement;
     if (label > 0) {
-      const stat = stats[label - 1];
-      content = zonePopup({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone: matchListedZone(stat, result.zones) });
-    } else {
-      content = pointPopup(cropLabel, raw === NODATA ? null : raw);
+      selectZone(label, e.lngLat);
+      return;
     }
-    void paint(label);
-    popup = new Popup({ maxWidth: "340px" }).setLngLat(e.lngLat).setDOMContent(content).addTo(map!);
-    popup.on("close", () => void paint(0));
+    selectedZone = null;
+    showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, raw === NODATA ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat)));
+    void paint(0);
+    flyToCard(e.lngLat);
   }
 
-  async function show(cropId: string, slug: string, mode: Mode, progress: Progress): Promise<void> {
-    progress(0.1, "Učitavamo podatke");
-    $("#result").hidden = false; // the map needs a visible container to get its size
-    const [data] = await Promise.all([loadMunicipality(deps.source, cropId, slug), ensureMap()]);
-    result = data;
-    cropLabel = deps.index.crops.find((c) => c.id === cropId)?.label ?? cropId;
+  /** keep the clicked place visible next to the card (desktop: the card covers the right part of the map) */
+  function flyToCard(at: { lng: number; lat: number }) {
+    if (!map || matchMedia("(max-width: 900px)").matches) return;
+    map.easeTo({ center: [at.lng, at.lat], padding: { top: 0, bottom: 0, left: 0, right: card.offsetWidth }, duration: 450, essential: false });
+  }
 
-    progress(0.55, "Povezujemo područja");
+  function showCard(content: HTMLElement) {
+    const wasOpen = !card.hidden;
+    card.replaceChildren(content);
+    card.hidden = false;
+    card.classList.add("open");
+    document.body.classList.add("card-open");
+    if (!wasOpen) {
+      const phone = matchMedia("(max-width: 900px)").matches;
+      const frames: Keyframe[] = phone || prefersReducedMotion()
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "scale(1)" }];
+      card.animate(frames, { duration: phone ? 160 : 180, easing: EASE_OUT });
+    }
+    card.querySelector<HTMLElement>(".x")?.focus({ preventScroll: true });
+    card.scrollTop = 0;
+  }
+
+  function closeCard() {
+    if (card.hidden) return;
+    const done = () => { card.hidden = true; card.classList.remove("open"); card.replaceChildren(); };
+    document.body.classList.remove("card-open");
+    card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_OUT }).finished.then(done, done);
+    selectedZone = null;
+    void paint(0);
+    map?.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 350, essential: false });
+    map?.getCanvas().focus({ preventScroll: true });
+  }
+
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !card.hidden && !document.querySelector("#curtain.on")) closeCard();
+  });
+
+  // layer switches and zoom buttons
+  tools.querySelectorAll<HTMLButtonElement>("[data-layer]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const key = ({ sat: "sat", zones: "zones", borders: "borders" } as const)[b.dataset.layer as "sat" | "zones" | "borders"];
+      prefs[key] = !prefs[key];
+      b.setAttribute("aria-pressed", String(prefs[key]));
+      applyPrefs();
+    }),
+  );
+  $("#res-zoom").querySelectorAll<HTMLButtonElement>("[data-zoom]").forEach((b) =>
+    b.addEventListener("click", () => (b.dataset.zoom === "in" ? map?.zoomIn() : map?.zoomOut())),
+  );
+
+  async function prepare(cropId: string, slugIn: string, mode: Mode, hooks: PrepareHooks): Promise<boolean> {
+    section.hidden = false; // the map needs a visible container to get its size
+    closeCard();
+    const [data] = await Promise.all([loadMunicipality(deps.source, cropId, slugIn), ensureMap()]);
+    if (hooks.cancelled()) return false;
+    result = data;
+    slug = slugIn;
+    cropLabel = deps.index.crops.find((c) => c.id === cropId)?.label ?? cropId;
     const zoned = labelZones(result, result.scores, GOOD);
     labels = zoned.labels;
     stats = zoneStats(result, result.scores, labels, zoned.count);
+    hooks.stage(1);
 
-    progress(0.8, "Crtamo mapu");
-    popup?.remove();
+    const big = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2);
+    empty = mode === "areas" && big.length === 0;
+    const nearest = result.nearest_with_zones;
+    const f = feature(slug);
+    target = f ? geometryBounds(f.geometry) : COUNTRY;
+    applyState(slug, nearest);
     await paint(0);
-    const m = map!;
-    m.setFilter("muni-dim", ["!=", ["get", "slug"], slug]);
-    m.setFilter("muni-line", ["==", ["get", "slug"], slug]);
-    const feature = deps.boundaries.features.find((f) => f.properties.slug === slug);
-    $("#result").hidden = false;
-    m.resize();
-    if (feature) m.fitBounds(geometryBounds(feature.geometry), { padding: 24, animate: false });
+    describe(cropId, mode, big, nearest);
+    $("#res-bg").style.setProperty("--photo", `url(${empty ? EMPTY_PHOTO : REGION_PHOTO[regionOf(slug)]})`);
+    hooks.stage(2);
+    if (hooks.cancelled()) return false;
 
-    describe(cropId, slug, mode);
-    progress(1, "Spremno");
+    const m = map!;
+    m.resize();
+    m.fitBounds(empty ? COUNTRY : target, { padding: 28, animate: false });
+    await idle(m, 2500);
+    hooks.stage(3);
+    m.jumpTo({ center: [19.3, 42.75], zoom: 6.2 });
+    m.fitBounds(COUNTRY, { padding: 28, animate: false });
+    await idle(m, 1500);
+    hooks.stage(4);
+    return true;
   }
 
-  function describe(cropId: string, slug: string, mode: Mode) {
+  /** the flight from the Montenegro overview to the municipality (design/motion.md 7.9) */
+  function reveal() {
+    const m = map;
+    if (!m) return;
+    m.resize();
+    if (empty) {
+      m.fitBounds(COUNTRY, { padding: 28, animate: false });
+      return;
+    }
+    m.fitBounds(target, { padding: 40, duration: coarse ? 1000 : 1400, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
+  }
+
+  function describe(cropId: string, mode: Mode, big: ZoneStats[], nearestSlug: string | null) {
     const municipality = name(slug);
     const crop = deps.index.crops.find((c) => c.id === cropId)!;
-    const big = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2);
     const best = big.reduce<ZoneStats | null>((a, s) => (!a || s.meanScore * s.area_m2 > a.meanScore * a.area_m2 ? s : a), null);
-    const summary = $("#result-summary");
-    const help = $("#result-help");
+    const heading = $("#h-rezultat");
+    heading.replaceChildren(`${crop.label}, `, h("span", { class: "bl", text: municipality }));
+    const summary = $("#res-sum");
+    const nearestBtn = $("#res-nearest") as HTMLButtonElement;
+    const help = $("#res-help");
+    const chips = $("#res-chips");
+    const note = $("#res-note");
     help.replaceChildren();
+    nearestBtn.hidden = true;
+    nearestBtn.onclick = null;
+    section.classList.toggle("is-empty", empty);
+    section.classList.toggle("is-parcel", mode === "parcel");
 
     if (mode === "parcel") {
       summary.textContent = `Kliknite na mapi gdje je vaša parcela i vidite ocjenu za ${crop.label.toLowerCase()} (0 do 100).`;
     } else if (best) {
       summary.textContent = summaryLine({ cropId, municipality, count: big.length, bestAreaM2: best.area_m2, bestScore: best.meanScore });
     } else {
-      const nearestSlug = result.nearest_with_zones;
       summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null });
       if (nearestSlug) {
-        const go = h("button", { class: "back", text: `Pogledaj opštinu ${name(nearestSlug)}`, attrs: { type: "button" } });
-        go.style.cssText = "background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:0";
-        go.addEventListener("click", () => deps.onChangeMunicipality(nearestSlug));
-        help.append(h("p", {}, go));
+        nearestBtn.hidden = false;
+        nearestBtn.textContent = `Pogledaj opštinu ${name(nearestSlug)}`;
+        nearestBtn.onclick = () => deps.onChangeMunicipality(nearestSlug);
       }
     }
 
-    $("#result-status").textContent = `Procjena iz satelitskih i terenskih podataka. ${capitalise(deps.index.status)}.`;
+    const chip = (kind: string, text: string) => h("span", { class: `chip ${kind}`, text });
+    chips.replaceChildren(chip("est", "OCJENA · PROCJENA"));
+    if (!empty) chips.append(chip("real", "SNIMCI I TEREN · STVARNI PODACI"), chip("demo", `ANALIZA · ${result!.cell_m} m`));
+    note.textContent = `Procjena iz satelitskih snimaka i digitalnog modela terena. Privremene težine, čeka potvrdu agronoma.${!empty && mode === "areas" ? " Kliknite na zonu za objašnjenje." : ""}`;
+
     const centre = deps.advisory.municipalities[slug]?.centre;
     help.append(
-      h("p", {}, centre
-        ? `Najbliži regionalni centar savjetodavne službe: ${centre} (vazdušna udaljenost). `
-        : "", h("a", { text: "Aktuelni kontakti za poljoprivredne proizvođače", attrs: { href: deps.advisory.contact_url, target: "_blank", rel: "noopener" } })),
+      h("p", {}, centre ? `Najbliži regionalni centar savjetodavne službe: ${centre} (vazdušna udaljenost, ne po putu). ` : "",
+        h("a", { text: "Aktuelni kontakti za poljoprivredne proizvođače", attrs: { href: deps.advisory.contact_url, target: "_blank", rel: "noopener" } })),
       h("p", {}, "Podatke o parceli provjerite u ", h("a", { text: "katastru", attrs: { href: "https://www.katastar.me", target: "_blank", rel: "noopener" } }), "."),
     );
+    const wx = $("#res-wx");
+    wx.replaceChildren();
+    if (!empty) {
+      const [w, so, e, n] = target;
+      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2)));
+    }
+    find.hidden = mode !== "parcel";
+    findList.replaceChildren();
+    findInput.value = "";
+    pin?.remove();
+    pin = null;
+    legend.hidden = empty;
+    tools.hidden = empty;
+    $("#res-zoom").hidden = empty;
   }
 
-  return { show };
-}
+  // "Imam svoju parcelu": search a place or village (Photon, OpenStreetMap) and jump to it
+  const find = $("#res-find") as HTMLFormElement;
+  const findInput = find.querySelector("input")!;
+  const findList = $("#res-find-list");
+  let pin: Marker | null = null;
+  const searchBox = (): [number, number, number, number] => [target[0] - 0.05, target[1] - 0.05, target[2] + 0.05, target[3] + 0.05];
+  function goToPlace(p: Place) {
+    findList.replaceChildren();
+    pin?.remove();
+    pin = new Marker({ color: "#FC734D" }).setLngLat([p.lon, p.lat]).addTo(map!);
+    map!.flyTo({ center: [p.lon, p.lat], zoom: 14, duration: 1100, essential: false });
+    inspect({ lng: p.lon, lat: p.lat });
+  }
+  find.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    findList.replaceChildren(h("li", { class: "fine", text: "Tražimo..." }));
+    const places = await searchPlaces(findInput.value, searchBox());
+    if (places === null) {
+      findList.replaceChildren(h("li", { class: "fine", text: "Pretraga mjesta trenutno nije dostupna. Kliknite na mapu gdje je parcela." }));
+    } else if (!places.length) {
+      findList.replaceChildren(h("li", { class: "fine", text: "Nema rezultata u ovoj opštini. Probajte drugi naziv ili kliknite na mapu." }));
+    } else {
+      findList.replaceChildren(...places.map((p) => {
+        const b = h("button", { attrs: { type: "button" } }, h("b", { text: p.name }), p.detail ? h("span", { text: ` ${p.detail}` }) : "");
+        b.addEventListener("click", () => goToPlace(p));
+        return h("li", {}, b);
+      }), h("li", { class: "fine mono", text: "MJESTA · OpenStreetMap preko Photon-a" }));
+    }
+  });
 
-const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  function getContext(): GeoContext | undefined {
+    if (!result) return undefined;
+    const ctx: GeoContext = { crop: cropLabel, municipality: name(slug) };
+    const zone = selectedZone?.zone;
+    if (selectedZone) ctx.score = Math.round(selectedZone.stat.meanScore);
+    if (zone) ctx.factors = factorRows(zone.factor_means).map((r) => ({ name: r.label, value: `${Math.round(r.value * 100)}% ${r.level}` }));
+    return ctx;
+  }
+
+  /** the biggest zone opens its card (used by the ?korak=popup hook and handy as a keyboard route into the map) */
+  function openBestZone() {
+    const best = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2).sort((a, b) => b.area_m2 * b.meanScore - a.area_m2 * a.meanScore)[0];
+    if (best) selectZone(best.label);
+  }
+
+  return { prepare, reveal, getContext, closeCard, openBestZone, isEmpty: () => empty, get map() { return map; } };
+}

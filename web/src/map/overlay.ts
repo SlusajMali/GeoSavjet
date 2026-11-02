@@ -2,34 +2,49 @@ import { NODATA } from "../analysis/grid";
 
 export type Rgba = [number, number, number, number];
 
-const STOPS: [score: number, rgb: [number, number, number]][] = [
-  [60, [31, 111, 139]], // blue-teal
-  [80, [47, 181, 141]], // green
-  [100, [200, 240, 143]], // light yellow-green: lightest = best, so the ramp reads without colour too
+/** Suitability ramp (score 60 to 100): deep blue, blue, light blue, orange, peach. Lightness rises at every step, so it reads without colour. */
+export const RAMP: [score: number, rgb: [number, number, number]][] = [
+  [60, [42, 93, 168]], // #2A5DA8
+  [70, [15, 134, 200]], // #0F86C8
+  [80, [63, 169, 218]], // #3FA9DA
+  [90, [252, 138, 99]], // #FC8A63
+  [100, [254, 208, 181]], // #FED0B5
 ];
-const WEAK_RGBA: Rgba = [27, 78, 140, 70]; // middling scores: a faint blue wash
-const HIGHLIGHT_RGBA: Rgba = [236, 255, 214, 255];
+const WEAK_RGBA: Rgba = [42, 93, 168, 58]; // middling scores (30 to 59): "nije pogodno", a faint blue wash
+const HIGHLIGHT_RGBA: Rgba = [255, 255, 255, 255];
+const DIM_FACTOR = 0.5; // other zones fade a little while one is selected
 
 /** Colour of one score cell. Under 30 and no-data stay transparent. */
 export function rampColor(score: number): Rgba {
   if (score === NODATA || score < 30) return [0, 0, 0, 0];
   if (score < 60) return WEAK_RGBA;
-  for (let i = 1; i < STOPS.length; i++) {
-    const [s1, c1] = STOPS[i];
+  for (let i = 1; i < RAMP.length; i++) {
+    const [s1, c1] = RAMP[i];
     if (score <= s1) {
-      const [s0, c0] = STOPS[i - 1];
+      const [s0, c0] = RAMP[i - 1];
       const t = (score - s0) / (s1 - s0);
-      return [0, 1, 2].map((k) => Math.round(c0[k] + (c1[k] - c0[k]) * t)).concat(215) as Rgba;
+      return [0, 1, 2].map((k) => Math.round(c0[k] + (c1[k] - c0[k]) * t)).concat(205) as Rgba;
     }
   }
-  return [...STOPS[STOPS.length - 1][1], 215] as Rgba;
+  return [...RAMP[RAMP.length - 1][1], 205] as Rgba;
 }
 
-/** RGBA bytes for a whole grid; cells of the zone numbered `selected` get the highlight colour. */
+/** CSS colour of the ramp at a share 0..1 of the 60..100 range (used by the legend and the factor bars). */
+export function rampCss(t: number): string {
+  const [r, g, b] = rampColor(60 + Math.min(Math.max(t, 0), 1) * 40);
+  return `rgb(${r} ${g} ${b})`;
+}
+
+/** RGBA bytes for a whole grid; cells of the zone numbered `selected` get the highlight colour, the rest fade a little. */
 export function scoresToRgba(scores: Uint8Array, labels: Int32Array, selected: number): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(new ArrayBuffer(scores.length * 4));
   for (let i = 0; i < scores.length; i++) {
-    const c = selected !== 0 && labels[i] === selected ? HIGHLIGHT_RGBA : rampColor(scores[i]);
+    let c: Rgba;
+    if (selected !== 0 && labels[i] === selected) c = HIGHLIGHT_RGBA;
+    else {
+      c = rampColor(scores[i]);
+      if (selected !== 0 && labels[i] !== 0) c = [c[0], c[1], c[2], Math.round(c[3] * DIM_FACTOR)];
+    }
     out[i * 4] = c[0];
     out[i * 4 + 1] = c[1];
     out[i * 4 + 2] = c[2];
