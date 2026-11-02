@@ -1,11 +1,13 @@
 // "Ink in water" hero: a small WebGL2 fluid solver (stable-fluids method, after Pavel Dobryakov's MIT-licensed
-// WebGL fluid simulation) tuned for the GeoSavjet palette: blue and cyan ink on midnight black, a rare
-// cantaloupe hint, never violet, magenta or rainbow. An invisible auto-cursor circles the centre forever,
+// WebGL fluid simulation) tuned for the water palette: teal, light blue and cyan ink on midnight black,
+// never warm, violet, magenta or rainbow. An invisible auto-cursor circles the centre forever,
 // the real pointer (mouse or touch) stirs the water. Quality drops by itself on weak GPUs, the loop stops
 // off screen and in hidden tabs, and with reduced motion only one still frame is drawn.
 
 export interface Fluid {
   destroy(): void;
+  /** a soft burst of ink from a screen point (client pixels), used when the visitor selects something */
+  pulse(clientX: number, clientY: number, strength?: number): void;
 }
 
 interface Quality {
@@ -102,7 +104,7 @@ const FRAG = {
       // keep the hue when bright ink piles up: compress by the strongest channel, never towards white
       float mx = max(max(c.r, c.g), max(c.b, 0.0001));
       c *= (1.0 - exp(-mx * 1.1)) / mx;
-      outColor = vec4(back + c * 0.92, 1.0);
+      outColor = vec4(back + c * 0.4, 1.0);
     }`,
 };
 
@@ -137,11 +139,10 @@ function hsv(h: number, s: number, v: number): [number, number, number] {
   }
 }
 
-/** Blue and cyan ink only (hue 0.49 to 0.60), with a rare soft cantaloupe drop. */
+/** Ink in the water palette only: deep teal, light blue and cyan (hue 0.49 to 0.56), never warm, violet or rainbow. */
 function ink(): [number, number, number] {
-  if (Math.random() < 0.035) return hsv(0.045, 0.78, 0.62);
-  const h = 0.545 + Math.random() * 0.06;
-  return hsv(h, 0.92, 0.58 + Math.random() * 0.34);
+  const h = 0.49 + Math.random() * 0.07;
+  return hsv(h, 0.66 + Math.random() * 0.2, 0.5 + Math.random() * 0.34);
 }
 
 export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid | null {
@@ -353,7 +354,7 @@ export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid 
   let visible = true;
   const onMove = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    if (e.clientY < r.top || e.clientY > r.bottom || !visible) return;
+    if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right || !visible) return;
     const x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
     if (ptr.t) { ptr.dx += (x - ptr.x) * 6000; ptr.dy += (y - ptr.y) * 6000; ptr.moved = true; }
     ptr.x = x; ptr.y = y; ptr.t = e.timeStamp;
@@ -409,7 +410,7 @@ export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid 
     settle();
     const redraw = () => { if (size()) { build(); burst(30); n = 0; settle(); } else render(); };
     addEventListener("resize", redraw);
-    return { destroy() { destroyed = true; clearTimeout(timer); removeEventListener("resize", redraw); } };
+    return { destroy() { destroyed = true; clearTimeout(timer); removeEventListener("resize", redraw); }, pulse() { /* still frame only */ } };
   }
 
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) run(); }, { threshold: 0 });
@@ -419,6 +420,18 @@ export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid 
   run();
 
   return {
+    pulse(cx: number, cy: number, strength = 1) {
+      if (!visible || document.hidden || destroyed) return;
+      const r = canvas.getBoundingClientRect();
+      const x = (cx - r.left) / r.width, y = 1 - (cy - r.top) / r.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      const c = ink();
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * 6.2832 + Math.random() * 0.4;
+        splat(x, y, Math.cos(a) * 520 * strength, Math.sin(a) * 520 * strength, [c[0] * 4.2, c[1] * 4.2, c[2] * 4.2]);
+      }
+      run();
+    },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);

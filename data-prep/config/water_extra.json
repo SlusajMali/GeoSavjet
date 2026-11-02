@@ -1,0 +1,37 @@
+{
+  "_note": "Extra monitored water bodies for Monitoring kvaliteta vode, beside the first 10 lakes in water_lakes.json. Builder's choices, not an official list. lakes: named OSM lakes of at least 0.07 km2 (a few hundred 10 m pixels); match_name is compared in lower case, all parts of the named OSM area inside Montenegro are merged. rivers: only rivers that are wide enough for 10 m pixels along a stretch; the line is taken from our OSM river layer by name, core_m / outer_m are buffers around the centre line. sea: coastal municipalities, a strip of the sea from sea_inner_m to sea_outer_m off the OSM coastline.",
+  "sea_inner_m": 60,
+  "sea_outer_m": 2500,
+  "lakes": [
+    {"id": "bilecko", "label": "Bilećko jezero (crnogorski dio)", "kind": "akumulacija", "region": "Nikšić", "match_name": "bilećko jezero", "inner_m": 20, "outer_m": 40, "scale_m": 20, "clip_to_country": true},
+    {"id": "malo_blato_g", "label": "Gornje Malo Blato", "kind": "sezonsko jezero", "region": "Podgorica, Cetinje", "match_name": "gornje malo blato", "inner_m": 20, "outer_m": 40, "scale_m": 20},
+    {"id": "trnovacko", "label": "Trnovačko jezero", "kind": "glacijalno jezero", "region": "Plužine", "match_name": "trnovačko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "kapetanovo", "label": "Kapetanovo jezero", "kind": "prirodno jezero", "region": "Kolašin", "match_name": "kapetanovo jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "skrcko", "label": "Veliko Škrčko jezero", "kind": "glacijalno jezero", "region": "Žabljak", "match_name": "veliko škrčko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "grahovsko", "label": "Grahovsko jezero", "kind": "akumulacija", "region": "Nikšić", "match_name": "grahovsko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "rikavacko", "label": "Rikavačko jezero", "kind": "prirodno jezero", "region": "Podgorica", "match_name": "rikavačko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "malo_blato_gu", "label": "Malo blato (Gusinje)", "kind": "prirodno jezero", "region": "Gusinje", "match_name": "malo blato", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "ropojansko", "label": "Ropojansko jezero", "kind": "prirodno jezero", "region": "Gusinje", "match_name": "ropojansko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "vrazje", "label": "Vražje jezero", "kind": "glacijalno jezero", "region": "Žabljak", "match_name": "vražje jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "zminicko", "label": "Zminičko jezero", "kind": "glacijalno jezero", "region": "Žabljak", "match_name": "zminičko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "pjajce", "label": "Pjajce", "kind": "prirodno jezero", "region": "Bar", "match_name": "pjajce", "inner_m": 10, "outer_m": 20, "scale_m": 10},
+    {"id": "susicko", "label": "Sušičko jezero", "kind": "glacijalno jezero", "region": "Žabljak", "match_name": "sušičko jezero", "inner_m": 10, "outer_m": 20, "scale_m": 10}
+  ],
+  "rivers": [
+    {"id": "r_moraca", "label": "Morača", "name": "Morača", "region": "Podgorica i uzvodno", "core_m": 12, "outer_m": 40, "scale_m": 10},
+    {"id": "r_zeta", "label": "Zeta", "name": "Zeta", "region": "Danilovgrad, Nikšić, Podgorica", "core_m": 12, "outer_m": 40, "scale_m": 10},
+    {"id": "r_lim", "label": "Lim", "name": "Lim", "region": "Plav do Bijelog Polja", "core_m": 12, "outer_m": 40, "scale_m": 10},
+    {"id": "r_tara", "label": "Tara", "name": "Tara", "region": "Žabljak, Mojkovac, Kolašin", "core_m": 12, "outer_m": 40, "scale_m": 10},
+    {"id": "r_cehotina", "label": "Ćehotina", "name": "Ćehotina", "region": "Pljevlja, Bijelo Polje", "core_m": 12, "outer_m": 40, "scale_m": 10},
+    {"id": "r_crnojevica", "label": "Rijeka Crnojevića", "name": "Rijeka Crnojevića", "region": "Cetinje", "core_m": 15, "outer_m": 45, "scale_m": 10},
+    {"id": "r_bojana", "label": "Bojana", "name": "Bojana", "region": "Ulcinj (granica s Albanijom)", "core_m": 25, "outer_m": 60, "scale_m": 10}
+  ],
+  "sea": [
+    {"id": "m_herceg_novi", "label": "More: Herceg Novi", "muni": "herceg_novi", "scale_m": 20},
+    {"id": "m_kotor", "label": "More: Kotor (Bokokotorski zaliv)", "muni": "kotor", "scale_m": 20},
+    {"id": "m_tivat", "label": "More: Tivat", "muni": "tivat", "scale_m": 20},
+    {"id": "m_budva", "label": "More: Budva", "muni": "budva", "scale_m": 20},
+    {"id": "m_bar", "label": "More: Bar", "muni": "bar", "scale_m": 20},
+    {"id": "m_ulcinj", "label": "More: Ulcinj", "muni": "ulcinj", "scale_m": 20}
+  ]
+}

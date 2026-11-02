@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-11-01T16:15:58.524Z",
         "reason": "false positive, evidence: index.html has no inline CSS (sizes live in src/site/landing.css and site.css); real hero h1 is about 130 px vs 16 to 19 px body, ratio above 7; decided by controller, not user confirmed"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/solarni.html"
+        ],
+        "createdAt": "2026-11-02T17:07:35.728Z",
+        "reason": "controller: false positive, the type CSS lives in imported solarni.css and site.css which the detector does not read (same as index.html); not user confirmed"
       }
     ]
   }
