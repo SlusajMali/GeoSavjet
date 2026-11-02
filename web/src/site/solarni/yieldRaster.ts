@@ -33,7 +33,7 @@ export async function buildYieldImage(bytes: Uint8Array, meta: RasterMeta, outW 
     const v = decodeYield(b, meta);
     if (v === null) continue;
     const [r, g, bl] = rampAt((v - YIELD_DOMAIN[0]) / (YIELD_DOMAIN[1] - YIELD_DOMAIN[0]));
-    lut.set([r, g, bl, 235], b * 4);
+    lut.set([r, g, bl, 255], b * 4);
   }
   return buildGridImage(bytes, meta, lut, outW);
 }
@@ -49,7 +49,53 @@ export async function buildSlopeImage(bytes: Uint8Array, meta: RasterMeta, outW 
   return buildGridImage(bytes, meta, lut, outW);
 }
 
-async function buildGridImage(bytes: Uint8Array, meta: RasterMeta, lut: Uint8ClampedArray, outW: number): Promise<RasterImage> {
+export interface RenderedGrid {
+  img: ImageData;
+  outW: number;
+  outH: number;
+  coordinates: RasterImage["coordinates"];
+  /** web-mercator y of the top and bottom edge, to place a lon/lat point on the picture */
+  my0: number;
+  my1: number;
+  west: number;
+  east: number;
+}
+
+/** ESA WorldCover classes in the colours of the legend (byte = class / 10), kept low in saturation. */
+export const COVER_COLORS: Array<[number, string, [number, number, number]]> = [
+  [1, "šuma", [32, 98, 60]],
+  [2, "šiblje i makija", [120, 150, 70]],
+  [3, "travnjak", [196, 205, 120]],
+  [4, "obradivo zemljište", [226, 178, 92]],
+  [5, "izgrađeno", [196, 80, 70]],
+  [6, "gola zemlja", [178, 168, 150]],
+  [8, "voda", [40, 110, 190]],
+  [9, "vlažno područje", [60, 160, 150]],
+];
+
+/** Land-cover picture: the WorldCover class of every 100 m cell (stvarni podaci). */
+export async function buildCoverImage(bytes: Uint8Array, meta: RasterMeta, outW = 1500): Promise<RasterImage> {
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (const [b, , c] of COVER_COLORS) lut.set([c[0], c[1], c[2], 255], b * 4);
+  return buildGridImage(bytes, meta, lut, outW);
+}
+
+/** The place of a lon/lat point on a rendered picture, in picture pixels. */
+export function pixelOf(g: RenderedGrid, lon: number, lat: number): [number, number] {
+  return [((lon - g.west) / (g.east - g.west)) * g.outW, ((g.my0 - mercY(lat)) / (g.my0 - g.my1)) * g.outH];
+}
+
+export async function buildGridImage(bytes: Uint8Array, meta: RasterMeta, lut: Uint8ClampedArray, outW: number): Promise<RasterImage> {
+  const g = await renderGrid(bytes, meta, lut, outW);
+  const canvas = document.createElement("canvas");
+  canvas.width = g.outW;
+  canvas.height = g.outH;
+  canvas.getContext("2d")!.putImageData(g.img, 0, 0);
+  const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("png"))), "image/png"));
+  return { url: URL.createObjectURL(blob), coordinates: g.coordinates };
+}
+
+export async function renderGrid(bytes: Uint8Array, meta: RasterMeta, lut: Uint8ClampedArray, outW: number): Promise<RenderedGrid> {
   const xMax = meta.x0 + meta.width * meta.cell_m;
   const yMin = meta.y1 - meta.height * meta.cell_m;
   // lon/lat box that contains the whole grid
@@ -76,11 +122,7 @@ async function buildGridImage(bytes: Uint8Array, meta: RasterMeta, lut: Uint8Cla
       ly[j * gx + i] = y;
     }
   }
-  const canvas = document.createElement("canvas");
-  canvas.width = outW;
-  canvas.height = outH;
-  const ctx = canvas.getContext("2d")!;
-  const img = ctx.createImageData(outW, outH);
+  const img = new ImageData(outW, outH);
   const px = img.data;
   for (let j = 0; j < outH; j++) {
     const fj = j / STEP, j0 = Math.floor(fj), tj = fj - j0;
@@ -98,7 +140,5 @@ async function buildGridImage(bytes: Uint8Array, meta: RasterMeta, lut: Uint8Cla
     }
     if (j % 200 === 199) await tick();
   }
-  ctx.putImageData(img, 0, 0);
-  const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("png"))), "image/png"));
-  return { url: URL.createObjectURL(blob), coordinates: [[w, n], [e, n], [e, s], [w, s]] };
+  return { img, outW, outH, coordinates: [[w, n], [e, n], [e, s], [w, s]], my0, my1, west: w, east: e };
 }
