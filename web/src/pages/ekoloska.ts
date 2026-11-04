@@ -1,8 +1,7 @@
-// Ekološka svijest: a scroll story over the planet backdrop. One number p (0 to 9, the slide position) drives photos, panels, tree and leaves.
+// Ekološka svijest: a scroll story over the photo layers. One number p (0 to 9, the slide position) drives photos, panels, tree and leaves.
 // ?debug&at=2.5 pins p for screenshots, ?debug&bare hides the slides.
 import { initShell } from "../site/shell";
 import "../site/ekoloska.css";
-import { createPlanet } from "../site/planet";
 import { geoSvg, initGeo } from "../site/geo";
 import { HH, N, View, cl, health, sm, treeX } from "../site/ekoloska/story";
 import { createTree } from "../site/ekoloska/tree";
@@ -31,6 +30,8 @@ drawSkadar(document.getElementById("sk") as SVGElement | null);
 
 // ---- the stage: 1440 x 900 scaled to fit the window; on a phone the stage is the window and the layout is stacked (see ekoloska.css) ----
 const view: View = { W: 1440, k: 1 };
+// leaves cover the whole window width, not only the 1440 wide stage (wide screens left empty bands at both sides)
+const lview: View = { W: 1440, k: 1 };
 function layout() {
   const dpr = Math.min(2, devicePixelRatio || 1);
   const mobile = innerWidth <= 820;
@@ -49,15 +50,18 @@ function layout() {
     view.W = 1440;
   }
   view.k = Math.min(2, dpr * s);
-  for (const c of [tc, lc]) {
-    c.style.width = cssW + "px"; c.style.height = cssH + "px";
-    c.width = Math.round(view.W * view.k); c.height = Math.round(HH * view.k);
-  }
+  tc.style.width = cssW + "px"; tc.style.height = cssH + "px";
+  tc.width = Math.round(view.W * view.k); tc.height = Math.round(HH * view.k);
+  // leaf canvas lives on the body, full window wide, as tall as the scaled stage, centred like the stage
+  lview.W = innerWidth / s; lview.k = view.k;
+  lc.style.cssText = `position:fixed;left:0;top:${mobile ? 0 : ((innerHeight - HH * s) / 2).toFixed(2)}px;width:${innerWidth}px;height:${mobile ? cssH : HH * s}px;z-index:3;pointer-events:none`;
+  lc.width = Math.round(lview.W * lview.k); lc.height = Math.round(HH * lview.k);
 }
 layout();
 addEventListener("resize", layout);
 
 const drawTree = createTree(tc, RM);
+document.body.appendChild(lc); // out of the scaled stage so it can span the window
 const drawLeaves = createLeaves(lc, RM);
 
 // ---- Marcus Vane style text: headings rise letter by letter, preloader counts to 100 and wipes up ----
@@ -133,15 +137,10 @@ function render(p: number, t: number) {
   p = cl(p, 0, N - 1);
   const h = paint(p);
   drawTree(h, treeX(p, view.W, RM), t, view);
-  drawLeaves(p, h, view);
+  drawLeaves(p, h, lview);
 }
 
-// ---- the planet behind everything, dim and low, drifting up a little as the story goes on ----
 let P = 0;
-createPlanet(document.getElementById("planet") as HTMLCanvasElement, {
-  mode: "backdrop", dim: 0.9, fps: 30,
-  progress: () => (manual !== null ? manual : P) / (N - 1),
-});
 
 // ---- drive ----
 if (manual !== null) {

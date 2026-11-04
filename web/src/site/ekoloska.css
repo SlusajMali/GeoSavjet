@@ -91,7 +91,7 @@ body.eko{
 #pre.go{transform:translateY(-100%)}
 .bare .slide,.bare .band,.bare .prog{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.l{transform:none!important;transition:none!important}#pre{display:none}}
-.bgl{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--photo-a,.96);-webkit-mask-image:linear-gradient(#000 0,#000 32%,rgba(0,0,0,.6) 50%,rgba(0,0,0,.2) 68%,transparent 88%);mask-image:linear-gradient(#000 0,#000 32%,rgba(0,0,0,.6) 50%,rgba(0,0,0,.2) 68%,transparent 88%)}
+.bgl{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--photo-a,.96);}
 .bg1{position:absolute;inset:0;opacity:0;visibility:hidden}
 .bg1::after{content:"";position:absolute;inset:0;background:var(--deep);opacity:.22}
 .bg1.dk::after{opacity:.5}
@@ -112,7 +112,7 @@ body.eko{
 .slide:not(.on) .panel>*:not(h2){opacity:0;transform:none}
 .slide.on .panel>*:not(h2){opacity:1;transform:none;transition:opacity .45s cubic-bezier(.23,1,.32,1) .16s}
 .slide.on .panel>*:nth-child(n){transition-delay:.16s}
-.geo-slot{position:absolute;z-index:180;left:14px;top:96px;width:72px}
+.geo-slot{position:absolute;z-index:180;left:-6px;top:84px;width:120px}
 .geo-slot svg{width:100%;height:auto;display:block}
 .sheet path.skl{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 1.8s cubic-bezier(.6,0,.2,1)}
 .on .sheet path.skl{stroke-dashoffset:0}
@@ -120,7 +120,6 @@ body.eko{
 
 /* ---- the page behind the stage ---- */
 body.eko{background:var(--night)}
-#planet{position:fixed;inset:0;width:100vw;height:100svh;display:block;z-index:0;pointer-events:none}
 .stage h2{color:inherit;letter-spacing:normal}
 .stage .panel h2{letter-spacing:-.02em}
 .runway{pointer-events:none}
