@@ -1,8 +1,8 @@
 /* Voda page: fixed live fluid as atmosphere, then a tall slanted map column, a slanted status block, a floating notched title block
    and a bottom strip of slanted tiles. One thin uniform gap, no rounded corners (Layout_design2 language, arranged differently). */
 .voda-page .page{
-  --w-black:#050D10; --w-light:#62C0D6; --w-teal:#468B90; --w-cyan:#72DADA; --w-off:#EEEEEE;
-  --pbg:rgba(5,16,21,.8); --pline:rgba(98,192,214,.42);
+  --melon:#FF2A1D; --w-black:#050D10; --w-light:#0099FF; --w-teal:#0A6BB5; --w-cyan:#66C2FF; --w-off:#FDFDFE;
+  --pbg:rgba(5,16,21,.8); --pline:rgba(0,153,255,.5);
   --g:8px; --s:84px;                /* gap, slant of the long edges */
   --sh:158px;                       /* bottom strip height */
   --mw:60%;                         /* map width at the top edge */
@@ -35,12 +35,12 @@
 .sub{margin-top:7px;font-size:12px;color:var(--muted)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
 .seg-b{padding:9px 6px;border:1px solid var(--edge);border-radius:2px;font-weight:600;font-size:14px;color:var(--w-off);text-align:center;transition:border-color .15s var(--ease-out),background-color .15s var(--ease-out)}
-.seg-b[aria-checked=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon);background:rgba(252,115,77,.1)}
+.seg-b[aria-checked=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon);background:rgba(255,42,29,.12)}
 .seg-b:active{transform:scale(.98)}
 .seg-b[disabled]{opacity:.4;cursor:default}
 select,input[type=search],textarea,input[type=month]{width:100%;padding:10px 12px;background-color:#0B1F26;border:1px solid var(--pline);border-radius:2px;font-size:14.5px;font-weight:600;color:var(--w-off)}
 select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,var(--w-off) 50%),linear-gradient(135deg,var(--w-off) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%;background-size:6px 6px;background-repeat:no-repeat;text-overflow:ellipsis;cursor:pointer}
-select option{background:#0B1F26;color:#EEEEEE}
+select option{background:#0B1F26;color:#FDFDFE}
 input::placeholder,textarea::placeholder{color:#9DB3BA;font-weight:400}
 textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .mini{padding:8px 11px;border:1px solid var(--edge);border-radius:2px;font-weight:600;font-size:13.5px;color:var(--w-off);text-align:center;transition:background-color .15s var(--ease-out),border-color .15s var(--ease-out)}
@@ -57,7 +57,7 @@ textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .row .lg-box{margin-top:3px}
 .row b{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
 .row i{grid-column:2;font-style:normal;font-size:12.5px;line-height:1.4;color:#B9C6CF}
-.row[aria-current=true]{background:rgba(252,115,77,.1);box-shadow:inset 2px 0 0 var(--melon)}
+.row[aria-current=true]{background:rgba(255,42,29,.12);box-shadow:inset 2px 0 0 var(--melon)}
 .row:active{background:rgba(98,192,214,.14)}
 @media (hover:hover) and (pointer:fine){.row:hover{background:rgba(98,192,214,.1)}}
 .row.osm .lg-box{border-style:dotted}
@@ -220,3 +220,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 @media (max-width:520px){.pa h1{font-size:30px}.two-f{grid-template-columns:1fr}.tile{width:200px}}
 @media (prefers-reduced-motion:reduce){.mlab{transition:none}}
 [hidden]{display:none!important}
+
+/* the fluid is atmosphere, not content: softened so it never competes with the map */
+#ink{filter:blur(16px) saturate(.9);transform:scale(1.06)}

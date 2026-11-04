@@ -12,7 +12,7 @@ const SAT_TILES = env.VITE_BASEMAP_SAT_URL ?? "https://tiles.maps.eox.at/wmts/1.
 export const ATTRIBUTION_VECTOR = "Podloga: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors";
 export const ATTRIBUTION_SAT = "Satelitski snimak: Sentinel-2 cloudless by EOX (CC BY-NC 4.0)";
 
-/** Water palette (Colour.pallete2_water.monitoring): black #050D10, light blue #62C0D6, deep teal #468B90, cyan #72DADA, off-white #EEEEEE. */
+/** Water palette (Colour.pallete2_water.monitoring): black #050D10, light blue #0099FF, deep teal #0A6BB5, cyan #66C2FF, off-white #FDFDFE. */
 const C = { land: "#07151B", wood: "#0A1D1D", grass: "#0A1B1F", water: "#0F3B47", waterLine: "#2F6E78", label: "#8FC8D3", halo: "#02070A" };
 
 export type BasemapState = "loading" | "ok" | "failed";
