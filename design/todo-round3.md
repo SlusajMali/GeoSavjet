@@ -1,0 +1,40 @@
+# Round 3 TODO (2026-11-04, from Vasilije's playtest). Resume here after the usage reset.
+
+Rules unchanged: reply starts with "Vasilije", Bosnian UI text, commit on feature/v2, agents never run git writes, impeccable/break-ui/emil skills named in reports. APIs are allowed (keys server-side only). New skills `landing-page-design` and `figma-designer` are installed in `.claude/skills` (active in a new session): use `landing-page-design` for copy, SEO and conversion checks of Početna, `figma-designer` for any Figma work.
+
+## P0 data correctness (do first, it contradicts the whole project)
+1. **Berane (and other mountain opštine) show no suitable areas, while city centres (built-up) appear as suitable.** Investigate `data-prep` suitability build and `web/src/analysis/zones.ts` / `grid.ts`: land-cover class mapping (ESA WorldCover: 40 cropland, 30 grassland, 10 tree cover, 50 built-up must be excluded), minimum zone size, climate masks (frost, elevation caps that remove mountain fields), NDVI "stanje vegetacije" masks, and any shared "valid cell" mask. Check 5 known places per crop (Berane plains along Lim, Bijelo Polje, Nikšić polje, Cetinje polje, Zeta). Expected: green fields and meadows outside the city score; built-up never scores. Add a test per crop that built-up cells score 0 and that Berane has zones. Rebuild results (`public/data/suitability*`), re-run tests, tell Vasilije what changed.
+2. **Data freshness answers** (tell him, and implement what is missing): (a) Open-Meteo weather in poljoprivreda/solarni/voda is fetched LIVE at page load, cached 15-30 min, so it is current whenever the site is opened (needs internet, falls back to files). (b) NDVI, water indices, suitability, population, OSM points are STATIC files built by Python/Earth Engine on one date, they do NOT update by themselves. Plan: a scheduled job (GitHub Actions cron, monthly) that re-runs the Earth Engine water/NDVI export and rebuilds `public/data/*`, then redeploys; show "Podaci od: <date>" in every page's explanation block from `sources.json`. (c) PVGIS climate normals are long-term averages, not live. Ask him whether he wants the cron job.
+
+## Landing (index.html, landing.css, landing.ts)
+3. Buttons "Počni" and "Izaberi kulturu": a real button look and a click animation (pressed state, a short ripple/fill sweep in cantaloupe, label slides, then navigate after about 300 ms). Not a plain rectangle: give it its own character (shaped edge, blue outline sweep), still square/cut corners, transform and opacity only.
+4. Crop tile click: do not hard-navigate. Keep the old fluid feel: the choice slides, the black option band slides down at the top, the next section opens below (same page transition or a View Transition with the band dropping down). Same idea for any crop selection leading to /poljoprivreda.html.
+
+## Poljoprivreda
+5. Municipality list needs a double click to continue: make ONE click select and scroll/advance.
+6. GEO Savjetnik shows "nije dostupan": check `VITE_GEO_URL` default (`http://127.0.0.1:8000`), start the backend (`cd backend; python -m uvicorn geo.app:create_app --factory --port 8000`, Ollama running with the model in backend/README), verify `/health`, and make the panel show clear states (starting, unavailable, answering). In production GEO needs a host, decide with Vasilije (free options in backend/README, re-check terms).
+
+## Poslovna
+7. Make the three left/bottom panels and the GEO block smaller so the map gets more space; keep every function but group the options (tabs or collapsible groups), more breathing room, fewer visible controls at once.
+8. The explanation block below ("Kako smo došli do ocjene"): text reveals progressively as you scroll down and hides again as you scroll up (scroll-linked reveal, not one-shot).
+
+## Solarni
+9. The bottom-right parallelogram text is cramped and cut off at the bottom: make it taller/scrollable with enough padding.
+10. GEO teaser bottom-left: bigger, more central and noticeable (all pages with a GEO block).
+
+## Voda (palette change)
+11. New palette for Voda content: sky blue `#0099FF`, cloudy white `#FDFDFE`, and the third colour "amber red E0F354" is written as hex `#E0F354` which is a yellow-lime, not amber red: ASK Vasilije which he means (amber/red like `#E0533F` or the lime `#E0F354`) before using it. Replace the earlier teal/cyan accent family in `voda.css`, fluid colours and charts; keep contrast.
+12. Fluid background: preload it so it is already running when the page appears, nothing must be needed to start it, and blur it more (CSS blur or lower resolution plus blur) so it is less distracting. Keep it, he loves it.
+13. Keep the scroll-reveal text. (Known: background fluid pauses when scrolled far, fine.)
+14. Satellite series missing for Kotor, Tivat, Bar, Ulcinj and 7 river stretches: finish Earth Engine exports (`C:/geosavjet-data/run_extra.sh`, then `data-prep/scripts/16_build_water_extra.py`).
+
+## Ekološka
+15. Remove the revolving planet backdrop completely (also `planet.ts` backdrop mode for this page, canvas `#planet`); keep the dim photo + background colours exactly.
+16. GEO satellite: bigger, more to the left (even partly outside the text column), above the number 1991, no movement needed.
+17. Leaves canvas only covers about 6/8 of the width (the left 1/8 and right 1/8 stay empty): spread leaves across the full viewport width (check `leaves.ts` coordinate space vs the scaled 1440x900 stage, probably the stage is scaled by height and leaves use stage width).
+
+## Whole-site checklist (from his "before launch" notes; apply what fits)
+18. Security: no API key in the frontend (done: keyed APIs only through adapters/proxy), no `.env` in `dist` (check `web/dist` and `.gitignore`), no login/DB exists so row-level security and admin items do not apply yet; HTTPS comes with Cloudflare Pages/Netlify. When Supabase arrives: RLS on every table, login checked server-side.
+19. Launch hygiene to add: custom 404 page (`web/404.html`, shared look), meta title and description per page, Open Graph image + tags, favicon set, `robots.txt`, `sitemap.xml`, alt text on all images, mobile breakpoints check, loading and error states (partly done), privacy policy and terms pages (Bosnian, honest: the site collects nothing except localStorage and calls third-party APIs: Photon, Overpass, Valhalla, Open-Meteo, OpenFreeMap, EOX; list them), cookie banner only if analytics is added, analytics (privacy-friendly, e.g. Plausible/Cloudflare Web Analytics, ask first), real contact address (ask Vasilije), FAQ section (Početna or its own page, can reuse "Kako radi" content), CTA above the fold already exists (Počni), sticky mobile CTA not needed except Početna, thank-you page not needed (no forms; "Javi opažanje" is browser-only), GitHub repo connected to the host (ask before pushing anything).
+20. Deploy: Cloudflare Pages (free), gzip big JSON, PVGIS proxy as a Cloudflare Worker, decide GEO host. Needs Vasilije's OK before any publish.
+21. Final passes: formal `impeccable` audit + polish, `break-ui` on Solarni and Voda, `animation-performance` check in a real browser, mobile real-device check (headless could not confirm horizontal overflow), update CLAUDE.md section 4.
