@@ -10,7 +10,7 @@ import { waterUrl, type Body, type OccurrenceMeta } from "./data";
 import { STANDING_COLOUR, type Standing } from "./model";
 
 /** Palette of the water page: black, light blue, deep teal, cyan, off-white. Orange only marks the selection. */
-export const COLOUR = { night: "#02070A", night2: "#0B1822", land: GROUND, light: "#62C0D6", teal: "#468B90", cyan: "#72DADA", off: "#EEEEEE", melon: "#FC734D", muted: "#B9C6CF" };
+export const COLOUR = { night: "#02070A", night2: "#0B1822", land: GROUND, light: "#0099FF", teal: "#0A6BB5", cyan: "#66C2FF", off: "#FDFDFE", melon: "#FC734D", muted: "#B9C6CF" };
 const MNE_ARR: [number, number, number, number] = [18.4, 41.8, 20.4, 43.6];
 const MNE_BOUNDS: LngLatBoundsLike = MNE_ARR;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

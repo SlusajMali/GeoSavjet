@@ -139,9 +139,9 @@ function hsv(h: number, s: number, v: number): [number, number, number] {
   }
 }
 
-/** Ink in the water palette only: deep teal, light blue and cyan (hue 0.49 to 0.56), never warm, violet or rainbow. */
+/** Ink in the water palette only: sky blue and its darker and lighter shades (hue 0.55 to 0.59), never warm, violet or rainbow. */
 function ink(): [number, number, number] {
-  const h = 0.49 + Math.random() * 0.07;
+  const h = 0.55 + Math.random() * 0.04;
   return hsv(h, 0.66 + Math.random() * 0.2, 0.5 + Math.random() * 0.34);
 }
 
