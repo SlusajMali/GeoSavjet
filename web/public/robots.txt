@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Sitemap: add the absolute URL after the first deploy (https://<host>/sitemap.xml)

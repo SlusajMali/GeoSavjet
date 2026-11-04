@@ -16,6 +16,7 @@ export default defineConfig({
         solarni: page("solarni.html"),
         voda: page("voda.html"),
         ekoloska: page("ekoloska.html"),
+        notfound: page("404.html"),
       },
     },
   },
