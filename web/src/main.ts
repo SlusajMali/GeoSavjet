@@ -16,7 +16,10 @@ import { initMunicipalityPicker } from "./ui/municipality";
 import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
 import { createResultView, type Mode } from "./ui/result";
 
-const shell = initShell({ active: "poljoprivreda", locked: true });
+// the band slides down first, then the first section opens under it (same as the landing choice screen)
+const shell = initShell({ active: "poljoprivreda", locked: false });
+setTimeout(() => shell.setLocked(true), 140);
+document.getElementById("page")?.classList.add("opening");
 initGeo();
 
 const params = new URLSearchParams(location.search);
@@ -39,7 +42,9 @@ function go(id: string, immediate = false) {
     if (shell.lenis) shell.lenis.scrollTo(el, { immediate: true, force: true });
     else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: "instant" });
   } else {
-    shell.scrollTo(el);
+    // the section was hidden a moment ago: let Lenis re-measure the page first, otherwise the first click scrolls to a stale limit and a second click is needed
+    shell.lenis?.resize();
+    requestAnimationFrame(() => { shell.lenis?.resize(); shell.scrollTo(el); });
   }
   const heading = el.querySelector<HTMLElement>("h1, h2");
   setTimeout(() => heading?.focus({ preventScroll: true }), immediate ? 0 : 900);

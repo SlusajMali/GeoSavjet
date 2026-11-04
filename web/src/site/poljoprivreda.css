@@ -214,3 +214,8 @@
 /* break-ui: long answers, long place names and unbroken strings never push the layout */
 .gm,.card h3,.sum,.find li button,.crumbs,.info h2,.wx p{overflow-wrap:anywhere}
 .find li button{text-align:left}
+
+/* arrival: the first section rises under the band once it has slid down */
+.agri.opening{animation:agri-open .8s cubic-bezier(.23,1,.32,1) .35s backwards}
+@keyframes agri-open{from{opacity:0;transform:translateY(28px)}}
+@media (prefers-reduced-motion:reduce){.agri.opening{animation:none}}

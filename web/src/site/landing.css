@@ -47,3 +47,6 @@
 }
 /* debug only: ?debug&bare hides the page so a screenshot shows the planet alone */
 .bare .top,.bare main,.bare .cue{visibility:hidden}
+
+/* leaving the choice screen: the grid lifts away while the next page loads */
+body.leaving .opt{opacity:0;transform:translateY(-24px);transition:opacity .35s ease-out,transform .4s cubic-bezier(.23,1,.32,1)}
