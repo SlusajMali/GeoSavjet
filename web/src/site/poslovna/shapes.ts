@@ -58,8 +58,8 @@ export function compose(W: number, H: number, margin = 14, gap = 10): Compositio
   const o = margin - gap / 2;
   const w = W - 2 * o, h = H - 2 * o;
   const yA = clamp(h * 0.47, 372, h * 0.58);
-  const yM = clamp(h * 0.62, yA + 150, h - 220);
-  const xJ1 = w * 0.485, xJ3 = w * 0.415, xJ4 = w * 0.465, xJ5 = w * 0.8, xJ8 = w * 0.755;
+  const yM = clamp(h * 0.64, yA + 150, h - 200);
+  const xJ1 = w * 0.43, xJ3 = w * 0.36, xJ4 = w * 0.4, xJ5 = w * 0.83, xJ8 = w * 0.79;
   const yJ2 = clamp(h * 0.3, 160, yA - 80);
   const yJ6 = yM + clamp(h * 0.06, 28, 56);
   const P = (x: number, y: number): Pt => [o + x, o + y];

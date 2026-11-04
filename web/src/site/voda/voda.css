@@ -58,8 +58,8 @@ textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .row b{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
 .row i{grid-column:2;font-style:normal;font-size:12.5px;line-height:1.4;color:#B9C6CF}
 .row[aria-current=true]{background:rgba(255,42,29,.12);box-shadow:inset 2px 0 0 var(--melon)}
-.row:active{background:rgba(98,192,214,.14)}
-@media (hover:hover) and (pointer:fine){.row:hover{background:rgba(98,192,214,.1)}}
+.row:active{background:rgba(0,153,255,.14)}
+@media (hover:hover) and (pointer:fine){.row:hover{background:rgba(0,153,255,.1)}}
 .row.osm .lg-box{border-style:dotted}
 .place{margin:6px 6px 0;padding:9px 10px;border:1px solid var(--pline);font-size:13px;line-height:1.45}
 .note{margin:10px 8px;font-size:13px;line-height:1.5;color:#B9C6CF}
@@ -117,7 +117,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .tile::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:transparent}
 .tile[aria-current=true]{background:rgba(30,60,68,.95)}
 .tile[aria-current=true]::after{background:var(--melon)}
-.tile:active{background:rgba(98,192,214,.2)}
+.tile:active{background:rgba(0,153,255,.2)}
 @media (hover:hover) and (pointer:fine){.tile:hover{background:rgba(35,70,80,.92)}}
 .spark{fill:none;stroke:var(--w-cyan);stroke-width:1.5;stroke-linejoin:round}
 .spark-band{fill:rgba(70,139,144,.45)}
