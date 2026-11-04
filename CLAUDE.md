@@ -101,6 +101,7 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-11-04 (round 3, usage nearly out): all five pages are rebuilt and committed (Poslovna and Solarni in the Layout design 2 composition with real layers and free APIs, Voda with fluid background and 26 monitored bodies, poljoprivreda flow from Figma v3/v4, Ekološka without the planet and with full-width leaves, springy nav pill, satellite fade). Vasilije's playtest list and the launch checklist are in `design/todo-round3.md` (P0: Berane shows no zones, built-up cells score as suitable; then landing button animations, crop-click transition, GEO backend start, Voda palette and blur, Poslovna/Solarni panel sizes, launch hygiene, deploy). Resume from that file after the usage reset.
 - STATUS 2026-11-01 (evening, round 8): the site is now ONE multi-page Vite app in web/ (pages: index = Pametna poljoprivreda landing,
   poslovna, solarni, voda, ekoloska, poljoprivreda = old v0 crop flow, still unstyled in the new look). Shared look in web/src/site
   (site.css, shell.ts, starfield.ts), brief for agents in design/site-brief.md. Poslovna, Solarni and Voda are real GIS tools (user picks,
