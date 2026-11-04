@@ -47,7 +47,20 @@ document.querySelectorAll<HTMLAnchorElement>("a.tile[href]").forEach((a) =>
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     a.classList.add("sel");
-    setTimeout(() => { location.href = a.href; }, 160);
+    document.body.classList.add("leaving");
+    setTimeout(() => { location.href = a.href; }, 420);
+  }),
+);
+
+// "Počni" and "Izaberi kulturu": the button answers first (a cantaloupe sweep and a small press), then the page moves
+document.querySelectorAll<HTMLAnchorElement>("a.btn[data-go]").forEach((b) =>
+  b.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    b.classList.add("go");
+    const el = document.querySelector<HTMLElement>(b.getAttribute("href")!);
+    setTimeout(() => { if (el) shell.scrollTo(el); }, 280);
+    setTimeout(() => b.classList.remove("go"), 1100);
   }),
 );
 
