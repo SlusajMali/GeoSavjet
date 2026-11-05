@@ -10,13 +10,15 @@ export const RAMP: [score: number, rgb: [number, number, number]][] = [
   [90, [252, 138, 99]], // #FC8A63
   [100, [254, 208, 181]], // #FED0B5
 ];
-const WEAK_RGBA: Rgba = [42, 93, 168, 58]; // middling scores (30 to 59): "nije pogodno", a faint blue wash
+/** Second tier, scores 40 to 59: "manje pogodno". A pale sand outside the blue-to-peach ramp, so it never reads as a lower step of it. */
+export const WEAK_MIN = 40;
+export const WEAK_RGBA: Rgba = [232, 217, 160, 150]; // #E8D9A0
 const HIGHLIGHT_RGBA: Rgba = [255, 255, 255, 255];
 const DIM_FACTOR = 0.5; // other zones fade a little while one is selected
 
-/** Colour of one score cell. Under 30 and no-data stay transparent. */
+/** Colour of one score cell. Under 40 and no-data stay transparent. */
 export function rampColor(score: number): Rgba {
-  if (score === NODATA || score < 30) return [0, 0, 0, 0];
+  if (score === NODATA || score < WEAK_MIN) return [0, 0, 0, 0];
   if (score < 60) return WEAK_RGBA;
   for (let i = 1; i < RAMP.length; i++) {
     const [s1, c1] = RAMP[i];

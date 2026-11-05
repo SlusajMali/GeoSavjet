@@ -24,6 +24,7 @@
       {"name": "Piva", "seed_lon": 18.8335, "seed_lat": 43.2556, "buffer_m": 100, "water_share": 0.5}
     ]
   },
+  "slope_note": "2026-11-05, privremeno, čeka potvrdu agronoma: slope limits of the northern fruit trees widened (jabuka, kruška, dunja ideal 0-15 ok 0-25 degrees; šljiva ideal 0-18 ok 0-30) because hillside orchards on 15-25 degrees are normal in Berane, Bijelo Polje and Rožaje and the old limits (ideal 12, ok 20) hid them. Tree cover scores 0.35 (scoring.TREE_SCORE), built-up share limit 0.15, OSM urban areas are removed (layers.load_urban)",
   "rules": "land cover, elevation, slope, cold and warmth CAP the score (the most limiting one multiplies it); the weights above only mix the rest",
   "climate_source": "WorldClim v1 (1960-1990 normals, 1 km) and ERA5-Land humidity (2001-2020, about 11 km); temperatures are adjusted to local elevation with 6.5 C per 1000 m",
   "crops": {
@@ -48,7 +49,7 @@
     "jabuka": {
       "label": "Jabuka", "region": "north", "sun": "neutral",
       "elevation": {"ideal": [400, 1000], "ok": [200, 1200]},
-      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
       "tmin_coldest": {"ideal": [-9, 99], "ok": [-14, 99]},
       "tmean_growing": {"ideal": [13, 19], "ok": [10.5, 22]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
@@ -57,7 +58,7 @@
     "sljiva": {
       "label": "Šljiva", "region": "north", "sun": "neutral",
       "elevation": {"ideal": [200, 900], "ok": [100, 1100]},
-      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "slope": {"ideal": [0, 18], "ok": [0, 30]},
       "tmin_coldest": {"ideal": [-8, 99], "ok": [-13, 99]},
       "tmean_growing": {"ideal": [15, 19], "ok": [12.5, 22]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
@@ -66,7 +67,7 @@
     "kruska": {
       "label": "Kruška", "region": "north", "sun": "neutral",
       "elevation": {"ideal": [200, 900], "ok": [100, 1100]},
-      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
       "tmin_coldest": {"ideal": [-7, 99], "ok": [-12, 99]},
       "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
@@ -75,7 +76,7 @@
     "dunja": {
       "label": "Dunja", "region": "north", "sun": "neutral",
       "elevation": {"ideal": [200, 800], "ok": [100, 1000]},
-      "slope": {"ideal": [0, 12], "ok": [0, 20]},
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
       "tmin_coldest": {"ideal": [-9, 99], "ok": [-14, 99]},
       "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},

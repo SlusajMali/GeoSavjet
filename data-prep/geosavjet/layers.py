@@ -101,6 +101,27 @@ def load_climate(transform: Affine, elevation: np.ndarray) -> dict[str, np.ndarr
     return out
 
 
+URBAN_GPKG = DATA_DIR / "derived" / "urban_landuse.gpkg"
+
+
+def load_urban(transform: Affine, shape: tuple[int, int]) -> np.ndarray | None:
+    """1.0 where a 20 m cell centre lies inside an OSM built-up area (landuse residential, commercial,
+    industrial, retail, ... or a building footprint), else 0.0. None when scripts/04_extract_urban_landuse.py
+    has not been run. Used as a hard mask: those cells score 0 for every crop."""
+    if not URBAN_GPKG.exists():
+        return None
+    from rasterio.features import rasterize
+    height, width = shape
+    x0, y1 = transform.c, transform.f
+    bbox = (x0, y1 + transform.e * height, x0 + transform.a * width, y1)
+    df = gpd.read_file(URBAN_GPKG, bbox=bbox)
+    if df.empty:
+        return np.zeros(shape, dtype="float32")
+    mask = rasterize(((g, 1) for g in df.geometry if g is not None and not g.is_empty), out_shape=shape,
+                     transform=transform, fill=0, dtype="uint8", all_touched=False)
+    return mask.astype("float32")
+
+
 def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = None,
                with_ndvi: bool = True, with_climate: bool = False) -> tuple[dict[str, np.ndarray], Affine]:
     """All layers for one grid (resolution 20 or 100 m), optionally one window of it."""
@@ -111,6 +132,10 @@ def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = N
         stack.update(_read(f"ndvi_{ndvi_year}{suffix}", _NDVI, window)[0])
     if with_climate:
         stack.update(load_climate(transform, stack["elevation"]))
+    if resolution == 20:
+        urban = load_urban(transform, stack["elevation"].shape)
+        if urban is not None:
+            stack["urban"] = urban
     return stack, transform
 
 

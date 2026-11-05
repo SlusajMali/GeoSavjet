@@ -5,7 +5,10 @@ exist for that cell (a missing factor is dropped, not counted as zero).
 """
 import numpy as np
 
-EXCLUDE_SHARE = 0.30  # built-up + water share above this removes the cell
+EXCLUDE_SHARE = 0.15  # built-up + water share above this removes the cell (was 0.30; mixed town-edge cells slipped through)
+# land cover factor of tree cover: forest is not farmland, but WorldCover also labels many orchards and
+# hillside gardens as tree cover, so it is a heavy penalty, not zero (privremeno, čeka potvrdu agronoma)
+TREE_SCORE = 0.35
 FLAT_DEG = 2.0  # below this slope the sun direction means nothing
 # score of the land that is neither tree nor crop, by the cell's dominant class
 OTHER_LAND = {30: 0.9, 20: 0.7, 60: 0.4}
@@ -27,21 +30,26 @@ def trapezoid(x: np.ndarray, ideal: tuple[float, float], ok: tuple[float, float]
     return out
 
 
-def _excluded(shares: dict[str, np.ndarray]) -> np.ndarray:
-    return (shares["share_built"] + shares["share_water"]) > EXCLUDE_SHARE
+def _excluded(shares: dict[str, np.ndarray], urban: np.ndarray | None = None) -> np.ndarray:
+    """Built-up or water cell; `urban` (1 = inside an OSM residential/commercial/industrial area or a building
+    footprint, see layers.load_urban) removes the cell even when WorldCover still sees gardens in it."""
+    out = (shares["share_built"] + shares["share_water"]) > EXCLUDE_SHARE
+    if urban is not None:
+        out = out | (np.nan_to_num(urban) >= 1.0)
+    return out
 
 
-def landcover_score(shares: dict[str, np.ndarray], dominant: np.ndarray) -> np.ndarray:
-    """Cropland 1.0, tree cover 0.3, other land by dominant class; built or water cell -> 0.0."""
+def landcover_score(shares: dict[str, np.ndarray], dominant: np.ndarray, urban: np.ndarray | None = None) -> np.ndarray:
+    """Cropland 1.0, tree cover TREE_SCORE, other land by dominant class; built or water cell -> 0.0."""
     land = 1.0 - shares["share_built"] - shares["share_water"]
     other = np.clip(land - shares["share_tree"] - shares["share_crop"], 0.0, None)
     other_score = np.full(np.shape(dominant), OTHER_DEFAULT)
     for code, value in OTHER_LAND.items():
         other_score[dominant == code] = value
     with np.errstate(invalid="ignore", divide="ignore"):
-        raw = (shares["share_crop"] * 1.0 + shares["share_tree"] * 0.3 + other * other_score) / land
+        raw = (shares["share_crop"] * 1.0 + shares["share_tree"] * TREE_SCORE + other * other_score) / land
     raw = np.where(land > 0, raw, 0.0)
-    return np.where(_excluded(shares), 0.0, np.clip(raw, 0.0, 1.0))
+    return np.where(_excluded(shares, urban), 0.0, np.clip(raw, 0.0, 1.0))
 
 
 def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
@@ -53,7 +61,7 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
     factors = {
         "elevation": trapezoid(layers["elevation"], crop["elevation"]["ideal"], crop["elevation"]["ok"]),
         "slope": trapezoid(layers["slope"], crop["slope"]["ideal"], crop["slope"]["ok"]),
-        "landcover": landcover_score(shares, layers["class"]),
+        "landcover": landcover_score(shares, layers["class"], layers.get("urban")),
         "ndvi": np.clip((layers["ndvi"] - 0.2) / 0.4, 0.0, 1.0),
         "cold": trapezoid(layers["tmin_coldest"], crop["tmin_coldest"]["ideal"], crop["tmin_coldest"]["ok"]),
         "warmth": trapezoid(layers["tmean_growing"], crop["tmean_growing"]["ideal"], crop["tmean_growing"]["ok"]),
@@ -82,7 +90,7 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
     # range cannot be made up for by good values elsewhere (forest, sea-level apples, cliffs)
     limiting = np.fmin.reduce([factors[k] for k in ("elevation", "slope", "landcover", "cold", "warmth")])
     score = score * limiting
-    score = np.where(_excluded(shares), 0.0, score)
+    score = np.where(_excluded(shares, layers.get("urban")), 0.0, score)
     if "canyon" in layers:
         score = np.where(layers["canyon"] == 1.0, np.nan, score)
     return score.astype("float32"), factors

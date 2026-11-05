@@ -8,7 +8,9 @@ describe("rampColor", () => {
   it("is invisible for no data and for weak scores", () => {
     expect(rampColor(NODATA)[3]).toBe(0);
     expect(rampColor(0)[3]).toBe(0);
-    expect(rampColor(29)[3]).toBe(0);
+    expect(rampColor(39)[3]).toBe(0);
+    expect(rampColor(40)[3]).toBeGreaterThan(0);
+    expect(rampColor(59)).toEqual(rampColor(40));
   });
 
   it("shows middling scores faintly and good scores clearly", () => {

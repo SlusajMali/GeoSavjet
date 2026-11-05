@@ -88,10 +88,10 @@
 .legend b{display:block;font-weight:600;font-size:13.5px;margin-bottom:9px}
 .bins{display:grid;grid-template-columns:repeat(5,1fr);height:12px;gap:2px}
 .ticks,.sw{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.03em;margin-top:6px;color:var(--ink)}
-.sw{margin-top:10px;justify-content:flex-start;gap:18px}
+.sw{margin-top:10px;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap}
 .sw span{display:flex;align-items:center;gap:7px}
 .sw i{width:14px;height:10px;border:1px solid var(--edge)}
-.sw .wash{background:rgba(42,93,168,.5)}
+.sw .wash{background:rgba(232,217,160,.7)}
 .sw .none{background:transparent;border-style:dashed}
 .tag{font-size:11.5px;letter-spacing:.07em;padding:8px 10px;background:rgba(2,7,10,.9);border:1px solid var(--edge);white-space:nowrap}
 .maplibregl-ctrl-attrib{background:rgba(2,7,10,.78)!important;color:var(--muted)!important;font-size:11px}

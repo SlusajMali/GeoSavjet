@@ -65,3 +65,26 @@ def test_podgorica_plain_is_fine_for_olive():
 
 def test_adriatic_sea_has_no_value():
     assert score_at("maslina", 19.00, 42.00) is None
+
+
+def _summary(crop_id: str, slug: str) -> dict:
+    return json.loads((SUIT / crop_id / f"{slug}.json").read_text(encoding="utf-8"))["summary"]
+
+
+@pytest.mark.parametrize("crop_id", ["jabuka", "sljiva", "kruska", "dunja"])
+def test_berane_has_zones_and_a_second_tier(crop_id):  # P0 2026-11-05: mountain opštine showed nothing useful
+    s = _summary(crop_id, "berane")
+    assert s["zone_count"] >= 20
+    assert s["less_suitable_area_ha"] > 100  # hillside land appears as "manje pogodno" (second tier)
+
+
+def test_niksic_polje_still_good_for_plum():
+    assert score_at("sljiva", 18.95, 42.77) is not None
+
+
+def test_bijelo_polje_has_plum_zones():
+    assert _summary("sljiva", "bijelo_polje")["zone_count"] >= 20
+
+
+def test_zeta_plain_still_good_for_vine():
+    assert score_at("vinova_loza", 19.28, 42.33) >= 60
