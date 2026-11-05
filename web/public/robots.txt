@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-# Sitemap: add the absolute URL after the first deploy (https://<host>/sitemap.xml)
+# Placeholder host: change together with sitemap.xml and the og:image URLs once the real domain exists
+Sitemap: https://geo-savjet.pages.dev/sitemap.xml

@@ -25,4 +25,11 @@ describe("GEO client", () => {
     await expect(geo.ask("x", "kultura")).rejects.toBeInstanceOf(GeoUnavailable);
     expect(await geo.available()).toBe(false);
   });
+
+  it("probe tells ready, waking and down apart", async () => {
+    const mk = (f: unknown) => createGeoClient("http://geo.test", f as typeof fetch);
+    expect(await mk(async () => json({ ok: true, model_service: true })).probe()).toBe("ready");
+    expect(await mk(async () => json({ ok: true, model_service: false })).probe()).toBe("down");
+    expect(await mk(async () => { throw new TypeError("fetch failed"); }).probe()).toBe("waking");
+  });
 });

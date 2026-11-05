@@ -1,0 +1,40 @@
+/* Legal pages, FAQ and 404 on the shared shell. The starfield canvas (#backdrop) sits behind, content is in front. */
+.legal-main{max-width:calc(70ch + 2 * clamp(24px,6vw,96px));padding:calc(var(--band-h) + 36px) clamp(24px,6vw,96px) 96px;font-size:18px;line-height:1.7}
+.legal h1{font-size:clamp(38px,6vw,76px);margin-bottom:12px}
+.legal h2{font-weight:700;font-size:24px;letter-spacing:0;line-height:1.3;margin:44px 0 10px;color:#5BB8EE}
+.legal p,.legal li{margin-top:12px;color:var(--ink)}
+.legal ul{padding-left:1.2em}
+.legal .when{font:500 13px var(--mono);color:var(--muted)}
+.legal a.in{color:var(--melon);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.legal-nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:48px;font:500 14px var(--mono)}
+.legal-nav a{color:#5BB8EE;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.legal-nav a[aria-current]{color:var(--melon)}
+.legal-nav a:focus-visible,.qa button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* FAQ accordion: without script every answer is visible; with script the height animates through grid rows */
+.qa{border-top:1px solid rgba(2,151,222,.45)}
+.qa:last-of-type{border-bottom:1px solid rgba(2,151,222,.45)}
+.qa h2{margin:0;font-size:19px;line-height:1.4;color:var(--ink)}
+.qa button{display:flex;gap:14px;width:100%;padding:18px 0;font:700 19px/1.4 var(--font);color:var(--ink);cursor:pointer}
+.qa button::before{content:"+";flex:none;width:1.2em;color:var(--melon);font-family:var(--mono);font-weight:500;transition:transform .25s var(--ease-out)}
+.qa button[aria-expanded=true]::before{content:"-"}
+.ans>div{overflow:hidden;min-height:0}
+.ans p{margin:0 0 18px 2.6em}
+.js .ans{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .32s var(--ease-out),visibility 0s .32s}
+.js .qa.open .ans{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s var(--ease-out),visibility 0s}
+@media (hover:hover) and (pointer:fine){.qa button:hover{color:var(--melon)}}
+@media (prefers-reduced-motion:reduce){.js .ans,.js .qa.open .ans,.qa button::before{transition:none}}
+
+/* 404 */
+.nf-main{min-height:calc(100svh - var(--band-h));display:grid;align-content:center;padding:0 clamp(24px,8vw,120px);position:relative;overflow:hidden}
+.nf .k{font:500 14px var(--mono);color:#5BB8EE;margin-bottom:18px}
+.nf h1{font-size:clamp(44px,7vw,104px)}
+.nf h1 span{color:var(--blue);display:block}
+.nf .l{margin-top:22px;max-width:52ch;font-size:19px;line-height:1.6}
+.nf .acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;margin-top:30px}
+.nf .acts .in{font-size:15px}
+.nf .btn{justify-self:start}
+.lost{position:absolute;right:clamp(24px,12vw,200px);top:22%;animation:drift 9s ease-in-out infinite alternate;will-change:transform}
+@keyframes drift{from{transform:translate(0,0) rotate(-8deg)}to{transform:translate(-46px,34px) rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.lost{animation:none}}
+@media (max-width:700px){.lost{top:12%;right:20px;width:56px;height:56px}}

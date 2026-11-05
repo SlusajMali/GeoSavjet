@@ -1,6 +1,6 @@
 // GEO Savjetnik panel (design/geo-savjetnik.md): round GEO icon bottom left, glass panel that answers only from sourced documents.
 // If the backend does not answer, the panel says so and keeps a few template answers that work locally.
-import { GEO_OFFLINE, GEO_TOPICS, GeoUnavailable, type GeoClient, type GeoContext, type GeoTopic } from "../agent/geo";
+import { GEO_ANSWERING, GEO_DOWN, GEO_TOPICS, GEO_WAKING, GeoUnavailable, type GeoClient, type GeoContext, type GeoTopic } from "../agent/geo";
 import { LOCAL_NOTE, LOCAL_QUESTIONS } from "../explain/geo-local";
 import { geoSvg } from "../site/geo";
 import { EASE_OUT, h, prefersReducedMotion } from "./dom";
@@ -15,7 +15,7 @@ export function initGeoPanel(client: GeoClient, getContext: () => GeoContext | u
 
   const log = h("div", { class: "gp-log", attrs: { "aria-live": "polite" } });
   const sug = h("div", { class: "gp-sug" });
-  const banner = h("p", { class: "gp-off mono", attrs: { hidden: "", role: "status" }, text: GEO_OFFLINE });
+  const banner = h("p", { class: "gp-off mono", attrs: { hidden: "", role: "status" }, text: GEO_WAKING });
   const input = h("input", { attrs: { type: "text", maxlength: "500", placeholder: "Pitajte o ovoj pretrazi", "aria-label": "Vaše pitanje", autocomplete: "off" } });
   const send = h("button", { class: "btn", text: "Pošalji", attrs: { type: "submit" } });
   const form = h("form", { class: "gp-form" }, input, send);
@@ -60,13 +60,27 @@ export function initGeoPanel(client: GeoClient, getContext: () => GeoContext | u
     }
   }
 
-  function setOffline(on: boolean) {
-    offline = on;
-    banner.hidden = !on;
-    input.disabled = on;
-    send.toggleAttribute("disabled", on);
-    input.placeholder = on ? "Samo ponuđena pitanja" : "Pitajte o ovoj pretrazi";
+  function setState(st: "ready" | "waking" | "down") {
+    offline = st === "down";
+    banner.hidden = st === "ready";
+    banner.textContent = st === "waking" ? GEO_WAKING : GEO_DOWN;
+    const off = st !== "ready";
+    input.disabled = off;
+    send.toggleAttribute("disabled", off);
+    input.placeholder = st === "waking" ? "GEO se budi, trenutak" : off ? "Samo ponuđena pitanja" : "Pitajte o ovoj pretrazi";
     renderSuggestions();
+  }
+  const setOffline = (on: boolean) => setState(on ? "down" : "ready");
+
+  /** probe up to 4 times (about 8 s each) while the banner says "GEO se budi", then give up honestly */
+  async function wake() {
+    setState("waking");
+    for (let i = 0; i < 4; i++) {
+      const st = await client.probe();
+      if (st !== "waking") { setState(st); return; }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    setState("down");
   }
 
   async function ask(question: string, local?: string) {
@@ -79,7 +93,7 @@ export function initGeoPanel(client: GeoClient, getContext: () => GeoContext | u
       busy = false;
       return;
     }
-    const wait = say("geo thinking", "GEO odgovara...");
+    const wait = say("geo thinking", GEO_ANSWERING + "...");
     try {
       const a = await client.ask(question, topic, getContext());
       wait.remove();
@@ -94,7 +108,7 @@ export function initGeoPanel(client: GeoClient, getContext: () => GeoContext | u
     } catch (e) {
       wait.remove();
       if (e instanceof GeoUnavailable) {
-        say("geo refused", GEO_OFFLINE);
+        say("geo refused", GEO_DOWN);
         setOffline(true);
       } else throw e;
     } finally {
@@ -118,9 +132,9 @@ export function initGeoPanel(client: GeoClient, getContext: () => GeoContext | u
     renderSuggestions();
     if (Date.now() - checked > 30_000) {
       checked = Date.now();
-      setOffline(!(await client.available()));
+      void wake();
     }
-    (offline ? close : input).focus({ preventScroll: true });
+    (offline || input.disabled ? close : input).focus({ preventScroll: true });
   }
 
   function closePanel() {

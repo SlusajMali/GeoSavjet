@@ -15,7 +15,7 @@ initGeo();
 
 const opt = document.getElementById("opcije")!;
 const satEl = document.getElementById("sat")!;
-satEl.innerHTML = geoSvg("sec-agri");
+satEl.innerHTML = geoSvg("sec-agri").replace(' role="button" tabindex="0"', ' aria-hidden="true"'); // decorative here, not focusable
 
 // hero reveals at once, the rest when it enters the viewport (shell handles [data-io])
 document.querySelector(".hero")!.classList.add("in");
