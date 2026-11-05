@@ -28,7 +28,7 @@ export function mountGeoTeaser(root: HTMLElement, context: () => GeoContext): Ge
         <div class="pl-geo-art" aria-hidden="true">${geoSvg("sec-poslovna")}</div>
         <h3 id="pl-geo-q">Pitajte GEO-a zašto je A ispred B</h3>
       </div>
-      <p class="pl-geo-note">GEO odgovara samo iz izvora koje smo mu dali, i kaže kad ne zna.</p>
+      <p class="pl-geo-note">GEO odgovara samo iz naših izvora i kaže kad ne zna.</p>
       <button class="btn pl-geo-btn" id="pl-geo-btn" type="button" disabled>Uskoro</button>
       <form class="pl-geo-form" id="pl-geo-form" hidden>
         <label class="sr" for="pl-geo-in">Vaše pitanje za GEO-a</label>

@@ -46,6 +46,8 @@ function ringOf(id: string): number[][] {
   let r = ringCache.get(id);
   if (!r) {
     r = cellToBoundary(id, true) as number[][];
+    // GeoJSON rings must be closed: the first vertex is repeated at the end
+    r = [...r, r[0]];
     ringCache.set(id, r);
   }
   return r;
@@ -130,7 +132,7 @@ export class HexMap {
         sources: {
           ...baseSources(),
           muni: { type: "geojson", data: this.boundaries as unknown as GeoJSONSourceSpecification["data"] },
-          hex: empty, roads: empty, poi: empty, spot: empty, iso: empty,
+          hex: { type: "geojson", data: EMPTY, tolerance: 0, buffer: 8 }, roads: empty, poi: empty, spot: empty, iso: empty,
         },
         layers,
       },
