@@ -67,6 +67,12 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const metricsFor = (b?: Body): Metric[] => (b && b.type !== "lake" ? ["ndci", "red"] : ["ndci", "red", "ext"]);
   const hasExt = bodies.some((b) => b.type === "lake");
 
+  // "Podaci od": the newest clear satellite day in the data and the day the files were built
+  const dmy = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return d ? `${d}. ${m}. ${y}.` : `${monthLabel(iso)}`; };
+  const lastDay = (summary.lakes ?? []).map((l) => l.lastClearDay).filter((x): x is string => !!x).sort().pop();
+  const asOf = $("#as-of");
+  if (asOf) asOf.textContent = `Podaci od: ${lastDay ? `zadnji upotrebljiv satelitski snimak ${dmy(lastDay)}` : `zadnji mjesec ${monthLabel(summary.to)}`}${summary.generated ? `, datoteke izrađene ${dmy(summary.generated)}` : ""}. Karta se ne osvježava sama u toku dana.`;
+
   // ---------------------------------------------------------------- static markup
   const mapEl = $("#map");
   let basemapState: string = "loading";
@@ -96,12 +102,15 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const word = (metric: Metric, s: Status) =>
     s.reading.value === null ? "nema snimka" : s.direction === "nema" ? "nema poređenja" : s.direction === "uobicajeno" ? "uobičajeno" : `${STANDING_SHORT[metric][s.reading.standing as Exclude<Standing, "nema_poredenja">]} nego obično`;
 
+  const PENDING = "još nema satelitske serije";
+  const wordB = (b: Body, metric = st.metric) => (b.pending ? PENDING : word(metric, statusOf(b, metric)));
+
   const colours = () => {
     const out = new Map<string, BodyColour>();
     for (const b of bodies) {
       const s = statusOf(b);
       const r = s.reading;
-      const text = r.value === null ? "nema snimka" : `${fmt(st.metric, r.value)}, ${word(st.metric, s)}`;
+      const text = b.pending ? PENDING : r.value === null ? "nema snimka" : `${fmt(st.metric, r.value)}, ${word(st.metric, s)}`;
       out.set(b.id, { standing: r.standing, text });
     }
     return out;
@@ -133,7 +142,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const bodyRow = (b: Body) => {
     const s = statusOf(b);
     const none = s.reading.standing === "nema_poredenja";
-    return `<button type="button" class="row" data-body="${b.id}"${b.id === st.body ? ' aria-current="true"' : ""}><span class="lg-box${none ? " none" : ""}" style="background:${none ? "transparent" : STANDING_COLOUR[s.reading.standing]}"></span><b>${esc(b.label)}</b><i>${esc(typeWord(b))}, ${esc(word(st.metric, s))}</i></button>`;
+    return `<button type="button" class="row" data-body="${b.id}"${b.id === st.body ? ' aria-current="true"' : ""}><span class="lg-box${none ? " none" : ""}" style="background:${none ? "transparent" : STANDING_COLOUR[s.reading.standing]}"></span><b>${esc(b.label)}</b><i>${esc(typeWord(b))}, ${esc(wordB(b))}</i></button>`;
   };
   const drawListInner = () => {
     const vb = visibleBodies();
@@ -189,9 +198,10 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     $("#tiles").innerHTML = vb.map((b) => {
       const s = statusOf(b);
       const none = s.reading.standing === "nema_poredenja";
-      return `<button type="button" class="tile" data-body="${b.id}"${b.id === st.body ? ' aria-current="true"' : ""}><b>${esc(b.type === "sea" ? b.label.replace(/^More: /, "More, ") : b.label)}</b>${spark(b)}<span class="lg-box${none ? " none" : ""}" style="background:${none ? "transparent" : STANDING_COLOUR[s.reading.standing]}"></span><i>${esc(word(st.metric, s))}</i></button>`;
+      return `<button type="button" class="tile" data-body="${b.id}"${b.id === st.body ? ' aria-current="true"' : ""}><b>${esc(b.type === "sea" ? b.label.replace(/^More: /, "More, ") : b.label)}</b>${spark(b)}<span class="lg-box${none ? " none" : ""}" style="background:${none ? "transparent" : STANDING_COLOUR[s.reading.standing]}"></span><i>${esc(wordB(b))}</i></button>`;
     }).join("") || `<p class="note">Nema voda za ovaj izbor.</p>`;
-    $("#list-sum").textContent = `${plural(vb.length, "praćena voda", "praćene vode", "praćenih voda")} sa satelitskim nizom${st.muni ? `, ${muniName.get(st.muni)}` : ""}${st.kind !== "all" ? `, samo ${KINDS.find((k) => k.id === st.kind)!.label.toLowerCase()}` : ""}`;
+    const ready = vb.filter((b) => !b.pending).length, wait = vb.length - ready;
+    $("#list-sum").textContent = `${plural(ready, "praćena voda", "praćene vode", "praćenih voda")} sa satelitskim nizom${wait ? `, još ${wait} bez serije` : ""}${st.muni ? `, ${muniName.get(st.muni)}` : ""}${st.kind !== "all" ? `, samo ${KINDS.find((k) => k.id === st.kind)!.label.toLowerCase()}` : ""}`;
     const host = $("#tiles");
     const cur = host.querySelector<HTMLElement>("[aria-current]");
     if (cur) host.scrollLeft = Math.max(0, cur.offsetLeft - host.clientWidth / 2 + cur.offsetWidth / 2);
@@ -205,9 +215,9 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
 
   const overviewHtml = () => {
     const tally = { gore: 0, dolje: 0, uobicajeno: 0, nema: 0 };
-    for (const b of bodies) { const s = statusOf(b); if (s.reading.value === null) tally.nema++; else tally[s.direction === "nema" ? "nema" : s.direction]++; }
+    for (const b of bodies) { if (b.pending) continue; const s = statusOf(b); if (s.reading.value === null) tally.nema++; else tally[s.direction === "nema" ? "nema" : s.direction]++; }
     const nl = bodies.filter((b) => b.type === "lake").length, nr = bodies.filter((b) => b.type === "river").length, ns = bodies.filter((b) => b.type === "sea").length;
-    return `<p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. U <b>${monthLabel(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.</p>
+    return `<p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. U <b>${monthLabel(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.${bodies.some((b) => b.pending) ? ` Za ${bodies.filter((b) => b.pending).length} voda satelitska serija još nije obrađena.` : ""}</p>
       <p class="disc">${esc(METRIC_NOTE[st.metric])} ${real("stvarni podaci")} ${real("procjena", "est")}</p>`;
   };
 
@@ -220,7 +230,14 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       <div class="ctx" id="ctx"><p>Učitavam padavine...</p></div>`;
   };
 
+  const pendingHtml = (b: Body) => `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      <p class="stat">Za ovu vodu još nema satelitske serije.</p>
+      <p class="empty-t">Mjesečne vrijednosti za nju još nisu obrađene, pa ne prikazujemo ni grafikon ni poređenje s ranijim godinama. Nijedan broj nije izmišljen da bi se popunila praznina.</p>
+      <div class="ctx" id="ctx"><p>Učitavam kontekst (vrijeme i more)...</p></div>
+      <p class="disc">${esc(METRIC_NOTE[st.metric])}</p>`;
+
   const bodyHtml = (b: Body) => {
+    if (b.pending) return pendingHtml(b);
     const s = statusOf(b);
     const r = s.reading;
     const type = b.type;
@@ -272,7 +289,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (st.tab === "ne-vidi") { host.innerHTML = neVidiHtml(b); return; }
     if (st.tab === "javi") { host.innerHTML = javiHtml(b); return; }
     host.innerHTML = b ? bodyHtml(b) : st.river ? osmRiverHtml(st.river) : overviewHtml();
-    if (b) drawChart(b);
+    if (b && !b.pending) drawChart(b);
     const c = b ? { lon: b.centre[0], lat: b.centre[1], sea: b.type === "sea", id: b.id } : st.river ? riverCentre(st.river) : null;
     if (c) void loadContext(c);
   };
@@ -318,6 +335,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       ? `<p>Padavine u zadnjih ${rain.data.days} dana: <b>${comma(rain.data.mm)} mm</b>. ${real("uživo, model", "live")}<span class="src">Izvor: Open-Meteo, ${rain.data.from} do ${rain.data.to}.</span></p>`
       : calm("Padavine zadnjih dana", rain.why));
     if (rainM.ok) parts.push(`<p>Padavine u ${monthLabel(month)}: <b>${comma(rainM.data.mm, 0)} mm</b>. Jaka kiša može biti jedan od razloga više mutnoće, ali satelit to ne razdvaja od drugih uzroka. ${real("model", "est")}<span class="src">Izvor: Open-Meteo Archive.</span></p>`);
+    else parts.push(calm(`Padavine u ${monthLabel(month)}`, rainM.why));
     put(parts.join(""));
   }
 

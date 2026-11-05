@@ -21,6 +21,8 @@ export interface Body {
   length_km?: number;
   coast_km?: number;
   series: BodySeries;
+  /** true when the satellite series of this body is not built yet: it stays listed, with an honest empty state */
+  pending?: boolean;
 }
 interface LakeMeta {
   id: string; label: string; kind: string; region: string; area_km2: number; scale_m: number; centre: [number, number]; geometry: GeoJSON.Polygon;
@@ -52,6 +54,8 @@ export interface Summary {
   from: string;
   to: string;
   source: string;
+  generated?: string;
+  lakes?: { id: string; lastClearDay?: string }[];
 }
 export interface OccurrenceMeta {
   bounds: [number, number, number, number];
@@ -95,12 +99,11 @@ export async function loadWater(): Promise<WaterData> {
     ...lakesFile.lakes.map((l) => ({ ...l, type: "lake" as const, m: index.lakeMunicipalities[l.id] ?? [] })),
     ...(monitor?.bodies ?? []),
   ];
-  // a body whose series file is missing is simply left out, the rest of the page still works
-  const loaded = await Promise.all(metas.map(async (b) => {
+  // a body whose series file is missing stays listed as "pending" (no satellite series yet), the rest of the page still works
+  const bodies = await Promise.all(metas.map(async (b): Promise<Body> => {
     const s = await maybe<BodySeries>(`series/${b.id}.json`);
-    return s ? ({ ...b, series: { ...s, type: b.type } } as Body) : null;
+    return s ? ({ ...b, series: { ...s, type: b.type } } as Body) : ({ ...b, pending: true, series: { id: b.id, label: b.label, type: b.type, scale_m: b.scale_m, outer_km2: 0, months: [] } } as Body);
   }));
-  const bodies = loaded.filter((b): b is Body => b !== null);
   const data: WaterData = { boundaries, bodies, index, summary, occ, worst: false };
   if (new URLSearchParams(location.search).get("worst") === "1") addWorstCase(data);
   return data;
