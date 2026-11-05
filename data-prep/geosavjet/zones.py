@@ -8,6 +8,7 @@ from scipy import ndimage
 
 LEVELS = ["visoka", "srednja", "niska"]
 GOOD_THRESHOLD = 60.0  # a cell with at least this score is "good"
+WEAK_THRESHOLD = 40.0  # 40 to 59.9: "manje pogodno" (second tier, drawn paler, never listed as a zone)
 _TO_LONLAT = Transformer.from_crs("EPSG:32634", "EPSG:4326", always_xy=True)
 
 

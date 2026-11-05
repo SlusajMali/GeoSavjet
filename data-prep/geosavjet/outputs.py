@@ -7,10 +7,10 @@ import numpy as np
 from affine import Affine
 
 from geosavjet import layers
-from geosavjet.zones import GOOD_THRESHOLD
+from geosavjet.zones import GOOD_THRESHOLD, WEAK_THRESHOLD
 
 NODATA = 255
-MAX_ZONES_IN_JSON = 100  # zone_count still reports the true total (of the zones that pass the minimum size)
+MAX_ZONES_IN_JSON = 300  # zone_count still reports the true total (of the zones that pass the minimum size)
 
 
 def check_output_folder(out_dir: Path) -> None:
@@ -68,12 +68,14 @@ def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[d
     write_bin(out_dir / crop_id / f"{slug}.bin.gz", score)
     best = zones[0] if zones else None
     good_cells = int(np.count_nonzero(~np.isnan(score) & (score >= GOOD_THRESHOLD)))
+    weak_cells = int(np.count_nonzero(~np.isnan(score) & (score >= WEAK_THRESHOLD) & (score < GOOD_THRESHOLD)))
     _dump(out_dir / crop_id / f"{slug}.json", {
         "crop": crop_id, "municipality": slug, "crs": layers.CRS,
         "x0": transform.c, "y1": transform.f, "cell_m": cell_m, "width": width, "height": height,
         "summary": {
             "zone_count": len(zones),
             "good_area_ha": round(good_cells * cell_m * cell_m / 10000, 2),
+            "less_suitable_area_ha": round(weak_cells * cell_m * cell_m / 10000, 2),
             "best_area_ha": round(best["area_m2"] / 10000, 1) if best else None,
             "best_score": best["mean_score"] if best else None,
             "canyon_area_ha": None if canyon_area_ha is None else round(canyon_area_ha, 2),

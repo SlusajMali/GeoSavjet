@@ -50,7 +50,7 @@ def test_json_has_summary_fields(tmp_path):
     assert (data["width"], data["height"], data["cell_m"]) == (5, 4, 20)
     assert (data["x0"], data["y1"]) == (365000.0, 4750000.0)
     assert data["summary"] == {"zone_count": 2, "good_area_ha": 0.8, "best_area_ha": 1.2, "best_score": 80.0,
-                               "canyon_area_ha": None}
+                               "canyon_area_ha": None, "less_suitable_area_ha": 0.0}
     import gzip
     raw = gzip.decompress((tmp_path / "maslina" / "bar.bin.gz").read_bytes())
     assert len(raw) == 20 and set(raw) == {70}
@@ -59,7 +59,7 @@ def test_json_has_summary_fields(tmp_path):
 def test_empty_zone_list_summary(tmp_path):
     outputs.write_municipality("maslina", "zabljak", np.zeros((2, 2), "float32"), [], T, tmp_path)
     data = json.loads((tmp_path / "maslina" / "zabljak.json").read_text(encoding="utf-8"))
-    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.0, "best_area_ha": None, "best_score": None, "canyon_area_ha": None}
+    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.0, "best_area_ha": None, "best_score": None, "canyon_area_ha": None, "less_suitable_area_ha": 0.0}
 
 
 def test_summary_counts_only_listed_zones(tmp_path):
@@ -85,7 +85,7 @@ def test_municipality_with_good_cells_but_only_tiny_zones(tmp_path):
     outputs.write_municipality("maslina", "bar", score, zones_of(score, min_area_m2=2000), T, tmp_path)
     data = json.loads((tmp_path / "maslina" / "bar.json").read_text(encoding="utf-8"))
     assert data["zones"] == []
-    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.12, "best_area_ha": None, "best_score": None, "canyon_area_ha": None}
+    assert data["summary"] == {"zone_count": 0, "good_area_ha": 0.12, "best_area_ha": None, "best_score": None, "canyon_area_ha": None, "less_suitable_area_ha": 0.0}
 
 
 def test_zone_count_is_not_capped_by_the_json_list(tmp_path):

@@ -111,4 +111,17 @@ def test_landcover_ordering():
                                 share_built=np.array([0.0]), share_water=np.array([0.0])), np.array([40.0]))
     forest = landcover_score(dict(share_tree=np.array([1.0]), share_crop=np.array([0.0]),
                                   share_built=np.array([0.0]), share_water=np.array([0.0])), np.array([10.0]))
-    assert crop[0] == 1.0 and forest[0] == 0.3
+    assert crop[0] == 1.0 and forest[0] == 0.35
+
+
+def test_built_up_cells_score_zero_for_every_crop():
+    for crop_id in CFG["crops"]:
+        for share in (0.2, 0.5, 1.0):
+            s, f = score(crop_id, share_built=share, share_crop=1.0 - share, elevation=500.0)
+            assert s == 0.0 and f["landcover"][0] == 0.0, (crop_id, share)
+
+
+def test_osm_urban_mask_removes_a_cell_worldcover_calls_cropland():
+    for crop_id in CFG["crops"]:
+        s, _ = score(crop_id, urban=1.0, elevation=300.0, tmin_coldest=5.0)
+        assert s == 0.0, crop_id
