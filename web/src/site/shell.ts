@@ -14,7 +14,8 @@ const SECTIONS: { id: SectionId; label: string; href: string }[] = [
 ];
 
 export interface ShellOptions {
-  active: SectionId;
+  /** omit on pages that belong to no section (legal pages, 404) */
+  active?: SectionId;
   /** show the black option band at once (tool pages); the landing page toggles it itself */
   locked?: boolean;
   /** draw the starfield backdrop (default true); pass false when the page has its own canvas */
