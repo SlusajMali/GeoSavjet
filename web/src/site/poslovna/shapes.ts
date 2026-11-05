@@ -57,11 +57,11 @@ export function compose(W: number, H: number, margin = 14, gap = 10): Compositio
   // tile the rectangle that reaches half a gap beyond the margin, then inset everything by half a gap
   const o = margin - gap / 2;
   const w = W - 2 * o, h = H - 2 * o;
-  const yA = clamp(h * 0.47, 372, h * 0.58);
+  const yA = clamp(h * 0.43, 330, h * 0.54);
   const yM = clamp(h * 0.64, yA + 150, h - 200);
-  const xJ1 = w * 0.43, xJ3 = w * 0.36, xJ4 = w * 0.4, xJ5 = w * 0.83, xJ8 = w * 0.79;
+  const xJ1 = w * 0.39, xJ3 = w * 0.33, xJ4 = w * 0.37, xJ5 = w * 0.74, xJ8 = w * 0.7;
   const yJ2 = clamp(h * 0.3, 160, yA - 80);
-  const yJ6 = yM + clamp(h * 0.06, 28, 56);
+  const yJ6 = yM + clamp(h * 0.04, 20, 36);
   const P = (x: number, y: number): Pt => [o + x, o + y];
 
   const J1 = P(xJ1, 0), J2 = P(xJ1, yJ2), J3 = P(xJ3, yA), J4 = P(xJ4, yM), J5 = P(xJ5, yM), J6 = P(w, yJ6), J8 = P(xJ8, yM + (h - yM) * 0.55);

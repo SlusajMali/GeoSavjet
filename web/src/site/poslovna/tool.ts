@@ -32,6 +32,18 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: stri
   return e;
 }
 
+/** One collapsible group in a tool tab; groups with the same `name` open one at a time. */
+function group(parent: HTMLElement, name: string, title: string, open: boolean): HTMLElement {
+  const d = el("details", "pl-grp");
+  d.setAttribute("name", name);
+  d.open = open;
+  d.append(el("summary", "", title));
+  const body = el("div", "pl-gb");
+  d.append(body);
+  parent.append(d);
+  return body;
+}
+
 type HexView = ViewKey | "off";
 const HEX_VIEWS: HexView[] = ["score", "demand", "competition", "people", "off"];
 const HEX_LABEL: Record<HexView, string> = { ...VIEW_LABEL, off: "Bez šestouglova" };
@@ -201,6 +213,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const dh = el("div", "pl-dh");
     dh.append(chip("demo"), el("span", "pl-hint", WEIGHT_NOTE));
     box.append(dh);
+    // the group below is filled with the sliders; the first one starts open, the rest on a click
     const row = (group: "pop" | "lambda" | "attractors" | "competitors", key: string, label: string, base: number, fmt: (v: number) => string, max = 250) => {
       const wrap = el("div", "pl-w");
       const head = el("div", "pl-wh");
@@ -231,13 +244,12 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       paint();
       return wrap;
     };
-    const g = (title: string) => box.append(el("h3", "", title));
-    g("Potražnja");
-    box.append(row("pop", "pop", "Stanovnici u krugu", t.pop, (v) => `${numText(v, 2)} po stanovniku`));
-    for (const k of Object.keys(t.attractors)) box.append(row("attractors", k, LAYER_LABEL[k] ?? k, t.attractors[k], (v) => `${numText(v, 0)} ljudi po mjestu`, 300));
-    g("Konkurencija");
-    for (const k of Object.keys(t.competitors)) box.append(row("competitors", k, LAYER_LABEL[k] ?? k, t.competitors[k], (v) => `težina ${numText(v, 2)}`));
-    box.append(row("lambda", "lambda", "Koliko konkurencija umanjuje ocjenu", t.lambda, (v) => numText(v, 2)));
+    const demand = group(box, "pl-w", "Potražnja", true);
+    demand.append(row("pop", "pop", "Stanovnici u krugu", t.pop, (v) => `${numText(v, 2)} po stanovniku`));
+    for (const k of Object.keys(t.attractors)) demand.append(row("attractors", k, LAYER_LABEL[k] ?? k, t.attractors[k], (v) => `${numText(v, 0)} ljudi po mjestu`, 300));
+    const comp = group(box, "pl-w", "Konkurencija", false);
+    for (const k of Object.keys(t.competitors)) comp.append(row("competitors", k, LAYER_LABEL[k] ?? k, t.competitors[k], (v) => `težina ${numText(v, 2)}`));
+    comp.append(row("lambda", "lambda", "Koliko konkurencija umanjuje ocjenu", t.lambda, (v) => numText(v, 2)));
     const reset = el("button", "btn ghost pl-reset", "Vrati početne težine");
     reset.id = "pl-reset"; reset.type = "button"; reset.disabled = isNeutral(state.mult);
     reset.addEventListener("click", () => { state.mult = neutral(baseType()); buildWeights(); void recompute(); });
@@ -251,12 +263,10 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const t = baseType();
     const box = ui.panes.slojevi;
     box.replaceChildren();
-    const cols = el("div", "pl-cols");
-    const left = el("div");
-    const right = el("div");
-    cols.append(left, right);
+    const left = group(box, "pl-l", "Šestouglovi i mreža", true);
+    const right = group(box, "pl-l", "Mjesta na karti", false);
 
-    left.append(el("h3", "", "Šestouglovi"));
+    left.append(el("h4", "", "Šta boji šestouglove"));
     const hv = el("div", "pl-radios");
     for (const v of HEX_LABEL ? HEX_VIEWS : []) {
       const lab = el("label", "pl-chk");
@@ -266,7 +276,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       hv.append(lab);
     }
     left.append(hv);
-    left.append(el("h3", "", "Mreža"));
+    left.append(el("h4", "", "Gustina mreže"));
     const rv = el("div", "pl-radios");
     for (const r of [8, 9] as const) {
       const lab = el("label", "pl-chk");
@@ -278,7 +288,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const rn = el("p", "pl-hint"); rn.id = "pl-resnote";
     left.append(rv, rn);
 
-    right.append(el("h3", "", "Mjesta na karti"));
     const dh = el("div", "pl-dh"); dh.append(chip("stvarni podaci"), el("span", "pl-hint", "OpenStreetMap, broj je mjesta u cijeloj zemlji"));
     right.append(dh);
     const item = (key: keyof Layers, text: string, cats: string[] | null, sw: (i: HTMLElement) => void) => {
@@ -297,9 +306,8 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     if (!(("transit") in t.competitors)) item("transit", LAYER_LABEL.transit, ["transit"], (i) => { i.classList.add("ring"); i.style.borderColor = COLOUR.sand; });
     if (attrCats().length) item("attr", `Privlačnici: ${attrCats().map((c) => (LAYER_LABEL[c] ?? c).toLowerCase()).join(", ")}`, attrCats(), (i) => { i.style.background = COLOUR.sky; });
     item("roads", "Glavni putevi", null, (i) => i.classList.add("line"));
-    box.append(cols);
-    const sv = el("div", "pl-svc");
-    sv.append(el("h3", "", "Servisi uživo"));
+    const sv = group(box, "pl-l", "Servisi uživo", false);
+    sv.classList.add("pl-svc");
     const list = el("ul");
     for (const [name, what, ok] of [[API.photon, "pretraga adrese i mjesta", true], [API.overpass, "mjesta oko tačke koju kliknete, i izvan naših fajlova", true], [API.valhalla, "put i izohrone pješice ili automobilom", true], [API.google, "ključ nije podešen, doći će preko servera", false]] as const) {
       const li = el("li");
@@ -307,7 +315,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       list.append(li);
     }
     sv.append(list);
-    box.append(sv);
   }
 
   function pointGroups(): PointGroup[] {
@@ -752,7 +759,7 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
         </fieldset>
         <button class="pl-x" id="pl-whole" type="button">Cijela opština</button>
       </div>
-      <p id="pl-hint" class="pl-maphint">Kliknite bilo gdje na karti da analizirate tu tačku, ili <button class="pl-x" id="pl-mid" type="button">analizirajte sredinu prikazanog dijela</button>.</p>
+      <p id="pl-hint" class="pl-maphint">Kliknite na kartu da analizirate tačku, ili <button class="pl-x" id="pl-mid" type="button">analizirajte sredinu</button>.</p>
       <aside id="pl-spot" class="pl-spotcard" hidden data-lenis-prevent aria-label="Analiza izabrane tačke" aria-live="polite"></aside>
       <div id="pl-legend" class="pl-legend"></div>
       <p id="pl-credit" class="pl-credit mono"></p>
@@ -762,7 +769,7 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
       <div class="pl-rl" data-lenis-prevent>
         <div class="pl-rh"><h2>Tri najbolja mjesta</h2><p id="pl-sum" class="pl-sum mono" role="status"></p></div>
         <div id="pl-top"></div>
-        <p class="pl-how"><b>Kako smo došli do ocjene.</b> <span id="pl-how-t"></span></p>
+        <details class="pl-how"><summary>Kako smo došli do ocjene</summary><p id="pl-how-t"></p></details>
       </div>
       <div class="pl-rr">
         <div class="pl-tabs" role="tablist" aria-label="Alati ispod karte">
@@ -772,17 +779,93 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
       </div>
     </div>
 
-    <div class="pl-pan pl-geo" data-shape="geo" id="pl-geo"></div>`;
+    <div class="pl-pan pl-geo" data-shape="geo" id="pl-geo" data-lenis-prevent></div>`;
+}
+
+const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra"];
+/** "2026-10-29" to "29. oktobra 2026" */
+function dateText(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d}. ${MONTHS[m - 1]} ${y}`;
+}
+
+/** Reads the download date of the OpenStreetMap extract from public/data/location/sources.json; falls back to the date we recorded when we prepared the file. */
+async function dataDate(): Promise<string> {
+  const fallback = "29. oktobra 2026";
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}data/location/sources.json`);
+    if (!r.ok) return fallback;
+    const j = (await r.json()) as Record<string, unknown>;
+    const m = /downloaded (\d{4}-\d{2}-\d{2})/.exec(String(j["points.json"] ?? ""));
+    return m ? dateText(m[1]) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** Splits the text of a node into word spans (keeps child elements such as bold text out: the explanation uses plain text only). */
+function words(node: HTMLElement): HTMLElement[] {
+  const parts = (node.textContent ?? "").split(/(\s+)/);
+  node.replaceChildren();
+  const out: HTMLElement[] = [];
+  for (const part of parts) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) { node.append(document.createTextNode(" ")); continue; }
+    const w = el("span", "pl-wd", part);
+    node.append(w);
+    out.push(w);
+  }
+  return out;
+}
+
+/**
+ * Scroll-linked reveal, both directions: while a text block moves up the screen its words switch on one after another,
+ * and they switch off again when the reader scrolls back up. Only opacity and transform change.
+ */
+function scrollReveal(root: HTMLElement) {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const items: Array<{ node: HTMLElement; ws: HTMLElement[]; lit: number }> = [];
+  const wholes: HTMLElement[] = [];
+  root.querySelectorAll<HTMLElement>(".pl-ec p, .pl-ec li").forEach((n) => items.push({ node: n, ws: words(n), lit: 0 }));
+  root.querySelectorAll<HTMLElement>(".pl-ec h3, .pl-ec .pl-src tr, .pl-asof").forEach((n) => { n.classList.add("pl-rv"); wholes.push(n); });
+  if (reduce) { items.forEach((i) => i.ws.forEach((w) => w.classList.add("on"))); wholes.forEach((n) => n.classList.add("on")); return; }
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const vh = innerHeight;
+    // a block starts to appear when its top is at 92 percent of the screen height and is fully shown by the time it is at 42 percent
+    const from = vh * 0.92, span = vh * 0.5;
+    for (const it of items) {
+      const top = it.node.getBoundingClientRect().top;
+      const p = Math.min(1, Math.max(0, (from - top) / span));
+      const n = Math.round(p * it.ws.length);
+      if (n === it.lit) continue;
+      const lo = Math.min(n, it.lit), hi = Math.max(n, it.lit);
+      for (let k = lo; k < hi; k++) it.ws[k].classList.toggle("on", n > it.lit);
+      it.lit = n;
+    }
+    for (const n of wholes) n.classList.toggle("on", n.getBoundingClientRect().top < vh * 0.88);
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", ask);
+  update();
 }
 
 function renderExplain(root: HTMLElement) {
   root.innerHTML = `
     <div class="pl-eh" data-io><h2><span class="ln"><span>Šta stoji</span></span><span class="ln"><span class="bl" style="--d:110ms">iza ocjene.</span></span></h2></div>
     <div class="pl-ec">
-      ${EXPLAIN_BLOCK.map((b, i) => `<div class="fade" data-io style="--d:${i * 70}ms"><h3>${b.h}</h3><p>${b.p}</p></div>`).join("")}
-      <div class="fade" data-io><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
-      <div class="fade" data-io><h3>Izvori</h3>
+      <p class="pl-asof mono dim" id="pl-asof">Podaci od: OpenStreetMap preuzet 29. oktobra 2026, WorldPop 2020.</p>
+      ${EXPLAIN_BLOCK.map((b) => `<div><h3>${b.h}</h3><p>${b.p}</p></div>`).join("")}
+      <div><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
+      <div><h3>Izvori</h3>
         <table class="pl-src"><tbody>${SOURCES.map((s) => `<tr><td>${s.what}</td><td class="mono dim">${s.source}</td><td><span class="chip ${s.label === "stvarni podaci" ? "real" : s.label === "procjena" ? "est" : "demo"}">${s.label}</span></td></tr>`).join("")}</tbody></table>
       </div>
     </div>`;
+  void dataDate().then((d) => {
+    const n = root.querySelector("#pl-asof");
+    if (n) n.textContent = `Podaci od: OpenStreetMap preuzet ${d}, WorldPop 2020.`;
+  });
+  scrollReveal(root);
 }
