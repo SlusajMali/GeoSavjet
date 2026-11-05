@@ -13,6 +13,24 @@ export function geoSvg(sec: string): string {
     .replace("url(#geo-body-clip)", `url(#geo-body-clip${n})`);
 }
 
+export interface TeaserOpts {
+  /** wing colour set, see geoSvg */
+  sec: string;
+  title: string;
+  text: string;
+  /** small status chip text, for example "uskoro" */
+  chip?: string;
+  /** satellite width in px, default 150; the page can also set --geo-size on a parent */
+  size?: number;
+}
+
+/** Shared GEO teaser block (satellite, question, one line, chip). Styled by .geo-teaser in site.css; size comes from --geo-size. */
+export function geoTeaserHtml(o: TeaserOpts): string {
+  const style = o.size ? ` style="--geo-size:${o.size}px"` : "";
+  const chip = o.chip ? `<span class="chip demo">${o.chip}</span>` : "";
+  return `<div class="geo-teaser"${style}>${geoSvg(o.sec)}<div class="geo-teaser-t"><b>${o.title}</b><p>${o.text}</p>${chip}</div></div>`;
+}
+
 let wired = false;
 
 /** Call once per page. */
