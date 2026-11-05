@@ -3,7 +3,7 @@
 import { latLngToCell } from "h3-js";
 import { aspectName, decodeYield, isCandidate, type SolarSite } from "../../analysis/solar";
 import { explainModelAccuracy, explainSite } from "../../explain/solar";
-import { geoSvg, initGeo } from "../geo";
+import { geoTeaserHtml, initGeo } from "../geo";
 import type { Shell } from "../shell";
 import { type BaseMode, BASE_CREDIT } from "./basemap";
 import { searchPlace, pvgisCalc, pvgisOptimal, weatherNow, type PvgisResult, type PvgisOptimal, type Weather } from "./api";
@@ -135,6 +135,24 @@ function countUp(root: HTMLElement): void {
   });
 }
 
+const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "augusta", "septembra", "oktobra", "novembra", "decembra"];
+
+/** "Podaci od" line: date comes from the Last-Modified header of our own data file, so it needs no hand-edited number. */
+async function showDataDate(): Promise<void> {
+  const el = document.getElementById("datadate");
+  if (!el) return;
+  let when = "";
+  try {
+    const r = await fetch("/data/solar/layers_sources.json", { method: "HEAD" });
+    const lm = r.headers.get("last-modified");
+    const d = lm ? new Date(lm) : null;
+    if (d && !isNaN(d.getTime())) when = `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}.`;
+  } catch {
+    /* header unavailable: say so below */
+  }
+  el.innerHTML = `<b>Podaci od: ${when || "datum nije dostupan"}</b> Slojevi terena dolaze iz Copernicus DEM 30 m. PVGIS daje dugogodišnje prosjeke (klimatske normale), pa to nije vrijeme od jučer, a očitanje uživo je izračun za tu tačku.`;
+}
+
 export function initSolarTool(data: SolarData, _shell?: Shell): void {
   const { fs, cfg } = data;
   const k = defaultConstraints();
@@ -148,9 +166,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   // ---- sun path (explanation block) and GEO teaser ----
   $("sunpath").innerHTML = sunPathSvg(42.8);
   animateSun($("sunpath").querySelector("svg")!);
-  $("geo-slot").innerHTML = `<div class="geo-box">${geoSvg("sec-solarni")}
-    <div class="geo-t"><b>Pitajte GEO-a, zašto je prvo mjesto ispred drugog?</b>
-    <p>Odgovara samo iz izvora koje smo mu dali, a ako ne zna, kaže da ne zna.</p><span class="chip demo">uskoro</span></div></div>`;
+  $("geo-slot").innerHTML = geoTeaserHtml({ sec: "sec-solarni", title: "Pitajte GEO-a, zašto je prvo mjesto ispred drugog?", text: "Odgovara samo iz izvora koje smo mu dali, a ako ne zna, kaže da ne zna.", chip: "uskoro" });
 
   // ---- controls: quick sliders next to the title, the rest in the drawer ----
   const order = names.map((n, i) => ({ n, i })).sort((a, b) => a.n.localeCompare(b.n, "bs"));
@@ -934,6 +950,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   ]
     .map(([c, l, t]) => `<li><span class="chip ${c}">${l}</span><span>${t}</span></li>`)
     .join("");
+  void showDataDate();
   const wl = cfg.site_score.weights;
   const wNames: Record<string, string> = { yield: "Proizvodnja", terrain: "Teren", landcover: "Vrsta zemljišta", road: "Blizina puta", grid: "Blizina mreže", settlement: "Udaljenost od naselja", size: "Veličina" };
   $("weights").innerHTML = Object.entries(wl)
