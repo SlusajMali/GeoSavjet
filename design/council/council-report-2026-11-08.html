@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odluka o objavi</title>
+<style>
+:root{--bg:#fff;--ink:#14202a;--mute:#56656f;--line:#d9e1e6;--blue:#0272AE;--green:#2E7D50;--melon:#C4532F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b141b;--ink:#e6edf2;--mute:#9fb0bc;--line:#24333e;--blue:#4fb3ea;--green:#6cc48f;--melon:#f08a66}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;padding:32px 16px}
+main{max-width:860px;margin:0 auto}
+h1{font-size:28px;margin:0 0 6px}
+h2{font-size:19px;margin:32px 0 8px;color:var(--blue)}
+.q{color:var(--mute);margin:0 0 24px}
+.verdict{border:2px solid var(--blue);padding:18px 20px;margin:16px 0}
+.verdict p{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.adv{border:1px solid var(--line);padding:10px}
+.adv b{display:block}
+.o1{color:var(--green)}.o2{color:var(--melon)}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+ul{padding-left:1.2em}
+footer{margin-top:40px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Kako objaviti GeoSavjet</h1>
+<p class="q">Pitanje: koja od četiri opcije (ručni upload, podaci u gitu, R2, podaci u CI) i tačni koraci. Savjet od 5 savjetnika, 8. 11. 2026.</p>
+
+<div class="verdict">
+<p><b>Preporuka:</b> opcija 1 za objavu (ti pokrećeš <code>wrangler pages deploy</code>, sajt se mijenja samo kad ti to uradiš), plus generisani podaci jednom ubačeni u git, da profesor može pokrenuti repozitorijum.</p>
+<p><b>Prvi korak:</b> kad kažeš da je sajt gotov, ja pripremim repozitorijum, a ti napraviš besplatan Cloudflare i GitHub nalog.</p>
+</div>
+
+<h2>Ko je šta predložio</h2>
+<div class="grid">
+<div class="adv"><b>Contrarian</b><span class="o1">opcija 1</span> + podaci u gitu</div>
+<div class="adv"><b>First Principles</b><span class="o2">opcija 2</span>, wrangler kao rezerva</div>
+<div class="adv"><b>Expansionist</b><span class="o1">opcija 1</span> + Release zip</div>
+<div class="adv"><b>Outsider</b><span class="o1">opcija 1</span> + podaci u gitu</div>
+<div class="adv"><b>Executor</b><span class="o1">opcija 1</span>, freeze 4.12.</div>
+</div>
+
+<h2>Gdje se slažu</h2>
+<ul>
+<li>Cloudflare Pages, objava preko <code>wrangler</code>. Povlačenje foldera u pregledač preskače <code>functions/</code>, pa bi PVGIS i GEO tiho prestali da rade.</li>
+<li>Gemini ključ samo kao tajna u Cloudflareu, nikad u kodu.</li>
+<li>R2 i pravljenje podataka u CI odbačeni: previše novih dijelova za prvu objavu.</li>
+<li>Repozitorijum bez podataka profesoru pokaže praznu mapu, pa podaci moraju stići do njega.</li>
+</ul>
+
+<h2>Gdje se razilaze</h2>
+<p>First Principles hoće automatsku objavu sa GitHuba (jedan izvor istine). Ostali hoće ručnu objavu jer na prvoj objavi manje stvari može puknuti, i jer loš push ne ode sam uživo pred odbranu. Odluka: ručno, jer si to i ti izabrao.</p>
+
+<h2>Šta je otkrila recenzija</h2>
+<ul>
+<li>GEO endpoint je javan: treba ograničenje po IP adresi i dnevna granica, inače neko potroši besplatnu kvotu prije odbrane.</li>
+<li>Licence i navođenje izvora (OSM ODbL, WorldPop, Copernicus, ESA) u README-u i na sajtu.</li>
+<li>Zaključati verziju Node-a (<code>.nvmrc</code>) i dodati DATA.md o tome kako su podaci nastali.</li>
+<li>Tajna u Cloudflareu djeluje tek posle nove objave.</li>
+<li>Snimak ekrana sajta kao rezerva za odbranu, i zamrznuti izmjene oko 4. 12.</li>
+</ul>
+
+<details><summary>Puni odgovori savjetnika</summary>
+<p>Pun tekst svih odgovora i recenzija je u <code>council-transcript-2026-11-08.md</code> u istom folderu.</p>
+</details>
+
+<footer>LLM Council, 8. 11. 2026. Tema: objava GeoSavjeta.</footer>
+</main>
+</body>
+</html>
