@@ -82,7 +82,7 @@ jobs:
           python data-prep/scripts/12_build_water_json.py
           python data-prep/scripts/16_build_water_extra.py
           if [ "${{ inputs.skip_ndvi }}" != "true" ]; then
-            rm -rf web/public/data/suitability-v2
+            rm -rf web/public/data/suitability
             python data-prep/scripts/03_build_suitability.py
           fi
 

@@ -1,5 +1,5 @@
 """Build the suitability files for the web app: 7 crops x 23 municipalities at 20 m,
-plus a 100 m country overview per crop. Default output: web/public/data/suitability-v2/.
+plus a 100 m country overview per crop. Default output: web/public/data/suitability/.
 
 The output folder must not exist or must be empty: a build never writes into (or over) an earlier one.
 Zones smaller than min_zone_m2 (config/crops.json) are left out of the zone lists and counts.
@@ -12,7 +12,7 @@ The 100 m overview gets no score in a 100 m cell when at least 13 of its 25 cell
 The Piva reservoir banks (config canyon.reservoirs) are canyon at 20 m, so they follow into all of this.
 
 Examples:
-  03_build_suitability.py                                   everything, into web/public/data/suitability-v2
+  03_build_suitability.py                                   everything, into web/public/data/suitability
   03_build_suitability.py --out ../web/public/data/test1     everything, into another new folder
   03_build_suitability.py --crop maslina --municipality bar one pair
 """
@@ -30,7 +30,7 @@ from geosavjet.config import load_config  # noqa: E402
 from geosavjet.scoring import score_cells  # noqa: E402
 from geosavjet.zones import find_zones, nearest_municipality_with_zones  # noqa: E402
 
-DEFAULT_OUT = ROOT / "web" / "public" / "data" / "suitability-v2"
+DEFAULT_OUT = ROOT / "web" / "public" / "data" / "suitability"
 
 
 def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
@@ -88,7 +88,7 @@ def main() -> None:
     ap.add_argument("--no-overview", action="store_true")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
                     help="new or empty folder to write into; a relative path is resolved against the current "
-                         "working directory (default: web/public/data/suitability-v2 in the repo)")
+                         "working directory (default: web/public/data/suitability in the repo)")
     args = ap.parse_args()
 
     try:
