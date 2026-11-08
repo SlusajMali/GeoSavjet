@@ -2,6 +2,7 @@
 import "./site.css";
 import Lenis from "lenis";
 import { initStarfield } from "./starfield";
+import { mountFooter } from "./footer";
 
 export type SectionId = "poljoprivreda" | "poslovna" | "solarni" | "voda" | "ekoloska";
 
@@ -22,6 +23,8 @@ export interface ShellOptions {
   starfield?: boolean;
   /** show the "Skrolujte dolje" cue at the top of the page */
   cue?: boolean;
+  /** fill the footer[data-sitefoot] placeholder with the shared footer (default true; pages without the placeholder get none) */
+  footer?: boolean;
 }
 
 export interface Shell {
@@ -35,7 +38,18 @@ export interface Shell {
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** The wordmark face (Unbounded 600, only the nine letters of "GeoSavjet"). index.html and poljoprivreda.html link it in <head>; other pages get it here. */
+const MARK_FONT = "https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap";
+function loadMarkFont(): void {
+  if (document.querySelector(`link[href="${MARK_FONT}"]`)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = MARK_FONT;
+  document.head.append(l);
+}
+
 export function initShell(opts: ShellOptions): Shell {
+  loadMarkFont();
   const header = document.createElement("header");
   header.className = "top" + (opts.locked ? " locked" : "");
   header.id = "top";
@@ -80,6 +94,17 @@ export function initShell(opts: ShellOptions): Shell {
       }
     }),
   );
+
+  if (opts.footer !== false) {
+    mountFooter({
+      active: opts.active,
+      scrollTo,
+      toTop: () => {
+        if (lenis) lenis.scrollTo(0, { duration: 1.6, easing: (x: number) => 1 - Math.pow(1 - x, 4) });
+        else window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
+      },
+    });
+  }
 
   // reveal on scroll: any [data-io] gets .in when it enters the viewport
   const io = new IntersectionObserver(

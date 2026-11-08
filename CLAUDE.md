@@ -101,7 +101,7 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
-- STATUS 2026-11-05: launch hygiene done (404, favicon, robots, OG tags, privatnost/uslovi/faq pages, contact pera.peric123@gmail.com). Deploy pre-check ok: no dist file over 6.2 MB, so Cloudflare Pages 25 MiB limit is not an issue. opis_projekta_udg.md (phase 1 course description) is in the repo root. Deploy waits for his "site is done". Remaining list in `design/todo-round3.md`.
+- STATUS 2026-11-05: launch hygiene done (404, favicon, robots, OG tags, privatnost/uslovi/faq pages, contact placeholder notsetyet@example.com, labelled "kontakt još nije postavljen"). Deploy pre-check ok: no dist file over 6.2 MB, so Cloudflare Pages 25 MiB limit is not an issue. opis_projekta_udg.md (phase 1 course description) is in the repo root. Deploy waits for his "site is done". Remaining list in `design/todo-round3.md`.
 - STATUS 2026-11-04 (round 3, usage nearly out): all five pages are rebuilt and committed (Poslovna and Solarni in the Layout design 2 composition with real layers and free APIs, Voda with fluid background and 26 monitored bodies, poljoprivreda flow from Figma v3/v4, Ekološka without the planet and with full-width leaves, springy nav pill, satellite fade). Vasilije's playtest list and the launch checklist are in `design/todo-round3.md` (P0: Berane shows no zones, built-up cells score as suitable; then landing button animations, crop-click transition, GEO backend start, Voda palette and blur, Poslovna/Solarni panel sizes, launch hygiene, deploy). Resume from that file after the usage reset.
 - STATUS 2026-11-01 (evening, round 8): the site is now ONE multi-page Vite app in web/ (pages: index = Pametna poljoprivreda landing,
   poslovna, solarni, voda, ekoloska, poljoprivreda = old v0 crop flow, still unstyled in the new look). Shared look in web/src/site
@@ -253,3 +253,4 @@
 - Figma MCP: design the key screens before any code, so the user approves the look first.
 - Playwright MCP: screenshots of the real site on phone and desktop, compared against the
   Figma designs.
+

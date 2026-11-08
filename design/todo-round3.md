@@ -59,6 +59,6 @@ Rules unchanged: reply starts with "Vasilije", Bosnian UI text, commit on featur
 - Still open: `sitemap.xml` (needs domain), og:image, alt text audit, privacy + terms pages (list Photon, Overpass, Valhalla, Open-Meteo, OpenFreeMap, EOX, PVGIS), FAQ, analytics choice, contact e-mail, title separator unify (currently ", " mostly).
 
 ## Done 2026-11-05 (night, while Vasilije slept)
-- Favicon (GEO-style), animated 404, privatnost/uslovi/faq pages (contact pera.peric123@gmail.com), opis_projekta_udg.md for the course. Commit 209767a.
+- Favicon (GEO-style), animated 404, privatnost/uslovi/faq pages (contact now the placeholder notsetyet@example.com, "kontakt još nije postavljen", until a real address exists), opis_projekta_udg.md for the course. Commit 209767a.
 - Deploy pre-check: dist is 141 MB, 869 files, largest file 6.2 MB (suitability-v2/niksic/all.bin.gz), so NO file hits the Cloudflare Pages 25 MiB limit and the file count is far under 20000. No splitting needed. 200 vitest pass, tsc clean, build ok.
 - Open: footer links to legal pages from the other pages, sitemap (needs domain), og:image, alt audit, GEO hosting, cron, P0 Berane tuning (needs his OK to rebuild), Voda series, Poslovna/Solarni panel fixes, real-browser checks.
