@@ -11,6 +11,9 @@
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:15vh}
 .hero .lead{max-width:50ch;margin-top:20px;font-size:clamp(15px,1.15vw,17px);line-height:1.55;color:var(--muted)}
 .hero .btn{margin-top:30px}
+/* "Počni": the arrow turns from right to down as the hero scrolls away (landing.ts writes its transform), the press is a short scale */
+.hero .btn .ar{display:inline-block;margin-left:.3em;transform-origin:50% 55%}
+.land .btn:active{transform:scale(.97)}
 
 .two{display:flex;align-items:center;justify-content:flex-end;min-height:125vh}
 .col{max-width:560px}
@@ -27,6 +30,20 @@
 .land .tile i{color:var(--ink)}
 /* the choice screen: a link that has just been picked keeps the cantaloupe edge while the next page loads */
 .tile.sel{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
+/* clearer photo and a soft scrim only where the text sits; on hover the card lifts, the sharp twin (.ph2) and a lighter scrim fade in.
+   Same rules as the crop grid in poljoprivreda.css, keep the two in step. */
+.land .tile .ph{inset:-4px;filter:blur(1.5px) saturate(1.05)}
+.land .tile .ph2{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;opacity:0;transition:opacity .22s ease}
+/* neutral scrim over a photo: taste-skill-ignore */
+.land .tile::before{background:linear-gradient(to top,rgba(2,7,10,.8),rgba(2,7,10,.36) 55%,rgba(2,7,10,.18));transition:opacity .22s ease}
+@media (hover:hover) and (pointer:fine){
+  .land .tile:not([disabled]){transition:transform .2s var(--ease-out)}
+  .land .tile:not([disabled]):hover{transform:translateY(-3px) scale(1.03)}
+  .land .tile:not([disabled]):hover .ph2{opacity:1}
+  .land .tile:not([disabled]):hover::before{opacity:.82}
+  .land .tile:not([disabled]):active{transform:scale(.98);transition-duration:.12s}
+}
+@media (prefers-reduced-motion:reduce){.land .tile:not([disabled]):hover{transform:none}}
 
 .three{display:flex;align-items:center;min-height:110vh}
 .three .col{max-width:640px}.three h2{font-size:clamp(40px,5vw,76px)}.three .lead{max-width:48ch}

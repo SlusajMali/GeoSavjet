@@ -125,7 +125,8 @@ async function boot() {
     let slowTimer = 0;
     curtain.onCancel(() => { cancelled = true; });
     const work = result.prepare(choice.cropId, choice.slug, mode, {
-      stage: (n) => { stage = n; if (curtained) curtain.setStage(n); },
+      // the ?korak=oblaci hook holds the ring at ?napredak, so later real stages must not move it
+      stage: (n) => { stage = n; if (curtained && step !== "oblaci") curtain.setStage(n); },
       cancelled: () => cancelled,
     });
     // a failed or cancelled run must not leave an unhandled rejection while the curtain is still closing
@@ -137,8 +138,8 @@ async function boot() {
         curtained = true;
         await curtain.close();
         curtain.setStage(stage);
-        slowTimer = window.setTimeout(() => curtain.setSlow(true), 8000);
         if (step === "oblaci") { curtain.setStage(Number(params.get("napredak") ?? 2)); return; } // screenshot hook: keep the curtain closed
+        slowTimer = window.setTimeout(() => curtain.setSlow(true), 8000);
       }
       const ready = await Promise.race([work, wait(30_000).then(() => { throw new Error("Učitavanje traje predugo"); })]);
       clearTimeout(slowTimer);

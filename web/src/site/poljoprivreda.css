@@ -30,6 +30,20 @@
 .crops .tile{min-height:clamp(150px,24vh,230px);text-align:left}
 .crops .tile i{color:var(--ink)}
 .crops .tile:disabled{opacity:.7}
+/* clearer photo and a soft scrim only where the text sits; on hover the card lifts, the sharp twin (.ph2) and a lighter scrim fade in.
+   Same rules as the landing tiles (landing.css), keep the two in step. */
+.crops .tile .ph{inset:-4px;filter:blur(1.5px) saturate(1.05)}
+.crops .tile .ph2{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;opacity:0;transition:opacity .22s ease}
+/* neutral scrim over a photo: taste-skill-ignore */
+.crops .tile::before{background:linear-gradient(to top,rgba(2,7,10,.8),rgba(2,7,10,.36) 55%,rgba(2,7,10,.18));transition:opacity .22s ease}
+@media (hover:hover) and (pointer:fine){
+  .crops .tile:not([disabled]){transition:transform .2s var(--ease-out)}
+  .crops .tile:not([disabled]):hover{transform:translateY(-3px) scale(1.03)}
+  .crops .tile:not([disabled]):hover .ph2{opacity:1}
+  .crops .tile:not([disabled]):hover::before{opacity:.82}
+  .crops .tile:not([disabled]):active{transform:scale(.98);transition-duration:.12s}
+}
+@media (prefers-reduced-motion:reduce){.crops .tile:not([disabled]):hover{transform:none}}
 
 /* 2. municipality */
 .op-grid{display:grid;grid-template-columns:minmax(360px,.9fr) 1.3fr;gap:clamp(20px,3vw,48px);flex:1;min-height:0;margin-top:22px}
@@ -219,3 +233,49 @@
 .agri.opening{animation:agri-open .8s cubic-bezier(.23,1,.32,1) .35s backwards}
 @keyframes agri-open{from{opacity:0;transform:translateY(28px)}}
 @media (prefers-reduced-motion:reduce){.agri.opening{animation:none}}
+
+/* "Najbolja mjesta" (best-areas mode): numbered list in the info panel, the same numbers stand on the map.
+   Rank squares: night fill, ink ring, ink number; the selected place turns cantaloupe in both places. */
+.tops{margin-top:20px}
+.tops h3{font-size:20px;font-weight:600;line-height:1.2}
+.tops>.fine{margin-top:4px}
+.tops ol{list-style:none;margin-top:10px;border-bottom:1px solid var(--edge)}
+.tops li button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:3px 12px;width:100%;padding:12px 10px 13px 0;border-top:1px solid var(--edge);text-align:left;cursor:pointer;transition:background-color .15s ease-out}
+.tops .rk,.zmk b{display:grid;place-items:center;width:28px;height:28px;background:var(--night);color:var(--ink);font:700 14px/1 var(--mono);border:1.5px solid var(--ink);border-radius:2px;transition:background-color .15s ease-out,color .15s ease-out,border-color .15s ease-out,transform .12s var(--ease-out)}
+.tops .rk{grid-row:1/3;margin-top:1px}
+.tops .m{font-size:12.5px;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.tops .w{font-size:14px;line-height:1.5;color:var(--muted)}
+.tops button[aria-current=true] .rk,.zmk.on b{background:var(--melon);color:var(--night);border-color:var(--night)}
+.tops button[aria-current=true] .w{color:var(--ink)}
+.tops li button:active .rk{transform:scale(.95)}
+@media (hover:hover) and (pointer:fine){.tops li button:hover{background:rgba(2,151,222,.16)}.zmk:hover b{border-color:var(--melon)}}
+
+/* map marker: number square, a short stem and a cantaloupe dot on the exact cell */
+.zmk{display:block;padding:0;background:none;border:0;cursor:pointer}
+.zmk-in{display:flex;flex-direction:column;align-items:center}
+.zmk i{display:block;width:2px;height:8px;background:var(--ink)}
+.zmk-in::after{content:"";display:block;box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:var(--melon);border:2px solid var(--night)}
+.zmk.pre .zmk-in{opacity:0}
+.zmk.on{z-index:2}
+.zmk:active b{transform:scale(.95)}
+
+/* "Imam svoju parcelu": a hint on the map until the first pin, and a crosshair instead of the grab hand */
+#res-tag{position:absolute;right:16px;top:16px;z-index:3;border-color:var(--melon)}
+.is-parcel #result-map .maplibregl-canvas-container.maplibregl-interactive{cursor:crosshair}
+.is-parcel #result-map .maplibregl-canvas-container.maplibregl-interactive:active{cursor:grabbing}
+
+/* cloud curtain (round 9): each cloud ends a little past the centre, so the feathered edges only touch and the
+   planet keeps a clear patch of night around it. The inner (feathered) edge is never cropped by object-fit. */
+.cl{width:calc(50% + 40px)}
+/* the baked feather lets thick clouds run to the image edge; a static mask takes the last fifth to zero, so no seam shows */
+.cl-l{object-position:right center;-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent)}
+.cl-r{object-position:left center;-webkit-mask-image:linear-gradient(to left,#000 80%,transparent);mask-image:linear-gradient(to left,#000 80%,transparent)}
+@media (max-width:900px){
+  /* a narrow cloud crops the portrait image: keep its dense middle and the start of the feather in view */
+  .cl{width:calc(50% + 16px)}
+  .cl-l{object-position:72% center;-webkit-mask-image:linear-gradient(to right,#000 62%,transparent);mask-image:linear-gradient(to right,#000 62%,transparent)}
+  .cl-r{object-position:28% center;-webkit-mask-image:linear-gradient(to left,#000 62%,transparent);mask-image:linear-gradient(to left,#000 62%,transparent)}
+  #res-tag{right:12px;top:auto;bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.tops li button,.tops .rk,.zmk b{transition:none}}
+.tops .m>span{white-space:nowrap}

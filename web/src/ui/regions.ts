@@ -28,10 +28,11 @@ export const REGION_PHOTO: Record<Region, string> = {
 /** Photo for the "nema rezultata" screen (mountains). */
 export const EMPTY_PHOTO = `${base}img/agri_nema.jpg`;
 
-/** Crop photos, same files as the landing page tiles. */
+/** Crop photos, same files as the landing page tiles. The *_plod / *_grozd files are CC0 or public-domain photos from
+ *  Wikimedia Commons (sources in design/ASSETS.md); the rest are Vasilije's own. */
 export const CROP_PHOTO: Record<string, string> = {
-  vinova_loza: "crop_vinova.jpg", maslina: "crop_maslina.jpg", jabuka: "crop_jabuka.jpg", sljiva: "crop_sljiva.jpg",
-  kruska: "crop_kruska.jpg", dunja: "crop_dunja.jpg", breskva: "crop_breskva.jpg",
+  vinova_loza: "crop_vinova_grozd.jpg", maslina: "crop_maslina_plod.jpg", jabuka: "crop_jabuka.jpg", sljiva: "crop_sljiva.jpg",
+  kruska: "crop_kruska_plod.jpg", dunja: "crop_dunja_plod.jpg", breskva: "crop_breskva.jpg",
 };
 export const cropPhoto = (id: string) => `${base}img/${CROP_PHOTO[id] ?? "crop_jos.jpg"}`;
 
