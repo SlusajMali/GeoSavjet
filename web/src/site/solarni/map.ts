@@ -19,7 +19,7 @@ import type { Feature, FeatureCollection, Polygon } from "geojson";
 import type { CanvasSource } from "maplibre-gl";
 import { geometryBounds, type Bounds } from "../../analysis/bounds";
 import { MAP_TEXT } from "../../map/basemap";
-import { BASE_GLYPHS, attachBasemap, type BaseHandle, type BaseMode } from "./basemap";
+import { BASE_GLYPHS, DEFAULT_BASE, attachBasemap, type BaseHandle, type BaseMode } from "./basemap";
 import type { SolarData } from "./data";
 import type { PickedSite } from "./model";
 import type { RasterImage } from "./yieldRaster";
@@ -78,6 +78,7 @@ export class SolarMap {
   private rasters = new Set<string>();
   private muniSlugs: string[];
   private base: BaseHandle | null = null;
+  private mode: BaseMode = DEFAULT_BASE;
   private allSet = false;
   private hover: string | null = null;
 
@@ -156,7 +157,7 @@ export class SolarMap {
 
     // the free basemap goes in last, under everything above; if it fails the page says so and carries on
     try {
-      this.base = attachBasemap(m, "muni-fill", "dark", this.handlers.onBaseFail);
+      this.base = attachBasemap(m, "muni-fill", this.mode, this.handlers.onBaseFail);
     } catch (err) {
       console.error(err);
       this.handlers.onBaseFail();
@@ -213,7 +214,7 @@ export class SolarMap {
           type: "raster",
           source: kind,
           layout: { visibility: visible ? "visible" : "none" },
-          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": kind === "yield" ? 0.56 : kind === "cover" ? 0.6 : 0.9 },
+          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": kind === "yield" ? (this.mode === "sat" ? 0.5 : 0.56) : kind === "cover" ? 0.6 : 0.9 },
         },
         kind === "slope" ? "all-line" : "muni-dim",
       );
@@ -257,6 +258,7 @@ export class SolarMap {
   }
 
   async setBase(mode: BaseMode): Promise<void> {
+    this.mode = mode;
     await this.ready;
     this.base?.setMode(mode);
     // the yield picture is a little more see-through over satellite, so the ground shows through

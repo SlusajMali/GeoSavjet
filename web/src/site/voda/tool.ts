@@ -4,11 +4,11 @@
 import { statusAt, type BodyType, type Metric, type Status } from "../../analysis/waterstatus";
 import { CONFIDENCE_LABEL, DISCLAIMER, METRIC_NOTE, cannotSee, confidenceText, danaVedrih, runText, statusHeadline } from "../../explain/waterbody";
 import { namedWater, rainMonth, rainRecent, searchPlace, seaNow, SEA_POINTS, type ApiResult, type OsmWater, type Place } from "./api";
-import { ATTRIBUTION_SAT, ATTRIBUTION_VECTOR } from "./basemap";
+import { ATTRIBUTION_SAT, ATTRIBUTION_VECTOR, SATELLITE_FIRST, preloadSatellite } from "./basemap";
 import { chartCaption, renderChart } from "./chart";
 import { loadWater, type Body, type RiverEntry, type WaterData } from "./data";
 import { CATEGORIES, exportText, loadObservations, mailtoHref, makeObservation, saveObservations, type CategoryId } from "./feedback";
-import { bboxOf, WaterMap, type BodyColour, type LayerKey } from "./map";
+import { bboxOf, FIRST_PAD, MNE_ARR, WaterMap, type BodyColour, type LayerKey } from "./map";
 import { METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthsOf, plural, type Reading, type Standing } from "./model";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -48,6 +48,9 @@ type Shell = { watch(root?: ParentNode): void; scrollTo(t: string | HTMLElement)
 
 export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: number) => void = () => undefined) {
   const status = $("#tool-status");
+  // the satellite tiles of the first view start downloading now, while the water files load
+  const mapBox = document.querySelector<HTMLElement>("#map");
+  if (mapBox) preloadSatellite(MNE_ARR, mapBox.clientWidth, mapBox.clientHeight, FIRST_PAD);
   let data: WaterData;
   try {
     data = await loadWater();
@@ -78,7 +81,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   let basemapState: string = "loading";
   const attr = $("#attr");
   const drawAttr = () => {
-    const sat = map.basemap?.satellite;
+    const sat = map.satellite;
     attr.textContent = basemapState === "ok" || sat ? (sat ? ATTRIBUTION_SAT : ATTRIBUTION_VECTOR) : basemapState === "failed" ? "Podloga nije dostupna, prikazane su samo naše vode i granice." : "";
   };
   const map: WaterMap = new WaterMap(mapEl, boundaries, bodies, data.occ, {
@@ -417,9 +420,11 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   $("#z-in").addEventListener("click", () => map.zoomBy(1));
   $("#z-out").addEventListener("click", () => map.zoomBy(-1));
   $("#z-all").addEventListener("click", () => { setMuni(""); setBody("", false); setRiver("", false); map.clearPin(); });
+  $("#sat").setAttribute("aria-pressed", String(SATELLITE_FIRST));
+  drawAttr();
   $("#sat").addEventListener("click", (e) => {
-    const on = !(map.basemap?.satellite);
-    map.basemap?.setSatellite(on);
+    const on = !map.satellite;
+    map.setSatellite(on);
     (e.currentTarget as HTMLElement).setAttribute("aria-pressed", String(on));
     drawAttr();
   });
@@ -515,7 +520,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   if (qp.get("tab") && TABS.some((t) => t.id === qp.get("tab"))) st.tab = qp.get("tab") as Tab;
   if (qp.get("body") && bodyOf(qp.get("body")!)) setBody(qp.get("body")!, true);
   else if (qp.get("tab")) drawDetail();
-  if (qp.get("sat") === "1") $("#sat").click();
+  if (qp.has("sat") && (qp.get("sat") === "1") !== map.satellite) $("#sat").click();
   qp.get("layers")?.split(",").forEach((k) => {
     const box = document.querySelector<HTMLInputElement>(`[data-layer="${k}"]`);
     if (box) { box.checked = true; map.setVisible(k as LayerKey, true); }

@@ -5,13 +5,15 @@ import "../../map/worker";
 import { Map as MapLibreMap, Marker, type GeoJSONSource, type LngLatBoundsLike } from "maplibre-gl";
 import type { Boundaries, MuniFeature } from "../../data/extras";
 import { MAP_TEXT } from "../../map/basemap";
-import { addBasemap, GROUND, type Basemap, type BasemapState } from "./basemap";
+import { addBasemap, GROUND, SATELLITE_FIRST, type Basemap, type BasemapState } from "./basemap";
 import { waterUrl, type Body, type OccurrenceMeta } from "./data";
 import { STANDING_COLOUR, type Standing } from "./model";
 
 /** Palette of the water page: black, light blue, deep teal, cyan, off-white. Orange only marks the selection. */
 export const COLOUR = { night: "#02070A", night2: "#0B1822", land: GROUND, light: "#0099FF", teal: "#0A6BB5", cyan: "#66C2FF", off: "#FDFDFE", melon: "#FC734D", muted: "#B9C6CF" };
-const MNE_ARR: [number, number, number, number] = [18.4, 41.8, 20.4, 43.6];
+export const MNE_ARR: [number, number, number, number] = [18.4, 41.8, 20.4, 43.6];
+/** padding of the first view; preloadSatellite uses the same number */
+export const FIRST_PAD = 30;
 const MNE_BOUNDS: LngLatBoundsLike = MNE_ARR;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -103,7 +105,7 @@ export class WaterMap {
       container,
       style: { version: 8, sources: {}, layers: [] },
       bounds: MNE_BOUNDS,
-      fitBoundsOptions: { padding: 30 },
+      fitBoundsOptions: { padding: FIRST_PAD },
       cooperativeGestures: true,
       locale: MAP_TEXT,
       dragRotate: false,
@@ -118,17 +120,46 @@ export class WaterMap {
     this.tip.hidden = true;
     container.append(this.tip);
     for (const b of bodies) this.polys.set(b.id, b);
+    // the map stays invisible until its satellite picture is in (or failed, or 4 s passed), so it never flashes a bare dark map first
+    if (SATELLITE_FIRST) {
+      container.classList.add("pre");
+      window.setTimeout(() => this.reveal(), 4000);
+    }
     this.ready = new Promise((res) => this.map.on("load", () => {
-      this.basemap = addBasemap(this.map, (s) => { this.groundFor(s); onBasemap(s); });
+      this.basemap = addBasemap(this.map, (s) => { this.vecState = s; this.groundFor(); onBasemap(s); if (s === "failed" && !this.basemap?.satellite) this.reveal(); }, this.wantSat, (ok) => {
+        this.satOk = ok;
+        this.groundFor();
+        this.reveal();
+      });
       this.build();
+      if (this.basemap.state === "failed") this.reveal();
       res();
     }));
   }
 
-  /** with tiles the municipality fill is nearly clear (tiles show through), without tiles it is the solid dark ground */
-  private groundFor(s: BasemapState) {
-    if (this.map.getLayer("muni-fill")) this.map.setPaintProperty("muni-fill", "fill-opacity", s === "ok" ? 0.012 : 0.55);
+  private vecState: BasemapState = "loading";
+  private satOk = false;
+  private wantSat = SATELLITE_FIRST;
+  private reveal() {
+    if (!this.container.classList.contains("pre")) return;
+    // two frames: the loaded tiles are painted before the fade starts
+    requestAnimationFrame(() => requestAnimationFrame(() => this.container.classList.remove("pre")));
   }
+
+  /** with tiles the municipality fill is nearly clear (tiles show through), without tiles it is the solid dark ground */
+  private groundFor() {
+    const tiles = this.vecState === "ok" || (!!this.basemap?.satellite && this.satOk);
+    if (this.map.getLayer("muni-fill")) this.map.setPaintProperty("muni-fill", "fill-opacity", tiles ? 0.012 : 0.55);
+  }
+
+  /** switch the base picture; keeps the ground fill in step (a switch made before the map has loaded is applied on load) */
+  setSatellite(on: boolean) {
+    this.wantSat = on;
+    this.basemap?.setSatellite(on);
+    this.groundFor();
+    this.reveal();
+  }
+  get satellite(): boolean { return this.basemap?.satellite ?? this.wantSat; }
 
   private bodyFeatures(c?: Map<string, BodyColour>): GeoJSON.FeatureCollection {
     return {
