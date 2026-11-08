@@ -14,6 +14,7 @@
 <meta name="description" content="Satelitski podaci i digitalni model terena za Crnu Goru, jasno objašnjenje i granice onoga što se odavde ne vidi.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
 </head>
 <body class="land">
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -22,7 +23,7 @@
   <section class="s hero" id="pocetak">
     <h1><span class="ln"><span style="--d:80ms">A đe raste</span></span><span class="ln"><span class="bl" style="--d:200ms">najbolje?</span></span></h1>
     <p class="lead fade" style="--d:420ms">Satelitski podaci i digitalni model terena, jasno objašnjenje i granice onoga što se odavde ne vidi.</p>
-    <a class="btn fade" style="--d:560ms" href="#zoom" data-go>Počni &rarr;</a>
+    <a class="btn fade" style="--d:560ms" href="#zoom" data-go>Počni <span class="ar" aria-hidden="true">&rarr;</span></a>
   </section>
   <section class="s two" id="zoom"><div class="col" data-io>
     <h2><span class="ln"><span>Od orbite</span></span><span class="ln"><span class="bl" style="--d:110ms">do opštine.</span></span></h2>
@@ -39,10 +40,10 @@
     <div class="glass fade" data-io style="--d:200ms" role="group" aria-label="Primjer izbora kulture">
       <h3>Šta želite saditi?</h3>
       <div class="tiles">
-        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_vinova.jpg)"></span><b>Vinova loza</b><i>sjever i primorje</i></button>
-        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_maslina.jpg)"></span><b>Maslina</b><i>primorje</i></button>
-        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_jabuka.jpg)"></span><b>Jabuka</b><i>sjever</i></button>
-        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_sljiva.jpg)"></span><b>Šljiva</b><i>sjever</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_vinova_grozd.jpg)"></span><span class="ph2" style="background-image:url(img/crop_vinova_grozd.jpg)" aria-hidden="true"></span><b>Vinova loza</b><i>sjever i primorje</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_maslina_plod.jpg)"></span><span class="ph2" style="background-image:url(img/crop_maslina_plod.jpg)" aria-hidden="true"></span><b>Maslina</b><i>primorje</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_jabuka.jpg)"></span><span class="ph2" style="background-image:url(img/crop_jabuka.jpg)" aria-hidden="true"></span><b>Jabuka</b><i>sjever</i></button>
+        <button class="tile" data-pick aria-pressed="false"><span class="ph" style="background-image:url(img/crop_sljiva.jpg)"></span><span class="ph2" style="background-image:url(img/crop_sljiva.jpg)" aria-hidden="true"></span><b>Šljiva</b><i>sjever</i></button>
       </div>
     </div>
   </section>
@@ -54,18 +55,18 @@
   <section class="s opt" id="opcije">
     <h2>Šta želite saditi?</h2>
     <div class="grid" role="group" aria-label="Izbor kulture">
-      <a class="tile" href="/poljoprivreda.html?kultura=vinova_loza"><span class="ph" style="background-image:url(img/crop_vinova.jpg)"></span><b>Vinova loza</b><i>sjever i primorje</i></a>
-      <a class="tile" href="/poljoprivreda.html?kultura=maslina"><span class="ph" style="background-image:url(img/crop_maslina.jpg)"></span><b>Maslina</b><i>primorje</i></a>
-      <a class="tile" href="/poljoprivreda.html?kultura=jabuka"><span class="ph" style="background-image:url(img/crop_jabuka.jpg)"></span><b>Jabuka</b><i>sjever</i></a>
-      <a class="tile" href="/poljoprivreda.html?kultura=sljiva"><span class="ph" style="background-image:url(img/crop_sljiva.jpg)"></span><b>Šljiva</b><i>sjever</i></a>
-      <a class="tile" href="/poljoprivreda.html?kultura=kruska"><span class="ph" style="background-image:url(img/crop_kruska.jpg)"></span><b>Kruška</b><i>sjever</i></a>
-      <a class="tile" href="/poljoprivreda.html?kultura=dunja"><span class="ph" style="background-image:url(img/crop_dunja.jpg)"></span><b>Dunja</b><i>sjever</i></a>
-      <a class="tile" href="/poljoprivreda.html?kultura=breskva"><span class="ph" style="background-image:url(img/crop_breskva.jpg)"></span><b>Breskva</b><i>primorje</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=vinova_loza"><span class="ph" style="background-image:url(img/crop_vinova_grozd.jpg)"></span><span class="ph2" style="background-image:url(img/crop_vinova_grozd.jpg)" aria-hidden="true"></span><b>Vinova loza</b><i>sjever i primorje</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=maslina"><span class="ph" style="background-image:url(img/crop_maslina_plod.jpg)"></span><span class="ph2" style="background-image:url(img/crop_maslina_plod.jpg)" aria-hidden="true"></span><b>Maslina</b><i>primorje</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=jabuka"><span class="ph" style="background-image:url(img/crop_jabuka.jpg)"></span><span class="ph2" style="background-image:url(img/crop_jabuka.jpg)" aria-hidden="true"></span><b>Jabuka</b><i>sjever</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=sljiva"><span class="ph" style="background-image:url(img/crop_sljiva.jpg)"></span><span class="ph2" style="background-image:url(img/crop_sljiva.jpg)" aria-hidden="true"></span><b>Šljiva</b><i>sjever</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=kruska"><span class="ph" style="background-image:url(img/crop_kruska_plod.jpg)"></span><span class="ph2" style="background-image:url(img/crop_kruska_plod.jpg)" aria-hidden="true"></span><b>Kruška</b><i>sjever</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=dunja"><span class="ph" style="background-image:url(img/crop_dunja_plod.jpg)"></span><span class="ph2" style="background-image:url(img/crop_dunja_plod.jpg)" aria-hidden="true"></span><b>Dunja</b><i>sjever</i></a>
+      <a class="tile" href="/poljoprivreda.html?kultura=breskva"><span class="ph" style="background-image:url(img/crop_breskva.jpg)"></span><span class="ph2" style="background-image:url(img/crop_breskva.jpg)" aria-hidden="true"></span><b>Breskva</b><i>primorje</i></a>
       <button class="tile" disabled><span class="ph" style="background-image:url(img/crop_jos.jpg)"></span><b>Još kultura</b><i>USKORO</i></button>
     </div>
     <p class="credit">Planeta: NASA Blue Marble i Black Marble, javno vlasništvo. Prikaz je ilustracija.</p>
-    <footer class="sitefoot in-sec"><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
   </section>
+  <footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
 </main>
 <script type="module" src="/src/pages/landing.ts"></script>
 </body>

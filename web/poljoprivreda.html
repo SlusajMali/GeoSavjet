@@ -14,6 +14,7 @@
 <meta name="description" content="Gdje u Crnoj Gori uspijeva ono što želite saditi. Procjena na osnovu satelitskih i terenskih podataka, sa objašnjenjem i granicama onoga što se odavde ne vidi.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
 </head>
 <body>
 <main class="page agri" id="page">
@@ -61,6 +62,7 @@
         <h2 id="h-rezultat" tabindex="-1"></h2>
         <p class="sum" id="res-sum" aria-live="polite"></p>
         <button class="btn" type="button" id="res-nearest" hidden></button>
+        <section class="tops" id="res-top" aria-labelledby="h-top" hidden></section>
         <form class="find" id="res-find" role="search" hidden>
           <label for="res-find-q">Nađite mjesto ili selo</label>
           <div class="row"><input id="res-find-q" type="search" maxlength="80" placeholder="npr. Golubovci" autocomplete="off"><button class="btn" type="submit">Traži</button></div>
@@ -90,6 +92,9 @@
       <aside class="card" id="card" role="dialog" aria-modal="false" aria-label="Objašnjenje područja" hidden></aside>
     </div>
   </section>
+
+  <!-- shared footer after the last step: inside #page, so it turns inert with the rest of the page under the cloud curtain -->
+  <footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
 </main>
 
 <!-- search transition: clouds close from both sides, the small planet fills as the work gets done -->

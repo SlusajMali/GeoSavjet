@@ -1,0 +1,63 @@
+/* Shared site footer (footer.ts). It closes the page the way the band opens it: a blue edge line, here on top and
+   cut at the top-left corner like the tool panels, over a one-step lighter night field. The orange foot that marks
+   the active link in the band marks the active section column here. The wordmark uses the band face (Unbounded 600, loaded by shell.ts); the rest only Nunito 400/700 and JetBrains Mono 500,
+   because every page loads those weights. */
+.gs-foot{position:relative;z-index:2;margin-top:48px;padding-top:1px;background:var(--blue);clip-path:polygon(0 40px,40px 0,100% 0,100% 100%,0 100%);color:var(--ink);font-family:var(--font)}
+.gs-foot .gf-in{background:var(--night2);clip-path:polygon(0 40px,40px 0,100% 0,100% 100%,0 100%);padding:80px clamp(24px,6vw,96px) 32px}
+
+/* no-script fallback: the plain three links that sit in the placeholder until footer.ts fills it */
+.gs-foot>nav{display:flex;flex-wrap:wrap;gap:8px 24px;padding:48px clamp(24px,6vw,96px) 32px;background:var(--night2);font:500 14px/20px var(--mono)}
+
+.gs-foot :where(a){color:var(--ink);text-decoration:none}
+.gs-foot :where(a):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.gs-foot .gf-top{display:grid;grid-template-columns:minmax(220px,1.25fr) minmax(0,5fr);gap:64px}
+.gs-foot .gf-mark{display:inline-block;font-family:"Unbounded",var(--font);font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.015em}
+.gs-foot .gf-brand p{margin-top:16px;max-width:34ch;font-size:16px;line-height:24px;text-wrap:pretty}
+
+.gs-foot .gf-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px}
+.gs-foot .gf-h{position:relative;display:block;min-height:60px;padding-bottom:12px;font-size:16px;line-height:24px;font-weight:700;color:#5BB8EE;text-wrap:balance}
+.gs-foot .gf-col.on .gf-h::after{content:"";position:absolute;left:0;bottom:0;width:32px;height:3px;background:var(--melon)}
+.gs-foot .gf-col ul{padding:0;list-style:none;display:grid;gap:12px;margin-top:16px}
+.gs-foot .gf-col li{margin:0}
+.gs-foot .gf-col li a{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+
+.gs-foot .gf-mid{display:flex;flex-wrap:wrap;align-items:center;gap:32px 48px;margin-top:64px}
+.gs-foot .gf-legal{display:flex;gap:2px}
+.gs-foot .gf-legal a{padding:12px 16px;font:500 14px/20px var(--mono);background:rgba(2,151,222,.18);transition:background-color .15s ease-out,color .15s ease-out}
+.gs-foot .gf-legal a:first-child{clip-path:polygon(0 10px,10px 0,100% 0,100% 100%,0 100%);padding-left:20px}
+.gs-foot .gf-legal a:last-child{clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);padding-right:20px}
+.gs-foot .gf-legal a[aria-current]{background:var(--melon);color:var(--night)}
+.gs-foot .gf-contact{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:14px;line-height:20px}
+.gs-foot .gf-k{font-weight:700;color:#5BB8EE}
+.gs-foot .gf-mail{font-family:var(--mono);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.gs-foot .gf-note{color:var(--muted)}
+.gs-foot .gf-up{margin-left:auto;font-size:14px;line-height:20px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+
+.gs-foot .gf-low{margin-top:48px}
+.gs-foot .gf-src,.gs-foot .gf-copy{max-width:96ch;font:500 12px/16px var(--mono);color:var(--muted)}
+.gs-foot .gf-src span{color:var(--ink)}
+.gs-foot .gf-copy{margin-top:8px}
+
+@media (hover:hover) and (pointer:fine){
+  .gs-foot .gf-col a:hover,.gs-foot .gf-mail:hover,.gs-foot .gf-up:hover,.gs-foot .gf-mark:hover{color:var(--melon)}
+  .gs-foot .gf-col .gf-h:hover{color:var(--melon)}
+  .gs-foot .gf-legal a:not([aria-current]):hover{background:rgba(2,151,222,.36)}
+}
+@media (prefers-reduced-motion:reduce){.gs-foot .gf-legal a{transition:none}}
+
+@media (max-width:1100px){
+  .gs-foot .gf-top{grid-template-columns:minmax(0,1fr);gap:48px}
+  .gs-foot .gf-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 32px}
+
+}
+@media (max-width:700px){
+  .gs-foot,.gs-foot .gf-in{clip-path:polygon(0 24px,24px 0,100% 0,100% 100%,0 100%)}
+  .gs-foot .gf-in{padding:64px 24px 32px}
+  .gs-foot .gf-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 24px}
+  .gs-foot .gf-mid{flex-direction:column;align-items:stretch;gap:24px;margin-top:48px}
+  .gs-foot .gf-legal a{flex:1;text-align:center;padding-left:8px;padding-right:8px}
+  .gs-foot .gf-legal a:first-child{padding-left:12px}.gs-foot .gf-legal a:last-child{padding-right:12px}
+  .gs-foot .gf-up{margin-left:0;align-self:flex-start}
+}
+.gs-foot .gf-nw{white-space:nowrap}
