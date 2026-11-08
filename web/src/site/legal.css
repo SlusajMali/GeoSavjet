@@ -27,7 +27,7 @@
 
 /* 404 */
 .nf-main{min-height:calc(100svh - var(--band-h));display:grid;align-content:center;padding:0 clamp(24px,8vw,120px);position:relative;overflow:hidden}
-.nf .k{font:500 14px var(--mono);color:#5BB8EE;margin-bottom:18px}
+.nf .k{font:800 clamp(120px,25vw,420px) var(--mono);line-height:.9;color:#FC734D;text-shadow:0 0 25px rgba(252,115,77,.45);margin-bottom:18px}
 .nf h1{font-size:clamp(44px,7vw,104px)}
 .nf h1 span{color:var(--blue);display:block}
 .nf .l{margin-top:22px;max-width:52ch;font-size:19px;line-height:1.6}
