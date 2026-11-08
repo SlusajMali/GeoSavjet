@@ -3,6 +3,8 @@ import { initShell } from "../site/shell";
 import "../site/landing.css";
 import { createPlanet } from "../site/planet";
 import { geoSvg, initGeo } from "../site/geo";
+import { sparkle } from "../ui/sparkle";
+import { prefersReducedMotion } from "../ui/dom";
 
 const q = new URLSearchParams(location.search);
 // debug only: ?debug&at=0.5&orb=1.2&scan&bare pins the scroll position of the scene for screenshots
@@ -36,8 +38,9 @@ document.querySelectorAll<HTMLAnchorElement>('.top a[href^="/#"]').forEach((a) =
 
 // "Kako radi": the four tiles are a demo, one choice at a time and nothing happens
 document.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((b) =>
-  b.addEventListener("click", () => {
+  b.addEventListener("click", (e) => {
     b.parentElement!.querySelectorAll("[data-pick]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+    sparkle(b, e);
   }),
 );
 
@@ -47,8 +50,12 @@ document.querySelectorAll<HTMLAnchorElement>("a.tile[href]").forEach((a) =>
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     a.classList.add("sel");
-    document.body.classList.add("leaving");
-    setTimeout(() => { location.href = a.href; }, 420);
+    // a short star burst first (skipped under reduced motion), then the grid lifts away and the next page loads
+    const wait = sparkle(a, e);
+    setTimeout(() => {
+      document.body.classList.add("leaving");
+      setTimeout(() => { location.href = a.href; }, 420);
+    }, wait);
   }),
 );
 
@@ -63,6 +70,20 @@ document.querySelectorAll<HTMLAnchorElement>("a.btn[data-go]").forEach((b) =>
     setTimeout(() => b.classList.remove("go"), 1100);
   }),
 );
+
+// "Počni": while the hero scrolls away the arrow turns from right to down, pointing where the page goes (back on the way up)
+const arrow = document.querySelector<HTMLElement>(".hero .btn .ar");
+if (arrow && at === null && !prefersReducedMotion()) {
+  let raf = 0;
+  const turnArrow = () => {
+    raf = 0;
+    const t = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.3)));
+    const e = 1 - (1 - t) ** 3; // ease-out over the scroll distance
+    arrow.style.transform = `translateY(${e * 1.5}px) rotate(${e * 90}deg)`;
+  };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(turnArrow); }, { passive: true });
+  turnArrow();
+}
 
 const progress = () => (at !== null ? at : Math.min(1, Math.max(0, scrollY / Math.max(1, opt.offsetTop))));
 if (at !== null) {

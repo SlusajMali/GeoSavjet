@@ -85,3 +85,23 @@ ecology_02, ecology_03, ecology_05 (plus 8 more uploaded, not yet used). Attribu
 the site credits page and on each slide that uses a photo.
 Poslovna lokacija map picture: our own render from OpenStreetMap data (ODbL), `C:\geosavjet-data\raw\poslovna-map\`.
 GEO character: our own design, `design/geo-character/`.
+
+## Crop tile photos from Wikimedia Commons (2026-11-08)
+
+Vasilije's playtest: the olive (only leaves), quince, pear and vine photos did not show the fruit clearly. Replaced by the
+four files below (CC0 or public domain, attribution not required; credited here anyway). Licence and author read from
+the Commons file page metadata (API `extmetadata`) on 2026-11-08. Web copies: longest side 720 px, JPEG q80 progressive,
+in `web/public/img/`. Vasilije's original crop photos (`crop_vinova.jpg`, `crop_maslina.jpg`, `crop_kruska.jpg`,
+`crop_dunja.jpg`) stay in the same folder, unused, until he decides about them. Jabuka, šljiva, breskva and "Još kultura"
+keep his photos.
+
+| Asset | Source URL | Licence | Author | Used as | Verified on |
+|---|---|---|---|---|---|
+| Green olives on the branch | https://commons.wikimedia.org/wiki/File:Immature_green_olives.jpg (original via public-domain-image.com) | Public domain | Rosendahl | `crop_maslina_plod.jpg` (720 x 540, 54 KB), tile Maslina | 2026-11-08 |
+| Branch with quinces | https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B0%D0%BD%D0%BA%D0%B0_%D1%81%D0%BE_%D0%B4%D1%83%D1%9A%D0%B8_Cydonia_oblonga.jpg ("Гранка со дуњи Cydonia oblonga.jpg") | CC0 1.0 | Делфина | `crop_dunja_plod.jpg` (720 x 540, 98 KB), tile Dunja | 2026-11-08 |
+| Pear on the tree | https://commons.wikimedia.org/wiki/File:Foto_Takkk_Hungary_Pyrus_pear.jpg | Public domain | Takács István | `crop_kruska_plod.jpg` (720 x 720, 76 KB), tile Kruška | 2026-11-08 |
+| Bunch of dark grapes on the vine | https://commons.wikimedia.org/wiki/File:A_bunch_of_grapes_on_a_vine.jpg (originally https://unsplash.com/photos/M9oIVROwp0o) | CC0 1.0 | Ian Schneider (Unsplash) | `crop_vinova_grozd.jpg` (720 x 480, 71 KB), tile Vinova loza and the "Izbor načina" background | 2026-11-08 |
+
+Wordmark font: Unbounded 600 (Google Fonts, https://github.com/google/fonts/tree/main/ofl/unbounded), SIL Open Font
+License 1.1, "Copyright 2022 The Unbounded Project Authors". Loaded from Google Fonts with `text=GeoSavjet`, only for
+the header wordmark (`.top .mark`).

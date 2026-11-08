@@ -1,11 +1,13 @@
 import { Map as MapLibreMap, Marker, type GeoJSONSourceSpecification, type ImageSource } from "maplibre-gl";
 import { geometryBounds, type Bounds } from "../analysis/bounds";
 import { cornersLonLat, labelZones, lonLatToCell, NODATA } from "../analysis/grid";
+import { pickTopZones, type TopZone } from "../analysis/topzones";
 import { matchListedZone, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
 import { loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
-import { factorRows, noZonesLine, summaryLine } from "../explain/templates";
+import { cropAfterZa, factorRows, noZonesLine, summaryLine } from "../explain/templates";
+import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Place } from "../map/api";
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
@@ -64,6 +66,13 @@ export function createResultView(deps: Deps) {
   let target: Bounds = COUNTRY;
   let selectedZone: { stat: ZoneStats; zone: ReturnType<typeof matchListedZone> } | null = null;
   const prefs = { sat: true, zones: true, borders: true };
+  // "Pronađi mi najbolja područja": the numbered places, their markers and list rows (empty in parcel mode)
+  let top: TopZone[] = [];
+  let topMarkers: Marker[] = [];
+  let topShown = false;
+  let topTexts: TopPlaceText[] = [];
+  const topBox = $("#res-top");
+  const mapTag = $("#res-tag");
 
   const name = (s: string) => deps.boundaries.features.find((f) => f.properties.slug === s)?.properties.name ?? s;
   const feature = (s: string) => deps.boundaries.features.find((f) => f.properties.slug === s);
@@ -98,15 +107,20 @@ export function createResultView(deps: Deps) {
     return loaded;
   }
 
+  let paintSeq = 0;
   async function paint(selected: number): Promise<void> {
     if (!result || !map) return;
+    const seq = ++paintSeq;
     const canvas = document.createElement("canvas");
     canvas.width = result.width;
     canvas.height = result.height;
     canvas.getContext("2d")!.putImageData(new ImageData(scoresToRgba(result.scores, labels, selected), result.width, result.height), 0, 0);
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok));
-    if (!blob) return;
-    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    if (!blob || seq !== paintSeq) return; // a newer paint started meanwhile: only the latest picture goes on the map
+    // two paints can overlap (close card, then select): free the old picture only after MapLibre has had time to decode the new one,
+    // otherwise it fails with "The source image could not be decoded" and the highlight never shows
+    const old = imageUrl;
+    if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
     imageUrl = URL.createObjectURL(blob);
     const coordinates = cornersLonLat(result);
     const existing = map.getSource("scores") as ImageSource | undefined;
@@ -163,7 +177,7 @@ export function createResultView(deps: Deps) {
     applyPrefs();
   }
 
-  function selectZone(label: number, lngLat?: { lng: number; lat: number }) {
+  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds) {
     if (!result || label <= 0) return;
     const stat = stats[label - 1];
     const zone = matchListedZone(stat, result.zones);
@@ -171,10 +185,101 @@ export function createResultView(deps: Deps) {
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
     showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, weather: fetchOutlook(at0.lng, at0.lat) }, closeCard));
     void paint(label);
-    flyToCard(lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] });
+    markTop(top.find((t) => t.stat.label === label)?.rank ?? 0);
+    if (fit) flyToZone(fit);
+    else flyToCard(at0);
+  }
+
+  /** a numbered place from the list or its marker: fit the zone into the free part of the map and open its card */
+  function focusTop(t: TopZone) {
+    showTopMarkers(); // in case the arrival flight was skipped
+    selectZone(t.stat.label, { lng: t.anchor[0], lat: t.anchor[1] }, t.bbox);
+  }
+
+  function flyToZone(b: Bounds) {
+    if (!map) return;
+    const phone = matchMedia("(max-width: 900px)").matches; // the phone card is full screen, the map waits behind it
+    const pad = 56;
+    map.fitBounds(b, {
+      padding: { top: pad, bottom: pad, left: pad, right: phone || card.hidden ? pad : card.offsetWidth + pad },
+      maxZoom: 13.5,
+      duration: prefersReducedMotion() ? 0 : 900,
+      essential: false,
+    });
+  }
+
+  /** the selected place: marker and list row turn cantaloupe; 0 clears */
+  function markTop(rank: number) {
+    topMarkers.forEach((m, k) => m.getElement().classList.toggle("on", k + 1 === rank));
+    topBox.querySelectorAll<HTMLButtonElement>("button[data-rank]").forEach((b) => {
+      if (Number(b.dataset.rank) === rank) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  }
+
+  function clearTopMarkers() {
+    topMarkers.forEach((m) => m.remove());
+    topMarkers = [];
+    topShown = false;
+  }
+
+  /** numbered markers (dataviz: night square with an ink ring, readable over the blue-to-peach ramp, the sand tier and the photo) */
+  function drawTopMarkers() {
+    clearTopMarkers();
+    if (!map) return;
+    topMarkers = top.map((t) => {
+      const el = h("button", { class: "zmk pre", attrs: { type: "button", "aria-label": `Mjesto ${t.rank}: ${topTexts[t.rank - 1].meta}` } },
+        h("span", { class: "zmk-in" }, h("b", { text: String(t.rank) }), h("i")));
+      el.addEventListener("click", (e) => { e.stopPropagation(); focusTop(t); });
+      return new Marker({ element: el, anchor: "bottom", offset: [0, 6] }).setLngLat(t.anchor).addTo(map!);
+    });
+  }
+
+  /** markers drop in once the flight has landed: 220 ms each, 50 ms apart (reduced motion: a plain fade) */
+  function showTopMarkers() {
+    if (topShown) return;
+    topShown = true;
+    const still = prefersReducedMotion();
+    topMarkers.forEach((m, k) => {
+      const el = m.getElement();
+      el.classList.remove("pre");
+      const inner = el.querySelector<HTMLElement>(".zmk-in")!;
+      const frames: Keyframe[] = still
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "translateY(0)" }];
+      inner.animate(frames, { duration: still ? 160 : 220, easing: EASE_OUT, delay: still ? 0 : k * 50, fill: "backwards" });
+    });
+  }
+
+  const textInput = (t: TopZone) => {
+    const z = result ? matchListedZone(t.stat, result.zones) : null;
+    return { areaM2: t.stat.area_m2, meanScore: t.stat.meanScore, factors: z?.factor_means ?? null, confidence: z?.confidence ?? null, anchor: t.anchor };
+  };
+
+  function renderTopList() {
+    topBox.replaceChildren();
+    topBox.hidden = !top.length;
+    if (!top.length) return;
+    const list = h("ol", {});
+    for (const t of top) {
+      const tx = topTexts[t.rank - 1];
+      const b = h("button", { attrs: { type: "button", "data-rank": String(t.rank) } },
+        h("span", { class: "rk mono", text: String(t.rank), attrs: { "aria-hidden": "true" } }),
+        h("span", { class: "m mono" }, ...tx.meta.split(" · ").flatMap((part, k) => [k ? " · " : "", h("span", { text: part })])), // breaks only between parts
+        h("span", { class: "w", text: tx.why }));
+      b.setAttribute("aria-label", `Mjesto ${t.rank}, ${tx.meta}. ${tx.why}`);
+      b.addEventListener("click", () => focusTop(t));
+      list.append(h("li", {}, b));
+    }
+    topBox.append(
+      h("h3", { attrs: { id: "h-top" }, text: top.length === 1 ? "Najbolje mjesto" : "Najbolja mjesta" }),
+      h("p", { class: "fine", text: "Redoslijed: prosječna ocjena, uz mali dodatak za veličinu područja (privremeno pravilo). Brojevi su isti kao na karti." }),
+      list,
+    );
   }
 
   function onMapClick(e: { lngLat: { lng: number; lat: number } }) {
+    if (mode === "parcel" && result && !empty) dropPin(e.lngLat.lng, e.lngLat.lat); // "Imam svoju parcelu": the click marks the parcel
     inspect(e.lngLat);
   }
 
@@ -224,6 +329,7 @@ export function createResultView(deps: Deps) {
     document.body.classList.remove("card-open");
     card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_OUT }).finished.then(done, done);
     selectedZone = null;
+    markTop(0);
     void paint(0);
     map?.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 350, essential: false });
     map?.getCanvas().focus({ preventScroll: true });
@@ -246,13 +352,19 @@ export function createResultView(deps: Deps) {
     b.addEventListener("click", () => (b.dataset.zoom === "in" ? map?.zoomIn() : map?.zoomOut())),
   );
 
-  async function prepare(cropId: string, slugIn: string, mode: Mode, hooks: PrepareHooks): Promise<boolean> {
+  let mode: Mode = "areas";
+  let gen = 0; // one number per search, so late timers of an older search do nothing
+
+  async function prepare(cropId: string, slugIn: string, modeIn: Mode, hooks: PrepareHooks): Promise<boolean> {
     section.hidden = false; // the map needs a visible container to get its size
+    gen++;
     closeCard();
+    clearTopMarkers();
     const [data] = await Promise.all([loadMunicipality(deps.source, cropId, slugIn), ensureMap()]);
     if (hooks.cancelled()) return false;
     result = data;
     slug = slugIn;
+    mode = modeIn;
     cropLabel = deps.index.crops.find((c) => c.id === cropId)?.label ?? cropId;
     const zoned = labelZones(result, result.scores, GOOD);
     labels = zoned.labels;
@@ -261,12 +373,16 @@ export function createResultView(deps: Deps) {
 
     const big = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2);
     empty = mode === "areas" && big.length === 0;
+    top = mode === "areas" && !empty ? pickTopZones(result, labels, stats) : [];
+    topTexts = topPlaceTexts(top.map(textInput));
     const nearest = result.nearest_with_zones;
     const f = feature(slug);
     target = f ? geometryBounds(f.geometry) : COUNTRY;
     applyState(slug, nearest);
     await paint(0);
     describe(cropId, mode, big, nearest);
+    renderTopList();
+    drawTopMarkers();
     $("#res-bg").style.setProperty("--photo", `url(${empty ? EMPTY_PHOTO : REGION_PHOTO[regionOf(slug)]})`);
     hooks.stage(2);
     if (hooks.cancelled()) return false;
@@ -292,13 +408,22 @@ export function createResultView(deps: Deps) {
       m.fitBounds(COUNTRY, { padding: 28, animate: false });
       return;
     }
-    m.fitBounds(target, { padding: 40, duration: coarse ? 1000 : 1400, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
+    const ms = coarse ? 1000 : 1400;
+    m.fitBounds(target, { padding: 40, duration: ms, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
+    // the numbered places land with the map; the timer covers a flight that ends without a moveend
+    if (top.length) {
+      const run = gen;
+      const show = () => { if (run === gen) showTopMarkers(); }; // a newer search owns the markers now
+      m.once("moveend", show);
+      setTimeout(show, ms + 300);
+    }
   }
 
   function describe(cropId: string, mode: Mode, big: ZoneStats[], nearestSlug: string | null) {
     const municipality = name(slug);
     const crop = deps.index.crops.find((c) => c.id === cropId)!;
-    const best = big.reduce<ZoneStats | null>((a, s) => (!a || s.meanScore * s.area_m2 > a.meanScore * a.area_m2 ? s : a), null);
+    // "Najbolje" in the summary is place 1 of the list, so the headline and the numbers on the map agree
+    const best = top[0]?.stat ?? big.reduce<ZoneStats | null>((a, s) => (!a || s.meanScore * s.area_m2 > a.meanScore * a.area_m2 ? s : a), null);
     const heading = $("#h-rezultat");
     heading.replaceChildren(`${crop.label}, `, h("span", { class: "bl", text: municipality }));
     const summary = $("#res-sum");
@@ -313,7 +438,7 @@ export function createResultView(deps: Deps) {
     section.classList.toggle("is-parcel", mode === "parcel");
 
     if (mode === "parcel") {
-      summary.textContent = `Kliknite na mapi gdje je vaša parcela i vidite ocjenu za ${crop.label.toLowerCase()} (0 do 100).`;
+      summary.textContent = `Označite svoju parcelu: nađite selo ispod ili kliknite na mapu tačno gdje je. Ocjena za ${cropAfterZa(cropId)} (0 do 100) i razlozi otvaraju se odmah.`;
     } else if (best) {
       summary.textContent = summaryLine({ cropId, municipality, count: big.length, bestAreaM2: best.area_m2, bestScore: best.meanScore });
     } else {
@@ -328,7 +453,7 @@ export function createResultView(deps: Deps) {
     const chip = (kind: string, text: string) => h("span", { class: `chip ${kind}`, text });
     chips.replaceChildren(chip("est", "OCJENA · PROCJENA"));
     if (!empty) chips.append(chip("real", "SNIMCI I TEREN · STVARNI PODACI"), chip("demo", `ANALIZA · ${result!.cell_m} m`));
-    note.textContent = `Procjena iz satelitskih snimaka i digitalnog modela terena. Privremene težine, čeka potvrdu agronoma.${!empty && mode === "areas" ? " Kliknite na zonu za objašnjenje." : ""}`;
+    note.textContent = `Procjena iz satelitskih snimaka i digitalnog modela terena. Privremene težine, čeka potvrdu agronoma.${empty ? "" : mode === "areas" ? " Kliknite na broj ili na zonu za objašnjenje." : " Obojene zone pokazuju pogodna područja oko vaše parcele."}`;
 
     const centre = deps.advisory.municipalities[slug]?.centre;
     help.append(
@@ -349,6 +474,8 @@ export function createResultView(deps: Deps) {
     pin = null;
     legend.hidden = empty;
     tools.hidden = empty;
+    mapTag.hidden = mode !== "parcel" || empty;
+    mapTag.textContent = "KLIKNITE GDJE JE VAŠA PARCELA";
     $("#res-zoom").hidden = empty;
   }
 
@@ -358,10 +485,15 @@ export function createResultView(deps: Deps) {
   const findList = $("#res-find-list");
   let pin: Marker | null = null;
   const searchBox = (): [number, number, number, number] => [target[0] - 0.05, target[1] - 0.05, target[2] + 0.05, target[3] + 0.05];
+  /** the visitor's own parcel: one cantaloupe pin, moved by every new click or search */
+  function dropPin(lon: number, lat: number) {
+    pin?.remove();
+    pin = new Marker({ color: "#FC734D" }).setLngLat([lon, lat]).addTo(map!);
+    mapTag.hidden = true; // the hint has done its job
+  }
   function goToPlace(p: Place) {
     findList.replaceChildren();
-    pin?.remove();
-    pin = new Marker({ color: "#FC734D" }).setLngLat([p.lon, p.lat]).addTo(map!);
+    dropPin(p.lon, p.lat);
     map!.flyTo({ center: [p.lon, p.lat], zoom: 14, duration: 1100, essential: false });
     inspect({ lng: p.lon, lat: p.lat });
   }
@@ -391,8 +523,9 @@ export function createResultView(deps: Deps) {
     return ctx;
   }
 
-  /** the biggest zone opens its card (used by the ?korak=popup hook and handy as a keyboard route into the map) */
+  /** place 1 (or, in parcel mode, the biggest zone) opens its card (used by the ?korak=popup hook and handy as a keyboard route into the map) */
   function openBestZone() {
+    if (top[0]) { focusTop(top[0]); return; }
     const best = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2).sort((a, b) => b.area_m2 * b.meanScore - a.area_m2 * a.meanScore)[0];
     if (best) selectZone(best.label);
   }
