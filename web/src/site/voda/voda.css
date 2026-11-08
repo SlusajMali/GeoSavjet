@@ -15,6 +15,10 @@
 .stage .map{position:absolute;left:0;top:0;width:var(--mw);height:calc(100% - var(--sh) - var(--g));background:transparent;
   clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .map .maplibregl-canvas{outline:none}
+/* the map waits, invisible, for its satellite picture (map.ts reveal), then fades in once */
+.stage .map{transition:opacity .45s var(--ease-out)}
+.stage .map.pre{opacity:0}
+@media (prefers-reduced-motion:reduce){.stage .map{transition:none}}
 .maplibregl-cooperative-gesture-screen{font-family:var(--font);font-weight:600;font-size:18px}
 .mtip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;max-width:260px;padding:7px 10px;background:var(--w-black);border:1px solid var(--pline);border-radius:2px;font:500 12.5px/1.35 var(--mono);color:var(--w-off)}
 .mtip[hidden]{display:none}

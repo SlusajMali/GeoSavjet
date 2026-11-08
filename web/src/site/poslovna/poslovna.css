@@ -11,12 +11,18 @@
 .pl-comp.in .pl-pan{opacity:1;transform:none}
 .pl-comp.in .pl-pan:nth-child(2){transition-delay:60ms}.pl-comp.in .pl-pan:nth-child(3){transition-delay:120ms}.pl-comp.in .pl-pan:nth-child(4){transition-delay:180ms}
 .pl-comp.pl-js .pl-pan{position:absolute}
+/* wide screens: map + results are one front region, intro and GEO sit one layer behind and tuck under its outline */
+.pl-comp.pl-js .pl-pan[data-layer=back]{z-index:1}
+.pl-comp.pl-js .pl-pan[data-layer=front]{z-index:2}
 .pl-edge{position:absolute;left:0;top:0;z-index:7;pointer-events:none}
-.pl-edge polygon{fill:none;stroke:var(--pl-line);stroke-width:1.5}
+.pl-comp.in.pl-js .pl-pan[data-layer=front]{transition-delay:0ms}
+.pl-comp.in.pl-js .pl-intro{transition-delay:110ms}.pl-comp.in.pl-js .pl-geo{transition-delay:170ms}
+.pl-edge path{fill:none;stroke:var(--pl-line);stroke-width:1.5;stroke-linejoin:miter}
+.pl-comp.pl-js [data-layer=back] .pl-edge path{stroke-opacity:.5}
 
 /* panel 1: notched block, top left */
 .pl-intro{background:var(--pl-intro)}
-.pl-in{position:absolute;left:28px;top:18px;width:var(--iw,520px);display:flex;flex-direction:column;gap:10px}
+.pl-in{position:absolute;left:var(--il,28px);top:18px;width:var(--iw,520px);display:flex;flex-direction:column;gap:10px}
 .pl-in h1{font-size:clamp(30px,3.1vw,46px);line-height:1.04;letter-spacing:-.025em}
 .pl-in h1 span{display:block}
 .pl-lead{font-size:14px;line-height:1.45;color:var(--ink);max-width:46ch}

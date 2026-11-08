@@ -5,7 +5,7 @@ import { aspectName, decodeYield, isCandidate, type SolarSite } from "../../anal
 import { explainModelAccuracy, explainSite } from "../../explain/solar";
 import { geoTeaserHtml, initGeo } from "../geo";
 import type { Shell } from "../shell";
-import { type BaseMode, BASE_CREDIT } from "./basemap";
+import { type BaseMode, BASE_CREDIT, DEFAULT_BASE } from "./basemap";
 import { searchPlace, pvgisCalc, pvgisOptimal, weatherNow, type PvgisResult, type PvgisOptimal, type Weather } from "./api";
 import { animateSun, monthlySvg, monthsMiniSvg, ringSvg, sunPathSvg, validationMiniSvg, validationSvg } from "./charts";
 import { loadTerrain, loadYieldBytes, type SolarData, type TerrainPlanes } from "./data";
@@ -199,7 +199,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   // ---- map chrome ----
   $("viewsw").innerHTML = `<button type="button" class="tg" data-ov="yield" aria-pressed="true">Prinos</button>
     <button type="button" class="tg" data-ov="lit" aria-pressed="true">Pogodne ćelije</button>`;
-  $("basesw").innerHTML = `<button type="button" class="tg" data-base="dark" aria-pressed="true">Karta</button><button type="button" class="tg" data-base="sat" aria-pressed="false">Satelit</button>`;
+  $("basesw").innerHTML = `<button type="button" class="tg" data-base="dark" aria-pressed="${DEFAULT_BASE === "dark"}">Karta</button><button type="button" class="tg" data-base="sat" aria-pressed="${DEFAULT_BASE === "sat"}">Satelit</button>`;
   const overlays = defaultOverlays();
   const layerHtml = () =>
     `<h3>Slojevi na karti</h3>` +
@@ -229,7 +229,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   let monthManual = false;
   let hoverMuni: number | null = null;
   let raf = 0;
-  let baseMode: BaseMode = "dark";
+  let baseMode: BaseMode = DEFAULT_BASE;
   let yieldBytes: Uint8Array | null = null;
   let terrain: Promise<TerrainPlanes> | null = null;
   let noteTimer = 0;

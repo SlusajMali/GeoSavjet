@@ -4,6 +4,8 @@
 import type { Map as MapLibreMap, LayerSpecification } from "maplibre-gl";
 
 export type BaseMode = "dark" | "sat";
+/** The page opens on the satellite picture; the "Karta" button switches to the vector base. */
+export const DEFAULT_BASE: BaseMode = "sat";
 
 const OFM = "https://tiles.openfreemap.org/planet";
 /** Put this in the map's initial style: labels need it, and nothing is requested until a text layer exists. */

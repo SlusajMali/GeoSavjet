@@ -2,7 +2,8 @@
 // WebGL fluid simulation) tuned for the water palette: teal, light blue and cyan ink on midnight black,
 // never warm, violet, magenta or rainbow. An invisible auto-cursor circles the centre forever,
 // the real pointer (mouse or touch) stirs the water. Quality drops by itself on weak GPUs, the loop stops
-// off screen and in hidden tabs, and with reduced motion only one still frame is drawn.
+// off screen and in hidden tabs, and with reduced motion only one still frame is drawn. A mouse also leaves a short trail of
+// tiny sparkles (never on touch, never with reduced motion), drawn in the same loop.
 
 export interface Fluid {
   destroy(): void;
@@ -107,6 +108,34 @@ const FRAG = {
       outColor = vec4(back + c * 0.4, 1.0);
     }`,
 };
+
+// Sparkles: a few tiny glints that trail a fine pointer over the water. One point per particle, drawn additively right after the
+// fluid frame inside the same loop and canvas, so they cost one small draw call and sit under every panel and the map.
+const SPARK_VERT = `#version 300 es
+precision highp float;
+in vec4 aSpark; // x, y in clip space, size in px, alpha
+out float vA;
+void main(){
+  vA = aSpark.w;
+  gl_PointSize = aSpark.z;
+  gl_Position = vec4(aSpark.xy, 0.0, 1.0);
+}`;
+const SPARK_FRAG = `#version 300 es
+precision mediump float;
+in float vA;
+out vec4 outColor;
+void main(){
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float core = exp(-dot(p, p) * 9.0);
+  // a faint four-point glint: thin cross through the core
+  float cross = exp(-abs(p.x) * 14.0) * exp(-abs(p.y) * 2.6) + exp(-abs(p.y) * 14.0) * exp(-abs(p.x) * 2.6);
+  float a = clamp(core + 0.45 * cross, 0.0, 1.0) * vA;
+  // off-white core towards the palette cyan (#66C2FF) at the rim
+  vec3 c = mix(vec3(0.4, 0.76, 1.0), vec3(0.99, 0.99, 1.0), core);
+  outColor = vec4(c * a, a);
+}`;
+const SPARK_CAP = 22;
+const SPARK_EVERY = 34; // ms between two new sparkles while the pointer moves
 
 interface Prog {
   program: WebGLProgram;
@@ -350,6 +379,80 @@ export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid 
     }
   };
 
+  // ---- sparkles (fine pointers only; the reduced-motion branch below never draws them)
+  const sparkOn = !reduced && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number };
+  const sparks: Spark[] = [];
+  let sparkProg: WebGLProgram | null = null, sparkVao: WebGLVertexArrayObject | null = null, sparkBuf: WebGLBuffer | null = null;
+  const sparkData = new Float32Array(SPARK_CAP * 4);
+  let lastSpark = 0;
+  if (sparkOn) {
+    try {
+      const p = gl.createProgram()!;
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, SPARK_VERT));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, SPARK_FRAG));
+      gl.bindAttribLocation(p, 0, "aSpark");
+      gl.linkProgram(p);
+      if (gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        // its own vertex array, so the quad setup of the fluid passes stays untouched
+        sparkVao = gl.createVertexArray();
+        gl.bindVertexArray(sparkVao);
+        sparkBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, sparkData.byteLength, gl.DYNAMIC_DRAW);
+        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(0);
+        gl.bindVertexArray(null);
+        sparkProg = p;
+      }
+    } catch {
+      sparkProg = null;
+    }
+  }
+  const spawn = (x: number, y: number, now: number) => {
+    if (!sparkProg || now - lastSpark < SPARK_EVERY) return;
+    lastSpark = now;
+    if (sparks.length >= SPARK_CAP) sparks.shift();
+    const a = Math.random() * 6.2832, r = Math.random() * 0.012;
+    sparks.push({
+      x: x + Math.cos(a) * r, y: y + Math.sin(a) * r,
+      // a slow drift, slightly upwards, like glints rising off the surface
+      vx: (Math.random() - 0.5) * 0.02, vy: 0.012 + Math.random() * 0.02,
+      born: now, life: 520 + Math.random() * 380, size: 5 + Math.random() * 5,
+    });
+  };
+  const drawSparks = (now: number, dt: number) => {
+    if (!sparkProg || !sparks.length) return;
+    while (sparks.length && now - sparks[0].born > sparks[0].life) sparks.shift();
+    let n = 0;
+    const scale = canvas.width / Math.max(1, canvas.clientWidth);
+    for (const s of sparks) {
+      const t = (now - s.born) / s.life;
+      if (t >= 1 || t < 0) continue;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      // quick rise, long fade, and a soft twinkle
+      const env = Math.min(1, t * 8) * (1 - t) * (1 - t);
+      const tw = 0.75 + 0.25 * Math.sin(now * 0.03 + s.born);
+      sparkData[n * 4] = s.x * 2 - 1;
+      sparkData[n * 4 + 1] = s.y * 2 - 1;
+      sparkData[n * 4 + 2] = s.size * scale * (0.7 + 0.3 * (1 - t));
+      sparkData[n * 4 + 3] = env * tw * 0.85;
+      n++;
+    }
+    if (!n) return;
+    gl.useProgram(sparkProg);
+    gl.bindVertexArray(sparkVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, sparkData, 0, n * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.POINTS, 0, n);
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(null);
+  };
+
   const ptr = { x: 0, y: 0, moved: false, dx: 0, dy: 0, c: ink(), t: 0 };
   let visible = true;
   const onMove = (e: PointerEvent) => {
@@ -358,6 +461,7 @@ export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid 
     const x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
     if (ptr.t) { ptr.dx += (x - ptr.x) * 6000; ptr.dy += (y - ptr.y) * 6000; ptr.moved = true; }
     ptr.x = x; ptr.y = y; ptr.t = e.timeStamp;
+    if (e.pointerType === "mouse" || e.pointerType === "pen") spawn(x, y, performance.now());
   };
   const onLeave = () => { ptr.t = 0; };
   addEventListener("pointermove", onMove, { passive: true });
@@ -381,6 +485,7 @@ export function startFluid(canvas: HTMLCanvasElement, hero: HTMLElement): Fluid 
     }
     step(dt);
     render();
+    drawSparks(now, dt);
     // weak GPU: step the resolution down after a slow stretch
     acc += raw;
     frames++;

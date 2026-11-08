@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compose, cutPolygon, insetPolygon, type Pt, type PanelKey } from "./shapes";
+import { compose, composeLayered, cutPolygon, edgePath, insetPolygon, type Pt, type PanelKey } from "./shapes";
 
 function distToSegment(p: Pt, a: Pt, b: Pt): number {
   const dx = b[0] - a[0], dy = b[1] - a[1];
@@ -47,6 +47,66 @@ describe("compose", () => {
     const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     const m = mid(intro[2], intro[3]);
     expect(distToPoly(m, map)).toBeCloseTo(10, 1);
+  });
+});
+
+// point in polygon (even-odd ray cast)
+function inside(p: Pt, poly: Pt[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+describe("composeLayered", () => {
+  for (const [W, H] of [[1440, 810], [1280, 700], [1920, 990], [1000, 640]]) {
+    it(`joins map and results along one seam at ${W}x${H}`, () => {
+      const { panels } = composeLayered(W, H, 14, 10);
+      const m = panels.map.poly, r = panels.results.poly;
+      // map [J1, TR, J6, J5, J4, J3, J2], results [(0,yA), J3, J4, J5, ..]: the seam vertices coincide within a pixel
+      expect(Math.hypot(m[4][0] - r[2][0], m[4][1] - r[2][1])).toBeLessThan(1.5);
+      const seamMid: Pt = [(m[4][0] + m[3][0]) / 2, (m[4][1] + m[3][1]) / 2];
+      // both sides push half a pixel past the seam, so they overlap by one pixel and no hairline shows
+      expect(distToPoly(seamMid, r)).toBeLessThan(1.01);
+      expect(panels.map.stroke).toEqual([true, true, true, false, false, true, true]);
+    });
+    it(`tucks the back panels under the front region at ${W}x${H}`, () => {
+      const { panels } = composeLayered(W, H, 14, 10);
+      const front = [panels.map.poly, panels.results.poly];
+      for (const k of ["intro", "geo"] as const) {
+        const { poly, vis } = panels[k];
+        expect(panels[k].front).toBe(false);
+        // every clip vertex that lies outside the visible outline is covered by a front panel
+        for (const p of poly) {
+          if (inside(p, vis) || distToPoly(p, vis) < 0.5) continue;
+          expect(front.some((f) => inside(p, f))).toBe(true);
+        }
+        expect(area(poly)).toBeGreaterThan(area(vis));
+      }
+    });
+    it(`keeps every panel inside the margin at ${W}x${H}`, () => {
+      const { panels } = composeLayered(W, H, 14, 10);
+      for (const k of ["intro", "map", "results", "geo"] as const) for (const [x, y] of panels[k].poly) {
+        expect(x).toBeGreaterThanOrEqual(13.9);
+        expect(y).toBeGreaterThanOrEqual(13.9);
+        expect(x).toBeLessThanOrEqual(W - 13.9);
+        expect(y).toBeLessThanOrEqual(H - 13.9);
+      }
+      // the back blocks are pulled in from the margin by the offset
+      expect(panels.intro.box.x).toBeCloseTo(24, 5);
+      expect(panels.intro.box.y).toBeCloseTo(24, 5);
+    });
+  }
+});
+
+describe("edgePath", () => {
+  it("closes a fully stroked polygon and leaves gaps where edges are off", () => {
+    const sq: Pt[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    expect(edgePath(sq, [true, true, true, true])).toBe("M0.0,0.0L10.0,0.0L10.0,10.0L0.0,10.0Z");
+    expect(edgePath(sq, [true, false, true, true])).toBe("M10.0,10.0L0.0,10.0L0.0,0.0L10.0,0.0");
+    expect(edgePath(sq, [true, false, true, false])).toBe("M0.0,0.0L10.0,0.0M10.0,10.0L0.0,10.0");
   });
 });
 
