@@ -2,7 +2,9 @@
 import { initShell } from "../site/shell";
 import "../site/landing.css";
 import { createPlanet } from "../site/planet";
-import { geoSvg, initGeo } from "../site/geo";
+import { initGeo } from "../site/geo";
+import { createGeoBuddy } from "../site/geo-buddy";
+import { bestAreaTip, type BestArea } from "../analysis/bestarea";
 import { sparkle } from "../ui/sparkle";
 import { prefersReducedMotion } from "../ui/dom";
 
@@ -17,7 +19,22 @@ initGeo();
 
 const opt = document.getElementById("opcije")!;
 const satEl = document.getElementById("sat")!;
-satEl.innerHTML = geoSvg("sec-agri").replace(' role="button" tabindex="0"', ' aria-hidden="true"'); // decorative here, not focusable
+// GEO rides the orbit during the introduction; on the crop screen it leaves the orbit and parks at the side, away from the pointer
+// (geo-buddy.ts "shy" mode). It is decorative here, not focusable, and never takes clicks.
+const narrow = () => innerWidth <= 900;
+const buddy = createGeoBuddy({
+  mode: "shy",
+  sec: "sec-agri",
+  size: narrow() ? 96 : 150,
+  // resting spots, best first: top right beside the heading, bottom right (the heading takes the top left, "Pitaj GEO" the bottom left)
+  home: () => narrow()
+    ? [{ x: innerWidth - 56, y: Math.max(110, innerHeight * 0.13) }]
+    : [
+        { x: innerWidth - 110, y: Math.max(170, innerHeight * 0.2) },
+        { x: innerWidth - 100, y: innerHeight * 0.84 },
+      ],
+});
+satEl.append(buddy.el);
 
 // hero reveals at once, the rest when it enters the viewport (shell handles [data-io])
 document.querySelector(".hero")!.classList.add("in");
@@ -99,9 +116,75 @@ if (at !== null) {
   document.querySelector(".cue")?.classList.toggle("off", at > 0.02);
 }
 
+// ---- GEO leaves the orbit on the crop screen ----
+// One number, mix 0..1, moves over FREE_S seconds (ease-in-out, it is a move across the screen) and blends the orbit pose into the
+// buddy's own spring pose. Runs inside the planet's frame loop, so the page keeps a single rAF loop.
+const FREE_S = 0.9;
+const RM = prefersReducedMotion();
+const tip = document.createElement("div");
+tip.className = "geo-tip";
+tip.setAttribute("aria-live", "polite");
+tip.innerHTML = '<p class="geo-tip-b"></p>';
+document.body.append(tip);
+const tipText = tip.firstElementChild as HTMLElement;
+let mix = 0, wasFree = false, tipSide = "";
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+function onSatellite(pose: { px: number; py: number; k: number; vis: number }, dt: number) {
+  const goal = progress() >= 0.9 && !document.body.classList.contains("leaving") ? 1 : 0;
+  if (goal && mix === 0) buddy.place(pose.px, pose.py); // leave from where the orbit had it
+  mix = RM ? goal : Math.min(1, Math.max(0, mix + (goal ? dt : -dt) / FREE_S));
+  const e = easeInOut(mix);
+  const free = e > 0.5;
+  if (free !== wasFree) { wasFree = free; satEl.classList.toggle("free", free); if (!free) hideTip(); }
+  if (mix > 0) buddy.step(dt, e > 0.6);
+  const x = pose.px + (buddy.x - pose.px) * e, y = pose.py + (buddy.y - pose.py) * e;
+  const k = pose.k + (1 - pose.k) * e, vis = pose.vis + (1 - pose.vis) * e;
+  satEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${k.toFixed(3)}) rotate(${(buddy.rot * e).toFixed(2)}deg)`;
+  satEl.style.opacity = vis < 0.004 ? "0" : vis.toFixed(3);
+  buddy.look();
+  if (tipOn) {
+    // the bubble sits on the screen-centre side of GEO; its own size never needs measuring (percent translate)
+    const side = x > innerWidth / 2 ? "l" : "r";
+    if (side !== tipSide) { tipSide = side; tip.dataset.side = side; }
+    const off = (narrow() ? 96 : 150) * 0.42; // .sat width from landing.css, no layout read
+    tip.style.transform = `translate(${(side === "l" ? x - off : x + off).toFixed(1)}px,${(y - 10).toFixed(1)}px)`;
+  }
+}
+
+// the tip: which municipality has the most suitable area for the crop under the pointer (small table built from the real summaries
+// by web/scripts/best-areas.ts; fetched once, on the first hover, then cached)
+type BestTable = { best: Record<string, BestArea & { name: string }> };
+let bestP: Promise<BestTable | null> | null = null;
+const loadBest = () =>
+  (bestP ??= fetch(import.meta.env.BASE_URL + "data/suitability/best.json")
+    .then((r) => (r.ok ? (r.json() as Promise<BestTable>) : null))
+    .catch(() => null));
+let tipOn = false, tipFor: Element | null = null;
+function hideTip() { tipOn = false; tipFor = null; tip.classList.remove("on"); }
+async function showTip(a: HTMLAnchorElement) {
+  if (!wasFree) return;
+  tipFor = a;
+  const crop = new URL(a.href).searchParams.get("kultura");
+  const table = await loadBest();
+  if (tipFor !== a || !crop || !wasFree) return; // the pointer moved on while the table loaded
+  if (!table) { hideTip(); return; } // no data, no claim
+  const b = table.best[crop];
+  tipText.textContent = bestAreaTip(crop, b, b?.name);
+  tipOn = true;
+  tip.classList.add("on");
+}
+document.querySelectorAll<HTMLAnchorElement>(".opt a.tile[href]").forEach((a) => {
+  a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") void showTip(a); });
+  a.addEventListener("pointerleave", () => { if (tipFor === a) hideTip(); });
+  a.addEventListener("focus", () => void showTip(a));
+  a.addEventListener("blur", () => { if (tipFor === a) hideTip(); });
+});
+
 createPlanet(document.getElementById("gl") as HTMLCanvasElement, {
   mode: "landing",
   progress,
   satellite: satEl,
+  onSatellite,
   debug: debug ? { at, orb: q.get("orb") !== null ? parseFloat(q.get("orb")!) : null, scan: q.has("scan") } : undefined,
 });

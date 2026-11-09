@@ -38,7 +38,8 @@ export function initGeo(): void {
   if (wired) return;
   wired = true;
   document.addEventListener("pointermove", (e) => {
-    document.querySelectorAll<SVGElement>(".geo").forEach((g) => {
+    // a GEO driven by geo-buddy.ts aims its own eyes inside its frame loop
+    document.querySelectorAll<SVGElement>(".geo:not([data-buddy])").forEach((g) => {
       const r = g.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
       const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300);

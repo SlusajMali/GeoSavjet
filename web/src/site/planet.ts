@@ -10,6 +10,9 @@ export interface PlanetOptions {
   progress?: () => number;
   /** the GEO element that rides the orbit (landing only); it gets class "show" while it is in view and not behind the planet */
   satellite?: HTMLElement | null;
+  /** when set, the planet hands the orbit pose (page px, scale, visibility 0..1) to this callback each frame instead of writing the
+   *  satellite's transform and opacity itself, so the page can blend GEO out of the orbit inside this same frame loop */
+  onSatellite?: (pose: { px: number; py: number; k: number; vis: number }, dt: number) => void;
   /** 0..1, applied as canvas opacity over the black page (backdrop uses it to stay calm) */
   dim?: number;
   /** frame rate cap, 0 = every frame */
@@ -251,7 +254,7 @@ export function createPlanet(canvas: HTMLCanvasElement, options: PlanetOptions =
         }
         const pre = document.createElement("pre"); pre.id = "scan"; pre.textContent = out.join("|"); document.body.appendChild(pre);
       }
-      satEl.style.transform = `translate(${S.px.toFixed(1)}px,${S.py.toFixed(1)}px) translate(-50%,-50%) scale(${S.k.toFixed(3)})`;
+      if (!options.onSatellite) satEl.style.transform = `translate(${S.px.toFixed(1)}px,${S.py.toFixed(1)}px) translate(-50%,-50%) scale(${S.k.toFixed(3)})`;
       // smooth fade: the hide and show events are looked up along the orbit, so the satellite fades out over the last FADE_ARC radians before it hides
       // and fades in over the first FADE_ARC radians after it shows again (a short time ease on top, so nothing ever pops)
       let f = S.hid ? 0 : 1;
@@ -262,7 +265,8 @@ export function createPlanet(canvas: HTMLCanvasElement, options: PlanetOptions =
       const goal = entry <= -3 || !Number.isFinite(f) ? 0 : f * f * (3 - 2 * f);
       if (!Number.isFinite(satVis)) satVis = 0; // the very first frame can have stale matrices
       satVis += (goal - satVis) * Math.min(1, Math.max(0, dt * 14));
-      satEl.style.opacity = satVis < 0.004 ? "0" : satVis.toFixed(3);
+      if (options.onSatellite) options.onSatellite({ px: S.px, py: S.py, k: S.k, vis: satVis }, dt);
+      else satEl.style.opacity = satVis < 0.004 ? "0" : satVis.toFixed(3);
     }
     renderer.render(scene, camera);
   }
