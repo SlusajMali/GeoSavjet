@@ -1,35 +1,54 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGeoClient, GeoUnavailable } from "./geo";
+import { createGeoClient, readStream, toReply } from "./geo";
+import { NO_DATA, OFF_TOPIC } from "./guard";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const sse = (events: unknown[]) =>
+  new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
 
 describe("GEO client", () => {
-  it("posts the question with topic and context and returns the answer", async () => {
+  it("posts question, section, context and history; reads a JSON answer (local FastAPI backend)", async () => {
     const f = vi.fn(async () => json({ answer: "Pouzdanost je visoka.", sources: [{ title: "Dokument", url: "https://x" }], refused: false }));
     const geo = createGeoClient("http://geo.test", f as unknown as typeof fetch);
-    const a = await geo.ask("Šta je pouzdanost?", "pretraga", { crop: "Vinova loza", municipality: "Podgorica", score: 70 });
-    expect(a.answer).toBe("Pouzdanost je visoka.");
+    const a = await geo.ask({ question: "Šta je pouzdanost?", section: "poljoprivreda", context: { crop: "Vinova loza", score: 70 }, history: [] });
+    expect(a).toMatchObject({ kind: "answer", answer: "Pouzdanost je visoka." });
     expect(a.sources).toHaveLength(1);
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("http://geo.test/ask");
-    expect(JSON.parse(init.body as string)).toMatchObject({ topic: "pretraga", context: { score: 70 } });
+    expect(JSON.parse(init.body as string)).toMatchObject({ section: "poljoprivreda", topic: "pretraga", stream: true, context: { score: 70 } });
   });
 
-  it("keeps the readable answer of a rate limit", async () => {
-    const geo = createGeoClient("http://geo.test", (async () => json({ answer: "Previše pitanja.", sources: [], refused: false }, 429)) as unknown as typeof fetch);
-    expect((await geo.ask("x", "kultura")).answer).toBe("Previše pitanja.");
+  it("streams deltas and ends with the server's final reply", async () => {
+    const seen: string[] = [];
+    const geo = createGeoClient("/geo", (async () => sse([
+      { type: "delta", t: "Maslina " }, { type: "delta", t: "strada na mrazu [1]." },
+      { type: "done", kind: "answer", answer: "Maslina strada na mrazu [1].", sources: [{ n: 1, title: "FAO" }] },
+    ])) as unknown as typeof fetch);
+    const a = await geo.ask({ question: "Mraz i maslina?", section: "poljoprivreda" }, (t) => seen.push(t));
+    expect(seen).toEqual(["Maslina ", "Maslina strada na mrazu [1]."]);
+    expect(a).toEqual({ kind: "answer", answer: "Maslina strada na mrazu [1].", sources: [{ n: 1, title: "FAO" }] });
   });
 
-  it("throws GeoUnavailable when the backend does not answer", async () => {
-    const geo = createGeoClient("http://geo.test", (async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch);
-    await expect(geo.ask("x", "kultura")).rejects.toBeInstanceOf(GeoUnavailable);
-    expect(await geo.available()).toBe(false);
+  it("an SSE error event becomes a typed reply", async () => {
+    const body = new Response(`data: ${JSON.stringify({ type: "error", kind: "daily", answer: "GEO je za danas iskoristio dnevni limit, pokušajte sutra." })}\n\n`).body!;
+    expect((await readStream(body)).kind).toBe("daily");
   });
 
-  it("probe tells ready, waking and down apart", async () => {
-    const mk = (f: unknown) => createGeoClient("http://geo.test", f as typeof fetch);
-    expect(await mk(async () => json({ ok: true, model_service: true })).probe()).toBe("ready");
-    expect(await mk(async () => json({ ok: true, model_service: false })).probe()).toBe("down");
-    expect(await mk(async () => { throw new TypeError("fetch failed"); }).probe()).toBe("waking");
+  it("maps old refusals, the no-data line, 429 and network errors", async () => {
+    expect(toReply({ answer: "To nema veze s ovom pretragom, pa ne mogu odgovoriti.", refused: true })).toMatchObject({ kind: "offtopic", answer: OFF_TOPIC });
+    expect(toReply({ answer: NO_DATA, refused: false }).kind).toBe("nodata");
+    expect(toReply({ answer: "Previše pitanja." }, 429).kind).toBe("limit");
+    const geo = createGeoClient("/geo", (async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch);
+    expect((await geo.ask({ question: "x y", section: "opste" })).kind).toBe("down");
+  });
+
+  it("health tells ready, nokey, region, daily and down apart", async () => {
+    const mk = (f: unknown) => createGeoClient("/geo", f as typeof fetch);
+    expect(await mk(async () => json({ ok: true, key: true, region: true, model_service: true })).health()).toBe("ready");
+    expect(await mk(async () => json({ ok: true, key: false })).health()).toBe("nokey");
+    expect(await mk(async () => json({ ok: true, key: true, region: false })).health()).toBe("region");
+    expect(await mk(async () => json({ ok: true, key: true, daily: true })).health()).toBe("daily");
+    expect(await mk(async () => json({ ok: true, model_service: false })).health()).toBe("down");
+    expect(await mk(async () => { throw new TypeError("fetch failed"); }).health()).toBe("down");
   });
 });

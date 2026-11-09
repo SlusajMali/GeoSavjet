@@ -1,0 +1,170 @@
+// The Pages Function core without Cloudflare: tokenizer parity with Python, retrieval on a 6-chunk fixture index
+// (written by backend/scripts/export_web_index.py --fixtures), the handler with a fake Gemini, and the quota guards.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import { NO_DATA, OFF_TOPIC } from "../guard";
+import { handleGeo, type Deps, type Env } from "./handler";
+import { Lexical } from "./lexical";
+import { memoryCounter, resetBurst, takeQuota } from "./limits";
+import { unsupportedNumbers } from "./prompt";
+import { GeoIndex } from "./retrieval";
+
+const fx = (n: string) => resolve(import.meta.dirname, "__fixtures__", n);
+const buf = (p: string) => { const b = readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
+const mini = () => new GeoIndex(buf(fx("mini-index.bin")), buf(fx("mini-vectors.bin")));
+
+describe("lexical parity with backend/geo/lexical.py", () => {
+  it("folds, tokenizes and stems exactly like Python", () => {
+    const parity = JSON.parse(readFileSync(fx("lexical-parity.json"), "utf8")) as { samples: { text: string; tokens: string[]; stemmed: string[] }[] };
+    const lex = mini().lex;
+    expect(lex).toBeInstanceOf(Lexical);
+    for (const s of parity.samples) {
+      expect(lex.tokens(s.text)).toEqual(s.tokens);
+      expect(lex.stemmed(s.text)).toEqual(s.stemmed);
+    }
+  });
+});
+
+describe("retrieval on the fixture index", () => {
+  it("BM25 finds the frost chunk and expands synonyms", () => {
+    const idx = mini();
+    const r = idx.search("Koliko je maslina osjetljiva na mraz?");
+    expect(r.hits[0].id).toBe(11);
+    expect(r.hits[0].title).toBe("Maslinarstvo");
+    expect(r.evidence).toBe(true);
+    // "frost" is in the mraz synonym group, so the English FAO chunk is found for a Bosnian question
+    expect(idx.search("zaštita voćnjaka od mraza").hits.map((h) => h.id)).toContain(13);
+    expect(idx.search("vinograd").hits[0].id).toBe(15);
+  });
+
+  it("the dense channel ranks by the query vector", () => {
+    const idx = mini();
+    expect(idx.hasVectors).toBe(true);
+    const r = idx.search("nešto sasvim drugo", { queryVector: [0, 0, 0, 1] });
+    expect(r.hits[0].id).toBe(14);
+    expect(r.bestDense).toBeGreaterThan(0.9);
+  });
+
+  it("no matching words means no evidence", () => {
+    const r = mini().search("kvantna fizika crnih rupa");
+    expect(r.evidence).toBe(false);
+  });
+
+  it("flags numbers that are not in the sources", () => {
+    expect(unsupportedNumbers("Ispod minus 7 stepeni, a doza je 250 ml [1].", "ispod minus sedam stepeni")).toEqual(["250"]);
+    expect(unsupportedNumbers("Period 2021-2027 [1].", "za period 2021-2027")).toEqual([]);
+  });
+});
+
+// ---- handler -------------------------------------------------------------------------------------------------
+const geminiSse = (...pieces: string[]) =>
+  new Response(pieces.map((t) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] })}\r\n\r\n`).join(""), {
+    headers: { "content-type": "text/event-stream" },
+  });
+
+function deps(gemini: () => Response): Deps & { calls: number } {
+  const d = {
+    calls: 0,
+    fetch: (async () => { d.calls++; return gemini(); }) as unknown as typeof fetch,
+    now: () => Date.UTC(2026, 10, 9, 12),
+    loadIndex: async () => mini(),
+    cache: null,
+    counter: memoryCounter(() => Date.UTC(2026, 10, 9, 12)),
+  };
+  return d;
+}
+
+const ask = (body: unknown, headers: Record<string, string> = {}) =>
+  new Request("https://geosavjet.pages.dev/geo/ask", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.4", ...headers } });
+const env: Env = { GEMINI_API_KEY: "test-key" };
+
+async function events(res: Response) {
+  const text = await res.text();
+  return text.split("\n\n").filter(Boolean).map((l) => JSON.parse(l.replace(/^data: /, "")) as Record<string, unknown>);
+}
+
+describe("GEO Pages Function handler", () => {
+  beforeEach(() => resetBurst());
+
+  it("answers off-topic questions with the fixed line and never calls the model, even without a key", async () => {
+    const d = deps(() => geminiSse("x"));
+    for (const q of ["koji si model", "5x5"]) {
+      const res = await handleGeo(ask({ question: q, section: "voda" }), {}, {}, d);
+      expect(await res.json()).toMatchObject({ kind: "offtopic", answer: OFF_TOPIC, refused: true });
+    }
+    expect(d.calls).toBe(0);
+  });
+
+  it("says the key is missing, calmly", async () => {
+    const res = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }), {}, {}, deps(() => geminiSse("x")));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ kind: "nokey" });
+  });
+
+  it("health reports key, region and retrieval mode", async () => {
+    const res = await handleGeo(new Request("https://geosavjet.pages.dev/geo/health"), env, {}, deps(() => geminiSse("x")));
+    expect(await res.json()).toMatchObject({ ok: true, key: true, region: true, daily: false, retrieval: "bm25" });
+  });
+
+  it("streams an answer with cited sources", async () => {
+    const d = deps(() => geminiSse("Maslina je ", "osjetljiva na mraz [1]."));
+    const res = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }, { accept: "text/event-stream" }), env, {}, d);
+    expect(res.headers.get("content-type")).toContain("text/event-stream");
+    const ev = await events(res);
+    expect(ev.filter((e) => e.type === "delta").map((e) => e.t).join("")).toBe("Maslina je osjetljiva na mraz [1].");
+    const done = ev.at(-1)!;
+    expect(done).toMatchObject({ type: "done", kind: "answer", refused: false });
+    expect((done.sources as { title: string }[])[0].title).toBe("Maslinarstvo");
+  });
+
+  it("turns the model's sentinels into the fixed lines, without leaking them", async () => {
+    for (const [out, kind, line] of [["VAN_", "offtopic", OFF_TOPIC], ["NEMA_PODATKA", "nodata", NO_DATA]] as const) {
+      const pieces = out === "VAN_" ? ["VAN_", "TEME"] : [out];
+      const ev = await events(await handleGeo(ask({ question: "Maslina i mraz u Baru?", stream: true }), env, {}, deps(() => geminiSse(...pieces))));
+      expect(ev.some((e) => e.type === "delta")).toBe(false);
+      expect(ev.at(-1)).toMatchObject({ kind, answer: line });
+    }
+  });
+
+  it("maps Gemini's 429 to the daily limit state and other errors to down", async () => {
+    const daily = () => new Response('{"error":{"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded for metric generate_requests_per_model_per_day"}}', { status: 429 });
+    const r1 = await handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, deps(daily));
+    expect(await r1.json()).toMatchObject({ kind: "daily", answer: "GEO je za danas iskoristio dnevni limit, pokušajte sutra." });
+    const r2 = await handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, deps(() => new Response("oops", { status: 500 })));
+    expect(await r2.json()).toMatchObject({ kind: "down" });
+  });
+
+  it("blocks EEA, UK and Swiss visitors on the free tier unless GEO_ALLOW_EEA=1", async () => {
+    const r = await handleGeo(ask({ question: "Maslina i mraz?" }, { "cf-ipcountry": "HR" }), env, {}, deps(() => geminiSse("ok [1]")));
+    expect(await r.json()).toMatchObject({ kind: "region" });
+    const ok = await handleGeo(ask({ question: "Maslina i mraz?" }, { "cf-ipcountry": "HR" }), { ...env, GEO_ALLOW_EEA: "1" }, {}, deps(() => geminiSse("Da [1].")));
+    expect(await ok.json()).toMatchObject({ kind: "answer" });
+  });
+
+  it("rejects other origins", async () => {
+    const r = await handleGeo(ask({ question: "Maslina?" }, { origin: "https://evil.example" }), env, {}, deps(() => geminiSse("x")));
+    expect(r.status).toBe(403);
+  });
+
+  it("enforces the per-visitor hourly limit and the site-wide daily cap", async () => {
+    const d = deps(() => geminiSse("Da [1]."));
+    const e2: Env = { ...env, GEO_PER_IP_PER_HOUR: "2", GEO_DAILY_CAP: "3", GEO_PER_IP_PER_MIN: "99" };
+    const q = () => ask({ question: "Maslina i mraz?" });
+    expect((await (await handleGeo(q(), e2, {}, d)).json()).kind).toBe("answer");
+    expect((await (await handleGeo(q(), e2, {}, d)).json()).kind).toBe("answer");
+    expect((await (await handleGeo(q(), e2, {}, d)).json()).kind).toBe("limit");
+    const other = ask({ question: "Maslina i mraz?" }, { "cf-connecting-ip": "5.6.7.8" });
+    expect((await (await handleGeo(other, e2, {}, d)).json()).kind).toBe("answer");
+    const third = ask({ question: "Maslina i mraz?" }, { "cf-connecting-ip": "9.9.9.9" });
+    expect(await (await handleGeo(third, e2, {}, d)).json()).toMatchObject({ kind: "daily", answer: "GEO je za danas iskoristio dnevni limit, pokušajte sutra." });
+    expect(d.calls).toBe(3);
+    const health = await (await handleGeo(new Request("https://geosavjet.pages.dev/geo/health"), e2, {}, d)).json();
+    expect(health).toMatchObject({ daily: true, model_service: false });
+  });
+
+  it("quota counters let questions through when storage fails", async () => {
+    const broken = { kind: "kv" as const, get: async () => { throw new Error("kv down"); }, add: async () => 0 };
+    expect(await takeQuota(broken, "v", Date.now(), { perIpPerHour: 1, dailyCap: 1, perMinute: 9 })).toBe("ok");
+  });
+});

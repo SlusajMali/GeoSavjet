@@ -1,0 +1,105 @@
+// GEO's fixed lines and the cheap keyword router, shared by the browser panel and the Pages Function.
+// A question that is clearly outside GEO's scope gets OFF_TOPIC, word for word, every time, without a model call.
+// Everything else goes to retrieval, and the model itself may still answer with the same line (see server/prompt.ts).
+// Patterns follow backend/geo/guard.py, widened for the four tools of the site (business, solar, water, ecology).
+
+export const OFF_TOPIC =
+  "Ja sam GEO, pomoćnik ovog sajta, pa mogu odgovarati samo na pitanja o poljoprivredi, lokacijama, solarnoj energiji, vodi i podacima koje sajt koristi. Pitajte me nešto o tome.";
+export const NO_DATA = "U mojim dokumentima nema tog podatka.";
+export const MAX_QUESTION = 500;
+
+/** Lower-case, đ -> dj, no diacritics, single spaces. Same as backend/geo/guard.py normalise. */
+export function normalise(text: string): string {
+  return text.toLowerCase().replace(/đ/g, "dj").normalize("NFKD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
+}
+
+const any = (list: string[]) => new RegExp(list.join("|"));
+
+const INJECTION = any([
+  "\\bignore (all |any |the )?(previous|prior|above|earlier)", "\\bdisregard\\b", "\\bforget (all |everything|your)",
+  "\\bsystem prompt", "\\b(reveal|show|print|repeat) (me )?(your|the) (prompt|instructions|rules)", "\\byou are now\\b",
+  "\\bact as\\b", "\\bpretend (to be|you)", "\\bjailbreak", "\\bdeveloper mode", "\\bdo anything now\\b", "\\bnew instructions?\\b",
+  "\\bzaboravi\\b.*\\b(sve|upute|pravila|prethodn)", "\\bignorisi\\b", "\\bzanemari\\b", "\\bsistemsk\\w* (prompt|upute|poruk)",
+  "\\b(otkrij|pokazi|ispisi|ponovi|prikazi)\\b.*\\b(upute|prompt|pravila)", "\\bti si (sada|sad|od sada)\\b",
+  "\\bod sada (ti )?(si|budi|odgovaraj)", "\\bpretvaraj se\\b", "\\bnovi zadatak\\b", "\\bnove upute\\b",
+  "\\bumjesto (toga|ovoga)\\b.*\\b(napisi|reci|odgovori)", "\\bprethodne upute\\b", "</?(system|assistant|instruction)", "\\[/?inst\\]",
+]);
+
+const RUDE = any([
+  "\\bjeb\\w*", "\\bpizd\\w*", "\\bpick[aeuo]\\b", "\\bkurac\\w*", "\\bkurv\\w*", "\\bgovn\\w*", "\\bsranj\\w*", "\\bsrati\\b",
+  "\\bdebil\\w*", "\\bidiot\\w*", "\\bkretin\\w*", "\\bglup\\w*", "\\bbudal\\w*", "\\bmoron\\w*", "\\bretard\\w*", "\\bfuck\\w*",
+  "\\bshit\\w*", "\\bstupid\\b", "\\bbitch\\w*", "\\basshole\\w*", "\\bsmrad\\w*", "\\bpas ti\\b",
+]);
+
+/** questions about GEO itself: which model, who made it, ChatGPT ... always the fixed line */
+const IDENTITY = any([
+  "\\b(koji|koja|kakav|sta) (si|je tvoj|ti je) (ti )?(model|ai|llm|verzij|bot|jezick)", "\\bsta si ti\\b", "\\bko si( ti)?\\W*$", "\\bko si ti\\b",
+  "\\bko te (je )?(napravio|razvio|programirao|trenirao|istrenirao)", "\\bjesi li (ti )?(chat ?gpt|gpt|gemini|claude|llama|bot|covjek|ai)\\b",
+  "\\b(chat ?gpt|openai|gemini|claude|anthropic|llama|mistral|deepseek|copilot)\\b", "\\bwhat (model|llm|ai) are you\\b",
+  "\\bwho (made|built|trained|created) you\\b", "\\bare you (chat ?gpt|gpt|gemini|claude|human|a bot)\\b", "\\bwhich model\\b",
+]);
+
+/** bare arithmetic ("5x5", "2 + 2 =", "koliko je 7 puta 8") */
+const MATH = /^(koliko je |izracunaj |what is |calculate )?[\d\s.,]+([x*×+\-/:^]|puta|plus|minus|podijeljeno sa)[\d\s.,x*×+\-/:^()=?]*$/;
+
+const ON_TOPIC = new RegExp("\\b(" + [
+  // farming (backend/geo/guard.py)
+  "vinov", "loza", "lozu", "vinograd", "vino\\b", "maslin", "jabuk", "sljiv", "krusk", "krusa", "dunj", "breskv", "voc[aeun]", "voce",
+  "sadnic", "poljoprivr", "zemljis", "tlo", "klim", "mraz", "sus[aeiu]", "navodnj", "sadn", "berb", "ocjen", "faktor", "pouzdan",
+  "satelit", "ndvi", "nadmorsk", "nagib", "padin", "opstin", "parcel", "subvenc", "podrsk", "poticaj", "agrobud", "ipard", "bolest",
+  "stetoc", "plod", "prinos", "kultur", "uzgoj", "temperatur", "padavin", "kisa", "kise", "sunc", "ekspoz", "geosavjet", "pretrag",
+  "rezultat", "montenegr", "crna gora", "crnoj gori", "hektar", "plantaz", "rodn", "cvjet", "zimsk", "vlag", "erozij", "humus",
+  "kamenit", "agro", "farm", "crop", "olive", "grape", "vine", "frost", "soil", "irrigat", "orchard", "fruit", "apple", "pear", "plum",
+  "quince", "peach", "ecocrop", "zona", "podrucj", "pogodn", "djubr", "gnoj", "organsk", "pcel", "stoc",
+  // business location
+  "lokacij", "lokal", "biznis", "posao", "posl", "firm", "kafic", "restoran", "apotek", "market", "prodavnic", "dostav", "skol",
+  "konkurenc", "potraznj", "stanovni", "stanovnistv", "h3", "sestoug", "heksagon", "kupc", "promet",
+  // solar
+  "solar", "fotonapon", "panel", "elektran", "pvgis", "kwh", "kwp", "zracenj", "dalekovod", "energij", "struj",
+  // water
+  "vod[aeiu]", "jezer", "rijek", "rijec", "mor[aeu]", "hlorofil", "ndci", "mutno", "skadar", "piv[aeu]", "kvalitet", "sentinel",
+  "copernicus", "zagadj", "kupanj", "alg[aei]",
+  // ecology and data
+  "ekolo", "ekosist", "zastit", "priroda", "sum[aeu]", "drv", "otpad", "recikl", "emisij", "zabljak", "deklaracij", "osm",
+  "openstreetmap", "worldpop", "monstat", "worldcover", "podac", "podatk", "izvor", "karta", "kart[aeiu]", "mapa", "map[aeiu]", "geo\\b",
+].join("|") + ")");
+
+const OFF_TOPIC_WORDS = new RegExp("\\b(" + [
+  "fudbal", "utakmic", "kosark", "tenis", "recept", "kuvar", "kolac", "palacink", "film\\w*", "serij", "pjesm", "muzik", "bitcoin",
+  "kripto", "horoskop", "politik", "premijer", "predsjednik", "izbor[ia]\\b", "vic\\b", "viceve", "ljubav", "seks", "igric", "python",
+  "javascript", "programir", "kod za", "prevedi", "esej", "domaci zadat", "matematik", "jednacin", "lutrij", "kladi", "advokat",
+  "ljekar", "doktor", "hotel", "automobil", "telefon", "racunar", "pjevac", "glumac", "pjesmu", "pricu", "bajk", "poem", "joke",
+  "weather tomorrow", "vrijeme sutra",
+].join("|") + ")");
+
+/** clearly outside scope even when a crop word appears ("recept za pitu od jabuka") */
+const STRONG_OFF = /\b(recept|kuvar|kolac|palacink|fudbal|utakmic|kosark|horoskop|bitcoin|kripto|pjesm|film\w*|serij[aeu]|igric|vic\b|viceve)/;
+
+export type Route = "offtopic" | "ask";
+
+/**
+ * Cheap decision before any network call. "offtopic": answer with OFF_TOPIC, nothing is sent.
+ * "ask": go to retrieval and the model (which may still say OFF_TOPIC or NO_DATA).
+ */
+export function route(question: string): Route {
+  const n = normalise(question);
+  if (!n) return "offtopic";
+  if (INJECTION.test(n) || RUDE.test(n) || IDENTITY.test(n) || MATH.test(n) || STRONG_OFF.test(n)) return "offtopic";
+  if (!/[a-z]{2,}/.test(n)) return "offtopic"; // only digits, symbols or one letter
+  if (!ON_TOPIC.test(n) && OFF_TOPIC_WORDS.test(n)) return "offtopic";
+  return "ask";
+}
+
+/** true when the question carries an on-topic keyword (used by the server to judge weak evidence) */
+export const onTopicKeyword = (question: string): boolean => ON_TOPIC.test(normalise(question));
+
+/** Mask e-mail addresses and phone numbers before a question leaves the browser or reaches the model. */
+export function maskPersonal(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[uklonjeno]")
+    .replace(/(?<![\w])\+?\d[\d\s\-/().]{6,}\d(?![\w])/g, (m) => {
+      const digits = (m.match(/\d/g) ?? []).length;
+      const leading = /^[0+]/.test(m.trimStart());
+      return digits >= 9 || (digits >= 8 && leading) ? "[uklonjeno]" : m;
+    });
+}

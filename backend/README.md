@@ -213,6 +213,41 @@ terms change):
 Whatever the host: keep the in-process cache and rate limit, set `GEO_CORS_ORIGINS` to the site's address, and run
 the evals again after switching model, because refusal behaviour changes with the model.
 
+## GEO on Cloudflare (production, free)
+
+The published site does not run this FastAPI service. It runs a Cloudflare Pages Function (`web/functions/geo/[[path]].ts`, logic in
+`web/src/agent/server/`) that does retrieval on static files exported from this index and calls the Gemini API with a server-side
+secret. This service stays the **local dev fallback** (`VITE_GEO_URL=http://127.0.0.1:8000` in `web/.env.local`, then `npm run dev`).
+
+**Export the index** after any change to the documents, `own_docs/`, `synonyms.json` or `geo/lexical.py`:
+
+```
+C:/geosavjet-venv/Scripts/python.exe backend/scripts/export_web_index.py              # index.bin + vectors.bin (Ollama only for new own_docs)
+C:/geosavjet-venv/Scripts/python.exe backend/scripts/export_web_index.py --fixtures   # test fixtures, after lexical changes
+```
+
+It writes `web/public/geo/index.bin` (chunks, BM25 postings, synonym groups and the lexical rules, so the TypeScript tokenizer
+matches `geo/lexical.py`) and `web/public/geo/vectors.bin` (bge-m3 vectors, PCA to 128 dimensions, int8). `own_docs/*.md` files not yet
+in the sqlite index are chunked and embedded during the export (currently `geosavjet_alati.md`, how the four tools work).
+
+**Measured** on `evals/retrieval_set.jsonl` (`GEO_EVAL=1 npx vitest run src/agent/server/retrieval.eval.test.ts` in `web/`, query
+vectors from local Ollama bge-m3): BM25 + synonyms alone doc recall@5 0.80, MRR 0.63, about 2 ms; with the dense channel (128 dims)
+recall@5 0.875, MRR 0.70, about 5.5 ms of CPU per question on this laptop. Full 1024 dims gave 0.90 but cost about 17 ms, over the free
+Worker budget of 10 ms CPU per request; 256 dims gave 0.85. There is no cross-encoder on Cloudflare, so the "no evidence" decision is
+weaker than here: the model itself must answer `NEMA_PODATKA` when the excerpts do not hold the answer. Evidence floors
+(`EVIDENCE` in `retrieval.ts`) are provisional. The Workers AI bge-m3 vectors are assumed to match Ollama's bge-m3 (same BAAI model);
+this is not verified, check recall once after the first deploy with the binding on.
+
+**Gemini free tier, read before launch:**
+- Free tier limits are low and change without notice; Google does not publish fixed numbers. Check the current per-minute and per-day
+  limits of the chosen model in Google AI Studio and keep `GEO_DAILY_CAP` below them.
+- On the free tier ("Unpaid Services") Google uses prompts and answers to improve its products, and human reviewers may read them.
+  The privacy page must say so, and visitors must not type personal data (the panel says so under the field, and the function masks
+  e-mails and phone numbers).
+- The free tier may not be offered to users in the EU/EEA, UK or Switzerland; the function answers those visitors with a polite
+  "not available" state (`GEO_ALLOW_EEA=1` lifts this on a paid tier). Users must be 18 or older under the API terms.
+- Fallback for running our own model: Oracle Cloud Always Free (ARM VM, see "Hosting when the laptop is off") with this FastAPI service.
+
 ## Known limits
 
 - CPU-only 7B model: expect tens of seconds per model-backed answer (see measurements in the task report).

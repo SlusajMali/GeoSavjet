@@ -3,6 +3,7 @@
 import { initShell } from "../site/shell";
 import "../site/ekoloska.css";
 import { geoSvg, initGeo } from "../site/geo";
+import { openGeo } from "../site/geo-hook";
 import { HH, N, View, cl, health, sm, treeX } from "../site/ekoloska/story";
 import { createTree } from "../site/ekoloska/tree";
 import { createLeaves } from "../site/ekoloska/leaves";
@@ -14,9 +15,19 @@ const manual = debug && q.get("at") !== null ? parseFloat(q.get("at")!) : null;
 if (debug && q.has("bare")) document.body.classList.add("bare");
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-initShell({ active: "ekoloska", locked: true, starfield: false });
+// GEO: the satellite at the top left is the way into the panel on wide screens (a corner launcher would sit on the slide
+// panels and the scroll cue); on a phone the satellite is hidden, so the corner launcher appears there instead.
+initShell({ active: "ekoloska", locked: true, starfield: false, geo: { launcher: "phone" } });
 initGeo();
-document.getElementById("geo-slot")!.innerHTML = geoSvg("sec-ekoloska");
+const geoSlot = document.getElementById("geo-slot")!;
+geoSlot.innerHTML = geoSvg("sec-ekoloska");
+const geoChar = geoSlot.querySelector<SVGElement>("svg");
+if (geoChar) {
+  geoChar.setAttribute("aria-label", "Otvori GEO Savjetnik");
+  geoChar.setAttribute("aria-haspopup", "dialog");
+  geoChar.addEventListener("click", () => openGeo());
+  geoChar.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGeo(); } });
+}
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const stage = $("#stage"), ash = $("#ash"), prog = $("#prog"), tc = $<HTMLCanvasElement>("#tree"), lc = $<HTMLCanvasElement>("#leaves");
