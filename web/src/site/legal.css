@@ -27,14 +27,16 @@
 
 /* 404 */
 .nf-main{min-height:calc(100svh - var(--band-h));display:grid;align-content:center;padding:0 clamp(24px,8vw,120px);position:relative;overflow:hidden}
-.nf .k{font:800 clamp(120px,25vw,420px) var(--mono);line-height:.9;color:#FC734D;text-shadow:0 0 25px rgba(252,115,77,.45);margin-bottom:18px}
+/* "-=404=-" is 7 monospace glyphs, about 4.2em wide: the size is the room between the side paddings divided by 4.35 (a little slack for
+   the scrollbar and synthetic bold), capped at 420px, so it never runs past the screen from 320 to 1920 px and beyond */
+.nf .k{--nf-pad:clamp(24px,8vw,120px);font:800 min(420px,calc((100vw - 2 * var(--nf-pad)) / 4.35)) var(--mono);white-space:nowrap;line-height:.9;color:#FC734D;text-shadow:0 0 25px rgba(252,115,77,.45);margin-bottom:18px}
 .nf h1{font-size:clamp(44px,7vw,104px)}
 .nf h1 span{color:var(--blue);display:block}
 .nf .l{margin-top:22px;max-width:52ch;font-size:19px;line-height:1.6}
 .nf .acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;margin-top:30px}
 .nf .acts .in{font-size:15px}
 .nf .btn{justify-self:start}
-.lost{position:absolute;right:clamp(24px,12vw,200px);top:22%;animation:drift 9s ease-in-out infinite alternate;will-change:transform}
-@keyframes drift{from{transform:translate(0,0) rotate(-8deg)}to{transform:translate(-46px,34px) rotate(10deg)}}
-@media (prefers-reduced-motion:reduce){.lost{animation:none}}
-@media (max-width:700px){.lost{top:12%;right:20px;width:56px;height:56px}}
+/* GEO on the 404 (geo-buddy.ts): follows the pointer with a lagging spring, gets dizzy when the pointer runs into it. Never takes clicks. */
+.nf .geo-buddy{position:fixed;left:0;top:0;width:120px;z-index:5;pointer-events:none;will-change:transform}
+.nf .geo-buddy svg{width:100%;height:auto;display:block;cursor:default}
+@media (max-width:700px){.nf .geo-buddy{width:76px}}

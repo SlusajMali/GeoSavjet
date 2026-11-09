@@ -76,6 +76,14 @@
 .is-refusing .m-flat{ opacity:1; } .is-refusing .dishg{ transform:rotate(-24deg); } .is-refusing .eyes{ animation:none; }
 .is-error .m-wavy{ opacity:1; } .is-error .blush{ opacity:.2; } .is-error .dishg{ transform:rotate(30deg); }
 
+.dz{ opacity:0; transition:opacity .12s ease-out; }
+.dzs{ fill:none; stroke:var(--eye); stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; transform-box:fill-box; transform-origin:center; animation:geo-spin .7s linear infinite; animation-play-state:paused; }
+.dz g:last-child .dzs{ animation-direction:reverse; }
+/* Dizzy (set by geo-buddy.ts when the pointer bumps into GEO): the eyes turn into spinning spirals and the mouth goes wavy. */
+.eyes{ transition:opacity .12s ease-out; }
+.geo.is-dizzy .eyes{ opacity:0; } .geo.is-dizzy .dz{ opacity:1; } .geo.is-dizzy .dzs{ animation-play-state:running; }
+.geo.is-dizzy .m-smile, .geo.is-dizzy .m-grin{ opacity:0; } .geo.is-dizzy .m-wavy{ opacity:1; }
+
 @keyframes geo-float { from{ transform:translateY(-5px) rotate(-1.2deg);} to{ transform:translateY(5px) rotate(1.2deg);} }
 @keyframes geo-blink { 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
 @keyframes geo-wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-14deg);} 60%{ transform:rotate(10deg);} }
@@ -135,6 +143,8 @@
       <circle class="glint" cx="263" cy="327" r="8"/><circle class="glint" cx="337" cy="327" r="8"/>
       <circle class="glint" cx="281" cy="348" r="4"/><circle class="glint" cx="355" cy="348" r="4"/>
     </g></g>
+    <!-- dizzy eyes, hidden until the pointer bumps into GEO -->
+    <g class="dz"><g transform="translate(272 337)"><path class="dzs" d="M2 0L2.4 .6L2.6 1.3L2.6 2.2L2.3 3.2L1.7 4L.8 4.8L-.4 5.3L-1.8 5.5L-3.3 5.4L-4.8 4.8L-6.2 3.8L-7.3 2.4L-8.1 .6L-8.5-1.4L-8.4-3.5L-7.8-5.6L-6.5-7.7L-4.8-9.4L-2.6-10.7L0-11.5L2.8-11.6L5.7-11.1L8.4-9.8L10.8-7.9L12.8-5.3L14.2-2.2L14.8 1.2L14.6 4.7L13.5 8.2L11.5 11.5L8.7 14.3L5.3 16.4L1.4 17.6L-2.8 17.9L-7.1 17.2L-11.2 15.5L-14.9 12.7L-17.9 9.1L-20 4.8L-21 0M-2 0L-2.4-.6L-2.6-1.3L-2.6-2.2L-2.3-3.2L-1.7-4L-.8-4.8L.4-5.3L1.8-5.5L3.3-5.4L4.8-4.8L6.2-3.8L7.3-2.4L8.1-.6L8.5 1.4L8.4 3.5L7.8 5.6L6.5 7.7L4.8 9.4L2.6 10.7L0 11.5L-2.8 11.6L-5.7 11.1L-8.4 9.8L-10.8 7.9L-12.8 5.3L-14.2 2.2L-14.8-1.2L-14.6-4.7L-13.5-8.2L-11.5-11.5L-8.7-14.3L-5.3-16.4L-1.4-17.6L2.8-17.9L7.1-17.2L11.2-15.5L14.9-12.7L17.9-9.1L20-4.8L21 0"/></g><g transform="translate(346 337)"><path class="dzs" d="M2 0L2.4 .6L2.6 1.3L2.6 2.2L2.3 3.2L1.7 4L.8 4.8L-.4 5.3L-1.8 5.5L-3.3 5.4L-4.8 4.8L-6.2 3.8L-7.3 2.4L-8.1 .6L-8.5-1.4L-8.4-3.5L-7.8-5.6L-6.5-7.7L-4.8-9.4L-2.6-10.7L0-11.5L2.8-11.6L5.7-11.1L8.4-9.8L10.8-7.9L12.8-5.3L14.2-2.2L14.8 1.2L14.6 4.7L13.5 8.2L11.5 11.5L8.7 14.3L5.3 16.4L1.4 17.6L-2.8 17.9L-7.1 17.2L-11.2 15.5L-14.9 12.7L-17.9 9.1L-20 4.8L-21 0M-2 0L-2.4-.6L-2.6-1.3L-2.6-2.2L-2.3-3.2L-1.7-4L-.8-4.8L.4-5.3L1.8-5.5L3.3-5.4L4.8-4.8L6.2-3.8L7.3-2.4L8.1-.6L8.5 1.4L8.4 3.5L7.8 5.6L6.5 7.7L4.8 9.4L2.6 10.7L0 11.5L-2.8 11.6L-5.7 11.1L-8.4 9.8L-10.8 7.9L-12.8 5.3L-14.2 2.2L-14.8-1.2L-14.6-4.7L-13.5-8.2L-11.5-11.5L-8.7-14.3L-5.3-16.4L-1.4-17.6L2.8-17.9L7.1-17.2L11.2-15.5L14.9-12.7L17.9-9.1L20-4.8L21 0"/></g></g>
     <path class="mouth m-smile" d="M299 358 Q309 368 319 358"/>
     <path class="mouth m-grin" d="M293 354 Q309 380 325 354 Z"/>
     <path class="mouth m-flat" d="M299 361 H319"/>

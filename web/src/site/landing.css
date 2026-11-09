@@ -2,6 +2,18 @@
 #gl{position:fixed;inset:0;width:100vw;height:100svh;display:block;z-index:0;pointer-events:none}
 .sat{position:fixed;left:0;top:0;width:150px;z-index:1;pointer-events:none;opacity:0;will-change:transform,opacity}
 .sat svg{width:100%;height:auto;display:block}
+/* on the crop screen GEO leaves the orbit and parks beside the grid (landing.ts), in front of the page but still never taking clicks */
+.sat.free{z-index:3}
+/* GEO's tip over a crop tile: a plain speech bubble beside the satellite. landing.ts places the outer box (transform only);
+   the inner box anchors itself by percent and does the small scale-and-fade from the satellite's side */
+.geo-tip{position:fixed;left:0;top:0;z-index:4;pointer-events:none;will-change:transform}
+.geo-tip-b{position:absolute;left:0;top:0;width:max-content;max-width:min(250px,60vw);padding:10px 14px;background:var(--night);color:var(--ink);border:1.5px solid var(--melon);border-radius:3px;font:600 15px/1.4 var(--font);opacity:0;transform:translate(0,-50%) scale(.96);transform-origin:0 50%;transition:opacity .12s ease-out,transform .12s var(--ease-out)}
+.geo-tip[data-side=l] .geo-tip-b{transform:translate(-100%,-50%) scale(.96);transform-origin:100% 50%}
+.geo-tip.on .geo-tip-b{opacity:1;transform:translate(0,-50%);transition-duration:.18s}
+.geo-tip.on[data-side=l] .geo-tip-b{transform:translate(-100%,-50%)}
+.geo-tip-b::after{content:"";position:absolute;top:50%;left:-6px;width:9px;height:9px;margin-top:-5px;background:var(--night);border-left:1.5px solid var(--melon);border-bottom:1.5px solid var(--melon);transform:rotate(45deg)}
+.geo-tip[data-side=l] .geo-tip-b::after{left:auto;right:-6px;transform:rotate(-135deg)}
+@media (prefers-reduced-motion:reduce){.geo-tip-b,.geo-tip[data-side=l] .geo-tip-b{transition:opacity .12s ease-out}}
 
 .s{z-index:2;min-height:100svh}
 .land h1{font-size:min(9.4vw,14.5vh,136px)}
