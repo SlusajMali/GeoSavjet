@@ -85,7 +85,7 @@ Sve vrijednosti su satelitski indeksi (NDCI kao zamjena za hlorofil, crvena refl
 | `backend/scripts/reindex.py` | postojeći indeks | novi indeks bez ponovnog čitanja PDF-ova |
 | `backend/scripts/export_web_index.py` | `index_v2.sqlite` + `own_docs` | `web/public/geo/index.bin` (tekstovi i BM25), `web/public/geo/vectors.bin` (bge-m3 vektori) |
 
-Izvezeno 2026-11-08. Detalji: `backend/README.md`.
+Izvezeno 2026-11-09 (s metod dokumentima `own_docs/metod_*.md`). Detalji: `backend/README.md`.
 
 ## Osvježavanje
 

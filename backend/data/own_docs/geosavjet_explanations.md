@@ -2,7 +2,7 @@ GeoSavjet: kako čitati rezultat pretrage
 
 Šta je rezultat. GeoSavjet je procjena, a ne mjerenje na terenu. Aplikacija spaja satelitske snimke i podatke o terenu i klimi, pa za svaku kulturu ocjenjuje koja područja u izabranoj opštini su pogodna. Odluku uvijek donosi čovjek, a ocjena je samo pomoć.
 
-Odakle su podaci. Visina i nagib terena dolaze iz Copernicus modela terena (30 m). Vrsta zemljišta dolazi iz ESA WorldCover karte (10 m). Stanje vegetacije dolazi iz Sentinel-2 satelitskih snimaka (indeks NDVI). Klimatski podaci su zimske temperature, temperatura u sezoni rasta, godišnje padavine i vlažnost vazduha. Analiza radi na mreži ćelija od oko 100 m.
+Odakle su podaci. Visina i nagib terena dolaze iz Copernicus modela terena (30 m). Vrsta zemljišta dolazi iz ESA WorldCover karte (10 m). Stanje vegetacije dolazi iz Sentinel-2 satelitskih snimaka (indeks NDVI). Klimatski podaci su zimske temperature, temperatura u sezoni rasta, godišnje padavine i vlažnost vazduha. Analiza opštine radi na mreži ćelija od 20 m (400 m2), a pregled cijele države na ćelijama od 100 m.
 
 Faktori u ocjeni. Svaka ocjena se sastoji od faktora: nadmorska visina, nagib terena, vrsta zemljišta (pokrivač), zimske temperature, temperatura u sezoni rasta, godišnje padavine, vlažnost vazduha, izloženost suncu i stanje vegetacije (satelit). Faktor može biti ocijenjen kao dobro, uslovno ili slabo.
 

@@ -107,6 +107,36 @@ const RISKY = new RegExp("\\b(" + [
 
 export const riskyQuestion = (question: string): boolean => RISKY.test(normalise(question));
 
+/**
+ * Questions about how OUR tools work: precision, cell size, data and year, how a score is computed, why a place ranks
+ * first, how reliable it is. For these the server puts the site's own method documents (backend/data/own_docs) first and
+ * asks the model for a concrete answer about the tool instead of general advice.
+ */
+const METHOD = new RegExp("\\b(" + [
+  "precizn\\w*", "preciznost", "tacn[aoiu]\\w*", "tacnost", "pouzdan\\w*", "rezoluc\\w*", "celij\\w*", "piksel\\w*", "tezin\\w*",
+  "formul\\w*", "metod\\w*", "algoritm\\w*", "na osnovu cega", "po cemu", "odakle (su |ti |vam )?(podac|podatk|brojev|ocjen)",
+  "koji (su )?(podac|podatk)", "iz koje godine", "koje godine", "koliko (su )?(star|svjez)\\w* podac", "koliko (je |su )?(dobr|siguran|sigurn|tacn|precizn)\\w*",
+  "kako (vi |ti |sajt |alat |geosavjet )?(radi|radite|racuna\\w*|izracuna\\w*|procjenjuje\\w*|odredjuje\\w*|bira\\w*|trazi\\w*|nalazi\\w*|ocjenjuje\\w*|dobij\\w*|dobil\\w*)",
+  "kako (se |je )?(racuna|izracuna|procjenjuje|odredjuje|bira|dobija|dobije)\\w*", "zasto (je |su )?(ovo|ovdje|ovaj|ova|ove|bas|ovde)",
+  "zasto .*\\b(najbolj|prv[aoi]|visok|nisk|pogodn|ocjen)\\w*", "sta (alat|sajt|satelit|model) ne vidi", "how (precise|accurate|does)",
+].join("|") + ")");
+
+export const methodQuestion = (question: string): boolean => METHOD.test(normalise(question));
+
+const TOOL_WORDS: [tool: string, re: RegExp][] = [
+  ["solarni", /\b(solar\w*|fotonapon\w*|panel\w*|elektran\w*|pvgis|kwh|kwp|zracenj\w*)/],
+  ["poslovna", /\b(kafic\w*|restoran\w*|apotek\w*|market\w*|lokal\w*|biznis\w*|posl\w*|dostav\w*|skol\w*|konkurenc\w*|potraznj\w*|h3|sestoug\w*)/],
+  ["voda", /\b(vod[aeiu]|jezer\w*|rijek\w*|rijec\w*|mor[aeu]|hlorofil\w*|ndci|mutno\w*|algi?)\b/],
+  ["poljoprivreda", /\b(vinov\w*|loz[aeu]|vinograd\w*|maslin\w*|jabuk\w*|sljiv\w*|krusk\w*|dunj\w*|breskv\w*|voc\w*|parcel\w*|kultur\w*|sadn\w*|zemljis\w*|ndvi)/],
+];
+
+/** Which tool a method question is about: the one the question names, else the page it was asked on (null = none). */
+export function methodTool(question: string, section: string): string | null {
+  const n = normalise(question);
+  for (const [tool, re] of TOOL_WORDS) if (re.test(n)) return tool;
+  return TOOL_WORDS.some(([t]) => t === section) ? section : null;
+}
+
 /** Mask e-mail addresses and phone numbers before a question leaves the browser or reaches the model. */
 export function maskPersonal(text: string): string {
   return text
