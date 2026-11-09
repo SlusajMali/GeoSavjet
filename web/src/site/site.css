@@ -101,17 +101,6 @@ h3{font-weight:600;letter-spacing:-.01em}
 
 @media (prefers-reduced-motion:reduce){.btn::before,.btn.go::after{transition:none;animation:none}}
 
-/* slim footer links (Pitanja, Privatnost, Uslovi): a text row at the end of a page, or fixed and tiny on pages that never scroll */
-.sitefoot{position:relative;z-index:2;padding:26px clamp(24px,6vw,96px) 22px;font:500 13px/1.4 var(--mono)}
-.sitefoot nav{display:flex;flex-wrap:wrap;gap:6px 22px}
-.sitefoot a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.sitefoot a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media (hover:hover) and (pointer:fine){.sitefoot a:hover{color:var(--melon)}}
-.sitefoot.in-sec{padding:34px 0 0}
-.sitefoot.fixed{position:fixed;left:50%;bottom:8px;z-index:44;transform:translateX(-50%);padding:0;font-size:12px;white-space:nowrap}
-.sitefoot.fixed a{color:#F2F6F9;text-shadow:0 0 6px #02070A,0 0 2px #02070A}
-@media (max-width:900px){.sitefoot.fixed{display:none}}
-
 /* shared GEO teaser (geoTeaserHtml in geo.ts). Size is configurable per page: --geo-size on the block or any parent. */
 .geo-teaser{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .geo-teaser .geo{width:var(--geo-size,150px);max-width:100%;height:auto;flex:none}
