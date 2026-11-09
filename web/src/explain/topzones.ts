@@ -49,22 +49,23 @@ function metaLine(i: TopPlaceInput): string {
   return [formatArea(i.areaM2), `ocjena ${Math.round(i.meanScore)}`, ...(i.confidence ? [`pouzdanost ${i.confidence}`] : [])].join(" · ");
 }
 
-/** strongest factors and the weakest one, in one sentence */
-function body(rows: FactorRow[]): string {
+/** strongest factors and the weakest one, in one sentence; "all good" when no factor falls below "dobro" */
+function body(rows: FactorRow[]): { text: string; allGood: boolean } {
   const sorted = [...rows].sort((a, b) => b.value - a.value);
   const strong = sorted.filter((r) => r.level === "dobro").slice(0, 2).map((r) => lower(r.label));
   const weakest = sorted[sorted.length - 1];
   const weak = `${lower(weakest.label)} (${weakest.level})`;
   if (weakest.level === "dobro") {
-    return strong.length === 2 ? `Svi faktori su u rasponu „dobro“, najjači su ${strong[0]} i ${strong[1]}.` : `Svi faktori su u rasponu „dobro“, najjači je ${strong[0]}.`;
+    const text = strong.length === 2 ? `Svi faktori su u rasponu „dobro“, najjači su ${strong[0]} i ${strong[1]}.` : `Svi faktori su u rasponu „dobro“, najjači je ${strong[0]}.`;
+    return { text, allGood: true };
   }
-  if (strong.length === 2) return `Ističu se ${strong[0]} i ${strong[1]}, slabija strana je ${weak}.`;
-  if (strong.length === 1) return `Ističe se ${strong[0]}, slabija strana je ${weak}.`;
-  return `Nijedan faktor nije u rasponu „dobro“: najjači je ${lower(sorted[0].label)}, najslabiji ${weak}.`;
+  if (strong.length === 2) return { text: `Ističu se ${strong[0]} i ${strong[1]}, slabija strana je ${weak}.`, allGood: false };
+  if (strong.length === 1) return { text: `Ističe se ${strong[0]}, slabija strana je ${weak}.`, allGood: false };
+  return { text: `Nijedan faktor nije u rasponu „dobro“: najjači je ${lower(sorted[0].label)}, najslabiji ${weak}.`, allGood: false };
 }
 
 /** What only this place has within the list: the biggest area, the highest score, or a clear lead on one factor. */
-function lead(k: number, items: TopPlaceInput[], rows: FactorRow[][]): string | null {
+function standout(k: number, items: TopPlaceInput[], rows: FactorRow[][]): string | null {
   if (items.length < 2) return null;
   const biggest = items.every((o, j) => j === k || o.areaM2 < items[k].areaM2);
   const highest = items.every((o, j) => j === k || Math.round(o.meanScore) < Math.round(items[k].meanScore));
@@ -79,20 +80,34 @@ function lead(k: number, items: TopPlaceInput[], rows: FactorRow[][]): string | 
     if (margin >= MIN_LEAD && (!best || margin > best.margin)) best = { row, margin };
   }
   if (best) return `${BEST[best.row.key] ?? "Najbolje"} ${lower(best.row.label)} od svih mjesta na listi (${pct(best.row.value)}).`;
-  // nothing stands out: at least say where it lies, so the reader can tell the places apart
-  const a = items[0].anchor, b = items[k].anchor;
-  return k > 0 && a && b ? `Leži ${whereFrom(a, b)} (vazdušna udaljenost).` : null;
+  return k === 0 ? "Najbolji spoj ocjene i veličine na listi." : null;
 }
 
-/** Texts for the whole list at once, so each place can say what sets it apart from the others. */
+/**
+ * Texts for the whole list at once, so no two places read the same: place 1 says why it leads; every other place
+ * says where it lies from place 1 (straight line) and what it does best, when it does something best. The factor
+ * sentence is left out when an earlier place already said the same, and "Svi faktori su u rasponu dobro" is said once.
+ */
 export function topPlaceTexts(items: TopPlaceInput[]): TopPlaceText[] {
   const rows = items.map((i) => (i.factors ? factorRows(i.factors) : []));
+  const said = new Set<string>();
+  let allGoodSaid = false;
   return items.map((i, k) => {
-    const first = lead(k, items, rows);
-    const second = rows[k].length
-      ? body(rows[k])
-      : "Raspis po faktorima postoji samo za 100 najvećih područja, pa ga za ovo mjesto nemamo.";
-    return { meta: metaLine(i), why: first ? `${first} ${second}` : second };
+    const parts: string[] = [];
+    const a = items[0].anchor, b = i.anchor;
+    if (k > 0 && a && b) parts.push(`Leži ${whereFrom(a, b)} (vazdušna udaljenost).`);
+    const lead = standout(k, items, rows);
+    if (lead) parts.push(lead);
+    if (rows[k].length) {
+      const f = body(rows[k]);
+      if (!said.has(f.text) && !(f.allGood && allGoodSaid)) parts.push(f.text);
+      said.add(f.text);
+      allGoodSaid ||= f.allGood;
+    } else {
+      parts.push(said.has("none") ? "Ni za ovo mjesto nemamo raspis po faktorima." : "Raspis po faktorima postoji samo za 100 najvećih područja, pa ga za ovo mjesto nemamo.");
+      said.add("none");
+    }
+    return { meta: metaLine(i), why: parts.join(" ") };
   });
 }
 
