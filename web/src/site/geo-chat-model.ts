@@ -107,6 +107,7 @@ export const PLACEHOLDER: Record<Status, string> = {
 
 /** short label for a fixed reply, shown above its text */
 export const KIND_LABEL: Partial<Record<ReplyKind | "local", string>> = {
+  general: "opšte znanje",
   offtopic: "van teme",
   nodata: "nema izvora",
   limit: "previše pitanja",

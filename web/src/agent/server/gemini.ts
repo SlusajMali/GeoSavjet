@@ -1,17 +1,14 @@
 // Gemini API over REST (Google AI Studio key, free tier). Only the server calls this; the key never reaches a browser.
 // streamGenerateContent with alt=sse returns one GenerateContentResponse JSON per "data:" line.
+import { ModelError, type ModelErrorKind } from "./model-error";
 
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 /** Stable Flash-Lite with a free tier (checked 2026-11-08 on aistudio.google.com/docs/models). Override with GEMINI_MODEL. */
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-export type GeminiErrorKind = "nokey" | "limit" | "down";
+export type GeminiErrorKind = ModelErrorKind;
 
-export class GeminiError extends Error {
-  constructor(readonly kind: GeminiErrorKind, readonly status: number, message: string) {
-    super(message);
-  }
-}
+export class GeminiError extends ModelError {}
 
 export function requestBody(model: string, system: string, user: string, maxTokens: number, thinking = true): Record<string, unknown> {
   const generationConfig: Record<string, unknown> = { maxOutputTokens: maxTokens };

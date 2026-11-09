@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OFF_TOPIC, maskPersonal, route } from "./guard";
+import { OFF_TOPIC, maskPersonal, riskyQuestion, route } from "./guard";
 
 describe("GEO off-topic routing", () => {
   it("uses the exact fixed line", () => {
@@ -25,5 +25,14 @@ describe("GEO off-topic routing", () => {
   it("masks e-mails and phone numbers but keeps dates and years", () => {
     expect(maskPersonal("pišite na ana@primjer.me ili 067 123 456")).toBe("pišite na [uklonjeno] ili [uklonjeno]");
     expect(maskPersonal("od 12.03.2024 do 2027")).toBe("od 12.03.2024 do 2027");
+  });
+});
+
+describe("GEO risky questions (the only ones that may get the no-data line)", () => {
+  it("flags doses, prices and laws, not general farming questions", () => {
+    for (const q of ["Koja je doza fungicida za vinovu lozu?", "Koliko košta solarni panel?", "Koji zakon reguliše navodnjavanje?", "Koliko iznosi podrška IPARD?"])
+      expect(riskyQuestion(q), q).toBe(true);
+    for (const q of ["Koja je najbolja nadmorska visina za jabuku?", "Šta je NDVI?", "a za šljivu?", "Kakvo zemljište voli maslina?"])
+      expect(riskyQuestion(q), q).toBe(false);
   });
 });

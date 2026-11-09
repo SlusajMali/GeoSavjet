@@ -2,7 +2,7 @@
 // src/agent/server/handler.ts, Gemini behind a server-side secret). Dev fallback: the local FastAPI + Ollama backend
 // (backend/geo) when VITE_GEO_URL points at it. Both answer POST /ask and GET /health; the function can stream
 // (Server-Sent Events), the FastAPI one answers with one JSON body. No key ever lives in this file or in the browser.
-import { NO_DATA, OFF_TOPIC } from "./guard";
+import { NO_DATA, NO_DATA_LEGACY, OFF_TOPIC } from "./guard";
 import type { ChatSource } from "./history";
 
 export type GeoSection = "poljoprivreda" | "poslovna" | "solarni" | "voda" | "ekoloska" | "opste";
@@ -16,7 +16,8 @@ export interface GeoContext {
   [key: string]: unknown;
 }
 
-export type ReplyKind = "answer" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad";
+/** "general": answered (partly) from general knowledge, not from our sources; shown with a badge and a note */
+export type ReplyKind = "answer" | "general" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad";
 
 export interface GeoReply {
   kind: ReplyKind;
@@ -48,7 +49,7 @@ type Fetch = typeof fetch;
 export interface GeoClient {
   health(): Promise<GeoHealth>;
   /** `onDelta` gets the whole text so far, every time a piece arrives (streaming servers only) */
-  ask(req: AskRequest, onDelta?: (textSoFar: string) => void, signal?: AbortSignal): Promise<GeoReply>;
+  ask(req: AskRequest, onDelta?: (textSoFar: string) => void, signal?: AbortSignal, onKind?: (kind: ReplyKind) => void): Promise<GeoReply>;
 }
 
 /** turn any server JSON into a reply (the FastAPI backend has no `kind`, so it is read from the fixed lines) */
@@ -62,15 +63,15 @@ export function toReply(body: unknown, status = 200): GeoReply {
   if (typeof b.kind === "string") kind = b.kind as ReplyKind;
   else if (status === 429) kind = "limit";
   else if (status >= 500 || !answer) kind = "down";
-  else if (answer === NO_DATA) kind = "nodata";
+  else if (answer === NO_DATA || answer === NO_DATA_LEGACY) kind = "nodata";
   else if (b.refused || answer.startsWith(OLD_REFUSAL)) kind = "offtopic";
   else kind = "answer";
   const fixedAnswer = kind === "offtopic" ? OFF_TOPIC : kind === "down" && !answer ? GEO_DOWN : answer;
-  return { kind, answer: fixedAnswer, sources: kind === "answer" ? sources : [], ...(typeof b.note === "string" && b.note ? { note: b.note } : {}) };
+  return { kind, answer: fixedAnswer, sources: kind === "answer" || kind === "general" ? sources : [], ...(typeof b.note === "string" && b.note ? { note: b.note } : {}) };
 }
 
 /** read our SSE protocol: {type:"delta",t} ... {type:"done", ...reply} or {type:"error", kind, answer} */
-export async function readStream(body: ReadableStream<Uint8Array>, onDelta?: (text: string) => void): Promise<GeoReply> {
+export async function readStream(body: ReadableStream<Uint8Array>, onDelta?: (text: string) => void, onKind?: (kind: ReplyKind) => void): Promise<GeoReply> {
   const reader = body.getReader();
   const dec = new TextDecoder();
   let buf = "", text = "";
@@ -82,6 +83,8 @@ export async function readStream(body: ReadableStream<Uint8Array>, onDelta?: (te
     if (ev.type === "delta" && typeof ev.t === "string") {
       text += ev.t;
       onDelta?.(text);
+    } else if (ev.type === "meta" && ev.kind === "general") {
+      onKind?.("general");
     } else if (ev.type === "done" || ev.type === "error") {
       final = toReply(ev);
     }
@@ -125,7 +128,7 @@ export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => 
         return "down";
       }
     },
-    async ask(req, onDelta, signal) {
+    async ask(req, onDelta, signal, onKind) {
       let res: Response;
       try {
         res = await timed(`${base}/ask`, {
@@ -140,7 +143,7 @@ export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => 
       const type = res.headers.get("content-type") ?? "";
       if (type.includes("text/event-stream") && res.body) {
         try {
-          return await readStream(res.body, onDelta);
+          return await readStream(res.body, onDelta, onKind);
         } catch {
           return { kind: "down", answer: GEO_DOWN, sources: [] };
         }

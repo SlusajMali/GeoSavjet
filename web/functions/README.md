@@ -19,8 +19,14 @@ Serves `GET /geo/health` and `POST /geo/ask` for the GEO panel on every page (`s
   (bge-m3 vectors reduced to 128 dimensions, int8; about 1.2 MiB), built by `backend/scripts/export_web_index.py`. BM25 always;
   the dense channel only when a Workers AI binding named `AI` exists (query embeddings with `@cf/baai/bge-m3`).
 - **Model**: Gemini over REST, default `gemini-3.5-flash-lite` (override with `GEMINI_MODEL`), streamed back to the browser as SSE.
-- **Off-topic**: a keyword router answers with one fixed line before any model call; the model must answer `VAN_TEME` or `NEMA_PODATKA`
-  instead of improvising, and the server swaps those for the fixed lines.
+  Optional: Anthropic Claude (see "Optional provider: Claude" below).
+- **Off-topic**: a keyword router answers with one fixed line before any model call; the model answers `VAN_TEME` for anything outside
+  the site's topics and the server swaps it for the same fixed line.
+- **On-topic answers**: from the retrieved sources with `[n]` markers when they cover the question. When they do not, the model answers
+  from general knowledge and starts with `OPSTE_ZNANJE`; the server strips the marker and returns `kind: "general"` with the note
+  "Ovo je opšte znanje, nije iz naših izvora, provjerite kod stručnjaka." (the panel shows an "opšte znanje" badge). An answer with no
+  source marker at all is treated the same way. `NEMA_PODATKA` (a fixed, friendly "not guessing" line) is kept only for doses and
+  products, prices, laws and support amounts that the sources do not hold. The last 4 turns of the conversation go with each question.
 - **Visitors from the EU, EEA, UK and Switzerland** get a polite "not available" state: the Gemini API terms allow only paid services
   for them. Set `GEO_ALLOW_EEA=1` only after switching the project to a paid tier.
 - **Same origin only** (other origins get 403), body limit 12 kB, question limit 500 characters, e-mails and phone numbers masked.
@@ -36,6 +42,25 @@ The key never goes into the code, the build or git.
 - Without a key the function answers `{kind: "nokey"}` and the panel says "GEO još nije uključen", the rest of the site works.
 - `npm run dev` (Vite) has no functions: the panel shows "GEO se trenutno ne javlja" unless `VITE_GEO_URL` points at the local
   FastAPI backend (`backend/README.md`), which answers the same `/ask` and `/health`.
+
+### Optional provider: Claude (Anthropic)
+
+Gemini stays the default. To switch GEO to Claude, set these on the Pages project (or in `web/.dev.vars` locally):
+
+| variable | meaning |
+|---|---|
+| `GEO_PROVIDER=anthropic` | use Claude instead of Gemini (`gemini` or unset = Gemini) |
+| `ANTHROPIC_API_KEY` | secret: an API key from console.anthropic.com |
+| `ANTHROPIC_MODEL` | optional, default `claude-haiku-5-5` (the fast, low-cost Claude model) |
+
+- **The Claude API has no free tier.** It needs Vasilije's own Anthropic console key with prepaid credits; every question costs money
+  (small with Haiku, but not zero). Nothing in this project is connected to any Anthropic account: there is no key in the code, and
+  GEO uses Claude only after someone puts their own key in the secrets and sets `GEO_PROVIDER=anthropic`.
+- Same quotas, same router, same prompt, same sentinels. Set a monthly spend limit in the Anthropic console as the hard wall.
+- The EEA/UK/CH block applies only to Gemini's free tier; with Claude it is off. Anthropic's 429 and 529 (overloaded) show "zauzet",
+  a wrong key shows the "nije uključen" state.
+- Implementation: `src/agent/server/anthropic.ts` (Messages API over REST, streamed, `anthropic-version: 2026-10-21`, thinking off and
+  low effort for quick short answers), chosen in `src/agent/server/provider.ts`.
 
 ### Quotas (so one visitor cannot spend everyone's free quota)
 
