@@ -3,6 +3,7 @@ import "./site.css";
 import Lenis from "lenis";
 import { initStarfield } from "./starfield";
 import { mountFooter } from "./footer";
+import { setupGeo } from "./geo-hook";
 
 export type SectionId = "poljoprivreda" | "poslovna" | "solarni" | "voda" | "ekoloska";
 
@@ -25,6 +26,8 @@ export interface ShellOptions {
   cue?: boolean;
   /** fill the footer[data-sitefoot] placeholder with the shared footer (default true; pages without the placeholder get none) */
   footer?: boolean;
+  /** GEO Savjetnik panel (default on, with the corner launcher); false = none, { launcher: false } = panel only */
+  geo?: false | { launcher?: boolean | "phone" };
 }
 
 export interface Shell {
@@ -124,6 +127,8 @@ export function initShell(opts: ShellOptions): Shell {
     addEventListener("scroll", upd, { passive: true });
     upd();
   }
+
+  if (opts.geo !== false) setupGeo({ section: opts.active ?? "opste", launcher: opts.geo ? opts.geo.launcher ?? true : true, lenis });
 
   return { header, lenis, setLocked: (on) => header.classList.toggle("locked", on), scrollTo, watch };
 }

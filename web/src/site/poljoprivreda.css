@@ -83,7 +83,7 @@
 .note{font-size:15px;line-height:1.55;color:var(--blue);font-weight:600}
 .help{margin-top:14px;font-size:14px;line-height:1.55;color:var(--muted)}
 .help p+p{margin-top:8px}
-.help a,.card a,.gp a,.find a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.help a,.card a,.find a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .fine{font-size:13px;line-height:1.5;color:var(--muted)}
 .is-empty .info h2{font-size:clamp(40px,4.4vw,68px)}
 .is-empty .sum{color:var(--ink);font-weight:400;font-size:18px}
@@ -144,32 +144,7 @@
 .wx{margin-top:6px}
 .wx .wx-body p+p{margin-top:5px}
 
-/* GEO Savjetnik: the round icon and the glass panel, bottom left */
-.geo-fab{position:fixed;left:24px;bottom:24px;z-index:60;width:60px;height:60px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--melon);background:rgba(2,7,10,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .14s var(--ease-out)}
-.geo-fab svg{width:50px;height:auto;display:block}
-.geo-fab:active{transform:scale(.95)}
-.gp{position:fixed;left:24px;bottom:96px;z-index:61;width:min(440px,calc(100vw - 48px));height:min(600px,calc(100svh - 150px));display:flex;flex-direction:column;gap:10px;padding:18px 20px 16px;background:rgba(2,7,10,.86);transform-origin:0 100%}
-.gp header{display:flex;align-items:center;gap:10px}
-.gp header h3{flex:1;font-size:21px}
-.gp-ico svg{width:46px;height:auto;display:block}
-.gp-note{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
-.gp-tabs{display:flex;flex-wrap:wrap;gap:6px}
-.gp-tabs button,.gp-sug button{padding:8px 11px;font-size:13px;font-weight:600;border:1px solid var(--edge);border-radius:2px;background:transparent}
-.gp-tabs button[aria-pressed=true]{border-color:var(--melon)}
-@media (hover:hover) and (pointer:fine){.gp-tabs button:hover,.gp-sug button:hover{background:rgba(2,151,222,.25)}}
-.gp-off{padding:10px 12px;border:1px solid var(--melon);font-size:12.5px;line-height:1.4}
-.gp-log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
-.gm{padding:11px 13px;font-size:14.5px;line-height:1.55;border:1px solid var(--edge);border-radius:2px;max-width:92%}
-.gm.me{align-self:flex-end;border-color:var(--blue);background:rgba(2,151,222,.16)}
-.gm.geo{align-self:flex-start;background:rgba(232,238,243,.07)}
-.gm.refused{border-color:var(--melon)}
-.gm.thinking{color:var(--muted)}
-.gm small{display:block;margin-top:8px;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
-.gp-sug{display:flex;flex-wrap:wrap;gap:6px}
-.gp-form{display:flex;gap:8px}
-.gp-form input{flex:1;min-width:0;padding:11px 13px;font-size:16px;background:rgba(2,7,10,.8);border:1px solid var(--edge);border-radius:2px}
-.gp-form .btn{padding:11px 16px}
-.gp-form .btn[disabled],.gp-form input[disabled]{opacity:.5;cursor:default}
+/* GEO Savjetnik lives in site/geo-chat.css (shared by every page) */
 
 /* cloud curtain: transform and opacity only, the ring is the one named exception */
 #curtain{position:fixed;inset:0;z-index:90;visibility:hidden;pointer-events:none}
@@ -213,8 +188,6 @@
   .info{padding-bottom:96px}
   .legend{bottom:48px}
   .card{position:fixed;inset:0;width:auto;z-index:80;border:0;padding:20px 20px 100px}
-  .geo-fab{left:14px;bottom:14px}
-  .gp{inset:0;left:0;bottom:0;width:auto;height:auto;z-index:95;clip-path:none;padding:20px 16px}
   .cl{width:62%}
   .pl{width:96px;height:96px}
   .pl-globe{inset:10px}
@@ -226,7 +199,7 @@
 }
 
 /* break-ui: long answers, long place names and unbroken strings never push the layout */
-.gm,.card h3,.sum,.find li button,.crumbs,.info h2,.wx p{overflow-wrap:anywhere}
+.card h3,.sum,.find li button,.crumbs,.info h2,.wx p{overflow-wrap:anywhere}
 .find li button{text-align:left}
 
 /* arrival: the first section rises under the band once it has slid down */

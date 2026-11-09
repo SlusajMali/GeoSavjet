@@ -5,13 +5,12 @@ import "./map/worker";
 import { initShell } from "./site/shell";
 import { initGeo } from "./site/geo";
 import "./site/poljoprivreda.css";
-import { createGeoClient } from "./agent/geo";
 import { loadAdvisory, loadBoundaries } from "./data/extras";
 import { browserSource, loadIndex } from "./data/suitability";
 import { renderCrops, selectCropTile } from "./ui/crops";
 import { createCurtain } from "./ui/curtain";
 import { $, h, wait } from "./ui/dom";
-import { initGeoPanel } from "./ui/geo-panel";
+import { openGeo, setGeoContext } from "./site/geo-hook";
 import { initMunicipalityPicker } from "./ui/municipality";
 import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
 import { createResultView, type Mode } from "./ui/result";
@@ -78,22 +77,19 @@ async function boot() {
 
   // ---- search transition and result
   const curtain = createCurtain({ inertTargets: () => [$("#page"), shell.header], lenis: () => shell.lenis });
-  const geoClient = createGeoClient();
   let result!: ReturnType<typeof createResultView>;
-  const geoPanel = initGeoPanel(geoClient, () => result.getContext());
   result = createResultView({
     source, index, boundaries, advisory,
     onChangeMunicipality: (slug) => { picker.select(slug); pickMunicipality(slug, true); void search(choice.mode); },
   });
 
-  // the GEO icon belongs to the result screen
-  new IntersectionObserver((es) => geoPanel.showIcon(es.some((e) => e.isIntersecting && !section("rezultat").hidden)), { threshold: 0.35 }).observe(section("rezultat"));
+  // GEO (corner launcher on every page) sees the result the visitor is looking at, once there is one
+  setGeoContext(() => (section("rezultat").hidden ? undefined : result.getContext()));
 
   function pickCrop(id: string, immediate = false) {
     choice.cropId = id;
     selectCropTile(grid, id);
     hide("izbor", "rezultat");
-    geoPanel.showIcon(false);
     $("#op-crop").textContent = `Kultura: ${cropLabel(id)}`;
     paintRegion();
     section("opstina").hidden = false;
@@ -193,7 +189,7 @@ async function boot() {
       if (step === "rezultat" || step === "popup" || step === "geo" || step === "nema" || step === "oblaci") await search("areas");
       if (step === "parcela") await search("parcel");
       if (step === "popup") { await wait(600); result.openBestZone(); }
-      if (step === "geo") { await wait(600); await geoPanel.open(); }
+      if (step === "geo") { await wait(600); openGeo(); }
     }
   }
 }

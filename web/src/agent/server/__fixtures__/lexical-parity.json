@@ -1,0 +1,220 @@
+{
+ "samples": [
+  {
+   "text": "Koliko je maslina osjetljiva na mraz?",
+   "tokens": [
+    "maslina",
+    "osetljiva",
+    "mraz"
+   ],
+   "stemmed": [
+    "maslin",
+    "osetlj",
+    "mraz"
+   ],
+   "folded": "koliko je maslina osjetljiva na mraz?"
+  },
+  {
+   "text": "Kako zaštititi voćnjak od proljećnog mraza?",
+   "tokens": [
+    "zastititi",
+    "vocnjak",
+    "prolecnog",
+    "mraza"
+   ],
+   "stemmed": [
+    "zastit",
+    "vocnja",
+    "prolec",
+    "mraz"
+   ],
+   "folded": "kako zastititi vocnjak od proljecnog mraza?"
+  },
+  {
+   "text": "Vinova loza i vinogradarstvo u Crnoj Gori",
+   "tokens": [
+    "vinova",
+    "loza",
+    "vinogradarstvo",
+    "crnoj",
+    "gori"
+   ],
+   "stemmed": [
+    "vin",
+    "loz",
+    "vinogr",
+    "crn",
+    "gor"
+   ],
+   "folded": "vinova loza i vinogradarstvo u crnoj gori"
+  },
+  {
+   "text": "Đubrenje šljiva, kruška i dunja: koliko i kada?",
+   "tokens": [
+    "djubrene",
+    "sljiva",
+    "kruska",
+    "dunja"
+   ],
+   "stemmed": [
+    "djubre",
+    "sljiv",
+    "krusk",
+    "dunj"
+   ],
+   "folded": "djubrenje sljiva, kruska i dunja: koliko i kada?"
+  },
+  {
+   "text": "Cvjetanje i cvetanje, vrijeme i vreme, mlijeko",
+   "tokens": [
+    "cvetane",
+    "cvetane",
+    "vreme",
+    "vreme",
+    "mleko"
+   ],
+   "stemmed": [
+    "cvetan",
+    "cvetan",
+    "vrem",
+    "vrem",
+    "mlek"
+   ],
+   "folded": "cvjetanje i cvetanje, vrijeme i vreme, mlijeko"
+  },
+  {
+   "text": "Frost protection of orchards and vineyards",
+   "tokens": [
+    "frost",
+    "protection",
+    "of",
+    "orchards",
+    "vineyards"
+   ],
+   "stemmed": [
+    "frost",
+    "protec",
+    "of",
+    "orchar",
+    "vineya"
+   ],
+   "folded": "frost protection of orchards and vineyards"
+  },
+  {
+   "text": "IPARD III podrške za mlade poljoprivrednike 2021-2027",
+   "tokens": [
+    "ipard",
+    "iii",
+    "podrske",
+    "mlade",
+    "poljoprivrednike",
+    "2021",
+    "2027"
+   ],
+   "stemmed": [
+    "ipard",
+    "iii",
+    "podrsk",
+    "mlad",
+    "poljop",
+    "2021",
+    "2027"
+   ],
+   "folded": "ipard iii podrske za mlade poljoprivrednike 2021-2027"
+  },
+  {
+   "text": "Navodnjavanje kap po kap u maslinjaku",
+   "tokens": [
+    "navodnjavane",
+    "kap",
+    "kap",
+    "maslinjaku"
+   ],
+   "stemmed": [
+    "navodn",
+    "kap",
+    "kap",
+    "maslin"
+   ],
+   "folded": "navodnjavanje kap po kap u maslinjaku"
+  },
+  {
+   "text": "Šta satelit NE vidi? Mrazne džepove, dubinu tla...",
+   "tokens": [
+    "satelit",
+    "vidi",
+    "mrazne",
+    "dzepove",
+    "dubinu",
+    "tla"
+   ],
+   "stemmed": [
+    "sateli",
+    "vid",
+    "mrazn",
+    "dzep",
+    "dubin",
+    "tla"
+   ],
+   "folded": "sta satelit ne vidi? mrazne dzepove, dubinu tla..."
+  },
+  {
+   "text": "Solarni paneli: prinos 1.468 kWh po kWp, nagib 10°",
+   "tokens": [
+    "solarni",
+    "paneli",
+    "prinos",
+    "468",
+    "kwh",
+    "kwp",
+    "nagib",
+    "10"
+   ],
+   "stemmed": [
+    "solarn",
+    "panel",
+    "prino",
+    "468",
+    "kwh",
+    "kwp",
+    "nagib",
+    "10"
+   ],
+   "folded": "solarni paneli: prinos 1.468 kwh po kwp, nagib 10°"
+  },
+  {
+   "text": "Hlorofil (NDCI) i mutnoća Skadarskog jezera",
+   "tokens": [
+    "hlorofil",
+    "ndci",
+    "mutnoca",
+    "skadarskog",
+    "jezera"
+   ],
+   "stemmed": [
+    "hlorof",
+    "ndc",
+    "mutnoc",
+    "skadar",
+    "jezer"
+   ],
+   "folded": "hlorofil (ndci) i mutnoca skadarskog jezera"
+  },
+  {
+   "text": "ćevapi, žgance, ĐURĐEVDAN i Češka",
+   "tokens": [
+    "cevapi",
+    "zgance",
+    "djurdevdan",
+    "ceska"
+   ],
+   "stemmed": [
+    "cevap",
+    "zganc",
+    "djurde",
+    "cesk"
+   ],
+   "folded": "cevapi, zgance, djurdjevdan i ceska"
+  }
+ ]
+}

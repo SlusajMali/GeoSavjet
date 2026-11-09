@@ -4,6 +4,7 @@ import { latLngToCell } from "h3-js";
 import { aspectName, decodeYield, isCandidate, type SolarSite } from "../../analysis/solar";
 import { explainModelAccuracy, explainSite } from "../../explain/solar";
 import { geoTeaserHtml, initGeo } from "../geo";
+import { openGeo } from "../geo-hook";
 import type { Shell } from "../shell";
 import { type BaseMode, BASE_CREDIT, DEFAULT_BASE } from "./basemap";
 import { searchPlace, pvgisCalc, pvgisOptimal, weatherNow, type PvgisResult, type PvgisOptimal, type Weather } from "./api";
@@ -166,7 +167,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   // ---- sun path (explanation block) and GEO teaser ----
   $("sunpath").innerHTML = sunPathSvg(42.8);
   animateSun($("sunpath").querySelector("svg")!);
-  $("geo-slot").innerHTML = geoTeaserHtml({ sec: "sec-solarni", title: "Pitajte GEO-a, zašto je prvo mjesto ispred drugog?", text: "Odgovara samo iz izvora koje smo mu dali, a ako ne zna, kaže da ne zna.", chip: "uskoro" });
+  $("geo-slot").innerHTML = geoTeaserHtml({ sec: "sec-solarni", title: "Pitajte GEO-a, zašto je prvo mjesto ispred drugog?", text: "Odgovara samo iz izvora koje smo mu dali, a ako ne zna, kaže da ne zna." });
+  { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Pitaj GEO-a"; b.addEventListener("click", () => openGeo("Zašto je prvo mjesto ispred drugog na solarnoj karti?")); $("geo-slot").querySelector(".geo-teaser-t")?.append(b); }
 
   // ---- controls: quick sliders next to the title, the rest in the drawer ----
   const order = names.map((n, i) => ({ n, i })).sort((a, b) => a.n.localeCompare(b.n, "bs"));

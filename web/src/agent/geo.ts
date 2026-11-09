@@ -1,61 +1,109 @@
-// Client for the GEO Savjetnik backend (backend/geo, FastAPI). Contract: POST /ask {question, topic, context} ->
-// {answer, sources:[{title,url}], refused, note?}; GET /health. No key here, the model lives on our own host.
+// Client for GEO Savjetnik. Production: the Cloudflare Pages Function on the same site (/geo, see
+// src/agent/server/handler.ts, Gemini behind a server-side secret). Dev fallback: the local FastAPI + Ollama backend
+// (backend/geo) when VITE_GEO_URL points at it. Both answer POST /ask and GET /health; the function can stream
+// (Server-Sent Events), the FastAPI one answers with one JSON body. No key ever lives in this file or in the browser.
+import { NO_DATA, OFF_TOPIC } from "./guard";
+import type { ChatSource } from "./history";
 
-export type GeoTopic = "pretraga" | "kultura" | "bolesti" | "zemljiste_voda" | "podrske";
+export type GeoSection = "poljoprivreda" | "poslovna" | "solarni" | "voda" | "ekoloska" | "opste";
 
+/** What the page tells GEO about the visitor's current view (crop, municipality, score, factors ...). Treated as data. */
 export interface GeoContext {
   crop?: string;
   municipality?: string;
   score?: number;
   factors?: { name: string; value: string }[];
+  [key: string]: unknown;
 }
 
-export interface GeoAnswer {
+export type ReplyKind = "answer" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad";
+
+export interface GeoReply {
+  kind: ReplyKind;
   answer: string;
-  sources: { title: string; url?: string }[];
-  refused: boolean;
+  sources: ChatSource[];
   note?: string;
 }
 
-export const GEO_TOPICS: { id: GeoTopic; label: string }[] = [
-  { id: "pretraga", label: "Ova pretraga" },
-  { id: "kultura", label: "Kultura" },
-  { id: "bolesti", label: "Bolesti i štetočine" },
-  { id: "zemljiste_voda", label: "Zemljište i voda" },
-  { id: "podrske", label: "Podrške" },
-];
+export interface AskRequest {
+  question: string;
+  section: GeoSection;
+  context?: GeoContext;
+  history?: { role: "user" | "geo"; text: string }[];
+}
 
-/** The three states the panel shows. Everything else on the page keeps working when GEO is down. */
-export const GEO_WAKING = "GEO se budi";
-export const GEO_DOWN = "GEO trenutno nije dostupan, pokušajte kasnije";
-export const GEO_ANSWERING = "GEO odgovara";
-export const GEO_OFFLINE = GEO_DOWN;
+/** ready: answers. nokey: the server has no Gemini key yet. region: EEA/UK/CH visitor on the free tier. down: unreachable. */
+export type GeoHealth = "ready" | "nokey" | "region" | "daily" | "down";
 
-/** ready: backend and model answer. waking: no answer yet (a free host can need a while to start). down: backend up but model not. */
-export type GeoHealth = "ready" | "waking" | "down";
+export const GEO_DOWN = "GEO trenutno ne može da odgovori. Pokušajte ponovo malo kasnije.";
+const OLD_REFUSAL = "To nema veze s ovom pretragom";
 
 export const geoBaseUrl = (): string => {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return (env?.VITE_GEO_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+  return (env?.VITE_GEO_URL || "/geo").replace(/\/+$/, "");
 };
 
 type Fetch = typeof fetch;
 
 export interface GeoClient {
-  /** true when the backend answers /health quickly */
-  available(): Promise<boolean>;
-  /** one slow-tolerant health probe (8 s): "waking" when nothing answered, "down" when the backend answers but its model does not */
-  probe(): Promise<GeoHealth>;
-  /** throws GeoUnavailable when the backend is down or too slow */
-  ask(question: string, topic: GeoTopic, context?: GeoContext): Promise<GeoAnswer>;
+  health(): Promise<GeoHealth>;
+  /** `onDelta` gets the whole text so far, every time a piece arrives (streaming servers only) */
+  ask(req: AskRequest, onDelta?: (textSoFar: string) => void, signal?: AbortSignal): Promise<GeoReply>;
 }
 
-export class GeoUnavailable extends Error {}
+/** turn any server JSON into a reply (the FastAPI backend has no `kind`, so it is read from the fixed lines) */
+export function toReply(body: unknown, status = 200): GeoReply {
+  const b = (body ?? {}) as { answer?: unknown; sources?: unknown; refused?: unknown; note?: unknown; kind?: unknown };
+  const answer = typeof b.answer === "string" ? b.answer : "";
+  const sources = Array.isArray(b.sources)
+    ? (b.sources as ChatSource[]).filter((s) => s && typeof s.title === "string").map((s) => ({ ...(s.n ? { n: s.n } : {}), title: s.title, ...(s.url ? { url: s.url } : {}) }))
+    : [];
+  let kind: ReplyKind;
+  if (typeof b.kind === "string") kind = b.kind as ReplyKind;
+  else if (status === 429) kind = "limit";
+  else if (status >= 500 || !answer) kind = "down";
+  else if (answer === NO_DATA) kind = "nodata";
+  else if (b.refused || answer.startsWith(OLD_REFUSAL)) kind = "offtopic";
+  else kind = "answer";
+  const fixedAnswer = kind === "offtopic" ? OFF_TOPIC : kind === "down" && !answer ? GEO_DOWN : answer;
+  return { kind, answer: fixedAnswer, sources: kind === "answer" ? sources : [], ...(typeof b.note === "string" && b.note ? { note: b.note } : {}) };
+}
+
+/** read our SSE protocol: {type:"delta",t} ... {type:"done", ...reply} or {type:"error", kind, answer} */
+export async function readStream(body: ReadableStream<Uint8Array>, onDelta?: (text: string) => void): Promise<GeoReply> {
+  const reader = body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", text = "";
+  let final: GeoReply | null = null;
+  const handle = (line: string) => {
+    if (!line.startsWith("data:")) return;
+    let ev: { type?: string; t?: string } & Record<string, unknown>;
+    try { ev = JSON.parse(line.slice(5).trim()); } catch { return; }
+    if (ev.type === "delta" && typeof ev.t === "string") {
+      text += ev.t;
+      onDelta?.(text);
+    } else if (ev.type === "done" || ev.type === "error") {
+      final = toReply(ev);
+    }
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    const lines = buf.split(/\r?\n/);
+    buf = lines.pop() ?? "";
+    lines.forEach(handle);
+    if (done) break;
+  }
+  if (buf) handle(buf);
+  if (final) return final;
+  return text ? { kind: "answer", answer: text, sources: [] } : { kind: "down", answer: GEO_DOWN, sources: [] };
+}
 
 export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => fetch(...a)): GeoClient {
-  const timed = async (url: string, init: RequestInit | undefined, ms: number) => {
+  const timed = async (url: string, init: RequestInit | undefined, ms: number, outer?: AbortSignal) => {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), ms);
+    outer?.addEventListener("abort", () => ctl.abort(), { once: true });
     try {
       return await doFetch(url, { ...init, signal: ctl.signal });
     } finally {
@@ -63,40 +111,43 @@ export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => 
     }
   };
   return {
-    async available() {
-      try {
-        const res = await timed(`${base}/health`, undefined, 2500);
-        return res.ok;
-      } catch {
-        return false;
-      }
-    },
-    async probe() {
+    async health() {
       try {
         const res = await timed(`${base}/health`, undefined, 8000);
-        if (!res.ok) return "waking";
-        const j = (await res.json().catch(() => null)) as { model_service?: boolean } | null;
-        return j && j.model_service === false ? "down" : "ready";
+        if (!res.ok) return "down";
+        const j = (await res.json().catch(() => null)) as { key?: boolean; region?: boolean; daily?: boolean; model_service?: boolean } | null;
+        if (!j) return "down";
+        if (j.region === false) return "region";
+        if (j.key === false) return "nokey";
+        if (j.daily === true) return "daily";
+        return j.model_service === false ? "down" : "ready";
       } catch {
-        return "waking";
+        return "down";
       }
     },
-    async ask(question, topic, context) {
+    async ask(req, onDelta, signal) {
       let res: Response;
       try {
         res = await timed(`${base}/ask`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question, topic, context }),
-        }, 60_000);
+          headers: { "content-type": "application/json", accept: "text/event-stream, application/json" },
+          // `topic` keeps the local FastAPI backend happy; the Pages Function reads `section`
+          body: JSON.stringify({ ...req, topic: req.context ? "pretraga" : "kultura", stream: true }),
+        }, 90_000, signal);
       } catch {
-        throw new GeoUnavailable(GEO_OFFLINE);
+        return { kind: "down", answer: GEO_DOWN, sources: [] };
       }
-      // 429 (rate limit) and 503 (model down) still carry a readable Bosnian answer in the body
-      if (!res.ok && res.status !== 429 && res.status !== 503) throw new GeoUnavailable(GEO_OFFLINE);
-      const body = (await res.json().catch(() => null)) as Partial<GeoAnswer> | null;
-      if (!body || typeof body.answer !== "string") throw new GeoUnavailable(GEO_OFFLINE);
-      return { answer: body.answer, sources: body.sources ?? [], refused: !!body.refused, note: body.note };
+      const type = res.headers.get("content-type") ?? "";
+      if (type.includes("text/event-stream") && res.body) {
+        try {
+          return await readStream(res.body, onDelta);
+        } catch {
+          return { kind: "down", answer: GEO_DOWN, sources: [] };
+        }
+      }
+      const body = await res.json().catch(() => null);
+      if (!body) return { kind: res.status === 429 ? "limit" : "down", answer: GEO_DOWN, sources: [] };
+      return toReply(body, res.status);
     },
   };
 }
