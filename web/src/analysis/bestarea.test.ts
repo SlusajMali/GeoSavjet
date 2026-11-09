@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { bestAreaTip, bestByCrop } from "./bestarea";
+import { bestAreaTip, bestByCrop, cropFacts, factTip, fmtHa, whereIn, type CropFact, type CropMuniRow } from "./bestarea";
 
 describe("bestByCrop", () => {
   it("picks the municipality with the largest suitable area per crop", () => {
@@ -41,8 +41,8 @@ describe("bestByCrop", () => {
 
 describe("bestAreaTip", () => {
   it("names the municipality and says it is an estimate", () => {
-    expect(bestAreaTip("jabuka", { crop: "jabuka", municipality: "berane", good_area_ha: 1 }, "Berane")).toBe(
-      "Za jabuku najviše pogodne površine ima Berane (procjena).",
+    expect(bestAreaTip("jabuka", { crop: "jabuka", municipality: "berane", good_area_ha: 4717 }, "Berane")).toBe(
+      "Za jabuku je najviše pogodne površine u Beranama, oko 4.700 ha (procjena).",
     );
     expect(bestAreaTip("vinova_loza", { crop: "vinova_loza", municipality: "podgorica", good_area_ha: 1 }, "Podgorica")).toContain("Za vinovu lozu");
   });
@@ -51,7 +51,68 @@ describe("bestAreaTip", () => {
   });
 });
 
+const row = (crop: string, municipality: string, good: number, land: number, score: number | null): CropMuniRow => ({
+  crop, municipality, good_area_ha: good, land_ha: land, good_mean_score: score,
+});
+
+describe("cropFacts", () => {
+  const rows = [
+    row("sljiva", "niksic", 27000, 200000, 80),
+    row("sljiva", "pljevlja", 20000, 134000, 84),
+    row("sljiva", "berane", 6000, 30000, 88),
+    row("sljiva", "bijelo_polje", 9000, 92000, 82),
+    row("sljiva", "kolasin", 300, 89000, 95), // too small to win a score or a share
+    row("sljiva", "bar", 4000, 59000, 70),
+  ];
+
+  it("gives a different place for each kind of fact", () => {
+    const f = cropFacts(rows, { sljiva: "north" }).sljiva;
+    expect(f.map((x) => x.kind)).toEqual(["largest", "score", "share", "north"]);
+    expect(f[0]).toEqual({ kind: "largest", municipality: "niksic", value: 27000 });
+    expect(f[1]).toEqual({ kind: "score", municipality: "berane", value: 88 });
+    expect(f[2].municipality).toBe("berane"); // 20% of its land
+    expect(f[2].value).toBe(20);
+    expect(f[3]).toEqual({ kind: "north", municipality: "pljevlja", value: 20000 });
+  });
+
+  it("uses the coast for southern crops and vine, and skips the regional fact when it repeats the largest", () => {
+    const vine = [row("vinova_loza", "podgorica", 20000, 145000, 70), row("vinova_loza", "ulcinj", 4800, 25000, 72)];
+    expect(cropFacts(vine, { vinova_loza: "all" }).vinova_loza.at(-1)).toEqual({ kind: "coast", municipality: "ulcinj", value: 4800 });
+    const coastOnly = [row("breskva", "bar", 900, 59000, 70)];
+    expect(cropFacts(coastOnly, { breskva: "south" }).breskva.map((x) => x.kind)).toEqual(["largest", "score", "share"]);
+  });
+
+  it("returns no facts when nothing is suitable", () => {
+    expect(cropFacts([row("breskva", "zabljak", 0, 44000, null)]).breskva).toEqual([]);
+  });
+
+  it("writes each fact as an honest estimate", () => {
+    const f = cropFacts(rows, { sljiva: "north" }).sljiva;
+    const names: Record<string, string> = { niksic: "Nikšić", berane: "Berane", pljevlja: "Pljevlja" };
+    const lines = f.map((x) => factTip("sljiva", x, names[x.municipality]));
+    for (const l of lines) expect(l).toMatch(/^(Za|Na) .*\(procjena\)\.$/);
+    expect(lines[2]).toBe("Za šljivu je u Beranama najveći udio pogodnog zemljišta, oko 20% opštine (procjena).");
+    expect(lines[3]).toContain("Na sjeveru je za šljivu najviše pogodne površine u Pljevljima");
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+
+  it("falls back to 'u opštini' for an unknown slug", () => {
+    expect(whereIn("tuzi", "Tuzi")).toBe("u opštini Tuzi");
+    expect(fmtHa(34919.56)).toBe("34.900");
+    expect(fmtHa(519.2)).toBe("520");
+  });
+});
+
 describe("shipped best.json", () => {
+  it("has at least two different tips for every crop", () => {
+    const dir = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
+    const best = JSON.parse(readFileSync(dir + "best.json", "utf-8")) as { facts: Record<string, (CropFact & { name: string })[]> };
+    for (const [crop, list] of Object.entries(best.facts)) {
+      expect(new Set(list.map((f) => f.municipality)).size, crop).toBeGreaterThanOrEqual(2);
+      for (const f of list) expect(factTip(crop, f, f.name)).toContain("(procjena)");
+    }
+  });
+
   it("lists a municipality for every crop in the index, with a display name", () => {
     const dir = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
     const index = JSON.parse(readFileSync(dir + "index.json", "utf-8")) as { crops: { id: string }[]; municipalities: { slug: string }[] };

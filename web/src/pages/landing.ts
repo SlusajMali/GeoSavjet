@@ -4,8 +4,9 @@ import "../site/landing.css";
 import { createPlanet } from "../site/planet";
 import { initGeo } from "../site/geo";
 import { createGeoBuddy } from "../site/geo-buddy";
-import { bestAreaTip, type BestArea } from "../analysis/bestarea";
+import { bestAreaTip, factTip, type BestArea, type CropFact } from "../analysis/bestarea";
 import { sparkle } from "../ui/sparkle";
+import { pressGo, PRESS_LEAD_MS } from "../ui/press";
 import { prefersReducedMotion } from "../ui/dom";
 
 const q = new URLSearchParams(location.search);
@@ -76,15 +77,15 @@ document.querySelectorAll<HTMLAnchorElement>("a.tile[href]").forEach((a) =>
   }),
 );
 
-// "Počni" and "Izaberi kulturu": the button answers first (a cantaloupe sweep and a small press), then the page moves
+// "Počni" and "Izaberi kulturu": the button answers first (squash, a blue fill from the press point, a cantaloupe ring
+// and a label nudge, see ui/press.ts), then the page moves
 document.querySelectorAll<HTMLAnchorElement>("a.btn[data-go]").forEach((b) =>
   b.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    b.classList.add("go");
+    pressGo(b, e);
     const el = document.querySelector<HTMLElement>(b.getAttribute("href")!);
-    setTimeout(() => { if (el) shell.scrollTo(el); }, 280);
-    setTimeout(() => b.classList.remove("go"), 1100);
+    setTimeout(() => { if (el) shell.scrollTo(el); }, PRESS_LEAD_MS);
   }),
 );
 
@@ -152,9 +153,25 @@ function onSatellite(pose: { px: number; py: number; k: number; vis: number }, d
   }
 }
 
-// the tip: which municipality has the most suitable area for the crop under the pointer (small table built from the real summaries
-// by web/scripts/best-areas.ts; fetched once, on the first hover, then cached)
-type BestTable = { best: Record<string, BestArea & { name: string }> };
+// the tip: one fact about where the crop under the pointer does best (small table built from the real summaries and grids
+// by web/scripts/best-areas.ts; fetched once, on the first hover, then cached). Each hover on the same crop shows the next
+// fact, so GEO says something new: largest area, best mean score, largest share of the municipality, regional alternative.
+type BestTable = {
+  best: Record<string, BestArea & { name: string }>;
+  facts?: Record<string, (CropFact & { name: string })[]>;
+};
+const seen: Record<string, number> = {};
+function nextTip(table: BestTable, crop: string): string {
+  const list = table.facts?.[crop];
+  if (!list?.length) {
+    const b = table.best[crop];
+    return bestAreaTip(crop, b, b?.name);
+  }
+  const i = seen[crop] ?? 0;
+  seen[crop] = i + 1;
+  const f = list[i % list.length];
+  return factTip(crop, f, f.name);
+}
 let bestP: Promise<BestTable | null> | null = null;
 const loadBest = () =>
   (bestP ??= fetch(import.meta.env.BASE_URL + "data/suitability/best.json")
@@ -169,8 +186,7 @@ async function showTip(a: HTMLAnchorElement) {
   const table = await loadBest();
   if (tipFor !== a || !crop || !wasFree) return; // the pointer moved on while the table loaded
   if (!table) { hideTip(); return; } // no data, no claim
-  const b = table.best[crop];
-  tipText.textContent = bestAreaTip(crop, b, b?.name);
+  tipText.textContent = nextTip(table, crop);
   tipOn = true;
   tip.classList.add("on");
 }
