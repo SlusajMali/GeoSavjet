@@ -167,7 +167,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   // ---- sun path (explanation block) and GEO teaser ----
   $("sunpath").innerHTML = sunPathSvg(42.8);
   animateSun($("sunpath").querySelector("svg")!);
-  $("geo-slot").innerHTML = geoTeaserHtml({ sec: "sec-solarni", title: "Pitajte GEO-a, zašto je prvo mjesto ispred drugog?", text: "Odgovara samo iz izvora koje smo mu dali, a ako ne zna, kaže da ne zna." });
+  $("geo-slot").innerHTML = geoTeaserHtml({ sec: "sec-solarni", title: "Pitajte GEO-a, zašto je prvo mjesto ispred drugog?", text: "Odgovara iz naših izvora, a kad ih nema, iz opšteg znanja, i to jasno označi." });
   { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Pitaj GEO-a"; b.addEventListener("click", () => openGeo("Zašto je prvo mjesto ispred drugog na solarnoj karti?")); $("geo-slot").querySelector(".geo-teaser-t")?.append(b); }
 
   // ---- controls: quick sliders next to the title, the rest in the drawer ----

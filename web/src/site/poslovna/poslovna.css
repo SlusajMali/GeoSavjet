@@ -1,6 +1,36 @@
 /* Poslovna lokacija: one composition of four interlocking panels (Layout_design2), then the explanation block. Tokens come from site.css.
    Palette: midnight black, electric blue lines, vibrant orange only for the key action and the selected state. */
-.pl{--pl-intro:#07161F;--pl-map:#06121B;--pl-res:#08202E;--pl-geo:#062C48;--pl-line:rgba(2,151,222,.85)}
+/* ===== palette v2 (2026-11-09), revert = restore v1 block below =====
+   Lead colour: electric blue as a whole field (intro), a pink touch (GEO block, results heading, second title line),
+   the map and results stay dark so the data reads. Every colour on this page that changed comes from here. */
+.pl{
+  --pl-intro:#0B4F8A;            /* intro field: electric blue, ink on it 7.2:1 */
+  --pl-intro-line:rgba(232,238,243,.34); /* option borders on the blue field */
+  --pl-opt-bg:rgba(2,7,10,.4);   /* business-type options on the blue field */
+  --pl-head2:#FFA8C1;            /* second title line: pink, 4.7:1 on the field (large text) */
+  --pl-map:#06121B;
+  --pl-res:#0A1824;              /* results: clean near-black so the blue and pink lead */
+  --pl-res-h:#FF9FBC;            /* "Tri najbolja mjesta" heading */
+  --pl-score:#8AD4FA;            /* the big 0-100 numbers */
+  --pl-place:rgba(2,151,222,.16);
+  --pl-place-hover:rgba(2,151,222,.28);
+  --pl-geo:#F49AB6;              /* GEO block: a clear pink field, not a pastel */
+  --pl-geo-ink:#02070A;          /* 9.8:1 on the pink */
+  --pl-geo-btn:#02070A;          /* "Pitaj GEO-a" on the pink */
+  --pl-geo-btn-ink:#E8EEF3;
+  --pl-geo-btn-hover:#0B4F8A;    /* hover: the page's blue */
+  --pl-line:rgba(2,151,222,.85);
+}
+/* ===== palette v1 (before 2026-11-09): to revert, replace the v2 block above with this one =====
+.pl{
+  --pl-intro:#07161F; --pl-intro-line:var(--edge); --pl-opt-bg:rgba(2,7,10,.55); --pl-head2:var(--blue);
+  --pl-map:#06121B; --pl-res:#08202E; --pl-res-h:var(--ink); --pl-score:var(--ink);
+  --pl-place:rgba(2,151,222,.12); --pl-place-hover:rgba(2,151,222,.24);
+  --pl-geo:#062C48; --pl-geo-ink:var(--ink); --pl-geo-btn:var(--melon); --pl-geo-btn-ink:var(--night); --pl-geo-btn-hover:#FF8A68;
+  --pl-line:rgba(2,151,222,.85);
+}
+===== end of palette blocks ===== */
+.pl-in h1 .bl{color:var(--pl-head2)}
 .pl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pl .mono.dim,.pl .dim{color:var(--muted)}
 .pl .chip{padding:4px 7px;font-size:12px;white-space:nowrap}
@@ -29,7 +59,7 @@
 .pl-types{border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .opt{position:relative;display:block}
 .opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.opt span{display:block;padding:7px 8px;border:1px solid var(--edge);border-radius:2px;cursor:pointer;font-weight:600;font-size:13.5px;line-height:1.2;background:rgba(2,7,10,.55);transition:border-color .14s var(--ease-out),background-color .14s var(--ease-out)}
+.opt span{display:block;padding:7px 8px;border:1px solid var(--pl-intro-line);border-radius:2px;cursor:pointer;font-weight:600;font-size:13.5px;line-height:1.2;background:var(--pl-opt-bg);transition:border-color .14s var(--ease-out),background-color .14s var(--ease-out)}
 .opt input:checked+span{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
 .opt input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.opt input:not(:checked)+span:hover{border-color:var(--blue);background:rgba(2,151,222,.16)}}
@@ -76,16 +106,16 @@
 .pl-res{background:var(--pl-res)}
 .pl-rl{position:absolute;left:28px;top:16px;bottom:16px;width:var(--lw,500px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 28px 0;scroll-padding-bottom:28px}
 .pl-rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:10px}
-.pl-rh h2{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.pl-rh h2{color:var(--pl-res-h);font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
 .pl-hint{font-size:13px;line-height:1.45;color:var(--muted);margin-top:6px}
 .pl-places{list-style:none;display:grid;gap:6px}
-.pl-place{width:100%;display:grid;grid-template-columns:28px 70px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px 8px 8px;background:rgba(2,151,222,.12);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:background-color .14s var(--ease-out)}
+.pl-place{width:100%;display:grid;grid-template-columns:28px 70px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px 8px 8px;background:var(--pl-place);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:background-color .14s var(--ease-out)}
 .pl-place[aria-current=true]{background:rgba(252,115,77,.2)}
-@media (hover:hover) and (pointer:fine){.pl-place:hover{background:rgba(2,151,222,.24)}.pl-place[aria-current=true]:hover{background:rgba(252,115,77,.26)}}
+@media (hover:hover) and (pointer:fine){.pl-place:hover{background:var(--pl-place-hover)}.pl-place[aria-current=true]:hover{background:rgba(252,115,77,.26)}}
 .pl-rk{display:grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--blue);font-weight:700;font-size:15px}
 .pl-place[aria-current=true] .pl-rk{background:var(--melon);border-color:var(--melon);color:var(--night)}
 .pl-sc{display:flex;align-items:baseline;gap:2px;white-space:nowrap}
-.pl-sc b{font-size:34px;font-weight:300;letter-spacing:-.03em;line-height:1}
+.pl-sc b{color:var(--pl-score);font-size:34px;font-weight:300;letter-spacing:-.03em;line-height:1}
 .pl-sc small{font-size:12.5px;font-weight:600;color:var(--muted)}
 .pl-pi{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px;line-height:1.35}
 .pl-pi b{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
@@ -204,7 +234,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
 .pl-w.changed input[type=range]::-moz-range-thumb{background:var(--melon)}
 
 /* panel 4: GEO */
-.pl-geo{background:var(--pl-geo)}
+.pl-geo{background:var(--pl-geo);color:var(--pl-geo-ink)}
+.pl-geo :focus-visible{outline-color:var(--pl-geo-ink)}
 .pl-geo-in{position:absolute;left:var(--gl,76px);right:24px;top:var(--gt,22px);bottom:16px;display:flex;flex-direction:column;justify-content:safe center;gap:9px;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
 .pl-geo-head{display:flex;gap:14px;align-items:center}
 .pl-geo-art{flex:none;width:clamp(72px,min(8.5vw,13.5vh),136px)}
@@ -212,8 +243,20 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
 .pl .geo.sec-poslovna{--wing:#72C8EF;--wing-hi:#BFE6F8;--wing-line:#02070A;--dish:#0297DE;--blush:#FC734D}
 .pl-geo-head h3{font-size:clamp(17px,min(1.7vw,2.9vh),25px);line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 .pl-geo-note{font-size:13px;line-height:1.4}
-.pl-geo-btn{padding:9px 24px;font-size:15px}
-.pl-geo-btn:disabled{background:transparent;color:var(--ink);border:1px solid var(--blue);cursor:default;opacity:1}
+/* the GEO block is short on 720-800 px tall laptops: the block is a size container, and its art and type scale with its own
+   height (cqh), so the art, heading, note and button always fit inside the slanted panel without a scrollbar */
+.pl-comp.pl-js .pl-geo-in{container-type:size;gap:8px;bottom:12px}
+.pl-geo-ans:empty{display:none}
+@container (max-height:260px){
+  .pl-geo-head{gap:12px}
+  .pl-geo-art{width:clamp(52px,42cqh,110px)}
+  .pl-geo-head h3{font-size:clamp(15px,9.5cqh,21px)}
+  .pl-geo-note{font-size:12.5px;line-height:1.35}
+  .pl-geo-btn{padding:7px 20px;font-size:14px}
+}
+.pl-geo-btn{padding:9px 24px;font-size:15px;background:var(--pl-geo-btn);color:var(--pl-geo-btn-ink)}
+@media (hover:hover) and (pointer:fine){.pl-geo-btn:hover{background:var(--pl-geo-btn-hover)}}
+.pl-geo-btn:disabled{background:transparent;color:var(--pl-geo-ink);border:1px solid var(--blue);cursor:default;opacity:1}
 .pl-geo-form{display:flex;gap:6px;width:100%}
 .pl-geo-form[hidden]{display:none}
 .pl-geo-form input{flex:1;min-width:0;height:40px;padding:0 10px;background:var(--night);border:1px solid var(--blue);border-radius:2px;color:var(--ink);font-size:14px}
