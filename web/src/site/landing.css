@@ -26,6 +26,10 @@
 /* "Počni": the arrow turns from right to down as the hero scrolls away (landing.ts writes its transform), the press is a short scale */
 .hero .btn .ar{display:inline-block;margin-left:.3em;transform-origin:50% 55%}
 .land .btn:active{transform:scale(.97)}
+/* the press (ui/press.ts): a blue disc grows from the press point under the label (a night fill made the button vanish into
+   the night page); the dark label keeps strong contrast on both melon and blue */
+.land .btn .lb{display:inline-block}
+.land .btn-fill{position:absolute;z-index:-1;border-radius:50%;background:var(--blue);pointer-events:none}
 
 .two{display:flex;align-items:center;justify-content:flex-end;min-height:125vh}
 .col{max-width:560px}
