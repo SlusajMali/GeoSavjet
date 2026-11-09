@@ -48,3 +48,7 @@ backend/evals/reports/*.tmp
 # design previews: generated images and screenshots (rebuild with design/previews/build_images.py and render.sh)
 design/previews/img/
 design/previews/shots/
+
+# wrangler local secrets
+.dev.vars
+**/.dev.vars
