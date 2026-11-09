@@ -79,28 +79,35 @@ describe("topPlaceTexts", () => {
     expect(t.why).toBe("Ističu se nagib terena i izloženost suncu, slabija strana je godišnje padavine (uslovno).");
   });
 
-  it("says what sets each place apart within the list", () => {
+  it("says what sets each place apart within the list, and says Svi faktori only once", () => {
     const good = { elevation: 0.9, cold: 0.9, aspect: 0.85 };
     const texts = topPlaceTexts([
-      { areaM2: 1_200_000, meanScore: 89.1, confidence: "visoka", factors: f(good) },
-      { areaM2: 400_000, meanScore: 90.4, confidence: "visoka", factors: f(good) },
-      { areaM2: 300_000, meanScore: 89, confidence: "visoka", factors: f({ ...good, aspect: 0.97 }) },
-      { areaM2: 300_000, meanScore: 89, confidence: "visoka", factors: f(good) },
+      { areaM2: 1_200_000, meanScore: 89.1, confidence: "visoka", factors: f(good), anchor: [19.87, 42.84] },
+      { areaM2: 400_000, meanScore: 90.4, confidence: "visoka", factors: f(good), anchor: [19.87, 42.8] },
+      { areaM2: 300_000, meanScore: 89, confidence: "visoka", factors: f({ ...good, aspect: 0.97 }), anchor: [19.9, 42.84] },
+      { areaM2: 300_000, meanScore: 89, confidence: "visoka", factors: f(good), anchor: [19.84, 42.84] },
     ]);
     expect(texts[0].why).toBe("Najveće područje na listi. Svi faktori su u rasponu „dobro“, najjači su nadmorska visina i zimske temperature.");
-    expect(texts[1].why.startsWith("Najviša prosječna ocjena na listi.")).toBe(true);
-    expect(texts[2].why.startsWith("Najbolja izloženost suncu od svih mjesta na listi (97%).")).toBe(true);
-    expect(texts[3].why.startsWith("Svi faktori")).toBe(true);
+    expect(texts[1].why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost). Najviša prosječna ocjena na listi.");
+    expect(texts[2].why).toMatch(/^Leži 2,\d km istočno od mjesta 1 \(vazdušna udaljenost\)\. Najbolja izloženost suncu od svih mjesta na listi \(97%\)\.$/);
+    expect(texts[3].why).toMatch(/^Leži 2,\d km zapadno od mjesta 1 \(vazdušna udaljenost\)\.$/);
+    expect(texts.filter((t) => t.why.includes("Svi faktori"))).toHaveLength(1);
+  });
+
+  it("gives place 1 a lead even when it is neither the biggest nor the highest", () => {
+    const x = { confidence: "visoka" as const, factors: f({ slope: 0.9 }) };
+    const [first] = topPlaceTexts([{ ...x, areaM2: 100_000, meanScore: 85 }, { ...x, areaM2: 200_000, meanScore: 86 }, { ...x, areaM2: 50_000, meanScore: 84 }]);
+    expect(first.why.startsWith("Najbolji spoj ocjene i veličine na listi.")).toBe(true);
   });
 
   it("tells otherwise equal places apart by where they lie from place 1", () => {
     const same = { areaM2: 300_000, meanScore: 89, confidence: "visoka" as const, factors: f({ elevation: 0.9 }) };
     const [, second] = topPlaceTexts([{ ...same, areaM2: 900_000, anchor: [19.87, 42.84] }, { ...same, anchor: [19.87, 42.8] }, { ...same, anchor: [19.9, 42.84] }]);
-    expect(second.why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost). Svi faktori su u rasponu „dobro“, najjači je nadmorska visina.");
-    expect(whereFrom([19.87, 42.84], [19.9, 42.87])).toMatch(/^4,1 km sjeveroistočno od mjesta 1$/);
+    expect(second.why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost).");
+    expect(whereFrom([19.87, 42.84], [19.9, 42.87])).toBe("4,1 km sjeveroistočno od mjesta 1");
   });
 
-    it("handles a place without a breakdown", () => {
+  it("handles a place without a breakdown", () => {
     const [t] = topPlaceTexts([{ areaM2: 50_000, meanScore: 90, confidence: null, factors: null }]);
     expect(t.meta).toBe("5 ha · ocjena 90");
     expect(t.why).toContain("100 najvećih");
@@ -126,5 +133,14 @@ describe("real data", () => {
     expect(top.length).toBeGreaterThan(0);
     for (let k = 1; k < top.length; k++) expect(rankKey(top[k].stat)).toBeLessThanOrEqual(rankKey(top[k - 1].stat));
     expect(top.filter((t) => matchListedZone(t.stat, m.zones)).length).toBeGreaterThanOrEqual(Math.ceil(top.length / 2));
+    // every place reads differently: the list exists to tell them apart (Berane jabuka: all factors at "dobro" everywhere)
+    const texts = topPlaceTexts(top.map((t) => {
+      const z = matchListedZone(t.stat, m.zones);
+      return { areaM2: t.stat.area_m2, meanScore: t.stat.meanScore, factors: z?.factor_means ?? null, confidence: z?.confidence ?? null, anchor: t.anchor };
+    }));
+    console.log(texts.map((t) => `TXT ${t.why}`).join("\n"));
+    for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) expect(texts[a].why).not.toBe(texts[b].why);
+    expect(texts.filter((t) => t.why.includes("Svi faktori")).length).toBeLessThanOrEqual(1);
+    for (const t of texts.slice(1)) expect(t.why).toMatch(/^Leži \d+(,\d)? km \S+ od mjesta 1 \(vazdušna udaljenost\)\./);
   });
 });
