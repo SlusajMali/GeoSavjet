@@ -11,8 +11,10 @@
 name: refresh-data
 
 on:
-  schedule:
-    - cron: "17 3 2 * *" # 2nd of each month, 03:17 UTC
+  # Monthly schedule switched OFF until after the defence (11.12.2026): the workflow has never run, and an automatic data PR
+  # must not change the site during the freeze. Turn it back on by removing the two # below; manual runs still work.
+  # schedule:
+  #   - cron: "17 3 2 * *" # 2nd of each month, 03:17 UTC
   workflow_dispatch:
     inputs:
       skip_ndvi:

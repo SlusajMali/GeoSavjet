@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 # Placeholder host: change together with sitemap.xml and the og:image URLs once the real domain exists
-Sitemap: https://geo-savjet.pages.dev/sitemap.xml
+Sitemap: https://geosavjet.pages.dev/sitemap.xml

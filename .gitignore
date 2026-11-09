@@ -20,8 +20,8 @@ dist/
 *.zip
 !me_shp.zip
 
-# generated suitability build output (43 MB per build, rebuild with data-prep/scripts/03_build_suitability.py)
-web/public/data/suitability*/
+# generated suitability build output (web/public/data/suitability) IS committed since 2026-11-09, so a clean clone runs
+# (council verdict 2026-11-08; every file is under 25 MiB). Rebuild with data-prep/scripts/03_build_suitability.py.
 
 # test caches
 .pytest_cache/
