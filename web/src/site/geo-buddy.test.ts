@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { calmTarget, isBump, springStep } from "./geo-buddy";
+import { calmTarget, isBump, sideIndex, springStep } from "./geo-buddy";
+
+describe("sideIndex", () => {
+  it("sends GEO to the side away from the pointer", () => {
+    expect(sideIndex(0, 0.8)).toBe(1); // pointer right, GEO left
+    expect(sideIndex(1, 0.2)).toBe(0); // pointer left, GEO right
+  });
+  it("holds its side in the middle band, so it does not flip back and forth", () => {
+    expect(sideIndex(0, 0.52)).toBe(0);
+    expect(sideIndex(1, 0.52)).toBe(1);
+    expect(sideIndex(1, 0.46)).toBe(1);
+    expect(sideIndex(0, 0.54)).toBe(0);
+  });
+});
 
 describe("springStep", () => {
   it("settles on the target without blowing up at frame-sized steps", () => {

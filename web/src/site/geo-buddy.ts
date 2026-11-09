@@ -1,12 +1,15 @@
 // GEO as a free-flying buddy: a spring-driven body that follows the pointer with a little lag ("follow"), keeps its distance and drifts
 // away from it ("shy", the landing's crop screen), or stays at home and only leans a little towards a nearby pointer ("calm", the 404).
+// "side" (the landing's crop screen, 2026-11-09) has two resting spots, right and left: a pointer in the left half sends GEO to the
+// right spot at full size, a pointer in the right half sends it to the left spot, slightly smaller; it glides across on a springy
+// spring, and the switch has hysteresis (55 % / 45 %) so a pointer in the middle does not make it flip back and forth.
 // In every mode the eyes look at the pointer, and a fast pointer that runs into GEO makes it dizzy for about 1.5 s (spiral eyes, a
 // wobble, a push in the pointer's direction).
 // No loop of its own: the page calls step() from the rAF loop it already has (planet.ts on the landing, runBuddy() on the 404).
 // Pointer behaviour runs only on devices with a fine, hovering pointer; reduced motion keeps GEO still and the spirals static.
 import { geoSvg } from "./geo";
 
-export type BuddyMode = "follow" | "shy" | "calm";
+export type BuddyMode = "follow" | "shy" | "calm" | "side";
 
 export interface BuddyOptions {
   mode: BuddyMode;
@@ -18,6 +21,8 @@ export interface BuddyOptions {
   home: () => { x: number; y: number }[];
   /** pointer speed in px/s that counts as a bump (default 160; the calm 404 GEO wants a real swipe) */
   bumpSpeed?: number;
+  /** "side" only: GEO's scale at the second (left) resting spot; default 0.82 */
+  sideScale?: number;
 }
 
 export interface GeoBuddy {
@@ -28,6 +33,8 @@ export interface GeoBuddy {
   x: number;
   y: number;
   rot: number;
+  /** current size factor (1 = full size); only "side" changes it, the page multiplies it into its own transform */
+  readonly scale: number;
   /** true for about 1.5 s after a bump */
   readonly dizzy: boolean;
   /** advance the physics by dt seconds; `live` false freezes the pointer reaction (GEO not on screen yet) */
@@ -63,6 +70,14 @@ export function calmTarget(h: { x: number; y: number }, px: number, py: number, 
   if (d < 1 || d >= radius) return { x: h.x, y: h.y };
   const k = (1 - d / radius) * reach;
   return { x: h.x + (dx / d) * k, y: h.y + (dy / d) * k };
+}
+
+/** Side mode: which resting spot (0 = right, 1 = left) for a pointer at `frac` of the screen width, with hysteresis: it switches
+ *  only past `hi` (to the left spot) or below `lo` (back to the right spot). Exported for tests. */
+export function sideIndex(cur: number, frac: number, hi = 0.55, lo = 0.45): number {
+  if (frac > hi) return 1;
+  if (frac < lo) return 0;
+  return cur;
 }
 
 /** Does a pointer moving at (vx, vy) px/s hit a body at distance d? Exported for tests. */
@@ -103,12 +118,39 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
   let x = h0.x, y = h0.y, vx = 0, vy = 0, rot = 0, wob = 0;
   let dizzyUntil = 0, coolUntil = 0, homeIdx = 0, t = 0;
   let lx = 0, ly = 0, wasDizzy = false, tx = x, ty = y, frozen = false;
+  let s = 1, vs = 0, swapping = false; // size factor and its speed ("side" only), a reduced-motion fade in progress
   const hitR = size * 0.42; // body plus the inner half of the wings
+  const sideScale = opts.sideScale ?? 0.82;
+  /** the size that belongs to the resting spot GEO is heading for */
+  const scaleGoal = (n: number) => (opts.mode === "side" && n > 1 && homeIdx === 1 ? sideScale : 1);
+
+  /** reduced motion, "side": no glide; GEO fades out where it is, swaps spot and size, and fades back in */
+  function fadeSwap(n: number) {
+    if (swapping) return;
+    swapping = true;
+    const out = typeof el.animate === "function" ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-out", fill: "forwards" }) : null;
+    const swap = () => {
+      homeIdx = n;
+      swapping = false;
+      out?.cancel();
+      if (typeof el.animate === "function") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    };
+    if (out) out.finished.then(swap, swap); else swap();
+  }
 
   function target(): { x: number; y: number } {
     const homes = opts.home();
     if (!homes.length) return { x, y };
     if (!pin || !interactive()) return homes[Math.min(homeIdx, homes.length - 1)] ?? homes[0];
+    if (opts.mode === "side") {
+      // the pointer's half of the screen picks the spot on the other side; then only a small lean away from a pointer that comes
+      // close (at most about 25 px), so GEO stays in its free strip beside the heading and never drifts over the tiles
+      if (homes.length > 1) homeIdx = sideIndex(homeIdx, px / Math.max(1, innerWidth));
+      const h = homes[Math.min(homeIdx, homes.length - 1)];
+      const dx = h.x - px, dy = h.y - py, d = Math.hypot(dx, dy) || 1, R = size * 1.4;
+      const push = d < R ? (R - d) * 0.12 : 0;
+      return { x: h.x + (dx / d) * push, y: h.y + (dy / d) * push };
+    }
     if (opts.mode === "calm") return calmTarget(homes[0], px, py, size * 0.14, size * 2.6);
     if (opts.mode === "follow") {
       // trail the pointer at a fixed distance, on the side GEO already is (so it never sits under the cursor)
@@ -135,6 +177,7 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
     get x() { return x; }, set x(v) { x = v; },
     get y() { return y; }, set y(v) { y = v; },
     get rot() { return rot; }, set rot(v) { rot = v; },
+    get scale() { return s; },
     get dizzy() { return performance.now() < dizzyUntil; },
     place(nx, ny) { x = nx; y = ny; vx = vy = 0; },
     step(dt, live = true) {
@@ -143,21 +186,29 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
       t += dt;
       const now = performance.now();
       if (rm.matches) {
-        // reduced motion: no flight, GEO sits at its home spot
-        const h = opts.home()[0];
+        // reduced motion: no flight, GEO sits at its home spot ("side" still swaps spots, with a fade instead of a glide)
+        const homes = opts.home();
+        if (opts.mode === "side" && homes.length > 1 && pin && fine.matches) {
+          const n = sideIndex(homeIdx, px / Math.max(1, innerWidth));
+          if (n !== homeIdx) fadeSwap(n);
+        }
+        const h = homes[Math.min(homeIdx, homes.length - 1)];
         if (h) { x = h.x; y = h.y; }
         vx = vy = 0; rot = 0; tx = x; ty = y;
+        s = scaleGoal(homes.length); vs = 0;
         return;
       }
       // a pointer that has stopped has no speed (the last move event would otherwise keep its velocity)
       if (now - pt > 110) { pvx = 0; pvy = 0; }
       const tg = target();
       tx = tg.x; ty = tg.y;
-      // follow: a lively spring with some lag; shy: a slow, heavily damped drift; calm: a soft spring that settles without overshoot
-      const k = opts.mode === "follow" ? 24 : opts.mode === "calm" ? 14 : 7;
-      const c = 2 * Math.sqrt(k) * (opts.mode === "follow" ? 0.62 : opts.mode === "calm" ? 0.8 : 0.95);
+      // follow: a lively spring with some lag; shy: a slow, heavily damped drift; calm: a soft spring that settles without overshoot;
+      // side: a quick glide across with one small overshoot (stiffness 30, damping ratio 0.66), so the move reads as springy
+      const k = opts.mode === "follow" ? 24 : opts.mode === "calm" ? 14 : opts.mode === "side" ? 30 : 7;
+      const c = 2 * Math.sqrt(k) * (opts.mode === "follow" ? 0.62 : opts.mode === "calm" ? 0.8 : opts.mode === "side" ? 0.66 : 0.95);
       [x, vx] = springStep(x, vx, tg.x, k, c, dt);
       [y, vy] = springStep(y, vy, tg.y, k, c, dt);
+      [s, vs] = springStep(s, vs, scaleGoal(opts.home().length), k, c, dt);
 
       if (live && pin && interactive() && now > coolUntil) {
         const d = Math.hypot(px - x, py - y);
@@ -213,7 +264,7 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
     busy() {
       if (frozen) return false;
       const moving = pin && performance.now() - pt < 150;
-      return moving || Math.hypot(tx - x, ty - y) > 0.5 || Math.hypot(vx, vy) > 2 || wob > 0 || buddy.dizzy;
+      return moving || Math.hypot(tx - x, ty - y) > 0.5 || Math.hypot(vx, vy) > 2 || Math.abs(vs) > 0.01 || wob > 0 || buddy.dizzy;
     },
     dispose() {
       removeEventListener("pointermove", onMove);

@@ -43,6 +43,18 @@
 .nf .geo-buddy.is-fallen{z-index:1}
 .nf .geo-buddy svg{width:100%;height:auto;display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:700px){.nf .geo-buddy{width:76px}}
+/* idle drift: GEO floats a few px on a slow loop (a small bob, a slight sideways orbit and tilt). It uses the separate translate and
+   rotate properties, so it adds to the transform that geo-buddy.ts writes on the wrapper and to the burst / come-back animations on
+   the svg's own transform, without fighting either. Paused (not removed, so nothing jumps) while GEO is fallen. */
+.nf .geo-buddy svg{animation:nf-drift 6.4s ease-in-out infinite}
+.nf .geo-buddy.is-fallen svg{animation-play-state:paused}
+@keyframes nf-drift{
+  0%,100%{translate:0 0;rotate:0deg}
+  25%{translate:3px -5px;rotate:1.8deg}
+  50%{translate:0 -7px;rotate:0deg}
+  75%{translate:-3px -4px;rotate:-1.8deg}
+}
+@media (prefers-reduced-motion:reduce){.nf .geo-buddy svg{animation:none}}
 /* a small, dim planet low at the right, partly below the screen edge: only a horizon for GEO to vanish behind */
 .nf-planet{position:fixed;z-index:1;right:6vw;bottom:calc(clamp(150px,22vw,340px) * -.4);width:clamp(150px,22vw,340px);pointer-events:none}
 .nf-planet svg{display:block;width:100%;height:auto}

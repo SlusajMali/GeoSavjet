@@ -88,7 +88,10 @@ export function initShell(opts: ShellOptions): Shell {
     if (lenis) lenis.scrollTo(el, { duration: 1.6, easing: (x: number) => 1 - Math.pow(1 - x, 4) });
     else el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth" });
   };
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
+  // in-page links scroll smoothly. Links marked [data-go] are left to their page: the landing's "Počni" and "Izaberi kulturu" play a
+  // press first (ui/press.ts) and scroll afterwards. This handler runs before the page's own (it is bound first), so taking those
+  // links here called preventDefault, the page saw defaultPrevented, skipped the press and the scroll started at once (2026-11-09).
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([data-go])').forEach((a) =>
     a.addEventListener("click", (e) => {
       const el = document.querySelector(a.getAttribute("href")!);
       if (el) {

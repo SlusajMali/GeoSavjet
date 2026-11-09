@@ -7,13 +7,20 @@
 // Web Animations API, transform and opacity only. Under prefers-reduced-motion the fill appears at once and nothing moves.
 import { EASE_OUT, prefersReducedMotion } from "./dom";
 
-/** When the page may start moving: the squash has settled and the fill has covered the button. */
-export const PRESS_LEAD_MS = 300;
+/** When the page may start moving: the squash and rebound have played and the fill has covered the button (the scroll then
+ *  carries the button away while the ring finishes). */
+export const PRESS_LEAD_MS = 380;
 const PRESS_MS = 360;
 const CUT = 14; // the button's corner cut, same as clip-path in site.css
 
-export function pressGo(b: HTMLElement, ev?: MouseEvent): void {
-  if (b.classList.contains("pr")) return; // a double click does not restart it
+/**
+ * Plays the press and resolves when the page may move on: PRESS_LEAD_MS after the squash has really started on screen
+ * (Animation.ready), not after a wall-clock timer. On a busy frame (the landing's WebGL planet) a new animation waits for the next
+ * committed frame, and a plain setTimeout let the scroll start before the squash was ever seen (2026-11-09). A second press while
+ * one is playing resolves at once with false, so the caller does not scroll twice.
+ */
+export function pressGo(b: HTMLElement, ev?: MouseEvent): Promise<boolean> {
+  if (b.classList.contains("pr")) return Promise.resolve(false); // a double click does not restart it
   const rm = prefersReducedMotion() || typeof b.animate !== "function";
   const r = b.getBoundingClientRect();
   const kb = !ev || ev.detail === 0; // keyboard Enter: from the centre
@@ -29,12 +36,13 @@ export function pressGo(b: HTMLElement, ev?: MouseEvent): void {
   b.classList.add("pr");
 
   const done: Animation[] = [];
+  let squash: Animation | null = null;
   if (rm || typeof disc.animate !== "function") {
     disc.style.opacity = "1";
   } else {
     done.push(disc.animate([{ transform: "scale(.04)" }, { transform: "scale(1)" }], { duration: 320, easing: EASE_OUT, fill: "forwards" }));
     // squash fast (80 ms), then a small stretch past rest and settle: keyframe easings per segment
-    b.animate(
+    squash = b.animate(
       [
         { transform: "scale(1,1)", easing: "cubic-bezier(.3,0,.2,1)" },
         { transform: "scale(1.05,.86)", offset: 0.22, easing: "cubic-bezier(.23,1,.32,1)" },
@@ -62,6 +70,16 @@ export function pressGo(b: HTMLElement, ev?: MouseEvent): void {
     const clear = () => { done.forEach((d) => d.cancel()); disc.remove(); };
     if (a) a.onfinish = clear; else clear();
   }, 1400);
+
+  // reduced motion: nothing moves, the fill is shown for a beat so the press still reads
+  if (!squash) return new Promise((res) => setTimeout(() => res(true), 150));
+  const started = squash.ready.then(() => undefined, () => undefined);
+  return new Promise((res) => {
+    let settled = false;
+    const go = () => { if (!settled) { settled = true; res(true); } };
+    void started.then(() => setTimeout(go, PRESS_LEAD_MS));
+    setTimeout(go, PRESS_LEAD_MS + 600); // safety: never hold the page back for long if frames stall completely
+  });
 }
 
 /** A cantaloupe outline in the button's shape grows about 14 px past its edges and fades. Lives in the page, not the button
