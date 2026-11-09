@@ -8,6 +8,7 @@ from . import config
 
 def clean_text(text: str) -> str:
     text = text.replace("\x00", " ")
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)  # source notes in own_docs/*.md are for maintainers, not GEO
     text = re.sub(r"-\n(?=[a-z])", "", text)        # join words hyphenated at line end
     text = re.sub(r"[ \t\r\f\v]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)

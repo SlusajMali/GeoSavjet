@@ -208,7 +208,8 @@ describe("GEO Pages Function handler", () => {
     expect(await res.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
     expect(sent[0].url).toBe("https://api.anthropic.com/v1/messages");
     expect(sent[0].headers["x-api-key"]).toBe("test-claude");
-    expect(sent[0].body).toMatchObject({ model: "claude-haiku-5-5", stream: true });
+    expect(sent[0].body).toMatchObject({ model: "claude-haiku-5-5", stream: true, max_tokens: 2048, output_config: { effort: "medium" } });
+    expect(sent[0].body).not.toHaveProperty("thinking"); // Haiku 5.5 default: adaptive thinking
     // the Gemini key alone does not switch Claude on
     const nokey = await handleGeo(ask({ question: "Maslina?" }), { GEO_PROVIDER: "anthropic", GEMINI_API_KEY: "g" }, {}, d);
     expect(await nokey.json()).toMatchObject({ kind: "nokey" });

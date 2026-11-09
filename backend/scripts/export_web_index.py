@@ -6,8 +6,9 @@
 
 Writes web/public/geo/index.bin (chunks, BM25 postings, synonym groups, lexical rules) and, unless --no-vectors,
 web/public/geo/vectors.bin (bge-m3 vectors, int8). The texts come from backend/data/index_v2.sqlite (same chunk ids)
-plus any backend/data/own_docs/*.md that is not in that index yet; those are chunked here and embedded with bge-m3
-through Ollama when it runs (otherwise they get a zero vector and are found by BM25 only).
+plus every backend/data/own_docs/*.md, always read fresh from disk (an older sqlite copy of the same file is dropped);
+those are chunked here and embedded with bge-m3 through Ollama when it runs (otherwise they get a zero vector and are
+found by BM25 only). The web retrieval boosts these documents for questions about how the tools work (method intent).
 
 The query side (web/src/agent/server/lexical.ts) reads STOP, SUFFIXES, STEM_LEN and MIN_STEM from the index header,
 so the browser-free TypeScript tokenizer and geo/lexical.py cannot drift apart. --fixtures also writes a parity file
@@ -78,13 +79,12 @@ def load_vectors(db_path: Path, model: str, ids: list[int]) -> dict[int, np.ndar
     return out
 
 
-def own_doc_chunks(known_docs: set[str], start_id: int) -> list[dict]:
-    """Chunks of own_docs/*.md that the sqlite index does not hold yet (title = first line)."""
+def own_doc_chunks(start_id: int) -> list[dict]:
+    """Chunks of every own_docs/*.md, read fresh from disk (title = first line). The caller drops any older copy of
+    these documents from the sqlite index, so an edited method document is never shadowed by a stale chunk."""
     meta = _source_meta()
     out = []
     for p in sorted(config.OWN_DOCS_DIR.glob("*.md")):
-        if p.name in known_docs:
-            continue
         text = p.read_text(encoding="utf-8")
         first = text.strip().splitlines()[0].strip("# ").strip()
         m = meta.get(p.name, {})
@@ -318,9 +318,13 @@ def main() -> None:
     if not db.exists():
         raise SystemExit(f"{db} not found: build it first (backend/README.md, 'Hybrid retrieval')")
     chunks = load_chunks(db)
-    extra = own_doc_chunks({c["doc"] for c in chunks}, start_id=max(c["id"] for c in chunks) + 1)
+    own_names = {p.name for p in config.OWN_DOCS_DIR.glob("*.md")}
+    stale = sum(1 for c in chunks if c["doc"] in own_names)
+    chunks = [c for c in chunks if c["doc"] not in own_names]
+    extra = own_doc_chunks(start_id=max(c["id"] for c in chunks) + 1)
     if extra:
-        print(f"adding {len(extra)} chunks from own_docs: {sorted({c['doc'] for c in extra})}")
+        print(f"adding {len(extra)} chunks from own_docs (replacing {stale} older sqlite chunks): "
+              f"{sorted({c['doc'] for c in extra})}")
     allc = chunks + extra
     header_extra: dict = {}
     vec_bytes = None

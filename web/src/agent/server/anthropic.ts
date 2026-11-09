@@ -11,20 +11,29 @@ import { ModelError, type ModelErrorKind, type Piece } from "./model-error";
 
 export const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 export const ANTHROPIC_VERSION = "2026-10-21";
-/** the current fast, low-cost Claude model; override with ANTHROPIC_MODEL */
+/** the owner's planned model: Claude Haiku 5.5, the best cost/quality for GEO's short sourced answers; override with ANTHROPIC_MODEL */
 export const DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5";
+/**
+ * Effort level (GA, inside output_config). Haiku 5.5 runs adaptive thinking by default and its default effort is
+ * already "medium"; it is sent explicitly so the choice is visible and survives a default change. Thinking is left
+ * at the model default (adaptive): at medium effort it thinks only when the question needs it, and the thinking
+ * blocks it streams are skipped below (only text_delta reaches the visitor).
+ */
+export const DEFAULT_ANTHROPIC_EFFORT = "medium";
+/** thinking shares max_tokens with the answer, so Claude gets more room than Gemini's 900 */
+export const ANTHROPIC_MAX_TOKENS = 2048;
 
 export class AnthropicError extends ModelError {}
 
-export function anthropicBody(model: string, system: string, user: string, maxTokens: number, fast = true): Record<string, unknown> {
+export function anthropicBody(model: string, system: string, user: string, maxTokens: number, tuned = true): Record<string, unknown> {
   return {
     model,
     max_tokens: maxTokens,
     stream: true,
     system,
     messages: [{ role: "user", content: user }],
-    // short answers: least effort and no thinking (fast first words); dropped on a retry if a model rejects them
-    ...(fast ? { thinking: { type: "disabled" }, output_config: { effort: "low" } } : {}),
+    // dropped on a retry if an older or other model rejects the effort setting
+    ...(tuned ? { output_config: { effort: DEFAULT_ANTHROPIC_EFFORT } } : {}),
   };
 }
 
@@ -47,17 +56,17 @@ export interface AnthropicOptions {
 /** Yields text pieces as they arrive. Throws AnthropicError for HTTP and stream errors; a refusal ends with { blocked: true }. */
 export async function* streamAnthropic(o: AnthropicOptions): AsyncGenerator<Piece> {
   const f = o.fetch ?? fetch;
-  const send = (fast: boolean) =>
+  const send = (tuned: boolean) =>
     f(ANTHROPIC_URL, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": o.key, "anthropic-version": ANTHROPIC_VERSION },
-      body: JSON.stringify(anthropicBody(o.model, o.system, o.user, o.maxTokens ?? 1024, fast)),
+      body: JSON.stringify(anthropicBody(o.model, o.system, o.user, o.maxTokens ?? ANTHROPIC_MAX_TOKENS, tuned)),
       signal: o.signal,
     });
   let res: Response;
   try {
     res = await send(true);
-    // an older or newer model may reject the thinking or effort setting: try once without them
+    // an older or other model may reject the effort setting: try once without it
     if (res.status === 400) {
       const t = await res.text();
       if (/thinking|effort|output_config/i.test(t)) res = await send(false);

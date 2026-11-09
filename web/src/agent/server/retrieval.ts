@@ -60,7 +60,30 @@ export interface SearchOptions {
   candidates?: number;
   lexicalWeight?: number;
   denseWeight?: number;
+  /** method questions ("koliko precizno...", "kako računate..."): put the site's own documents first */
+  own?: OwnBoost | null;
 }
+
+export interface OwnBoost {
+  /** which documents are the site's own; default: the backend/data/own_docs Markdown files (isOwnDoc) */
+  isOwn?: (doc: string) => boolean;
+  /** RRF weight of the own-documents ranking (default 3: above the lexical and dense channels together) */
+  weight?: number;
+  /** the method document of the tool the question is about (for example "metod_solarni.md"); added even when the
+   *  question shares few words with it ("zašto je ovo mjesto najbolje?") */
+  prefer?: string | null;
+}
+
+/** Own documents are the Markdown files of backend/data/own_docs; every outside source is a PDF, HTML or JSON. */
+export const isOwnDoc = (doc: string): boolean => doc.endsWith(".md");
+
+/** The method document of each tool in backend/data/own_docs. */
+export const METHOD_DOC: Record<string, string> = {
+  poljoprivreda: "metod_poljoprivreda.md",
+  poslovna: "metod_poslovna.md",
+  solarni: "metod_solarni.md",
+  voda: "metod_voda.md",
+};
 
 const K1 = 1.2;
 const B = 0.75;
@@ -173,6 +196,20 @@ export class GeoIndex {
     return { ix, id: this.header.ids[ix], doc, title, url, text: dec.decode(this.texts.subarray(this.textOff[ix], this.textOff[ix + 1])) };
   }
 
+  /** document name of a chunk */
+  docOf(ix: number): string {
+    return this.header.docs[this.chunkDoc[ix]][0];
+  }
+
+  /** positions of every chunk of one document, in reading order (empty when the document is not in the index) */
+  chunksOf(doc: string): number[] {
+    const d = this.header.docs.findIndex((x) => x[0] === doc);
+    if (d < 0) return [];
+    const out: number[] = [];
+    for (let i = 0; i < this.chunkDoc.length; i++) if (this.chunkDoc[i] === d) out.push(i);
+    return out;
+  }
+
   /** binary search on the sorted ASCII term blob; -1 when the term is not in the index */
   termIndex(term: string): number {
     const t = enc.encode(term);
@@ -239,7 +276,7 @@ export class GeoIndex {
   }
 
   /** cosine of every chunk with the model's query vector; best `n` (chunks x dims multiply-adds, about 1.3 M at 256 dims) */
-  dense(query: ArrayLike<number>, n: number): [number, number][] {
+  dense(query: ArrayLike<number>, n: number, keep?: (ix: number) => boolean): [number, number][] {
     if (!this.vecQ || !this.vecScale) return [];
     const q = this.project(query);
     if (!q) return [];
@@ -249,7 +286,7 @@ export class GeoIndex {
     let min = 0; // slot holding the smallest kept score
     for (let i = 0, off = 0; i < sc.length; i++, off += dims) {
       const s0 = sc[i];
-      if (s0 === 0) continue;
+      if (s0 === 0 || (keep && !keep(i))) continue;
       let d0 = 0, d1 = 0, d2 = 0, d3 = 0, j = 0;
       for (; j + 3 < dims; j += 4) {
         d0 += qv[off + j] * q[j];
@@ -285,6 +322,28 @@ export class GeoIndex {
     denseRanked.forEach(([c], r) => fused.set(c, (fused.get(c) ?? 0) + dw / (RRF_K + r + 1)));
     const denseOf = new Map(denseRanked);
 
+    // method questions: a third ranking over the site's own documents only (their BM25 score plus their cosine, so a
+    // chunk wins on either), and a fourth over the preferred tool's method document in reading order when the question
+    // shares few words with it. Both are fused with a weight above the two open channels, so own documents come first.
+    let ownFound = false;
+    if (opts.own) {
+      const isOwn = opts.own.isOwn ?? isOwnDoc;
+      const ow = opts.own.weight ?? 3;
+      const own = new Map<number, number>();
+      const ownDense = opts.queryVector ? this.dense(opts.queryVector, cand, (c) => isOwn(this.docOf(c))) : [];
+      const bestLex = Math.max(1e-9, ...[...scores.entries()].filter(([c]) => isOwn(this.docOf(c))).map(([, s]) => s));
+      for (const [c, s] of scores) if (isOwn(this.docOf(c))) own.set(c, s / bestLex);
+      for (const [c, s] of ownDense) own.set(c, (own.get(c) ?? 0) + Math.max(0, s));
+      const ownRanked = [...own.entries()].sort((x, y) => y[1] - x[1]).slice(0, cand);
+      ownRanked.forEach(([c], r) => fused.set(c, (fused.get(c) ?? 0) + ow / (RRF_K + r + 1)));
+      const prefer = opts.own.prefer;
+      if (prefer) {
+        const mine = this.chunksOf(prefer).sort((a, b) => (own.get(b) ?? 0) - (own.get(a) ?? 0) || a - b);
+        mine.forEach((c, r) => fused.set(c, (fused.get(c) ?? 0) + 1 / (RRF_K + r + 1)));
+      }
+      ownFound = ownRanked.length > 0 || (!!prefer && this.chunksOf(prefer).length > 0);
+    }
+
     const order = [...fused.entries()].sort((x, y) => y[1] - x[1]).slice(0, k);
     const hits: Hit[] = order.map(([c, s]) => ({
       ...this.chunk(c),
@@ -298,6 +357,8 @@ export class GeoIndex {
     const bestCoverage = hits.reduce((m, h) => Math.max(m, h.coverage), 0);
     const lexicalOk = bestBm25 >= EVIDENCE.minBm25 && bestCoverage >= EVIDENCE.minCoverage;
     const denseOk = bestDense !== null && bestDense >= EVIDENCE.minDense;
-    return { hits, terms: base, expanded: terms, bestBm25, bestDense, evidence: base.length > 0 && (lexicalOk || denseOk) };
+    // a method question that reached our own documents has evidence: they describe the very tool asked about
+    const ownOk = ownFound && hits.some((h) => (opts.own?.isOwn ?? isOwnDoc)(h.doc));
+    return { hits, terms: base, expanded: terms, bestBm25, bestDense, evidence: (base.length > 0 && (lexicalOk || denseOk)) || ownOk };
   }
 }

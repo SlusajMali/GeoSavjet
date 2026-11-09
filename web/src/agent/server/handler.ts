@@ -5,14 +5,16 @@
 // -> key -> cache -> retrieval on the static index -> quota -> model (Gemini by default, Claude with GEO_PROVIDER=anthropic,
 // streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, "opšte znanje" marking for OPSTE_ZNANJE, cited sources, number
 // check. Keys are read from server secrets only; nothing here is sent to the browser except answers.
-import { MAX_QUESTION, NO_DATA, OFF_TOPIC, maskPersonal, normalise, onTopicKeyword, riskyQuestion, route } from "../guard";
+import {
+  MAX_QUESTION, NO_DATA, OFF_TOPIC, maskPersonal, methodQuestion, methodTool, normalise, onTopicKeyword, riskyQuestion, route,
+} from "../guard";
 import {
   GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
   unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
 import { cacheCounter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type KVLike } from "./limits";
 import { ModelError, pickProvider } from "./provider";
-import { GeoIndex } from "./retrieval";
+import { GeoIndex, METHOD_DOC, isOwnDoc } from "./retrieval";
 
 export interface Env {
   /** "gemini" (default) or "anthropic" */
@@ -68,7 +70,7 @@ export const MESSAGES: Record<Exclude<Kind, "answer" | "general" | "offtopic" | 
 /** EU 27 + Iceland, Liechtenstein, Norway + UK + Switzerland (Gemini API terms: only paid services may serve them) */
 const EEA = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekoloska", "opste"]);
-const CACHE_VERSION = "geo-v2";
+const CACHE_VERSION = "geo-v4"; // v4: method documents, method-question prompt, own-doc crediting (2026-11-09)
 
 let memory: Counter | null = null;
 const counterFor = (env: Env, deps: Deps): Counter =>
@@ -252,7 +254,14 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const lastUser = [...history].reverse().find((t) => t.role === "user")?.text;
   const searchText = lastUser && question.length < 60 ? `${lastUser} ${question}` : question; // short follow-ups ("a za šljivu?")
   const qvec = index.hasVectors ? await embedQuery(env, searchText, index.queryDims) : null;
-  const found = index.search(searchText, { k: 4, queryVector: qvec });
+  // "koliko precizno...", "kako računate...", "zašto je ovo mjesto najbolje": our own method documents come first
+  const method = methodQuestion(question) || (question.length < 60 && !!lastUser && methodQuestion(lastUser));
+  const tool = method ? methodTool(searchText, section) : null;
+  const found = index.search(searchText, {
+    k: method ? 6 : 4,
+    queryVector: qvec,
+    own: method ? { prefer: tool ? METHOD_DOC[tool] : null } : null,
+  });
   // on-topic questions always reach the model (it answers from sources, else from general knowledge, marked);
   // a follow-up in a running conversation too, the model can still say VAN_TEME
   const topical = onTopicKeyword(searchText) || !!context || history.length > 0;
@@ -268,6 +277,8 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const { sources, blocks } = groupSources(found.hits);
   const user = buildUserMessage({ question, section, context, history, blocks });
   const evidenceText = blocks.join("\n") + "\n" + JSON.stringify(context ?? {});
+  const ownTitles = new Set(found.hits.filter((h) => isOwnDoc(h.doc)).map((h) => h.title));
+  const ownSources = sources.filter((s) => ownTitles.has(s.title));
   const finish = (text: string): Final => {
     const raw = text.trim();
     if (!raw || raw.startsWith(SENTINEL_NONE)) return fixed("nodata");
@@ -276,6 +287,11 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     const t = raw.slice(start.from).trim();
     if (!t) return fixed("nodata");
     const cited = citedNumbers(t).filter((n) => n >= 1 && n <= sources.length);
+    // a method answer that forgot its [n] markers but whose every number stands in our own method documents is not
+    // general knowledge: it is credited to those documents (the small model sometimes drops the markers there)
+    if (method && !start.general && !cited.length && ownSources.length && !unsupportedNumbers(t, evidenceText).length) {
+      return { kind: "answer", answer: t, sources: ownSources };
+    }
     // marked by the model, or no source cited at all: general knowledge, said so under the answer
     if (start.general || !cited.length) {
       return { kind: "general", answer: t.replace(/\[\d{1,2}\]/g, (m) => (cited.includes(Number(m.slice(1, -1))) ? m : "")), sources: cited.map((n) => sources[n - 1]), note: GENERAL_NOTE };
@@ -290,7 +306,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     }
   };
 
-  const gen = provider.stream({ system: systemPrompt(riskyQuestion(question)), user, fetch: deps.fetch });
+  const gen = provider.stream({ system: systemPrompt(riskyQuestion(question), method), user, fetch: deps.fetch });
 
   if (!wantStream) {
     let text = "";
