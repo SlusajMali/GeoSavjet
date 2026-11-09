@@ -85,7 +85,7 @@ export function mountComposition(comp: HTMLElement): Layout {
     px(panels.get("results"), "--ry", res.vis[2][1] - res.box.y + 14);
     px(panels.get("results"), "--rw", res.vis[4][0] - res.box.x - rx - 26);
     const geo = c.panels.geo;
-    px(panels.get("geo"), "--gt", geo.vis[1][1] - geo.box.y + 12);
+    px(panels.get("geo"), "--gt", geo.vis[1][1] - geo.box.y + 8);
     px(panels.get("geo"), "--gl", geo.vis[0][0] - geo.box.x + 34);
     insets = { left: map.vis[4][0] - map.box.x + 24, bottom: map.box.h - (map.vis[4][1] - map.box.y) + 48, top: 64 };
   };

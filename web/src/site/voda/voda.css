@@ -1,8 +1,34 @@
 /* Voda page: fixed live fluid as atmosphere, then a tall slanted map column, a slanted status block, a floating notched title block
    and a bottom strip of slanted tiles. One thin uniform gap, no rounded corners (Layout_design2 language, arranged differently). */
+/* ===== palette v2 (2026-11-09), revert = restore v1 block below =====
+   Lead colour: sky blue as a whole field (the title block), cloud white for text on the deep-sea panels, red only for the
+   selected state and the slider. Map colours (map.ts) are untouched, so the colour-blind safe classes stay as they were.
+   The title field is #0A8AE0, one step deeper than #0099FF, so the white second title line passes contrast (3.6:1, large text). */
+.voda-page .page{
+  --melon:#FF2A1D; --w-black:#050D10; --w-light:#0099FF; --w-teal:#0A6BB5; --w-cyan:#66C2FF; --w-off:#FDFDFE;
+  --pbg:rgba(6,34,63,.86);       /* status panel and tiles: deep sea blue instead of near-black */
+  --pline:rgba(0,153,255,.5);
+  --v-pa-bg:#0A8AE0;             /* title block: sky field */
+  --v-pa-ink:#04121F;            /* text on the sky field, 5.2:1 */
+  --v-pa-title:#04121F;          /* first title line */
+  --v-pa-muted:#04121F;
+  --v-pa-line:rgba(4,18,31,.45); /* borders of the options on the sky field */
+  --v-head2:#FDFDFE;             /* second title line: cloud white */
+  --v-pa-on-bg:#050D10; --v-pa-on-ink:#FDFDFE; /* selected option on the sky field: black fill, red edge */
+  --v-on-bg:rgba(0,153,255,.24); /* pressed tab or metric in the status panel */
+  --v-tile-on:rgba(0,120,215,.55); --v-tile-hover:rgba(0,120,215,.32);
+  --v-stat:#FDFDFE;              /* the key sentence in the status panel */
+}
+/* ===== palette v1 (before 2026-11-09): to revert, replace the v2 block above with this one =====
 .voda-page .page{
   --melon:#FF2A1D; --w-black:#050D10; --w-light:#0099FF; --w-teal:#0A6BB5; --w-cyan:#66C2FF; --w-off:#FDFDFE;
   --pbg:rgba(5,16,21,.8); --pline:rgba(0,153,255,.5);
+  --v-pa-bg:rgba(5,13,16,.84); --v-pa-ink:var(--w-off); --v-pa-title:var(--ink); --v-pa-muted:var(--muted); --v-pa-line:var(--edge);
+  --v-head2:var(--blue); --v-pa-on-bg:rgba(255,42,29,.12); --v-pa-on-ink:var(--w-off);
+  --v-on-bg:transparent; --v-tile-on:rgba(30,60,68,.95); --v-tile-hover:rgba(35,70,80,.92); --v-stat:var(--ink);
+}
+===== end of palette blocks ===== */
+.voda-page .page{
   --g:8px; --s:84px;                /* gap, slant of the long edges */
   --sh:158px;                       /* bottom strip height */
   --mw:60%;                         /* map width at the top edge */
@@ -28,7 +54,12 @@
 .pb>*{padding-left:calc(var(--s) + 14px)}
 .strip{left:0;right:0;bottom:0;height:var(--sh);background:transparent;display:flex;flex-direction:column}
 .pa{left:14px;top:14px;z-index:6;width:min(380px,calc(var(--mw) - 60px));padding:18px 26px 34px 22px;
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%);background:rgba(5,13,16,.84)}
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%);background:var(--v-pa-bg);color:var(--v-pa-ink)}
+.pa h1,.pa .lead{color:var(--v-pa-title)}.pa h1 .bl{color:var(--v-head2)}
+.pa .gl,.pa .seg-b,.pa .mini{color:var(--v-pa-ink);border-color:var(--v-pa-line)}
+.pa .sub{color:var(--v-pa-muted)}
+.pa .seg-b[aria-checked=true]{background:var(--v-pa-on-bg);color:var(--v-pa-on-ink);border-color:var(--melon)}
+.pa :focus-visible{outline-color:var(--v-pa-ink)}
 .pa h1{font-size:clamp(30px,2.7vw,40px);line-height:1.03}
 .pa .lead{margin-top:8px;max-width:36ch;font-size:14px;line-height:1.45}
 .kinds{margin-top:12px}
@@ -49,7 +80,7 @@ input::placeholder,textarea::placeholder{color:#9DB3BA;font-weight:400}
 textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .mini{padding:8px 11px;border:1px solid var(--edge);border-radius:2px;font-weight:600;font-size:13.5px;color:var(--w-off);text-align:center;transition:background-color .15s var(--ease-out),border-color .15s var(--ease-out)}
 .mini:active{transform:scale(.97)}
-.mini[aria-pressed=true],.mini[aria-selected=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
+.mini[aria-pressed=true],.mini[aria-selected=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon);background:var(--v-on-bg)}
 .chip.sm{font-size:11px;padding:5px 7px;white-space:nowrap;vertical-align:middle}
 .chip.live{border-color:var(--w-cyan)}
 
@@ -83,7 +114,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .bh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .bt{font-size:clamp(22px,1.9vw,28px);font-weight:600;letter-spacing:-.01em;line-height:1.12;overflow-wrap:anywhere}
 .bm{margin-top:5px;font-size:12px;line-height:1.6;color:#B9C6CF}
-.stat{margin-top:10px;font-size:16.5px;font-weight:600;line-height:1.4}
+.stat{margin-top:10px;font-size:16.5px;font-weight:600;line-height:1.4;color:var(--v-stat)}
 .run{margin-top:4px;font-size:14.5px;line-height:1.45;color:var(--w-cyan)}
 .chart{margin-top:8px;width:100%}
 .chart-cap{margin-top:2px;min-height:1.4em;font-size:12.5px;color:var(--w-off)}
@@ -119,10 +150,10 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .tile .lg-box{position:absolute;left:28px;bottom:11px;width:10px;height:10px}
 .tile svg{display:block;width:100%;height:26px;margin-top:2px}
 .tile::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:transparent}
-.tile[aria-current=true]{background:rgba(30,60,68,.95)}
+.tile[aria-current=true]{background:var(--v-tile-on)}
 .tile[aria-current=true]::after{background:var(--melon)}
 .tile:active{background:rgba(0,153,255,.2)}
-@media (hover:hover) and (pointer:fine){.tile:hover{background:rgba(35,70,80,.92)}}
+@media (hover:hover) and (pointer:fine){.tile:hover{background:var(--v-tile-hover)}}
 .spark{fill:none;stroke:var(--w-cyan);stroke-width:1.5;stroke-linejoin:round}
 .spark-band{fill:rgba(70,139,144,.45)}
 .spark-now{fill:var(--w-off)}
