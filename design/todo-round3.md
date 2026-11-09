@@ -86,3 +86,16 @@ In progress / open:
 - ac73fe2 GEO buddy (404 follow + dizzy spirals, landing park + best-municipality tip from web/public/data/suitability/best.json, rebuild with `node web/scripts/best-areas.ts` after any suitability rebuild), 404 heading fits, smaller sparkles.
 State: tsc clean, vitest 299 passed 1 skipped, build ok, backend pytest 98.
 Next: Vasilije puts GEMINI_API_KEY in web/.dev.vars, test `npx wrangler pages dev dist` (real Gemini never tested), tune buddy spring/hit radius and spiral line weight in a real browser, check "provjeriti" licences in README/uslovi, fill team names in README, then deploy per design/deploy-guide.md. Voda extra series still stalled.
+
+## Round 7 (2026-11-09, owner + professor feedback)
+
+In progress (agents):
+- Landing: "Počni" / "Izaberi kulturu" press animation not visible in a real browser, find the root cause and fix it. GEO on the crop screen switches side with the pointer (pointer right = GEO left and about 80% size; pointer left = GEO right). 404 satellite drifts slowly all the time.
+- Landing bottom: section "Kako računamo ocjenu pogodnosti" with sources, the exact formula, one worked example with real numbers, and limits.
+- GEO: concrete answers to "how precise / how does the tool work" from our own method docs; answers may be a bit more approximate ("okvirno"); Claude default later = Haiku 5.5 at medium effort.
+- Research: real water quality sources (pH, turbidity, bacteria, chemistry) beyond satellite, in design/water-sources-research.md.
+- Proposal: new Poslovna decision method per business type, plus a validation plan for all tools, in design/round7-method-proposal.md. Needs owner approval before code.
+
+Finish later (after the professor check, likely after publishing): switch GEO to Claude Haiku 5.5 at medium effort with the owner's API key (console dashboard).
+
+Before upload, in this order: (1) formal impeccable audit, then polish, on all pages; (2) break-ui on Solarni and Voda with bad data; (3) landing-page-design for Početna and its copy; (4) animation-performance fps check in a real browser; (5) figma-implement-motion, only if Figma gets animations. Then repeat the upload steps for the owner (design/deploy-guide.md).
