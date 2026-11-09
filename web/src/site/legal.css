@@ -36,7 +36,22 @@
 .nf .acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;margin-top:30px}
 .nf .acts .in{font-size:15px}
 .nf .btn{justify-self:start}
-/* GEO on the 404 (geo-buddy.ts): follows the pointer with a lagging spring, gets dizzy when the pointer runs into it. Never takes clicks. */
+/* GEO on the 404 (notfound.ts, geo-buddy.ts "calm"): rests at the top right, leans towards a nearby pointer, gets dizzy when a fast
+   pointer runs into it. Pressed three times it bursts and falls behind the planet: .is-fallen drops it onto the planet's layer, under the
+   page text, and the planet (later in the DOM) covers it. */
 .nf .geo-buddy{position:fixed;left:0;top:0;width:120px;z-index:5;pointer-events:none;will-change:transform}
-.nf .geo-buddy svg{width:100%;height:auto;display:block;cursor:default}
+.nf .geo-buddy.is-fallen{z-index:1}
+.nf .geo-buddy svg{width:100%;height:auto;display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:700px){.nf .geo-buddy{width:76px}}
+/* a small, dim planet low at the right, partly below the screen edge: only a horizon for GEO to vanish behind */
+.nf-planet{position:fixed;z-index:1;right:6vw;bottom:calc(clamp(150px,22vw,340px) * -.4);width:clamp(150px,22vw,340px);pointer-events:none}
+.nf-planet svg{display:block;width:100%;height:auto}
+.nf-bit{position:fixed;left:0;top:0;z-index:5;pointer-events:none;will-change:transform,opacity}
+/* GEO's speech bubble after it comes back: solid, sharp, above GEO (below it when the band is in the way), tail towards GEO */
+.nf .nf-say{position:fixed;z-index:6;margin:0;padding:10px 14px 11px;background:var(--ink);color:var(--night);font:700 15px/1.35 var(--font);border-radius:2px;
+  opacity:0;transform:translateY(6px) scale(.96);transform-origin:calc(100% - 24px) 100%;transition:opacity .16s ease-out,transform .16s ease-out;pointer-events:none}
+.nf .nf-say.below{transform:translateY(-6px) scale(.96);transform-origin:calc(100% - 24px) 0}
+.nf .nf-say::after{content:"";position:absolute;right:18px;bottom:-7px;width:12px;height:8px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%)}
+.nf .nf-say.below::after{bottom:auto;top:-7px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.nf .nf-say.on{opacity:1;transform:none;transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.nf .nf-say,.nf .nf-say.below,.nf .nf-say.on{transform:none}}

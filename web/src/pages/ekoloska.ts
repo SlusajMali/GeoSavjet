@@ -15,19 +15,19 @@ const manual = debug && q.get("at") !== null ? parseFloat(q.get("at")!) : null;
 if (debug && q.has("bare")) document.body.classList.add("bare");
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// GEO: the satellite at the top left is the way into the panel on wide screens (a corner launcher would sit on the slide
-// panels and the scroll cue); on a phone the satellite is hidden, so the corner launcher appears there instead.
+// GEO: on wide screens the satellite sits in the bottom-left window corner, in the Ekološka colours, as a real button with a short
+// label ("Pitaj GEO") that opens the GEO panel; the shared corner launcher would sit on the slide panels, so it is off there. On a phone
+// the button is hidden and the shared launcher appears instead.
 initShell({ active: "ekoloska", locked: true, starfield: false, geo: { launcher: "phone" } });
 initGeo();
-const geoSlot = document.getElementById("geo-slot")!;
-geoSlot.innerHTML = geoSvg("sec-ekoloska");
-const geoChar = geoSlot.querySelector<SVGElement>("svg");
-if (geoChar) {
-  geoChar.setAttribute("aria-label", "Otvori GEO Savjetnik");
-  geoChar.setAttribute("aria-haspopup", "dialog");
-  geoChar.addEventListener("click", () => openGeo());
-  geoChar.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGeo(); } });
-}
+const geoBtn = document.getElementById("geo-slot") as HTMLButtonElement;
+const geoSat = geoBtn.querySelector<HTMLElement>(".eko-geo-sat")!;
+geoSat.innerHTML = geoSvg("sec-ekoloska").replace(' role="button" tabindex="0"', ' aria-hidden="true" focusable="false"').replace(/<title>GEO<\/title>/, "");
+const geoChar = geoSat.querySelector<SVGElement>("svg");
+geoBtn.addEventListener("click", () => openGeo());
+// the whole button counts as GEO's hover: wings open, it smiles (the SVG reacts to .is-hover)
+geoBtn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") geoChar?.classList.add("is-hover"); });
+geoBtn.addEventListener("pointerleave", () => geoChar?.classList.remove("is-hover"));
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const stage = $("#stage"), ash = $("#ash"), prog = $("#prog"), tc = $<HTMLCanvasElement>("#tree"), lc = $<HTMLCanvasElement>("#leaves");
