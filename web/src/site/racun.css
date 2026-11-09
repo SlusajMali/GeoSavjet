@@ -1,0 +1,114 @@
+/* Landing, bottom section "Kako računamo ocjenu pogodnosti" (#racun): the formula, the per-crop ranges, one worked cell,
+   the exclusion rules, the data sources and the limits, exactly as data-prep/geosavjet/scoring.py computes them.
+   Tokens from site.css. A solid night field covers the planet canvas, so the long text reads on a calm ground.
+   Panels are one tone step lighter (night2) with the cut corner of the footer and the tool panels; tables keep thin
+   rows because they are real tables. */
+.rc{background:var(--night);padding-top:clamp(120px,14vh,170px);padding-bottom:40px;scroll-margin-top:var(--band-h)}
+.land .rc h2{font-size:clamp(38px,4.4vw,68px)}
+/* heading left, the lead in the right column, bottoms aligned, so the opening uses the full width */
+.rc-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:end}
+.rc-head .lead{margin-top:0;font-size:clamp(17px,1.4vw,21px)}
+.rc .lead{max-width:62ch}
+.rc h3{font-size:clamp(26px,2.4vw,36px);font-weight:600;letter-spacing:-.01em;line-height:1.15;max-width:24ch}
+.rc p,.rc li,.rc dd{font-size:17px;line-height:1.6;color:var(--ink)}
+.rc p+p{margin-top:14px}
+.rc .note{font-size:15px;color:var(--muted)}
+.rc strong{font-weight:700}
+.rc a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* one block per step of the explanation: text on the left, its figure on the right; stacked under 960 px */
+.rc-blk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:start;margin-top:clamp(88px,11vw,150px)}
+.rc-blk.wide{grid-template-columns:minmax(0,1fr)}
+.rc-blk>div>h3+p,.rc-blk>div>h3+ul,.rc-blk>div>h3+ol{margin-top:18px}
+.rc-txt{max-width:60ch}
+.rc-txt ul,.rc-txt ol{margin-top:14px;padding-left:1.2em;display:grid;gap:10px}
+.rc-txt li::marker{color:var(--melon)}
+
+/* the panel: a tone step, cut top-left corner like the footer, no border */
+.rc-pan{background:var(--night2);clip-path:polygon(0 28px,28px 0,100% 0,100% 100%,0 100%);padding:clamp(24px,3vw,40px)}
+.rc-pan+.rc-pan{margin-top:12px}
+.rc-pan h4{font-size:17px;font-weight:700;color:#5BB8EE;margin-bottom:14px}
+
+/* maths: Nunito italic for variables, real sub/sup, a drawn fraction bar */
+.m{font-family:var(--font);font-size:clamp(20px,2vw,28px);line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
+.m var,.sym var{font-style:italic;font-weight:600;margin-right:.08em}
+.m sub{font-size:.58em;font-style:normal;font-weight:600;vertical-align:-.35em;line-height:0;margin-left:.1em}
+.m .op{padding:0 .22em;color:var(--muted)}
+.m .big{font-size:1.5em;line-height:1;vertical-align:-.12em;font-weight:300}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em}
+.frac>span{padding:0 .2em;line-height:1.3;white-space:nowrap}
+.frac>span+span{border-top:2px solid var(--ink)}
+.eq{display:flex;flex-wrap:wrap;align-items:center;row-gap:8px}
+.eqs{display:grid;gap:14px}
+.eq-main{font-size:clamp(28px,3vw,44px)}
+.sym{margin-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px}
+.sym dt{font:600 italic 18px/1.6 var(--font);white-space:nowrap}
+.sym dt sub{font-size:.66em;font-style:normal;vertical-align:-.3em;line-height:0}
+.sym dd{font-size:16px;color:var(--ink)}
+
+/* piecewise function with a drawn brace */
+.pw{display:flex;align-items:stretch;gap:.35em;flex-wrap:nowrap}
+.pw .br{width:14px;flex:none;border:2px solid var(--ink);border-right:0;border-radius:12px 0 0 12px;margin:.15em 0}
+.pw table{border-collapse:collapse}
+.pw td{padding:.08em .5em .08em 0;font-size:clamp(17px,1.6vw,22px);white-space:nowrap;vertical-align:baseline}
+.pw td+td{color:var(--muted);font-size:clamp(14px,1.2vw,16px);font-style:normal}
+
+/* the trapezoid figure */
+.trap{display:block;width:100%;max-width:520px;height:auto;margin-top:8px}
+.trap text{font-family:var(--font);font-size:14px;fill:var(--muted)}
+.trap .lbl{fill:var(--ink);font-weight:700}
+.cap{margin-top:10px;font-size:15px;color:var(--muted);max-width:52ch}
+
+/* real tables: thin row lines are allowed here, numbers line up */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:22px}
+.tw:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.rt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.45}
+.rt caption{text-align:left;font-size:15px;color:var(--muted);padding-bottom:12px;caption-side:top}
+.rt th,.rt td{padding:11px 14px 11px 0;text-align:left;vertical-align:top;border-bottom:1px solid rgba(232,238,243,.16)}
+.rt thead th{font-size:14px;font-weight:700;color:#5BB8EE;border-bottom:2px solid var(--blue)}
+.rt tbody th{font-weight:700;white-space:nowrap}
+.rt .n{text-align:right;white-space:nowrap}
+.rt .ok{display:block;color:var(--muted);font-size:14px}
+.rt tfoot td,.rt tfoot th{border-bottom:0;font-weight:700;padding-top:14px}
+.rt .hi td,.rt .hi th{color:var(--melon)}
+.ranges{min-width:820px}
+.sources{min-width:760px}
+.sources td:last-child{font-size:14px;color:var(--muted);max-width:40ch}
+
+/* the worked example: arithmetic lines */
+.calc{margin-top:22px;display:grid;gap:12px}
+.calc .m{font-size:clamp(18px,1.7vw,24px)}
+.res{display:inline-block;background:var(--melon);color:var(--night);font-weight:700;padding:.05em .4em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+
+/* limits: a whole field in the blue, the one place the section changes colour */
+.rc-lim{margin-top:clamp(88px,11vw,150px);background:var(--blue);color:var(--night);clip-path:polygon(0 40px,40px 0,100% 0,100% 100%,0 100%);padding:clamp(40px,6vw,88px) clamp(24px,6vw,88px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px)}
+.rc-lim h3{color:var(--night)}
+.rc-lim p,.rc-lim li{color:var(--night);font-size:18px}
+.rc-lim ul{padding-left:1.2em;display:grid;gap:10px}
+.rc-lim li::marker{color:var(--night)}
+.rc-lim .last{margin-top:22px;font-weight:700}
+
+@media (max-width:960px){
+  .rc-blk,.rc-lim,.rc-head{grid-template-columns:minmax(0,1fr)}
+  .rc-head{gap:0}.rc-head .lead{margin-top:22px}
+  /* the two wide tables become one block per row: the column name sits beside each value, nothing scrolls sideways */
+  .ranges,.sources{min-width:0}
+  .ranges thead,.sources thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ranges tbody,.sources tbody,.ranges tr,.sources tr{display:block}
+  .ranges tr,.sources tr{padding:16px 0 18px;border-bottom:1px solid rgba(232,238,243,.16)}
+  .ranges tbody th,.sources tbody th{display:block;border:0;padding:0 0 8px;font-size:18px;white-space:normal}
+  .rt.ranges td,.rt.sources td{display:block;padding:5px 0;border:0;text-align:left;white-space:normal;max-width:none}
+  .rt.ranges td::before,.rt.sources td::before{content:attr(data-label);display:block;color:#5BB8EE;font-size:14px;font-weight:700}
+  .rt.ranges td .ok{display:inline;margin-left:.6em}
+  .sources td:last-child{font-size:14px}
+}
+@media (max-width:600px){
+  .rc p,.rc li,.rc dd{font-size:16px}
+  .rc-pan{padding:22px 18px}
+  .sym{grid-template-columns:minmax(0,1fr);gap:2px}
+  .sym dd{margin-bottom:10px}
+  .pw td+td{white-space:normal}
+  .rt th,.rt td{padding-right:8px;font-size:14.5px}
+  .rt thead th{font-size:13px}
+  .rc-lim p,.rc-lim li{font-size:16.5px}
+}
