@@ -6,7 +6,7 @@ export const MAX_CHATS = 33;
 export const MAX_MESSAGES = 80;
 export const STORAGE_KEY = "geosavjet.geo.chats.v1";
 
-export type MessageKind = "answer" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad" | "local";
+export type MessageKind = "answer" | "general" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad" | "local";
 
 export interface ChatSource {
   n?: number;

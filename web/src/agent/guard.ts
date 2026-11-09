@@ -5,7 +5,11 @@
 
 export const OFF_TOPIC =
   "Ja sam GEO, pomoćnik ovog sajta, pa mogu odgovarati samo na pitanja o poljoprivredi, lokacijama, solarnoj energiji, vodi i podacima koje sajt koristi. Pitajte me nešto o tome.";
-export const NO_DATA = "U mojim dokumentima nema tog podatka.";
+/** only for doses, prices, laws and support amounts that the sources do not hold: a wrong guess there is risky */
+export const NO_DATA =
+  "To je podatak kod kojeg greška može skupo koštati, a u našim izvorima ga nema, pa ga ne bih nagađao. Za sredstva i doze pitajte agronoma, za cijene prodavca ili instalatera, a za propise i podrške nadležnu službu.";
+/** the older fixed line, still sent by the local FastAPI backend */
+export const NO_DATA_LEGACY = "U mojim dokumentima nema tog podatka.";
 export const MAX_QUESTION = 500;
 
 /** Lower-case, đ -> dj, no diacritics, single spaces. Same as backend/geo/guard.py normalise. */
@@ -92,6 +96,16 @@ export function route(question: string): Route {
 
 /** true when the question carries an on-topic keyword (used by the server to judge weak evidence) */
 export const onTopicKeyword = (question: string): boolean => ON_TOPIC.test(normalise(question));
+
+/** doses, products, prices, laws, support amounts: the only questions where GEO may refuse instead of answering generally */
+const RISKY = new RegExp("\\b(" + [
+  "doz[aeiu]", "dozir", "koliko (ml|l|g|kg|grama|litara)", "\\d+ ?(ml|g|kg|l)\\b", "prskan", "prska", "pesticid", "fungicid", "insekticid",
+  "herbicid", "sredstv", "preparat", "hemij", "otrov", "karenc", "cijen", "kosta", "kostaj", "cijena", "eur[oa]?\\b", "novac", "para\\b",
+  "isplati", "zakon", "propis", "pravilnik", "dozvol", "uredb", "kazn", "porez", "iznos", "koliko .*podrsk", "koliko .*subvenc",
+  "dose", "price", "cost", "law", "regulation", "permit",
+].join("|") + ")");
+
+export const riskyQuestion = (question: string): boolean => RISKY.test(normalise(question));
 
 /** Mask e-mail addresses and phone numbers before a question leaves the browser or reaches the model. */
 export function maskPersonal(text: string): string {

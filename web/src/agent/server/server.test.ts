@@ -7,7 +7,7 @@ import { NO_DATA, OFF_TOPIC } from "../guard";
 import { handleGeo, type Deps, type Env } from "./handler";
 import { Lexical } from "./lexical";
 import { memoryCounter, resetBurst, takeQuota } from "./limits";
-import { unsupportedNumbers } from "./prompt";
+import { GENERAL_NOTE, answerStart, unsupportedNumbers } from "./prompt";
 import { GeoIndex } from "./retrieval";
 
 const fx = (n: string) => resolve(import.meta.dirname, "__fixtures__", n);
@@ -54,6 +54,13 @@ describe("retrieval on the fixture index", () => {
   it("flags numbers that are not in the sources", () => {
     expect(unsupportedNumbers("Ispod minus 7 stepeni, a doza je 250 ml [1].", "ispod minus sedam stepeni")).toEqual(["250"]);
     expect(unsupportedNumbers("Period 2021-2027 [1].", "za period 2021-2027")).toEqual([]);
+  });
+
+  it("finds where the visible answer starts", () => {
+    expect(answerStart("OPS")).toMatchObject({ ready: false });
+    expect(answerStart("OPSTE_ZNANJE: ")).toMatchObject({ ready: false, general: true });
+    expect(answerStart("OPŠTE_ZNANJE: Da")).toMatchObject({ ready: true, general: true, from: 14 });
+    expect(answerStart("Maslina")).toMatchObject({ ready: true, general: false, from: 0 });
   });
 });
 
@@ -161,6 +168,60 @@ describe("GEO Pages Function handler", () => {
     expect(d.calls).toBe(3);
     const health = await (await handleGeo(new Request("https://geosavjet.pages.dev/geo/health"), e2, {}, d)).json();
     expect(health).toMatchObject({ daily: true, model_service: false });
+  });
+
+  it("marks general-knowledge answers, strips the marker from the stream and keeps only cited sources", async () => {
+    const d = deps(() => geminiSse("OPSTE_", "ZNANJE: Jabuka ", "uspijeva na 400 do 1000 m."));
+    const ev = await events(await handleGeo(ask({ question: "Najbolja nadmorska visina za jabuku?", stream: true }), env, {}, d));
+    expect(ev[0]).toMatchObject({ type: "meta", kind: "general" });
+    expect(ev.filter((e) => e.type === "delta").map((e) => e.t).join("")).toBe("Jabuka uspijeva na 400 do 1000 m.");
+    expect(ev.at(-1)).toMatchObject({ type: "done", kind: "general", refused: false, sources: [], note: GENERAL_NOTE, answer: "Jabuka uspijeva na 400 do 1000 m." });
+  });
+
+  it("treats an answer without any source marker as general knowledge", async () => {
+    const r = await handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, deps(() => geminiSse("Maslina ne voli jak mraz.")));
+    expect(await r.json()).toMatchObject({ kind: "general", sources: [], note: GENERAL_NOTE });
+  });
+
+  it("sends on-topic questions with no matching excerpt to the model instead of refusing", async () => {
+    const d = deps(() => geminiSse("OPSTE_ZNANJE: NDVI je indeks zelenila."));
+    const r = await handleGeo(ask({ question: "Šta je NDVI?" }), env, {}, d);
+    expect(await r.json()).toMatchObject({ kind: "general" });
+    expect(d.calls).toBe(1);
+  });
+
+  it("uses Claude when GEO_PROVIDER=anthropic, with the same limits and no EEA block", async () => {
+    const sent: { url: string; headers: Record<string, string>; body: Record<string, unknown> }[] = [];
+    const claude = (...pieces: string[]) =>
+      new Response(["event: message_start\ndata: {\"type\":\"message_start\",\"message\":{}}\n\n",
+        ...pieces.map((t) => `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } })}\n\n`),
+        "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"}}\n\n", "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"].join(""),
+      { headers: { "content-type": "text/event-stream" } });
+    const d = deps(() => claude("Maslina je ", "osjetljiva na mraz [1]."));
+    d.fetch = (async (url: string, init: RequestInit) => {
+      d.calls++;
+      sent.push({ url, headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) });
+      return claude("Maslina je ", "osjetljiva na mraz [1].");
+    }) as unknown as typeof fetch;
+    const e2: Env = { GEO_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "test-claude" };
+    const res = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }, { "cf-ipcountry": "DE" }), e2, {}, d);
+    expect(await res.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
+    expect(sent[0].url).toBe("https://api.anthropic.com/v1/messages");
+    expect(sent[0].headers["x-api-key"]).toBe("test-claude");
+    expect(sent[0].body).toMatchObject({ model: "claude-haiku-5-5", stream: true });
+    // the Gemini key alone does not switch Claude on
+    const nokey = await handleGeo(ask({ question: "Maslina?" }), { GEO_PROVIDER: "anthropic", GEMINI_API_KEY: "g" }, {}, d);
+    expect(await nokey.json()).toMatchObject({ kind: "nokey" });
+    const health = await (await handleGeo(new Request("https://geosavjet.pages.dev/geo/health"), e2, {}, d)).json();
+    expect(health).toMatchObject({ key: true, provider: "anthropic" });
+  });
+
+  it("maps Claude's overload and auth errors", async () => {
+    const e2: Env = { GEO_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "k" };
+    const busy = await handleGeo(ask({ question: "Maslina i mraz?" }), e2, {}, deps(() => new Response('{"type":"error","error":{"type":"overloaded_error"}}', { status: 529 })));
+    expect(await busy.json()).toMatchObject({ kind: "busy" });
+    const bad = await handleGeo(ask({ question: "Maslina i mraz?" }), e2, {}, deps(() => new Response('{"type":"error","error":{"type":"authentication_error"}}', { status: 401 })));
+    expect(await bad.json()).toMatchObject({ kind: "nokey" });
   });
 
   it("quota counters let questions through when storage fails", async () => {

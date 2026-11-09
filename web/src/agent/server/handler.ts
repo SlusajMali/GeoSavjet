@@ -1,21 +1,27 @@
 // GEO Savjetnik server for Cloudflare Pages Functions (web/functions/geo/[[path]].ts calls handleGeo).
 //   GET  /geo/health  -> { ok, key, retrieval, region }            (cheap, loads nothing)
 //   POST /geo/ask     -> SSE stream (Accept: text/event-stream or {stream:true}) or one JSON answer
-// Chain: method and origin -> keyword router (fixed off-topic line, no model) -> EEA/UK/CH check -> rate limit -> key
-// -> cache -> retrieval on the static index -> Gemini (streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, cited sources,
-// number check. The key is read from the GEMINI_API_KEY secret only; nothing here is sent to the browser except answers.
-import { MAX_QUESTION, NO_DATA, OFF_TOPIC, maskPersonal, normalise, onTopicKeyword, route } from "../guard";
-import { DEFAULT_MODEL, GeminiError, streamGemini } from "./gemini";
+// Chain: method and origin -> keyword router (fixed off-topic line, no model) -> EEA/UK/CH check (Gemini free tier)
+// -> key -> cache -> retrieval on the static index -> quota -> model (Gemini by default, Claude with GEO_PROVIDER=anthropic,
+// streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, "opšte znanje" marking for OPSTE_ZNANJE, cited sources, number
+// check. Keys are read from server secrets only; nothing here is sent to the browser except answers.
+import { MAX_QUESTION, NO_DATA, OFF_TOPIC, maskPersonal, normalise, onTopicKeyword, riskyQuestion, route } from "../guard";
 import {
-  SENTINEL_NONE, SENTINEL_OFF, SYSTEM_PROMPT, buildUserMessage, citedNumbers, groupSources, unsupportedNumbers,
-  type Source, type Turn,
+  GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
+  unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
 import { cacheCounter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type KVLike } from "./limits";
+import { ModelError, pickProvider } from "./provider";
 import { GeoIndex } from "./retrieval";
 
 export interface Env {
+  /** "gemini" (default) or "anthropic" */
+  GEO_PROVIDER?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** Claude: the site owner's own console key with credits (no free tier) */
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_MODEL?: string;
   /** "1" when the project pays for Gemini: lifts the EEA/UK/CH block (free tier terms) */
   GEO_ALLOW_EEA?: string;
   /** quotas, see limits.ts (defaults 20 per visitor per hour, 300 model calls per UTC day, 6 per visitor per minute) */
@@ -43,9 +49,12 @@ export interface Deps {
   counter?: Counter;
 }
 
-export type Kind = "answer" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad";
+export type Kind = "answer" | "general" | "offtopic" | "nodata" | "nokey" | "limit" | "daily" | "busy" | "down" | "region" | "bad";
 
-export const MESSAGES: Record<Exclude<Kind, "answer" | "offtopic" | "nodata">, string> = {
+/** kinds that carry a model answer (everything else is a fixed line) */
+const answered = (k: Kind) => k === "answer" || k === "general";
+
+export const MESSAGES: Record<Exclude<Kind, "answer" | "general" | "offtopic" | "nodata">, string> = {
   nokey: "GEO još nije uključen na ovom sajtu: ključ nije podešen na serveru.",
   limit: "Postavili ste mnogo pitanja u kratkom roku. Pokušajte ponovo za sat vremena.",
   daily: "GEO je za danas iskoristio dnevni limit, pokušajte sutra.",
@@ -59,7 +68,7 @@ export const MESSAGES: Record<Exclude<Kind, "answer" | "offtopic" | "nodata">, s
 /** EU 27 + Iceland, Liechtenstein, Norway + UK + Switzerland (Gemini API terms: only paid services may serve them) */
 const EEA = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekoloska", "opste"]);
-const CACHE_VERSION = "geo-v1";
+const CACHE_VERSION = "geo-v2";
 
 let memory: Counter | null = null;
 const counterFor = (env: Env, deps: Deps): Counter =>
@@ -86,9 +95,9 @@ export async function loadIndexFromAssets(request: Request, env: Env): Promise<G
   return indexPromise;
 }
 
-/** Gemini's own 429: the free daily quota is gone ("daily") or only the per-minute rate ("busy") */
+/** the provider's own 429 / overload: a free daily quota is gone ("daily") or only the per-minute rate ("busy") */
 function upstreamKind(e: unknown): Kind {
-  if (!(e instanceof GeminiError)) return "down";
+  if (!(e instanceof ModelError)) return "down";
   if (e.kind !== "limit") return e.kind;
   return /per[_ ]?day|PerDay|daily/i.test(e.message) ? "daily" : "busy";
 }
@@ -180,16 +189,18 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
 
   const path = url.pathname.replace(/\/+$/, "");
   const country = ((request as unknown as { cf?: { country?: string } }).cf?.country ?? request.headers.get("cf-ipcountry") ?? "").toUpperCase();
-  const blocked = env.GEO_ALLOW_EEA !== "1" && EEA.has(country);
+  const provider = pickProvider(env);
+  // the EEA/UK/CH rule comes from the Gemini free tier terms; a paid Claude key has no such rule
+  const blocked = provider.name === "gemini" && env.GEO_ALLOW_EEA !== "1" && EEA.has(country);
 
   if (path.endsWith("/health")) {
     if (request.method !== "GET") return json(405, { error: "GET only" }, cors);
-    const key = !!env.GEMINI_API_KEY;
+    const key = !!provider.key;
     let daily = false;
     try {
       daily = (await counterFor(env, deps).get(`day:${new Date(deps.now()).toISOString().slice(0, 10)}`)) >= limitConfig(env).dailyCap;
     } catch { /* unknown: assume not */ }
-    return json(200, { ok: true, key, model_service: key && !blocked && !daily, region: !blocked, daily, retrieval: env.AI ? "hybrid" : "bm25" }, cors);
+    return json(200, { ok: true, key, model_service: key && !blocked && !daily, region: !blocked, daily, retrieval: env.AI ? "hybrid" : "bm25", provider: provider.name }, cors);
   }
   if (!path.endsWith("/ask")) return json(404, { error: "unknown endpoint" }, cors);
   if (request.method !== "POST") return json(405, { error: "POST only" }, cors);
@@ -210,18 +221,17 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const wantStream = body.stream === true || (request.headers.get("accept") ?? "").includes("text/event-stream");
 
   const reply = (f: Final, status = 200) => {
-    const payload = { answer: f.answer, sources: f.sources, refused: f.kind !== "answer", kind: f.kind, ...(f.note ? { note: f.note } : {}) };
+    const payload = { answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}) };
     if (!wantStream) return json(status, payload, cors);
     return sse([{ type: "done", ...payload }], cors);
   };
 
   // 1. fixed line for anything clearly outside GEO's scope: no model, no quota, same text every time
   if (route(question) === "offtopic") return reply(fixed("offtopic"));
-  // 2. free-tier terms: no EEA / UK / CH visitors
+  // 2. Gemini free-tier terms: no EEA / UK / CH visitors
   if (blocked) return reply(fixed("region"), 451);
   // 3. no key: say so, the panel shows it calmly
-  const key = env.GEMINI_API_KEY;
-  if (!key) return reply(fixed("nokey"), 503);
+  if (!provider.key) return reply(fixed("nokey"), 503);
 
   // 5. cache (first question of a conversation only; follow-ups depend on the history)
   const cacheKey = !history.length && deps.cache
@@ -243,8 +253,9 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const searchText = lastUser && question.length < 60 ? `${lastUser} ${question}` : question; // short follow-ups ("a za šljivu?")
   const qvec = index.hasVectors ? await embedQuery(env, searchText, index.queryDims) : null;
   const found = index.search(searchText, { k: 4, queryVector: qvec });
-  const topical = onTopicKeyword(searchText) || !!context;
-  if (!found.hits.length) return reply(fixed(topical ? "nodata" : "offtopic"));
+  // on-topic questions always reach the model (it answers from sources, else from general knowledge, marked);
+  // a follow-up in a running conversation too, the model can still say VAN_TEME
+  const topical = onTopicKeyword(searchText) || !!context || history.length > 0;
   if (!found.evidence && !topical) return reply(fixed("offtopic"));
 
   // 7. quotas, counted only for questions that will really reach the model
@@ -257,25 +268,29 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const { sources, blocks } = groupSources(found.hits);
   const user = buildUserMessage({ question, section, context, history, blocks });
   const evidenceText = blocks.join("\n") + "\n" + JSON.stringify(context ?? {});
-  const model = env.GEMINI_MODEL || DEFAULT_MODEL;
-
   const finish = (text: string): Final => {
-    const t = text.trim();
-    if (!t || t.startsWith(SENTINEL_NONE)) return fixed("nodata");
-    if (t.startsWith(SENTINEL_OFF) || t.includes(SENTINEL_OFF)) return fixed("offtopic");
+    const raw = text.trim();
+    if (!raw || raw.startsWith(SENTINEL_NONE)) return fixed("nodata");
+    if (raw.startsWith(SENTINEL_OFF) || raw.includes(SENTINEL_OFF)) return fixed("offtopic");
+    const start = answerStart(raw);
+    const t = raw.slice(start.from).trim();
+    if (!t) return fixed("nodata");
     const cited = citedNumbers(t).filter((n) => n >= 1 && n <= sources.length);
-    const used = cited.length ? cited.map((n) => sources[n - 1]) : sources;
+    // marked by the model, or no source cited at all: general knowledge, said so under the answer
+    if (start.general || !cited.length) {
+      return { kind: "general", answer: t.replace(/\[\d{1,2}\]/g, (m) => (cited.includes(Number(m.slice(1, -1))) ? m : "")), sources: cited.map((n) => sources[n - 1]), note: GENERAL_NOTE };
+    }
     const odd = unsupportedNumbers(t, evidenceText);
-    return { kind: "answer", answer: t, sources: used, ...(odd.length ? { note: "Provjerite brojeve u izvoru: neki broj iz odgovora ne piše doslovno u izvodima." } : {}) };
+    return { kind: "answer", answer: t, sources: cited.map((n) => sources[n - 1]), ...(odd.length ? { note: "Provjerite brojeve u izvoru: neki broj iz odgovora ne piše doslovno u izvodima." } : {}) };
   };
   const remember = (f: Final) => {
-    if (cacheKey && f.kind === "answer") {
+    if (cacheKey && answered(f.kind)) {
       const p = deps.cache!.put(cacheKey, new Response(JSON.stringify(f), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } })).catch(() => undefined);
       ctx.waitUntil ? ctx.waitUntil(p) : void p;
     }
   };
 
-  const gen = streamGemini({ key, model, system: SYSTEM_PROMPT, user, fetch: deps.fetch });
+  const gen = provider.stream({ system: systemPrompt(riskyQuestion(question)), user, fetch: deps.fetch });
 
   if (!wantStream) {
     let text = "";
@@ -299,26 +314,26 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     async start(controller) {
       const send = (o: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
       let text = "";
-      let flushed = 0;
-      const sentinelPossible = () => {
-        const t = text.trimStart();
-        return SENTINEL_OFF.startsWith(t.slice(0, SENTINEL_OFF.length)) || SENTINEL_NONE.startsWith(t.slice(0, SENTINEL_NONE.length));
-      };
+      let flushed = -1; // -1: nothing sent yet, the start may still be a sentinel
       try {
         for await (const c of gen) {
           if (c.blocked) { text = SENTINEL_OFF; break; }
           text += c.text;
           const t = text.trimStart();
           if (t.startsWith(SENTINEL_OFF) || t.startsWith(SENTINEL_NONE)) break;
-          if (flushed === 0 && t.length < SENTINEL_NONE.length && sentinelPossible()) continue;
-          const lead = text.length - t.length;
-          const from = Math.max(flushed, lead);
-          if (text.length > from) { send({ type: "delta", t: text.slice(from) }); flushed = text.length; }
+          if (flushed < 0) {
+            const start = answerStart(text);
+            if (!start.ready) continue;
+            // the panel can show the "opšte znanje" badge while the text is still arriving
+            if (start.general) send({ type: "meta", kind: "general" });
+            flushed = start.from;
+          }
+          if (text.length > flushed) { send({ type: "delta", t: text.slice(flushed) }); flushed = text.length; }
         }
         const f = finish(text);
         remember(f);
         // fixed lines and a sentinel that slipped through replace whatever was shown
-        send({ type: "done", answer: f.answer, sources: f.sources, refused: f.kind !== "answer", kind: f.kind, ...(f.note ? { note: f.note } : {}) });
+        send({ type: "done", answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}) });
       } catch (e) {
         const kind = upstreamKind(e);
         send({ type: "error", kind, answer: fixed(kind).answer, refused: true });

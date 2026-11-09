@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createGeoClient, readStream, toReply } from "./geo";
-import { NO_DATA, OFF_TOPIC } from "./guard";
+import { NO_DATA, NO_DATA_LEGACY, OFF_TOPIC } from "./guard";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const sse = (events: unknown[]) =>
@@ -27,6 +27,18 @@ describe("GEO client", () => {
     const a = await geo.ask({ question: "Mraz i maslina?", section: "poljoprivreda" }, (t) => seen.push(t));
     expect(seen).toEqual(["Maslina ", "Maslina strada na mrazu [1]."]);
     expect(a).toEqual({ kind: "answer", answer: "Maslina strada na mrazu [1].", sources: [{ n: 1, title: "FAO" }] });
+  });
+
+  it("reports a general-knowledge answer early and keeps its note", async () => {
+    const kinds: string[] = [];
+    const geo = createGeoClient("/geo", (async () => sse([
+      { type: "meta", kind: "general" }, { type: "delta", t: "Jabuka voli umjerenu klimu." },
+      { type: "done", kind: "general", answer: "Jabuka voli umjerenu klimu.", sources: [], note: "Ovo je opšte znanje." },
+    ])) as unknown as typeof fetch);
+    const a = await geo.ask({ question: "Jabuka visina?", section: "poljoprivreda" }, undefined, undefined, (k) => kinds.push(k));
+    expect(kinds).toEqual(["general"]);
+    expect(a).toMatchObject({ kind: "general", note: "Ovo je opšte znanje." });
+    expect(toReply({ answer: NO_DATA_LEGACY }).kind).toBe("nodata");
   });
 
   it("an SSE error event becomes a typed reply", async () => {

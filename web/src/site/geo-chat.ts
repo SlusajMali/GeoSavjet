@@ -77,7 +77,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   const scrim = el("div", "gx-scrim", { "aria-hidden": "true" });
 
   const title = el("h2", "", { id: "gx-title" }, "GEO Savjetnik");
-  const sub = el("p", "gx-sub", {}, "Odgovara samo iz dokumenata s izvorom");
+  const sub = el("p", "gx-sub", {}, "Odgovara iz izvora, a kad ih nema, iz opšteg znanja i to kaže");
   const btnChats = el("button", "gx-hb", { type: "button", "aria-pressed": "false" }, "Razgovori");
   const btnNew = el("button", "gx-hb", { type: "button" }, "Novi");
   const btnClose = el("button", "gx-hb gx-close", { type: "button", "aria-label": "Zatvori GEO Savjetnik" }, "Zatvori");
@@ -168,7 +168,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     art.innerHTML = sat(copy.sec);
     const ul = el("ul", "gx-starters", { "aria-label": "Početna pitanja" });
     starters.forEach((s, i) => {
-      const b = el("button", "", { type: "button" }, el("span", "gx-starter-n", {}, String(i + 1).padStart(2, "0")), el("span", "", {}, s.q));
+      const b = el("button", "", { type: "button", style: `--i:${i}` }, s.q);
       b.disabled = !s.local && !canType(state);
       b.addEventListener("click", () => void ask(s.q, s.local));
       ul.append(el("li", "", {}, b));
@@ -261,7 +261,9 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     if (route(question) === "offtopic") { finish({ kind: "offtopic", answer: OFF_TOPIC }); return; }
 
     // placeholder message that turns into the answer as text arrives
-    const wait = el("article", "gx-m is-geo is-new is-waiting", { "aria-busy": "true" }, el("div", "gx-text", {}, el("p", "gx-wait", {}, "GEO traži u izvorima")));
+    const dots = el("span", "gx-dots", { "aria-hidden": "true" }, el("i"), el("i"), el("i"));
+    const wait = el("article", "gx-m is-geo is-new is-waiting", { "aria-busy": "true" },
+      el("div", "gx-text", {}, el("p", "gx-wait", {}, dots, el("span", "gx-wait-t", {}, "GEO traži u izvorima"))));
     log.append(wait);
     scrollEnd();
     const body = wait.querySelector<HTMLElement>(".gx-text")!;
@@ -279,11 +281,14 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     const reply = await client.ask({ question: um.text, section: opts.section, context: getContext(), history }, (t) => {
       pending = t;
       if (!frame) frame = requestAnimationFrame(paintDelta);
-    }, abort.signal);
+    }, abort.signal, (kind) => {
+      // the answer leans on general knowledge: show the badge while the text is still arriving
+      if (kind === "general" && !wait.querySelector(".gx-tag")) { wait.dataset.kind = "general"; wait.prepend(el("span", "gx-tag", {}, KIND_LABEL.general ?? "")); }
+    });
     cancelAnimationFrame(frame);
     abort = null;
     // a JSON answer (the local FastAPI backend) arrives whole: reveal it word by word, like a streamed one
-    if (!pending && reply.kind === "answer" && !reducedMotion()) await typeOut(wait, body, reply.answer);
+    if (!pending && (reply.kind === "answer" || reply.kind === "general") && !reducedMotion()) await typeOut(wait, body, reply.answer);
     finish({ kind: reply.kind, answer: reply.answer, sources: reply.sources, note: reply.note }, wait);
   }
 
