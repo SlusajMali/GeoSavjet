@@ -89,7 +89,7 @@ body.eko{
 #pre .pc i{font-style:normal;color:var(--moss)}
 #pre.fade .pl,#pre.fade .pc{opacity:0}
 #pre.go{transform:translateY(-100%)}
-.bare .slide,.bare .band,.bare .prog{visibility:hidden!important}
+.bare .slide,.bare .band,.bare .prog,.bare .eko-geo{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.l{transform:none!important;transition:none!important}#pre{display:none}}
 .bgl{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--photo-a,.96);}
 .bg1{position:absolute;inset:0;opacity:0;visibility:hidden}
@@ -112,8 +112,18 @@ body.eko{
 .slide:not(.on) .panel>*:not(h2){opacity:0;transform:none}
 .slide.on .panel>*:not(h2){opacity:1;transform:none;transition:opacity .45s cubic-bezier(.23,1,.32,1) .16s}
 .slide.on .panel>*:nth-child(n){transition-delay:.16s}
-.geo-slot{position:absolute;z-index:180;left:-6px;top:84px;width:120px}
-.geo-slot svg{width:100%;height:auto;display:block}
+/* GEO, bottom-left window corner (outside the scaled stage, so it hugs the real corner at every window size): the satellite in the
+   Ekološka colours plus a short label on a slanted forest slab, the same cut as the slide panels. One button, opens the GEO panel. */
+.eko-geo{position:fixed;left:8px;bottom:8px;z-index:180;display:flex;align-items:flex-end;gap:0;padding:0;background:none;border:0;cursor:pointer;
+  color:var(--cream);-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.eko-geo-sat{display:block;width:104px;flex:none;position:relative;z-index:1}
+.eko-geo-sat svg{width:100%;height:auto;display:block;cursor:pointer}
+.eko-geo-t{margin:0 0 6px -14px;padding:9px 30px 9px 22px;background:var(--forest);font:600 12.5px/1 var(--font-body);letter-spacing:.22em;text-transform:uppercase;
+  white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:background-color .16s ease}
+.eko-geo:active{transform:scale(.97)}
+.eko-geo:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+@media (hover:hover) and (pointer:fine){.eko-geo:hover .eko-geo-t{background:var(--burg)}}
+@media (prefers-reduced-motion:reduce){.eko-geo,.eko-geo-t{transition:none}.eko-geo:active{transform:none}}
 .sheet path.skl{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 1.8s cubic-bezier(.6,0,.2,1)}
 .on .sheet path.skl{stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){.sheet path.skl{stroke-dashoffset:0;transition:none}}
@@ -141,4 +151,4 @@ body.eko.m .sheet{left:12px;right:auto;top:100px;width:560px;transform-origin:0 
 body.eko.m .mq{top:112px}
 body.eko.m .mt{font-size:52px;gap:26px}
 body.eko.m .mt i{width:14px;height:14px}
-body.eko.m .geo-slot,body.eko.m .scue{display:none}
+body.eko.m .eko-geo,body.eko.m .scue{display:none}

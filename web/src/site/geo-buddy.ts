@@ -1,11 +1,12 @@
-// GEO as a free-flying buddy: a spring-driven body that either follows the pointer with a little lag ("follow", the 404 page) or keeps
-// its distance and drifts away from it ("shy", the landing's crop screen). In both modes the eyes look at the pointer, and a fast pointer
-// that runs into GEO makes it dizzy for about 1.5 s (spiral eyes, a wobble, a push in the pointer's direction).
+// GEO as a free-flying buddy: a spring-driven body that follows the pointer with a little lag ("follow"), keeps its distance and drifts
+// away from it ("shy", the landing's crop screen), or stays at home and only leans a little towards a nearby pointer ("calm", the 404).
+// In every mode the eyes look at the pointer, and a fast pointer that runs into GEO makes it dizzy for about 1.5 s (spiral eyes, a
+// wobble, a push in the pointer's direction).
 // No loop of its own: the page calls step() from the rAF loop it already has (planet.ts on the landing, runBuddy() on the 404).
 // Pointer behaviour runs only on devices with a fine, hovering pointer; reduced motion keeps GEO still and the spirals static.
 import { geoSvg } from "./geo";
 
-export type BuddyMode = "follow" | "shy";
+export type BuddyMode = "follow" | "shy" | "calm";
 
 export interface BuddyOptions {
   mode: BuddyMode;
@@ -13,8 +14,10 @@ export interface BuddyOptions {
   sec?: string;
   /** visual width of the satellite in px (the hit radius scales with it) */
   size?: number;
-  /** where GEO rests: "follow" uses the first point when the pointer is away, "shy" picks the point farthest from the pointer */
+  /** where GEO rests: "follow" and "calm" use the first point, "shy" picks the point farthest from the pointer */
   home: () => { x: number; y: number }[];
+  /** pointer speed in px/s that counts as a bump (default 160; the calm 404 GEO wants a real swipe) */
+  bumpSpeed?: number;
 }
 
 export interface GeoBuddy {
@@ -37,6 +40,10 @@ export interface GeoBuddy {
   look(): void;
   /** true while something still moves (the 404 loop sleeps otherwise) */
   busy(): boolean;
+  /** a nudge from a click: a small hop and a wobble, stronger with `power` (1 to 3) */
+  poke(power: number): void;
+  /** frozen: step() does nothing and busy() is false, so a page animation can own GEO for a while */
+  freeze(on: boolean): void;
   dispose(): void;
 }
 
@@ -48,6 +55,14 @@ export function springStep(x: number, v: number, target: number, k: number, c: n
   const a = k * (target - x) - c * v;
   const nv = v + a * dt;
   return [x + nv * dt, nv];
+}
+
+/** Calm mode: home, plus a lean of at most `reach` px towards a pointer that is closer than `radius`. Exported for tests. */
+export function calmTarget(h: { x: number; y: number }, px: number, py: number, reach: number, radius: number): { x: number; y: number } {
+  const dx = px - h.x, dy = py - h.y, d = Math.hypot(dx, dy);
+  if (d < 1 || d >= radius) return { x: h.x, y: h.y };
+  const k = (1 - d / radius) * reach;
+  return { x: h.x + (dx / d) * k, y: h.y + (dy / d) * k };
 }
 
 /** Does a pointer moving at (vx, vy) px/s hit a body at distance d? Exported for tests. */
@@ -87,13 +102,14 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
   const h0 = opts.home()[0] ?? { x: innerWidth / 2, y: innerHeight / 2 };
   let x = h0.x, y = h0.y, vx = 0, vy = 0, rot = 0, wob = 0;
   let dizzyUntil = 0, coolUntil = 0, homeIdx = 0, t = 0;
-  let lx = 0, ly = 0, wasDizzy = false, tx = x, ty = y;
+  let lx = 0, ly = 0, wasDizzy = false, tx = x, ty = y, frozen = false;
   const hitR = size * 0.42; // body plus the inner half of the wings
 
   function target(): { x: number; y: number } {
     const homes = opts.home();
     if (!homes.length) return { x, y };
     if (!pin || !interactive()) return homes[Math.min(homeIdx, homes.length - 1)] ?? homes[0];
+    if (opts.mode === "calm") return calmTarget(homes[0], px, py, size * 0.14, size * 2.6);
     if (opts.mode === "follow") {
       // trail the pointer at a fixed distance, on the side GEO already is (so it never sits under the cursor)
       let dx = x - px, dy = y - py;
@@ -122,6 +138,7 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
     get dizzy() { return performance.now() < dizzyUntil; },
     place(nx, ny) { x = nx; y = ny; vx = vy = 0; },
     step(dt, live = true) {
+      if (frozen) return;
       dt = Math.min(dt, 0.05);
       t += dt;
       const now = performance.now();
@@ -136,15 +153,15 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
       if (now - pt > 110) { pvx = 0; pvy = 0; }
       const tg = target();
       tx = tg.x; ty = tg.y;
-      // follow: a lively spring with some lag; shy: a slow, heavily damped drift
-      const k = opts.mode === "follow" ? 24 : 7;
-      const c = opts.mode === "follow" ? 2 * Math.sqrt(k) * 0.62 : 2 * Math.sqrt(k) * 0.95;
+      // follow: a lively spring with some lag; shy: a slow, heavily damped drift; calm: a soft spring that settles without overshoot
+      const k = opts.mode === "follow" ? 24 : opts.mode === "calm" ? 14 : 7;
+      const c = 2 * Math.sqrt(k) * (opts.mode === "follow" ? 0.62 : opts.mode === "calm" ? 0.8 : 0.95);
       [x, vx] = springStep(x, vx, tg.x, k, c, dt);
       [y, vy] = springStep(y, vy, tg.y, k, c, dt);
 
       if (live && pin && interactive() && now > coolUntil) {
         const d = Math.hypot(px - x, py - y);
-        if (isBump(d, pvx, pvy, hitR)) {
+        if (isBump(d, pvx, pvy, hitR, opts.bumpSpeed)) {
           dizzyUntil = now + DIZZY_MS; coolUntil = dizzyUntil + COOLDOWN_MS;
           // the push carries the pointer's direction, capped so GEO never leaves the screen in one go
           const s = Math.min(1, 900 / (Math.hypot(pvx, pvy) || 1)) * 0.75;
@@ -163,6 +180,7 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
       rot = lean + Math.sin(t * 13) * 12 * wob * wob;
     },
     look() {
+      if (frozen) return; // a page animation owns the face while frozen
       // eyes: the same small offsets geo.ts uses (at most 7 px across, 5 px down in SVG units), from known positions, no layout read
       let nx = 0, ny = 0;
       if (pin && fine.matches) {
@@ -181,7 +199,19 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${rot.toFixed(2)}deg)`;
       buddy.look();
     },
+    poke(power) {
+      if (frozen || rm.matches) return;
+      const p = Math.max(1, Math.min(3, power));
+      vy -= 150 * p;
+      vx += (Math.random() < 0.5 ? -1 : 1) * 60 * p;
+      wob = Math.min(1, 0.35 * p);
+    },
+    freeze(on) {
+      frozen = on;
+      if (!on) { vx = vy = 0; wob = 0; }
+    },
     busy() {
+      if (frozen) return false;
       const moving = pin && performance.now() - pt < 150;
       return moving || Math.hypot(tx - x, ty - y) > 0.5 || Math.hypot(vx, vy) > 2 || wob > 0 || buddy.dizzy;
     },
@@ -194,8 +224,9 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
   return buddy;
 }
 
-/** Drives a buddy with its own rAF loop (pages without another loop, such as the 404). Sleeps while nothing moves and while the tab is hidden. */
-export function runBuddy(b: GeoBuddy): () => void {
+/** Drives a buddy with its own rAF loop (pages without another loop, such as the 404). Sleeps while nothing moves and while the tab is hidden.
+ *  Returns `wake` (call it after poke() or freeze(false)) and `stop`. */
+export function runBuddy(b: GeoBuddy): { wake: () => void; stop: () => void } {
   let raf = 0, last = 0, dead = false;
   const tick = (now: number) => {
     raf = 0;
@@ -213,11 +244,14 @@ export function runBuddy(b: GeoBuddy): () => void {
   document.addEventListener("visibilitychange", wake);
   b.render();
   wake();
-  return () => {
-    dead = true;
-    cancelAnimationFrame(raf);
-    removeEventListener("pointermove", wake);
-    removeEventListener("resize", wake);
-    document.removeEventListener("visibilitychange", wake);
+  return {
+    wake,
+    stop: () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+      removeEventListener("pointermove", wake);
+      removeEventListener("resize", wake);
+      document.removeEventListener("visibilitychange", wake);
+    },
   };
 }
