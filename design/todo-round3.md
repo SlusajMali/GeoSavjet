@@ -77,3 +77,12 @@ In progress / open:
 - Decisions for Vasilije: keep sparkle burst? (NEVER list bans sparkle icons); delete his old unused crop photos web/public/img/crop_{vinova,maslina,kruska,dunja}.jpg?; replace low-res crop_breskva.jpg (250x170); old .sitefoot rules in site.css unused (delete); web/public/legal.css unused (delete).
 - He deleted opis_projekta_udg.md and teacher_forms_answers.md himself (sent to professors), and renamed the three source folders; his CV and motivation letter sit in Layouts_pallets_designs (must not reach GitHub).
 - Deploy prep when he says the site is done: un-ignore web/public/data/suitability, README, DATA.md, .nvmrc, GEO limits, then guide him step by step (Cloudflare + GitHub accounts).
+
+## Round 5 (2026-11-09) done and committed
+- c87e557 removed used-up design source folders (refs kept in design/refs), unused crop photos and public/legal.css; .dev.vars ignored.
+- 20b8224 distinct texts for best places.
+- eaf6361 deploy prep: suitability data committed (87 MB, largest file 6.1 MB), README.md, DATA.md, .nvmrc (Node 24), licences list on uslovi.html, monthly refresh paused, design/deploy-guide.md, host geosavjet.pages.dev everywhere.
+- 312b15a GEO chat (web/src/site/geo-chat.ts, geo-hook.ts) + Cloudflare Function web/functions/geo with Gemini, static index web/public/geo, limits GEO_PER_IP_PER_MIN 6 / GEO_PER_IP_PER_HOUR 20 / GEO_DAILY_CAP 300, EEA guard (Gemini free tier not allowed for EU/EEA/UK/CH users), privacy text; Poslovna/Solarni teasers open the panel.
+- ac73fe2 GEO buddy (404 follow + dizzy spirals, landing park + best-municipality tip from web/public/data/suitability/best.json, rebuild with `node web/scripts/best-areas.ts` after any suitability rebuild), 404 heading fits, smaller sparkles.
+State: tsc clean, vitest 299 passed 1 skipped, build ok, backend pytest 98.
+Next: Vasilije puts GEMINI_API_KEY in web/.dev.vars, test `npx wrangler pages dev dist` (real Gemini never tested), tune buddy spring/hit radius and spiral line weight in a real browser, check "provjeriti" licences in README/uslovi, fill team names in README, then deploy per design/deploy-guide.md. Voda extra series still stalled.
