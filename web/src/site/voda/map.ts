@@ -72,10 +72,15 @@ export function bboxOf(f: MuniFeature): [number, number, number, number] {
   walk(f.geometry.coordinates);
   return [a, b, c, d];
 }
-function polyBox(g: GeoJSON.Polygon): [number, number, number, number] {
+// the sea strips are MultiPolygons although the type says Polygon: take the outer ring of every part, or fitBounds gets NaN
+function polyBox(g: GeoJSON.Polygon | GeoJSON.MultiPolygon): [number, number, number, number] | null {
   let a = 180, b = 90, c = -180, d = -90;
-  for (const [lon, lat] of g.coordinates[0]) { a = Math.min(a, lon); c = Math.max(c, lon); b = Math.min(b, lat); d = Math.max(d, lat); }
-  return [a, b, c, d];
+  const rings = g.type === "MultiPolygon" ? g.coordinates.map((p) => p[0] ?? []) : [g.coordinates[0] ?? []];
+  for (const ring of rings) for (const [lon, lat] of ring) {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    a = Math.min(a, lon); c = Math.max(c, lon); b = Math.min(b, lat); d = Math.max(d, lat);
+  }
+  return a <= c && b <= d ? [a, b, c, d] : null;
 }
 const standingExpr = ["match", ["get", "s"], "znatno_nize", STANDING_COLOUR.znatno_nize, "nize", STANDING_COLOUR.nize, "uobicajeno", STANDING_COLOUR.uobicajeno, "vise", STANDING_COLOUR.vise, "znatno_vise", STANDING_COLOUR.znatno_vise, STANDING_COLOUR.nema_poredenja] as unknown as string;
 
@@ -388,7 +393,9 @@ export class WaterMap {
     const b = this.polys.get(id);
     if (!b) return;
     if (b.bb) return this.fit(b.bb);
-    if (b.geometry) this.fit(polyBox(b.geometry), b.type === "sea" ? 11 : b.area_km2 > 20 ? 10 : 12.5);
+    const box = b.geometry ? polyBox(b.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon) : null;
+    if (box) this.fit(box, b.type === "sea" ? 11 : b.area_km2 > 20 ? 10 : 12.5);
+    else if (Number.isFinite(b.centre?.[0]) && Number.isFinite(b.centre?.[1])) this.map.flyTo({ center: b.centre, zoom: 10, duration: reduced() ? 0 : 1100, essential: false });
   }
   selectRiver(name: string, bb?: [number, number, number, number]) {
     this.map.setFilter("rivers-hl", ["==", ["get", "n"], name] as never);
