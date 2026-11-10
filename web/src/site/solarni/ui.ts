@@ -108,7 +108,7 @@ function sliderHtml(d: SliderDef, k: Constraints): string {
 /** The map layers a user can switch on, with the honest label of each. */
 const LAYER_ROWS: Array<{ key: keyof Overlays; t: string; chip: "real" | "est"; chipT: string; note: string }> = [
   { key: "yield", t: "Prinos, ćelije od 100 m", chip: "est", chipT: "procjena", note: "Model prinosa, prozirno preko podloge" },
-  { key: "lit", t: "Ćelije koje ispunjavaju uslove", chip: "real", chipT: "stvarni podaci", note: "Nagib, visina, zemljište i prinos po ćeliji" },
+  { key: "lit", t: "Ćelije koje ispunjavaju uslove", chip: "est", chipT: "procjena", note: "Nagib, visina i zemljište iz stvarnih slojeva, prinos iz modela" },
   { key: "borders", t: "Granice opština", chip: "real", chipT: "stvarni podaci", note: "geoBoundaries" },
   { key: "cover", t: "Vrsta zemljišta", chip: "real", chipT: "stvarni podaci", note: "ESA WorldCover 10 m, prikazano na 100 m" },
   { key: "slope", t: "Nagib terena", chip: "real", chipT: "stvarni podaci", note: "Copernicus DEM, svjetlije je strmije" },
@@ -360,7 +360,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const n = ev.matching.length;
     const verb = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "ispunjavaju" : "ispunjava";
     $("mapbar").innerHTML = n
-      ? `Uslove ${verb} <b class="mono" data-n="${n}">${thou(n)}</b> od ${thou(inMuni)} ${hexGen(inMuni)}, oko ${thou(ha)} ha${litHa ? `, od toga ${thou(litHa)} ha ćelija od 100 m` : ""} <i class="chip real">stvarni podaci</i>`
+      ? `Uslove ${verb} <b class="mono" data-n="${n}">${thou(n)}</b> od ${thou(inMuni)} ${hexGen(inMuni)}, oko ${thou(ha)} ha${litHa ? `, od toga ${thou(litHa)} ha ćelija od 100 m` : ""} <i class="chip est">procjena</i>`
       : `Uslove ne ispunjava nijedan od ${thou(inMuni)} ${hexGen(inMuni)}`;
     countUp($("mapbar"));
   }
@@ -417,14 +417,14 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const rows = list.length
       ? list
           .map(
-            (s, i) => `<li><button type="button" data-place="${s.id}" class="pl-row${s.id === selectedId ? " on" : ""}"><span class="rk">${i + 1}</span><span class="pl-n"><b>${esc(shortName(s))}</b><i>${esc(names[s.muni])}</i></span><span class="pl-v mono"><span data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</span><small>kWh po kWp</small></span></button></li>`,
+            (s, i) => `<li><button type="button" data-place="${s.id}" class="pl-row${s.id === selectedId ? " on" : ""}"><span class="rk">${i + 1}</span><span class="pl-n"><b title="${esc(shortName(s))}">${esc(shortName(s))}</b><i title="${esc(names[s.muni])}">${esc(names[s.muni])}</i></span><span class="pl-v mono"><span data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</span><small>kWh po kWp</small></span></button></li>`,
           )
           .join("")
-      : `<li class="pl-none">Za ${esc(scope)} nijedno mjesto ne ispunjava uslove.</li>`;
+      : `<li class="pl-none">${scopeIdx === null ? "U cijeloj Crnoj Gori" : `U opštini ${esc(names[scopeIdx])}`} nijedno mjesto ne ispunjava uslove.</li>`;
     const html = `<div class="mi"><div class="mi-g">${iconSvg(icon, slug)}<b class="mi-n mono">${names.length}</b></div>
       <div class="mi-t"><b>opštine</b><span>${preview ? "pregled, " : ""}${esc(scope)}</span></div></div>
       <ol class="pl-list" aria-label="Tri predložena mjesta">${rows}</ol>
-      <p class="meta"><span class="chip est">procjena</span> ${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>`;
+      ${list.length ? `<p class="meta"><span class="chip est">procjena</span> ${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
     const el = $("places");
     if (el.dataset.h !== html) {
       el.dataset.h = html;
@@ -438,8 +438,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const v = data.validation.validation_summary;
     $("pvgis").innerHTML = `<div class="pv-top">${ringSvg(v.mae_kwh_pct, `${dec(v.mae_kwh_pct)} %`, `Prosječno odstupanje od PVGIS-a je ${dec(v.mae_kwh_pct)} posto`)}
       <div><h3 class="col-h">Prema PVGIS-u</h3><p class="meta"><b>Prosječna razlika ${dec(v.mae_kwh_pct)} %</b> na ${v.n} mjesta koja nismo koristili za podešavanje, najveća ${dec(v.max_abs_err_kwh_pct)} %.</p>
-      <span class="chip real">stvarni podaci</span></div></div>
-      <div class="pv-mini">${validationMiniSvg(data.validation)}</div>
+      <span class="chip est">procjena</span></div></div>
+      <div class="pv-mini"><span class="pv-ax mono" aria-hidden="true">+10 %</span>${validationMiniSvg(data.validation)}<span class="pv-ax mono" aria-hidden="true">-10 %</span></div>
       <p class="meta">Svaka crta je jedno od ${v.n} mjesta, iznad nule je naš model viši od PVGIS-a. PVGIS je i sam model, a ne mjerenje.</p>`;
   }
 
@@ -581,7 +581,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       const opt = p.opt
         ? `<p class="pp-m">Najbolji položaj panela ovdje: nagib <b class="mono">${p.opt.angle}°</b>, ${Math.abs(p.opt.aspect) < 5 ? "prema jugu" : `${Math.abs(p.opt.aspect)}° od juga`}, <b class="mono">${thou(p.opt.yearKwh)}</b> kWh po kWp godišnje.</p>`
         : "";
-      body = `<p class="pp-big"><b class="mono">${thou(r.yearKwh)}</b> kWh po kWp godišnje <span class="chip real">stvarni podaci</span></p>
+      body = `<p class="pp-big"><b class="mono">${thou(r.yearKwh)}</b> kWh po kWp godišnje <span class="chip est">procjena, PVGIS</span></p>
         <p class="pp-m">PVGIS ${esc(r.db)}, godine ${r.years}. Zračenje na ravan panela ${thou(r.irradiation)} kWh po m².</p>${cmp}${opt}<div class="pp-chart">${monthsMiniSvg(r.monthly)}</div>`;
     } else {
       const near = nearestPlace(p.lat, p.lon);

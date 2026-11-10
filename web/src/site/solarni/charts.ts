@@ -163,7 +163,8 @@ export function ringSvg(pct: number, centre: string, aria: string): string {
     <text x="60" y="66" text-anchor="middle" class="ring-n">${centre}</text></svg>`;
 }
 
-/** Ten places as ten short vertical bars around the zero line (difference from PVGIS, range plus and minus 10 percent). Names are in the tooltips. */
+/** Ten places as ten short vertical bars around the zero line (difference from PVGIS, range plus and minus 10 percent). Names are in the tooltips.
+ *  The +10 % and -10 % labels are HTML next to the chart (ui.ts), so they keep a readable size when the chart is scaled down. */
 export function validationMiniSvg(v: Validation): string {
   const rows = v.validation, w = 300, h = 96, mid = 48, bw = 18, gap = (w - rows.length * bw) / (rows.length + 1);
   const sy = (e: number) => (Math.max(-10, Math.min(10, e)) / 10) * 40;
@@ -175,7 +176,7 @@ export function validationMiniSvg(v: Validation): string {
     .join("");
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Razlika naše procjene od PVGIS-a na ${rows.length} mjesta" focusable="false">
     <line x1="0" x2="${w}" y1="${mid - 40}" y2="${mid - 40}" class="ax"/><line x1="0" x2="${w}" y1="${mid + 40}" y2="${mid + 40}" class="ax"/><line x1="0" x2="${w}" y1="${mid}" y2="${mid}" class="hz"/>
-    ${bars}<text x="2" y="9" class="tx">+10 %</text><text x="2" y="${h - 2}" class="tx">-10 %</text></svg>`;
+    ${bars}</svg>`;
 }
 
 /** Twelve monthly values (kWh per kWp) as small bars with one-letter month labels, for the click popup. */

@@ -38,6 +38,7 @@
 .sol .note.mono,.sol .tmp{font-size:12px;color:var(--muted);letter-spacing:.02em}
 .sol .tmp{display:block;margin-top:6px;font-weight:500}
 .sol ul,.sol ol{list-style:none}
+.sol .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* per-letter blur-up headings */
 .wd{display:inline-block;white-space:nowrap}
@@ -66,7 +67,7 @@
 .pl-res .col-sel{left:var(--ax,22px);top:var(--ay,0);width:var(--aw,300px);max-height:calc(100% - var(--ay,0px) - 18px)}
 .pl-res .col-places{left:var(--bx,0);top:var(--by,0);width:calc((var(--bw,500px) - 26px)*.5);max-height:calc(100% - var(--by,0px) - 18px)}
 .pl-res .col-pv{left:calc(var(--bx,0) + (var(--bw,500px) - 26px)*.5 + 26px);top:var(--by,0);width:calc((var(--bw,500px) - 26px)*.5);max-height:calc(100% - var(--by,0px) - 18px)}
-.pl-geo .pl-in{left:16px;bottom:0;top:22%;right:auto;width:var(--gw,260px);color:var(--sol-geo-ink);display:flex;align-items:center;justify-content:center;--geo-size:156px;--geo-title:19px;--geo-text:14px}
+.pl-geo .pl-in{left:16px;bottom:14px;top:12%;right:auto;width:var(--gw,260px);color:var(--sol-geo-ink);display:flex;align-items:center;justify-content:center;--geo-size:118px;--geo-title:19px;--geo-text:14px}
 
 /* ---------- map chrome ---------- */
 .mc{position:absolute;z-index:3}
@@ -150,7 +151,9 @@
 .ctl{margin-top:12px;margin-left:calc(var(--cx,0px) - var(--tx,0px));display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-items:end}
 .ctl .fm{grid-column:1;margin:0}
 .ctl .actions{grid-column:2;grid-row:1;margin:0;display:flex;gap:8px;justify-content:flex-start}
-.ctl .actions .btn{padding:10px 14px;font-size:14px}
+.ctl .actions .btn{padding:10px 14px;font-size:14px;display:grid;place-items:center;text-align:center}
+.ctl #more{flex:none;white-space:nowrap}
+.ctl>h3,.ctl>.note{grid-column:1/-1;margin:0}
 .ctl .sls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
 .ctl .sl{margin-bottom:6px}
 .ctl .sl small{display:none}
@@ -197,8 +200,9 @@
 .ring-v{fill:none;stroke:var(--sun);stroke-width:12;stroke-linecap:butt}
 .ring-n{fill:var(--ink);font:600 21px var(--mono)}
 .pv-top .meta{margin-top:0}
-.pv-top .chip{margin-top:6px;padding:4px 6px;font-size:12px}
-.pv-mini{margin-top:10px}
+.pv-top .chip{margin-top:6px;padding:4px 6px;font-size:12px;white-space:nowrap}
+.pv-mini{margin-top:10px;display:grid;gap:2px}
+.pv-ax{font-size:12px;color:var(--muted);line-height:1}
 .pv-mini svg{display:block;width:100%;height:auto}
 .pv-mini .bar{fill:var(--sol-bar)}
 
@@ -257,8 +261,8 @@ svg .bar.pk{fill:var(--sun)}
 #sundot rect{fill:var(--melon);stroke:var(--night);stroke-width:2}
 
 #results h3.sub{margin:22px 0 4px;font-size:16px;color:var(--muted)}
-.site{border-top:1px solid var(--edge);padding:16px 0 16px 14px;border-left:3px solid transparent}
-.site.open{border-left-color:var(--melon)}
+.site{border-top:1px solid var(--edge);padding:16px 14px}
+.site.open{background:rgba(232,166,162,.06)}
 .site-h{display:flex;gap:12px;align-items:center;width:100%;padding:0;text-align:left}
 .site-h.static{cursor:default}
 .site-h .rk{width:34px;height:34px}
@@ -278,7 +282,7 @@ svg .bar.pk{fill:var(--sun)}
 .ln2 li{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:14.5px;line-height:1.55;align-items:flex-start}
 .ln2 .chip{padding:4px 6px;font-size:12px}
 .ln2.plain li{display:list-item;list-style:square inside;margin-bottom:6px;font-size:13px;color:var(--muted)}
-.conf{margin:14px 0;font-size:14.5px;line-height:1.55;padding-left:12px;border-left:2px solid var(--sol-accent)}
+.conf{margin:14px 0;font-size:14.5px;line-height:1.55;padding-left:12px;border-left:1px solid var(--sol-accent)}
 .warn{margin:12px 0;font-size:14px;line-height:1.55}
 .warn .chip{padding:4px 6px;font-size:12px;margin-right:6px}
 .site-b .btn{padding:10px 18px;font-size:14.5px}
@@ -336,7 +340,7 @@ svg .bar.pk{fill:var(--sun)}
   .ctl{grid-template-columns:1fr}
   .ctl .actions{grid-column:1;grid-row:auto}
   .ctl .sls{grid-template-columns:1fr}
-  .mc-views{right:12px;flex-wrap:wrap}
+  .mc-views{right:auto;max-width:calc(100% - 24px);flex-wrap:wrap}
   .mc-top{left:12px;right:auto;top:56px}
   .layers{top:100px}
   .mc-search{top:100px}
@@ -372,5 +376,16 @@ svg .bar.pk{fill:var(--sun)}
   .pv-top{flex-direction:column;align-items:flex-start;gap:6px}
   .pl-res .col-pv .col-h{font-size:14px;white-space:nowrap}
   .pl-n b{font-size:13.5px}
-  .pl-v small{font-size:11px}
+  .pl-v small{font-size:12px}
 }
+@media (min-width:1401px) and (max-width:1680px){
+  .pv-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .ring{width:72px;height:72px}
+}
+
+/* audit 2026-11-10: keyboard focus. The cut-corner clip-path of .btn clips an outside outline, so its ring is drawn inside;
+   rows in the scrolling result columns (overflow-x hidden) keep their ring inside the column. */
+.sol .btn:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
+.pl-row:focus-visible,.site-h:focus-visible,#q-res button:focus-visible{outline-offset:-3px}
+/* the sun-path card stays in view next to the long list of factors on wide screens */
+@media (min-width:1001px){.sunpath{position:sticky;top:calc(var(--band-h,90px) + 16px)}}

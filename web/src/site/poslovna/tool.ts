@@ -278,7 +278,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const left = group(box, "pl-l", "Šestouglovi i mreža", true);
     const right = group(box, "pl-l", "Mjesta na karti", false);
 
-    left.append(el("h4", "", "Šta boji šestouglove"));
+    left.append(el("h3", "pl-gh", "Šta boji šestouglove"));
     const hv = el("div", "pl-radios");
     for (const v of HEX_VIEWS) {
       const lab = el("label", "pl-chk");
@@ -288,7 +288,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       hv.append(lab);
     }
     left.append(hv);
-    left.append(el("h4", "", "Gustina mreže"));
+    left.append(el("h3", "pl-gh", "Gustina mreže"));
     const rv = el("div", "pl-radios");
     for (const r of [8, 9] as const) {
       const lab = el("label", "pl-chk");
@@ -371,7 +371,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const r = await searchPlaces(text, ctl.signal);
     if (ctl.signal.aborted) return;
     ui.hits.replaceChildren();
-    if (!r.ok) ui.hits.append(el("li", "pl-hnote", `Pretraga trenutno nije dostupna, ${r.reason}. Kliknite direktno na kartu.`));
+    if (!r.ok) ui.hits.append(el("li", "pl-hnote", `Pretraga nije uspjela (${r.reason}). Kliknite direktno na kartu.`));
     else if (!r.data.length) ui.hits.append(el("li", "pl-hnote", "Ništa nije nađeno u Crnoj Gori."));
     else r.data.forEach((h, i) => {
       const li = el("li", "pl-hit");
@@ -722,6 +722,8 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   ui.mid.addEventListener("click", () => { const c = map.map.getCenter(); void analyse(c.lng, c.lat, null); });
   renderExplain($("#pl-expl"), validationP);
   ui.credit.textContent = map.baseCredit;
+  // the legend sits right above the credit line, whose height changes with the base map and wraps to two lines on phones
+  new ResizeObserver(() => ui.mapp.style.setProperty("--ch", `${Math.ceil(ui.credit.offsetHeight) + 6}px`)).observe(ui.credit);
   await refresh(true);
 
   // heavy but optional layers load after the first result is on the screen

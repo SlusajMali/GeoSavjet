@@ -159,7 +159,8 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     const side = el("div", "pl-sside");
     const ratio = r.ratio ?? 0;
     side.append(el("span", "", `Izračunato: ${valueText(v.type.model, r.value ?? 0)}, ${VERDICT_TEXT[ratio >= 1.15 ? "iznad" : ratio >= 0.85 ? "oko" : "ispod"]}`), chip("procjena"));
-    if (r.beats !== null) side.append(el("span", "dim", beatsText(r.beats)));
+    // a cell cannot beat itself, so the share is capped at 99 % (rounding 0,996 up would say "bolje od 100 %")
+    if (r.beats !== null) side.append(el("span", "dim", beatsText(Math.min(r.beats, 0.99))));
     const best = v.places[0];
     if (best && v.rank !== 1) side.append(el("span", "dim", gapText(best.letter, best.score, r.score)));
     sc.append(big, side);
