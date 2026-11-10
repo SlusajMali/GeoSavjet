@@ -1,15 +1,24 @@
-/* Landing, bottom section "Kako računamo ocjenu pogodnosti" (#racun): the formula, the per-crop ranges, one worked cell,
-   the exclusion rules, the data sources and the limits, exactly as data-prep/geosavjet/scoring.py computes them.
-   Tokens from site.css. A solid night field covers the planet canvas, so the long text reads on a calm ground.
-   Panels are one tone step lighter (night2) with the cut corner of the footer and the tool panels; tables keep thin
-   rows because they are real tables. */
-.rc{background:var(--night);padding-top:clamp(120px,14vh,170px);padding-bottom:40px;scroll-margin-top:var(--band-h)}
-.land .rc h2{font-size:clamp(38px,4.4vw,68px)}
+/* Page "Kako računamo" (racun.html, moved off the landing body on 2026-11-10): the formula, the per-crop ranges, one worked
+   cell, the exclusion rules, the data sources and the limits, exactly as data-prep/geosavjet/scoring.py computes them.
+   Tokens from site.css; the starfield sits behind, every panel is a solid tone step (night2) with the cut corner of the footer
+   and the tool panels, so the long text always reads on a calm ground. Tables keep thin rows because they are real tables. */
+.rc{max-width:1440px;margin:0 auto;padding:calc(var(--band-h) + clamp(40px,7vh,88px)) clamp(20px,6vw,96px) clamp(80px,10vw,140px)}
+.rc h1{font-size:clamp(40px,5.2vw,84px)}
 /* heading left, the lead in the right column, bottoms aligned, so the opening uses the full width */
 .rc-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:end}
 .rc-head .lead{margin-top:0;font-size:clamp(17px,1.4vw,21px)}
 .rc .lead{max-width:62ch}
-.rc h3{font-size:clamp(26px,2.4vw,36px);font-weight:600;letter-spacing:-.01em;line-height:1.15;max-width:24ch}
+.rc h2{font-size:clamp(26px,2.4vw,36px);font-weight:600;letter-spacing:-.01em;line-height:1.15;max-width:24ch;scroll-margin-top:calc(var(--band-h) + 28px)}
+
+/* contents: the eight parts as plain links in a wrapping row, on a tone step so the reader sees the page's length at once */
+.rc-toc{margin-top:clamp(40px,6vw,72px);background:var(--night2);clip-path:polygon(0 18px,18px 0,100% 0,100% 100%,0 100%);padding:20px clamp(20px,3vw,32px) 22px}
+.rc-toc p{font-size:15px;font-weight:700;color:#5BB8EE}
+.rc-toc ul{list-style:none;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 28px}
+.rc-toc a{font-size:16px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(2,151,222,.7);text-decoration-thickness:2px;text-underline-offset:4px;transition:color .15s ease}
+.rc-toc a:focus-visible,.rc-back a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.rc-toc a:hover,.rc-back a:hover{color:var(--melon)}}
+.rc-back{margin-top:clamp(48px,6vw,72px)}
+.rc-back a{font-size:17px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--melon);text-decoration-thickness:2px;text-underline-offset:4px;transition:color .15s ease}
 .rc p,.rc li,.rc dd{font-size:17px;line-height:1.6;color:var(--ink)}
 .rc p+p{margin-top:14px}
 .rc .note{font-size:15px;color:var(--muted)}
@@ -19,7 +28,7 @@
 /* one block per step of the explanation: text on the left, its figure on the right; stacked under 960 px */
 .rc-blk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:start;margin-top:clamp(88px,11vw,150px)}
 .rc-blk.wide{grid-template-columns:minmax(0,1fr)}
-.rc-blk>div>h3+p,.rc-blk>div>h3+ul,.rc-blk>div>h3+ol{margin-top:18px}
+.rc-blk>div>h2+p,.rc-blk>div>h2+ul,.rc-blk>div>h2+ol{margin-top:18px}
 .rc-txt{max-width:60ch}
 .rc-txt ul,.rc-txt ol{margin-top:14px;padding-left:1.2em;display:grid;gap:10px}
 .rc-txt li::marker{color:var(--melon)}
@@ -82,7 +91,7 @@
 
 /* limits: a whole field in the blue, the one place the section changes colour */
 .rc-lim{margin-top:clamp(88px,11vw,150px);background:var(--blue);color:var(--night);clip-path:polygon(0 40px,40px 0,100% 0,100% 100%,0 100%);padding:clamp(40px,6vw,88px) clamp(24px,6vw,88px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px)}
-.rc-lim h3{color:var(--night)}
+.rc-lim h2{color:var(--night)}
 .rc-lim p,.rc-lim li{color:var(--night);font-size:18px}
 .rc-lim ul{padding-left:1.2em;display:grid;gap:10px}
 .rc-lim li::marker{color:var(--night)}

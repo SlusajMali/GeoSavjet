@@ -54,6 +54,8 @@ export const FOOT_COLS: FootCol[] = [
 
 const LEGAL: FootLink[] = [
   { label: "Pitanja", href: "/faq.html" },
+  // the full scoring method (formula, ranges, worked example, sources, limits); moved off the landing body on 2026-11-10
+  { label: "Način računanja", href: "/racun.html" },
   { label: "Privatnost", href: "/privatnost.html" },
   { label: "Uslovi", href: "/uslovi.html" },
 ];
@@ -131,6 +133,16 @@ export function mountFooter(hooks: FooterHooks): HTMLElement[] {
       e.preventDefault();
       hooks.scrollTo(el);
     });
+  }
+  // nothing fixed may sit over the footer (owner, 2026-11-10): while it is on screen <html> carries .foot-in, and footer.css
+  // moves the bottom-left GEO launcher out of the way
+  if (slots.length && typeof IntersectionObserver === "function") {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+      document.documentElement.classList.toggle("foot-in", seen.size > 0);
+    });
+    slots.forEach((f) => io.observe(f));
   }
   return slots;
 }

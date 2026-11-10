@@ -61,3 +61,9 @@
   .gs-foot .gf-up{margin-left:0;align-self:flex-start}
 }
 .gs-foot .gf-nw{white-space:nowrap}
+/* While the footer is on screen (.foot-in, set by footer.ts) the bottom-left GEO launcher (geo-chat.css) steps aside, a short
+   drop and fade, so it never covers footer text; it comes back as soon as the footer leaves. visibility keeps it out of the tab
+   order while hidden and flips back at once on return. Reduced motion: only the fade. */
+.foot-in .gx-launch:not([data-open]){opacity:0;transform:translateY(16px) scale(.96);visibility:hidden;pointer-events:none;
+  transition:transform .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s .2s}
+@media (prefers-reduced-motion:reduce){.foot-in .gx-launch:not([data-open]){transform:none}}

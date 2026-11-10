@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calmTarget, isBump, sideIndex, springStep } from "./geo-buddy";
+import { SIDE_SPRING, calmTarget, isBump, knockSpeed, sideIndex, springStep } from "./geo-buddy";
 
 describe("sideIndex", () => {
   it("sends GEO to the side away from the pointer", () => {
@@ -49,5 +49,36 @@ describe("calmTarget", () => {
     expect(t.y).toBe(200);
     const close = calmTarget(h, 505, 200, 17, 300);
     expect(close.x).toBeLessThan(505 + 17);
+  });
+});
+
+describe("side glide (SIDE_SPRING)", () => {
+  // the same two stages geo-buddy runs: a low-passed goal, then the spring, at 60 fps over a 500 px switch
+  function run() {
+    const { k, zeta, tau } = SIDE_SPRING, c = 2 * Math.sqrt(k) * zeta, dt = 1 / 60;
+    let x = 0, v = 0, g = 0, peak = 0, maxV = 0, still = 0;
+    for (let i = 0; i < 180; i++) {
+      g += (500 - g) * (1 - Math.exp(-dt / tau));
+      [x, v] = springStep(x, v, g, k, c, dt);
+      peak = Math.max(peak, x); maxV = Math.max(maxV, Math.abs(v));
+      if (Math.abs(x - 500) > 20) still = (i + 1) * dt;
+    }
+    return { overshoot: (peak - 500) / 500, maxV, still };
+  }
+  it("is calm: one gentle overshoot, settled in about a second, slower than the old spring", () => {
+    const r = run();
+    expect(r.overshoot).toBeGreaterThan(0.01);
+    expect(r.overshoot).toBeLessThan(0.07);
+    expect(r.still).toBeGreaterThan(0.75);
+    expect(r.still).toBeLessThan(1.3);
+    expect(r.maxV).toBeLessThan(900);
+  });
+});
+
+describe("knockSpeed", () => {
+  it("always reads, never flings GEO off", () => {
+    expect(knockSpeed(250)).toBe(420);
+    expect(knockSpeed(1000)).toBe(500);
+    expect(knockSpeed(5000)).toBe(640);
   });
 });

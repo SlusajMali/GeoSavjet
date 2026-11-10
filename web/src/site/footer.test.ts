@@ -40,3 +40,16 @@ describe("site footer", () => {
     expect(samePath("/voda.html", "/")).toBe(false);
   });
 });
+
+describe("method page link", () => {
+  it("offers 'Način računanja' on every footer and the page exists", () => {
+    for (const active of [undefined, "poljoprivreda", "voda"] as const) {
+      expect(footerHtml(active, "/")).toContain('<a href="/racun.html">Način računanja</a>');
+    }
+    expect(footerHtml(undefined, "/racun.html")).toContain('<a href="/racun.html" aria-current="page">Način računanja</a>');
+    expect(existsSync(fileOf("/racun.html"))).toBe(true);
+  });
+  it("the landing body no longer carries the method section", () => {
+    expect(readFileSync(fileOf("/"), "utf8")).not.toContain('id="racun"');
+  });
+});

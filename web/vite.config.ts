@@ -20,6 +20,7 @@ export default defineConfig({
         privatnost: page("privatnost.html"),
         uslovi: page("uslovi.html"),
         faq: page("faq.html"),
+        racun: page("racun.html"),
       },
     },
   },
