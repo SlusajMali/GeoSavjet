@@ -10,6 +10,7 @@ import { loadWater, type Body, type RiverEntry, type WaterData } from "./data";
 import { CATEGORIES, exportText, loadObservations, mailtoHref, makeObservation, saveObservations, type CategoryId } from "./feedback";
 import { bboxOf, FIRST_PAD, MNE_ARR, WaterMap, type BodyColour, type LayerKey } from "./map";
 import { METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthsOf, plural, type Reading, type Standing } from "./model";
+import { Official } from "./official";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -52,6 +53,8 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const mapBox = document.querySelector<HTMLElement>("#map");
   if (mapBox) preloadSatellite(MNE_ARR, mapBox.clientWidth, mapBox.clientHeight, FIRST_PAD);
   let data: WaterData;
+  // official lab and live sources load beside the satellite files; if they fail, the satellite page still works
+  const officialP = Official.load().catch(() => new Official());
   try {
     data = await loadWater();
   } catch (e) {
@@ -60,6 +63,9 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     return;
   }
   const { bodies, index, summary, boundaries } = data;
+  const official = await officialP;
+  let news: string[] | null = null;
+  void official.visitNews(summary.to).then((n) => { news = n; const el = document.getElementById("news"); if (el && n.length) { el.hidden = false; el.textContent = `Novo od tvoje posljednje posjete: ${n.join("; ")}.`; } });
   const months = monthsOf(bodies.map((b) => b.series));
   const last = summary.to && months.includes(summary.to) ? summary.to : months[months.length - 1];
   const muniName = new Map(boundaries.features.map((f) => [f.properties.slug, f.properties.name]));
@@ -220,7 +226,8 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const tally = { gore: 0, dolje: 0, uobicajeno: 0, nema: 0 };
     for (const b of bodies) { if (b.pending) continue; const s = statusOf(b); if (s.reading.value === null) tally.nema++; else tally[s.direction === "nema" ? "nema" : s.direction]++; }
     const nl = bodies.filter((b) => b.type === "lake").length, nr = bodies.filter((b) => b.type === "river").length, ns = bodies.filter((b) => b.type === "sea").length;
-    return `<p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. U <b>${monthLabel(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.${bodies.some((b) => b.pending) ? ` Za ${bodies.filter((b) => b.pending).length} voda satelitska serija još nije obrađena.` : ""}</p>
+    return `<p class="news" id="news"${news && news.length ? "" : " hidden"}>${news && news.length ? esc(`Novo od tvoje posljednje posjete: ${news.join("; ")}.`) : ""}</p>
+      <p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. Za svaku vodu prikazujemo odvojeno laboratorijske nalaze, podatke uživo i satelitsku procjenu, kad postoje. U <b>${monthLabel(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.${bodies.some((b) => b.pending) ? ` Za ${bodies.filter((b) => b.pending).length} voda satelitska serija još nije obrađena.` : ""}</p>
       <p class="disc">${esc(METRIC_NOTE[st.metric])} ${real("stvarni podaci")} ${real("procjena", "est")}</p>`;
   };
 
@@ -234,10 +241,13 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   };
 
   const pendingHtml = (b: Body) => `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      ${official.labBlock(b.id, b.type, b.label)}
+      ${official.liveBlock(b.id, b.type)}
+      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena", "est")}</h3>
       <p class="stat">Za ovu vodu još nema satelitske serije.</p>
       <p class="empty-t">Mjesečne vrijednosti za nju još nisu obrađene, pa ne prikazujemo ni grafikon ni poređenje s ranijim godinama. Nijedan broj nije izmišljen da bi se popunila praznina.</p>
-      <div class="ctx" id="ctx"><p>Učitavam kontekst (vrijeme i more)...</p></div>
-      <p class="disc">${esc(METRIC_NOTE[st.metric])}</p>`;
+      <div class="ctx" id="ctx"><p>Učitavam kontekst (padavine)...</p></div>
+      <p class="disc">${esc(METRIC_NOTE[st.metric])}</p></section>`;
 
   const bodyHtml = (b: Body) => {
     if (b.pending) return pendingHtml(b);
@@ -247,6 +257,9 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const size = type === "river" ? `${comma(b.length_km ?? 0)} km toka u OSM-u` : type === "sea" ? `obalna linija ${comma(b.coast_km ?? 0)} km` : `${comma(b.area_km2, b.area_km2 < 1 ? 2 : 1)} km²`;
     const caution = confidenceText(type, s).split("Razlog za oprez: ")[1];
     return `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)} · ${size}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      ${official.labBlock(b.id, b.type, b.label)}
+      ${official.liveBlock(b.id, b.type)}
+      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena", "est")}</h3>
       <p class="stat">${esc(statusHeadline(type === "sea" ? "ovo more" : type === "river" ? "ovu rijeku" : "ovo jezero", st.metric, s))} ${r.value !== null ? real("stvarni podaci") : ""} ${r.standing !== "nema_poredenja" && r.value !== null ? real("procjena", "est") : ""}</p>
       ${runText(s) ? `<p class="run">${esc(runText(s)!)}</p>` : ""}
       <div class="chart" id="chart"></div>
@@ -254,8 +267,8 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       <p class="chart-note"><span class="key line"></span>mjesečna vrijednost, prekid znači da nema upotrebljivog snimka <span class="key band"></span>uobičajeni raspon, 10. do 90. percentil ranijih godina <span class="key pick"></span>izabrani mjesec <button type="button" class="mini" id="range-toggle" aria-pressed="${st.range === "all"}">${st.range === "all" ? "Zadnjih 36 mjeseci" : "Cijela istorija od 2019."}</button></p>
       <p class="conf"><b>Pouzdanost: ${CONFIDENCE_LABEL[s.confidence]}.</b> ${r.value !== null ? `${esc(danaVedrih(s.obs))} u ovom mjesecu, ${r.baselineN} ranijih vrijednosti za isto doba godine${s.cov !== null ? `, ${Math.round(s.cov * 100)} % površine vidljivo` : ""}.` : ""}</p>
       ${caution ? `<p class="conf">Razlog za oprez: ${esc(caution)}</p>` : ""}
-      <div class="ctx" id="ctx"><p>Učitavam kontekst (vrijeme i more)...</p></div>
-      <p class="disc">${esc(METRIC_NOTE[st.metric])}</p>`;
+      <div class="ctx" id="ctx"><p>Učitavam kontekst (padavine)...</p></div>
+      <p class="disc">${esc(METRIC_NOTE[st.metric])}</p></section>`;
   };
 
   const neVidiHtml = (b?: Body) => {
@@ -293,12 +306,22 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (st.tab === "javi") { host.innerHTML = javiHtml(b); return; }
     host.innerHTML = b ? bodyHtml(b) : st.river ? osmRiverHtml(st.river) : overviewHtml();
     if (b && !b.pending) drawChart(b);
+    if (b) fillOfficial(b, host);
     const c = b ? { lon: b.centre[0], lat: b.centre[1], sea: b.type === "sea", id: b.id } : st.river ? riverCentre(st.river) : null;
     if (c) void loadContext(c);
   };
   const riverCentre = (name: string) => {
     const r = index.rivers.find((x) => x.n === name)!;
     return { lon: (r.bb[0] + r.bb[2]) / 2, lat: (r.bb[1] + r.bb[3]) / 2, sea: false, id: name };
+  };
+
+  /** async parts of the Laboratorija and Uživo blocks, plus the official points on the map */
+  const drawOfficialPoints = (b: Body | undefined) => map.setOfficial(b ? official.points(b.id) : []);
+  const fillOfficial = (b: Body, host: HTMLElement) => {
+    void official.fillHydro(host);
+    const bath = host.querySelector<HTMLElement>("#bath");
+    if (bath) void official.fillBathing(bath, bath.dataset.muni!).then(() => { if (st.body === b.id) drawOfficialPoints(b); });
+    drawOfficialPoints(b);
   };
 
   let hoverRead: Reading | null = null;
@@ -329,10 +352,11 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const pt = c.sea ? (SEA_POINTS[c.id] ?? [c.lon, c.lat]) : [c.lon, c.lat];
     const [rain, rainM, sea] = await Promise.all([rainRecent(c.lon, c.lat), rainMonth(c.lon, c.lat, month), c.sea ? seaNow(pt[0], pt[1]) : Promise.resolve(null)]);
     const parts: string[] = [];
-    if (sea) {
-      parts.push(sea.ok
-        ? `<p>Temperatura površine mora ${sea.data.sst !== null ? `<b>${comma(sea.data.sst)} °C</b>` : "nema podatka"} (prosjek zadnjih 7 dana)${sea.data.waveMax !== null ? `, najveći talas <b>${comma(sea.data.waveMax)} m</b>` : ""}. ${real("uživo, model", "live")}<span class="src">Izvor: Open-Meteo Marine, najbliža tačka u modelu (mreža oko 5 km), nije mjerenje na plaži.</span></p>`
-        : calm("Temperatura mora i talasi", sea.why));
+    if (sea && token === ctxToken) {
+      const el = document.getElementById("live-sea");
+      if (el) el.innerHTML = sea.ok
+        ? `<p class="sub-h">Open-Meteo Marine ${real("procjena (model)", "est")}</p><p>Temperatura površine mora ${sea.data.sst !== null ? `<b>${comma(sea.data.sst)} °C</b>` : "nema podatka"} (prosjek zadnjih 7 dana)${sea.data.waveMax !== null ? `, najveći talas <b>${comma(sea.data.waveMax)} m</b>` : ""}.<span class="src">Izvor: Open-Meteo Marine (CC BY 4.0), najbliža tačka u modelu (mreža oko 5 km), ${sea.data.from} do ${sea.data.to}. Ovo je model, nije mjerenje na plaži.</span></p>`
+        : `<p>Temperatura mora (Open-Meteo, model): trenutno nije dostupno (${esc(sea.why)}).</p>`;
     }
     parts.push(rain.ok
       ? `<p>Padavine u zadnjih ${rain.data.days} dana: <b>${comma(rain.data.mm)} mm</b>. ${real("uživo, model", "live")}<span class="src">Izvor: Open-Meteo, ${rain.data.from} do ${rain.data.to}.</span></p>`
@@ -390,6 +414,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (b) ripple(...map.clientPoint(b.centre[0], b.centre[1]), 1.3);
     map.selectBody(id);
     map.selectRiver(b?.type === "river" ? b.river! : "", undefined);
+    if (!b) map.setOfficial([]);
     refresh();
     if (id && fly) {
       map.flyToBody(id);
@@ -471,6 +496,14 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   $("#detail").addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (t.closest("[data-act=close]")) { setBody("", false); setRiver("", false); return; }
+    const beach = t.closest<HTMLElement>("[data-beach]");
+    if (beach) {
+      const open = beach.getAttribute("aria-expanded") !== "true";
+      beach.setAttribute("aria-expanded", String(open));
+      const d = document.getElementById(`bd-${beach.dataset.beach}`);
+      if (d) { d.hidden = !open; if (open) void official.fillBeach(d, Number(beach.dataset.beach)); }
+      return;
+    }
     if (t.closest("#range-toggle")) { st.range = st.range === "36" ? "all" : "36"; drawDetail(); return; }
     const del = t.closest<HTMLElement>("[data-del]");
     if (del) { observations = observations.filter((o) => o.id !== del.dataset.del); saveObservations(observations); drawDetail(); return; }

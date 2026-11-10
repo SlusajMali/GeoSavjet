@@ -6,7 +6,7 @@
    The title field is #0A8AE0, one step deeper than #0099FF, so the white second title line passes contrast (3.6:1, large text). */
 .voda-page .page{
   --melon:#FF2A1D; --w-black:#050D10; --w-light:#0099FF; --w-teal:#0A6BB5; --w-cyan:#66C2FF; --w-off:#FDFDFE;
-  --pbg:rgba(6,34,63,.86);       /* status panel and tiles: deep sea blue instead of near-black */
+  --pbg:rgba(10,46,82,.88);      /* status panel and tiles: deep sea blue, one step lighter (2026-11-10, was rgba(6,34,63,.86)) */
   --pline:rgba(0,153,255,.5);
   --v-pa-bg:#0A8AE0;             /* title block: sky field */
   --v-pa-ink:#04121F;            /* text on the sky field, 5.2:1 */
@@ -16,8 +16,9 @@
   --v-head2:#FDFDFE;             /* second title line: cloud white */
   --v-pa-on-bg:#050D10; --v-pa-on-ink:#FDFDFE; /* selected option on the sky field: black fill, red edge */
   --v-on-bg:rgba(0,153,255,.24); /* pressed tab or metric in the status panel */
-  --v-tile-on:rgba(0,120,215,.55); --v-tile-hover:rgba(0,120,215,.32);
+  --v-tile-on:rgba(0,120,215,.58); --v-tile-hover:rgba(0,120,215,.36);
   --v-stat:#FDFDFE;              /* the key sentence in the status panel */
+  --v-soft:#C9D8E2;              /* secondary text on the panels, 9:1 on --pbg (was #B9C6CF) */
 }
 /* ===== palette v1 (before 2026-11-09): to revert, replace the v2 block above with this one =====
 .voda-page .page{
@@ -139,6 +140,55 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .obs li{padding:8px 10px;border:1px solid var(--pline);font-size:13px;line-height:1.5;display:grid;grid-template-columns:1fr auto;gap:8px}
 .obs .mini{padding:5px 8px;font-size:12px}
 
+
+/* three evidence blocks per water: Laboratorija, Uživo, Satelit. Separated by a rule and a heading, never merged. */
+.news{margin-bottom:10px;padding:8px 11px;border-left:3px solid var(--w-cyan);background:rgba(102,194,255,.1);font-size:13.5px;line-height:1.5}
+.ev{margin-top:16px;padding-top:12px;border-top:1px solid rgba(238,238,238,.22)}
+.ev-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:700;letter-spacing:.01em}
+.ev h4{margin-top:12px;font-size:14.5px;font-weight:700;line-height:1.3}
+.ev h4 .sm{font-size:11px;font-weight:500;color:var(--v-soft,#C9D8E2);margin-left:6px}
+.ev .src,.ev-src{display:block;margin-top:6px;font:500 11.5px/1.5 var(--mono);color:var(--v-soft,#C9D8E2)}
+.ev .ov{margin-top:6px;font-size:13.5px;line-height:1.5}
+.ev .season{margin-top:5px;font-size:13px;line-height:1.5}
+.ev .fixed{margin-top:5px;font-size:13px;font-weight:600;color:var(--w-cyan)}
+.ev .na-line,.ev .na{color:var(--v-soft,#C9D8E2);font-size:12.5px}
+.ev-none{margin-top:8px;font-size:14px;line-height:1.55;max-width:56ch}
+.ev-wait{margin-top:8px;font-size:13px;color:var(--v-soft,#C9D8E2)}
+.sub-h{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:13.5px}
+.site{margin-top:6px}
+.site+.site{margin-top:14px;padding-top:10px;border-top:1px dashed rgba(238,238,238,.16)}
+.tw{margin-top:6px;overflow-x:auto;scrollbar-width:thin}
+.lt{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.35}
+.lt th,.lt td{padding:4px 6px;border-bottom:1px solid rgba(238,238,238,.1);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lt th[scope=row],.lt thead th:first-child{text-align:left;white-space:normal;font-weight:600}
+.lt th[scope=row] i{font-style:normal;font-weight:400;color:var(--v-soft,#C9D8E2);font-size:11px}
+.lt thead th{font:500 11px var(--mono);color:var(--v-soft,#C9D8E2);text-transform:none}
+.lt td.cls{text-align:left}
+.lt td.na{text-align:left}
+.lt.bt-t td:nth-child(2),.lt.bt-t td:last-child{text-align:left;white-space:normal}
+.more{margin-top:6px}
+.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--w-cyan);padding:4px 0}
+.beaches{list-style:none;margin-top:8px;display:grid}
+.beach{display:grid;grid-template-columns:14px minmax(0,1fr) auto;grid-template-areas:"s n c" ". d d";gap:2px 9px;align-items:center;width:100%;padding:7px 4px;border-bottom:1px solid rgba(238,238,238,.1);text-align:left;color:var(--w-off)}
+.beach .bs{grid-area:s;width:12px;height:12px;border:1px solid rgba(253,253,254,.85)}
+.beach b{grid-area:n;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.beach .bc{grid-area:c;font-size:12.5px;color:var(--v-soft,#C9D8E2);text-align:right}
+.beach .strip-d{grid-area:d;display:flex;flex-wrap:wrap;gap:2px}
+.beach[aria-expanded=true]{background:rgba(0,153,255,.12)}
+@media (hover:hover) and (pointer:fine){.beach:hover{background:rgba(0,153,255,.08)}}
+.bd{display:inline-block;width:8px;height:8px;border:1px solid rgba(253,253,254,.7);vertical-align:middle;margin-right:5px}
+.strip-d .bd{margin:0}
+.bd.none{border-style:dashed;background:transparent}
+.beach-d{padding:6px 2px 10px 22px}
+.legend-b{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--v-soft,#C9D8E2)}
+.hydro{list-style:none;margin-top:6px;display:grid;gap:8px}
+.hst{display:grid;gap:2px;font-size:13px;line-height:1.45}
+.hst b{font-size:13.5px}
+.hst .when{display:block;font:500 11.5px/1.4 var(--mono);color:var(--v-soft,#C9D8E2)}
+.lv{display:block;width:220px;max-width:100%;height:36px;margin-top:3px}
+.lv path{fill:none;stroke:var(--w-cyan);stroke-width:2;stroke-linejoin:round}
+.lv circle{fill:var(--w-off)}
+.ev-sat .stat{margin-top:6px}
 
 /* strip of tiles */
 .strip .sub{flex:none;margin:0 0 5px 8px}
