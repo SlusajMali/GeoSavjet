@@ -142,10 +142,11 @@ def test_update_nearest_rewrites_field(tmp_path):
     assert data["nearest_with_zones"] == "bar"
 
 
-def test_index_lists_seven_crops_23_municipalities(tmp_path):
+def test_index_lists_seven_crops_25_municipalities(tmp_path):
     outputs.write_index(tmp_path, load_config())
     idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
-    assert len(idx["crops"]) == 7 and len(idx["municipalities"]) == 23
+    assert len(idx["crops"]) == 7 and len(idx["municipalities"]) == 25
+    assert {"slug": "zeta", "name": "Zeta"} in idx["municipalities"]
     assert idx["crops"][0].keys() >= {"id", "label", "region"}
     assert idx["status"] == "privremene težine, čeka potvrdu agronoma"
 

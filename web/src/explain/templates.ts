@@ -72,7 +72,7 @@ export function noZonesLine(i: NoZonesInput): string {
 const FACTORS: [key: string, label: string][] = [
   ["elevation", "Nadmorska visina"],
   ["slope", "Nagib terena"],
-  ["landcover", "Vrsta zemljišta (pokrivač)"],
+  // land cover is no longer a factor (owner decision 2026-11-10): see zoneLabels and LAND_COVER_NOTE
   ["cold", "Zimske temperature"],
   ["warmth", "Temperatura u sezoni rasta"],
   ["precip", "Godišnje padavine"],
@@ -111,6 +111,41 @@ export function confidenceText(level: "visoka" | "srednja" | "niska"): string {
   }
 }
 
+/** A zone carries the tree label when at least this share of its cells is WorldCover tree cover. */
+export const TREE_FLAG_SHARE = 0.3;
+
+/** Said on every crop result: why tree cover is a label and no longer lowers the score. */
+export const LAND_COVER_NOTE =
+  "Sa satelita se zasad drveća ne razlikuje od šume, pa pokrivač zemljišta više ne obara ocjenu, nego ga samo označimo na području.";
+
+export interface ZoneLabel {
+  kind: "trees" | "osm";
+  title: string;
+  text: string;
+}
+
+const pctText = (v: number) => `${Math.round(v * 100)} %`;
+
+/** Labels for a zone from the shares the Python build adds (tree_share, osm_plantation_share). They never change the score. */
+export function zoneLabels(z: { tree_share?: number | null; osm_plantation_share?: number | null }): ZoneLabel[] {
+  const out: ZoneLabel[] = [];
+  if (typeof z.tree_share === "number" && z.tree_share >= TREE_FLAG_SHARE) {
+    out.push({
+      kind: "trees",
+      title: "Provjeri na terenu: satelit ovdje vidi drveće (šumu ili postojeći zasad).",
+      text: `Oznaku stavljamo kad je bar ${pctText(TREE_FLAG_SHARE)} područja pod drvećem, a ovdje je to ${pctText(z.tree_share)}. Pogledajte na licu mjesta da li je to šuma ili zasad koji već raste.`,
+    });
+  }
+  if (typeof z.osm_plantation_share === "number" && z.osm_plantation_share > 0) {
+    out.push({
+      kind: "osm",
+      title: "Postojeći zasad (OSM, stvarni podaci)",
+      text: "Dio ovog područja je u OpenStreetMap-u ucrtan kao voćnjak, maslinjak ili vinograd. Ocjenu zbog toga ne dižemo, samo vam javljamo da tu već neko gaji.",
+    });
+  }
+  return out;
+}
+
 /** Days since 1970-01-01 -> "31. 8. 2026." */
 export function formatDay(days: number): string {
   const d = new Date(days * 86_400_000);
@@ -124,4 +159,5 @@ export const CANNOT_SEE: string[] = [
   "Mrazne džepove u dolinama i uvalama",
   "Vlasništvo i zakonska ograničenja",
   "Stanje i starost postojećeg zasada",
+  "Razliku između šume i maslinjaka ili voćnjaka",
 ];

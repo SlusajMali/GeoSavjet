@@ -1,7 +1,10 @@
-"""Build the suitability files for the web app: 7 crops x 23 municipalities at 20 m,
+"""Build the suitability files for the web app: 7 crops x 25 municipalities (OSM, since 2026-11-10) at 20 m,
 plus a 100 m country overview per crop. Default output: web/public/data/suitability/.
 
-The output folder must not exist or must be empty: a build never writes into (or over) an earlier one.
+The output folder must not exist or must be empty: a build never writes into (or over) an earlier one, unless
+--overwrite is given (files are replaced in place, nothing is deleted).
+Model (owner decision 2026-11-10): land cover does not cap the score; only hard-masked cells (scoring.hard_mask)
+score 0. Each zone carries tree_share and osm_plantation_share for the labels in the result popup.
 Zones smaller than min_zone_m2 (config/crops.json) are left out of the zone lists and counts.
 Canyon cells (config "canyon", geosavjet/terrain_traps.py) get no score ("nepristupačno"); each
 municipality also gets <slug>/canyon.bin.gz (0 open, 1 canyon, 255 no data) and summary.canyon_area_ha.
@@ -64,12 +67,18 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
         canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
         canyon_ha = outputs.write_canyon(slug, canyon, mask, out)
         stack["canyon"] = canyon.astype("float16").astype("float32")
+        # labels only, never a score change (owner decision 2026-11-10): WorldCover tree cover (class 10) and
+        # OSM orchards / vineyards; each zone gets the share of its cells with the flag
+        flags = {"tree_share": stack["class"] == 10}
+        plantations = layers.load_plantations(transform, mask.shape)
+        if plantations is not None:
+            flags["osm_plantation_share"] = plantations
         scores = []
         for crop_id in crops:
             score, factors = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
             score[~mask] = np.nan
             zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
-                               min_area_m2=cfg["min_zone_m2"])
+                               min_area_m2=cfg["min_zone_m2"], flags=flags)
             outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha)
             scores.append(score)
             counts[crop_id][slug] = len(zones)
@@ -89,12 +98,16 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
                     help="new or empty folder to write into; a relative path is resolved against the current "
                          "working directory (default: web/public/data/suitability in the repo)")
+    ap.add_argument("--overwrite", action="store_true",
+                    help="write into a non-empty folder, replacing files of the same name in place (nothing is "
+                         "deleted; files of municipalities or crops no longer built stay as they are)")
     args = ap.parse_args()
 
-    try:
-        outputs.check_output_folder(args.out)
-    except FileExistsError as err:
-        sys.exit(f"error: {err}")  # message to stderr, exit code 1
+    if not args.overwrite:
+        try:
+            outputs.check_output_folder(args.out)
+        except FileExistsError as err:
+            sys.exit(f"error: {err}")  # message to stderr, exit code 1
 
     cfg = load_config()
     crops = [args.crop] if args.crop else list(cfg["crops"])

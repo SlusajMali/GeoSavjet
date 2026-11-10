@@ -1,7 +1,8 @@
 import numpy as np
+import pytest
 
 from geosavjet.config import load_config
-from geosavjet.scoring import landcover_score, score_cells, trapezoid
+from geosavjet.scoring import hard_mask, landcover_score, score_cells, trapezoid
 
 CFG = load_config()
 
@@ -35,8 +36,13 @@ def test_nan_stays_nan():
 
 
 def test_built_cell_excluded():
-    s, f = score("vinova_loza", share_built=0.4, share_crop=0.6)
-    assert s == 0.0 and f["landcover"][0] == 0.0
+    s, _ = score("vinova_loza", share_built=0.4, share_crop=0.6)
+    assert s == 0.0
+
+
+def test_land_cover_is_not_a_factor_any_more():  # owner decision 2026-11-10
+    _, f = score("maslina")
+    assert "landcover" not in f
 
 
 def test_missing_ndvi_renormalises():
@@ -64,11 +70,38 @@ def test_flat_cell_neutral_sun():
     assert f["aspect"][0] == 0.5
 
 
-def test_forest_cannot_reach_good_score_even_with_perfect_terrain():
-    forest, f = score("maslina", elevation=100.0, slope=3.0, northness=-1.0, ndvi=0.8,
-                      cls=10.0, share_tree=1.0, share_crop=0.0)
+def test_tree_cover_cell_is_not_capped():  # owner decision 2026-11-10: olive groves look like forest from space
+    trees, _ = score("maslina", elevation=100.0, slope=3.0, northness=-1.0, ndvi=0.8,
+                     cls=10.0, share_tree=1.0, share_crop=0.0)
     field, _ = score("maslina", elevation=100.0, slope=3.0, northness=-1.0, ndvi=0.8)
-    assert forest < 60.0 and field == 100.0
+    assert trees == field == 100.0
+
+
+def test_old_land_cover_cap_still_available_for_the_validation_comparison():
+    s, f = score_cells(layers(cls=10.0, share_tree=1.0, share_crop=0.0, elevation=100.0, slope=3.0),
+                       CFG["crops"]["maslina"], CFG["weights"], landcover_cap=True)
+    assert float(s[0]) < 60.0 and f["landcover"][0] == 0.35
+
+
+@pytest.mark.parametrize("cls", [70.0, 90.0, 95.0])  # snow and ice, herbaceous wetland, mangroves
+def test_hard_mask_classes_score_zero(cls):
+    for crop_id in CFG["crops"]:
+        s, _ = score(crop_id, cls=cls, share_crop=0.0, elevation=300.0)
+        assert s == 0.0, (crop_id, cls)
+
+
+@pytest.mark.parametrize("cls", [10.0, 20.0, 30.0, 60.0])  # trees, shrubs, grass, bare: climate and terrain decide
+def test_other_classes_are_not_masked(cls):
+    s, _ = score("maslina", cls=cls, share_crop=0.0, elevation=100.0, slope=3.0)
+    assert s > 60.0
+
+
+def test_hard_mask_helper_matches_the_score():
+    lay = layers(cls=[40.0, 90.0, 40.0, 10.0], share_built=[0.0, 0.0, 0.5, 0.0], share_crop=[1.0, 0.0, 0.5, 0.0],
+                 share_tree=[0.0, 0.0, 0.0, 1.0], share_water=[0.0] * 4, elevation=[100.0] * 4, slope=[3.0] * 4,
+                 northness=[-1.0] * 4, ndvi=[0.6] * 4, tmin_coldest=[5.0] * 4, tmean_growing=[18.0] * 4,
+                 precip_annual=[900.0] * 4, rh_growing=[60.0] * 4)
+    assert hard_mask(lay).tolist() == [False, True, True, False]
 
 
 def test_out_of_range_elevation_limits_the_whole_score():
@@ -117,8 +150,8 @@ def test_landcover_ordering():
 def test_built_up_cells_score_zero_for_every_crop():
     for crop_id in CFG["crops"]:
         for share in (0.2, 0.5, 1.0):
-            s, f = score(crop_id, share_built=share, share_crop=1.0 - share, elevation=500.0)
-            assert s == 0.0 and f["landcover"][0] == 0.0, (crop_id, share)
+            s, _ = score(crop_id, share_built=share, share_crop=1.0 - share, elevation=500.0)
+            assert s == 0.0, (crop_id, share)
 
 
 def test_osm_urban_mask_removes_a_cell_worldcover_calls_cropland():

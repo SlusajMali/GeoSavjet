@@ -1,5 +1,5 @@
 import type { Zone } from "../data/suitability";
-import { CANNOT_SEE, confidenceText, factorRows, formatArea, formatDay } from "../explain/templates";
+import { CANNOT_SEE, confidenceText, factorRows, formatArea, formatDay, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
@@ -24,6 +24,7 @@ const chip = (kind: "real" | "est" | "demo", text: string) => h("span", { class:
 const cannotSee = () => [
   h("h4", { text: "Šta satelit ne vidi" }),
   h("ul", {}, ...CANNOT_SEE.map((t) => h("li", { text: t }))),
+  h("p", { class: "fine", text: LAND_COVER_NOTE }),
   h("p", { class: "fine", text: "Ovo je procjena, ne mjerenje. Konačnu odluku donosite vi, uz provjeru na terenu." }),
 ];
 
@@ -60,7 +61,15 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
         h("span", { class: "bar" }, bar),
       ));
     }
-    root.append(rows, h("p", { class: "conf", text: confidenceText(i.zone.confidence) }));
+    root.append(rows);
+    for (const label of zoneLabels(i.zone)) {
+      root.append(h("div", { class: `zl zl-${label.kind}` },
+        chip(label.kind === "osm" ? "real" : "est", label.kind === "osm" ? "OSM · STVARNI PODACI" : "PROVJERI NA TERENU"),
+        h("p", { class: "zl-t", text: label.title }),
+        h("p", { class: "fine", text: label.text }),
+      ));
+    }
+    root.append(h("p", { class: "conf", text: confidenceText(i.zone.confidence) }));
     if (i.zone.newest_image_day) {
       root.append(chip("real", "SATELITSKI SNIMCI · STVARNI PODACI"), h("p", { class: "fine", text: `Najnoviji satelitski snimak: ${formatDay(i.zone.newest_image_day)}` }));
     }

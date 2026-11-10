@@ -46,20 +46,25 @@ import rasterio  # noqa: E402
 
 from geosavjet import layers  # noqa: E402
 from geosavjet.config import load_config  # noqa: E402
-from geosavjet.scoring import _excluded, score_cells  # noqa: E402
+from geosavjet.scoring import hard_mask, score_cells  # noqa: E402
 
 PBF = layers.DATA_DIR / "raw" / "osm" / "montenegro-latest.osm.pbf"
 CACHE = layers.DATA_DIR / "derived" / "validation" / "plantations.gpkg"
 PUBLISHED = ROOT / "web" / "public" / "data" / "suitability"
 OUT_JSON = ROOT / "web" / "public" / "data" / "validation" / "crops.json"
 
+import os  # noqa: E402
+
+# the published-grid check compares the OLD model with the published all.bin.gz; it only holds before the
+# rebuild of 2026-11-10 (set GEOSAVJET_CHECK_PUBLISHED=0 after it, when the published grids use the new model)
+CHECK_PUBLISHED = os.environ.get("GEOSAVJET_CHECK_PUBLISHED", "1") != "0"
 GOOD, WEAK = 60.0, 40.0
 BG_PER_MUNI = 40_000
 N_BOOT = 2000
 SEED = 20261110
 
 COAST = {"bar", "budva", "herceg_novi", "kotor", "tivat", "ulcinj"}
-CENTRAL = {"podgorica", "danilovgrad", "niksic", "cetinje"}
+CENTRAL = {"podgorica", "danilovgrad", "niksic", "cetinje", "tuzi", "zeta"}
 NORTH_FRUIT = ["jabuka", "sljiva", "kruska", "dunja"]
 SOUTH_FRUIT = ["maslina", "breskva"]
 CROPS = ["vinova_loza", "maslina", "jabuka", "sljiva", "kruska", "dunja", "breskva"]
@@ -174,8 +179,7 @@ def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, 
     shape = mask.shape
     stack, _ = layers.load_stack(20, window=window, with_climate=True)
     canyon = published_canyon(slug, shape)
-    excluded = _excluded({k: stack[k] for k in ("share_tree", "share_crop", "share_built", "share_water")},
-                         stack.get("urban"))
+    excluded = hard_mask(stack)  # built-up, water, OSM urban, snow, wetland (superset of the old _excluded mask)
     domain = mask & ~canyon & ~excluded & ~np.isnan(stack["elevation"])
     farmland = np.isin(stack["class"], (30, 40))  # WorldCover grassland or cropland dominant
 
@@ -203,19 +207,29 @@ def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, 
                      "excluded": excluded[plant_idx], "farmland": farmland[plant_idx],
                      "elev": stack["elevation"][plant_idx], "slope": stack["slope"][plant_idx]},
            "bg": {"farmland": farmland[bg_idx], "elev": stack["elevation"][bg_idx]},
-           "full": {}, "terrain": {}, "factors": {}, "domain_cells": int(domain.sum())}
-    pub = published_all(slug, shape)
+           "old": {}, "full": {}, "terrain": {}, "factors": {}, "domain_cells": int(domain.sum())}
+    pub = published_all(slug, shape) if CHECK_PUBLISHED else None
     diffs = []
     for ci, crop in enumerate(CROPS):
+        # old model (land cover in the cap, until 2026-11-10); the published grids were built with it
+        s, f_old = score_cells(stack, cfg["crops"][crop], cfg["weights"], landcover_cap=True)
+        s[~mask] = np.nan
+        s[canyon] = np.nan
+        out["old"][crop] = (s[plant_idx], s[bg_idx])
+        if pub is not None:
+            pv = pub[..., ci][plant_idx].astype("float32")
+            ok = pv != 255
+            diffs.append(np.abs(np.rint(s[plant_idx][ok]) - pv[ok]))
+        lc_old = f_old["landcover"][plant_idx].astype("float32")
+        del s, f_old
+        # new model (decision 2026-11-10): land cover out of the cap, hard mask only
         s, f = score_cells(stack, cfg["crops"][crop], cfg["weights"])
         s[~mask] = np.nan
         s[canyon] = np.nan
         out["full"][crop] = (s[plant_idx], s[bg_idx])
-        pv = pub[..., ci][plant_idx].astype("float32")
-        ok = pv != 255
-        diffs.append(np.abs(np.rint(s[plant_idx][ok]) - pv[ok]))
         out["factors"][crop] = {k: f[k][plant_idx].astype("float32") for k in
-                                ("elevation", "slope", "landcover", "cold", "warmth", "ndvi", "precip", "humidity")}
+                                ("elevation", "slope", "cold", "warmth", "ndvi", "precip", "humidity")}
+        out["factors"][crop]["landcover_old"] = lc_old
         del s, f
         s, _ = score_cells(tstack, cfg["crops"][crop], w_terrain)
         s[~mask] = np.nan
@@ -331,7 +345,7 @@ def main() -> None:
             continue
         entry = {"label": label, "crops": crops, "polygons_osm": int(len(gp)), "ha_osm": round(float(gp.ha.sum()), 1),
                  "by_region": {}, "models": {}}
-        for model in ("full", "terrain"):
+        for model in ("old", "full", "terrain"):
             for scope in ["all", "primorje", "centar", "sjever"]:
                 cells = {}
                 for slug in sorted(gp.slug.unique()):
@@ -378,7 +392,7 @@ def main() -> None:
             best = crops[int(np.nanargmax([np.nanmean(res["full"][c][0][m]) for c in crops]))] if len(crops) > 1 \
                 else crops[0]
             fac = {k: round(float(np.nanmean(v[m])), 2) for k, v in res["factors"][best].items()}
-            caps = {k: fac[k] for k in ("elevation", "slope", "landcover", "cold", "warmth")}
+            caps = {k: fac[k] for k in ("elevation", "slope", "cold", "warmth")}
             pt = gp.at[p, "geometry"].representative_point()
             lon, lat = to_ll.transform(pt.x, pt.y)
             fns.append(dict(osm=gp.at[p, "osm"], opstina=slug, ha=round(float(gp.at[p, "ha"]), 2),
@@ -412,7 +426,8 @@ def main() -> None:
         "regions": {"primorje": sorted(COAST), "centar": sorted(CENTRAL), "sjever": "sve ostale opštine"},
         "thresholds": {"pogodno": GOOD, "manje_pogodno": [WEAK, GOOD]},
         "background_per_opstina": BG_PER_MUNI, "bootstrap": N_BOOT, "seed": SEED,
-        "models": {"full": "objavljeni model (zemljišni pokrivač i NDVI uključeni)",
+        "models": {"old": "stari model do 2026-11-10 (zemljišni pokrivač u ograničenju, drveće 0,35)",
+                   "full": "novi model od 2026-11-10 (pokrivač izvan ograničenja, samo tvrda maska: izgrađeno, voda, snijeg, močvara; NDVI uključen)",
                    "terrain": "samo klima i teren (bez zemljišnog pokrivača i NDVI-ja)"},
         "published_grid_check": checks,
         "seconds": round(time.time() - t0),

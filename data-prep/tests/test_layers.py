@@ -18,8 +18,8 @@ def masks():
     return layers.municipality_masks((1911, 1601), transform)
 
 
-def test_23_masks(masks):
-    assert len(masks) == 23 and "bar" in masks and "niksic" in masks
+def test_25_masks(masks):  # OSM borders since 2026-11-10, with Tuzi and Zeta
+    assert len(masks) == 25 and {"bar", "niksic", "tuzi", "zeta"} <= set(masks)
 
 
 def test_masks_overlap_at_most_two(masks):
@@ -63,9 +63,11 @@ def test_climate_layers_have_no_gaps_on_land():
         assert not np.isnan(stack[key][mask]).any(), key
 
 
-def test_mountain_town_is_colder_than_capital():
+def test_mountain_town_is_colder_than_the_zeta_plain():
+    # was "than Podgorica"; since 2026-11-10 Podgorica is without the Tuzi and Zeta lowlands and keeps its
+    # mountains, so the lowland comparison uses Zeta
     kol, km = climate_for("kolasin")
-    pod, pm = climate_for("podgorica")
+    pod, pm = climate_for("zeta")
     assert np.nanmean(kol["tmin_coldest"][km]) < np.nanmean(pod["tmin_coldest"][pm]) - 3.0
     assert np.nanmean(kol["tmean_growing"][km]) < np.nanmean(pod["tmean_growing"][pm]) - 3.0
 
@@ -182,10 +184,12 @@ def test_reservoir_water_has_the_size_found_in_the_terrain_check():
 
 # ---- 100 m overview: 13 of 25 canyon cells of 20 m close the 100 m cell (owner, 2026-10-30) ----
 
-def test_overview_canyon_of_kolasin_matches_the_terrain_check():
-    # docs/reports/2026-10-30-terrain-check.md section 4: Kolasin 1976 cells of 100 m
+def test_overview_canyon_of_kolasin_matches_the_terrain_check(monkeypatch):
+    # docs/reports/2026-10-30-terrain-check.md section 4: Kolasin 1976 cells of 100 m, counted inside the
+    # 23-unit geoBoundaries border of that report
     from geosavjet.config import load_config
 
+    monkeypatch.setenv("GEOSAVJET_BORDERS", "geoboundaries")
     window, _, mask = layers.municipality_window("kolasin", 100)
     blocked = layers.overview_canyon(load_config()["canyon"], window)
     assert blocked.shape == mask.shape and blocked.dtype == bool

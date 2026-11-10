@@ -2,12 +2,23 @@
 
 Every factor becomes a 0..1 value; the score is the weighted mean of the factors that
 exist for that cell (a missing factor is dropped, not counted as zero).
+
+Owner decision 2026-11-10: land cover is no longer a factor and no longer caps the score
+(M = min(elevation, slope, cold, warmth)). From the satellite an olive grove or orchard looks like
+forest (92 % of OSM olive-grove cells are WorldCover tree cover), so the old tree-cover factor 0.35
+held them down. Land cover now only removes cells where no crop can grow (hard_mask); tree cover
+is shown as a label on the zone ("provjeri na terenu"), see zones.find_zones (tree_share).
 """
 import numpy as np
 
 EXCLUDE_SHARE = 0.15  # built-up + water share above this removes the cell (was 0.30; mixed town-edge cells slipped through)
-# land cover factor of tree cover: forest is not farmland, but WorldCover also labels many orchards and
-# hillside gardens as tree cover, so it is a heavy penalty, not zero (privremeno, čeka potvrdu agronoma)
+# hard mask by the dominant ESA WorldCover class: no crop grows there physically.
+# 70 snow and ice, 90 herbaceous wetland, 95 mangroves. Built-up (50) and water (80) are masked by their
+# share (EXCLUDE_SHARE) and the OSM urban layer. Tree cover (10), shrubland (20), grassland (30), cropland (40),
+# bare / sparse vegetation (60) and moss and lichen (100) are NOT masked: climate and terrain decide there.
+HARD_MASK_CLASSES = (70, 90, 95)
+# ---- old model, kept only for the validation comparison (20_validate_crops.py, landcover_cap=True) ----
+# land cover factor of tree cover in the old cap (until 2026-11-10)
 TREE_SCORE = 0.35
 FLAT_DEG = 2.0  # below this slope the sun direction means nothing
 # score of the land that is neither tree nor crop, by the cell's dominant class
@@ -39,6 +50,13 @@ def _excluded(shares: dict[str, np.ndarray], urban: np.ndarray | None = None) ->
     return out
 
 
+def hard_mask(layers: dict[str, np.ndarray]) -> np.ndarray:
+    """True where no crop can grow: built-up or water share above EXCLUDE_SHARE, inside an OSM built-up area,
+    or a dominant WorldCover class in HARD_MASK_CLASSES. These cells score 0 and never form zones."""
+    shares = {k: layers[k] for k in ("share_tree", "share_crop", "share_built", "share_water")}
+    return _excluded(shares, layers.get("urban")) | np.isin(layers["class"], HARD_MASK_CLASSES)
+
+
 def landcover_score(shares: dict[str, np.ndarray], dominant: np.ndarray, urban: np.ndarray | None = None) -> np.ndarray:
     """Cropland 1.0, tree cover TREE_SCORE, other land by dominant class; built or water cell -> 0.0."""
     land = 1.0 - shares["share_built"] - shares["share_water"]
@@ -52,16 +70,17 @@ def landcover_score(shares: dict[str, np.ndarray], dominant: np.ndarray, urban: 
     return np.where(_excluded(shares, urban), 0.0, np.clip(raw, 0.0, 1.0))
 
 
-def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
-    """Return (score 0..100 float32, {factor: 0..1 array}). Excluded cells score 0.
+def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict, landcover_cap: bool = False):
+    """Return (score 0..100 float32, {factor: 0..1 array}). Hard-masked cells (hard_mask) score 0.
 
     If `layers` has a "canyon" layer (1 = canyon, 0 = open, NaN = unknown), canyon cells get NaN: no score at
-    all ("nepristupačno", Vasilije's rule), so they never form zones or count as good land."""
+    all ("nepristupačno", Vasilije's rule), so they never form zones or count as good land.
+    landcover_cap=True gives the OLD model (until 2026-11-10: land cover factor in the cap, only built-up and
+    water masked); it exists only so 20_validate_crops.py can compare old and new."""
     shares = {k: layers[k] for k in ("share_tree", "share_crop", "share_built", "share_water")}
     factors = {
         "elevation": trapezoid(layers["elevation"], crop["elevation"]["ideal"], crop["elevation"]["ok"]),
         "slope": trapezoid(layers["slope"], crop["slope"]["ideal"], crop["slope"]["ok"]),
-        "landcover": landcover_score(shares, layers["class"], layers.get("urban")),
         "ndvi": np.clip((layers["ndvi"] - 0.2) / 0.4, 0.0, 1.0),
         "cold": trapezoid(layers["tmin_coldest"], crop["tmin_coldest"]["ideal"], crop["tmin_coldest"]["ok"]),
         "warmth": trapezoid(layers["tmean_growing"], crop["tmean_growing"]["ideal"], crop["tmean_growing"]["ok"]),
@@ -86,11 +105,16 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict):
         den += np.where(valid, weight, 0.0)
     with np.errstate(invalid="ignore", divide="ignore"):
         score = np.where(den > 0, num / den * 100.0, np.nan)
-    # the most limiting of elevation, slope and land cover caps the score: a factor that is out of
-    # range cannot be made up for by good values elsewhere (forest, sea-level apples, cliffs)
-    limiting = np.fmin.reduce([factors[k] for k in ("elevation", "slope", "landcover", "cold", "warmth")])
+    # the most limiting of elevation, slope, cold and warmth caps the score: a factor that is out of
+    # range cannot be made up for by good values elsewhere (sea-level apples, cliffs, frost)
+    caps = ["elevation", "slope", "cold", "warmth"]
+    if landcover_cap:
+        factors["landcover"] = landcover_score(shares, layers["class"], layers.get("urban"))
+        caps.append("landcover")
+    limiting = np.fmin.reduce([factors[k] for k in caps])
     score = score * limiting
-    score = np.where(_excluded(shares, layers.get("urban")), 0.0, score)
+    masked = _excluded(shares, layers.get("urban")) if landcover_cap else hard_mask(layers)
+    score = np.where(masked, 0.0, score)
     if "canyon" in layers:
         score = np.where(layers["canyon"] == 1.0, np.nan, score)
     return score.astype("float32"), factors

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olive Grove Council</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#14181a;--muted:#4a5358;--line:#d9d6cf;--acc:#0b6e4f}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--ink:#eceae4;--muted:#a9b0b3;--line:#2a3033;--acc:#4fbf95}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:32px 16px}
+h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:28px 0 8px;color:var(--acc)}
+.q{color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+footer{margin-top:32px;color:var(--muted);font-size:.85rem}
+</style></head><body>
+<h1>Council: olive groves capped by the forest rule</h1>
+<p class="q">92 % of OSM olive-grove cells are WorldCover "tree cover" (factor 0.35, which caps the score), so only 5 % of real groves are "pogodno". The climate + terrain model alone puts 81 % in "pogodno" (AUC 0.89). Options: (a) an elevation/terrace rule, (b) OSM groves get factor 1.0, (c) leave it and explain on the page.</p>
+
+<h2>Recommendation</h2>
+<p>Take the First Principles structure. Score = climate + terrain. Land cover stops being a cap: built-up and water stay a hard mask, and tree cover becomes a "provjeri na terenu" label in the popup. OSM groves get the label "postojeći zasad (OSM, stvarni podaci)", not a score bump. Add the (c) sentence on the popup. Apply this to every crop. Park (a) for the agronomist. NDVI seasonality is the next real way to tell olive from forest.</p>
+<p><strong>First step:</strong> rerun <code>20_validate_crops.py</code> with the land-cover cap off for all crops, testing inside coastal opštine only, and compare with the current numbers.</p>
+
+<h2>Where the advisors stand</h2>
+<table><tr><th>Advisor</th><th>Pick</th><th>Main point</th></tr>
+<tr><td>Contrarian</td><td>(a) strict + (c)</td><td>Reject (b) as circular; set the threshold before looking at results; factor 0.7</td></tr>
+<tr><td>First Principles</td><td>Change the model</td><td>The cap fuses "can it grow" with "is the land free"; all 5 reviewers rated this strongest</td></tr>
+<tr><td>Expansionist</td><td>(a)+(b)+more</td><td>Abandoned-grove layer, NDVI seasonality, OSM mapping; flagged as scope creep</td></tr>
+<tr><td>Outsider</td><td>(b)+(c)</td><td>A wrong score on a farmer's own grove kills trust; no jargon on the page</td></tr>
+<tr><td>Executor</td><td>(b)+(c) now</td><td>Half a day with rasterio; park (a)</td></tr></table>
+
+<h2>Agreement</h2><p>(c) alone is not enough. Quote the climate + terrain AUC 0.89. An invented elevation rule risks sending farmers to clear forest. OSM groves should get a visible label.</p>
+<h2>Clash</h2><p>(b) as a score change (fast farmer trust) or only as a label (no circularity, fair to unmapped areas). Patch the factor, or change the model.</p>
+<h2>Blind spots from peer review</h2><p>Other crops under the same cap. Quality of the OSM and WorldCover data. Mixed 100 m cells (use pixel fractions). The AUC may be inflated by country-wide background cells. Protected areas and forest law. Kolašin frost pockets. NDVI is already in hand.</p>
+
+<details><summary>Full advisor responses and reviews</summary><p>See council-transcript-2026-11-10-olive.md in this folder.</p></details>
+<footer>LLM Council, 2026-11-10. Source: docs/reports/validation-2026-11.md section 1.5.</footer>
+</body></html>

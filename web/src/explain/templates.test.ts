@@ -5,8 +5,10 @@ import {
   factorRows,
   formatArea,
   formatDay,
+  LAND_COVER_NOTE,
   noZonesLine,
   summaryLine,
+  zoneLabels,
 } from "./templates";
 
 describe("popup texts", () => {
@@ -31,6 +33,36 @@ describe("popup texts", () => {
   it("lists what the satellite cannot see", () => {
     expect(CANNOT_SEE.length).toBeGreaterThanOrEqual(4);
     expect(CANNOT_SEE.join(" ")).toMatch(/zemljišt/i);
+  });
+});
+
+describe("land cover labels (owner decision 2026-11-10)", () => {
+  it("no longer lists land cover as a factor, even in old data", () => {
+    expect(factorRows({ elevation: 1, landcover: 0.35 }).map((r) => r.key)).toEqual(["elevation"]);
+  });
+
+  it("flags trees from 30 % of the zone and says the threshold and the share", () => {
+    expect(zoneLabels({ tree_share: 0.29 })).toEqual([]);
+    const [tree] = zoneLabels({ tree_share: 0.64 });
+    expect(tree.kind).toBe("trees");
+    expect(tree.title).toBe("Provjeri na terenu: satelit ovdje vidi drveće (šumu ili postojeći zasad).");
+    expect(tree.text).toContain("30 %");
+    expect(tree.text).toContain("64 %");
+  });
+
+  it("labels an existing OSM plantation without changing anything else", () => {
+    const labels = zoneLabels({ tree_share: 0, osm_plantation_share: 0.02 });
+    expect(labels.map((l) => l.kind)).toEqual(["osm"]);
+    expect(labels[0].title).toBe("Postojeći zasad (OSM, stvarni podaci)");
+  });
+
+  it("has no labels for zones built before the flags existed", () => {
+    expect(zoneLabels({})).toEqual([]);
+  });
+
+  it("says honestly why land cover no longer lowers the score", () => {
+    expect(LAND_COVER_NOTE).toMatch(/ne razlikuje od šume/);
+    expect(LAND_COVER_NOTE).not.toMatch(/—/);
   });
 });
 

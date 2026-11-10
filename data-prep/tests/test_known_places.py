@@ -88,3 +88,20 @@ def test_bijelo_polje_has_plum_zones():
 
 def test_zeta_plain_still_good_for_vine():
     assert score_at("vinova_loza", 19.28, 42.33) >= 60
+
+
+def test_valdanos_olive_grove_is_no_longer_capped_by_tree_cover():  # OSM r14976952, 88 ha (decision 2026-11-10)
+    assert score_at("maslina", 19.1848, 41.9415) >= 60
+
+
+@pytest.mark.parametrize("slug", ["tuzi", "zeta"])
+def test_tuzi_and_zeta_are_built_for_every_crop(slug):
+    index = json.loads((SUIT / "index.json").read_text(encoding="utf-8"))
+    assert slug in {m["slug"] for m in index["municipalities"]}
+    for crop in index["crops"]:
+        assert (SUIT / crop["id"] / f"{slug}.bin.gz").exists()
+
+
+@pytest.mark.parametrize("slug", ["tuzi", "zeta"])
+def test_lowland_tuzi_and_zeta_have_vine_zones(slug):  # both are mostly the Zeta and Ćemovsko plains
+    assert _summary("vinova_loza", slug)["zone_count"] > 0

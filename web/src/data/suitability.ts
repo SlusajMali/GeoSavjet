@@ -15,6 +15,10 @@ export interface Zone {
   newest_image_day: number | null; // days since 1970-01-01
   mean_n_clear: number;
   factor_means: Record<string, number | null>;
+  /** share 0..1 of the zone's cells that WorldCover calls tree cover (label only, since 2026-11-10) */
+  tree_share?: number;
+  /** share 0..1 of the zone's cells inside an OSM orchard or vineyard (label only) */
+  osm_plantation_share?: number;
 }
 
 export interface CropInfo {
