@@ -19,6 +19,17 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return many;
 }
 
+/**
+ * A place against the Montenegrin median, readable at any size: below 200 % as "N % medijane", from 200 % as
+ * "oko X puta više od medijane" (one decimal from 2 to 9,9, whole numbers from 10 up).
+ */
+export function medianText(ratio: number): string {
+  const pct = Math.round(ratio * 100);
+  if (pct < 200) return `${numText(pct, 0)} % medijane`;
+  const x = ratio < 9.95 ? Math.round(ratio * 10) / 10 : Math.round(ratio);
+  return `oko ${numText(x, 1)} ${Number.isInteger(x) ? plural(x, "put", "puta", "puta") : "puta"} više od medijane`;
+}
+
 /** Big numbers to the nearest ten, small ones as they are. */
 export const round10 = (n: number): number => (n >= 100 ? Math.round(n / 10) * 10 : Math.round(n));
 

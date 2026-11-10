@@ -3,33 +3,33 @@
  "note": "median of existing Montenegrin places of each type, each measured as if it were new; 50 points = this median",
  "types": {
   "kafic": {
-   "median": 337.7,
+   "median": 304.6,
    "n": 1008,
-   "unit": "kupaca koji bi izabrali ovo mjesto (Huff)",
+   "unit": "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
    "model": "huff"
   },
   "restoran": {
-   "median": 211.4,
+   "median": 204.1,
    "n": 1251,
-   "unit": "kupaca koji bi izabrali ovo mjesto (Huff)",
+   "unit": "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
    "model": "huff"
   },
   "apoteka": {
    "median": 1915.2,
    "n": 186,
-   "unit": "kupaca koji bi izabrali ovo mjesto (Huff)",
+   "unit": "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
    "model": "huff"
   },
   "market": {
    "median": 415.5,
    "n": 1067,
-   "unit": "kupaca koji bi izabrali ovo mjesto (Huff)",
+   "unit": "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
    "model": "huff"
   },
   "dostavna_baza": {
-   "median": 55141,
+   "median": 610,
    "n": 20,
-   "unit": "ekvivalent stanovnika dostupnih za 15 min vožnje",
+   "unit": "adresa za dostavu (radnje i restorani, OSM) do 15 min vožnje",
    "model": "reach"
   },
   "skola": {

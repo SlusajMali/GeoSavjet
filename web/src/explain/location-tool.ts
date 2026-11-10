@@ -3,7 +3,7 @@ import type { BusinessType, Model, Place, Rule } from "../analysis/location";
 import { explainPlace, type PlaceExplanation } from "./location";
 import { kmText, numText, plural, round10 } from "./location-text";
 
-export { numText, plural } from "./location-text";
+export { medianText, numText, plural } from "./location-text";
 export { VERDICT_TEXT } from "./location";
 
 export const LAYER_LABEL: Record<string, string> = {
@@ -54,19 +54,21 @@ export const VIEW_NOTE: Record<ViewKey, string> = {
   people: "Stanovnici po šestouglu: popis 2023 po opštini, raspoređen po zapremini stambenih zgrada (procjena).",
 };
 
-/** The measured number in words, with its unit. */
-export function valueText(model: Model, v: number): string {
+/** The measured number in words, with its unit. `minutes` is the scored drive time of the reach model. */
+export function valueText(model: Model, v: number, minutes = 30): string {
   if (model === "coverage") return `${numText(Math.round(v), 0)} ${plural(v, "dijete", "djeteta", "djece")} bez škole u blizini`;
-  if (model === "reach") return `oko ${numText(round10(v), 0)} kupaca do 15 min vožnje`;
+  if (model === "reach") {
+    const n = Math.round(v);
+    return `${numText(n, 0)} ${plural(n, "adresa", "adrese", "adresa")} za dostavu do ${minutes} min vožnje`;
+  }
   return `oko ${numText(round10(v), 0)} kupaca`;
 }
 
 /** Short unit for compact places (result list, legend). */
-export const VALUE_UNIT: Record<Model, string> = {
-  huff: "kupaca bi izabralo ovo mjesto",
-  reach: "kupaca do 15 min vožnje",
-  coverage: "djece bez škole u 4 km",
-};
+export function valueUnit(model: Model, minutes = 30): string {
+  if (model === "reach") return `adresa za dostavu do ${minutes} min vožnje`;
+  return model === "coverage" ? "djece bez škole u 4 km" : "stanovnika bi izabralo ovo mjesto";
+}
 
 /** "Isključeno: ..." with the reason of every failed rule. */
 export function excludedText(ids: string[], rules: Record<string, Rule>, pharmacyReason?: string): string {
@@ -77,10 +79,10 @@ export function excludedText(ids: string[], rules: Record<string, Rule>, pharmac
 }
 
 /** Honest outcome when no cell reaches 85 % of the Montenegrin median. */
-export function noGoodText(label: string, model: Model, muni: string, best: number | null, benchmark: number): string {
+export function noGoodText(label: string, model: Model, muni: string, best: number | null, benchmark: number, minutes = 30): string {
   // the label stays in the nominative ("Vrsta posla: Apoteka"), so no case ending can go wrong
   if (best === null) return `U opštini ${muni} nijedno mjesto ne prolazi osnovna pravila za ovu vrstu posla (${label}), pa ovdje ne preporučujemo nijednu lokaciju.`;
-  return `U opštini ${muni} nijedno mjesto ne dostiže prosjek postojećih u Crnoj Gori (vrsta posla: ${label}): najbolji šestougao ima ${valueText(model, best)}, a medijana je oko ${numText(round10(benchmark), 0)}. Ovdje ne preporučujemo novu lokaciju, pogledajte susjednu opštinu.`;
+  return `U opštini ${muni} nijedno mjesto ne dostiže prosjek postojećih u Crnoj Gori (vrsta posla: ${label}): najbolji šestougao ima ${valueText(model, best, minutes)}, a medijana je oko ${numText(round10(benchmark), 0)}. Ovdje ne preporučujemo novu lokaciju, pogledajte susjednu opštinu.`;
 }
 
 export const SPOT_COPY_NOTE = "Krug za brojanje mjesta je vazdušna udaljenost, ne po putu.";
@@ -117,11 +119,11 @@ export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
   },
   {
     h: "Kafić, restoran, apoteka, market",
-    p: "Koristimo Huffov model iz 1963. godine: svaki blok stanovnika dijeli svoje posjete između svih mjesta u blizini, a bliže mjesto dobija veći dio. Zbir dijelova koje bi novo mjesto osvojilo je broj kupaca. Krug je 1,6 km, vazdušnom linijom, jer toliko ljudi najviše pješače do ovakvih mjesta, a eksponent udaljenosti je 2 za kafić, apoteku i market i 1,5 za restoran, kako preporučuje literatura.",
+    p: "Koristimo Huffov model iz 1963. godine: svaki blok stanovnika dijeli svoje posjete između svih mjesta u blizini, a bliže mjesto dobija veći dio. Zbir dijelova koje bi novo mjesto osvojilo je broj kupaca. Krug je 1,6 km, vazdušnom linijom, jer toliko ljudi najviše pješače do ovakvih mjesta, a eksponent udaljenosti je 2 za kafić, apoteku i market i 1,5 za restoran, kako preporučuje literatura. U ocjenu ulaze samo stanovnici: zaposlene, učenike i turiste za kafić i restoran samo prebrojimo u krugu i pokažemo, jer za Crnu Goru nema objavljenih težina koje bi ih pomiješale sa stanovnicima.",
   },
   {
     h: "Dostavna baza i škola",
-    p: "Za dostavnu bazu brojimo stanovnike, radnje i restorane do kojih se stiže za 15 minuta vožnje po stvarnoj mreži puteva, a baza mora biti do 300 m po putu od magistralnog ili regionalnog puta. Za školu brojimo djecu od 6 do 14 godina koja žive u krugu od 4 km od mjesta, a danas nemaju osnovnu školu u tom krugu; drugo i treće mjesto ne broje djecu koju prvo već pokriva.",
+    p: "Za dostavnu bazu brojimo adrese za dostavu, radnje i restorane, do kojih se stiže za 15 minuta vožnje po stvarnoj mreži puteva, a broj za 30 minuta i stanovnike pokažemo samo kao informaciju. Baza mora biti do 300 m po putu od magistralnog ili regionalnog puta. Za školu brojimo djecu od 6 do 14 godina koja žive u krugu od 4 km od mjesta, a danas nemaju osnovnu školu u tom krugu; drugo i treće mjesto ne broje djecu koju prvo već pokriva.",
   },
   {
     h: "Koliko smo sigurni",
@@ -137,9 +139,11 @@ export function explainCell(place: Place, typeKey: string, type: BusinessType, m
 /** "Kako smo došli do ocjene" text for the chosen type. */
 export function methodText(type: BusinessType): string {
   if (type.model === "huff")
-    return `Huffov model: stanovnici u krugu od ${kmText(type.reach_m ?? 1600)} (vazdušna udaljenost, ne po putu) dijele posjete između postojećih mjesta i novog, a bliže dobija više, s eksponentom udaljenosti ${numText(type.beta ?? 2, 1)}. Broj kupaca se poredi s medijanom postojećih mjesta u Crnoj Gori, pa 50 znači prosjek.`;
-  if (type.model === "reach")
-    return "Stanovnici, radnje i restorani do kojih se stiže za 15 minuta vožnje po mreži puteva iz OpenStreetMap-a, bez gužve. Baza mora biti do 300 m po putu od magistralnog ili regionalnog puta, na ravnom i izvan pješačkih zona i starih gradova. 50 je medijana postojećih kurirskih službi i pošta.";
+    return `Huffov model: stanovnici u krugu od ${kmText(type.reach_m ?? 1600)} (vazdušna udaljenost, ne po putu) dijele posjete između postojećih mjesta i novog, a bliže dobija više, s eksponentom udaljenosti ${numText(type.beta ?? 2, 1)}. U ocjenu ulaze samo stanovnici iz popisa 2023${type.info_components?.length ? ", a zaposlene, učenike, studente i posjetioce u krugu pokazujemo kao običan broj, bez uticaja na ocjenu" : ""}. Broj kupaca se poredi s medijanom postojećih mjesta u Crnoj Gori, pa 50 znači prosjek.`;
+  if (type.model === "reach") {
+    const m = type.reach_minutes ?? 30;
+    return `Broj adresa za dostavu, to jest radnji i restorana upisanih u OpenStreetMap, do kojih se stiže za ${m} minuta vožnje po mreži puteva, bez gužve. Svaka adresa se broji jednom, ništa se ne množi težinama. Stanovnike u tom dosegu i broj za ${m === 30 ? 15 : 30} minuta pokazujemo samo kao informaciju. Baza mora biti do 300 m po putu od magistralnog ili regionalnog puta, na ravnom i izvan pješačkih zona i starih gradova. 50 je medijana postojećih kurirskih službi i pošta.`;
+  }
   return `Djeca od 6 do 14 godina u krugu od ${kmText(type.cover_m ?? 4000)} koja danas nemaju osnovnu školu u tom krugu (vazdušna udaljenost, ne po putu). 50 je medijana djece po postojećoj osnovnoj školi u Crnoj Gori.`;
 }
 

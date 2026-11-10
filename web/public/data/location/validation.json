@@ -6,17 +6,17 @@
    "label": "Kafić",
    "places": 1142,
    "excluded_by_rules": 134,
-   "hit_rate_top20": 0.374,
+   "hit_rate_top20": 0.278,
    "chance": 0.2,
-   "mean_percentile_auc": 0.649,
+   "mean_percentile_auc": 0.607,
    "per_opstina": {
     "Andrijevica": {
      "n": 19,
-     "hits": 9
+     "hits": 4
     },
     "Bar": {
      "n": 117,
-     "hits": 25
+     "hits": 10
     },
     "Berane": {
      "n": 40,
@@ -24,35 +24,35 @@
     },
     "Bijelo Polje": {
      "n": 33,
-     "hits": 25
+     "hits": 23
     },
     "Budva": {
      "n": 138,
-     "hits": 61
+     "hits": 28
     },
     "Cetinje": {
      "n": 45,
-     "hits": 31
+     "hits": 28
     },
     "Danilovgrad": {
      "n": 6,
-     "hits": 4
+     "hits": 3
     },
     "Gusinje": {
      "n": 15,
-     "hits": 13
+     "hits": 0
     },
     "Herceg Novi": {
      "n": 151,
-     "hits": 27
+     "hits": 10
     },
     "Kolašin": {
      "n": 21,
-     "hits": 10
+     "hits": 8
     },
     "Kotor": {
      "n": 78,
-     "hits": 8
+     "hits": 5
     },
     "Mojkovac": {
      "n": 14,
@@ -60,7 +60,7 @@
     },
     "Nikšić": {
      "n": 67,
-     "hits": 52
+     "hits": 53
     },
     "Petnjica": {
      "n": 1,
@@ -68,11 +68,11 @@
     },
     "Plav": {
      "n": 24,
-     "hits": 18
+     "hits": 10
     },
     "Pljevlja": {
      "n": 30,
-     "hits": 28
+     "hits": 27
     },
     "Plužine": {
      "n": 7,
@@ -80,7 +80,7 @@
     },
     "Podgorica": {
      "n": 206,
-     "hits": 17
+     "hits": 14
     },
     "Rožaje": {
      "n": 10,
@@ -88,7 +88,7 @@
     },
     "Tivat": {
      "n": 43,
-     "hits": 7
+     "hits": 5
     },
     "Tuzi": {
      "n": 3,
@@ -96,7 +96,7 @@
     },
     "Ulcinj": {
      "n": 56,
-     "hits": 18
+     "hits": 17
     },
     "Zeta": {
      "n": 4,
@@ -108,15 +108,15 @@
     },
     "Žabljak": {
      "n": 13,
-     "hits": 10
+     "hits": 8
     }
    },
    "hit_rate_by_beta": {
-    "1": 0.376,
-    "2": 0.374,
-    "3": 0.33,
-    "1.5": 0.386,
-    "2.5": 0.342
+    "1": 0.299,
+    "2": 0.278,
+    "3": 0.256,
+    "1.5": 0.293,
+    "2.5": 0.255
    },
    "beta_used": 2
   },
@@ -124,61 +124,61 @@
    "label": "Restoran",
    "places": 1437,
    "excluded_by_rules": 186,
-   "hit_rate_top20": 0.388,
+   "hit_rate_top20": 0.291,
    "chance": 0.2,
-   "mean_percentile_auc": 0.639,
+   "mean_percentile_auc": 0.589,
    "per_opstina": {
     "Andrijevica": {
      "n": 7,
-     "hits": 4
+     "hits": 2
     },
     "Bar": {
      "n": 166,
-     "hits": 75
+     "hits": 49
     },
     "Berane": {
      "n": 23,
-     "hits": 16
+     "hits": 15
     },
     "Bijelo Polje": {
      "n": 19,
-     "hits": 10
+     "hits": 8
     },
     "Budva": {
      "n": 250,
-     "hits": 77
+     "hits": 67
     },
     "Cetinje": {
      "n": 51,
-     "hits": 26
+     "hits": 29
     },
     "Danilovgrad": {
      "n": 9,
-     "hits": 3
+     "hits": 0
     },
     "Gusinje": {
      "n": 14,
-     "hits": 10
+     "hits": 5
     },
     "Herceg Novi": {
      "n": 121,
-     "hits": 13
+     "hits": 21
     },
     "Kolašin": {
      "n": 27,
-     "hits": 13
+     "hits": 15
     },
     "Kotor": {
      "n": 140,
-     "hits": 16
+     "hits": 8
     },
     "Mojkovac": {
      "n": 14,
-     "hits": 4
+     "hits": 3
     },
     "Nikšić": {
      "n": 49,
-     "hits": 37
+     "hits": 35
     },
     "Petnjica": {
      "n": 3,
@@ -186,27 +186,27 @@
     },
     "Plav": {
      "n": 24,
-     "hits": 17
+     "hits": 2
     },
     "Pljevlja": {
      "n": 27,
-     "hits": 16
+     "hits": 17
     },
     "Plužine": {
      "n": 20,
-     "hits": 6
+     "hits": 9
     },
     "Podgorica": {
      "n": 196,
-     "hits": 86
+     "hits": 39
     },
     "Rožaje": {
      "n": 15,
-     "hits": 13
+     "hits": 12
     },
     "Tivat": {
      "n": 76,
-     "hits": 31
+     "hits": 8
     },
     "Tuzi": {
      "n": 5,
@@ -214,7 +214,7 @@
     },
     "Ulcinj": {
      "n": 127,
-     "hits": 49
+     "hits": 45
     },
     "Zeta": {
      "n": 8,
@@ -222,19 +222,19 @@
     },
     "Šavnik": {
      "n": 10,
-     "hits": 8
+     "hits": 3
     },
     "Žabljak": {
      "n": 36,
-     "hits": 23
+     "hits": 21
     }
    },
    "hit_rate_by_beta": {
-    "1": 0.373,
-    "2": 0.386,
-    "3": 0.36,
-    "1.5": 0.388,
-    "2.5": 0.369
+    "1": 0.283,
+    "2": 0.273,
+    "3": 0.272,
+    "1.5": 0.291,
+    "2.5": 0.278
    },
    "beta_used": 1.5
   },
@@ -478,9 +478,9 @@
    "label": "Dostavna baza",
    "places": 97,
    "excluded_by_rules": 77,
-   "hit_rate_top20": 0.103,
+   "hit_rate_top20": 0.082,
    "chance": 0.2,
-   "mean_percentile_auc": 0.133,
+   "mean_percentile_auc": 0.124,
    "per_opstina": {
     "Andrijevica": {
      "n": 1,
@@ -496,7 +496,7 @@
     },
     "Bijelo Polje": {
      "n": 3,
-     "hits": 1
+     "hits": 0
     },
     "Budva": {
      "n": 12,
@@ -556,7 +556,7 @@
     },
     "Rožaje": {
      "n": 1,
-     "hits": 1
+     "hits": 0
     },
     "Tivat": {
      "n": 3,
@@ -582,7 +582,24 @@
      "n": 1,
      "hits": 0
     }
-   }
+   },
+   "by_minutes": {
+    "15": {
+     "hit_rate_top20": 0.082,
+     "mean_percentile_auc": 0.124,
+     "median": 610,
+     "n": 20,
+     "mean_percentile_eligible_only": 0.601
+    },
+    "30": {
+     "hit_rate_top20": 0.041,
+     "mean_percentile_auc": 0.115,
+     "median": 966,
+     "n": 20,
+     "mean_percentile_eligible_only": 0.556
+    }
+   },
+   "minutes_used": 15
   },
   "skola": {
    "label": "Škola",

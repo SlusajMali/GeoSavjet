@@ -3,13 +3,13 @@
 // shows the result of the cell under it with analysis/spot.ts.
 import { cellToLatLng } from "h3-js";
 import {
-  ahpWeights, demandWeights, describe as describeCell,
+  describe as describeCell,
   type FeatureCell, type FeatureSet, type LocationConfig, type Place, type ScoredCell, type TopResult,
 } from "../../analysis/location";
 import { SPOT_RADII, analyseSpot, countInRing, nearestOf, type PointsData, type SpotRadius, type SpotResult } from "../../analysis/spot";
 import {
-  CANNOT_SEE_GENERAL, EXPLAIN_BLOCK, LAYER_LABEL, SOURCES, SPOT, VALUE_UNIT, VERDICT_TEXT, VIEW_LABEL, VIEW_NOTE,
-  cellsText, excludedText, explainCell, methodText, noGoodText, numText, valueText, type ViewKey,
+  CANNOT_SEE_GENERAL, EXPLAIN_BLOCK, LAYER_LABEL, SOURCES, SPOT, VERDICT_TEXT, VIEW_LABEL, VIEW_NOTE,
+  cellsText, excludedText, explainCell, medianText, methodText, noGoodText, numText, valueText, valueUnit, type ViewKey,
 } from "../../explain/location-tool";
 import type { Boundaries } from "../../data/extras";
 import { COSTING_LABEL, SOURCES as API, google, isochrone, livePoints, routeTo, searchPlaces, type Costing } from "./api";
@@ -143,13 +143,13 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   const geo: GeoTeaser = mountGeoTeaser(ui.geo, () => ({
     municipality: cur?.muniName ?? "",
     type: baseType().label,
-    summary: cur?.places.map((p, i) => `${String.fromCharCode(65 + i)} ${p.score} (${valueText(baseType().model, p.value)})`).join(", ") ?? "",
+    summary: cur?.places.map((p, i) => `${String.fromCharCode(65 + i)} ${p.score} (${valueText(baseType().model, p.value, baseType().reach_minutes)})`).join(", ") ?? "",
   }));
 
   const map = new HexMap(ui.mapEl, boundaries, {
     onSpot: (lon, lat) => void analyse(lon, lat, null),
     onHover: (h) => {
-      hoverText = !h || !cur ? "" : h.r ? h.r : state.view === "people" ? `${VIEW_LABEL.people}: ${numText(h.v, 0)}` : state.view === "value" ? valueText(baseType().model, h.v) : `${HEX_LABEL[state.view]}: ${h.v} od 100`;
+      hoverText = !h || !cur ? "" : h.r ? h.r : state.view === "people" ? `${VIEW_LABEL.people}: ${numText(h.v, 0)}` : state.view === "value" ? valueText(baseType().model, h.v, baseType().reach_minutes) : `${HEX_LABEL[state.view]}: ${h.v} od 100`;
       const n = ui.legend.querySelector(".pl-hv");
       if (n) n.textContent = hoverText;
     },
@@ -215,27 +215,30 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const b = bench.types[state.type];
     if (b) {
       const p = el("p");
-      p.append(document.createTextNode(`Prosjek za poređenje (50 bodova): ${valueText(t.model, b.median)}. To je medijana postojećih mjesta u Crnoj Gori, izmjereno ih je ${numText(b.n, 0)}. `), chip("procjena"));
+      p.append(document.createTextNode(`Prosjek za poređenje (50 bodova): ${valueText(t.model, b.median, t.reach_minutes)}. To je medijana postojećih mjesta u Crnoj Gori, izmjereno ih je ${numText(b.n, 0)}. `), chip("procjena"));
       mt.append(p);
     }
     const note = pharmacyNote();
     if (note) mt.append(el("p", "pl-hint", note));
     g1.append(mt);
 
-    const w = demandWeights(t);
-    if (Object.keys(w).length > 1) {
-      const g2 = group(box, "pl-m", "Težine izvora kupaca", false);
+    // what is counted into the number and what is only shown; no weights anywhere (owner decision 2026-11-10)
+    const scoredKeys = t.model === "huff" ? ["residents"] : t.model === "reach" ? (t.addresses ?? ["shops", "food"]) : [];
+    const infoKeys = t.model === "huff" ? (t.info_components ?? []) : t.model === "reach" ? ["residents"] : [];
+    if (scoredKeys.length) {
+      const g2 = group(box, "pl-m", "Šta ulazi u ocjenu", false);
       const tb = el("table");
-      tb.innerHTML = "<thead><tr><th>Izvor</th><th>Težina</th><th>Podatak</th></tr></thead>";
+      tb.innerHTML = "<thead><tr><th>Broj</th><th>U ocjeni</th><th>Podatak</th></tr></thead>";
       const body = el("tbody");
-      for (const [k, v] of Object.entries(w).sort((a, b2) => b2[1] - a[1])) {
+      for (const [k, on] of [...scoredKeys.map((k) => [k, true] as const), ...infoKeys.map((k) => [k, false] as const)]) {
         const tr = el("tr");
-        tr.append(el("td", "", cfg.demand_components[k]?.label ?? k), el("td", "mono", `${Math.round(v * 100)} %`), el("td", "dim", cfg.demand_components[k]?.data ?? ""));
+        tr.append(el("td", "", cfg.demand_components[k]?.label ?? k), el("td", on ? "" : "dim", on ? "da" : "ne, samo informacija"), el("td", "dim", cfg.demand_components[k]?.data ?? ""));
         body.append(tr);
       }
       tb.append(body);
-      const a = t.ahp ? ahpWeights(t.ahp.matrix) : null;
-      g2.append(tb, el("p", "pl-hint", a ? `AHP poređenje u parovima (Saaty), omjer dosljednosti CR = ${numText(a.cr, 3)}, prihvaćeno jer je ispod 0,10. Matricu je složio autor iz literature; zamijeniće je procjena praktičara.` : "Fiksna težina."));
+      g2.append(tb, el("p", "pl-hint", t.model === "reach"
+        ? `Svaka radnja i svaki restoran do ${t.reach_minutes ?? 30} minuta vožnje broji se jednom, bez težina.`
+        : "U ocjenu ulaze samo stanovnici. Za Crnu Goru nema objavljenih težina koje bi s njima pomiješale zaposlene, učenike i turiste, pa njih samo prebrojimo."));
     }
 
     const g3 = group(box, "pl-m", "Pravila koja isključuju mjesto", false);
@@ -645,7 +648,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     }
     const top = cur.top;
     if (!top || top.noGood) {
-      ui.top.append(el("p", "pl-hint", noGoodText(t.label, t.model, cur.muniName, top?.best?.value ?? null, cur.benchmark)));
+      ui.top.append(el("p", "pl-hint", noGoodText(t.label, t.model, cur.muniName, top?.best?.value ?? null, cur.benchmark, t.reach_minutes)));
       return;
     }
     const ol = el("ol", "pl-places");
@@ -660,12 +663,12 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       const near = nearName(p.id);
       info.append(
         el("b", "", near ? `U blizini: ${near}` : `${cur!.muniName}, mjesto ${letter(i + 1)}`),
-        el("span", "", `${valueText(t.model, p.value)}, ${VERDICT_TEXT[p.breakdown.verdict]}`),
+        el("span", "", `${valueText(t.model, p.value, t.reach_minutes)}, ${VERDICT_TEXT[p.breakdown.verdict]}`),
       );
       const bars = el("span", "pl-mini");
       const d = el("i", "d"); d.style.setProperty("--w", String(Math.max(0.03, Math.min(1, p.ratio / 2))));
       bars.append(d);
-      bars.title = `${Math.round(p.ratio * 100)} % prosjeka postojećih u Crnoj Gori`;
+      bars.title = `${medianText(p.ratio)}, medijana postojećih u Crnoj Gori`;
       info.append(bars);
       b.append(info);
       b.addEventListener("click", () => selectPlace(i + 1));
@@ -694,7 +697,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     if (!view) { ui.legend.hidden = true; return; }
     ui.legend.hidden = false;
     const head = el("div", "pl-lh");
-    head.append(el("b", "", view === "value" ? `${VIEW_LABEL.value}: ${VALUE_UNIT[baseType().model]}` : VIEW_LABEL[view]), chip("procjena"));
+    head.append(el("b", "", view === "value" ? `${VIEW_LABEL.value}: ${valueUnit(baseType().model, baseType().reach_minutes)}` : VIEW_LABEL[view]), chip("procjena"));
     head.append(el("span", "mono pl-hv", hoverText));
     const e = cur.edges;
     const fmt = (i: number): string => (i === 0 ? "0" : i === 4 ? `${numText(e[3], 0)}+` : numText(e[i - 1], 0));

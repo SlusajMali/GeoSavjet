@@ -5,10 +5,12 @@ import { UNITS, cellToLatLng, getHexagonAreaAvg, getHexagonEdgeLengthAvg, gridDi
  * FastAPI later, and the validation script (data-prep/scripts/20_validate_location.ts) runs this same file.
  *
  * Stage A: hard rules from the config remove cells that cannot work (water, no buildings, slope, old town...).
- * Stage B: one measured number per type, with a unit:
- *   huff      customers who would choose the new place (Huff 1963), straight-line distance, reach cut at `reach_m`
- *   reach     customers reachable within 15 minutes of driving (precomputed in Python on the OSM road network)
+ * Stage B: one measured number per type, with a unit, and no judgment weights (owner decision 2026-11-10):
+ *   huff      residents who would choose the new place (Huff 1963), straight-line distance, reach cut at `reach_m`
+ *   reach     delivery addresses (shops plus restaurants, OSM) reachable within `reach_minutes` of driving
+ *             (precomputed in Python on the OSM road network); each address counts once, nothing is weighted
  *   coverage  children 6-14 who live within `cover_m` of the cell and have no primary school that close today
+ *   Other counts (workers, students, visitors, reachable residents) are shown as information and never enter the number.
  * Stage C: the number is compared with the median of existing Montenegrin places of the same type: 50 = that median.
  * Every parameter and its source is in data-prep/config/business_types.json.
  */
@@ -22,17 +24,19 @@ export interface BusinessType {
   beta?: number;
   /** Huff catchment cut-off, metres, straight line */
   reach_m?: number;
-  /** reach model: the minutes shown (15 is measured, 30 is information) */
+  /** reach model: the drive times shown */
   minutes?: number[];
+  /** reach model: the drive time whose address count is the measured number (the other one is information) */
+  reach_minutes?: 15 | 30;
+  /** reach model: demand components counted as delivery addresses (keys of `demand_components`, each address = 1) */
+  addresses?: string[];
   /** coverage model: distance, metres, straight line */
   cover_m?: number;
   min_kids?: number;
   competitors: Record<string, number>;
   rules: string[];
-  /** fixed demand weights by component, e.g. {residents: 1} */
-  demand?: Record<string, number>;
-  /** pairwise comparison of demand components (Saaty) */
-  ahp?: { criteria: string[]; matrix: number[][] };
+  /** huff model: demand components counted inside the catchment and shown as information, never scored */
+  info_components?: string[];
   info_categories?: string[];
   max_res?: 8 | 9;
 }
@@ -94,14 +98,15 @@ export interface ScoredCell {
   score: number;
 }
 
-export interface ComponentShare { key: string; label: string; data: string; weight: number; value: number }
+/** One count in the breakdown. `scored` = it is (part of) the measured number; false = shown as information only. */
+export interface ComponentShare { key: string; label: string; data: string; value: number; scored: boolean }
 
 export interface Breakdown {
   model: Model;
   verdict: Verdict;
   ratio: number;
   benchmark: number;
-  /** residents in the Huff reach, reached in 15 min, or children uncovered (by model) */
+  /** residents in the Huff reach, reached at the scored drive time, or in the cover circle (by model) */
   residents: number;
   components: ComponentShare[];
   competitors: { count: number; nearestM: number | null; names: string[]; withinM: number };
@@ -136,8 +141,10 @@ export interface TopResult {
 export const MIN_MAPPED_PER_1000 = 5;
 export const GOOD_RATIO = 0.85;
 export const ABOVE_RATIO = 1.15;
-const RI: Record<number, number> = { 1: 0, 2: 0, 3: 0.58, 4: 0.9, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41, 9: 1.45 };
-const REACH_FIELDS: Record<string, string> = { residents: "r15_pop", shops: "r15_shop", food: "r15_food" };
+const REACH_SUFFIX: Record<string, string> = { residents: "pop", shops: "shop", food: "food" };
+/** Precomputed field of a reach component at a drive time, e.g. ("shops", 30) -> "r30_shop". */
+const reachField = (comp: string, minutes: number): string => `r${minutes}_${REACH_SUFFIX[comp] ?? comp}`;
+const reachMinutes = (t: BusinessType): number => t.reach_minutes ?? 30;
 
 // ------------------------------------------------------------------ basics
 export function cellSpacingM(res: number): number {
@@ -174,32 +181,6 @@ export function cellValue(fs: FeatureSet, c: FeatureCell, key: string): number {
   const i = fs.fieldIndex[key];
   const v = i === undefined ? null : c.f[i];
   return v === null || v === undefined ? Number.NaN : v;
-}
-
-/** Saaty AHP: principal eigenvector (power iteration) and consistency ratio. */
-export function ahpWeights(matrix: number[][]): { weights: number[]; lambdaMax: number; ci: number; cr: number } {
-  const n = matrix.length;
-  let w = new Array(n).fill(1 / n);
-  for (let it = 0; it < 200; it++) {
-    const next = matrix.map((row) => row.reduce((s, a, j) => s + a * w[j], 0));
-    const sum = next.reduce((s, x) => s + x, 0);
-    w = next.map((x) => x / sum);
-  }
-  const aw = matrix.map((row) => row.reduce((s, a, j) => s + a * w[j], 0));
-  const lambdaMax = aw.reduce((s, x, i) => s + x / w[i], 0) / n;
-  const ci = n > 1 ? (lambdaMax - n) / (n - 1) : 0;
-  const ri = RI[n] ?? 1.45;
-  return { weights: w, lambdaMax, ci, cr: ri > 0 ? ci / ri : 0 };
-}
-
-/** Demand weights of a type: fixed ones from `demand`, or the AHP eigenvector. */
-export function demandWeights(t: BusinessType): Record<string, number> {
-  if (t.demand) return { ...t.demand };
-  if (t.ahp) {
-    const { weights } = ahpWeights(t.ahp.matrix);
-    return Object.fromEntries(t.ahp.criteria.map((c, i) => [c, weights[i]]));
-  }
-  return { residents: 1 };
 }
 
 function catIndexes(fs: FeatureSet, from: string | string[]): number[] {
@@ -303,28 +284,11 @@ export function failedRules(fs: FeatureSet, c: FeatureCell, cfg: LocationConfig,
 interface HuffPrep { t: BusinessType; g: Geo; demand: Float64Array; S: Float64Array; A: Float64Array; R: number; beta: number; d0: number; origins: number[] }
 const prepCache = new WeakMap<FeatureSet, Map<string, HuffPrep>>();
 
-/** Demand per cell in resident-equivalents of its opština: P_m x sum_c w_c x X_ci / X_cm. */
-export function cellDemand(fs: FeatureSet, cfg: LocationConfig, t: BusinessType, c: FeatureCell): number {
-  const w = demandWeights(t);
-  let d = 0;
-  for (const [comp, wc] of Object.entries(w)) {
-    if (wc <= 0) continue;
-    if (comp === "residents") { d += wc * c.pop; continue; }
-    const def = cfg.demand_components[comp];
-    if (!def) continue;
-    const idx = catIndexes(fs, def.from);
-    const tot = fs.muniTotals[c.muni];
-    const xm = countOf(tot, idx);
-    if (xm > 0) d += (wc * tot.pop * countOf(c, idx)) / xm;
-  }
-  return d;
-}
-
 function huffPrep(fs: FeatureSet, cfg: LocationConfig, typeKey: string): HuffPrep {
   let m = prepCache.get(fs);
   if (!m) prepCache.set(fs, (m = new Map()));
   const t = typeOf(cfg, typeKey);
-  const key = `${typeKey}|${JSON.stringify(t)}|${JSON.stringify(cfg.demand_components)}`;
+  const key = `${typeKey}|${JSON.stringify(t)}`;
   let p = m.get(key);
   if (p) return p;
   const g = geoOf(fs);
@@ -333,7 +297,8 @@ function huffPrep(fs: FeatureSet, cfg: LocationConfig, typeKey: string): HuffPre
   const demand = new Float64Array(n), A = new Float64Array(n), S = new Float64Array(n);
   const origins: number[] = [];
   fs.cells.forEach((c, i) => {
-    demand[i] = cellDemand(fs, cfg, t, c);
+    // Huff demand = residents only (census 2023 spread by GHSL); nothing else is added or weighted
+    demand[i] = c.pop;
     if (demand[i] > 0) origins.push(i);
     A[i] = competitorWeight(fs, t, c);
   });
@@ -380,30 +345,14 @@ export function huffValues(fs: FeatureSet, cfg: LocationConfig, typeKey: string,
 }
 
 // ------------------------------------------------------------------ stage B: reach and coverage
-function nationalTotals(fs: FeatureSet): MuniTotal {
-  const t: MuniTotal = { pop: 0, kids: 0, cnt: fs.categories.map(() => 0) };
-  for (const m of fs.muniTotals) {
-    t.pop += m.pop;
-    t.kids += m.kids;
-    m.cnt.forEach((v, i) => (t.cnt[i] += v));
-  }
-  return t;
-}
-
-/** Customers within 15 minutes of driving, in resident-equivalents of Montenegro. */
-export function reachValue(fs: FeatureSet, cfg: LocationConfig, t: BusinessType, c: FeatureCell): number {
-  const w = demandWeights(t);
-  const nat = nationalTotals(fs);
+/** Delivery addresses (shops plus restaurants, as counted in OSM) reachable within `reach_minutes` of driving. Plain sum, no weights. */
+export function reachValue(fs: FeatureSet, t: BusinessType, c: FeatureCell): number {
+  const min = reachMinutes(t);
   let v = 0;
-  for (const [comp, wc] of Object.entries(w)) {
-    const field = REACH_FIELDS[comp];
-    if (!field || wc <= 0) continue;
-    const r = cellValue(fs, c, field);
+  for (const comp of t.addresses ?? ["shops", "food"]) {
+    const r = cellValue(fs, c, reachField(comp, min));
     if (Number.isNaN(r)) return 0;
-    if (comp === "residents") { v += wc * r; continue; }
-    const def = cfg.demand_components[comp];
-    const xn = def ? countOf(nat, catIndexes(fs, def.from)) : 0;
-    if (xn > 0) v += (wc * nat.pop * r) / xn;
+    v += r;
   }
   return v;
 }
@@ -454,7 +403,7 @@ export function scoreMunicipality(fs: FeatureSet, cfg: LocationConfig, typeKey: 
   let values: Map<string, number>;
   if (t.model === "huff") values = huffValues(fs, cfg, typeKey, ok.map((c) => c.id));
   else if (t.model === "coverage") values = coverageGaps(fs, cfg, typeKey, ok.map((c) => c.id));
-  else values = new Map(ok.map((c) => [c.id, reachValue(fs, cfg, t, c)]));
+  else values = new Map(ok.map((c) => [c.id, reachValue(fs, t, c)]));
   for (const s of out) {
     if (s.excluded.length) continue;
     s.value = values.get(s.id) ?? 0;
@@ -511,24 +460,29 @@ export function describe(s: ScoredCell, fs: FeatureSet, cfg: LocationConfig, typ
   const radius = t.model === "huff" ? (t.reach_m ?? 1600) : t.model === "coverage" ? (t.cover_m ?? 4000) : 2000;
   const near = within(fs, g, j, radius);
 
-  // residents and demand components inside the reach
-  let residents = 0;
-  const w = demandWeights(t);
-  const comp: ComponentShare[] = Object.entries(w).map(([key, weight]) => {
+  // the counts behind the number: scored ones first, then information-only counts
+  const share = (key: string, scored: boolean): ComponentShare => {
     const def = cfg.demand_components[key];
-    return { key, label: def?.label ?? key, data: def?.data ?? "", weight, value: 0 };
-  });
-  for (const [i] of near) {
-    const x = fs.cells[i];
-    residents += x.pop;
-    for (const cs of comp) {
-      if (cs.key === "residents") cs.value += x.pop;
-      else { const def = cfg.demand_components[cs.key]; if (def) cs.value += countOf(x, catIndexes(fs, def.from)); }
-    }
-  }
+    return { key, label: def?.label ?? key, data: def?.data ?? "", value: 0, scored };
+  };
+  let residents = 0;
+  let comp: ComponentShare[];
   if (t.model === "reach") {
-    residents = v("r15_pop") || 0;
-    for (const cs of comp) cs.value = v(REACH_FIELDS[cs.key] ?? "") || 0;
+    const min = reachMinutes(t);
+    comp = [...(t.addresses ?? ["shops", "food"]).map((k) => share(k, true)), share("residents", false)];
+    for (const cs of comp) cs.value = v(reachField(cs.key, min)) || 0;
+    residents = v(reachField("residents", min)) || 0;
+  } else {
+    comp = t.model === "huff" ? [share("residents", true), ...(t.info_components ?? []).map((k) => share(k, false))] : [];
+    for (const [i] of near) {
+      const x = fs.cells[i];
+      residents += x.pop;
+      for (const cs of comp) {
+        if (cs.key === "residents") cs.value += x.pop;
+        else { const def = cfg.demand_components[cs.key]; if (def) cs.value += countOf(x, catIndexes(fs, def.from)); }
+      }
+    }
+    for (const cs of comp) cs.value = Math.round(cs.value);
   }
 
   // competitors in the reach (reach model: within 2 km)

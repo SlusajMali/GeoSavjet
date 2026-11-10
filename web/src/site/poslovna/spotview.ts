@@ -2,7 +2,7 @@
 import type { BusinessType, ComponentShare } from "../../analysis/location";
 import { SPOT_RADII, type SpotRadius, type SpotResult } from "../../analysis/spot";
 import type { PlaceExplanation } from "../../explain/location";
-import { LAYER_LABEL, SPOT, VERDICT_TEXT, beatsText, competitorsText, gapText, nearText, numText, valueText } from "../../explain/location-tool";
+import { LAYER_LABEL, SPOT, VERDICT_TEXT, beatsText, competitorsText, gapText, medianText, nearText, numText, valueText } from "../../explain/location-tool";
 
 export type Label = "stvarni podaci" | "procjena" | "demo";
 
@@ -27,7 +27,7 @@ export interface SpotView {
   rank: number | null;
   /** the template explanation of the cell under the click (null when the cell was not scored or is excluded) */
   explanation: PlaceExplanation | null;
-  /** demand sources with their weights, for the small chart (huff and reach types) */
+  /** the counts behind the number (scored) and next to it (information only) */
   components: ComponentShare[];
   /** Montenegrin median of the type (50 points) */
   benchmark: number;
@@ -158,7 +158,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     big.append(el("b", "", String(r.score)), el("small", "", "/100"));
     const side = el("div", "pl-sside");
     const ratio = r.ratio ?? 0;
-    side.append(el("span", "", `Izračunato: ${valueText(v.type.model, r.value ?? 0)}, ${VERDICT_TEXT[ratio >= 1.15 ? "iznad" : ratio >= 0.85 ? "oko" : "ispod"]}`), chip("procjena"));
+    side.append(el("span", "", `Izračunato: ${valueText(v.type.model, r.value ?? 0, v.type.reach_minutes)},${VERDICT_TEXT[ratio >= 1.15 ? "iznad" : ratio >= 0.85 ? "oko" : "ispod"]}`), chip("procjena"));
     // a cell cannot beat itself, so the share is capped at 99 % (rounding 0,996 up would say "bolje od 100 %")
     if (r.beats !== null) side.append(el("span", "dim", beatsText(Math.min(r.beats, 0.99))));
     const best = v.places[0];
@@ -171,7 +171,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     // bullet bar: this cell's number against the Montenegrin median (the tick at the middle = 50 points)
     const cmp = el("div", "pl-cmp");
     const val = r.value ?? 0;
-    cmp.append(bar("Ovo mjesto prema prosjeku u Crnoj Gori", val / (2 * v.benchmark), `${numText(Math.round(r.ratio! * 100), 0)} % medijane`, "me", 0.5,
+    cmp.append(bar("Ovo mjesto prema prosjeku u Crnoj Gori", val / (2 * v.benchmark), medianText(r.ratio ?? 0), "me", 0.5,
       `Izmjereno ${numText(Math.round(val), 0)}, medijana postojećih ${numText(Math.round(v.benchmark), 0)}. Oznaka na sredini je medijana.`));
     for (const p of v.places) cmp.append(bar(`Mjesto ${p.letter}`, p.score / 100, `${p.score}/100`));
     box.append(cmp);
@@ -180,28 +180,24 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
   if (v.explanation) {
     const ex = v.explanation;
     box.append(el("p", "pl-lead2", ex.lead));
-    const facts = el("div", "pl-facts");
-    for (const l of ex.lines) {
+    const line = (l: PlaceExplanation["lines"][number]) => {
       const f = el("div", "pl-fact pl-line");
-      const t = el("span", "", l.text);
       const foot = el("div", "pl-ff");
       foot.append(chip(l.label));
-      f.append(t, foot);
-      facts.append(f);
-    }
+      f.append(el("span", "", l.text), foot);
+      return f;
+    };
+    const facts = el("div", "pl-facts");
+    for (const l of ex.lines.filter((x) => !x.info)) facts.append(line(l));
     box.append(facts);
-  }
-
-  // where the demand comes from: one bar per source, length = weight
-  const comps = v.components.filter((c) => c.weight > 0);
-  if (comps.length > 1) {
-    const wrap = el("div", "pl-shares");
-    wrap.append(el("h3", "", "Odakle dolaze kupci, po težini"));
-    for (const c of [...comps].sort((a, b) => b.weight - a.weight)) {
-      wrap.append(bar(c.label, c.weight, `${Math.round(c.weight * 100)} %`, "", null, `${c.label}: ${Math.round(c.weight * 100)} % potražnje (AHP), ${c.data}`));
+    // counts that are shown but never enter the score (owner decision 2026-11-10: no judgment weights)
+    const info = ex.lines.filter((x) => x.info);
+    if (info.length) {
+      const wrap = el("div", "pl-facts pl-info");
+      wrap.append(el("h3", "", "Nije u ocjeni, samo informacija"));
+      for (const l of info) wrap.append(line(l));
+      box.append(wrap);
     }
-    wrap.append(el("p", "pl-src mono dim", "Težine iz AHP poređenja u parovima, provjerena dosljednost (CR ispod 0,10)."));
-    box.append(wrap);
   }
 
   // counts inside the chosen circle

@@ -4,10 +4,10 @@ import { fileURLToPath } from "node:url";
 import { cellToLatLng, gridDisk, gridDiskDistances, latLngToCell } from "h3-js";
 import { describe, expect, it } from "vitest";
 import {
-  ahpWeights,
   cellValue,
   coverageGaps,
   decodeFeatures,
+  describe as describe2,
   failedRules,
   huffValues,
   leaveOneOut,
@@ -31,7 +31,7 @@ const GOOD: Record<string, number> = { land: 1, tree: 0, built: 0.3, slope: 2, b
   no_truck: 0, heritage: 0, school_m: 500, r15_pop: 0, r15_shop: 0, r15_food: 0, r30_pop: 0, r30_shop: 0, r30_food: 0 };
 
 const huffType = (over: Partial<BusinessType> = {}): BusinessType => ({
-  label: "Apoteka", model: "huff", beta: 2, reach_m: 1600, competitors: { pharmacy: 1 }, rules: ["land_half"], demand: { residents: 1 }, ...over,
+  label: "Apoteka", model: "huff", beta: 2, reach_m: 1600, competitors: { pharmacy: 1 }, rules: ["land_half"], ...over,
 });
 
 function config(types: Record<string, BusinessType>, pharmacyRule = false): LocationConfig {
@@ -41,6 +41,7 @@ function config(types: Record<string, BusinessType>, pharmacyRule = false): Loca
       residents: { label: "Stanovnici", from: "pop", data: "procjena" },
       workers: { label: "Zaposleni", from: ["workplace"], data: "stvarni podaci" },
       shops: { label: "Radnje", from: ["supermarket"], data: "stvarni podaci" },
+      food: { label: "Restorani", from: ["cafe"], data: "stvarni podaci" },
     },
     rules: {
       land_half: { reason: "voda", any: [{ field: "land", min: 0.5 }] },
@@ -74,26 +75,20 @@ function features(cells: Spec[], res: 8 | 9 = 9): FeatureSet {
   return decodeFeatures(raw);
 }
 
-describe("ahpWeights", () => {
-  it("gives the eigenvector weights and CR 0 for a consistent matrix", () => {
-    const a = ahpWeights([[1, 2, 4], [0.5, 1, 2], [0.25, 0.5, 1]]);
-    expect(a.weights[0]).toBeCloseTo(4 / 7, 4);
-    expect(a.weights[1]).toBeCloseTo(2 / 7, 4);
-    expect(a.cr).toBeCloseTo(0, 4);
-  });
-
-  it("reports a CR above 0.10 for a contradictory matrix", () => {
-    expect(ahpWeights([[1, 9, 1 / 9], [1 / 9, 1, 9], [9, 1 / 9, 1]]).cr).toBeGreaterThan(0.1);
-  });
-
-  it("every AHP matrix in the shipped config is consistent (CR < 0.10)", async () => {
-    const real = JSON.parse(await readFile(configFile, "utf-8")) as LocationConfig;
+describe("shipped config (owner decision 2026-11-10: no judgment weights)", () => {
+  it("no business type carries an AHP matrix or demand weights", async () => {
+    const real = JSON.parse(await readFile(configFile, "utf-8")) as Record<string, unknown> & LocationConfig;
     for (const [k, t] of Object.entries(real.business_types)) {
-      if (!t.ahp) continue;
-      const a = ahpWeights(t.ahp.matrix);
-      expect(a.cr, `${k} CR`).toBeLessThan(0.1);
-      expect(a.weights.reduce((s, w) => s + w, 0)).toBeCloseTo(1, 6);
+      expect((t as unknown as Record<string, unknown>).ahp, `${k} ahp`).toBeUndefined();
+      expect((t as unknown as Record<string, unknown>).demand, `${k} demand`).toBeUndefined();
     }
+  });
+
+  it("dostavna baza scores one measured count at one drive time", async () => {
+    const real = JSON.parse(await readFile(configFile, "utf-8")) as LocationConfig;
+    const t = real.business_types.dostavna_baza;
+    expect([15, 30]).toContain(t.reach_minutes);
+    expect(t.addresses).toEqual(["shops", "food"]);
   });
 });
 
@@ -158,11 +153,27 @@ describe("huffValues", () => {
     expect(huffValues(fs, cfg, "apoteka", [home]).get(home)).toBe(0);
   });
 
-  it("mixes demand sources with AHP weights into resident-equivalents of the opština", () => {
-    const t = huffType({ demand: undefined, ahp: { criteria: ["residents", "workers"], matrix: [[1, 1], [1, 1]] }, competitors: { cafe: 1 } });
-    const fs = features([{ id: home, pop: 1000, counts: { workplace: 10 } }]);
-    // half the opština demand from residents (1000 x 0.5), half from workplaces (all 10 of them are here: 1000 x 0.5)
-    expect(huffValues(fs, config({ kafic: t }), "kafic", [home]).get(home)).toBeCloseTo(1000, 3);
+  it("counts residents only: workplaces in the catchment do not change the number", () => {
+    const t = huffType({ competitors: { cafe: 1 }, info_components: ["workers"] });
+    const a = huffValues(features([{ id: home, pop: 1000, counts: { workplace: 10 } }]), config({ kafic: t }), "kafic", [home]).get(home);
+    const b = huffValues(features([{ id: home, pop: 1000 }]), config({ kafic: t }), "kafic", [home]).get(home);
+    expect(a).toBeCloseTo(1000, 6);
+    expect(a).toBe(b);
+  });
+
+  it("shows workers in the catchment as a plain count, marked as not scored", () => {
+    const t = huffType({ competitors: { cafe: 1 }, info_components: ["workers"] });
+    const cfg2 = config({ kafic: t });
+    const n = gridDisk(home, 1);
+    const fs = features([{ id: n[0], pop: 1000, counts: { workplace: 7 } }, { id: n[1], pop: 200, counts: { workplace: 3 } }]);
+    const s = scoreMunicipality(fs, cfg2, "kafic", 0, 500);
+    const p = describe2(s.find((c) => c.id === n[0])!, fs, cfg2, "kafic", 500);
+    const res = p.breakdown.components.find((c) => c.key === "residents")!;
+    const wk = p.breakdown.components.find((c) => c.key === "workers")!;
+    expect(res.scored).toBe(true);
+    expect(res.value).toBe(1200);
+    expect(wk.scored).toBe(false);
+    expect(wk.value).toBe(10);
   });
 });
 
@@ -236,20 +247,32 @@ describe("scoreMunicipality and topPlaces", () => {
 });
 
 describe("reach model (dostavna baza)", () => {
-  const t: BusinessType = { label: "Dostavna baza", model: "reach", minutes: [15, 30], competitors: { courier: 1 }, rules: ["main_road_300"], ahp: { criteria: ["residents", "shops"], matrix: [[1, 1], [1, 1]] } };
+  const t: BusinessType = { label: "Dostavna baza", model: "reach", minutes: [15, 30], reach_minutes: 30, addresses: ["shops", "food"], competitors: { courier: 1 }, rules: ["main_road_300"] };
   const cfg = config({ dostavna_baza: t });
 
-  it("measures customers reachable in 15 minutes, mixed by AHP weights into resident-equivalents of Montenegro", () => {
+  it("counts delivery addresses (shops plus restaurants) reachable at the scored drive time, residents not scored", () => {
     const n = gridDisk(home, 1);
     const fs = features([
-      { id: n[0], pop: 1000, counts: { supermarket: 4 }, f: { r15_pop: 600, r15_shop: 2 } },
-      { id: n[1], pop: 0, f: { main_m: 900, r15_pop: 1000, r15_shop: 4 } },
+      { id: n[0], pop: 1000, f: { r15_pop: 600, r15_shop: 2, r15_food: 1, r30_pop: 90000, r30_shop: 40, r30_food: 25 } },
+      { id: n[1], pop: 0, f: { main_m: 900, r30_shop: 400 } },
     ]);
-    const s = scoreMunicipality(fs, cfg, "dostavna_baza", 0, 500);
-    const a = s.find((c) => c.id === n[0])!;
-    // national: 1000 residents, 4 shops; 0.5 x 1000 x 600/1000 + 0.5 x 1000 x 2/4 = 300 + 250
-    expect(a.value).toBeCloseTo(550, 6);
+    const s = scoreMunicipality(fs, cfg, "dostavna_baza", 0, 50);
+    expect(s.find((c) => c.id === n[0])!.value).toBe(65);
     expect(s.find((c) => c.id === n[1])!.excluded).toEqual(["main_road_300"]);
+    const fs15 = features([{ id: n[0], f: { r15_pop: 600, r15_shop: 2, r15_food: 1, r30_shop: 40, r30_food: 25 } }]);
+    const s15 = scoreMunicipality(fs15, config({ dostavna_baza: { ...t, reach_minutes: 15 } }), "dostavna_baza", 0, 50);
+    expect(s15[0].value).toBe(3);
+  });
+
+  it("the breakdown lists the counts, with reachable residents as information only", () => {
+    const n = gridDisk(home, 1);
+    const fs = features([{ id: n[0], f: { r15_pop: 600, r15_shop: 2, r15_food: 1, r30_pop: 90000, r30_shop: 40, r30_food: 25 } }]);
+    const s = scoreMunicipality(fs, cfg, "dostavna_baza", 0, 50);
+    const p = describe2(s[0], fs, cfg, "dostavna_baza", 50);
+    const by = Object.fromEntries(p.breakdown.components.map((c) => [c.key, c]));
+    expect(by.shops).toMatchObject({ value: 40, scored: true });
+    expect(by.food).toMatchObject({ value: 25, scored: true });
+    expect(by.residents).toMatchObject({ value: 90000, scored: false });
   });
 });
 
