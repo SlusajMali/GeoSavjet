@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LakeSeries, MonthRecord } from "../../analysis/water";
-import { fmt, monthLabel, monthsOf, plural, readingAt, readingSentence } from "./model";
+import { fmt, monthLabel, monthLoc, monthsOf, plural, readingAt, readingSentence } from "./model";
 
 const rec = (m: string, ndci: number | null, why: MonthRecord["why"] = {}): MonthRecord => ({
   m, ext: ndci === null ? null : 5, wf: null, ndci, red: ndci === null ? null : 0.02, scenes: 4, sceneExt: 2, sceneNdci: 2, px: 100, why,
@@ -45,6 +45,8 @@ describe("readingAt", () => {
 describe("labels", () => {
   it("formats months and numbers the Bosnian way", () => {
     expect(monthLabel("2026-09")).toBe("septembar 2026.");
+    expect(monthLoc("2026-09")).toBe("septembru 2026.");
+    expect(monthLoc("2025-08")).toBe("augustu 2025.");
     expect(fmt("ext", 7.9651)).toBe("7,97 km²");
     expect(fmt("ndci", -0.1134)).toBe("-0,113");
   });

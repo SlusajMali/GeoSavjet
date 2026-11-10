@@ -53,7 +53,10 @@ export const reasonText = (r: Reason | null | undefined) => REASON[r ?? "nema_sn
 const MONTH_NOM = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "august", "septembar", "oktobar", "novembar", "decembar"];
 const MONTH_SHORT = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 export const monthLabel = (m: string) => `${MONTH_NOM[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}.`;
-export const monthShort = (m: string) => `${MONTH_SHORT[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}.`;
+const MONTH_LOC = ["januaru", "februaru", "martu", "aprilu", "maju", "junu", "julu", "augustu", "septembru", "oktobru", "novembru", "decembru"];
+/** Locative for "u ..." sentences: "u septembru 2026." (the nominative read "u septembar 2026.") */
+export const monthLoc = (m: string) => `${MONTH_LOC[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}.`;
+export const monthShort =(m: string) => `${MONTH_SHORT[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}.`;
 
 /** Decimal comma, as in the Bosnian text templates. */
 export function fmt(metric: Metric, v: number): string {
