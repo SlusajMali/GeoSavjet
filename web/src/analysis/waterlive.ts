@@ -48,6 +48,8 @@ export interface LabFile {
   sampling: { series: string[]; count: number; text: string };
   note: string;
   generated: string;
+  /** which sites carry bacteria counts; limit is null when the report gives none (2025) */
+  bacteria?: { keys: string[]; limit: Record<string, string | number> | null; note: string; sites: string[] };
   sites: LabSite[];
 }
 

@@ -9,6 +9,7 @@ import {
   BATHING_CLASS, beachHistory, classWord, dmy, fmtLab, hydroSummary, labSitesFor, LAB_ORDER, localNowMs, newSince, seasonState, tally, zhmsTime,
   type BathingDetailFile, type BathingFile, type HydroSeries, type HydroSnapshot, type LabFile, type LabSite, type Links, type Pt, type Round, type RoundResult, type Sample,
 } from "../../analysis/waterlive";
+import { bacteriaHtml } from "./bacteria";
 import { waterUrl } from "./data";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -209,6 +210,9 @@ export class Official {
     if (!parts.length) {
       parts.push(`<p class="ev-none">Za ${type === "river" ? "ovu rijeku" : type === "sea" ? "ovaj dio mora" : "ovo jezero"} nismo našli javna laboratorijska mjerenja; prikazujemo samo satelitsku procjenu.${type === "lake" ? " Ni za jedno slatkovodno kupalište u Crnoj Gori nismo našli javno bakteriološko praćenje." : ""}</p>`);
     }
+    // bacteria counts (ZHMS): numbers where the report has them, the same plain sentence everywhere else; after the beaches
+    const bact = bacteriaHtml(sites, this.lab);
+    if (bact) parts.splice(type === "sea" && links?.bathing ? 1 : 0, 0, bact);
     return `<section class="ev ev-lab" aria-label="Laboratorija, ${esc(label)}"><h3 class="ev-h">Laboratorija ${chip("stvarni podaci")}</h3>${parts.join("")}</section>`;
   }
 
@@ -297,7 +301,7 @@ export class Official {
       <p class="fixed">Ocjena važi za to kupalište i taj dan uzorkovanja.</p>
       <p class="legend-b">${[1, 2, 3, 4].map((c) => `<span><i class="bd" style="background:${BATH_COLOUR[c]}"></i>${BATHING_CLASS[c]}</span>`).join("")}<span><i class="bd none"></i>nije uzorkovano</span> · tačke: sva ispitivanja od ${y - 2}.</p>
       ${list}
-      <p class="ev-src">Ocjena se daje po broju bakterija E. coli i crijevnih enterokoka u 100 ml (laboratorija Instituta za biologiju mora Kotor), po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19), usklađenom s Direktivom 2006/7/EZ. Granice za more u Direktivi: odlična do 250 E. coli i 100 enterokoka (95. percentil), dobra do 500 i 200 (95. percentil), zadovoljavajuća do 500 i 185 (90. percentil). Morsko dobro ne objavljuje same brojeve bakterija, pa ih ne prikazujemo. Izvor: <a class="u" href="${esc(b.source?.url ?? "https://monitoring.morskodobro.me")}" target="_blank" rel="noopener">monitoring.morskodobro.me</a>, ${esc(b.source?.permission ?? "")}. ${origin ? (origin.live ? `Provjereno uživo ${dmy(origin.when)}` : `Snimak podataka od ${dmy(origin.when)}${ageNote(origin.when)}; uživo provjera trenutno ne radi.`) : ""}</p>`;
+      <p class="ev-src">Ocjena se daje po broju bakterija E. coli i crijevnih enterokoka u 100 ml (laboratorija Instituta za biologiju mora Kotor), po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19), usklađenom s Direktivom 2006/7/EZ. Granice za more u Direktivi: odlična do 250 E. coli i 100 enterokoka (95. percentil), dobra do 500 i 200 (95. percentil), zadovoljavajuća do 500 i 185 (90. percentil). Morsko dobro ne objavljuje same brojeve bakterija za kupališta, pa ih za kupališta ne prikazujemo. Izvor: <a class="u" href="${esc(b.source?.url ?? "https://monitoring.morskodobro.me")}" target="_blank" rel="noopener">monitoring.morskodobro.me</a>, ${esc(b.source?.permission ?? "")}. ${origin ? (origin.live ? `Provjereno uživo ${dmy(origin.when)}` : `Snimak podataka od ${dmy(origin.when)}${ageNote(origin.when)}; uživo provjera trenutno ne radi.`) : ""}</p>`;
   }
 
   /** Open one beach: every sample of the newest season with the field notes (sea temperature, salinity ...). */

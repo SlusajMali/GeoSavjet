@@ -9,6 +9,10 @@ with their positions (PyMuPDF) and rebuilds the tables of Prilog 1 and Prilog 2:
   * Tabele 5.3.2.1.x a  class per parameter (vd, d, u, ...) per site                         -> sites[].classes
   * Tabele 5.3.2.1.x.1  min, mean (sr.) and max of the 4 samplings per site and parameter     -> sites[].values
 
+Bacteria counts (E. coli, intestinal enterococci, total and faecal coliforms per 100 ml, live germs per 1 ml) are only in the
+"b" value tables of transitional and coastal waters; they land in sites[].values like any other parameter and the ids of the
+sites that have them are listed in meta.bacteria (no limit or class: the report prints none for them).
+
 The report publishes min / mean / max of the year, NOT each sampling on its own: we store exactly that. Nothing is computed or
 re-classified here: classes are copied verbatim from the report. Pages are configured in data-prep/config/water_lab.json
 (they move a little from year to year). Run, then check the printed self-test and a sample against the PDF by eye.
@@ -360,8 +364,23 @@ def main():
                 problems.append(f"{s['id']} {p}: incomplete {v}")
         out_sites.append({k: v for k, v in s.items()})
 
+    # bacteria counts: only the sites whose value tables carry them (transitional and coastal in 2025). No limit or class is
+    # stored: the report gives none for these tables, so the page shows none. Sites without counts are listed nowhere and get
+    # nothing filled in.
+    bact_cfg = cfg.get("bacteria", {"keys": [], "limit": None, "note": ""})
+    bacteria = {
+        "keys": bact_cfg["keys"],
+        "limit": bact_cfg.get("limit"),
+        "note": bact_cfg.get("note", ""),
+        "sites": [s["id"] for s in out_sites if any(k in s["values"] for k in bact_cfg["keys"])],
+    }
+    for k in bact_cfg["keys"]:
+        if k not in cfg["params"]:
+            problems.append(f"bacteria key {k} has no label/unit in params")
+
     meta = {
         "year": int(a.year),
+        "bacteria": bacteria,
         "source": cfg["source"],
         "legend": cfg["legend"],
         "params": cfg["params"],
@@ -372,7 +391,8 @@ def main():
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"lab_{a.year}.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"sites: {len(out_sites)}, with values: {sum(1 for s in out_sites if s['values'])}, with classes: {sum(1 for s in out_sites if s['classes'])}")
+    print(f"sites: {len(out_sites)}, with values: {sum(1 for s in out_sites if s['values'])}, with classes: {sum(1 for s in out_sites if s['classes'])}, "
+          f"with bacteria counts: {len(bacteria['sites'])} ({', '.join(bacteria['sites'])})")
     if a.headers:
         for h in headers_seen:
             print(h)
