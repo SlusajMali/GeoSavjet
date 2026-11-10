@@ -4,7 +4,7 @@ import { decodeFeatures, scoreMunicipality, type BusinessType, type LocationConf
 import { analyseSpot, circleOverlap, countInRing, countWithin, nearestOf, pointInRing, haversineM, peopleWithin, roadAccess, type PointsData, type RoadsData } from "./spot";
 
 const CATS = ["cafe", "restaurant", "school", "transit", "university"];
-const type: BusinessType = { label: "Kafić", model: "huff", beta: 2, reach_m: 1600, competitors: { cafe: 1 }, rules: ["land_half"], demand: { residents: 1 } };
+const type: BusinessType = { label: "Kafić", model: "huff", beta: 2, reach_m: 1600, competitors: { cafe: 1 }, rules: ["land_half"] };
 const cfg: LocationConfig = {
   categories: {}, demand_components: {}, rules: { land_half: { reason: "voda", any: [{ field: "land", min: 0.5 }] } },
   pharmacy_min_distance: { enabled: false, min_m: 400, reason: "", note: "" }, business_types: { kafic: type }, sources: {},

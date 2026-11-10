@@ -1,7 +1,7 @@
 // Fixed Bosnian text templates for Poslovna lokacija (Latin script, ijekavica). Nothing here is AI: a later
 // Claude + RAG call (GEO Savjetnik) can replace this module behind the same function.
 import type { BusinessType, Place, Verdict } from "../analysis/location";
-import { distText, kmText, numText, plural, round10 } from "./location-text";
+import { distText, kmText, medianText, numText, plural, round10 } from "./location-text";
 
 export type DataLabel = "stvarni podaci" | "procjena";
 
@@ -9,8 +9,8 @@ export interface PlaceExplanation {
   headline: string;
   /** one sentence with the measured number, the unit and the comparison with the Montenegrin median */
   lead: string;
-  /** short facts, each with its label */
-  lines: Array<{ text: string; label: DataLabel }>;
+  /** short facts, each with its label; `info` = a count shown as information that does not enter the score */
+  lines: Array<{ text: string; label: DataLabel; info?: boolean }>;
   confidence: string;
   cannotSee: string[];
 }
@@ -65,17 +65,23 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
   let lead: string;
 
   if (b.model === "huff") {
-    lead = `Oko ${numText(round10(place.value), 0)} ljudi iz kruga od ${kmText(b.reachM ?? 1600)} bi ovo mjesto izabralo umjesto postojećih, što je ${verdict} ${avg}.`;
+    lead = `Oko ${numText(round10(place.value), 0)} stanovnika iz kruga od ${kmText(b.reachM ?? 1600)} bi ovo mjesto izabralo umjesto postojećih, što je ${verdict} ${avg}, ${medianText(b.ratio)}.`;
     lines.push({ text: `Stanovnici u krugu od ${kmText(b.reachM ?? 1600)}: oko ${numText(round10(b.residents), 0)} (procjena, usklađena s popisom 2023)`, label: "procjena" });
     for (const c of b.components) {
-      if (c.key === "residents" || c.value <= 0) continue;
-      lines.push({ text: `${c.label}: ${numText(c.value, 0)} u krugu, težina ${numText(Math.round(c.weight * 100), 0)} %`, label: "stvarni podaci" });
+      if (c.scored) continue;
+      // the value counts mapped places (offices, schools, hotels...), not people
+      lines.push({ text: `${c.label}: ${numText(c.value, 0)} ${plural(c.value, "upisano mjesto", "upisana mjesta", "upisanih mjesta")} u krugu od ${kmText(b.reachM ?? 1600)} (OpenStreetMap)`, label: "stvarni podaci", info: true });
     }
   } else if (b.model === "reach") {
-    const r = f.reach15 ?? { pop: 0, shop: 0, food: 0 };
-    lead = `Za 15 minuta vožnje stiže se do oko ${numText(round10(r.pop), 0)} stanovnika, ${numText(r.shop, 0)} radnji i ${numText(r.food, 0)} restorana, što je ${verdict} ${avg}.`;
-    lines.push({ text: `Stanovnici do 15 min vožnje: oko ${numText(round10(r.pop), 0)} (vrijeme vožnje po putu, OpenStreetMap; stanovnici usklađeni s popisom 2023)`, label: "procjena" });
-    if (f.reach30) lines.push({ text: `Do 30 min vožnje: oko ${numText(round10(f.reach30.pop), 0)} stanovnika, ${numText(f.reach30.shop, 0)} radnji, ${numText(f.reach30.food, 0)} restorana`, label: "procjena" });
+    const m = type.reach_minutes ?? 30;
+    const other = m === 30 ? 15 : 30;
+    const r = (m === 30 ? f.reach30 : f.reach15) ?? { pop: 0, shop: 0, food: 0 };
+    const o = m === 30 ? f.reach15 : f.reach30;
+    const n = r.shop + r.food;
+    lead = `Za ${m} minuta vožnje stiže se do ${numText(n, 0)} ${plural(n, "adrese", "adrese", "adresa")} za dostavu, ${numText(r.shop, 0)} ${plural(r.shop, "radnje", "radnje", "radnji")} i ${numText(r.food, 0)} ${plural(r.food, "restorana", "restorana", "restorana")}, što je ${verdict} ${avg}.`;
+    lines.push({ text: `Radnje i restorani do ${m} min vožnje: ${numText(r.shop, 0)} + ${numText(r.food, 0)} (OpenStreetMap, vrijeme vožnje po putu, bez gužve)`, label: "stvarni podaci" });
+    lines.push({ text: `Stanovnici do ${m} min vožnje: oko ${numText(round10(r.pop), 0)} (usklađeni s popisom 2023)`, label: "procjena", info: true });
+    if (o) lines.push({ text: `Do ${other} min vožnje: ${numText(o.shop + o.food, 0)} ${plural(o.shop + o.food, "adresa", "adrese", "adresa")} za dostavu, oko ${numText(round10(o.pop), 0)} stanovnika`, label: "procjena", info: true });
     lines.push({ text: `Do magistralnog ili regionalnog puta: ${distText(f.mainM)} po putu`, label: "stvarni podaci" });
     lines.push({ text: `Nagib terena: ${numText(f.slope, 1)}° (Copernicus DEM)`, label: "stvarni podaci" });
   } else {
@@ -94,7 +100,7 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
       lines.push({ text: `Postojeće: ${numText(c.count, 0)} ${competitorWord(type, c.count)} u krugu od ${within}, najbliža ${distText(c.nearestM)} (vazdušna udaljenost, ne po putu)${names}`, label: "stvarni podaci" });
     }
   }
-  for (const i of b.info) lines.push({ text: `${INFO_LABEL[i.category] ?? i.category} do ${i.withinM} m: ${numText(i.count, 0)}`, label: "stvarni podaci" });
+  for (const i of b.info) lines.push({ text: `${INFO_LABEL[i.category] ?? i.category} do ${i.withinM} m: ${numText(i.count, 0)} (OpenStreetMap)`, label: "stvarni podaci", info: true });
 
   const confidence =
     place.confidence === "niska"

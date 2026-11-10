@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cellsText, competitorsText, excludedText, noGoodText, numText, valueText } from "./location-tool";
+import { cellsText, competitorsText, excludedText, medianText, noGoodText, numText, valueText } from "./location-tool";
 
 describe("numText", () => {
   it("uses a decimal comma and dot thousands", () => {
@@ -22,9 +22,28 @@ describe("plural", () => {
 describe("valueText", () => {
   it("names the unit of each model and rounds to tens", () => {
     expect(valueText("huff", 2345)).toBe("oko 2.350 kupaca");
-    expect(valueText("reach", 48123)).toBe("oko 48.120 kupaca do 15 min vožnje");
+    expect(valueText("reach", 1234, 30)).toBe("1.234 adrese za dostavu do 30 min vožnje");
+    expect(valueText("reach", 65, 15)).toBe("65 adresa za dostavu do 15 min vožnje");
     expect(valueText("coverage", 1)).toBe("1 dijete bez škole u blizini");
     expect(valueText("coverage", 140)).toBe("140 djece bez škole u blizini");
+  });
+});
+
+describe("medianText", () => {
+  it("keeps a percentage below 200 %", () => {
+    expect(medianText(0.42)).toBe("42 % medijane");
+    expect(medianText(1.994)).toBe("199 % medijane");
+  });
+  it("from 200 % says how many times more, one decimal up to 9,9", () => {
+    expect(medianText(1.996)).toBe("oko 2 puta više od medijane");
+    expect(medianText(2)).toBe("oko 2 puta više od medijane");
+    expect(medianText(2.5)).toBe("oko 2,5 puta više od medijane");
+    expect(medianText(9.94)).toBe("oko 9,9 puta više od medijane");
+  });
+  it("whole numbers from 10 up", () => {
+    expect(medianText(9.96)).toBe("oko 10 puta više od medijane");
+    expect(medianText(20.02)).toBe("oko 20 puta više od medijane");
+    expect(medianText(123.4)).toBe("oko 123 puta više od medijane");
   });
 });
 

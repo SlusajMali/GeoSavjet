@@ -24,7 +24,7 @@ export function worstCase(pane: HTMLElement, top: HTMLElement, sum: HTMLElement)
     title: "Mjesto C", muniName: "Opština s veoma dugačkim imenom " + NOSPACE, result, type,
     places: [{ letter: "A", score: 100 }, { letter: "B", score: 1 }, { letter: "C", score: 0 }], rank: 3,
     explanation: { headline: LONG, lead: LONG + " " + NOSPACE, lines: [{ text: LONG, label: "procjena" }, { text: NOSPACE, label: "stvarni podaci" }], confidence: LONG + " " + LONG, cannotSee: [] },
-    components: [{ key: "residents", label: LONG, data: "procjena", weight: 0.999, value: 1 }, { key: "shops", label: NOSPACE, data: "x", weight: 0.001, value: 0 }],
+    components: [{ key: "residents", label: LONG, data: "procjena", scored: true, value: 1 }, { key: "shops", label: NOSPACE, data: "x", scored: false, value: 0 }],
     benchmark: 1, excludedText: "", note: LONG,
     cannotSee: [LONG, NOSPACE, "日本語の店 и кириллица"], extras: true,
     countsSource: "Overpass API, OpenStreetMap uživo, stvarni podaci", liveNote: LONG,

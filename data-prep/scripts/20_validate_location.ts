@@ -35,10 +35,10 @@ const median = (a: number[]) => {
 const round = (x: number, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
 
 const UNIT: Record<string, string> = {
-  huff: "kupaca koji bi izabrali ovo mjesto (Huff)",
-  reach: "ekvivalent stanovnika dostupnih za 15 min vožnje",
+  huff: "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
   coverage: "djece 6-14 bez osnovne škole u 4 km",
 };
+const unitOf = (model: string, minutes?: number) => (model === "reach" ? `adresa za dostavu (radnje i restorani, OSM) do ${minutes ?? 30} min vožnje` : UNIT[model]);
 
 const benchmarks: Record<string, { median: number; n: number; unit: string; model: string }> = {};
 const validation: Record<string, unknown> = {};
@@ -54,7 +54,7 @@ for (const [key, t] of Object.entries(cfg.business_types)) {
   }
   const ok = all.filter((p) => !p.excluded);
   const med = median(ok.map((p) => p.value));
-  benchmarks[key] = { median: round(med, 1), n: ok.length, unit: UNIT[t.model], model: t.model };
+  benchmarks[key] = { median: round(med, 1), n: ok.length, unit: unitOf(t.model, t.reach_minutes), model: t.model };
   const hits = all.filter((p) => !p.excluded && p.percentile >= 0.8).length;
   const entry: Record<string, unknown> = {
     label: t.label,
@@ -80,8 +80,28 @@ for (const [key, t] of Object.entries(cfg.business_types)) {
     entry.hit_rate_by_beta = byBeta;
     entry.beta_used = t.beta;
   }
+  if (t.model === "reach") {
+    // which drive time separates existing courier/post places from other eligible cells better (measured, not chosen by taste)
+    const byMin: Record<string, { hit_rate_top20: number; mean_percentile_auc: number; median: number; n: number }> = {};
+    for (const minutes of [15, 30] as const) {
+      const c2: LocationConfig = { ...cfg, business_types: { ...cfg.business_types, [key]: { ...t, reach_minutes: minutes } } };
+      const ps: Array<{ value: number; percentile: number; excluded: boolean }> = [];
+      for (const { m, fs } of sets) ps.push(...leaveOneOut(fs, c2, key, m).places);
+      const okp = ps.filter((p) => !p.excluded);
+      byMin[String(minutes)] = {
+        hit_rate_top20: round(ps.length ? ps.filter((p) => !p.excluded && p.percentile >= 0.8).length / ps.length : 0),
+        mean_percentile_auc: round(ps.length ? ps.reduce((a, p) => a + p.percentile, 0) / ps.length : 0),
+        median: round(median(okp.map((p) => p.value)), 1),
+        n: okp.length,
+      };
+      const okAuc = okp.length ? okp.reduce((a, p) => a + p.percentile, 0) / okp.length : 0;
+      (byMin[String(minutes)] as Record<string, number>).mean_percentile_eligible_only = round(okAuc);
+    }
+    entry.by_minutes = byMin;
+    entry.minutes_used = t.reach_minutes ?? 30;
+  }
   validation[key] = entry;
-  console.log(`${key.padEnd(14)} places ${String(all.length).padStart(4)}  excluded ${String(all.length - ok.length).padStart(3)}  hit ${(entry.hit_rate_top20 as number).toFixed(3)}  AUC ${(entry.mean_percentile_auc as number).toFixed(3)}  median ${med.toFixed(0)}${entry.hit_rate_by_beta ? "  by beta " + JSON.stringify(entry.hit_rate_by_beta) : ""}`);
+  console.log(`${key.padEnd(14)} places ${String(all.length).padStart(4)}  excluded ${String(all.length - ok.length).padStart(3)}  hit ${(entry.hit_rate_top20 as number).toFixed(3)}  AUC ${(entry.mean_percentile_auc as number).toFixed(3)}  median ${med.toFixed(0)}${entry.hit_rate_by_beta ? "  by beta " + JSON.stringify(entry.hit_rate_by_beta) : ""}${entry.by_minutes ? "  by minutes " + JSON.stringify(entry.by_minutes) : ""}`);
 }
 
 // schools: coverage share and children per existing school
