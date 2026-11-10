@@ -23,7 +23,7 @@ export interface TopPlaceText {
 
 /** "Najbolji / Najbolja / Najbolje" agrees with the factor name (masculine, feminine, neuter or plural). */
 const BEST: Record<string, string> = {
-  elevation: "Najbolja", slope: "Najbolji", landcover: "Najbolja", cold: "Najbolje", warmth: "Najbolja",
+  elevation: "Najbolja", slope: "Najbolji", cold: "Najbolje", warmth: "Najbolja",
   precip: "Najbolje", humidity: "Najbolja", aspect: "Najbolja", ndvi: "Najbolje",
 };
 /** a factor counts as "best in the list" only with at least this lead over every other listed place */

@@ -1,6 +1,8 @@
 # Accuracy check of the crop and solar models (validation, November 2026)
 
-Date: 2026-11-10. Read-only check: no scoring code, config or published data was changed.
+Date: 2026-11-10. Read-only check: no scoring code, config or published data was changed. Update the same day: after
+this check the owner removed land cover from the crop cap; old vs new numbers are in 1.7, and the rows of 0 and 1.3
+labelled "full" describe the old model.
 Scripts: `data-prep/scripts/20_validate_crops.py` (crops), `data-prep/scripts/21_validate_solar.py` (solar).
 Numbers for a later web page: `web/public/data/validation/crops.json`, `web/public/data/validation/solar.json`.
 Plan this follows: `design/round7-method-proposal.md`, section 6.
@@ -13,9 +15,10 @@ Plan this follows: `design/round7-method-proposal.md`, section 6.
 | Vinova loza, climate + terrain only | same, without land cover and NDVI | AUC 0.77 (0.72-0.81); **98.5 %** of vineyard area is "pogodno" vs 37 % of other land | the crop ranges are right even when the model cannot see the vineyard |
 | Northern fruit (jabuka, šljiva, kruška, dunja) | 308 orchards in the north | AUC 0.88 (0.86-0.90); climate + terrain only: AUC 0.87 (0.85-0.88) | strong, and not circular |
 | Maslina, climate + terrain only | 51 olive groves (343 ha) | AUC 0.89 (0.86-0.91); 81 % of olive area "pogodno" | the olive ranges are right |
-| Maslina, full model | same | AUC 0.80 (0.77-0.83), **but only 5 % of olive area reaches "pogodno"** | **a model error: see 1.5** |
+| Maslina, full model (old, until 2026-11-10) | same | AUC 0.80 (0.77-0.83), **but only 5 % of olive area reaches "pogodno"** | **a model error: see 1.5** |
+| Maslina, new model (land cover out of the cap, 1.7) | same | AUC 0.89 (0.86-0.91), 81 % of olive area "pogodno" vs 57 % of other coastal land | fixed; the map is more generous, forest now shows as suitable with a "provjeri na terenu" label |
 | Solar yield | 60 independent PVGIS points (46 new random points + 4 professional sites + the 10 earlier places) | mean absolute error **3.9 %** (95 % CI 3.2-4.7 %), 73 % of points within 5 %, 97 % within 10 %, worst 11.2 % | the yield is close to the EU reference; less exact in high mountains |
-| Solar site score | 4 sites chosen by engineers and spatial plans | all 4 in the top 38 % of the country by their own hexagon, 3 of 4 in the top 18 %; in their opština 3 of 4 in the top 36 % | agreement with planners, not proof of production |
+| Solar site score | 4 sites chosen by engineers and spatial plans | all 4 in the top 38 % of the country by their own hexagon, 3 of 4 in the top 18 %; in their opština 3 of 4 in the top 27 % (25 OSM opštine since 2026-11-10) | agreement with planners, not proof of production |
 
 Sentence for the slide (Bosnian): "Na 34 postojeća vinograda iz OpenStreetMap-a model daje AUC 0,81: postojeći vinograd
 ima višu ocjenu od slučajne parcele iste opštine u 81 % slučajeva (slučajno pogađanje bi dalo 50 %). Kad modelu
@@ -116,7 +119,10 @@ High land above 1 500 m (248 304 cells of 100 m in the published overview): shar
 0 %, vinova loza 0 %; "manje pogodno" also 0 %. The frost pockets in Kolašin and Durmitor are canyon cells
 ("nepristupačno"), so they get no score at all.
 
-### 1.5 Model error found: olive groves are capped by the forest rule (reported, not fixed)
+### 1.5 Model error found: olive groves are capped by the forest rule (resolved by the decision in 1.7)
+
+**Status 2026-11-10: resolved.** The owner removed land cover from the cap for every crop; see 1.7 for the new
+numbers. The text below describes the old model and is kept as the record of why.
 
 92 % of the 20 m cells inside OSM olive groves are "tree cover" in ESA WorldCover and 0 % are "cropland" (vineyards:
 2.6 % tree, 52 % cropland). The scoring gives tree cover a land-cover factor of 0.35 (`scoring.TREE_SCORE`) and the
@@ -155,7 +161,70 @@ Counts: vineyards 8, olive groves 28, voće jug 97, voće sjever 4. The largest 
 
 The full list (8 per group, with all factor values) is in `crops.json`, `false_negatives_top`.
 
-### 1.7 Limits of the crop test (say these out loud)
+### 1.7 Decision 2026-11-10: land cover removed from the cap
+
+**Owner decision (final), for every crop.** Land cover no longer caps the score: `M = min(elevation, slope, cold,
+warmth)`, so `O = 100 · P · M` with the same weights. Land cover only works as a **hard mask** (score 0, never a zone)
+where no crop can grow: built-up + water share above 15 %, inside an OSM built-up area, or a dominant WorldCover class
+70 snow and ice, 90 herbaceous wetland or 95 mangroves (`scoring.HARD_MASK_CLASSES`). Before, only built-up, water and
+OSM urban were masked; tree cover (0.35), bare land (0.4), shrubs (0.7), grass (0.9) and "other" (0.2) were penalties
+in the cap. Classes 70 and 95 do not occur in Montenegro; class 90 is about 119 km2 of the 100 m grid (Skadar marshes).
+Tree cover, shrubland, grassland, cropland, bare / sparse vegetation and moss stay open: climate and terrain decide.
+Tree cover is now a label on the zone ("Provjeri na terenu: satelit ovdje vidi drveće (šumu ili postojeći zasad)", when
+at least 30 % of the zone's cells are WorldCover tree cover) and OSM orchards / vineyards are a label ("Postojeći zasad
+(OSM, stvarni podaci)"); neither changes a score.
+
+**Parked for the agronomist (not implemented):** option (a) of 1.5, treating low-elevation tree cover as acceptable
+with a factor 0.8-1.0 instead of removing land cover from the cap.
+
+How this was tested: `20_validate_crops.py` was re-run on the published 23-opština grids (`GEOSAVJET_BORDERS=
+geoboundaries`) with three models side by side, same domain, same background cells, same seed: *old* (the published
+model; it reproduces the published grids exactly, difference 0 on all 102 595 plantation cells x 7 crops), *new* (the
+decision above) and *climate + terrain* (as in 1.3). The evaluation domain now also leaves out the wetland cells, so the
+*old* numbers differ from 1.3 in the third digit (vineyard lift 4.4 instead of 4.6). "Coastal" = only plantations and
+background in Herceg Novi, Kotor, Tivat, Budva, Bar and Ulcinj. All olive groves are on the coast, so for maslina the
+coastal and full numbers are the same.
+
+| Group, scope | n | Model | AUC per polygon (95 % CI) | AUC per ha | Plantation area pogodno | Other land pogodno | Lift | AUC vs farmland only |
+|---|---|---|---|---|---|---|---|---|
+| Vinova loza, all | 34 | old | 0.81 (0.77-0.85) | 0.89 | 66 % | 15 % | 4.4 | 0.71 |
+| | | **new** | **0.78** (0.75-0.82) | 0.75 | **98.5 %** | 34 % | 2.9 | 0.82 |
+| | | climate + terrain | 0.77 (0.73-0.81) | 0.73 | 98.5 % | 34 % | 2.9 | 0.77 |
+| Vinova loza, coastal | 8 | old | 0.82 (0.78-0.86) | 0.85 | 17 % | 4 % | 4.3 | 0.83 |
+| | | **new** | **0.84** (0.81-0.89) | 0.85 | **96 %** | 30 % | 3.2 | 0.91 |
+| | | climate + terrain | 0.86 (0.81-0.90) | 0.85 | 97 % | 30 % | 3.2 | 0.90 |
+| Maslina (all = coastal) | 51 | old | 0.80 (0.77-0.83) | 0.61 | 5 % | 16 % | 0.31 | 0.71 |
+| | | **new** | **0.89** (0.86-0.91) | 0.76 | **81 %** | 57 % | 1.4 (1.2-2.5) | 0.92 |
+| | | climate + terrain | 0.89 (0.86-0.91) | 0.76 | 81 % | 57 % | 1.4 | 0.91 |
+| Voće jug, coastal | 431 | old | 0.73 (0.72-0.75) | 0.70 | 38 % | 18 % | 2.1 | 0.49 |
+| | | **new** | **0.76** (0.74-0.77) | 0.73 | **96 %** | 62 % | 1.5 | 0.82 |
+| | | climate + terrain | 0.77 (0.75-0.79) | 0.75 | 96 % | 62 % | 1.5 | 0.79 |
+| Voće sjever | 308 | old | 0.88 (0.86-0.89) | 0.88 | 54 % | 9 % | 6.0 | 0.79 |
+| | | **new** | **0.87** (0.85-0.89) | 0.88 | **80 %** | 19 % | 4.1 | 0.83 |
+| | | climate + terrain | 0.87 (0.85-0.88) | 0.88 | 80 % | 19 % | 4.2 | 0.82 |
+| Voće jug, centar | 95 | old / new | 0.51 / 0.51 | 0.54 | 11 % / 14 % | 3 % / 6 % | 4.0 / 2.4 | 0.50 / 0.51 |
+
+False negatives (plantation of at least 0.5 ha with mean score under 40): vineyards 8 → 3, olive groves 28 → 1,
+voće jug 97 → 15, voće sjever 4 → 1 (list in `crops.json`, `false_negatives_top`; the remaining ones are out of the
+elevation or slope range, e.g. the Nikšić vineyards at 800 m).
+
+What it means, plainly:
+- **The olive error of 1.5 is gone.** 81 % of olive-grove area is now "pogodno" (was 5 %), AUC 0.89 (was 0.80), and the
+  olive groves are ranked far better against other farmland (0.92 instead of 0.71).
+- **The price is a more generous map.** Land the satellite sees as forest now scores on climate and terrain alone, so
+  the share of other land that is "pogodno" rises (vineyard opštine 15 % → 34 %, coast 16-18 % → 57-62 %). That is why
+  the lift drops (vineyards 4.4 → 2.9) and why the vineyard AUC per hectare falls (0.89 → 0.75): Plantaže no longer
+  stands out against the forested hills around it. In the per-polygon AUC vineyards lose a little in the centre
+  (0.81 → 0.77) and gain on the coast (0.82 → 0.84).
+- **New ≈ climate + terrain.** With land cover out, NDVI (weight 0.10) is the only thing that still "sees" the land,
+  and it moves the numbers by at most 0.02. So the result above is mostly not circular, but the honest number to quote
+  stays the climate + terrain one (1.3), as before.
+- **What the page must say:** a large part of the suitable land is forest. In the rebuilt grids (25 opština), 79-89 % of the listed
+  zones per crop carry the "Provjeri na terenu: satelit ovdje vidi drveće" label (see the build note in DATA.md); the
+  label and the sentence "Sa satelita se zasad drveća ne razlikuje od šume, pa pokrivač zemljišta više ne obara
+  ocjenu, nego ga samo označimo na području." are shown on every crop result.
+
+### 1.8 Limits of the crop test (say these out loud)
 
 - **OSM is not a census.** It shows plantations someone mapped. The north has many small orchards; the coast has big
   mapped olive groves; many real plantations are missing. A missing plantation lands in the background and makes
@@ -225,28 +294,28 @@ spatial plans. The site score of the page (`web/src/analysis/solar.ts`, ported l
 
 | Site | Coordinates (source) | Score | Percentile in opština (rank / candidates) | Percentile in Montenegro (n = all candidates) | Best of the 7 hexagons around it: percentile in opština / country |
 |---|---|---|---|---|---|
-| Briska Gora, Ulcinj (planned up to 262 MW) | 41.9703, 19.3033 (GeoNames 3342539, locality Briska Gora) | 86 | 37 (162 / 259) | **94** | 57 / **99** |
-| Velje Brdo, Podgorica (tender 50-100 MW, then 250 MW) | 42.4872, 19.2185 (OSM relation 18280401, centroid) | 81 | 64 (424 / 1 220) | **89** | 91 / **97** |
-| Željezara Nikšić, EPCG 47 MW | 42.7802, 18.9809 (OSM area 211260832, Željezara Toscelik, centroid) | 77 | **88** (219 / 2 014) | 82 | 91 / 86 |
-| Rudnik uglja Pljevlja, kop Potrlica / KO Ilino Brdo I (62.5-81 MW) | 43.3246, 19.3556 (OSM node Ilino Brdo) | 69 | 73 (294 / 1 236) | 62 | 95 / 73 |
+| Briska Gora, Ulcinj (planned up to 262 MW) | 41.9703, 19.3033 (GeoNames 3342539, locality Briska Gora) | 86 | 38 (166 / 272) | **94** | 60 / **99** |
+| Velje Brdo, Podgorica (tender 50-100 MW, then 250 MW) | 42.4872, 19.2185 (OSM relation 18280401, centroid) | 81 | 75 (205 / 848) | **89** | 97 / **97** |
+| Željezara Nikšić, EPCG 47 MW | 42.7802, 18.9809 (OSM area 211260832, Željezara Toscelik, centroid) | 77 | **89** (220 / 2 075) | 82 | 92 / 86 |
+| Rudnik uglja Pljevlja, kop Potrlica / KO Ilino Brdo I (62.5-81 MW) | 43.3246, 19.3556 (OSM node Ilino Brdo) | 69 | 73 (294 / 1 240) | 62 | 95 / 73 |
 
 Coordinate sensitivity (the exact plant outline is not public):
 - Hexagons within about 2.5 km (2 rings) of each point, percentile in the country, min / median / max: Briska Gora
-  94 / 96 / 100, Velje Brdo 82 / 91 / 98, Nikšić 43 / 84 / 90, Pljevlja 57 / 68 / 80.
+  94 / 96 / 100, Velje Brdo 82 / 90 / 98, Nikšić 43 / 84 / 90, Pljevlja 57 / 68 / 80.
 - Pljevlja, point on the centroid of the Potrlica pit itself (43.3400, 19.3664, OSM 234457422): score 72,
   89th percentile in Pljevlja, 71st in the country.
 - Briska Gora by Global Energy Monitor's "approximate" point (41.9291, 19.2135, which is almost Ulcinj town): score 96,
-  73rd in Ulcinj, 99th in the country. We use the GeoNames locality instead because the GEM point lies in the town.
+  74th in Ulcinj, 99th in the country. We use the GeoNames locality instead because the GEM point lies in the town.
 
 What it means:
 - Countrywide, the two big southern sites are in the top 6 % (Briska Gora) and top 12 % (Velje Brdo) of all candidate
   land; with their nearest hexagons they are in the top 1-3 %.
-- Inside Ulcinj, Briska Gora ranks only in the middle (37th percentile). Ulcinj is the sunniest opština and has many
+- Inside Ulcinj, Briska Gora ranks only in the middle (38th percentile). Ulcinj is the sunniest opština and has many
   hexagons with the same yield; our score then prefers flatter land closer to a road and a settlement
   (terrain 0.72, road 0.69, settlement 0.68 at Briska Gora). Planners chose Briska Gora for reasons we do not model:
   one large state-owned block of land, few owners, distance from tourism. That is an honest difference, not an error.
 - Nikšić and Pljevlja are reused industrial land (steelworks, coal pit). Our score does not know about brownfield
-  reuse, yet it puts both in the top 12-27 % of their opština.
+  reuse, yet it puts both in the top 11-27 % of their opština.
 - Slide sentence: "Sve 4 lokacije koje su izabrali stručnjaci su u gornjih 38 % zemlje po našoj ocjeni, a 3 od 4 u
   gornjih 18 %." Present it as agreement with planners, not as proof of production.
 
@@ -269,12 +338,51 @@ Sources for the sites:
 - The four sites are planned, not built; nobody knows yet how much they will produce.
 - The site score has provisional weights ("privremene težine"); the ranking is only as good as those weights.
 
-## 3. Reproduce
+## 3. Business location (Poslovna lokacija)
+
+Note, 2026-11-10 (owner decision: "no estimated weights, no invented numbers; better a few answers than many
+inaccurate ones"): the AHP mixes were removed. Kafić and restoran now score residents only (Huff, census 2023 spread by
+GHSL, as apoteka and market already did); workers, students and visitors in the 1.6 km catchment are shown as plain
+OSM counts outside the score. Dostavna baza now scores the count of delivery addresses (OSM shops plus restaurants,
+each counted once) reachable within 15 minutes of driving; reachable residents and the 30-minute count are shown as
+information. Script: `node data-prep/scripts/20_validate_location.ts`, output `web/public/data/location/validation.json`
+and `benchmarks.json`.
+
+Test: every existing OSM place of the type is removed from the competitors, its res-9 hexagon is measured as if the
+place were new, and we check whether it lands in the top 20 % of the eligible hexagons of its opština (chance 20 %).
+Places in a hexagon the hard rules exclude count as misses. Mean percentile = AUC against a random eligible hexagon.
+
+| Type | Places | Old score (AHP mix) | Hit rate old | New score (measured only) | Hit rate new | AUC old -> new |
+|---|---|---|---|---|---|---|
+| Apoteka | 191 | residents (unchanged) | 47.1 % | residents | 47.1 % | 0.736 -> 0.736 |
+| Market | 1 126 | residents (unchanged) | 42.9 % | residents | 42.9 % | 0.691 -> 0.691 |
+| Restoran | 1 437 | residents, workers, students, visitors | 38.8 % | residents | 29.1 % | 0.639 -> 0.589 |
+| Kafić | 1 142 | residents, workers, students, visitors | 37.4 % | residents | 27.8 % | 0.649 -> 0.607 |
+| Dostavna baza | 97 | residents, shops, restaurants in 15 min | 10.3 % | shops + restaurants in 15 min | 8.2 % | 0.133 -> 0.124 |
+| Chance | | | 20 % | | 20 % | 0.5 |
+
+What this means, said plainly: the residents-only score is still above chance for every Huff type, but kafić and
+restoran lose about 10 points of hit rate. Cafés and restaurants clearly also live from offices, students and tourists;
+we now show those counts instead of mixing them with weights we cannot source. Dostavna baza stays below chance
+because 77 of the 97 existing courier and post places sit in town centres that the truck rules exclude on purpose.
+
+Why 15 and not 30 minutes for dostavna baza (measured, both computed): hit rate 8.2 % vs 4.1 %, mean percentile
+0.124 vs 0.115 over all 97 places, and 0.601 vs 0.556 over the 20 places that pass the rules.
+
+New medians (50 points): kafić 305 residents (old 338), restoran 204 (old 211), apoteka 1 915 and market 416
+(unchanged), dostavna baza 610 delivery addresses within 15 minutes (old unit was 55 141 resident-equivalents).
+
+## 4. Reproduce
 
 ```
 C:/geosavjet-venv/Scripts/python.exe -X utf8 data-prep/scripts/20_validate_crops.py   (about 8 minutes)
 C:/geosavjet-venv/Scripts/python.exe -X utf8 data-prep/scripts/21_validate_solar.py   (about 1 minute with the PVGIS cache)
+node data-prep/scripts/20_validate_location.ts                                         (about 3 minutes, Poslovna)
 ```
+
+Section 1.7 was run with `GEOSAVJET_BORDERS=geoboundaries` against the 23-opština grids published before the
+rebuild. After the rebuild (25 OSM opštine, new model) run it with `GEOSAVJET_CHECK_PUBLISHED=0`, because the published
+grids no longer match the old model.
 
 Random seeds are fixed (20261110), so a re-run gives the same numbers. The crop script caches the OSM polygons in
 `C:\geosavjet-data\derived\validation\plantations.gpkg`; delete it only if the OSM extract changes.

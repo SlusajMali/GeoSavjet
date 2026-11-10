@@ -56,6 +56,14 @@
         ],
         "createdAt": "2026-11-02T17:07:35.728Z",
         "reason": "controller: false positive, the type CSS lives in imported solarni.css and site.css which the detector does not read (same as index.html); not user confirmed"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-10T14:09:37.806Z"
       }
     ]
   }

@@ -16,7 +16,7 @@
 </head>
 <body class="racun">
 <!-- How the crop suitability score is computed (moved here from the landing on 2026-11-10, owner's request). Mirrors
-     data-prep/geosavjet/scoring.py (score_cells, trapezoid, landcover_score), layers.py (lapse rate, OSM built-up),
+     data-prep/geosavjet/scoring.py (score_cells, trapezoid, hard_mask; land cover left the cap on 2026-11-10), layers.py (lapse rate, OSM built-up),
      terrain_traps.py (canyon), zones.py (thresholds, confidence) and data-prep/config/crops.json. Change the text here whenever
      one of those changes. -->
 <main class="page rc" id="racun">
@@ -33,7 +33,7 @@
       <div class="rc-txt">
         <h2 id="formula">Formula ocjene</h2>
         <p>Ocjena ima dva dijela. Prvi je težinski prosjek šest faktora, đe svaki faktor već ima vrijednost od 0 do 1, a težina kaže koliko nam je taj faktor važan. Drugi dio su ograničavajući faktori, i oni ne ulaze u prosjek, nego ga množe, pa najslabiji od njih određuje plafon.</p>
-        <p>Zato šuma, prestrma padina ili prehladna zima ne mogu da se "isprave" lijepim vrijednostima drugdje. Ako je jedan ograničavajući faktor 0, ocjena je 0, ma kako dobro izgledalo sve ostalo.</p>
+        <p>Zato prestrma padina, previsok teren ili prehladna zima ne mogu da se "isprave" lijepim vrijednostima drugdje. Ako je jedan ograničavajući faktor 0, ocjena je 0, ma kako dobro izgledalo sve ostalo.</p>
         <p class="note">Visina i nagib su i u prosjeku i među ograničavajućim faktorima, kao u kodu. Ako neki faktor za ćeliju nema podatak, izostavlja se, a njegova težina se ne broji u nazivniku.</p>
       </div>
       <div>
@@ -41,12 +41,12 @@
           <div class="eqs">
             <div class="m eq eq-main"><var>O</var><span class="op">=</span>100<span class="op">·</span><var>P</var><span class="op">·</span><var>M</var></div>
             <div class="m eq"><var>P</var><span class="op">=</span><span class="frac"><span><span class="big">Σ</span> <var>w</var><sub>i</sub> <var>f</var><sub>i</sub></span><span><span class="big">Σ</span> <var>w</var><sub>i</sub></span></span></div>
-            <div class="m eq"><var>M</var><span class="op">=</span>min(<var>f</var><sub>vis</sub>, <var>f</var><sub>nag</sub>, <var>f</var><sub>pok</sub>, <var>f</var><sub>mraz</sub>, <var>f</var><sub>topl</sub>)</div>
+            <div class="m eq"><var>M</var><span class="op">=</span>min(<var>f</var><sub>vis</sub>, <var>f</var><sub>nag</sub>, <var>f</var><sub>mraz</sub>, <var>f</var><sub>topl</sub>)</div>
           </div>
           <dl class="sym">
             <dt><var>O</var></dt><dd>ocjena ćelije, od 0 do 100, u fajlu zaokružena na cijeli broj</dd>
             <dt><var>P</var></dt><dd>težinski prosjek faktora, od 0 do 1</dd>
-            <dt><var>M</var></dt><dd>najslabiji od pet ograničavajućih faktora: visina, nagib, pokrivač zemljišta, najhladniji mjesec i toplina sezone</dd>
+            <dt><var>M</var></dt><dd>najslabiji od četiri ograničavajuća faktora: visina, nagib, najhladniji mjesec i toplina sezone (pokrivač zemljišta tu više nije, vidi niže)</dd>
             <dt><var>f</var><sub>i</sub></dt><dd>vrijednost faktora <var>i</var>, od 0 (ne odgovara) do 1 (idealno)</dd>
             <dt><var>w</var><sub>i</sub></dt><dd>težina faktora: visina 0,25, nagib 0,25, strana svijeta 0,15, padavine 0,15, NDVI 0,10, vlažnost vazduha 0,10</dd>
           </dl>
@@ -101,7 +101,7 @@
         <ul>
           <li><strong>NDVI</strong> (koliko je zemlja zelena ljeti): <span class="m" style="font-size:1em"><var>f</var> = (NDVI − 0,2) / 0,4</span>, ograničeno na 0 do 1, pa je sve ispod 0,2 nula, a sve iznad 0,6 puna jedinica.</li>
           <li><strong>Strana svijeta</strong>, samo za vinovu lozu, maslinu i breskvu: <span class="m" style="font-size:1em"><var>f</var> = (1 − <var>n</var>) / 2</span>, đe je <var>n</var> sjevernost padine, od −1 (padina gleda na jug) do 1 (gleda na sjever). Na nagibu manjem od 2° strana svijeta ne znači ništa, pa je <var>f</var> = 0,5. Za voćke sa sjevera ovaj faktor ima težinu 0, pa je zbir težina 0,85.</li>
-          <li><strong>Pokrivač zemljišta</strong> iz udjela klasa u ćeliji: njiva vrijedi 1, drveće 0,35 (ESA tako označava i mnoge voćnjake), travnjak 0,9, žbunje 0,7, golo tlo 0,4, ostalo 0,2. Prosjek se računa samo na kopnenom dijelu ćelije.</li>
+          <li><strong>Pokrivač zemljišta više nije faktor</strong> (odluka od 10. 11. 2026.). Do tada je drveće vrijedilo 0,35 i obaralo cijelu ocjenu, a provjera na maslinjacima iz OpenStreetMap-a je pokazala da satelit 92 % njihovih ćelija vidi kao drveće. Sa satelita se zasad drveća ne razlikuje od šume, pa pokrivač više ne obara ocjenu, nego ga samo označimo: kad je bar 30 % zone pod drvećem po ESA WorldCover-u, na zoni piše "Provjeri na terenu: satelit ovdje vidi drveće (šumu ili postojeći zasad)", a kad zona dira voćnjak, maslinjak ili vinograd ucrtan u OpenStreetMap, piše "Postojeći zasad (OSM, stvarni podaci)". Nijedna od te dvije oznake ne mijenja broj.</li>
           <li><strong>Temperatura</strong> dolazi iz mreže od 1 km, pa je spuštamo na visinu same ćelije: <span class="m" style="font-size:1em"><var>T</var> = <var>T</var><sub>1 km</sub> − 0,0065 · (<var>h</var> − <var>h̄</var><sub>1 km</sub>)</span>, to jest 6,5 °C manje na svakih 1000 m iznad prosječne visine okolnog kvadrata.</li>
         </ul>
       </div>
@@ -109,6 +109,7 @@
         <h2 id="izbacuje">Šta ćeliju izbacuje</h2>
         <ul>
           <li>Ako su izgrađeno i voda zajedno više od 15 % ćelije, ocjena je 0.</li>
+          <li>Ako u ćeliji po ESA WorldCover-u preovladava snijeg i led, močvarna trava ili mangrove, ocjena je 0, jer tu nijedna od naših kultura ne može da raste. Drveće, žbunje, travnjak, njiva, golo tlo i mahovina se ne izbacuju, tu odlučuju klima i teren.</li>
           <li>Ako je središte ćelije u izgrađenom području iz OpenStreetMap-a (stambeno, poslovno, industrijsko, zgrade), ocjena je 0, čak i kad satelit tu vidi bašte.</li>
           <li>Kanjon nema ocjenu, piše se kao nepristupačno. Ćelija je kanjon kad joj je u krugu od 1000 m otvorenost neba najviše 0,65, a indeks hladnog vazduha joj je najmanje 0,25, i kad takva mrlja ima bar 4000 m². Obale akumulacije Piva do 100 m od vode računaju se kao kanjon.</li>
           <li>Zona je skup susjednih pogodnih ćelija (60 i više) od najmanje 2000 m², to jest pet ćelija. Manje mrlje se ne nabrajaju, ali ulaze u ukupnu pogodnu površinu.</li>
@@ -144,7 +145,7 @@
         <p>Vinova loza, ćelija na 42,39053° N i 19,21007° E, opština Podgorica. Ravnica na 19 m, padina od 12° okrenuta više ka jugu nego ka sjeveru, cijela ćelija je njiva po ESA WorldCover-u. Vrijednosti su pročitane iz istih slojeva iz kojih je napravljena karta, a rezultat se poklapa sa objavljenim fajlom.</p>
         <div class="calc">
           <div class="m"><var>P</var> = 0,858 / 1,00 = 0,858</div>
-          <div class="m"><var>M</var> = min(1; 1; 1; 1; 0,904) = 0,904</div>
+          <div class="m"><var>M</var> = min(1; 1; 1; 0,904) = 0,904</div>
           <div class="m"><var>O</var> = 100 · 0,858 · 0,904 = <span class="res">77,5</span></div>
         </div>
         <p style="margin-top:18px">U karti stoji 78. Najviše je koštaju padavine, jer ova ćelija po klimatskim normalama ima 1628 mm kiše godišnje, što je iznad idealnog raspona za lozu, i toplina sezone, koja je za nijansu iznad 21 °C.</p>
@@ -160,7 +161,7 @@
             <tr><th scope="row">NDVI, ljeto 2026.</th><td class="n">0,471</td><td class="n">0,68</td><td class="n">0,10</td><td class="n">0,068</td></tr>
             <tr class="hi"><th scope="row">Padavine</th><td class="n">1628 mm</td><td class="n">0,46</td><td class="n">0,15</td><td class="n">0,070</td></tr>
             <tr><th scope="row">Vlažnost vazduha</th><td class="n">63,4 %</td><td class="n">1,00</td><td class="n">0,10</td><td class="n">0,100</td></tr>
-            <tr><th scope="row">Pokrivač zemljišta</th><td class="n">100 % njiva</td><td class="n">1,00</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
+            <tr><th scope="row">Pokrivač zemljišta</th><td class="n">100 % njiva</td><td class="n">nije faktor</td><td class="n">samo maska</td><td class="n"></td></tr>
             <tr><th scope="row">Najhladniji mjesec</th><td class="n">1,5 °C</td><td class="n">1,00</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
             <tr class="hi"><th scope="row">Toplina sezone</th><td class="n">21,3 °C</td><td class="n">0,90</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
           </tbody>

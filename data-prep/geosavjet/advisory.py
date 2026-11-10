@@ -27,5 +27,5 @@ def build_advisory() -> dict:
     for row in gdf.itertuples():
         c = row.geometry.centroid
         nearest = min(centres, key=lambda n: math.hypot(centres[n][0] - c.x, centres[n][1] - c.y))
-        out[row.slug] = {"name": row.shapeName.replace(" Municipality", ""), "centre": nearest}
+        out[row.slug] = {"name": row.name,"centre": nearest}
     return {"note": NOTE, "contact_url": CONTACT_URL, "municipalities": out}

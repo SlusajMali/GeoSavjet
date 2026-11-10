@@ -23,7 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 DATA_DIR = Path(os.environ.get("DATA_DIR", r"C:\geosavjet-data"))
 RASTER_DIR = DATA_DIR / "raw" / "raster"
-BORDERS = DATA_DIR / "raw" / "boundaries" / "geoBoundaries-MNE-ADM1.geojson"
+BORDERS = DATA_DIR / "raw" / "boundaries" / "geoBoundaries-MNE-ADM1.geojson"  # 23 units, before Tuzi and Zeta
+# 25 opštine, OSM admin_level=6 (ODbL), written by scripts/17_location_boundaries.py
+BORDERS_25 = DATA_DIR / "derived" / "location" / "municipalities25.gpkg"
+PLANTATIONS = DATA_DIR / "derived" / "validation" / "plantations.gpkg"  # OSM orchards and vineyards (20_validate_crops.py)
 CRS = "EPSG:32634"
 
 # layer name in the stack -> (file stem, band description in that file)
@@ -120,6 +123,24 @@ def load_urban(transform: Affine, shape: tuple[int, int]) -> np.ndarray | None:
     mask = rasterize(((g, 1) for g in df.geometry if g is not None and not g.is_empty), out_shape=shape,
                      transform=transform, fill=0, dtype="uint8", all_touched=False)
     return mask.astype("float32")
+
+
+def load_plantations(transform: Affine, shape: tuple[int, int]) -> np.ndarray | None:
+    """True where a cell centre lies inside an OSM landuse=orchard or landuse=vineyard area (olive groves are
+    orchards with trees=olive_trees), from PLANTATIONS. None when that file does not exist. Used only for the
+    label "Postojeći zasad (OSM)"; it never changes a score."""
+    if not PLANTATIONS.exists():
+        return None
+    from rasterio.features import rasterize
+    height, width = shape
+    x0, y1 = transform.c, transform.f
+    bbox = (x0, y1 + transform.e * height, x0 + transform.a * width, y1)
+    df = gpd.read_file(PLANTATIONS, bbox=bbox)
+    geoms = [g for g in df.geometry if g is not None and not g.is_empty]
+    if not geoms:
+        return np.zeros(shape, dtype=bool)
+    return rasterize(((g, 1) for g in geoms), out_shape=shape, transform=transform, fill=0,
+                     dtype="uint8").astype(bool)
 
 
 def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = None,
@@ -228,16 +249,31 @@ def overview_canyon(cfg: dict, window: Window | None = None, band_rows: int = 16
     return out
 
 
-def _borders() -> gpd.GeoDataFrame:
-    gdf = gpd.read_file(BORDERS).to_crs(CRS)
-    gdf["slug"] = gdf["shapeName"].map(slugify)
+@lru_cache(maxsize=2)
+def _read_borders(source: str) -> gpd.GeoDataFrame:
+    if source == "geoboundaries":
+        gdf = gpd.read_file(BORDERS).to_crs(CRS)
+        gdf["slug"] = gdf["shapeName"].map(slugify)
+        gdf["name"] = gdf["shapeName"].str.replace(" Municipality", "", regex=False).str.strip()
+        return gdf
+    gdf = gpd.read_file(BORDERS_25).to_crs(CRS)
+    if len(gdf) != 25:
+        raise ValueError(f"{BORDERS_25} has {len(gdf)} units, expected 25 (run scripts/17_location_boundaries.py)")
     return gdf
+
+
+def _borders() -> gpd.GeoDataFrame:
+    """Municipality borders in CRS with columns slug and name. Since 2026-11-10 the 25 current opštine from OSM
+    (BORDERS_25, incl. Tuzi and Zeta); GEOSAVJET_BORDERS=geoboundaries gives the older 23-unit file."""
+    source = "geoboundaries" if os.environ.get("GEOSAVJET_BORDERS") == "geoboundaries" or not BORDERS_25.exists() \
+        else "osm25"
+    return _read_borders(source).copy()
 
 
 def municipality_slugs() -> dict[str, str]:
     """slug -> display name ('Bar', 'Herceg Novi')."""
     gdf = _borders()
-    return {s: n.replace(" Municipality", "") for s, n in zip(gdf["slug"], gdf["shapeName"])}
+    return dict(zip(gdf["slug"], gdf["name"]))
 
 
 def municipality_masks(shape: tuple[int, int], transform: Affine) -> dict[str, np.ndarray]:

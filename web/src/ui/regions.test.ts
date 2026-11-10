@@ -7,11 +7,11 @@ const index = JSON.parse(readFileSync(new URL("../../public/data/suitability/ind
 };
 
 describe("regionOf", () => {
-  it("puts the 23 municipalities into 6 coast, 4 centre and 13 north", () => {
+  it("puts the 25 municipalities into 6 coast, 6 centre (with Tuzi and Zeta) and 13 north", () => {
     const counts = { primorski: 0, sredisnji: 0, sjeverni: 0 };
     for (const m of index.municipalities) counts[regionOf(m.slug)]++;
-    expect(index.municipalities).toHaveLength(23);
-    expect(counts).toEqual({ primorski: 6, sredisnji: 4, sjeverni: 13 });
+    expect(index.municipalities).toHaveLength(25);
+    expect(counts).toEqual({ primorski: 6, sredisnji: 6, sjeverni: 13 });
   });
   it("knows the three photo towns", () => {
     expect(regionOf("podgorica")).toBe("sredisnji");

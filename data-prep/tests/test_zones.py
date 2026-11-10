@@ -68,6 +68,20 @@ def test_zone_exactly_at_min_area_is_kept():
     assert run(score, min_area_m2=2401) == []
 
 
+def test_zone_flags_are_shares_of_the_zone_cells():
+    score = grid([(1, 6, 1, 6)])  # 25 cells
+    trees = np.zeros((20, 20), bool)
+    trees[1:3, 1:6] = True  # 10 of the 25 cells
+    osm = np.zeros((20, 20), bool)
+    z = run(score, flags={"tree_share": trees, "osm_plantation_share": osm})[0]
+    assert z["tree_share"] == 0.4 and z["osm_plantation_share"] == 0.0
+
+
+def test_no_flags_no_flag_fields():
+    z = run(grid([(1, 6, 1, 6)]))[0]
+    assert "tree_share" not in z
+
+
 def test_nearest_municipality_skips_empty():
     counts = {"a": 0, "b": 0, "c": 3}
     cents = {"a": (0.0, 0.0), "b": (1.0, 0.0), "c": (10.0, 0.0)}

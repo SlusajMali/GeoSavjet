@@ -28,11 +28,38 @@ describe("gunzip", () => {
 });
 
 describe("real build output", () => {
-  it("lists 7 crops and 23 municipalities", async () => {
+  it("lists 7 crops and 25 municipalities, Tuzi and Zeta included", async () => {
     const index = await loadIndex(disk);
     expect(index.crops).toHaveLength(7);
-    expect(index.municipalities).toHaveLength(23);
+    expect(index.municipalities).toHaveLength(25);
+    expect(index.municipalities.map((m) => m.slug)).toEqual(expect.arrayContaining(["tuzi", "zeta"]));
     expect(index.status).toContain("privremene");
+  });
+
+  it("gives every crop a file for Tuzi and Zeta, and a nearest opština whenever there is no zone", async () => {
+    const index = await loadIndex(disk);
+    let empty = 0;
+    for (const crop of index.crops) {
+      for (const m of index.municipalities) {
+        const r = (await disk.json(`${crop.id}/${m.slug}.json`)) as { summary: { zone_count: number }; nearest_with_zones: string | null };
+        if (r.summary.zone_count === 0) {
+          empty++;
+          expect(r.nearest_with_zones, `${crop.id}/${m.slug}`).not.toBeNull();
+          expect(index.municipalities.map((x) => x.slug)).toContain(r.nearest_with_zones);
+        }
+      }
+    }
+    expect(empty).toBeGreaterThan(0); // the honest "no result + nearest opština" path is really used
+  });
+
+  it("carries the tree and OSM plantation shares on the zones (labels, not scores)", async () => {
+    const bar = await loadMunicipality(disk, "maslina", "bar");
+    for (const z of bar.zones) {
+      expect(z.tree_share).toBeGreaterThanOrEqual(0);
+      expect(z.tree_share).toBeLessThanOrEqual(1);
+      expect(z.osm_plantation_share).toBeGreaterThanOrEqual(0);
+    }
+    expect(bar.zones.some((z) => (z.osm_plantation_share ?? 0) > 0)).toBe(true);
   });
 
   it("loads olive for Bar with a score grid that matches its size", async () => {

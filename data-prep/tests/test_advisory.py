@@ -6,7 +6,7 @@ from geosavjet.advisory import CENTRES, build_advisory
 
 def test_every_municipality_has_centre_and_no_phone_numbers():
     data = build_advisory()
-    assert len(data["municipalities"]) == 23
+    assert len(data["municipalities"]) == 25  # OSM borders since 2026-11-10, with Tuzi and Zeta
     assert all(m["centre"] in CENTRES for m in data["municipalities"].values())
     text = json.dumps({k: v for k, v in data.items() if k != "contact_url"}, ensure_ascii=False)
     assert not re.search(r"\d{5,}", text) and "+382" not in text

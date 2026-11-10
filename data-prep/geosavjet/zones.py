@@ -24,10 +24,13 @@ def _confidence(cells: int, mean_n_clear: float) -> str:
 
 
 def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
-               threshold: float = GOOD_THRESHOLD, cell_m: int = 20, min_area_m2: int = 0) -> list[dict]:
+               threshold: float = GOOD_THRESHOLD, cell_m: int = 20, min_area_m2: int = 0,
+               flags: dict[str, np.ndarray] | None = None) -> list[dict]:
     """Connected cells (4-neighbour) inside `mask` with score >= threshold, best first.
 
-    Zones smaller than `min_area_m2` are left out (ids and ranks count only the zones that stay)."""
+    Zones smaller than `min_area_m2` are left out (ids and ranks count only the zones that stay).
+    `flags` (name -> boolean grid) adds, per zone, the share 0..1 of its cells where the flag is set, under that
+    name (e.g. tree_share: WorldCover tree cover; osm_plantation_share: inside an OSM orchard or vineyard)."""
     good = mask & ~np.isnan(score) & (score >= threshold)
     labels, n = ndimage.label(good)
     if n == 0:
@@ -52,6 +55,7 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
         count = ndimage.sum(valid, labels, idx)
         with np.errstate(invalid="ignore", divide="ignore"):
             fmeans[name] = np.where(count > 0, total / count, np.nan)
+    fshares = {name: ndimage.sum(np.asarray(f, dtype=float), labels, idx) / cells for name, f in (flags or {}).items()}
 
     zones = []
     for i in range(n):
@@ -73,6 +77,7 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
             "newest_image_day": float(newest[i]) if newest[i] > 0 else None,
             "mean_n_clear": round(float(mean_clear[i]), 1),
             "factor_means": {k: (None if math.isnan(v[i]) else round(float(v[i]), 3)) for k, v in fmeans.items()},
+            **{k: round(float(v[i]), 2) for k, v in fshares.items()},
         })
     zones.sort(key=lambda z: z["mean_score"] * z["area_m2"], reverse=True)
     for rank, z in enumerate(zones, 1):
