@@ -895,10 +895,10 @@
    "coord_source": "GeoNames 3342539 (lokalitet Briska Gora)",
    "h3": "881ef2742bfffff",
    "in_grid": true,
-   "muni_candidates": 259,
-   "country_candidates": 11284,
+   "muni_candidates": 272,
+   "country_candidates": 11293,
    "yield_all": 1421,
-   "yield_pct_in_opstina": 26.4,
+   "yield_pct_in_opstina": 31.6,
    "eligible_ha": 28,
    "elev_m": 124,
    "built_ha": 0,
@@ -913,15 +913,15 @@
     "settlement": 0.675,
     "size": 1.0
    },
-   "pct_in_opstina": 36.7,
+   "pct_in_opstina": 38.2,
    "pct_country": 93.6,
-   "rank_in_opstina": 162,
+   "rank_in_opstina": 166,
    "disk2": {
     "n": 17,
     "pct_in_opstina": {
-     "min": 36.7,
-     "median": 49.2,
-     "max": 86.1
+     "min": 38.2,
+     "median": 50.7,
+     "max": 86.8
     },
     "pct_country": {
      "min": 93.6,
@@ -930,7 +930,7 @@
     }
    },
    "ring1_best": 96,
-   "ring1_pct_in_opstina": 57.2,
+   "ring1_pct_in_opstina": 59.7,
    "ring1_pct_country": 98.8
   },
   {
@@ -943,10 +943,10 @@
    "coord_source": "OSM, relacija 18280401 (Velje Brdo), težište",
    "h3": "881ef2b967fffff",
    "in_grid": true,
-   "muni_candidates": 1220,
-   "country_candidates": 11284,
+   "muni_candidates": 848,
+   "country_candidates": 11293,
    "yield_all": 1307,
-   "yield_pct_in_opstina": 48.7,
+   "yield_pct_in_opstina": 64.8,
    "eligible_ha": 19,
    "elev_m": 145,
    "built_ha": 0,
@@ -961,24 +961,24 @@
     "settlement": 1.0,
     "size": 1.0
    },
-   "pct_in_opstina": 64.1,
+   "pct_in_opstina": 74.8,
    "pct_country": 88.5,
-   "rank_in_opstina": 424,
+   "rank_in_opstina": 205,
    "disk2": {
-    "n": 13,
+    "n": 14,
     "pct_in_opstina": {
-     "min": 52.9,
-     "median": 69.2,
-     "max": 95.2
+     "min": 63.8,
+     "median": 78.9,
+     "max": 99.2
     },
     "pct_country": {
      "min": 82.3,
-     "median": 90.7,
+     "median": 90.2,
      "max": 98.2
     }
    },
    "ring1_best": 93,
-   "ring1_pct_in_opstina": 90.9,
+   "ring1_pct_in_opstina": 97.4,
    "ring1_pct_country": 97.0
   },
   {
@@ -991,10 +991,10 @@
    "coord_source": "OSM, područje 211260832 (Željezara Toscelik Nikšić), težište",
    "h3": "881ef29097fffff",
    "in_grid": true,
-   "muni_candidates": 2014,
-   "country_candidates": 11284,
+   "muni_candidates": 2075,
+   "country_candidates": 11293,
    "yield_all": 1277,
-   "yield_pct_in_opstina": 94.5,
+   "yield_pct_in_opstina": 94.6,
    "eligible_ha": 6,
    "elev_m": 664,
    "built_ha": 55,
@@ -1009,24 +1009,24 @@
     "settlement": 0.477,
     "size": 0.6
    },
-   "pct_in_opstina": 88.3,
+   "pct_in_opstina": 88.6,
    "pct_country": 82.3,
-   "rank_in_opstina": 219,
+   "rank_in_opstina": 220,
    "disk2": {
     "n": 17,
     "pct_in_opstina": {
-     "min": 45.4,
-     "median": 90.1,
-     "max": 95.8
+     "min": 47.3,
+     "median": 90.4,
+     "max": 95.9
     },
     "pct_country": {
      "min": 43.4,
      "median": 84.1,
-     "max": 89.6
+     "max": 89.7
     }
    },
    "ring1_best": 82,
-   "ring1_pct_in_opstina": 91.1,
+   "ring1_pct_in_opstina": 91.5,
    "ring1_pct_country": 85.7
   },
   {
@@ -1039,10 +1039,10 @@
    "coord_source": "OSM, čvor 'Ilino Brdo' (zaseok); kop Potrlica (OSM 234457422) je ~1,5 km sjeveroistočno",
    "h3": "881ef0c1d9fffff",
    "in_grid": true,
-   "muni_candidates": 1236,
-   "country_candidates": 11284,
+   "muni_candidates": 1240,
+   "country_candidates": 11293,
    "yield_all": 1177,
-   "yield_pct_in_opstina": 49.6,
+   "yield_pct_in_opstina": 47.7,
    "eligible_ha": 32,
    "elev_m": 849,
    "built_ha": 0,
@@ -1065,16 +1065,16 @@
     "pct_in_opstina": {
      "min": 63.3,
      "median": 84.4,
-     "max": 98.5
+     "max": 98.4
     },
     "pct_country": {
      "min": 56.7,
-     "median": 68.0,
+     "median": 68.1,
      "max": 80.4
     }
    },
    "ring1_best": 76,
-   "ring1_pct_in_opstina": 95.4,
+   "ring1_pct_in_opstina": 95.2,
    "ring1_pct_country": 73.1
   },
   {
@@ -1088,10 +1088,10 @@
    "alt": true,
    "h3": "881ef0c0e9fffff",
    "in_grid": true,
-   "muni_candidates": 1236,
-   "country_candidates": 11284,
+   "muni_candidates": 1240,
+   "country_candidates": 11293,
    "yield_all": 1202,
-   "yield_pct_in_opstina": 92.2,
+   "yield_pct_in_opstina": 91.8,
    "eligible_ha": 44,
    "elev_m": 736,
    "built_ha": 5,
@@ -1106,24 +1106,24 @@
     "settlement": 1.0,
     "size": 1.0
    },
-   "pct_in_opstina": 88.8,
+   "pct_in_opstina": 88.9,
    "pct_country": 70.8,
    "rank_in_opstina": 112,
    "disk2": {
     "n": 16,
     "pct_in_opstina": {
-     "min": 36.8,
+     "min": 36.6,
      "median": 92.5,
-     "max": 99.6
+     "max": 99.5
     },
     "pct_country": {
      "min": 37.8,
-     "median": 73.3,
+     "median": 73.4,
      "max": 84.1
     }
    },
    "ring1_best": 76,
-   "ring1_pct_in_opstina": 95.4,
+   "ring1_pct_in_opstina": 95.2,
    "ring1_pct_country": 73.1
   },
   {
@@ -1137,10 +1137,10 @@
    "alt": true,
    "h3": "881ef2752dfffff",
    "in_grid": true,
-   "muni_candidates": 259,
-   "country_candidates": 11284,
+   "muni_candidates": 272,
+   "country_candidates": 11293,
    "yield_all": 1440,
-   "yield_pct_in_opstina": 44.3,
+   "yield_pct_in_opstina": 48.3,
    "eligible_ha": 3,
    "elev_m": 30,
    "built_ha": 59,
@@ -1155,15 +1155,15 @@
     "settlement": 0.952,
     "size": 0.3
    },
-   "pct_in_opstina": 72.6,
+   "pct_in_opstina": 73.9,
    "pct_country": 99.3,
    "rank_in_opstina": 62,
    "disk2": {
     "n": 14,
     "pct_in_opstina": {
-     "min": 14.9,
-     "median": 67.4,
-     "max": 94.8
+     "min": 17.3,
+     "median": 68.9,
+     "max": 95.0
     },
     "pct_country": {
      "min": 88.5,
@@ -1172,7 +1172,7 @@
     }
    },
    "ring1_best": 98,
-   "ring1_pct_in_opstina": 69.9,
+   "ring1_pct_in_opstina": 72.0,
    "ring1_pct_country": 99.4
   }
  ],

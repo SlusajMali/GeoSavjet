@@ -136,7 +136,7 @@ function countUp(root: HTMLElement): void {
   });
 }
 
-const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "augusta", "septembra", "oktobra", "novembra", "decembra"];
+const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra"];
 
 /** "Podaci od" line: date comes from the Last-Modified header of our own data file, so it needs no hand-edited number. */
 async function showDataDate(): Promise<void> {
@@ -370,6 +370,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     return s.settlementName && s.settlementM < 5000 ? `${muni}, kod mjesta ${s.settlementName}` : `${muni}, ${dec(s.lat, 3)} N, ${dec(s.lon, 3)} E`;
   };
   const shortName = (s: PickedSite) => (s.settlementName && s.settlementM < 5000 ? `${s.settlementName}` : `${dec(s.lat, 2)} N, ${dec(s.lon, 2)} E`);
+  // in the narrow top-3 list a bilingual OSM name ("Donji Štoj - Shtoji i Poshtëm") shows its first form; the full name stays in the tooltip and the selected-place panel
+  const listName = (s: PickedSite) => shortName(s).split(" - ")[0];
 
   const pickedOf = (id: string | null): PickedSite | null => {
     if (!id) return null;
@@ -403,7 +405,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     countUp($("sel"));
   }
 
-  // ---- panel: Montenegro icon with 23, and the three places of the selected or hovered opština ----
+  // ---- panel: Montenegro icon with the opština count (25), and the three places of the selected or hovered opština ----
   function renderPlaces(): void {
     const scopeIdx = hoverMuni ?? k.muni;
     let list = top;
@@ -417,13 +419,13 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const rows = list.length
       ? list
           .map(
-            (s, i) => `<li><button type="button" data-place="${s.id}" class="pl-row${s.id === selectedId ? " on" : ""}"><span class="rk">${i + 1}</span><span class="pl-n"><b title="${esc(shortName(s))}">${esc(shortName(s))}</b><i title="${esc(names[s.muni])}">${esc(names[s.muni])}</i></span><span class="pl-v mono"><span data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</span><small>kWh po kWp</small></span></button></li>`,
+            (s, i) => `<li><button type="button" data-place="${s.id}" class="pl-row${s.id === selectedId ? " on" : ""}"><span class="rk">${i + 1}</span><span class="pl-n"><b title="${esc(shortName(s))}">${esc(listName(s))}</b><i title="${esc(names[s.muni])}">${esc(names[s.muni])}</i></span><span class="pl-v mono"><span data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</span><span class="sr-only"> kWh po kWp</span></span></button></li>`,
           )
           .join("")
       : `<li class="pl-none">${scopeIdx === null ? "U cijeloj Crnoj Gori" : `U opštini ${esc(names[scopeIdx])}`} nijedno mjesto ne ispunjava uslove.</li>`;
     const html = `<div class="mi"><div class="mi-g">${iconSvg(icon, slug)}<b class="mi-n mono">${names.length}</b></div>
-      <div class="mi-t"><b>opštine</b><span>${preview ? "pregled, " : ""}${esc(scope)}</span></div></div>
-      <ol class="pl-list" aria-label="Tri predložena mjesta">${rows}</ol>
+      <div class="mi-t"><b>${names.length % 10 >= 2 && names.length % 10 <= 4 && (names.length % 100 < 12 || names.length % 100 > 14) ? "opštine" : "opština"}</b><span>${preview ? "pregled, " : ""}${esc(scope)}</span></div></div>
+      ${list.length ? `<p class="pl-unit" aria-hidden="true">kWh po kWp godišnje</p>` : ""}<ol class="pl-list" aria-label="Tri predložena mjesta">${rows}</ol>
       ${list.length ? `<p class="meta"><span class="chip est">procjena</span> ${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
     const el = $("places");
     if (el.dataset.h !== html) {

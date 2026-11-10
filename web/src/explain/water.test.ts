@@ -72,7 +72,7 @@ describe("explainLake", () => {
   it("gives a reason, not a number, when the latest month is empty", () => {
     const e = explainLake(lakeState(series("2025-09", (m, i) => (m === "2025-09" ? { ndci: null, red: null, ext: null, sceneNdci: 0, sceneExt: 0, px: 0, why: { ext: "oblaci", ndci: "oblaci" } } : usual(m, i)))));
     expect(e.lines.some((l) => l.text.includes("oblaci, magla ili sjenke"))).toBe(true);
-    expect(e.lines.some((l) => l.text.includes("u avgustu") || l.text.includes("u augustu 2025. godine"))).toBe(true);
+    expect(e.lines.some((l) => l.text.includes("u avgustu") || l.text.includes("u avgustu 2025. godine"))).toBe(true);
   });
 
   it("explains a lake without any usable value honestly", () => {

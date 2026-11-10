@@ -196,9 +196,9 @@ describe.skipIf(!haveData)("real data", () => {
     const raw = JSON.parse(await readFile(dataDir + "features_r8.json", "utf8")) as RawSolarFeatures;
     const real = JSON.parse(await readFile(dataDir + "config.json", "utf8")) as SolarConfig;
     const fs = parseFeatures(raw);
-    expect(fs.municipalities).toHaveLength(23);
+    expect(fs.municipalities).toHaveLength(25);
     let withSites = 0;
-    for (let m = 0; m < 23; m++) {
+    for (let m = 0; m < fs.municipalities.length; m++) {
       const sites = topSites(fs, real, m);
       if (sites.length > 0) withSites++;
       for (const s of sites) {
@@ -210,7 +210,7 @@ describe.skipIf(!haveData)("real data", () => {
         expect(s.score).toBeLessThanOrEqual(100);
       }
     }
-    expect(withSites).toBeGreaterThanOrEqual(20);
+    expect(withSites).toBeGreaterThanOrEqual(22);
   });
   it("shows the known north-south pattern: the coast yields more than the north", async () => {
     const raw = JSON.parse(await readFile(dataDir + "features_r8.json", "utf8")) as RawSolarFeatures;

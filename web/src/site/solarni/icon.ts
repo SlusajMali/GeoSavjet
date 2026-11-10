@@ -45,5 +45,5 @@ export function iconSvg(icon: Fitted, selectedSlug: string | null): string {
   const p = icon.paths
     .map((x) => `<path d="${x.d}" class="mi-p${x.slug === selectedSlug ? " sel" : ""}"/>`)
     .join("");
-  return `<svg viewBox="-2 -2 ${ICON_W + 4} ${(icon.height + 4).toFixed(1)}" class="mi-svg" role="img" aria-label="Obris Crne Gore s 23 opštine" focusable="false">${p}</svg>`;
+  return `<svg viewBox="-2 -2 ${ICON_W + 4} ${(icon.height + 4).toFixed(1)}" class="mi-svg" role="img" aria-label="Obris Crne Gore s ${icon.paths.length} opština" focusable="false">${p}</svg>`;
 }

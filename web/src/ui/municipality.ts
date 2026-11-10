@@ -12,7 +12,7 @@ export interface PickerHooks {
   onHover: (slug: string | null) => void;
 }
 
-/** Montenegro with 23 clickable municipalities, next to the same 23 as a plain list. Own layers only, no basemap tiles. */
+/** Montenegro with 25 clickable municipalities, next to the same 25 as a plain list. Own layers only, no basemap tiles. */
 export function initMunicipalityPicker(boundaries: Boundaries, list: HTMLElement, mapEl: HTMLElement, hooks: PickerHooks) {
   const buttons = new Map<string, HTMLButtonElement>();
   let selected: string | null = null;
