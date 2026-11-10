@@ -1,32 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { scoreMunicipality, topPlaces, type BusinessType, type LocationConfig } from "../../analysis/location";
-import { applyMultipliers, binOf, circleRing, decodeFeatureSet, isNeutral, neutral, populationEdges, type RawFeatures } from "./model";
+import { decodeFeatures, scoreMunicipality, topPlaces, type LocationConfig, type RawFeatures } from "../../analysis/location";
+import { EXCLUDED_BIN, SCORE_EDGES, binOf, circleRing, hexBin, populationEdges } from "./model";
 
-const t: BusinessType = { label: "Kafić", radius_m: 500, lambda: 0.6, pop: 1, attractors: { university: 300, transit: 20 }, competitors: { cafe: 1, restaurant: 0.3 } };
 const dir = new URL("../../../public/data/location/", import.meta.url);
 
-describe("multipliers", () => {
-  it("neutral changes nothing", () => {
-    expect(applyMultipliers(t, neutral(t))).toEqual(t);
-    expect(isNeutral(neutral(t))).toBe(true);
-  });
-  it("scales weights and drops a factor set to zero", () => {
-    const m = neutral(t);
-    m.pop = 0.5; m.lambda = 2; m.attractors.university = 0; m.competitors.cafe = 1.5;
-    const a = applyMultipliers(t, m);
-    expect(a.pop).toBe(0.5);
-    expect(a.lambda).toBeCloseTo(1.2);
-    expect(a.attractors).toEqual({ transit: 20 });
-    expect(a.competitors.cafe).toBe(1.5);
-    expect(isNeutral(m)).toBe(false);
-  });
-});
-
 describe("classes", () => {
-  it("puts values into five bins", () => {
-    const e = [20, 40, 60, 80];
-    expect([0, 19, 20, 59, 80, 100].map((v) => binOf(v, e))).toEqual([0, 0, 1, 2, 4, 4]);
+  it("puts values into five bins, with edges at the verdict limits (0,85 and 1,15 of the median)", () => {
+    expect(SCORE_EDGES).toEqual([20, 43, 58, 80]);
+    expect([0, 19, 20, 42, 43, 57, 58, 80, 100].map((v) => binOf(v, SCORE_EDGES))).toEqual([0, 0, 1, 1, 2, 2, 3, 4, 4]);
+  });
+  it("an excluded cell gets its own class whatever its value", () => {
+    expect(hexBin({ excluded: ["land_half"] }, 90, SCORE_EDGES)).toBe(EXCLUDED_BIN);
+    expect(hexBin({ excluded: [] }, 90, SCORE_EDGES)).toBe(4);
   });
   it("gives strictly rising population edges, with a fallback for tiny samples", () => {
     const e = populationEdges(Array.from({ length: 500 }, (_, i) => 1 + i * 3));
@@ -42,24 +28,16 @@ describe("classes", () => {
 
 describe("real data", () => {
   const cfg = JSON.parse(readFileSync(new URL("config.json", dir), "utf-8")) as LocationConfig;
-  const raw = JSON.parse(readFileSync(new URL("features_r9/savnik.json", dir), "utf-8")) as RawFeatures;
-  const fs = decodeFeatureSet(raw);
+  const bench = JSON.parse(readFileSync(new URL("benchmarks.json", dir), "utf-8")) as { types: Record<string, { median: number }> };
+  const fs = decodeFeatures(JSON.parse(readFileSync(new URL("features_r9/savnik.json", dir), "utf-8")) as RawFeatures);
   const muni = fs.municipalities.indexOf("Šavnik");
-  it("scores a tiny opština, and switching competition off lets the best cell reach 100", () => {
-    const base = scoreMunicipality(fs, cfg, "kafic", muni);
-    expect(base.length).toBeGreaterThan(0);
-    const m = neutral(cfg.business_types.kafic);
-    m.lambda = 0;
-    const cfg2: LocationConfig = { ...cfg, business_types: { ...cfg.business_types, kafic: applyMultipliers(cfg.business_types.kafic, m) } };
-    const free = scoreMunicipality(fs, cfg2, "kafic", muni);
-    expect(Math.max(...free.map((s) => s.score))).toBe(100);
-    expect(topPlaces(free, fs, cfg2, "kafic", 3).length).toBeGreaterThan(0);
+  it("a tiny mountain opština gets the honest answer for a pharmacy: no place reaches the Montenegrin median", () => {
+    const s = scoreMunicipality(fs, cfg, "apoteka", muni, bench.types.apoteka.median);
+    expect(s.length).toBeGreaterThan(0);
+    const r = topPlaces(s, fs, cfg, "apoteka", bench.types.apoteka.median, 3);
+    expect(r.noGood).toBe(true);
   });
-  it("describes one chosen cell by passing only that cell to topPlaces", () => {
-    const scored = scoreMunicipality(fs, cfg, "kafic", muni);
-    const pick = scored[Math.floor(scored.length / 2)];
-    const p = topPlaces([pick], fs, cfg, "kafic", 1);
-    expect(p).toHaveLength(1);
-    expect(p[0].id).toBe(pick.id);
+  it("every type scores without errors there", () => {
+    for (const k of Object.keys(cfg.business_types)) expect(() => scoreMunicipality(fs, cfg, k, muni, bench.types[k].median)).not.toThrow();
   });
 });

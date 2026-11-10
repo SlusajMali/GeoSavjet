@@ -12,6 +12,8 @@ import { BASE_CREDIT, OFM_GLYPHS, baseLayers, baseSources, isTileError, setBase,
 import { RAMP, circleRing } from "./model";
 
 export const COLOUR = { night: "#02070A", night2: "#0B1822", blue: "#0297DE", melon: "#FC734D", ink: "#E8EEF3", muted: "#B9C6CF", green: "#5BD18B", sand: "#F2D98A", sky: "#72C8EF" };
+/** Cells that a hard rule removes: a dark, desaturated night tone, clearly outside the blue ramp. */
+export const EXCLUDED_FILL = "#2B353C";
 const MNE_BOUNDS: [number, number, number, number] = [18.4, 41.8, 20.4, 43.6];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
@@ -20,8 +22,10 @@ export interface HexItem {
   id: string;
   /** shown value (score, demand, competition 0..100, or people) */
   v: number;
-  /** colour class 0..4 */
+  /** colour class 0..4, or -1 for a cell a hard rule removes */
   b: number;
+  /** why the cell is removed (shown on hover), empty when it is scored */
+  r?: string;
 }
 
 export interface PointGroup {
@@ -36,7 +40,7 @@ export interface PointGroup {
 export interface MapHandlers {
   /** a click on empty map: analyse this spot */
   onSpot(lon: number, lat: number): void;
-  onHover(h: { id: string; v: number } | null): void;
+  onHover(h: { id: string; v: number; r: string } | null): void;
   /** the street or satellite tiles could not be loaded; the page keeps working */
   onBaseError(): void;
 }
@@ -89,8 +93,8 @@ export class HexMap {
       {
         id: "hex-fill", type: "fill", source: "hex",
         paint: {
-          "fill-color": ["match", ["get", "b"], 0, RAMP[0], 1, RAMP[1], 2, RAMP[2], 3, RAMP[3], RAMP[4]],
-          "fill-opacity": ["match", ["get", "b"], 0, 0.34, 0.72],
+          "fill-color": ["match", ["get", "b"], -1, EXCLUDED_FILL, 0, RAMP[0], 1, RAMP[1], 2, RAMP[2], 3, RAMP[3], RAMP[4]],
+          "fill-opacity": ["match", ["get", "b"], -1, 0.5, 0, 0.34, 0.72],
           "fill-outline-color": "rgba(2,7,10,0.5)",
         },
       },
@@ -186,7 +190,7 @@ export class HexMap {
         const id = hex ? String(hex.properties?.id) : null;
         if (id === this.hovered) return;
         this.hovered = id;
-        this.h.onHover(hex ? { id: id!, v: Number(hex.properties?.v) } : null);
+        this.h.onHover(hex ? { id: id!, v: Number(hex.properties?.v), r: String(hex.properties?.r ?? "") } : null);
       });
     });
     m.on("mouseout", () => { this.hovered = null; this.h.onHover(null); this.hoverPop?.remove(); this.hoverPop = null; });
@@ -239,7 +243,7 @@ export class HexMap {
   }
 
   setHexes(items: HexItem[]) {
-    const features = items.map((it) => ({ type: "Feature" as const, properties: { id: it.id, v: it.v, b: it.b }, geometry: { type: "Polygon" as const, coordinates: [ringOf(it.id)] } }));
+    const features = items.map((it) => ({ type: "Feature" as const, properties: { id: it.id, v: it.v, b: it.b, r: it.r ?? "" }, geometry: { type: "Polygon" as const, coordinates: [ringOf(it.id)] } }));
     (this.map.getSource("hex") as GeoJSONSource).setData({ type: "FeatureCollection", features });
   }
 

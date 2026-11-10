@@ -1,34 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BusinessType, Place } from "../analysis/location";
-import { cellsText, competitorsText, demandShares, explainCell, numText } from "./location-tool";
-
-const type: BusinessType = { label: "Kafić", radius_m: 500, lambda: 0.6, pop: 1, attractors: { university: 300 }, competitors: { cafe: 1 } };
-const place: Place = {
-  id: "x", muni: 0, demand: 1, competition: 0.2, demandRaw: 1, competitionRaw: 1, score: 58, lat: 42.4, lon: 19.2, confidence: "srednja",
-  breakdown: {
-    peopleInCatchment: 700, attractors: [{ category: "university", count: 2, names: [] }],
-    competitors: { count: 0, names: [], nearestM: null }, demand: 1, competition: 0.2, lambda: 0.6, radius_m: 500, mappedPer1000: 8,
-  },
-};
-
-describe("explainCell", () => {
-  it("keeps the rank headline for a top place and rewrites it for any other cell", () => {
-    expect(explainCell(place, "kafic", type, "Bar", 2).headline).toContain("mjesto 2");
-    expect(explainCell(place, "kafic", type, "Bar", null).headline).toBe("Kafić, Bar: izabrana ćelija, ocjena 58 od 100 (procjena)");
-  });
-});
-
-describe("demandShares", () => {
-  it("splits demand by factor, sorted, shares add up to 1", () => {
-    const s = demandShares(place, type);
-    expect(s.map((x) => x.label)).toEqual(["Stanovnici u krugu", "Fakulteti"]);
-    expect(s[0].value).toBe(700);
-    expect(s.reduce((a, b) => a + b.share, 0)).toBeCloseTo(1);
-  });
-  it("drops factors with zero weight", () => {
-    expect(demandShares(place, { ...type, attractors: {} }).map((x) => x.label)).toEqual(["Stanovnici u krugu"]);
-  });
-});
+import { cellsText, competitorsText, excludedText, noGoodText, numText, valueText } from "./location-tool";
 
 describe("numText", () => {
   it("uses a decimal comma and dot thousands", () => {
@@ -45,5 +16,41 @@ describe("plural", () => {
       "12 upisanih konkurenata", "21 upisan konkurent", "22 upisana konkurenta", "25 upisanih konkurenata", "111 upisanih konkurenata",
     ]);
     expect(cellsText(3)).toBe("3 ćelije");
+  });
+});
+
+describe("valueText", () => {
+  it("names the unit of each model and rounds to tens", () => {
+    expect(valueText("huff", 2345)).toBe("oko 2.350 kupaca");
+    expect(valueText("reach", 48123)).toBe("oko 48.120 kupaca do 15 min vožnje");
+    expect(valueText("coverage", 1)).toBe("1 dijete bez škole u blizini");
+    expect(valueText("coverage", 140)).toBe("140 djece bez škole u blizini");
+  });
+});
+
+describe("excludedText", () => {
+  it("joins the reasons of the failed rules", () => {
+    const rules = { land_half: { reason: "Više od pola šestougla je voda ili more.", any: [] }, slope_8: { reason: "Teren je strmiji od 8°.", any: [] } };
+    expect(excludedText(["land_half", "slope_8"], rules)).toBe("Isključeno: više od pola šestougla je voda ili more. Teren je strmiji od 8°.");
+    expect(excludedText(["pharmacy_min_distance"], rules, "Bliže od 400 m postojećoj apoteci.")).toBe("Isključeno: bliže od 400 m postojećoj apoteci.");
+  });
+});
+
+describe("noGoodText", () => {
+  it("says plainly that no place reaches the Montenegrin median, with the numbers", () => {
+    const t = noGoodText("Apoteka", "huff", "Šavnik", 310, 1900);
+    expect(t).toContain("Šavnik");
+    expect(t).toContain("nijedno mjesto");
+    expect(t).toContain("1.900");
+    expect(noGoodText("Apoteka", "huff", "Šavnik", null, 1900)).toContain("nijedno mjesto ne prolazi");
+  });
+  it("never puts the type name in the nominative after a preposition or verb (no 'za apoteka', 'preporučujemo škola')", () => {
+    for (const label of ["Apoteka", "Škola", "Dostavna baza"]) {
+      for (const best of [null, 10]) {
+        const t = noGoodText(label, "huff", "Plužine", best, 300);
+        expect(t).not.toContain(`za ${label.toLowerCase()}`);
+        expect(t).not.toContain(`preporučujemo ${label.toLowerCase()}`);
+      }
+    }
   });
 });

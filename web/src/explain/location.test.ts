@@ -2,36 +2,65 @@ import { describe, expect, it } from "vitest";
 import type { BusinessType, Place } from "../analysis/location";
 import { explainPlace } from "./location";
 
-const type: BusinessType = { label: "Kafić", radius_m: 500, lambda: 0.6, pop: 1, attractors: {}, competitors: { cafe: 1 } };
-function place(over: Partial<Place["breakdown"]> = {}, confidence: Place["confidence"] = "srednja"): Place {
+const huff: BusinessType = { label: "Apoteka", model: "huff", beta: 2, reach_m: 1600, competitors: { pharmacy: 1 }, rules: [], demand: { residents: 1 }, info_categories: ["clinic"] };
+const reach: BusinessType = { label: "Dostavna baza", model: "reach", minutes: [15, 30], competitors: { courier: 1 }, rules: [] };
+const cover: BusinessType = { label: "Škola", model: "coverage", cover_m: 4000, competitors: { primary_school: 1 }, rules: [] };
+
+function place(over: Partial<Place["breakdown"]> = {}, confidence: Place["confidence"] = "srednja", value = 2300): Place {
   return {
-    id: "x", muni: 0, demand: 1, competition: 0.2, demandRaw: 1, competitionRaw: 1, score: 58, lat: 42.4, lon: 19.2, confidence,
+    id: "x", muni: 0, excluded: [], value, ratio: value / 1900, score: 61, lat: 42.4, lon: 19.2, confidence,
     breakdown: {
-      peopleInCatchment: 6984, attractors: [{ category: "university", count: 2, names: ["Univerzitet Crne Gore"] }],
-      competitors: { count: 3, names: ["Kafe A"], nearestM: 420 }, demand: 1, competition: 0.2, lambda: 0.6, radius_m: 500, mappedPer1000: 8, ...over,
+      model: "huff", verdict: "iznad", ratio: value / 1900, benchmark: 1900, residents: 6984,
+      components: [{ key: "residents", label: "Stanovnici", data: "procjena, usklađena s popisom 2023", weight: 1, value: 6984 }],
+      competitors: { count: 3, nearestM: 420, names: ["Apoteka A"], withinM: 1600 },
+      facts: { land: 1, slope: 2, driveM: 10, mainM: 150, schoolM: 900, openHa: 2, buildings: 40, reach15: null, reach30: null, kidsInCover: null },
+      info: [{ category: "clinic", count: 2, withinM: 300 }],
+      reachM: 1600, mappedPer1000: 8,
+      ...over,
     },
   };
 }
 
 describe("explainPlace", () => {
-  it("states the score as a procjena and always says distances are straight-line", () => {
-    const e = explainPlace(place(), "kafic", type, "Podgorica", 1);
-    expect(e.headline).toBe("Kafić, Podgorica: mjesto 1, ocjena 58 od 100 (procjena)");
-    expect(e.lines[0].text).toContain("vazdušna udaljenost, ne po putu");
-    expect(e.lines[0].text).toContain("6.980");
-    expect(e.lines.find((l) => l.text.includes("Najbliži"))!.text).toContain("vazdušna udaljenost, ne po putu");
+  it("states the measured customers against the Montenegrin median, with the rank letter", () => {
+    const e = explainPlace(place(), "apoteka", huff, "Nikšić", 1);
+    expect(e.headline).toBe("Apoteka, Nikšić: mjesto A, 61 od 100");
+    expect(e.lead).toContain("Oko 2.300");
+    expect(e.lead).toContain("iznad prosjeka");
+    expect(e.lead).toContain("1.900");
   });
-  it("labels counted facts as stvarni podaci", () => {
-    const e = explainPlace(place(), "kafic", type, "Podgorica", 1);
-    expect(e.lines.filter((l) => l.label === "stvarni podaci").length).toBeGreaterThanOrEqual(2);
+
+  it("labels the population as an estimate matched to the census, and counted places as real data", () => {
+    const e = explainPlace(place(), "apoteka", huff, "Nikšić", 1);
+    const pop = e.lines.find((l) => l.text.includes("Stanovnici"))!;
+    expect(pop.label).toBe("procjena");
+    expect(pop.text).toContain("popisom 2023");
+    expect(e.lines.find((l) => l.text.includes("Postojeće"))!.label).toBe("stvarni podaci");
+    expect(e.lines.some((l) => l.text.includes("vazdušna udaljenost, ne po putu"))).toBe(true);
+    expect(e.lines.some((l) => l.text.includes("Ambulante"))).toBe(true);
   });
-  it("says so when no competitor is mapped and when confidence is low", () => {
-    const e = explainPlace(place({ competitors: { count: 0, names: [], nearestM: null } }, "niska"), "kafic", type, "Danilovgrad", 2);
-    expect(e.lines.some((l) => l.text.includes("nema upisanih konkurenata"))).toBe(true);
+
+  it("a cell that is not in the top three gets a plain headline", () => {
+    expect(explainPlace(place(), "apoteka", huff, "Bar", null).headline).toBe("Apoteka, Bar: izabrana ćelija, 61 od 100");
+  });
+
+  it("delivery speaks of drive time on the road network, not straight lines", () => {
+    const p = place({ model: "reach", reachM: null, facts: { ...place().breakdown.facts, reach15: { pop: 48000, shop: 320, food: 140 }, reach30: { pop: 150000, shop: 900, food: 500 } } });
+    const e = explainPlace(p, "dostavna_baza", reach, "Podgorica", 1);
+    expect(e.lead).toContain("15 minuta vožnje");
+    expect(e.lines.some((l) => l.text.includes("po putu"))).toBe(true);
+  });
+
+  it("school counts children without a school within 4 km", () => {
+    const p = place({ model: "coverage", reachM: 4000, facts: { ...place().breakdown.facts, kidsInCover: 500 } }, "srednja", 140);
+    const e = explainPlace(p, "skola", cover, "Plav", 1);
+    expect(e.lead).toContain("140 djece");
+    expect(e.lead).toContain("4 km");
+  });
+
+  it("low OSM density lowers the confidence, and the pharmacy rule note is among the things we cannot see", () => {
+    const e = explainPlace(place({}, "niska"), "apoteka", huff, "Danilovgrad", 2);
     expect(e.confidence).toContain("niska");
-  });
-  it("adds type-specific things the map cannot see", () => {
-    expect(explainPlace(place(), "skola", type, "Bar", 1).cannotSee.join(" ")).toContain("Broj djece");
-    expect(explainPlace(place(), "dostavna_baza", type, "Bar", 1).cannotSee.join(" ")).toContain("vazdušne");
+    expect(e.cannotSee.join(" ")).toContain("Ministarstva zdravlja");
   });
 });

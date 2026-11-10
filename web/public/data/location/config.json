@@ -1,5 +1,6 @@
 {
- "_note": "privremene tezine, ceka potvrdu (class project, set by the builder, not validated). pop = weight of one resident; attractors = people-equivalents per mapped place; competitors = weight per same-type place; lambda = how hard competition cuts the score; radius_m = catchment radius (straight line).",
+ "_note": "Poslovna lokacija, round 7 method (approved by the owner 2026-11-10). Stage A: hard rules remove cells that cannot work. Stage B: a measured number per type (Huff customers, drive-time reach, children without a school). Stage C: comparison with the median of existing Montenegrin places of the same type (benchmarks.json, computed by data-prep/scripts/20_validate_location.ts). Every parameter below names its source in `sources`. AHP matrices are the builder's pairwise judgments structured with Saaty's method (CR < 0.10 checked in tests); they are to be replaced by practitioner sessions.",
+ "version": "round7-2026-11-10",
  "categories": {
   "cafe": {
    "amenity": [
@@ -40,6 +41,12 @@
     "school",
     "kindergarten"
    ]
+  },
+  "primary_school": {
+   "amenity": [
+    "school"
+   ],
+   "_exclude_name": "(?i)gimnazij|srednj|stru[cč]n|muzi[cč]k|umjetn|likovn|fakultet|univerzitet|ekonomsk|medicinsk|elektro|tehni[cč]k|pomorsk|turisti[cč]k|poljoprivredn|bogoslov|medres|vjersk|auto ?[sš]kol|[sš]kola stranih|jezik|plesn|sportsk|SM[SŠ]\\b|SS[SŠ]\\b|\\bS[SŠ] |high school|driving|language|dance"
   },
   "university": {
    "amenity": [
@@ -101,93 +108,408 @@
    ]
   }
  },
+ "demand_components": {
+  "residents": {
+   "label": "Stanovnici",
+   "from": "pop",
+   "data": "procjena, usklađena s popisom 2023"
+  },
+  "workers": {
+   "label": "Zaposleni (kancelarije, banke, ustanove)",
+   "from": [
+    "workplace",
+    "clinic"
+   ],
+   "data": "stvarni podaci, OpenStreetMap"
+  },
+  "students": {
+   "label": "Učenici i studenti",
+   "from": [
+    "university",
+    "school"
+   ],
+   "data": "stvarni podaci, OpenStreetMap"
+  },
+  "visitors": {
+   "label": "Turisti i posjetioci (smještaj, znamenitosti)",
+   "from": [
+    "lodging",
+    "attraction"
+   ],
+   "data": "stvarni podaci, OpenStreetMap"
+  },
+  "shops": {
+   "label": "Radnje",
+   "from": [
+    "shop_any"
+   ],
+   "data": "stvarni podaci, OpenStreetMap"
+  },
+  "food": {
+   "label": "Restorani",
+   "from": [
+    "restaurant"
+   ],
+   "data": "stvarni podaci, OpenStreetMap"
+  }
+ },
+ "rules": {
+  "land_half": {
+   "reason": "Više od pola šestougla je voda ili more.",
+   "any": [
+    {
+     "field": "land",
+     "min": 0.5
+    }
+   ]
+  },
+  "land_most": {
+   "reason": "Manje od 80 % šestougla je kopno.",
+   "any": [
+    {
+     "field": "land",
+     "min": 0.8
+    }
+   ]
+  },
+  "has_building": {
+   "reason": "U šestouglu nema nijedne ucrtane zgrade, pa nema ni lokala.",
+   "any": [
+    {
+     "field": "bld",
+     "min": 1
+    }
+   ]
+  },
+  "street_100": {
+   "reason": "Nijedna ulica nije bliže od 100 m.",
+   "any": [
+    {
+     "field": "drive_m",
+     "max": 100
+    }
+   ]
+  },
+  "street_50": {
+   "reason": "Nema ulice za dostavu robe bliže od 50 m.",
+   "any": [
+    {
+     "field": "drive_m",
+     "max": 50
+    }
+   ]
+  },
+  "settled": {
+   "reason": "Nije naselje: nema stambene ni poslovne zone, a stanovnika je manje od 20.",
+   "any": [
+    {
+     "field": "lu_settled",
+     "min": 0.01
+    },
+    {
+     "field": "pop",
+     "min": 20
+    }
+   ]
+  },
+  "slope_8": {
+   "reason": "Teren je strmiji od 8°, kamion i utovar traže ravno.",
+   "any": [
+    {
+     "field": "slope",
+     "max": 8
+    }
+   ]
+  },
+  "slope_10": {
+   "reason": "Teren je strmiji od 10°, nema mjesta za školsko dvorište.",
+   "any": [
+    {
+     "field": "slope",
+     "max": 10
+    }
+   ]
+  },
+  "main_road_300": {
+   "reason": "Do magistralnog ili regionalnog puta ima više od 300 m po putu.",
+   "any": [
+    {
+     "field": "main_m",
+     "max": 300
+    }
+   ]
+  },
+  "no_truck": {
+   "reason": "Šestougao dira pješačku zonu, stepenice ili ulicu u kojoj kamion ne smije.",
+   "any": [
+    {
+     "field": "no_truck",
+     "max": 0.05
+    }
+   ]
+  },
+  "no_heritage": {
+   "reason": "Šestougao je u starom gradu ili zaštićenoj istorijskoj cjelini, kamion ne može da priđe.",
+   "any": [
+    {
+     "field": "heritage",
+     "max": 0
+    }
+   ]
+  },
+  "not_forest": {
+   "reason": "Više od pola šestougla je šuma.",
+   "any": [
+    {
+     "field": "tree",
+     "max": 0.5
+    }
+   ]
+  },
+  "not_residential_only": {
+   "reason": "Čisto stambena zona, a dostavnoj bazi treba industrijska, poslovna ili slobodna zona.",
+   "any": [
+    {
+     "field": "lu_ind",
+     "min": 0.05
+    },
+    {
+     "field": "lu_com",
+     "min": 0.05
+    },
+    {
+     "field": "lu_res",
+     "max": 0.5
+    }
+   ]
+  },
+  "open_land_1ha": {
+   "reason": "Nema ni 1 ha slobodnog ravnog zemljišta za školu i dvorište.",
+   "any": [
+    {
+     "field": "open_ha",
+     "min": 1
+    }
+   ]
+  }
+ },
+ "pharmacy_min_distance": {
+  "enabled": false,
+  "min_m": 400,
+  "reason": "Bliže od 400 m postojećoj apoteci.",
+  "note": "Crna Gora, koliko smo našli, nema propisanu minimalnu udaljenost između apoteka (Zakon o zdravstvenoj zaštiti, Sl. list CG 91/25). Provjerite uslove kod Ministarstva zdravlja prije zakupa prostora. Pravilo je ugrađeno, ali isključeno; 400 m je vrijednost iz Federacije BiH, samo za poređenje."
+ },
  "business_types": {
   "kafic": {
    "label": "Kafić",
-   "radius_m": 500,
-   "lambda": 0.6,
-   "pop": 1.0,
-   "attractors": {
-    "university": 300,
-    "school": 100,
-    "transit": 20,
-    "workplace": 15,
-    "lodging": 40,
-    "attraction": 60,
-    "shop_any": 8
-   },
+   "model": "huff",
+   "beta": 2.0,
+   "reach_m": 1600,
    "competitors": {
-    "cafe": 1.0,
-    "restaurant": 0.3
-   }
+    "cafe": 1
+   },
+   "rules": [
+    "land_half",
+    "has_building",
+    "street_100"
+   ],
+   "ahp": {
+    "criteria": [
+     "residents",
+     "workers",
+     "students",
+     "visitors"
+    ],
+    "matrix": [
+     [
+      1,
+      2,
+      3,
+      2
+     ],
+     [
+      0.5,
+      1,
+      2,
+      1
+     ],
+     [
+      0.3333,
+      0.5,
+      1,
+      0.5
+     ],
+     [
+      0.5,
+      1,
+      2,
+      1
+     ]
+    ]
+   },
+   "max_res": 9
   },
   "restoran": {
    "label": "Restoran",
-   "radius_m": 800,
-   "lambda": 0.6,
-   "pop": 0.6,
-   "attractors": {
-    "lodging": 60,
-    "attraction": 80,
-    "workplace": 20,
-    "transit": 15,
-    "university": 150
-   },
+   "model": "huff",
+   "beta": 1.5,
+   "reach_m": 1600,
    "competitors": {
-    "restaurant": 1.0,
-    "cafe": 0.2
-   }
+    "restaurant": 1
+   },
+   "rules": [
+    "land_half",
+    "has_building",
+    "street_100"
+   ],
+   "ahp": {
+    "criteria": [
+     "residents",
+     "workers",
+     "students",
+     "visitors"
+    ],
+    "matrix": [
+     [
+      1,
+      1,
+      3,
+      0.5
+     ],
+     [
+      1,
+      1,
+      3,
+      0.5
+     ],
+     [
+      0.3333,
+      0.3333,
+      1,
+      0.2
+     ],
+     [
+      2,
+      2,
+      5,
+      1
+     ]
+    ]
+   },
+   "max_res": 9
   },
   "apoteka": {
    "label": "Apoteka",
-   "radius_m": 900,
-   "lambda": 0.9,
-   "pop": 1.0,
-   "attractors": {
-    "clinic": 400,
-    "supermarket": 20
-   },
+   "model": "huff",
+   "beta": 2.0,
+   "reach_m": 1600,
    "competitors": {
-    "pharmacy": 1.0
-   }
+    "pharmacy": 1
+   },
+   "rules": [
+    "land_half",
+    "has_building",
+    "settled"
+   ],
+   "demand": {
+    "residents": 1
+   },
+   "info_categories": [
+    "clinic"
+   ],
+   "max_res": 9
   },
   "market": {
    "label": "Market",
-   "radius_m": 600,
-   "lambda": 0.8,
-   "pop": 1.0,
-   "attractors": {
-    "transit": 10,
-    "school": 30
-   },
+   "model": "huff",
+   "beta": 2.0,
+   "reach_m": 1600,
    "competitors": {
-    "supermarket": 1.0
-   }
+    "supermarket": 1
+   },
+   "rules": [
+    "land_half",
+    "has_building",
+    "settled",
+    "street_50"
+   ],
+   "demand": {
+    "residents": 1
+   },
+   "max_res": 9
   },
   "dostavna_baza": {
    "label": "Dostavna baza",
-   "radius_m": 4000,
-   "max_res": 8,
-   "lambda": 0.3,
-   "pop": 1.0,
-   "road_bonus": 0.5,
-   "attractors": {
-    "shop_any": 3,
-    "restaurant": 3
-   },
+   "model": "reach",
+   "minutes": [
+    15,
+    30
+   ],
    "competitors": {
-    "courier": 1.0
-   }
+    "courier": 1
+   },
+   "rules": [
+    "land_most",
+    "slope_8",
+    "main_road_300",
+    "no_truck",
+    "no_heritage",
+    "not_forest",
+    "not_residential_only"
+   ],
+   "ahp": {
+    "criteria": [
+     "residents",
+     "shops",
+     "food"
+    ],
+    "matrix": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.3333,
+      0.5,
+      1
+     ]
+    ]
+   },
+   "max_res": 9
   },
   "skola": {
    "label": "Škola",
-   "radius_m": 1500,
-   "lambda": 0.9,
-   "pop": 1.0,
-   "attractors": {},
+   "model": "coverage",
+   "cover_m": 4000,
+   "min_kids": 1,
    "competitors": {
-    "school": 1.0
-   }
+    "primary_school": 1
+   },
+   "rules": [
+    "land_most",
+    "slope_10",
+    "street_100",
+    "open_land_1ha"
+   ],
+   "max_res": 9
   }
+ },
+ "sources": {
+  "huff": "Huff, D. L. (1963). A probabilistic analysis of shopping center trade areas. Land Economics 39(1), 81-90. The model: a customer splits visits between all places, nearer and bigger ones get a bigger share.",
+  "beta": "Esri, ArcGIS Business Analyst, 'How Huff Model works' (pro.arcgis.com/en/pro-app/latest/tool-reference/business-analyst/understanding-huff-model.htm, read 2026-11-10): the distance exponent usually lies between 1.5 and 2, and is larger for goods people will not travel far for, such as groceries. Liang, Y., Gao, S., Cai, Y., Foutz, N. Z., Wu, L. (2020). Calibrating the dynamic Huff model for business analysis using location big data. Transactions in GIS (2020), arXiv:2003.10857: supermarket and grocery visits decay faster with distance than department-store visits in all ten cities studied. So: beta 2.0 (upper end) for market, apoteka and kafić, beta 1.5 (lower end) for restoran, where people travel further.",
+  "reach_m": "Yang, Y., Diez-Roux, A. V. (2012). Walking distance by trip purpose and population subgroups. American Journal of Preventive Medicine 43(1), 11-19 (US NHTS 2009): median walking trip 0.5 mile (about 800 m), about 18 % of walking trips longer than 1 mile (1.6 km). We cut the Huff catchment at 1.6 km.",
+  "d0": "No distance is shorter than the mean distance inside one hexagon (2/3 of the radius of a circle of the same area: about 122 m at H3 res 9, 323 m at res 8), so a cell never has distance zero to itself.",
+  "reach": "Cumulative-opportunity accessibility (customers reachable within a fixed travel time): Handy, S. L., Niemeier, D. A. (1997). Measuring accessibility: an exploration of issues and alternatives. Environment and Planning A 29(7), 1175-1194; Hansen, W. G. (1959). How accessibility shapes land use. Journal of the American Institute of Planners 25(2), 73-76. 15 and 30 minutes set by the owner. Speeds: OSRM car profile defaults (Project OSRM, profiles/car.lua).",
+  "coverage": "Church, R., ReVelle, C. (1974). The maximal covering location problem. Papers of the Regional Science Association 32, 101-118. Greedy version: pick the cell that covers most uncovered children, mark them covered, repeat. 4 km chosen by the owner (2026-11-10); for comparison, Bosnia and Herzegovina gives free transport to pupils living more than 4 km from school (Eurydice, national education systems, BiH).",
+  "ahp": "Saaty, T. L. (1980). The Analytic Hierarchy Process. McGraw-Hill. Weights = principal eigenvector of the pairwise matrix, consistency ratio CR = ((lambda_max - n)/(n - 1)) / RI, RI = 0.58 (n=3), 0.90 (n=4); accepted only if CR < 0.10.",
+  "benchmark": "Median measured number of the existing places of the same type in Montenegro (OpenStreetMap), each computed as if it were new (itself removed from the competitors). 50 points = that median.",
+  "population": "MONSTAT, Popis stanovništva 2023, konačni rezultati, saopštenje 133/2024 (15. 10. 2024), Tabela 1 and Tabela 4 (data.gov.me, CC BY); spread inside each opština by residential built volume, GHSL GHS-BUILT-V R2023A epoch 2020 (EU JRC, CC BY 4.0); children by WorldPop 2020 constrained age structures (CC BY 4.0).",
+  "boundaries": "OpenStreetMap, boundary=administrative admin_level=6, ISO3166-2 ME-01 to ME-25 (25 opština, ODbL), extract 2026-10-29."
  }
 }

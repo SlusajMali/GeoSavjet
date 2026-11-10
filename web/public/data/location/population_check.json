@@ -1,0 +1,250 @@
+{
+ "built": "2026-11-10",
+ "method": "population per opština = MONSTAT Popis 2023 (Tabela 1), spread inside the opština by GHSL residential built volume 2020 (total minus non-residential); children 6-14 = 4/5 of age 5-9 + age 10-14 (Tabela 4), spread by the WorldPop 2020 child share; WorldPop 2020 constrained shown for comparison",
+ "municipalities": [
+  {
+   "opstina": "Andrijevica",
+   "census2023": 3910,
+   "ours": 3910,
+   "worldpop2020": 4645,
+   "worldpop_to_census": 1.188,
+   "children_6_14_census": 378,
+   "children_6_14_ours": 378
+  },
+  {
+   "opstina": "Bar",
+   "census2023": 45812,
+   "ours": 45812,
+   "worldpop2020": 46738,
+   "worldpop_to_census": 1.02,
+   "children_6_14_census": 5321,
+   "children_6_14_ours": 5321
+  },
+  {
+   "opstina": "Berane",
+   "census2023": 24645,
+   "ours": 24645,
+   "worldpop2020": 30468,
+   "worldpop_to_census": 1.236,
+   "children_6_14_census": 2737,
+   "children_6_14_ours": 2737
+  },
+  {
+   "opstina": "Bijelo Polje",
+   "census2023": 38662,
+   "ours": 38662,
+   "worldpop2020": 32817,
+   "worldpop_to_census": 0.849,
+   "children_6_14_census": 4274,
+   "children_6_14_ours": 4274
+  },
+  {
+   "opstina": "Budva",
+   "census2023": 27445,
+   "ours": 27445,
+   "worldpop2020": 22618,
+   "worldpop_to_census": 0.824,
+   "children_6_14_census": 3545,
+   "children_6_14_ours": 3545
+  },
+  {
+   "opstina": "Cetinje",
+   "census2023": 14494,
+   "ours": 14494,
+   "worldpop2020": 14878,
+   "worldpop_to_census": 1.027,
+   "children_6_14_census": 1341,
+   "children_6_14_ours": 1341
+  },
+  {
+   "opstina": "Danilovgrad",
+   "census2023": 18617,
+   "ours": 18617,
+   "worldpop2020": 20872,
+   "worldpop_to_census": 1.121,
+   "children_6_14_census": 1844,
+   "children_6_14_ours": 1844
+  },
+  {
+   "opstina": "Gusinje",
+   "census2023": 3933,
+   "ours": 3933,
+   "worldpop2020": 6406,
+   "worldpop_to_census": 1.629,
+   "children_6_14_census": 308,
+   "children_6_14_ours": 308
+  },
+  {
+   "opstina": "Herceg Novi",
+   "census2023": 30824,
+   "ours": 30824,
+   "worldpop2020": 26495,
+   "worldpop_to_census": 0.86,
+   "children_6_14_census": 3201,
+   "children_6_14_ours": 3201
+  },
+  {
+   "opstina": "Kolašin",
+   "census2023": 6700,
+   "ours": 6700,
+   "worldpop2020": 6208,
+   "worldpop_to_census": 0.927,
+   "children_6_14_census": 598,
+   "children_6_14_ours": 598
+  },
+  {
+   "opstina": "Kotor",
+   "census2023": 22746,
+   "ours": 22746,
+   "worldpop2020": 23938,
+   "worldpop_to_census": 1.052,
+   "children_6_14_census": 2395,
+   "children_6_14_ours": 2395
+  },
+  {
+   "opstina": "Mojkovac",
+   "census2023": 6728,
+   "ours": 6728,
+   "worldpop2020": 7096,
+   "worldpop_to_census": 1.055,
+   "children_6_14_census": 592,
+   "children_6_14_ours": 592
+  },
+  {
+   "opstina": "Nikšić",
+   "census2023": 65705,
+   "ours": 65705,
+   "worldpop2020": 69555,
+   "worldpop_to_census": 1.059,
+   "children_6_14_census": 6973,
+   "children_6_14_ours": 6973
+  },
+  {
+   "opstina": "Petnjica",
+   "census2023": 4957,
+   "ours": 4957,
+   "worldpop2020": 924,
+   "worldpop_to_census": 0.186,
+   "children_6_14_census": 565,
+   "children_6_14_ours": 565
+  },
+  {
+   "opstina": "Plav",
+   "census2023": 9050,
+   "ours": 9050,
+   "worldpop2020": 5988,
+   "worldpop_to_census": 0.662,
+   "children_6_14_census": 1026,
+   "children_6_14_ours": 1026
+  },
+  {
+   "opstina": "Pljevlja",
+   "census2023": 24134,
+   "ours": 24134,
+   "worldpop2020": 25851,
+   "worldpop_to_census": 1.071,
+   "children_6_14_census": 1828,
+   "children_6_14_ours": 1828
+  },
+  {
+   "opstina": "Plužine",
+   "census2023": 2177,
+   "ours": 2177,
+   "worldpop2020": 2332,
+   "worldpop_to_census": 1.071,
+   "children_6_14_census": 154,
+   "children_6_14_ours": 154
+  },
+  {
+   "opstina": "Podgorica",
+   "census2023": 179505,
+   "ours": 179505,
+   "worldpop2020": 148149,
+   "worldpop_to_census": 0.825,
+   "children_6_14_census": 21298,
+   "children_6_14_ours": 21298
+  },
+  {
+   "opstina": "Rožaje",
+   "census2023": 23184,
+   "ours": 23184,
+   "worldpop2020": 23071,
+   "worldpop_to_census": 0.995,
+   "children_6_14_census": 3186,
+   "children_6_14_ours": 3186
+  },
+  {
+   "opstina": "Tivat",
+   "census2023": 16338,
+   "ours": 16338,
+   "worldpop2020": 14425,
+   "worldpop_to_census": 0.883,
+   "children_6_14_census": 1928,
+   "children_6_14_ours": 1928
+  },
+  {
+   "opstina": "Tuzi",
+   "census2023": 12979,
+   "ours": 12979,
+   "worldpop2020": 20354,
+   "worldpop_to_census": 1.568,
+   "children_6_14_census": 1723,
+   "children_6_14_ours": 1723
+  },
+  {
+   "opstina": "Ulcinj",
+   "census2023": 20507,
+   "ours": 20507,
+   "worldpop2020": 17021,
+   "worldpop_to_census": 0.83,
+   "children_6_14_census": 2105,
+   "children_6_14_ours": 2105
+  },
+  {
+   "opstina": "Zeta",
+   "census2023": 16071,
+   "ours": 16071,
+   "worldpop2020": 39898,
+   "worldpop_to_census": 2.483,
+   "children_6_14_census": 1740,
+   "children_6_14_ours": 1740
+  },
+  {
+   "opstina": "Šavnik",
+   "census2023": 1569,
+   "ours": 1569,
+   "worldpop2020": 1437,
+   "worldpop_to_census": 0.916,
+   "children_6_14_census": 133,
+   "children_6_14_ours": 133
+  },
+  {
+   "opstina": "Žabljak",
+   "census2023": 2941,
+   "ours": 2941,
+   "worldpop2020": 3026,
+   "worldpop_to_census": 1.029,
+   "children_6_14_census": 230,
+   "children_6_14_ours": 230
+  }
+ ],
+ "centres_7_cells": {
+  "Podgorica, Trg nezavisnosti": {
+   "ours_ghsl_census": 8565,
+   "worldpop": 3335
+  },
+  "Nikšić, Trg slobode": {
+   "ours_ghsl_census": 4851,
+   "worldpop": 2656
+  },
+  "Budva, Stari grad": {
+   "ours_ghsl_census": 704,
+   "worldpop": 366
+  },
+  "Bijelo Polje, centar": {
+   "ours_ghsl_census": 8696,
+   "worldpop": 2947
+  }
+ },
+ "worldpop_people_in_cells_without_ghsl_residential_volume": 58400
+}
