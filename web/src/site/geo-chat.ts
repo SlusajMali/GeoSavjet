@@ -49,7 +49,8 @@ function renderText(target: HTMLElement, text: string): void {
     para.split("\n").forEach((line, i) => {
       if (i) p.append(el("br"));
       for (const part of line.split(/(\[\d{1,2}\])/)) {
-        if (/^\[\d{1,2}\]$/.test(part)) p.append(el("span", "gx-cite", { "aria-label": `izvor ${part.slice(1, -1)}` }, part));
+        // aria-label is ignored on a plain span, so the spoken word "izvor" is visually hidden text instead
+        if (/^\[\d{1,2}\]$/.test(part)) p.append(el("span", "gx-cite", {}, el("span", "gx-sr", {}, "izvor "), part));
         else if (part) p.append(part);
       }
     });
@@ -79,7 +80,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   const title = el("h2", "", { id: "gx-title" }, "GEO Savjetnik");
   const sub = el("p", "gx-sub", {}, "Odgovara iz izvora, a kad ih nema, iz opšteg znanja i to kaže");
   const btnChats = el("button", "gx-hb", { type: "button", "aria-pressed": "false" }, "Razgovori");
-  const btnNew = el("button", "gx-hb", { type: "button" }, "Novi");
+  const btnNew = el("button", "gx-hb", { type: "button", "aria-label": "Novi razgovor" }, "Novi");
   const btnClose = el("button", "gx-hb gx-close", { type: "button", "aria-label": "Zatvori GEO Savjetnik" }, "Zatvori");
   const head = el("header", "gx-head", {}, el("span", "gx-head-sat"), el("div", "gx-head-t", {}, title, sub), el("div", "gx-head-b", {}, btnChats, btnNew, btnClose));
   (head.firstChild as HTMLElement).innerHTML = sat(copy.sec);
@@ -126,6 +127,30 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     log.hidden = listView;
     btnChats.setAttribute("aria-pressed", String(listView));
     if (listView) renderList();
+    rescueFocus();
+  }
+
+  /** A control that held focus can vanish or turn disabled (the field when GEO turns out to be down, a starter replaced
+   *  by the conversation, the hidden retry button). Focus would fall to the page behind; keep it in the panel instead. */
+  function rescueFocus() {
+    if (!state.open) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && panel.contains(a) && !(a as HTMLButtonElement).disabled) return;
+    const target = !input.disabled ? input : !retry.hidden ? retry : btnClose;
+    target.focus({ preventScroll: true });
+  }
+
+  /** While the panel is open the page behind it is inert: no Tab, click or screen-reader cursor can reach it.
+   *  Only nodes this panel made inert are released again, so a page's own inert regions stay as they were. */
+  let inerted: Element[] = [];
+  function setBackgroundInert(on: boolean) {
+    if (on) {
+      inerted = [...document.body.children].filter((n) => n !== panel && n !== scrim && !n.hasAttribute("inert") && n.tagName !== "SCRIPT");
+      inerted.forEach((n) => n.setAttribute("inert", ""));
+    } else {
+      inerted.forEach((n) => n.removeAttribute("inert"));
+      inerted = [];
+    }
   }
 
   // ---- messages ----
@@ -185,6 +210,13 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
 
   const scrollEnd = (instant = false) => log.scrollTo({ top: log.scrollHeight, behavior: instant || reducedMotion() ? "auto" : "smooth" });
   const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  // After a question the log follows the answer to its end, even while the smooth scroll to the question is still
+  // running (a fast reply would otherwise find the log "not at the end" and stay put). Scrolling up stops following.
+  let follow = false;
+  const following = () => follow || nearEnd();
+  log.addEventListener("wheel", (e) => { if (e.deltaY < 0) follow = false; }, { passive: true });
+  log.addEventListener("touchmove", () => { follow = false; }, { passive: true });
+  log.addEventListener("keydown", (e) => { if (["ArrowUp", "PageUp", "Home"].includes(e.key)) follow = false; });
 
   // ---- conversation list ----
   function renderList() {
@@ -239,9 +271,10 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     const question = raw.trim();
     if (!question || state.busy) return;
     dispatch({ type: "send" });
-    if (!chat.messages.length) log.replaceChildren();
+    if (!chat.messages.length) { log.replaceChildren(); rescueFocus(); }
     const um = store.add(chat, { role: "user", text: maskPersonal(question).slice(0, 500) });
     log.append(messageEl(um, true));
+    follow = true;
     input.value = "";
     autosize();
     scrollEnd();
@@ -249,11 +282,16 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     const finish = (reply: { kind: ChatMessage["kind"]; answer: string; sources?: GeoReply["sources"]; note?: string }, art?: HTMLElement) => {
       const gm = store.add(chat, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note });
       const node = messageEl(gm, !art);
+      // measured before the swap: the finished answer (with sources) is taller than the streaming bubble it replaces
+      const stick = !art || following();
+      follow = false;
       if (art) art.replaceWith(node);
       else log.append(node);
-      live.textContent = `GEO: ${reply.answer}`;
+      // the whole answer is spoken once, when it is complete (the log itself stays silent while text streams in);
+      // [n] markers are dropped here because the source list under the answer is read with it
+      live.textContent = `GEO: ${reply.answer.replace(/\s*\[\d{1,2}\]/g, "")}${reply.sources?.length ? ` Izvora: ${reply.sources.length}.` : ""}`;
       dispatch({ type: "reply", kind: reply.kind ?? "answer" });
-      if (nearEnd() || !art) scrollEnd();
+      if (stick) scrollEnd();
       if (!state.busy && canType(state) && state.open) input.focus({ preventScroll: true });
     };
 
@@ -265,12 +303,13 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     const wait = el("article", "gx-m is-geo is-new is-waiting", { "aria-busy": "true" },
       el("div", "gx-text", {}, el("p", "gx-wait", {}, dots, el("span", "gx-wait-t", {}, "GEO traži u izvorima"))));
     log.append(wait);
+    live.textContent = "GEO traži odgovor u izvorima.";
     scrollEnd();
     const body = wait.querySelector<HTMLElement>(".gx-text")!;
     let frame = 0, pending = "";
     const paintDelta = () => {
       frame = 0;
-      const stick = nearEnd();
+      const stick = following();
       wait.classList.remove("is-waiting");
       wait.classList.add("is-streaming");
       renderText(body, pending);
@@ -302,7 +341,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / total);
         renderText(body, words.slice(0, Math.ceil(words.length * k)).join(""));
-        if (nearEnd()) log.scrollTop = log.scrollHeight;
+        if (following()) log.scrollTop = log.scrollHeight;
         if (k < 1) requestAnimationFrame(step);
         else done();
       };
@@ -314,8 +353,12 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   async function checkHealth() {
     if (Date.now() - lastHealth < 60_000 && state.status !== "down") return;
     lastHealth = Date.now();
-    dispatch({ type: "health", status: await client.health() });
-    if (!chat.messages.length && state.view === "chat") renderEmpty();
+    const status = await client.health();
+    // the status row can appear above the log and push the newest message out of view: stay at the end if we were there
+    const stick = state.view === "chat" && nearEnd();
+    dispatch({ type: "health", status });
+    if (!chat.messages.length && state.view === "chat") { renderEmpty(); rescueFocus(); }
+    else if (stick) scrollEnd(true);
   }
 
   function open(question?: string) {
@@ -324,11 +367,12 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
       dispatch({ type: "open" });
       opts.lenis?.stop();
       document.documentElement.classList.add("gx-locked");
+      setBackgroundInert(true);
       renderChat();
       void checkHealth();
     }
     if (question) { input.value = question; autosize(); }
-    requestAnimationFrame(() => (input.disabled ? btnClose : input).focus({ preventScroll: true }));
+    requestAnimationFrame(() => (input.disabled ? (retry.hidden ? btnClose : retry) : input).focus({ preventScroll: true }));
   }
 
   function close() {
@@ -337,6 +381,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     dispatch({ type: "close" });
     opts.lenis?.start();
     document.documentElement.classList.remove("gx-locked");
+    setBackgroundInert(false);
     const launcherVisible = !launcher.hidden && launcher.offsetParent !== null;
     const back = returnFocus && document.contains(returnFocus) ? returnFocus : launcherVisible ? launcher : null;
     back?.focus({ preventScroll: true });
@@ -358,13 +403,16 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); void ask(input.value); }
   });
+  // Escape closes from anywhere while the panel is open (focus can sit on <body> after a click on plain text), and it
+  // is caught first so the page's own Escape handlers (map popups, menus) do not fire underneath the panel
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !state.open || e.isComposing) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (confirmId) { const id = confirmId; confirmId = null; renderList(); list.querySelector<HTMLElement>(`[data-del="${id}"]`)?.focus(); return; }
+    close();
+  }, true);
   panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      if (confirmId) { confirmId = null; renderList(); return; }
-      close();
-      return;
-    }
     if (e.key !== "Tab") return;
     const items = [...panel.querySelectorAll<HTMLElement>("button, a[href], textarea, [tabindex='0']")].filter((n) => !n.hasAttribute("disabled") && n.offsetParent !== null);
     if (!items.length) return;

@@ -7,13 +7,15 @@ Uživo: https://geosavjet.pages.dev (adresa se potvrđuje nakon prvog postavljan
 Dijelovi sajta:
 
 - **Pametna poljoprivreda**: pogodnost terena za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu, po opštinama, na mreži od 20 m.
-- **Poslovna lokacija**: H3 heksagoni, potražnja minus konkurencija, tri najbolja mjesta sa obrazloženjem (kafić, restoran, apoteka, market, dostavna baza, škola).
+- **Poslovna lokacija**: H3 heksagoni u 25 sadašnjih opština. Tvrda pravila isključe nemoguća mjesta, zatim se mjeri jedan broj po vrsti posla (Huffov model kupaca za kafić, restoran, apoteku i market, dostupnost vožnjom od 15 i 30 minuta za dostavnu bazu, djeca bez škole na 4 km za školu) i poredi s medijanom postojećih mjesta u Crnoj Gori. Stanovništvo je usklađeno s popisom 2023. Tri najbolja mjesta sa obrazloženjem, ili iskreno "dobrog mjesta nema".
 - **Solarni potencijal**: procijenjena proizvodnja po 100 m ćeliji, provjerena prema PVGIS-u.
-- **Monitoring kvaliteta vode**: satelitski indeksi (Sentinel-2) za jezera, rijeke i more, mjesečno od 2019. Ne tvrdi da je voda bezbjedna ili opasna.
+- **Monitoring kvaliteta vode**: za svaku vodu tri odvojena bloka: laboratorija (ZHMS, godišnji izvještaj), uživo (ocjene kupališta Morskog dobra, ZHMS stanice) i satelit (Sentinel-2 indeksi, mjesečno od 2019). Ne tvrdi da je voda bezbjedna ili opasna.
 - **Ekološka svijest**: priča u deset slajdova.
-- **GEO Savjetnik**: asistent koji odgovara samo iz dokumenata sa navedenim izvorom (Cloudflare Pages Function + Gemini API).
+- **GEO Savjetnik**: asistent koji odgovara iz dokumenata i navodi izvor; kad izvora nema, odgovara iz opšteg znanja i to označi ("opšte znanje"), a za doze, cijene i propise šalje stručnjaku (Cloudflare Pages Function + Gemini API).
 
 Oznake podataka na sajtu: *stvarni podaci*, *procjena* ili *demo*. Težine za kulture su privremene i čekaju potvrdu agronoma. Rezultat nije stručni savjet.
+
+Provjera tačnosti modela (postojeći vinogradi i voćnjaci, nezavisne PVGIS tačke, postojeći lokali): `docs/reports/validation-2026-11.md`.
 
 ## Pokretanje na svom računaru
 
@@ -72,14 +74,14 @@ Jedini ključ je `GEMINI_API_KEY` (za GEO Savjetnika). Ključ se nikad ne upisuj
 
 ```
 web/                 sajt (Vite + TypeScript + MapLibre GL JS), više stranica
-  *.html             stranice: index, poljoprivreda, poslovna, solarni, voda, ekoloska, faq, privatnost, uslovi, 404
+  *.html             stranice: index, poljoprivreda, poslovna, solarni, voda, ekoloska, racun (način računanja), faq, privatnost, uslovi, 404
   src/analysis/      sva računica (pogodnost, lokacija, solar, voda), na jednom mjestu
   src/explain/       objašnjenja rezultata (šabloni, nije AI)
   src/agent/         GEO Savjetnik (klijent i serverski dio)
   src/map/, src/ui/, src/site/, src/pages/   karta, interfejs, zajednički izgled, kod po stranicama
   public/data/       pripremljeni podaci za sajt (generisani, vidi DATA.md)
   public/geo/        indeks dokumenata za GEO Savjetnika
-  functions/         Cloudflare Pages Functions: pvgis/ (proxy za PVGIS) i geo/ (GEO Savjetnik)
+  functions/         Cloudflare Pages Functions: pvgis/ (proxy za PVGIS), geo/ (GEO Savjetnik), kupalista/ (Morsko dobro) i hidro/ (ZHMS stanice)
 data-prep/           Python skripte i konfiguracija za pripremu podataka (config/, scripts/)
 backend/             GEO Savjetnik: FastAPI prototip, izvorni dokumenti i skripte za indeks
 design/              dizajn, tekstovi, vodiči
@@ -114,9 +116,10 @@ Podaci i podloge ispod imaju svoje licence, koje važe nezavisno od koda.
 
 | Izvor | Šta koristimo | Licenca / uslovi |
 |---|---|---|
-| OpenStreetMap (preko Geofabrik izvoda i Overpass API-ja) | objekti, putevi, vode, izgrađeno zemljište, zaštićena područja | ODbL 1.0, "© OpenStreetMap contributors" |
-| geoBoundaries | granice opština (ADM1) | CC BY 4.0 (provjeriti za Crnu Goru, licenca je po državi) |
-| WorldPop | broj stanovnika na mreži od 100 m (2020) | CC BY 4.0 |
+| OpenStreetMap (preko Geofabrik izvoda i Overpass API-ja) | objekti, putevi, vode, izgrađeno zemljište, zaštićena područja, granice 25 opština za poslovnu lokaciju (`admin_level=6`) | ODbL 1.0, "© OpenStreetMap contributors" |
+| geoBoundaries | granice 23 jedinice (ADM1) za poljoprivredu i solarni potencijal | CC BY 4.0 (provjeriti za Crnu Goru, licenca je po državi) |
+| WorldPop | broj stanovnika na mreži od 100 m (2020); starosne grupe 5-9 i 10-14 (constrained age structures 2020) za raspored djece | CC BY 4.0 |
+| GHSL GHS-BUILT-V R2023A (EU JRC, preko Google Earth Engine) | zapremina stambenih zgrada 2020, za raspored stanovnika unutar opštine | CC BY 4.0 |
 | Copernicus DEM GLO-30 | nadmorska visina, nagib, ekspozicija | besplatna licenca Copernicus DEM, uz navođenje "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA" (provjeriti tačan tekst) |
 | ESA WorldCover 2021 | pokrivenost zemljišta 10 m | CC BY 4.0, "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" |
 | Sentinel-2 (Copernicus, preko Google Earth Engine) | NDVI, indeksi vode | Copernicus podaci, besplatni i otvoreni, "Contains modified Copernicus Sentinel data [godina]" |
@@ -126,7 +129,9 @@ Podaci i podloge ispod imaju svoje licence, koje važe nezavisno od koda.
 | HydroRIVERS (HydroSHEDS) | rijeke i protok (model) | besplatna HydroSHEDS licenca uz navođenje (provjeriti) |
 | WorldClim | klimatske normale (temperatura, padavine) | besplatno za nekomercijalnu i akademsku upotrebu (provjeriti verziju i licencu) |
 | ERA5-Land (Copernicus Climate Change Service) | relativna vlažnost | Copernicus licenca, uz navođenje (provjeriti) |
-| MONSTAT | statistika po opštinama (navedena kao izvor; u trenutnim fajlovima podataka nije direktno pronađena, provjeriti) | javni podaci Uprave za statistiku, uz navođenje izvora (provjeriti uslove) |
+| MONSTAT, Popis stanovništva 2023 (konačni rezultati, saopštenje 133/2024, Tabela 1 i 4, preko data.gov.me) | broj stanovnika i djece od 6 do 14 godina po opštini (poslovna lokacija) | CC BY (portal otvorenih podataka data.gov.me), uz navođenje izvora |
+| ZHMS (Zavod za hidrometeorologiju i seizmologiju) | godišnji izvještaj o kvalitetu voda 2025, automatske hidrološke stanice | prikaz uz saglasnost (vlasnik projekta, 2026-11-10), uz navođenje izvora |
+| JP Morsko dobro | ocjene kvaliteta vode za kupanje | prikaz uz saglasnost (vlasnik projekta, 2026-11-10), uz navođenje izvora |
 | Open-Meteo | vremenska prognoza i istorija | API besplatan za nekomercijalnu upotrebu, podaci CC BY 4.0 |
 | PVGIS (EU JRC) | provjera i mjesečne vrijednosti solarne proizvodnje | besplatno uz navođenje "PVGIS © European Union, 2001-2026" (provjeriti) |
 | OpenFreeMap | vektorska podloga karte | besplatan servis; podaci OpenStreetMap (ODbL) i OpenMapTiles (navođenje "OpenMapTiles") |
