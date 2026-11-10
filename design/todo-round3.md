@@ -99,3 +99,11 @@ In progress (agents):
 Finish later (after the professor check, likely after publishing): switch GEO to Claude Haiku 5.5 at medium effort with the owner's API key (console dashboard).
 
 Before upload, in this order: (1) formal impeccable audit, then polish, on all pages; (2) break-ui on Solarni and Voda with bad data; (3) landing-page-design for Početna and its copy; (4) animation-performance fps check in a real browser; (5) figma-implement-motion, only if Figma gets animations. Then repeat the upload steps for the owner (design/deploy-guide.md).
+
+### Round 7 decisions (owner, 2026-11-10)
+- Formula section moves off the landing body to its own page (racun.html), linked from the footer. The landing returns to how it was before.
+- GEO buddy never goes into the footer. On the crop screen: slower glide, a clearly visible and funny bump, and it leaves when the crop section is left (it comes back when the user scrolls back up). 404: GEO roams around the screen. A new, better favicon.
+- Poslovna: new method approved. Population is scaled to the MONSTAT 2023 census using GHSL building volume, with no merging of municipalities (all individual, current borders). School distance is 4 km. Weights come from the literature as a long-term setup, with sources cited. The pharmacy distance rule is a switch, off by default.
+- Validation of crops and solar: approved, run first.
+- Water: the owner's partner got permission from Morsko dobro and ZHMS to use their data through our server; we do not contact them. Bacteria are shown as official classes only (no invented counts). Use every relevant real source; the satellite is not the only one. Copernicus accounts are allowed if they help.
+- After these: a formal impeccable audit, then polish, on all pages.
