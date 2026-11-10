@@ -111,3 +111,8 @@ Before upload, in this order: (1) formal impeccable audit, then polish, on all p
 ### Validation results (2026-11-10, commit after 129fcb2), see docs/reports/validation-2026-11.md
 - Vineyards AUC 0.81 full model / 0.77 climate+terrain; northern orchards 0.88 / 0.87; solar vs PVGIS MAE 3.9 % at 60 independent points; the 4 professional solar sites are in the top 38 % of the country (3 of 4 in the top 18 %).
 - OWNER DECISION NEEDED: olive groves are capped by the tree-cover rule (TREE_SCORE 0.35, 92 % of olive cells are "tree" in WorldCover); only 5 % of olive-grove area reaches "pogodno" (81 % without land cover). Options are in report section 1.5. Also: the Nikšić vineyards at ~800 m are above the 700 m vine limit; solar overestimates above 1300 m (+11 % Rožaje).
+
+### Round 7 progress (night 2026-11-10)
+- Committed: validation (9acd04e), 404 roaming + favicon (c7045f8), racun page + GEO crop fixes (79c520d), real water data (this commit series).
+- Water open points: ZHMS bacteria counts for 10 coastal sites are stored but hidden ("classes only"), owner to confirm; proxies untested on Cloudflare (ZHMS TLS chain), snapshot fallback is manual (scripts 18/19); metals/pesticides and the 2024 report not extracted yet; Copernicus needs a CDSE account (S3 keys) and a Copernicus Marine account; re-export the GEO index for the new metod_voda.md text.
+- Poslovna rebuild still running (resumed after the limit).
