@@ -30,6 +30,13 @@
    the night page); the dark label keeps strong contrast on both melon and blue */
 .land .btn .lb{display:inline-block}
 .land .btn-fill{position:absolute;z-index:-1;border-radius:50%;background:var(--blue);pointer-events:none}
+/* phones: the two band links fade out over the planet screens and back in with the band on the crop screen (landing.ts .lk-off);
+   desktop always shows them. visibility keeps hidden links out of the tab order. */
+@media (max-width:700px){
+  .land .top .lk{transition:opacity .22s var(--ease-out),visibility 0s}
+  .land .top.lk-off .lk{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease-out,visibility 0s .18s}
+}
+@media (prefers-reduced-motion:reduce){.land .top .lk,.land .top.lk-off .lk{transition:none}}
 
 .two{display:flex;align-items:center;justify-content:flex-end;min-height:125vh}
 .col{max-width:560px}

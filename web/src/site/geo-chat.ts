@@ -1,5 +1,5 @@
 // GEO Savjetnik panel, shared by every page (mounted lazily by shell.ts through geo-hook.ts).
-// A launcher in the bottom-left corner opens a fully opaque side panel from the left edge: starter questions before the
+// A compact launcher (right end of the band on desktop, bottom right on narrow screens, see geo-chat.css) opens a fully opaque side panel from the left edge: starter questions before the
 // first message, answers that stream in, sources under each answer, date and time under every message, and up to 33
 // conversations kept in this browser (agent/history.ts). Off-topic questions get one fixed line, without any request.
 import "./geo-chat.css";

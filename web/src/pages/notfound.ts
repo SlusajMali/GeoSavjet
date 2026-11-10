@@ -11,6 +11,15 @@
 // Motion budget: one rAF loop that writes two transforms (geo-buddy's wrapper position, the bank wrapper's rotate), no layout reads per
 // frame (text rectangles are measured on resize and scroll only), and it sleeps while the tab is hidden or GEO is gone.
 import { createGeoBuddy } from "../site/geo-buddy";
+import { pressGo } from "../ui/press";
+
+// "Nazad na početnu": the same press as the landing's calls to action (ui/press.ts), then the page goes home
+const homeBtn = document.querySelector<HTMLAnchorElement>(".nf-main a.btn[data-go]");
+homeBtn?.addEventListener("click", (e) => {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  void pressGo(homeBtn, e).then((first) => { if (first) location.href = homeBtn.href; });
+});
 
 const small = () => innerWidth <= 700;
 const size = () => (small() ? 76 : 120);
@@ -43,6 +52,8 @@ let bankDeg = 0;
 // ---- where GEO may wander ----
 type Box = { l: number; t: number; r: number; b: number };
 let hard: Box[] = [], soft: Box[] = [];
+// the home button is solid: GEO slides around it instead of crossing it, so it never hides the way out
+let solid: Box[] = [];
 let measured = false;
 function measure() {
   measured = true;
@@ -64,7 +75,12 @@ function measure() {
   };
   // reading text and controls: GEO never rests there and hurries across; the big "-=404=-" is decoration, GEO may float over it
   hard = [...document.querySelectorAll(".nf-main h1, .nf-main .l, .nf-main .acts, .nf-main .btn")].flatMap(boxes);
-  // the "Pitaj GEO" launcher at the bottom left is a control too: its whole box
+  // GEO is about 0.69 of its width tall: half its width sideways, half its height (plus a little air) up and down
+  solid = [...document.querySelectorAll(".nf-main .btn")].map((el) => {
+    const r = el.getBoundingClientRect(), s = size();
+    return { l: r.left - s * 0.55, t: r.top - s * 0.42, r: r.right + s * 0.55, b: r.bottom + s * 0.42 };
+  }).filter((b) => b.r > b.l);
+  // the "Pitaj GEO" launcher (in the band on desktop, bottom right on narrow screens) is a control too: its whole box
   const gx = document.querySelector(".gx-launch")?.getBoundingClientRect();
   if (gx?.width) hard.push({ l: gx.left - pad, t: gx.top - pad, r: gx.right + pad, b: gx.bottom + pad });
   soft = boxes(document.querySelector(".nf-main .k"));
@@ -143,6 +159,14 @@ function stepRoam(dt: number, now: number) {
   // stay inside the roam area (a resize can shrink it under GEO)
   if (R.x < B.l) { R.x = B.l; R.vx = Math.abs(R.vx) * 0.3; } else if (R.x > B.r) { R.x = B.r; R.vx = -Math.abs(R.vx) * 0.3; }
   if (R.y < B.t) { R.y = B.t; R.vy = Math.abs(R.vy) * 0.3; } else if (R.y > B.b) { R.y = B.b; R.vy = -Math.abs(R.vy) * 0.3; }
+  // never over the home button: out through the nearest edge of its padded box, the velocity into it dropped, and a new waypoint
+  for (const b of solid) {
+    if (!(R.x > b.l && R.x < b.r && R.y > b.t && R.y < b.b)) continue;
+    const dl = R.x - b.l, dr = b.r - R.x, dt2 = R.y - b.t, db = b.b - R.y, m = Math.min(dl, dr, dt2, db);
+    if (m === dl) { R.x = b.l; R.vx = Math.min(0, R.vx); } else if (m === dr) { R.x = b.r; R.vx = Math.max(0, R.vx); }
+    else if (m === dt2) { R.y = b.t; R.vy = Math.min(0, R.vy); } else { R.y = b.b; R.vy = Math.max(0, R.vy); }
+    if (inside([b], R.wx, R.wy)) pickWaypoint();
+  }
 }
 
 /** Bank into the travel direction: up to 9 degrees, eased so a turn reads as a lean, not a snap. */

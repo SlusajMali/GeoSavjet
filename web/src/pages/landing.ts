@@ -69,6 +69,9 @@ const onScroll = () => {
   const r = opt.getBoundingClientRect();
   optTop = r.top; optBottom = r.bottom;
   if (at === null) shell.setLocked(r.top < innerHeight * 0.55);
+  // phones: "Kako radi" and "Funkcionalnosti" ran over the scrolling text of the planet screens (owner, 2026-11-10); they stay
+  // out of the way until the crop screen arrives, together with the band (landing.css, 700 px and less)
+  shell.header.classList.toggle("lk-off", (at === null ? r.top : (1 - at) * innerHeight) >= innerHeight * 0.55);
 };
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);

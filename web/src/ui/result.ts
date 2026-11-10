@@ -51,6 +51,17 @@ export function createResultView(deps: Deps) {
   const tools = $("#res-tools");
   const legend = $("#res-legend");
   const coarse = matchMedia("(pointer: coarse)").matches;
+  // phones fold the legend into a "Legenda" button (poljoprivreda.css, 600 px), so it does not cover the numbered places;
+  // desktop keeps it open and never shows the button
+  const legendBtn = legend.querySelector<HTMLButtonElement>(".lg-t");
+  const phoneLegend = matchMedia("(max-width: 600px)");
+  const setLegend = (open: boolean) => {
+    legend.classList.toggle("open", open);
+    legendBtn?.setAttribute("aria-expanded", String(open));
+  };
+  setLegend(!phoneLegend.matches);
+  phoneLegend.addEventListener("change", () => setLegend(!phoneLegend.matches));
+  legendBtn?.addEventListener("click", () => setLegend(!legend.classList.contains("open")));
 
   let map: MapLibreMap | null = null;
   let loaded: Promise<void> | null = null;
