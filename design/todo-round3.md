@@ -107,3 +107,7 @@ Before upload, in this order: (1) formal impeccable audit, then polish, on all p
 - Validation of crops and solar: approved, run first.
 - Water: the owner's partner got permission from Morsko dobro and ZHMS to use their data through our server; we do not contact them. Bacteria are shown as official classes only (no invented counts). Use every relevant real source; the satellite is not the only one. Copernicus accounts are allowed if they help.
 - After these: a formal impeccable audit, then polish, on all pages.
+
+### Validation results (2026-11-10, commit after 129fcb2), see docs/reports/validation-2026-11.md
+- Vineyards AUC 0.81 full model / 0.77 climate+terrain; northern orchards 0.88 / 0.87; solar vs PVGIS MAE 3.9 % at 60 independent points; the 4 professional solar sites are in the top 38 % of the country (3 of 4 in the top 18 %).
+- OWNER DECISION NEEDED: olive groves are capped by the tree-cover rule (TREE_SCORE 0.35, 92 % of olive cells are "tree" in WorldCover); only 5 % of olive-grove area reaches "pogodno" (81 % without land cover). Options are in report section 1.5. Also: the Nikšić vineyards at ~800 m are above the 700 m vine limit; solar overestimates above 1300 m (+11 % Rožaje).
