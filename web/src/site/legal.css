@@ -36,6 +36,9 @@
 .nf .acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;margin-top:30px}
 .nf .acts .in{font-size:15px}
 .nf .btn{justify-self:start}
+/* "Nazad na početnu" plays the landing's press (ui/press.ts): the same blue disc under the label as landing.css */
+.nf .btn .lb{display:inline-block}
+.nf .btn-fill{position:absolute;z-index:-1;border-radius:50%;background:var(--blue);pointer-events:none}
 /* GEO on the 404 (notfound.ts, geo-buddy.ts "calm"): wanders slowly around the screen (the calm home point is a moving roam point), all
    but stops near the pointer, leans towards it, gets dizzy when a fast pointer runs into it. Pressed three times it bursts and falls behind the planet: .is-fallen drops it onto the planet's layer, under the
    page text, and the planet (later in the DOM) covers it. */

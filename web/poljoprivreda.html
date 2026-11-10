@@ -37,7 +37,7 @@
     <div class="op-grid">
       <ul class="mlist" id="muni-list" aria-label="Opštine"></ul>
       <div class="mbox" data-lenis-prevent>
-        <div id="muni-map" role="img" aria-label="Karta Crne Gore sa 23 opštine, izbor je i u listi"></div>
+        <div id="muni-map" role="img" aria-label="Karta Crne Gore sa 25 opština, izbor je i u listi"></div>
         <p class="rtag mono" id="region-tag" aria-live="polite"></p>
         <p class="src mono">Granice opština: geoBoundaries (ODbL)</p>
       </div>
@@ -85,10 +85,13 @@
         </div>
         <div class="zoom" id="res-zoom"><button type="button" class="tb" data-zoom="in" aria-label="Približi">+</button><button type="button" class="tb" data-zoom="out" aria-label="Udalji">&minus;</button></div>
         <div class="legend" id="res-legend">
-          <b>Ocjena pogodnosti, 0 do 100</b>
-          <div class="bins" aria-hidden="true"><i style="background:#2A5DA8"></i><i style="background:#0F86C8"></i><i style="background:#3FA9DA"></i><i style="background:#FC8A63"></i><i style="background:#FED0B5"></i></div>
-          <div class="ticks mono"><span>60 niska</span><span>100 visoka</span></div>
-          <div class="sw mono"><span><i class="wash"></i>manje pogodno, 40 do 59</span><span><i class="none"></i>nema podataka</span></div>
+          <button type="button" class="lg-t" aria-expanded="true" aria-controls="res-legend-b">Legenda</button>
+          <div class="lg-b" id="res-legend-b">
+            <b>Ocjena pogodnosti, 0 do 100</b>
+            <div class="bins" aria-hidden="true"><i style="background:#2A5DA8"></i><i style="background:#0F86C8"></i><i style="background:#3FA9DA"></i><i style="background:#FC8A63"></i><i style="background:#FED0B5"></i></div>
+            <div class="ticks mono"><span>60 niska</span><span>100 visoka</span></div>
+            <div class="sw mono"><span><i class="wash"></i>manje pogodno, 40 do 59</span><span><i class="none"></i>nema podataka</span></div>
+          </div>
         </div>
         <p class="tag mono" id="res-tag" hidden></p>
       </div>
