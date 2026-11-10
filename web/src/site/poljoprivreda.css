@@ -17,7 +17,9 @@
 #opstina[data-region=sredisnji] .bgp i[data-r=sredisnji],
 #opstina[data-region=sjeverni] .bgp i[data-r=sjeverni]{opacity:1}
 #iz-bg i,#res-bg i{background-image:var(--photo);opacity:1}
-#iz-bg::after{background:rgba(2,7,10,.55)}
+/* heavier at the top, where the crumbs and the heading sit on the photo (14.5 px blue links measured about 2:1 on bright leaves) */
+/* neutral scrim over a photo: taste-skill-ignore */
+#iz-bg::after{background:linear-gradient(to bottom,rgba(2,7,10,.84),rgba(2,7,10,.78) 22%,rgba(2,7,10,.55) 46%)}
 .bgp.blur i{inset:-70px;filter:blur(22px)}
 .bgp.blur::after{background:rgba(2,7,10,.6)}
 
@@ -71,6 +73,8 @@
 
 /* notched shapes (round 2): two diagonal cuts, no rounded corners */
 .cut{--c:24px;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+/* the clip also cuts an outside outline: the two choice buttons draw their focus ring inside */
+.cut:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ink)}
 
 /* 4. result */
 .res{padding-bottom:24px}
@@ -142,6 +146,7 @@
 .bar{display:block;height:5px;margin-top:6px;background:rgba(232,238,243,.16)}
 .bar i{display:block;height:100%}
 .wx{margin-top:6px}
+.wx .wx-body{margin-top:10px}
 .wx .wx-body p+p{margin-top:5px}
 
 /* GEO Savjetnik lives in site/geo-chat.css (shared by every page) */

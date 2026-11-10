@@ -91,6 +91,18 @@ export function createResultView(deps: Deps) {
     });
     const m = map;
     m.on("click", onMapClick);
+    // phone layout (poljoprivreda.css, 900 px): MapLibre opens the compact credits at first, and three lines of them cover the
+    // legend and the lower markers. Start them folded; the "i" button opens them, every source stays credited.
+    if (matchMedia("(max-width: 900px)").matches) {
+      const fold = () => {
+        const a = m.getContainer().querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show");
+        if (!a) return;
+        a.classList.remove("maplibregl-compact-show");
+        a.removeAttribute("open");
+        m.off("sourcedata", fold);
+      };
+      m.on("sourcedata", fold);
+    }
     new ResizeObserver(() => m.resize()).observe($("#res-map-box"));
     // "style.load", not "load": "load" also waits for every basemap tile, and the tiles are optional.
     loaded = new Promise((resolve) => m.once("style.load", () => {

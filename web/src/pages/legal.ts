@@ -3,7 +3,11 @@ import { initShell } from "../site/shell";
 import "../site/legal.css";
 
 document.documentElement.classList.add("js");
-initShell({ locked: false });
+const shell = initShell({ locked: false });
+// as on racun.html: the band turns solid once the reader scrolls, so long text never runs under the bare wordmark and links
+const onScroll = () => shell.setLocked(scrollY > 40);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 const items = Array.from(document.querySelectorAll<HTMLButtonElement>(".qa > h2 > button"));
 const setOpen = (b: HTMLButtonElement, on: boolean) => {

@@ -28,6 +28,8 @@
 .gs-foot .gf-legal a:first-child{clip-path:polygon(0 10px,10px 0,100% 0,100% 100%,0 100%);padding-left:20px}
 .gs-foot .gf-legal a:last-child{clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);padding-right:20px}
 .gs-foot .gf-legal a[aria-current]{background:var(--melon);color:var(--night)}
+/* the corner cuts clip an outside outline, so the legal links draw their focus ring inside */
+.gs-foot .gf-legal a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--night),inset 0 0 0 4px var(--ink)}
 .gs-foot .gf-contact{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:14px;line-height:20px}
 .gs-foot .gf-k{font-weight:700;color:#5BB8EE}
 .gs-foot .gf-mail{font-family:var(--mono);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -55,8 +57,13 @@
   .gs-foot,.gs-foot .gf-in{clip-path:polygon(0 24px,24px 0,100% 0,100% 100%,0 100%)}
   .gs-foot .gf-in{padding:64px 24px 32px}
   .gs-foot .gf-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 24px}
+  /* an odd last column (Ekološka svijest) takes the full row, so its one link does not sit under an empty heading gap */
+  .gs-foot .gf-col:last-child:nth-child(odd){grid-column:1/-1}
+  .gs-foot .gf-col:last-child:nth-child(odd) .gf-h{min-height:0}
   .gs-foot .gf-mid{flex-direction:column;align-items:stretch;gap:24px;margin-top:48px}
-  .gs-foot .gf-legal a{flex:1;text-align:center;padding-left:8px;padding-right:8px}
+  /* four links do not fit one row at 390 px ("Način računanja" broke in two): two by two, the cuts stay on the outer corners */
+  .gs-foot .gf-legal{display:grid;grid-template-columns:1fr 1fr}
+  .gs-foot .gf-legal a{text-align:center;padding-left:8px;padding-right:8px}
   .gs-foot .gf-legal a:first-child{padding-left:12px}.gs-foot .gf-legal a:last-child{padding-right:12px}
   .gs-foot .gf-up{margin-left:0;align-self:flex-start}
 }

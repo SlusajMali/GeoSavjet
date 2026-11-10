@@ -16,7 +16,14 @@ export function initStarfield(canvas: HTMLCanvasElement) {
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
+  // the twinkle is a slow sine (under 2 rad/s), so 30 frames a second look the same as 60 and halve the canvas work on every page
+  let last = -1e9;
   const draw = (t: number) => {
+    if (!reduced) {
+      requestAnimationFrame(draw);
+      if (t - last < 32) return;
+      last = t;
+    }
     ctx.fillStyle = "#02070A";
     ctx.fillRect(0, 0, w, h);
     const g = ctx.createRadialGradient(w * 0.5, h * 1.25, 0, w * 0.5, h * 1.25, h * 0.9);
@@ -31,9 +38,9 @@ export function initStarfield(canvas: HTMLCanvasElement) {
       ctx.arc(s.x * w, s.y * h, s.r, 0, 6.2832);
       ctx.fill();
     }
-    if (!reduced) requestAnimationFrame(draw);
   };
   resize();
-  addEventListener("resize", () => { resize(); if (reduced) draw(0); });
+  // resizing clears the canvas: draw at once, the loop then carries on
+  addEventListener("resize", () => { resize(); last = -1e9; if (reduced) draw(0); });
   requestAnimationFrame(draw);
 }
