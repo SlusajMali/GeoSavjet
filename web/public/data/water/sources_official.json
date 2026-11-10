@@ -1,0 +1,37 @@
+{
+ "generated": "2026-11-10",
+ "layers": [
+  {
+   "file": "bathing.json, bathing_detail_<godina>.json, uživo /kupalista",
+   "what": "službene ocjene kvaliteta morske vode na kupalištima po ispitivanju i za sezonu (2020-2026), temperatura i salinitet mora pri uzorkovanju",
+   "kind": "stvarni podaci (laboratorija)",
+   "source": "JP Morsko dobro, monitoring.morskodobro.me; analize: Institut za biologiju mora Kotor",
+   "rule": "Pravilnik o kvalitetu vode za kupanje (Sl. list CG 28/19), usklađen s Direktivom 2006/7/EZ",
+   "licence": "uz saglasnost JP Morsko dobro (2026-11); brojevi bakterija se ne objavljuju i ne prikazujemo ih"
+  },
+  {
+   "file": "lab_2025.json",
+   "what": "49 mjernih mjesta (rijeke, jezera, prelazne i priobalne vode): najmanja, srednja i najveća vrijednost 2025. i ocjena ZHMS po parametru, ukupna ocjena statusa",
+   "kind": "stvarni podaci (laboratorija)",
+   "source": "ZHMS, Godišnji izvještaj o stanju kvaliteta voda u Crnoj Gori u 2025. godini (objavljen 2026-04-06)",
+   "rule": "Pravilnik o načinu i rokovima utvrđivanja statusa površinskih voda (Sl. list CG 25/2019)",
+   "licence": "uz saglasnost ZHMS (2026-11)"
+  },
+  {
+   "file": "hydro_live.json, uživo /hidro",
+   "what": "vodostaj (cm) i temperatura vode (°C) automatskih hidroloških stanica, zadnjih 7 dana",
+   "kind": "stvarni podaci, nekontrolisani",
+   "source": "ZHMS, automatske hidrološke stanice, www.meteo.co.me",
+   "rule": "Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti.",
+   "licence": "uz saglasnost ZHMS (2026-11)"
+  },
+  {
+   "file": "uživo u pregledniku",
+   "what": "temperatura površine mora i visina talasa za obalne opštine",
+   "kind": "procjena (model)",
+   "source": "Open-Meteo Marine API",
+   "rule": "",
+   "licence": "CC BY 4.0"
+  }
+ ]
+}

@@ -88,3 +88,19 @@ as fixed numbers and change), and for a hard wall add a Cloudflare rate limiting
 ### Check after the first deploy (untested outside vitest)
 
 `curl https://<site>/geo/health` should show `"key":true`. Then ask one farming question in the panel and one off-topic question.
+
+## `kupalista/[[path]].ts` and `hidro/[[path]].ts`: official water data (Voda page)
+
+Both are thin wrappers; the logic is `src/analysis/waterproxy.ts` (tested by `waterproxy.test.ts`). The partners (JP Morsko dobro,
+ZHMS) agreed, through the project partner, to their data being shown through our server (owner, 2026-11-10). No key, no secret.
+
+- `GET /kupalista/calendar?godina=Y`, `/kupalista/round?godina=Y&rb=N` (rb 1-20, or `-Y` for the season class),
+  `/kupalista/beach?godina=Y&id=N`: monitoring.morskodobro.me, asked politely (one session cookie with `lang=me`, form POST).
+  Edge cache: 6 h from 15 May to 20 October, 7 days outside the season, 30 days for past years.
+- `GET /hidro/series?s=10XXXX10`: one ZHMS automatic hydrological station (`aws-graph-h.php`), parsed to the last 7 days of
+  water level and temperature. Edge cache 30 min. ZHMS sends an incomplete TLS chain (Let's Encrypt "YE2" intermediate missing);
+  if the Workers runtime refuses it, the answer is `{ok:false, why:"tls"}`.
+- Answers are `{ok:true, fetched, data}` or `{ok:false, why}`. Same origin and GET only; query string at most 120 characters.
+- When either proxy fails (and always in `npm run dev`, which has no functions), the page uses the snapshots
+  `public/data/water/bathing*.json` and `hydro_live.json` (scripts 18 and 19) and says so next to the data.
+- Untested outside Cloudflare: after the first deploy, check `/kupalista/calendar?godina=2026` and `/hidro/series?s=10PDGR10`.

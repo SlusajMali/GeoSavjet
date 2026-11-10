@@ -84,19 +84,22 @@
     <h2 id="lim-h" data-io><span class="ln"><span>Šta satelit</span></span><span class="ln"><span class="bl" style="--d:90ms">ne može da vidi</span></span></h2>
     <div class="lim-grid" data-io>
       <div class="fade">
-        <p class="lead">Ovo su pokazatelji iz svemira, ne laboratorijska mjerenja, pa karta nikada ne kaže da je voda ispravna ili neispravna. To rade ovlaštene laboratorije i nadležne službe.</p>
+        <p class="lead">Satelitski pokazatelji nisu laboratorijska mjerenja, pa karta nikada ne kaže da je voda ispravna ili neispravna. Gdje postoje, uz njih prikazujemo službene ocjene laboratorija i očitavanja stanica, svako u svom bloku i sa svojim izvorom, a zaključak o vodi donose ovlaštene laboratorije i nadležne službe.</p>
         <ul class="plainlist" id="cannot"></ul>
       </div>
       <div class="fade" style="--d:120ms">
         <h3>Šta smo koristili</h3>
         <ul class="plainlist src">
+          <li><b>Kupališta na moru.</b> JP Morsko dobro, ispitivanje otprilike svakih 15 dana u sezoni (laboratorija Instituta za biologiju mora Kotor), ocjene od 2020, uz saglasnost JP Morsko dobro. Ocjena po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19) i Direktivi 2006/7/EZ, bez brojeva bakterija, jer se ne objavljuju. <span class="chip sm real">stvarni podaci</span></li>
+          <li><b>Rijeke, jezera i obalne vode.</b> ZHMS, godišnji izvještaj o kvalitetu voda za 2025, 49 mjernih mjesta, četiri uzorkovanja, ocjene po Pravilniku (Sl. list CG 25/2019), uz saglasnost ZHMS. Izvještaj izlazi jednom godišnje. <span class="chip sm real">stvarni podaci</span></li>
+          <li><b>Vodostaj i temperatura rijeka i jezera.</b> Automatske hidrološke stanice ZHMS, zadnjih 7 dana, uz saglasnost ZHMS. Podaci nisu prošli kontrolu i mjere samo nivo i temperaturu, ne kvalitet. <span class="chip sm real">stvarni podaci, nekontrolisani</span></li>
           <li><b>Pokazatelji vode.</b> Sentinel-2 L2A preko Google Earth Engine, mjesečni medijan vedrih dana, 2019 do 2026, za jezera, uska mjesta na rijekama i priobalno more (pojas od 60 m do 2,5 km od obale, bez odsjaja sunca i pjene). Uvijek se poredi s istim dobom godine u ranijim godinama iste vode. <span class="chip sm real">stvarni podaci</span></li>
           <li><b>Rijeke, potoci, jezera, močvare.</b> OpenStreetMap, volonterska karta koja ima rupe i greške. Satelitski pokazatelj imaju samo tokovi dovoljno široki za tačku od 10 m. <span class="chip sm real">stvarni podaci</span></li>
           <li><b>Koliko je dugo voda tu.</b> JRC Global Surface Water, Landsat 1984 do 2021, oko 60 m. To je istorija, ne današnje stanje. <span class="chip sm real">stvarni podaci</span></li>
           <li><b>Protok velikih tokova.</b> HydroRIVERS, modelirani višegodišnji prosjek, ne mjerenje na mjernoj stanici. <span class="chip sm est">procjena</span></li>
           <li><b>Temperatura mora, talasi i padavine.</b> Open-Meteo, model i reanaliza, učitava se uživo i služi samo kao kontekst. <span class="chip sm est">procjena</span></li>
           <li><b>Imenovana vodna tijela i traženje mjesta.</b> Overpass i Photon, oba nad OpenStreetMap-om, uživo. <span class="chip sm real">uživo</span></li>
-          <li><b>Granice opština.</b> geoBoundaries. Izvori i licence svih naših datoteka su u <a class="u" href="/data/water/sources.json">sources.json</a>.</li>
+          <li><b>Granice opština.</b> geoBoundaries. Izvori i licence svih naših datoteka su u <a class="u" href="/data/water/sources.json">sources.json</a> (satelit i karta) i <a class="u" href="/data/water/sources_official.json">sources_official.json</a> (laboratorije i stanice).</li>
         </ul>
         <p class="lead small mono" id="as-of"></p>
         <p class="lead small">U našoj datoteci granica ima 23 opštine, pa Tuzi i Zeta nisu zasebne: njihova voda je prikazana pod Podgoricom.</p>

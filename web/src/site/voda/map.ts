@@ -8,6 +8,7 @@ import { MAP_TEXT } from "../../map/basemap";
 import { addBasemap, GROUND, SATELLITE_FIRST, type Basemap, type BasemapState } from "./basemap";
 import { waterUrl, type Body, type OccurrenceMeta } from "./data";
 import { STANDING_COLOUR, type Standing } from "./model";
+import { BATH_COLOUR, type OfficialPoint } from "./official";
 
 /** Palette of the water page: black, light blue, deep teal, cyan, off-white. Orange only marks the selection. */
 export const COLOUR = { night: "#02070A", night2: "#0B1822", land: GROUND, light: "#0099FF", teal: "#0A6BB5", cyan: "#66C2FF", off: "#FDFDFE", melon: "#FC734D", muted: "#B9C6CF" };
@@ -231,6 +232,17 @@ export class WaterMap {
       id: "mon-pt-sel", type: "circle", source: "monpts", filter: ["==", ["get", "id"], ""],
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.5, 9, 10, 12, 12, 13], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": COLOUR.melon, "circle-stroke-width": 2.6, "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 10.2, 1, 11.6, 0] },
     });
+    // official measuring points of the chosen water: ZHMS lab sites (white squares drawn as rings), live stations (cyan), beaches (class ramp)
+    m.addSource("off", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    m.addLayer({
+      id: "off-pt", type: "circle", source: "off",
+      paint: {
+        "circle-radius": ["match", ["get", "k"], "kup", ["interpolate", ["linear"], ["zoom"], 8, 3.5, 12, 6], "lab", 6, 5],
+        "circle-color": ["match", ["get", "k"], "kup", ["get", "c"], "lab", COLOUR.night, COLOUR.cyan],
+        "circle-stroke-color": ["match", ["get", "k"], "lab", COLOUR.off, "hidro", COLOUR.night, COLOUR.off],
+        "circle-stroke-width": ["match", ["get", "k"], "lab", 2.4, 1.2],
+      },
+    });
     m.addLayer({ id: "muni-dim", type: "fill", source: "muni", filter: ["==", ["get", "slug"], "~none~"], paint: { "fill-color": COLOUR.night, "fill-opacity": 0.72 } });
     m.addLayer({ id: "muni-line", type: "line", source: "muni", paint: { "line-color": COLOUR.light, "line-opacity": 0.45, "line-width": 1 } });
     m.addLayer({ id: "muni-focus", type: "line", source: "muni", filter: ["==", ["get", "slug"], ""], paint: { "line-color": COLOUR.cyan, "line-width": 2.4 } });
@@ -285,10 +297,12 @@ export class WaterMap {
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
-        const body = hit(e.point, ["mon-pt", "mon-fill"]);
-        const other = body ? undefined : hit(e.point, ["rivers-mon", "rivers", "streams", "res-fill", "body-fill", "wet-fill"], 6);
+        const off = hit(e.point, ["off-pt"], 6);
+        const body = off ? undefined : hit(e.point, ["mon-pt", "mon-fill"]);
+        const other = body || off ? undefined : hit(e.point, ["rivers-mon", "rivers", "streams", "res-fill", "body-fill", "wet-fill"], 6);
         let text = "";
-        if (body) text = `${body.properties?.label}: ${this.tips.get(String(body.properties?.id)) ?? ""}`;
+        if (off) text = String(off.properties?.tip ?? "");
+        else if (body) text = `${body.properties?.label}: ${this.tips.get(String(body.properties?.id)) ?? ""}`;
         else if (other) {
           const kind = other.layer.id.startsWith("rivers") ? "rijeka" : other.layer.id === "streams" ? "potok" : other.layer.id === "wet-fill" ? "močvara" : other.layer.id === "res-fill" ? "akumulacija" : "vodno tijelo";
           const p = other.properties ?? {};
@@ -310,6 +324,16 @@ export class WaterMap {
   setVisible(key: LayerKey, on: boolean) {
     for (const id of GROUP[key]) if (this.map.getLayer(id)) this.map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     if (key === "monitored") this.bodyMarkers.forEach((el) => el.classList.toggle("off", !on));
+  }
+
+  /** Official measuring points of the chosen water (empty array clears them). */
+  setOfficial(pts: OfficialPoint[]) {
+    const src = this.map.getSource("off") as GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData({
+      type: "FeatureCollection",
+      features: pts.map((p) => ({ type: "Feature", properties: { k: p.kind, tip: p.tip, c: p.kind === "kup" ? (p.cls ? BATH_COLOUR[p.cls] : "rgba(0,0,0,0)") : "" }, geometry: { type: "Point", coordinates: p.lonlat } })),
+    });
   }
 
   setBodyColours(c: Map<string, BodyColour>) {

@@ -16,7 +16,8 @@ Skripte nikad ne pišu preko postojećeg izlaza: ako izlazni fajl ili folder ve�
 | Vrsta | Šta | Kad se mijenja |
 |---|---|---|
 | Statično (u Git-u) | granice, pogodnost za kulture, poslovna lokacija, solarni potencijal, slojevi i serije za vodu, indeks za GEO | samo kad se skripte ponovo pokrenu |
-| Živo (s interneta, u pregledniku) | podloga karte (OpenFreeMap, EOX), vrijeme (Open-Meteo), PVGIS za kliknutu tačku (preko `/pvgis` proxyja), objekti iz Overpass API-ja, pretraga mjesta (Photon), vrijeme putovanja (Valhalla) | pri svakom otvaranju stranice |
+| Živo (preko našeg servera, keš) | ocjene kupališta (Morsko dobro, `/kupalista`), vodostaj i temperatura vode ZHMS stanica (`/hidro`); kad ne rade, stranica pokazuje snimak i njegov datum | keš 30 min do 7 dana |
+| Živo (s interneta, u pregledniku) | podloga karte (OpenFreeMap, EOX), vrijeme i more (Open-Meteo, Open-Meteo Marine), PVGIS za kliknutu tačku (preko `/pvgis` proxyja), objekti iz Overpass API-ja, pretraga mjesta (Photon), vrijeme putovanja (Valhalla) | pri svakom otvaranju stranice |
 | Živo (na serveru) | odgovori GEO Savjetnika (Gemini API, preko `/geo`) | pri svakom pitanju |
 
 ## Skripte, redom
@@ -75,7 +76,32 @@ Proizvodnja je procjena modela (fiksni panel 30°, jug, 14 % gubitaka), provjere
 | `15_export_water_extra.py` | Sentinel-2, `extra.geojson` | `raw/water/scenes_extra/<tijelo>_<godina>.json` |
 | `16_build_water_extra.py` | scene iznad | `series/<tijelo>.json`, dopuna `monitor.json` |
 
-Sve vrijednosti su satelitski indeksi (NDCI kao zamjena za hlorofil, crvena refleksija kao zamjena za mutnoću, površina vode), ne laboratorijska mjerenja. Serije idu od 2019; posljednji build 2026-11-02.
+Vrijednosti iz skripti 10 do 16 su satelitski indeksi (NDCI kao zamjena za hlorofil, crvena refleksija kao zamjena za mutnoću, površina vode), ne laboratorijska mjerenja. Serije idu od 2019; posljednji build 2026-11-02.
+
+#### Službeni podaci o vodi (laboratorija i stanice)
+
+Od 2026-11-10 stranica Voda za svaku vodu prikazuje tri odvojena bloka: **Laboratorija** (stvarni podaci), **Uživo** (stvarni podaci, nekontrolisani; Open-Meteo je procjena modela) i **Satelit** (procjena). Blokovi se nikad ne spajaju u jednu ocjenu, službene ocjene se prepisuju doslovno, a riječi "bezbjedno" i "opasno" se ne koriste. Projektni partner je pitao JP Morsko dobro i ZHMS i oba su se saglasila da se njihovi podaci prikazuju preko našeg servera (vlasnik, 2026-11-10); zato pri izvoru piše "uz saglasnost".
+
+| Skripta | Ulaz | Izlaz | Datum podataka |
+|---|---|---|---|
+| `17_build_water_lab.py` | ZHMS, Godišnji izvještaj o stanju kvaliteta voda u Crnoj Gori u 2025. (PDF, 160 strana, objavljen 2026-04-06), u `raw/water/zhms/vode_2025.pdf`; `config/water_lab.json` (strane tabela, mjerna mjesta, koordinate iz Tabele 3.1.1a) | `web/public/data/water/lab_2025.json`: 49 mjernih mjesta, po parametru najmanja, srednja i najveća vrijednost 2025. i ocjena ZHMS (Pravilnik, Sl. list CG 25/2019), ukupna ocjena statusa (Tabela 5.3.1.1) | 4 serije uzorkovanja 2025, posljednja 04.11. do 16.12.2025 |
+| `18_build_water_bathing.py [--refresh]` | monitoring.morskodobro.me (javni JSON servisi stranice, sesija na crnogorskom, pauza 0,6 s između zahtjeva, keš u `raw/water/morskodobro`) | `bathing.json` (116 kupališta, ocjena po ispitivanju i za sezonu 2020-2026), `bathing_detail_<godina>.json` (uzorci tekuće godine: temperatura i salinitet mora, bilješke s terena) | 2026: 10 ispitivanja, posljednje 28. do 30.09.2026; 2015-2019 Morsko dobro na ovom servisu nema rezultata |
+| `19_build_water_live.py [--links-only]` | `config/water_stations.json`; ZHMS stranice automatskih hidroloških stanica (`aws-graph-h.php`) | `links.json` (koja mjerna mjesta, stanice i kupališta pripadaju kojoj vodi), `sources_official.json`, `hydro_live.json` (vodostaj i temperatura vode zadnjih 7 dana, snimak) | snimak 2026-11-10, većina stanica do 09.11.2026 23:00 |
+
+Napomene:
+
+- **Morsko dobro** objavljuje samo klasu (Odlična, Dobra, Zadovoljavajuća, Loša) po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19, usklađen s Direktivom 2006/7/EZ), ne i brojeve bakterija. Zato ih ni sajt ne prikazuje.
+- **ZHMS izvještaj** daje najmanju, srednju i najveću vrijednost godine, ne svaki uzorak. Za 10 prelaznih i priobalnih mjesta izvještaj ima i brojeve bakterija (E. coli, crijevne enterokoke, koliformne); skripta ih čuva u `lab_2025.json`, ali ih sajt po odluci vlasnika ne prikazuje (prikazuju se samo klase). Metali i pesticidi (Tabele 5.3.1.1b i 5.3.2.1.1c, oko 10 mjesta, jedno uzorkovanje) još nisu izvučeni. Izvještaj za 2024. ima iste tabele na drugim stranama (klase str. 108-112, vrijednosti 115-124); dodaje se novim blokom u `config/water_lab.json`.
+- Provjera izvlačenja: Ispod Vukovaca (Zeta) svih 25 vrijednosti i sve klase ručno upoređene sa str. 99, 106-108; Moračnik (Skadarsko jezero) vrijednosti i klase sa str. 103 i 115; ukupne ocjene Bojana, Ćehotina (ispod PPOV), Pivsko jezero i Tara (Mojkovac) sa str. 93. Skripta sama provjerava da svako mjesto ima vrijednosti i klase i staje ako nešto fali.
+- **ZHMS stanice** šalju nepotpun TLS lanac (nedostaje Let's Encrypt međusertifikat "YE2"). Skripta 19 NE isključuje provjeru sertifikata: dodaje zvanični međusertifikat i unakrsno potpisani korijen sa letsencrypt.org u certifi paket (`raw/water/certs`). Podaci su nekontrolisani; ZHMS: "Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti." Vremena na ZHMS stranici su lokalno vrijeme Crne Gore.
+- **Uživo** rade dva proxyja (Cloudflare Pages Functions): `/kupalista/{calendar,round,beach}` (keš 6 h u sezoni od 15.05. do 20.10., inače 7 dana, prošle godine 30 dana) i `/hidro/series?s=<šifra>` (keš 30 min). Kad proxy ne radi (u `npm run dev` ih nema, a Cloudflare možda odbije ZHMS-ov nepotpuni lanac), stranica koristi snimke iz skripti 18 i 19 i to piše uz podatak ("nije dostupno uživo, prikazan naš snimak od ..."). Snimci se osvježavaju samo ručnim pokretanjem skripti (nema rasporeda).
+- **Open-Meteo Marine** (temperatura površine mora, talasi) poziva se iz preglednika, bez ključa, CC BY 4.0, i označen je kao "procjena (model)".
+- Skripte 18 i 19 su osvježivači snimaka: za razliku od ostalih, namjerno pišu preko svojih izlaza.
+
+#### Copernicus: provjereno, još nije uključeno
+
+- **CLMS Lake Water Quality 100 m v2** (Sentinel-2, 10-dnevno, od 2024: mutnoća, hlorofil-a, suspendovane materije, rizik od cijanobakterija). Svako desetodnevlje je jedan globalni fajl (NetCDF oko 1,4 GB, COG oko 8,4 GB, `/eodata/CLMS/bio-geophysical/lake_water_quality/lwq-nrt_global_100m_10daily_v2/`). Pretraga kataloga je javna, ali je za preuzimanje potreban besplatan nalog na Copernicus Data Space Ecosystem (dataspace.copernicus.eu). Lista jezera se ne vidi bez preuzimanja; proizvod pokriva srednja i velika jezera iz GLWD-a, pa je vjerovatno samo Skadarsko (možda Pivsko) unutra. Ako vlasnik želi: napraviti CDSE nalog, u `.env` upisati `CDSE_S3_ACCESS_KEY` i `CDSE_S3_SECRET_KEY` (S3 ključevi se prave na eodata-s3keysmanager.dataspace.copernicus.eu), pa skripta može čitati samo isječak oko naših jezera. Ključevi samo na serveru ili na računaru autora, nikad u pregledniku. Dok toga nema, stranica ne prikazuje ništa iz ovog izvora.
+- **Copernicus Marine, ocean colour visoke rezolucije za Sredozemlje** (oko 100 m, hlorofil i mutnoća uz obalu): treba besplatan nalog na marine.copernicus.eu i alat `copernicusmarine` (`COPERNICUSMARINE_SERVICE_USERNAME`, `COPERNICUSMARINE_SERVICE_PASSWORD` u `.env`). Tačan proizvod i pokrivenost Jadrana još treba potvrditi prije ugradnje.
 
 ### GEO Savjetnik
 
