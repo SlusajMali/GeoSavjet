@@ -6,7 +6,7 @@ import type { BodyType, Confidence, Metric, Status } from "../analysis/waterstat
 export const DISCLAIMER =
   "Ovo su satelitski pokazatelji (Sentinel-2), a ne laboratorijska mjerenja. Ništa ovdje nije izjava o ispravnosti vode za piće ni za kupanje, to utvrđuju ovlaštene laboratorije i nadležne službe.";
 
-const MONTHS = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "august", "septembar", "oktobar", "novembar", "decembar"];
+const MONTHS = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"];
 export const monthName = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}.`;
 
 const SUBJECT: Record<Metric, string> = {

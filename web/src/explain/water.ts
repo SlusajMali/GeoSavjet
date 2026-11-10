@@ -8,7 +8,7 @@ import { MIN_BASELINE } from "../analysis/water";
 export const DISCLAIMER =
   "Ovo su satelitski pokazatelji (Sentinel-2), a ne laboratorijska mjerenja. Nije izjava o ispravnosti vode za piće ni za kupanje; to utvrđuju ovlaštene laboratorije i nadležne službe.";
 
-const MONTH_LOCATIVE = ["januaru", "februaru", "martu", "aprilu", "maju", "junu", "julu", "augustu", "septembru", "oktobru", "novembru", "decembru"];
+const MONTH_LOCATIVE = ["januaru", "februaru", "martu", "aprilu", "maju", "junu", "julu", "avgustu", "septembru", "oktobru", "novembru", "decembru"];
 
 const METRIC_TITLE: Record<Metric, string> = {
   ext: "Površina vode",

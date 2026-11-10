@@ -1,8 +1,9 @@
 """Build the Solarni potencijal files.
 
 Reads: terrain.tif and landcover.tif (100 m, EPSG:32634), climate (via geosavjet.layers), OSM extract (roads, power lines,
-settlements), geoBoundaries (23 opstine), data-prep/config/solar.json (fitted cloud parameters from 11_solar_calibrate.py).
-Writes (web/public/data/solar/; the folder is created, and existing files are never overwritten):
+settlements), the 25 OSM opštine (geosavjet.boundaries, from 17_location_boundaries.py; until 2026-11-10 the 23-unit
+geoBoundaries file), data-prep/config/solar.json (fitted cloud parameters from 11_solar_calibrate.py).
+Writes (web/public/data/solar/; the folder is created; existing files are only replaced when run with --overwrite):
   config.json          site-score weights and thresholds (the web app reads it)
   yield_100m.bin.gz    uint8 per 100 m cell: round((kWh per kWp per year - 600) / 4), 255 = no data (outside Montenegro)
   yield_meta.json      grid description for the file above
@@ -29,7 +30,9 @@ from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data-prep"))
-from geosavjet import layers, solar, solar_grid  # noqa: E402
+from geosavjet import boundaries, layers, solar, solar_grid  # noqa: E402
+
+OVERWRITE = "--overwrite" in sys.argv
 
 CFG = json.loads((ROOT / "data-prep" / "config" / "solar.json").read_text(encoding="utf-8"))
 OUT = ROOT / "web" / "public" / "data" / "solar"
@@ -42,7 +45,7 @@ FIELDS = ["id", "muni", "yieldAll", "shadeLossPct", "elevM", "eligibleHa", "yiel
 
 
 def write_new(path: Path, data: bytes) -> None:
-    if path.exists():
+    if path.exists() and not OVERWRITE:
         raise FileExistsError(f"{path} exists; nothing was overwritten. Ask Vasilije to remove it or choose another folder.")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
@@ -126,9 +129,9 @@ def main():
     row_lat = solar_grid.row_latitudes(transform, shape)
     p = CFG["model"]
 
-    names_by_slug = layers.municipality_slugs()
+    names_by_slug = boundaries.osm_slugs()
     slugs = list(names_by_slug)
-    masks = layers.municipality_masks(shape, transform)
+    masks = boundaries.osm_masks(shape, transform)
     muni = np.full(shape, -1, dtype="int16")
     for i, s in enumerate(slugs):
         muni[masks[s] & (muni < 0)] = i

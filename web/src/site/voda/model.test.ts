@@ -46,7 +46,7 @@ describe("labels", () => {
   it("formats months and numbers the Bosnian way", () => {
     expect(monthLabel("2026-09")).toBe("septembar 2026.");
     expect(monthLoc("2026-09")).toBe("septembru 2026.");
-    expect(monthLoc("2025-08")).toBe("augustu 2025.");
+    expect(monthLoc("2025-08")).toBe("avgustu 2025.");
     expect(fmt("ext", 7.9651)).toBe("7,97 km²");
     expect(fmt("ndci", -0.1134)).toBe("-0,113");
   });

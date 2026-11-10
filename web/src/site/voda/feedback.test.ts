@@ -27,7 +27,7 @@ describe("export", () => {
     const o = makeObservation(ok) as Observation;
     const t = exportText([o]);
     expect(t).toContain("DEMO");
-    expect(t).toContain("More: Budva, august 2026., pjena ili ulje na površini");
+    expect(t).toContain("More: Budva, avgust 2026., pjena ili ulje na površini");
     expect(mailtoHref([o]).startsWith("mailto:?subject=")).toBe(true);
   });
 });

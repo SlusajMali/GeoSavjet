@@ -2,9 +2,9 @@
 export type Region = "primorski" | "sredisnji" | "sjeverni";
 
 const COAST = new Set(["bar", "budva", "herceg_novi", "kotor", "tivat", "ulcinj"]);
-const CENTRE = new Set(["podgorica", "cetinje", "danilovgrad", "niksic"]);
+const CENTRE = new Set(["podgorica", "cetinje", "danilovgrad", "niksic", "tuzi", "zeta"]);
 
-/** Every other municipality of the 23 lies in the north. */
+/** Every other municipality of the 25 lies in the north. */
 export function regionOf(slug: string): Region {
   if (COAST.has(slug)) return "primorski";
   if (CENTRE.has(slug)) return "sredisnji";
