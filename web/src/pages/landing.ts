@@ -52,6 +52,9 @@ const buddy = createGeoBuddy({
   sec: "sec-agri",
   size: SIZE,
   sideScale: SIDE_SCALE,
+  // the bump is a small gag here (knock-back, squash, stars, see geo-buddy.ts "comic"); a pointer just drifting past does not count
+  comic: true,
+  bumpSpeed: 240,
   home: () => (spots ??= measureSpots()),
 });
 satEl.append(buddy.el);
@@ -60,7 +63,13 @@ satEl.append(buddy.el);
 document.querySelector(".hero")!.classList.add("in");
 
 // the black option band slides down when the choice screen is about half way up
-const onScroll = () => { if (at === null) shell.setLocked(opt.getBoundingClientRect().top < innerHeight * 0.55); };
+// The crop screen's edges are read here, once per scroll event, for GEO (it scrolls with the heading and leaves with the section)
+let optTop = 0, optBottom = innerHeight;
+const onScroll = () => {
+  const r = opt.getBoundingClientRect();
+  optTop = r.top; optBottom = r.bottom;
+  if (at === null) shell.setLocked(r.top < innerHeight * 0.55);
+};
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);
 onScroll();
@@ -148,19 +157,35 @@ tip.innerHTML = '<p class="geo-tip-b"></p>';
 document.body.append(tip);
 const tipText = tip.firstElementChild as HTMLElement;
 let mix = 0, wasFree = false, tipSide = "";
+// GEO belongs to the crop screen only (owner, 2026-11-10): when the section scrolls away towards the footer, or a crop was picked and
+// the page is leaving, GEO floats up a little and fades out (AWAY_S, ease-out); scrolling back to the crop screen brings it back
+// the same way. `away` 0..1 is that exit. Until it has gone GEO also scrolls with the heading, so it never sits over the footer.
+let away = 0;
+const AWAY_S = 0.45, AWAY_UP = 56;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 function onSatellite(pose: { px: number; py: number; k: number; vis: number }, dt: number) {
-  const goal = progress() >= 0.9 && !document.body.classList.contains("leaving") ? 1 : 0;
+  const goal = progress() >= 0.9 ? 1 : 0;
   if (goal && mix === 0) buddy.place(pose.px, pose.py); // leave from where the orbit had it
   mix = RM ? goal : Math.min(1, Math.max(0, mix + (goal ? dt : -dt) / FREE_S));
   const e = easeInOut(mix);
+  // gone once less than about 40 % of the window still shows the crop screen (the footer has taken the rest), or while leaving
+  const gone = document.body.classList.contains("leaving") || optBottom < innerHeight * 0.4;
+  away = Math.min(1, Math.max(0, away + (gone ? dt : -dt) / AWAY_S));
+  const ea = easeOut(away);
   const free = e > 0.5;
   if (free !== wasFree) { wasFree = free; satEl.classList.toggle("free", free); if (!free) hideTip(); }
-  if (mix > 0) buddy.step(dt, e > 0.6);
-  const x = pose.px + (buddy.x - pose.px) * e, y = pose.py + (buddy.y - pose.py) * e;
-  const k = pose.k + (buddy.scale - pose.k) * e, vis = pose.vis + (1 - pose.vis) * e;
-  satEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${k.toFixed(3)}) rotate(${(buddy.rot * e).toFixed(2)}deg)`;
+  if (tipOn && away > 0) hideTip();
+  // the pointer reaction is live only while GEO really sits at its spot (settled screen, not scrolled off, not leaving)
+  if (mix > 0) buddy.step(dt, e > 0.6 && away === 0 && Math.abs(Math.min(0, optTop)) < 40);
+  // scroll with the heading once the crop screen moves up past the top, then rise and fade (no rise under reduced motion)
+  const lift = (Math.min(0, optTop) - (RM ? 0 : AWAY_UP * ea)) * e;
+  const x = pose.px + (buddy.x - pose.px) * e, y = pose.py + (buddy.y - pose.py) * e + lift;
+  const k = pose.k + (buddy.scale - pose.k) * e, vis = (pose.vis + (1 - pose.vis) * e) * (1 - ea * e);
+  // the comic squash blends in with the free pose (orbit GEO is never squashed)
+  const kx = k * (1 + (buddy.sx - 1) * e), ky = k * (1 + (buddy.sy - 1) * e);
+  satEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(buddy.rot * e).toFixed(2)}deg) scale(${kx.toFixed(3)},${ky.toFixed(3)})`;
   satEl.style.opacity = vis < 0.004 ? "0" : vis.toFixed(3);
   buddy.look();
   if (tipOn) {
@@ -199,11 +224,11 @@ const loadBest = () =>
 let tipOn = false, tipFor: Element | null = null;
 function hideTip() { tipOn = false; tipFor = null; tip.classList.remove("on"); }
 async function showTip(a: HTMLAnchorElement) {
-  if (!wasFree) return;
+  if (!wasFree || away > 0) return;
   tipFor = a;
   const crop = new URL(a.href).searchParams.get("kultura");
   const table = await loadBest();
-  if (tipFor !== a || !crop || !wasFree) return; // the pointer moved on while the table loaded
+  if (tipFor !== a || !crop || !wasFree || away > 0) return; // the pointer moved on while the table loaded
   if (!table) { hideTip(); return; } // no data, no claim
   tipText.textContent = nextTip(table, crop);
   tipOn = true;
