@@ -52,3 +52,6 @@ design/previews/shots/
 # wrangler local secrets
 .dev.vars
 **/.dev.vars
+
+# local Cloudflare dev state
+web/.wrangler/

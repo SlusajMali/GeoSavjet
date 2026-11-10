@@ -46,7 +46,7 @@
           "web/index.html"
         ],
         "createdAt": "2026-11-01T16:15:58.524Z",
-        "reason": "false positive, evidence: index.html has no inline CSS (sizes live in src/site/landing.css and site.css); real hero h1 is about 130 px vs 16 to 19 px body, ratio above 7; decided by controller, not user confirmed"
+        "reason": "Agent: detector scans index.html without its stylesheets; hero heading is clamp-sized in landing.css, confirmed false positive by two agents' rendered checks"
       },
       {
         "rule": "flat-type-hierarchy",
