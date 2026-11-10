@@ -1,22 +1,23 @@
-// Poslovna lokacija: one composition (intro and controls, map, results, GEO), scoring in the browser with analysis/location.ts,
-// and a click anywhere on the map analyses that spot with analysis/spot.ts.
+// Poslovna lokacija: one composition (intro and controls, map, results, GEO). Scoring in the browser with analysis/location.ts
+// (round 7 method: hard rules, a measured number per type, comparison with the Montenegrin median); a click anywhere on the map
+// shows the result of the cell under it with analysis/spot.ts.
 import { cellToLatLng } from "h3-js";
 import {
-  topPlaces,
-  type FeatureCell, type FeatureSet, type LocationConfig, type Place, type ScoredCell,
+  ahpWeights, demandWeights, describe as describeCell,
+  type FeatureCell, type FeatureSet, type LocationConfig, type Place, type ScoredCell, type TopResult,
 } from "../../analysis/location";
-import { SPOT_RADII, analyseSpot, countInRing, nearestOf, normsOf, type Norm, type PointsData, type SpotRadius, type SpotResult } from "../../analysis/spot";
+import { SPOT_RADII, analyseSpot, countInRing, nearestOf, type PointsData, type SpotRadius, type SpotResult } from "../../analysis/spot";
 import {
-  CANNOT_SEE_GENERAL, EXPLAIN_BLOCK, LAYER_LABEL, SOURCES, SPOT, VIEW_LABEL, VIEW_NOTE, WEIGHT_NOTE,
-  cellsText, competitorsText, explainCell, numText, type ViewKey,
+  CANNOT_SEE_GENERAL, EXPLAIN_BLOCK, LAYER_LABEL, SOURCES, SPOT, VALUE_UNIT, VERDICT_TEXT, VIEW_LABEL, VIEW_NOTE,
+  cellsText, excludedText, explainCell, methodText, noGoodText, numText, valueText, type ViewKey,
 } from "../../explain/location-tool";
 import type { Boundaries } from "../../data/extras";
 import { COSTING_LABEL, SOURCES as API, google, isochrone, livePoints, routeTo, searchPlaces, type Costing } from "./api";
-import { loadConfig, loadFeatures, loadMunicipalities, loadPoints, loadRoads, type Points, type Roads } from "./data";
+import { loadBenchmarks, loadConfig, loadFeatures, loadMunicipalities, loadPoints, loadRoads, loadValidation, type Points, type Roads, type Validation } from "./data";
 import { mountGeoTeaser, type GeoTeaser } from "./geo-teaser";
 import { isStacked, mountComposition, type Layout } from "./layout";
-import { COLOUR, HexMap, type HexItem, type PointGroup } from "./map";
-import { RAMP, SCORE_EDGES, applyMultipliers, binOf, isNeutral, neutral, populationEdges, type Multipliers } from "./model";
+import { COLOUR, EXCLUDED_FILL, HexMap, type HexItem, type PointGroup } from "./map";
+import { EXCLUDED_BIN, RAMP, SCORE_EDGES, binOf, hexBin, populationEdges } from "./model";
 import type { BaseMode } from "./basemap";
 import { chip, renderSpot, type RouteView } from "./spotview";
 
@@ -45,15 +46,15 @@ function group(parent: HTMLElement, name: string, title: string, open: boolean):
 }
 
 type HexView = ViewKey | "off";
-const HEX_VIEWS: HexView[] = ["score", "demand", "competition", "people", "off"];
+const HEX_VIEWS: HexView[] = ["score", "value", "people", "off"];
 const HEX_LABEL: Record<HexView, string> = { ...VIEW_LABEL, off: "Bez šestouglova" };
 const RES_AREA = { 8: "oko 0,7 km² po ćeliji", 9: "oko 0,1 km² po ćeliji" } as const;
 const BASES: Array<{ k: BaseMode; label: string }> = [{ k: "streets", label: "Ulice" }, { k: "satellite", label: "Satelit" }, { k: "none", label: "Bez podloge" }];
-type TabKey = "slojevi" | "tezine";
-const TABS: Array<{ k: TabKey; label: string }> = [{ k: "slojevi", label: "Slojevi na karti" }, { k: "tezine", label: "Težine faktora" }];
+type TabKey = "slojevi" | "metod";
+const TABS: Array<{ k: TabKey; label: string }> = [{ k: "slojevi", label: "Slojevi na karti" }, { k: "metod", label: "Metod i provjera" }];
 
-interface Layers { comp: boolean; schools: boolean; transit: boolean; attr: boolean; roads: boolean }
-const defaultLayers = (): Layers => ({ comp: true, schools: false, transit: false, attr: false, roads: true });
+interface Layers { comp: boolean; schools: boolean; transit: boolean; roads: boolean }
+const defaultLayers = (): Layers => ({ comp: true, schools: false, transit: false, roads: true });
 
 interface State {
   type: string;
@@ -62,7 +63,6 @@ interface State {
   pendingSlug: string | null;
   fine: boolean;
   view: HexView;
-  mult: Multipliers;
   layers: Layers;
   base: BaseMode;
   radius: SpotRadius;
@@ -78,18 +78,17 @@ interface Current {
   byId: Map<string, FeatureCell>;
   scored: ScoredCell[];
   byScoredId: Map<string, ScoredCell>;
-  cfg: LocationConfig;
+  top: TopResult | null;
   places: Place[];
   muniName: string;
   res: 8 | 9;
-  noSignal: boolean;
   edges: number[];
-  norms: Map<number, Norm>;
-  scoresByMuni: Map<number, number[]>;
+  benchmark: number;
 }
 
 export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
-  const [cfg, boundaries] = await Promise.all([loadConfig(), loadMunicipalities()]);
+  const [cfg, boundaries, bench] = await Promise.all([loadConfig(), loadMunicipalities(), loadBenchmarks()]);
+  const validationP: Promise<Validation | null> = loadValidation().catch(() => null);
   const typeKeys = Object.keys(cfg.business_types);
   const q = new URLSearchParams(location.search);
   const slugs = boundaries.features.map((f) => f.properties.slug);
@@ -99,7 +98,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     type: type0, slug: slug0, pendingType: type0, pendingSlug: slug0,
     fine: q.get("mreza") !== "8",
     view: "score",
-    mult: neutral(cfg.business_types[type0]),
     layers: defaultLayers(),
     base: "streets",
     radius: 500,
@@ -122,7 +120,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     whole: $<HTMLButtonElement>("#pl-whole", root),
     bases: root.querySelectorAll<HTMLInputElement>('input[name="pl-base"]'),
     tabs: root.querySelectorAll<HTMLButtonElement>(".pl-tab"),
-    panes: { slojevi: $("#pl-tp-slojevi", root), tezine: $("#pl-tp-tezine", root) } as Record<TabKey, HTMLElement>,
+    panes: { slojevi: $("#pl-tp-slojevi", root), metod: $("#pl-tp-metod", root) } as Record<TabKey, HTMLElement>,
     spot: $("#pl-spot", root),
     hint: $("#pl-hint", root),
     mapp: $(".pl-mapp", root),
@@ -145,13 +143,13 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   const geo: GeoTeaser = mountGeoTeaser(ui.geo, () => ({
     municipality: cur?.muniName ?? "",
     type: baseType().label,
-    summary: cur?.places.map((p, i) => `${String.fromCharCode(65 + i)} ${p.score}`).join(", ") ?? "",
+    summary: cur?.places.map((p, i) => `${String.fromCharCode(65 + i)} ${p.score} (${valueText(baseType().model, p.value)})`).join(", ") ?? "",
   }));
 
   const map = new HexMap(ui.mapEl, boundaries, {
     onSpot: (lon, lat) => void analyse(lon, lat, null),
     onHover: (h) => {
-      hoverText = !h || !cur ? "" : state.view === "people" ? `${VIEW_LABEL.people}: ${numText(h.v, 0)}` : `${HEX_LABEL[state.view]}: ${h.v} od 100`;
+      hoverText = !h || !cur ? "" : h.r ? h.r : state.view === "people" ? `${VIEW_LABEL.people}: ${numText(h.v, 0)}` : state.view === "value" ? valueText(baseType().model, h.v) : `${HEX_LABEL[state.view]}: ${h.v} od 100`;
       const n = ui.legend.querySelector(".pl-hv");
       if (n) n.textContent = hoverText;
     },
@@ -160,8 +158,10 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   if (import.meta.env.DEV) (window as unknown as { __plmap: unknown }).__plmap = map.map;
 
   const baseType = () => cfg.business_types[state.type];
+  const benchOf = (k: string) => bench.types[k]?.median ?? 0;
   const effectiveRes = (): 8 | 9 => (state.slug && state.fine && (baseType().max_res ?? 9) === 9 ? 9 : 8);
   const letter = (rank: number) => String.fromCharCode(64 + rank);
+  const pharmacyNote = () => ("pharmacy" in baseType().competitors ? cfg.pharmacy_min_distance.note : null);
 
   // ---------- controls ----------
   function syncControls() {
@@ -175,11 +175,9 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       i.checked = Number(i.value) === effectiveRes();
     });
     const note = root.querySelector("#pl-resnote");
-    if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : !canFine ? "Za ovaj tip je krug prevelik za finu mrežu, pa ostaje gruba." : "Fina mreža se računa samo za jednu opštinu.";
+    if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : "Fina mreža se računa samo za jednu opštinu.";
     root.querySelectorAll<HTMLInputElement>('input[name="pl-view"]').forEach((i) => (i.checked = i.value === state.view));
-    const reset = root.querySelector<HTMLButtonElement>("#pl-reset");
-    if (reset) reset.disabled = isNeutral(state.mult);
-    ui.howT.textContent = `Brojimo ljude i mjesta koja ih privlače u krugu od ${numText(baseType().radius_m, 0)} m, oduzmemo upisane konkurente i svedemo na skalu od 0 do 100 unutar opštine. Plava crta ispod mjesta je potražnja, bijela je konkurencija. Težine su privremene, čeka potvrdu stručnjaka. Udaljenost je vazdušna, ne po putu.`;
+    ui.howT.textContent = methodText(baseType());
     const url = new URL(location.href);
     url.searchParams.set("tip", state.type);
     url.searchParams.set("opstina", state.slug ?? "");
@@ -206,57 +204,71 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     }),
   );
 
-  function buildWeights() {
+  /** "Metod i provjera": the parameters of the chosen type, its weights, its rules with how many cells each removes here, and the check against reality. */
+  async function buildMethod() {
     const t = baseType();
-    const box = ui.panes.tezine;
+    const box = ui.panes.metod;
     box.replaceChildren();
-    const dh = el("div", "pl-dh");
-    dh.append(chip("demo"), el("span", "pl-hint", WEIGHT_NOTE));
-    box.append(dh);
-    // the group below is filled with the sliders; the first one starts open, the rest on a click
-    const row = (group: "pop" | "lambda" | "attractors" | "competitors", key: string, label: string, base: number, fmt: (v: number) => string, max = 250) => {
-      const wrap = el("div", "pl-w");
-      const head = el("div", "pl-wh");
-      const name = el("label", "", label);
-      const id = `pl-w-${group}-${key}`;
-      name.htmlFor = id;
-      const val = el("span", "mono");
-      head.append(name, val);
-      const input = el("input");
-      input.type = "range"; input.id = id; input.min = "0"; input.max = String(max); input.step = "10";
-      const get = () => (group === "pop" || group === "lambda" ? state.mult[group] : state.mult[group][key]);
-      const paint = () => {
-        input.value = String(Math.round(get() * 100));
-        input.style.setProperty("--p", `${(Number(input.value) / max) * 100}%`);
-        const m = get();
-        val.textContent = m === 1 ? fmt(base) : `${fmt(base * m)} (privremeno ${fmt(base)})`;
-        wrap.classList.toggle("changed", m !== 1);
-      };
-      input.addEventListener("input", () => {
-        const v = Number(input.value) / 100;
-        if (group === "pop" || group === "lambda") state.mult[group] = v; else state.mult[group][key] = v;
-        paint();
-        const reset = root.querySelector<HTMLButtonElement>("#pl-reset");
-        if (reset) reset.disabled = isNeutral(state.mult);
-        scheduleRecompute();
-      });
-      wrap.append(head, input);
-      paint();
-      return wrap;
-    };
-    const demand = group(box, "pl-w", "Potražnja", true);
-    demand.append(row("pop", "pop", "Stanovnici u krugu", t.pop, (v) => `${numText(v, 2)} po stanovniku`));
-    for (const k of Object.keys(t.attractors)) demand.append(row("attractors", k, LAYER_LABEL[k] ?? k, t.attractors[k], (v) => `${numText(v, 0)} ljudi po mjestu`, 300));
-    const comp = group(box, "pl-w", "Konkurencija", false);
-    for (const k of Object.keys(t.competitors)) comp.append(row("competitors", k, LAYER_LABEL[k] ?? k, t.competitors[k], (v) => `težina ${numText(v, 2)}`));
-    comp.append(row("lambda", "lambda", "Koliko konkurencija umanjuje ocjenu", t.lambda, (v) => numText(v, 2)));
-    const reset = el("button", "btn ghost pl-reset", "Vrati početne težine");
-    reset.id = "pl-reset"; reset.type = "button"; reset.disabled = isNeutral(state.mult);
-    reset.addEventListener("click", () => { state.mult = neutral(baseType()); buildWeights(); void recompute(); });
-    box.append(reset);
+    const g1 = group(box, "pl-m", "Kako se računa", true);
+    const mt = el("div", "pl-mt");
+    mt.append(el("p", "", methodText(t)));
+    const b = bench.types[state.type];
+    if (b) {
+      const p = el("p");
+      p.append(document.createTextNode(`Prosjek za poređenje (50 bodova): ${valueText(t.model, b.median)}. To je medijana postojećih mjesta u Crnoj Gori, izmjereno ih je ${numText(b.n, 0)}. `), chip("procjena"));
+      mt.append(p);
+    }
+    const note = pharmacyNote();
+    if (note) mt.append(el("p", "pl-hint", note));
+    g1.append(mt);
+
+    const w = demandWeights(t);
+    if (Object.keys(w).length > 1) {
+      const g2 = group(box, "pl-m", "Težine izvora kupaca", false);
+      const tb = el("table");
+      tb.innerHTML = "<thead><tr><th>Izvor</th><th>Težina</th><th>Podatak</th></tr></thead>";
+      const body = el("tbody");
+      for (const [k, v] of Object.entries(w).sort((a, b2) => b2[1] - a[1])) {
+        const tr = el("tr");
+        tr.append(el("td", "", cfg.demand_components[k]?.label ?? k), el("td", "mono", `${Math.round(v * 100)} %`), el("td", "dim", cfg.demand_components[k]?.data ?? ""));
+        body.append(tr);
+      }
+      tb.append(body);
+      const a = t.ahp ? ahpWeights(t.ahp.matrix) : null;
+      g2.append(tb, el("p", "pl-hint", a ? `AHP poređenje u parovima (Saaty), omjer dosljednosti CR = ${numText(a.cr, 3)}, prihvaćeno jer je ispod 0,10. Matricu je složio autor iz literature; zamijeniće je procjena praktičara.` : "Fiksna težina."));
+    }
+
+    const g3 = group(box, "pl-m", "Pravila koja isključuju mjesto", false);
+    const counts = new Map<string, number>();
+    for (const s of cur?.scored ?? []) for (const id of s.excluded) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const ul = el("ul", "pl-mt");
+    for (const id of t.rules) {
+      const li = el("li");
+      li.append(document.createTextNode(cfg.rules[id]?.reason ?? id), el("span", "mono dim", ` ${cur ? cellsText(counts.get(id) ?? 0) : ""} ovdje`));
+      ul.append(li);
+    }
+    if ("pharmacy" in t.competitors) ul.append(el("li", "dim", cfg.pharmacy_min_distance.enabled ? cfg.pharmacy_min_distance.reason : "Minimalna udaljenost od druge apoteke: isključeno, jer pravilo u Crnoj Gori nismo našli."));
+    g3.append(ul);
+
+    const v = await validationP;
+    const vt = v?.types[state.type] as Record<string, unknown> | undefined;
+    if (vt && box.isConnected) {
+      const g4 = group(box, "pl-m", "Kako smo provjerili", false);
+      const mv = el("div", "pl-mt");
+      if (t.model === "coverage") {
+        mv.append(el("p", "", `Danas ${numText(Math.round(Number(vt.covered_share) * 100), 0)} % djece od 6 do 14 godina u Crnoj Gori živi do 4 km od osnovne škole (${numText(Number(vt.primary_schools), 0)} škola u OpenStreetMap-u). Prosječna škola ima oko ${numText(Number(vt.median_children_per_school), 0)} djece u tom krugu.`));
+      } else {
+        const hit = Math.round(Number(vt.hit_rate_top20) * 100);
+        mv.append(el("p", "", `Broj postojećih mjesta iz OpenStreetMap-a u provjeri: ${numText(Number(vt.places), 0)}. Svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo mjesto, i ${hit} % njih je palo u najboljih 20 % šestouglova svoje opštine, a slučajni izbor bi dao 20 %.${Number(vt.excluded_by_rules) ? ` Mjesta u šestouglu koji pravila isključuju računaju se kao promašaj, takvih je ${numText(Number(vt.excluded_by_rules), 0)}.` : ""}`));
+      }
+      mv.append(el("p", "pl-hint",
+        t.model === "coverage" ? "U Plužinama, Šavniku i Žabljaku OpenStreetMap skoro nema ucrtanih osnovnih škola, pa tamo karta pokazuje više djece bez škole nego što ih zaista ima."
+        : t.model === "reach" ? "Za dostavnu bazu ova provjera ne govori mnogo: postojeće pošte i kurirske službe su u centrima gradova, đe pravila za kamione namjerno ne puštaju."
+        : "Provjera koristi OpenStreetMap: mjesto koje postoji je preživjelo, ali ne znamo koliko zarađuje."));
+      g4.append(mv);
+    }
   }
 
-  const attrCats = () => { const t = baseType(); return Object.keys(t.attractors).filter((c) => !(c in t.competitors) && c !== "school" && c !== "transit"); };
   const countOf = (cats: string[]) => (points ? cats.reduce((s, c) => s + (points!.points[c]?.length ?? 0), 0) : null);
 
   function buildLayers() {
@@ -268,7 +280,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
 
     left.append(el("h4", "", "Šta boji šestouglove"));
     const hv = el("div", "pl-radios");
-    for (const v of HEX_LABEL ? HEX_VIEWS : []) {
+    for (const v of HEX_VIEWS) {
       const lab = el("label", "pl-chk");
       const inp = el("input"); inp.type = "radio"; inp.name = "pl-view"; inp.value = v; inp.checked = v === state.view;
       inp.addEventListener("change", () => { if (inp.checked) { state.view = v; paintHexes(); } });
@@ -301,15 +313,14 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       lab.append(inp, s, el("span", "", text), n);
       right.append(lab);
     };
-    item("comp", `Konkurenti: ${Object.keys(t.competitors).map((c) => (LAYER_LABEL[c] ?? c).toLowerCase()).join(", ")}`, Object.keys(t.competitors), (i) => { i.style.background = COLOUR.ink; i.classList.add("big"); });
-    if (!(("school") in t.competitors)) item("schools", LAYER_LABEL.school, ["school"], (i) => { i.style.background = COLOUR.green; });
-    if (!(("transit") in t.competitors)) item("transit", LAYER_LABEL.transit, ["transit"], (i) => { i.classList.add("ring"); i.style.borderColor = COLOUR.sand; });
-    if (attrCats().length) item("attr", `Privlačnici: ${attrCats().map((c) => (LAYER_LABEL[c] ?? c).toLowerCase()).join(", ")}`, attrCats(), (i) => { i.style.background = COLOUR.sky; });
+    item("comp", `Postojeći: ${Object.keys(t.competitors).map((c) => (LAYER_LABEL[c] ?? c).toLowerCase()).join(", ")}`, Object.keys(t.competitors), (i) => { i.style.background = COLOUR.ink; i.classList.add("big"); });
+    if (!("primary_school" in t.competitors)) item("schools", LAYER_LABEL.school, ["school"], (i) => { i.style.background = COLOUR.green; });
+    item("transit", LAYER_LABEL.transit, ["transit"], (i) => { i.classList.add("ring"); i.style.borderColor = COLOUR.sand; });
     item("roads", "Glavni putevi", null, (i) => i.classList.add("line"));
     const sv = group(box, "pl-l", "Servisi uživo", false);
     sv.classList.add("pl-svc");
     const list = el("ul");
-    for (const [name, what, ok] of [[API.photon, "pretraga adrese i mjesta", true], [API.overpass, "mjesta oko tačke koju kliknete, i izvan naših fajlova", true], [API.valhalla, "put i izohrone pješice ili automobilom", true], [API.google, "ključ nije podešen, doći će preko servera", false]] as const) {
+    for (const [name, what, ok] of [[API.photon, "pretraga adrese i mjesta", true], [API.overpass, "mjesta oko tačke koju kliknete, i izvan naših fajlova", true], [API.valhalla, "put i izohrone, samo da potvrde izabrano mjesto", true], [API.google, "ključ nije podešen, doći će preko servera", false]] as const) {
       const li = el("li");
       li.append(el("span", "", `${name}: ${what}`), ok ? chip("stvarni podaci") : el("span", "chip demo", "uskoro"));
       list.append(li);
@@ -318,13 +329,11 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   }
 
   function pointGroups(): PointGroup[] {
-    const t = baseType();
-    const comp = Object.keys(t.competitors);
+    const comp = Object.keys(baseType().competitors);
     const g: PointGroup[] = [];
     if (state.layers.comp) for (const c of comp) g.push({ cat: c, colour: COLOUR.ink, big: true });
-    if (state.layers.schools && !comp.includes("school")) g.push({ cat: "school", colour: COLOUR.green, big: false });
-    if (state.layers.transit && !comp.includes("transit")) g.push({ cat: "transit", colour: COLOUR.sand, big: false, ring: true });
-    if (state.layers.attr) for (const c of attrCats()) g.push({ cat: c, colour: COLOUR.sky, big: false });
+    if (state.layers.schools && !comp.includes("primary_school")) g.push({ cat: "school", colour: COLOUR.green, big: false });
+    if (state.layers.transit) g.push({ cat: "transit", colour: COLOUR.sand, big: false, ring: true });
     return g;
   }
   function applyPoints() { map.setPointGroups(pointGroups()); }
@@ -339,7 +348,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   ui.muni.addEventListener("change", () => { state.pendingSlug = ui.muni.value || null; ui.go.classList.add("dirty"); });
   ui.go.addEventListener("click", commit);
   ui.whole.addEventListener("click", () => fitBox(map.municipalityBox(state.slug)));
-
 
   // ---------- search an address or a place (Photon) ----------
   let qTimer = 0, qCtl: AbortController | null = null, hitIdx = -1;
@@ -398,18 +406,14 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     state.type = state.pendingType;
     state.slug = state.pendingSlug;
     if (changedType) {
-      state.mult = neutral(baseType());
       state.layers = defaultLayers();
-      buildWeights(); buildLayers(); applyPoints(); map.setRoadsVisible(true);
+      buildLayers(); applyPoints(); map.setRoadsVisible(true);
     }
     clearSelection();
     void refresh(true);
   }
 
   // ---------- computing ----------
-  let timer = 0;
-  function scheduleRecompute() { clearTimeout(timer); timer = window.setTimeout(() => void recompute(), 70); }
-
   async function refresh(fit: boolean) {
     const my = ++seq;
     syncControls();
@@ -418,7 +422,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     try {
       const fs = await loadFeatures(effectiveRes(), state.slug);
       if (my !== seq) return;
-      cur = { fs, key: fs.res === 9 ? `r9:${state.slug}` : "r8", byId: new Map(fs.cells.map((c) => [c.id, c])), scored: [], byScoredId: new Map(), cfg, places: [], muniName: "", res: fs.res, noSignal: false, edges: SCORE_EDGES, norms: new Map(), scoresByMuni: new Map() };
+      cur = { fs, key: fs.res === 9 ? `r9:${state.slug}` : "r8", byId: new Map(fs.cells.map((c) => [c.id, c])), scored: [], byScoredId: new Map(), top: null, places: [], muniName: "", res: fs.res, edges: SCORE_EDGES, benchmark: benchOf(state.type) };
       await map.ready;
       map.focusMunicipality(state.slug);
       await recompute();
@@ -433,43 +437,48 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   async function recompute(): Promise<void> {
     if (!cur) return;
     const my = ++rseq;
-    const t0 = performance.now();
     const typeKey = state.type;
-    const t = applyMultipliers(baseType(), state.mult);
-    const cfg2: LocationConfig = { ...cfg, business_types: { ...cfg.business_types, [typeKey]: t } };
     const { fs, key } = cur;
-    const muni = state.slug ? fs.municipalities.indexOf(muniNameOf(state.slug)) : -1;
+    const muni = state.slug ? fs.slugs.indexOf(state.slug) : -1;
+    const benchmark = benchOf(typeKey);
     ui.sum.classList.add("busy");
+    ui.sum.textContent = "Računam...";
     let result: Awaited<ReturnType<typeof scorer.score>>;
     try {
-      result = await scorer.score(key, fs, typeKey, cfg2, muni, (d, n) => { if (my === rseq) ui.sum.textContent = `Računam opštinu ${d} od ${n}...`; });
+      result = await scorer.score(key, fs, typeKey, cfg, muni, benchmark, (d, n) => { if (my === rseq) ui.sum.textContent = `Računam opštinu ${d} od ${n}...`; });
     } catch (e) {
       if (my === rseq) { ui.sum.classList.remove("busy"); ui.sum.classList.add("err"); ui.sum.textContent = e instanceof Error ? e.message : "Račun nije uspio."; }
       return;
     }
     if (!result || my !== rseq || !cur) return;
     ui.sum.classList.remove("busy");
-    const { scored, places } = result;
-    const noSignal = scored.length === 0 || Math.max(...scored.map((s) => s.score)) === 0;
-    const { norms, scoresByMuni } = normsOf(scored);
-    Object.assign(cur, { scored, cfg: cfg2, places, noSignal, muniName: muni >= 0 ? fs.municipalities[muni] : "Crna Gora", byScoredId: new Map(scored.map((s) => [s.id, s])), norms, scoresByMuni });
+    const { scored, top } = result;
+    Object.assign(cur, { scored, top, places: top?.places ?? [], benchmark, muniName: muni >= 0 ? fs.municipalities[muni] : "Crna Gora", byScoredId: new Map(scored.map((s) => [s.id, s])) });
     paintHexes();
-    map.setPins(places.map((p, i) => ({ lon: p.lon, lat: p.lat, rank: i + 1 })), (r) => selectPlace(r));
-    renderSummary(performance.now() - t0);
+    map.setPins(cur.places.map((p, i) => ({ lon: p.lon, lat: p.lat, rank: i + 1 })), (r) => selectPlace(r));
+    renderSummary();
     renderTop();
-    geo.setTopic(places.length > 1 ? `Pitajte GEO-a zašto je A ispred B` : "Pitajte GEO-a o ovoj ocjeni");
-    if (sel) void analyse(sel.lon, sel.lat, sel.rank && places[sel.rank - 1] ? sel.rank : null, true);
+    void buildMethod();
+    geo.setTopic(cur.places.length > 1 ? `Pitajte GEO-a zašto je A ispred B` : "Pitajte GEO-a o ovom rezultatu");
+    if (sel) void analyse(sel.lon, sel.lat, sel.rank && cur.places[sel.rank - 1] ? sel.rank : null, true);
+  }
+
+  function reasonOf(s: ScoredCell): string {
+    return excludedText(s.excluded, cfg.rules, cfg.pharmacy_min_distance.reason);
   }
 
   function paintHexes() {
     if (!cur) return;
     const { scored, byId } = cur;
     const view = state.view === "off" ? "score" : state.view;
-    const value = (s: ScoredCell): number =>
-      view === "score" ? s.score : view === "demand" ? Math.round(s.demand * 100) : view === "competition" ? Math.round(s.competition * 100) : byId.get(s.id)?.pop ?? 0;
+    const value = (s: ScoredCell): number => (view === "score" ? s.score : view === "value" ? Math.round(s.value) : Math.round(byId.get(s.id)?.pop ?? 0));
     const vals = scored.map(value);
-    cur.edges = view === "people" ? populationEdges(vals) : SCORE_EDGES;
-    const items: HexItem[] = scored.map((s, i) => ({ id: s.id, v: view === "people" ? Math.round(vals[i]) : vals[i], b: binOf(vals[i], cur!.edges) }));
+    cur.edges = view === "score" ? SCORE_EDGES : populationEdges(scored.filter((s) => view === "people" || !s.excluded.length).map(value));
+    const items: HexItem[] = scored.map((s, i) => ({
+      id: s.id, v: vals[i],
+      b: view === "people" ? binOf(vals[i], cur!.edges) : hexBin(s, vals[i], cur!.edges),
+      r: view === "people" || !s.excluded.length ? "" : reasonOf(s),
+    }));
     map.setHexes(items);
     map.setHexesVisible(state.view !== "off");
     renderLegend();
@@ -480,7 +489,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     if (!cur) return;
     const whole = map.municipalityBox(state.slug);
     const wide = whole[2] - whole[0];
-    const good = cur.scored.filter((s) => s.score >= 50 && !cur!.noSignal);
+    const good = cur.scored.filter((s) => s.score >= SCORE_EDGES[1]);
     if (!state.slug || wide < 0.22 || good.length < 3) return fitBox(whole);
     let w = 180, s2 = 90, e = -180, n = -90;
     for (const g of good) {
@@ -489,10 +498,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     }
     const padX = Math.max(0.012, (e - w) * 0.25), padY = Math.max(0.01, (n - s2) * 0.25);
     fitBox([w - padX, s2 - padY, e + padX, n + padY]);
-  }
-
-  function muniNameOf(slug: string): string {
-    return boundaries.features.find((f) => f.properties.slug === slug)?.properties.name ?? "";
   }
 
   // ---------- selection: a top place or any clicked spot ----------
@@ -522,8 +527,8 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   function placeFor(id: string): Place | null {
     if (!cur) return null;
     const s = cur.byScoredId.get(id);
-    if (!s) return null;
-    return cur.places.find((p) => p.id === id) ?? topPlaces([s], cur.fs, cur.cfg, state.type, 1)[0] ?? null;
+    if (!s || s.excluded.length) return null;
+    return cur.places.find((p) => p.id === id) ?? describeCell(s, cur.fs, cfg, state.type, cur.benchmark);
   }
 
   const PREPARED = "OpenStreetMap, pripremljeni fajl od 29. oktobra 2026";
@@ -535,10 +540,11 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   function paintSpot() {
     if (!cur || !ctx) return;
     const c = ctx;
-    const t = cur.cfg.business_types[state.type];
-    const res: SpotResult = analyseSpot({ fs: cur.fs, byId: cur.byId, type: t, points: c.pts, roads: roads, lon: c.lon, lat: c.lat, radius: state.radius, norms: cur.norms, scoresByMuni: cur.scoresByMuni });
+    const t = baseType();
+    const res: SpotResult = analyseSpot({ fs: cur.fs, byId: cur.byId, type: t, points: c.pts, roads: roads, lon: c.lon, lat: c.lat, radius: state.radius, scored: cur.byScoredId });
     const place = placeFor(res.cellId);
     const muniName = res.muni !== null ? cur.fs.municipalities[res.muni] : "";
+    const sc = cur.byScoredId.get(res.cellId);
     const ex = place ? explainCell(place, state.type, t, muniName, c.rank) : null;
     ui.spot.hidden = false;
     renderSpot(ui.spot, {
@@ -548,8 +554,12 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       type: t,
       places: cur.places.map((p, i) => ({ letter: letter(i + 1), score: p.score })),
       rank: c.rank,
-      confidence: ex ? ex.confidence : null,
-      cannotSee: ex ? ex.cannotSee.slice(0, 4) : CANNOT_SEE_GENERAL.slice(0, 4),
+      explanation: ex,
+      components: place?.breakdown.components ?? [],
+      benchmark: cur.benchmark,
+      excludedText: sc ? reasonOf(sc) : "",
+      note: pharmacyNote(),
+      cannotSee: ex ? ex.cannotSee : CANNOT_SEE_GENERAL,
       extras: !!c.pts,
       countsSource: c.countsSource,
       liveNote: c.liveNote,
@@ -584,7 +594,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     ctx.liveNote = "Provjeravam uživo u OpenStreetMap-u (Overpass), do tada su prikazani pripremljeni podaci.";
     paintSpot();
     livePending = spotKey;
-    const t = cur.cfg.business_types[state.type];
+    const t = baseType();
     const cats = [...new Set([...Object.keys(t.competitors), "school", "transit"])];
     const live = await livePoints(cfg.categories, cats, lon, lat, 800);
     if (livePending === spotKey) livePending = null;
@@ -600,8 +610,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     state.costing = costing;
     c.route = { costing, state: "loading", source: API.valhalla };
     paintSpot();
-    const t = cur.cfg.business_types[state.type];
-    const compCats = Object.keys(t.competitors);
+    const compCats = Object.keys(baseType().competitors);
     const pts = c.pts;
     const nearest = pts ? nearestOf(pts, compCats, c.lon, c.lat) : null;
     const [iso, rt] = await Promise.all([isochrone(c.lon, c.lat, costing), nearest ? routeTo([c.lon, c.lat], [nearest.lon, nearest.lat], costing) : Promise.resolve(null)]);
@@ -618,36 +627,45 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   }
 
   // ---------- results list, summary, legend ----------
+  function nearName(id: string): string | null {
+    if (!cur) return null;
+    const n = cur.fs.names[id];
+    if (!n) return null;
+    for (const k of ["attraction", "workplace", "university", "school", "supermarket", "clinic", "transit"]) if (n[k]?.[0]) return n[k][0];
+    return Object.values(n).find((x) => x.length)?.[0] ?? null;
+  }
+
   function renderTop() {
     if (!cur) return;
     ui.top.replaceChildren();
+    const t = baseType();
     if (!state.slug) {
-      ui.top.append(el("p", "pl-hint", "Ocjene su relativne unutar opštine, pa je najbolja tri mjesta moguće naći samo kad izaberete opštinu. Kliknite na kartu da analizirate bilo koju tačku."));
+      ui.top.append(el("p", "pl-hint", "Karta poredi svaki šestougao s prosjekom postojećih mjesta u Crnoj Gori, a tri najbolja mjesta tražimo kad izaberete opštinu. Kliknite na kartu da vidite bilo koju tačku."));
       return;
     }
-    if (cur.noSignal) {
-      ui.top.append(el("p", "pl-hint", cur.scored.length ? "Sa ovim težinama nijedna ćelija nema potražnju veću od konkurencije." : "U ovoj opštini nema upisanih mjesta ni stanovnika u mreži, pa nema šta da se ocijeni."));
+    const top = cur.top;
+    if (!top || top.noGood) {
+      ui.top.append(el("p", "pl-hint", noGoodText(t.label, t.model, cur.muniName, top?.best?.value ?? null, cur.benchmark)));
       return;
     }
-    const t = cur.cfg.business_types[state.type];
     const ol = el("ol", "pl-places");
     cur.places.forEach((p, i) => {
       const b = el("button", "pl-place");
       b.type = "button";
-      const near = t.attractors ? Object.keys(t.attractors).map((c) => p.breakdown.attractors.find((a) => a.category === c)?.names[0]).find(Boolean) : undefined;
       b.append(el("span", "pl-rk", letter(i + 1)));
       const sc = el("span", "pl-sc");
       sc.append(el("b", "", String(p.score)), el("small", "", "/100"));
       b.append(sc);
       const info = el("span", "pl-pi");
+      const near = nearName(p.id);
       info.append(
         el("b", "", near ? `U blizini: ${near}` : `${cur!.muniName}, mjesto ${letter(i + 1)}`),
-        el("span", "", `oko ${numText(Math.round(p.breakdown.peopleInCatchment / 10) * 10, 0)} ljudi u krugu, ${p.breakdown.competitors.count === 0 ? "bez upisanih konkurenata" : competitorsText(p.breakdown.competitors.count)}`),
+        el("span", "", `${valueText(t.model, p.value)}, ${VERDICT_TEXT[p.breakdown.verdict]}`),
       );
       const bars = el("span", "pl-mini");
-      const d = el("i", "d"); d.style.setProperty("--w", String(Math.max(0.03, p.demand)));
-      const c = el("i", "c"); c.style.setProperty("--w", String(Math.max(0.03, p.competition)));
-      bars.append(d, c);
+      const d = el("i", "d"); d.style.setProperty("--w", String(Math.max(0.03, Math.min(1, p.ratio / 2))));
+      bars.append(d);
+      bars.title = `${Math.round(p.ratio * 100)} % prosjeka postojećih u Crnoj Gori`;
       info.append(bars);
       b.append(info);
       b.addEventListener("click", () => selectPlace(i + 1));
@@ -656,15 +674,16 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       ol.append(li);
     });
     ui.top.append(ol);
-    if (cur.places.length < 3) ui.top.append(el("p", "pl-hint", "Manje od tri mjesta ima dovoljan razmak jedno od drugog."));
+    if (cur.places.length < 3) ui.top.append(el("p", "pl-hint", "Manje od tri mjesta dostiže prosjek i ima dovoljan razmak jedno od drugog."));
     if (sel?.rank) ui.top.querySelectorAll("button")[sel.rank - 1]?.setAttribute("aria-current", "true");
   }
 
-  function renderSummary(_ms: number) {
+  function renderSummary() {
     if (!cur) return;
     const t = baseType();
     const where = state.slug ? cur.muniName : "Crna Gora";
-    ui.sum.replaceChildren(document.createTextNode(`${t.label}, ${where}, ${cellsText(cur.scored.length)}, H3 ${cur.res}`));
+    const ex = cur.scored.filter((s) => s.excluded.length).length;
+    ui.sum.replaceChildren(document.createTextNode(`${t.label}, ${where}, ${cellsText(cur.scored.length)}, od toga ${numText(ex, 0)} isključeno pravilima, H3 ${cur.res}`));
     ui.sum.setAttribute("aria-live", "polite");
   }
 
@@ -675,15 +694,10 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     if (!view) { ui.legend.hidden = true; return; }
     ui.legend.hidden = false;
     const head = el("div", "pl-lh");
-    head.append(el("b", "", VIEW_LABEL[view]), chip("procjena"));
-    const hv = el("span", "mono pl-hv", hoverText);
-    head.append(hv);
+    head.append(el("b", "", view === "value" ? `${VIEW_LABEL.value}: ${VALUE_UNIT[baseType().model]}` : VIEW_LABEL[view]), chip("procjena"));
+    head.append(el("span", "mono pl-hv", hoverText));
     const e = cur.edges;
-    const fmt = (i: number): string => {
-      const lo = i === 0 ? 0 : e[i - 1];
-      if (i === 4) return `${numText(lo, 0)}+`;
-      return i === 0 ? "0" : numText(lo, 0);
-    };
+    const fmt = (i: number): string => (i === 0 ? "0" : i === 4 ? `${numText(e[3], 0)}+` : numText(e[i - 1], 0));
     const ramp = el("ol", "pl-ramp");
     for (let i = 0; i < 5; i++) {
       const li = el("li");
@@ -691,16 +705,22 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       li.append(sw, el("span", "mono", fmt(i)));
       ramp.append(li);
     }
+    if (view !== "people") {
+      const li = el("li");
+      const sw = el("i"); sw.style.background = EXCLUDED_FILL;
+      li.append(sw, el("span", "mono", "isključeno"));
+      ramp.append(li);
+    }
     ui.legend.append(head, ramp, el("p", "pl-note", VIEW_NOTE[view]));
+    void EXCLUDED_BIN;
   }
 
   // ---------- start ----------
-  buildWeights();
   buildLayers();
   showTab("slojevi");
   clearSelection();
   ui.mid.addEventListener("click", () => { const c = map.map.getCenter(); void analyse(c.lng, c.lat, null); });
-  renderExplain($("#pl-expl"));
+  renderExplain($("#pl-expl"), validationP);
   ui.credit.textContent = map.baseCredit;
   await refresh(true);
 
@@ -734,7 +754,7 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
     <div class="pl-pan pl-intro" data-shape="intro">
       <div class="pl-in">
         <h1><span>A đe otvoriti</span> <span class="bl">svoj posao?</span></h1>
-        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokazuje gdje je više mušterija, a manje konkurencije.</p>
+        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokazuje koliko bi kupaca mjesto imalo u poređenju s postojećim lokalima u Crnoj Gori.</p>
         <fieldset class="pl-types"><legend class="sr">Vrsta posla</legend>
           ${typeKeys.map((k) => `<label class="opt"><input type="radio" name="pl-type" value="${k}"><span>${cfg.business_types[k].label}</span></label>`).join("")}
         </fieldset>
@@ -852,12 +872,24 @@ function scrollReveal(root: HTMLElement) {
   update();
 }
 
-function renderExplain(root: HTMLElement) {
+/** One sentence per type with the leave-one-out result, for the "Kako smo provjerili" block. */
+function checkText(v: Validation | null): string {
+  if (!v) return "Provjera na postojećim mjestima se nije učitala.";
+  const parts: string[] = [];
+  for (const [k, label] of [["apoteka", "apoteka"], ["market", "marketa"], ["kafic", "kafića"], ["restoran", "restorana"]] as const) {
+    const t = v.types[k];
+    if (t) parts.push(`${Math.round(Number(t.hit_rate_top20) * 100)} % ${label}`);
+  }
+  return `Svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. U najboljih 20 % šestouglova svoje opštine palo je ${parts.join(", ")}, a slučajni izbor bi dao 20 %. Za dostavnu bazu ova provjera ne govori mnogo, jer su postojeće pošte u centrima gradova, đe pravila za kamione ne puštaju.`;
+}
+
+function renderExplain(root: HTMLElement, validationP: Promise<Validation | null>) {
   root.innerHTML = `
     <div class="pl-eh" data-io><h2><span class="ln"><span>Šta stoji</span></span><span class="ln"><span class="bl" style="--d:110ms">iza ocjene.</span></span></h2></div>
     <div class="pl-ec">
-      <p class="pl-asof mono dim" id="pl-asof">Podaci od: OpenStreetMap preuzet 29. oktobra 2026, WorldPop 2020.</p>
+      <p class="pl-asof mono dim" id="pl-asof">Podaci od: OpenStreetMap preuzet 29. oktobra 2026, popis 2023 (MONSTAT), GHSL 2020.</p>
       ${EXPLAIN_BLOCK.map((b) => `<div><h3>${b.h}</h3><p>${b.p}</p></div>`).join("")}
+      <div><h3>Kako smo provjerili</h3><p id="pl-check">Učitavam provjeru...</p></div>
       <div><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
       <div><h3>Izvori</h3>
         <table class="pl-src"><tbody>${SOURCES.map((s) => `<tr><td>${s.what}</td><td class="mono dim">${s.source}</td><td><span class="chip ${s.label === "stvarni podaci" ? "real" : s.label === "procjena" ? "est" : "demo"}">${s.label}</span></td></tr>`).join("")}</tbody></table>
@@ -865,7 +897,9 @@ function renderExplain(root: HTMLElement) {
     </div>`;
   void dataDate().then((d) => {
     const n = root.querySelector("#pl-asof");
-    if (n) n.textContent = `Podaci od: OpenStreetMap preuzet ${d}, WorldPop 2020.`;
+    if (n) n.textContent = `Podaci od: OpenStreetMap preuzet ${d}, popis 2023 (MONSTAT), GHSL 2020.`;
   });
-  scrollReveal(root);
+  // the check text arrives before the reveal splits words, so it is set synchronously when ready, else replaced once
+  const check = root.querySelector<HTMLElement>("#pl-check")!;
+  void validationP.then((v) => { check.textContent = checkText(v); scrollReveal(root); });
 }

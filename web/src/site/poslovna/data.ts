@@ -1,7 +1,6 @@
 // Loads the Poslovna lokacija data files from public/data (all static, no API, no keys).
-import type { FeatureSet, LocationConfig } from "../../analysis/location";
-import { loadBoundaries, type Boundaries } from "../../data/extras";
-import { decodeFeatureSet, type RawFeatures } from "./model";
+import { decodeFeatures, type FeatureSet, type LocationConfig, type RawFeatures } from "../../analysis/location";
+import type { Boundaries } from "../../data/extras";
 
 const url = (file: string) => `${import.meta.env.BASE_URL}data/location/${file}`;
 
@@ -33,13 +32,19 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return p;
 }
 
+export interface Benchmarks { built: string; types: Record<string, { median: number; n: number; unit: string; model: string }> }
+export interface Validation { built: string; types: Record<string, Record<string, unknown>> }
+
 export const loadConfig = () => once("config", () => getJson<LocationConfig>("config.json"));
-export const loadMunicipalities = (): Promise<Boundaries> => once("boundaries", loadBoundaries);
+/** The 25 current opštine (OpenStreetMap), not the older 23-unit file the other pages use. */
+export const loadMunicipalities = (): Promise<Boundaries> => once("boundaries", () => getJson<Boundaries>("municipalities.json"));
+export const loadBenchmarks = () => once("benchmarks", () => getJson<Benchmarks>("benchmarks.json"));
+export const loadValidation = () => once("validation", () => getJson<Validation>("validation.json"));
 export const loadPoints = () => once("points", () => getJson<Points>("points.json"));
 export const loadRoads = () => once("roads", () => getJson<Roads>("roads.json"));
 
-/** Res 8 is one file for the whole country, res 9 is one file per opština (with a 4 km buffer of neighbours). */
+/** Res 8 is one file for the whole country, res 9 is one file per opština (with about 4 km of neighbouring cells). */
 export function loadFeatures(res: 8 | 9, slug: string | null): Promise<FeatureSet> {
-  if (res === 9 && slug) return once(`r9:${slug}`, async () => decodeFeatureSet(await getJson<RawFeatures>(`features_r9/${slug}.json`)));
-  return once("r8", async () => decodeFeatureSet(await getJson<RawFeatures>("features_r8.json")));
+  if (res === 9 && slug) return once(`r9:${slug}`, async () => decodeFeatures(await getJson<RawFeatures>(`features_r9/${slug}.json`)));
+  return once("r8", async () => decodeFeatures(await getJson<RawFeatures>("features_r8.json")));
 }

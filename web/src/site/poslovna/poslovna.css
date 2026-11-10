@@ -336,3 +336,16 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
   .pl-ec .pl-src td{display:block;border:0;padding:0}
 }
 @media (prefers-reduced-motion:reduce){.pl-wd,.pl-rv{opacity:1!important;transform:none!important;transition:none!important}.pl-spotcard:not([hidden]){animation:none}.pl-track i,.opt span,.pl-place,.pl-pin,.pl-pan{transition:none!important}.pl-pan{opacity:1;transform:none}}
+
+/* round 7: excluded cells, measured result, median tick, method tab (structure only, existing colour tokens) */
+.pl-track{position:relative}
+.pl-tick{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);text-decoration:none}
+.pl-excl{font-size:14px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+.pl-lead2{font-size:14.5px;line-height:1.5;margin:4px 0 10px;overflow-wrap:anywhere}
+.pl-line{display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.pl-note2{margin-top:10px}
+.pl-mt{display:grid;gap:12px;font-size:13.5px;line-height:1.5}
+.pl-mt table{width:100%;border-collapse:collapse}
+.pl-mt td,.pl-mt th{text-align:left;padding:4px 6px 4px 0;vertical-align:top;font-weight:400}
+.pl-mt th{color:var(--muted);font-size:12px}
+.pl-place .pl-vd{font-size:12px;color:var(--muted)}

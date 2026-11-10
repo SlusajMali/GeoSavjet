@@ -1,10 +1,10 @@
 import { UNITS, cellToLatLng, getHexagonAreaAvg, gridDisk, latLngToCell } from "h3-js";
-import { catchmentRings, cellSpacingM, type BusinessType, type FeatureCell, type FeatureSet } from "./location";
+import { cellSpacingM, type BusinessType, type FeatureCell, type FeatureSet, type ScoredCell } from "./location";
 
 /**
  * Poslovna lokacija: analysis of ONE spot the visitor clicks on the map.
- * Counts real mapped places inside a circle (300, 500 or 800 m, straight line) and estimates the score at that exact point with the same
- * formula as the hex grid (demand minus lambda x competition, normalised by the municipality maxima). No DOM, no fetch.
+ * Counts real mapped places inside a circle (300, 500 or 800 m, straight line) and reports the result of the H3 cell under the
+ * click (hard rules, measured number, score against the Montenegrin median). No DOM, no fetch.
  */
 
 export type LonLat = [number, number];
@@ -30,15 +30,16 @@ export interface SpotResult {
   schools: CountResult;
   transit: CountResult;
   roads: { km: number; nearestM: number | null };
-  /** 0..100 on the same scale as the hex grid, null when the municipality has no scored cells */
+  /** 0..100 on the same scale as the hex grid (50 = Montenegrin median), null when the cell was not scored */
   score: number | null;
-  demand: number | null;
-  competition: number | null;
-  /** share of the scored cells of the municipality that this spot beats, 0..1 */
+  /** the measured number of the cell (customers, resident-equivalents or children), null when not scored */
+  value: number | null;
+  ratio: number | null;
+  /** ids of the hard rules the cell fails */
+  excluded: string[];
+  /** share of the eligible cells of the opština that this cell beats, 0..1 */
   beats: number | null;
 }
-
-export interface Norm { dMax: number; cMax: number }
 
 export function haversineM(a: LonLat, b: LonLat): number {
   const p = Math.PI / 180;
@@ -159,37 +160,6 @@ export function roadAccess(roads: RoadsData, lon: number, lat: number, radius: n
   return { km: inside / 1000, nearestM: Number.isFinite(nearest) && nearest < reach ? Math.round(nearest) : null };
 }
 
-/** Demand and competition at one point, the continuous twin of scoreMunicipality: the same weights, but distance from the point itself. */
-export function rawAt(fs: FeatureSet, byId: Map<string, FeatureCell>, t: BusinessType, lon: number, lat: number): { demandRaw: number; competitionRaw: number } {
-  const centre = latLngToCell(lat, lon, fs.res);
-  const k = catchmentRings(t.radius_m, fs.res);
-  const spacing = cellSpacingM(fs.res);
-  const reach = spacing * (k + 1);
-  let dem = 0, comp = 0;
-  for (const id of gridDisk(centre, k + 1)) {
-    const c = byId.get(id);
-    if (!c) continue;
-    const [la, lo] = cellToLatLng(id);
-    const w = 1 - haversineM([lon, lat], [lo, la]) / reach;
-    if (w <= 0) continue;
-    let d = c.pop * t.pop;
-    for (const [cat, eq] of Object.entries(t.attractors)) {
-      const i = fs.categories.indexOf(cat);
-      if (i >= 0) d += c.cnt[i] * eq;
-    }
-    let u = 0;
-    for (const [cat, wt] of Object.entries(t.competitors)) {
-      const i = fs.categories.indexOf(cat);
-      if (i >= 0) u += c.cnt[i] * wt;
-    }
-    dem += w * d;
-    comp += w * u;
-  }
-  const own = byId.get(centre);
-  if (t.road_bonus && own) dem *= 1 + t.road_bonus * Math.min(1, own.roadKm / (fs.res === 8 ? 1 : 0.3));
-  return { demandRaw: dem, competitionRaw: comp };
-}
-
 export interface SpotArgs {
   fs: FeatureSet;
   byId: Map<string, FeatureCell>;
@@ -199,10 +169,8 @@ export interface SpotArgs {
   lon: number;
   lat: number;
   radius: number;
-  /** maxima of the municipality's scored cells, keyed by municipality index */
-  norms: Map<number, Norm>;
-  /** scores of all scored cells of each municipality, to say how many this spot beats */
-  scoresByMuni: Map<number, number[]>;
+  /** the scored cells of the current result, by H3 id */
+  scored: Map<string, ScoredCell>;
 }
 
 const EMPTY: CountResult = { count: 0, nearestM: null, names: [] };
@@ -216,15 +184,16 @@ export function analyseSpot(a: SpotArgs): SpotResult {
   const pts = a.points;
   const competitors = pts ? countWithin(pts, compCats, lon, lat, radius) : EMPTY;
   const byCategory = pts ? compCats.map((category) => ({ category, count: countWithin(pts, [category], lon, lat, radius, 0).count })) : [];
-  let score: number | null = null, demand: number | null = null, competition: number | null = null, beats: number | null = null;
-  const norm = muni !== null ? a.norms.get(muni) : undefined;
-  if (norm && cell) {
-    const r = rawAt(fs, byId, type, lon, lat);
-    demand = norm.dMax > 0 ? Math.min(1, r.demandRaw / norm.dMax) : 0;
-    competition = norm.cMax > 0 ? Math.min(1, r.competitionRaw / norm.cMax) : 0;
-    score = Math.max(0, Math.min(100, Math.round(100 * (demand - type.lambda * competition))));
-    const all = a.scoresByMuni.get(muni!) ?? [];
-    beats = all.length ? all.filter((s) => s < score!).length / all.length : null;
+  const sc = a.scored.get(cellId);
+  let beats: number | null = null;
+  if (sc && !sc.excluded.length) {
+    let n = 0, below = 0;
+    for (const o of a.scored.values()) {
+      if (o.muni !== sc.muni || o.excluded.length) continue;
+      n++;
+      if (o.value < sc.value) below++;
+    }
+    beats = n ? below / n : null;
   }
   return {
     lon, lat, radius, cellId, muni,
@@ -233,22 +202,10 @@ export function analyseSpot(a: SpotArgs): SpotResult {
     schools: pts ? countWithin(pts, ["school"], lon, lat, radius) : EMPTY,
     transit: pts ? countWithin(pts, ["transit"], lon, lat, radius) : EMPTY,
     roads: a.roads ? roadAccess(a.roads, lon, lat, radius) : { km: 0, nearestM: null },
-    score, demand, competition, beats,
+    score: sc ? sc.score : null,
+    value: sc && !sc.excluded.length ? sc.value : null,
+    ratio: sc && !sc.excluded.length ? sc.ratio : null,
+    excluded: sc ? sc.excluded : [],
+    beats,
   };
-}
-
-/** Maxima per municipality from scored cells, the normalisers for `analyseSpot`. */
-export function normsOf(scored: Array<{ muni: number; demandRaw: number; competitionRaw: number; score: number }>): { norms: Map<number, Norm>; scoresByMuni: Map<number, number[]> } {
-  const norms = new Map<number, Norm>();
-  const scoresByMuni = new Map<number, number[]>();
-  for (const s of scored) {
-    const n = norms.get(s.muni) ?? { dMax: 0, cMax: 0 };
-    n.dMax = Math.max(n.dMax, s.demandRaw);
-    n.cMax = Math.max(n.cMax, s.competitionRaw);
-    norms.set(s.muni, n);
-    const list = scoresByMuni.get(s.muni) ?? [];
-    list.push(s.score);
-    scoresByMuni.set(s.muni, list);
-  }
-  return { norms, scoresByMuni };
 }

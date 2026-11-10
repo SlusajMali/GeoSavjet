@@ -1,10 +1,11 @@
 // Main-thread side of the scoring worker. Falls back to scoring in the page when workers are not available.
-import { scoreMunicipality, topPlaces, type FeatureSet, type LocationConfig, type Place, type ScoredCell } from "../../analysis/location";
+import type { FeatureSet, LocationConfig, ScoredCell, TopResult } from "../../analysis/location";
+import { scoreAll } from "./runscore";
 import type { InMsg, OutMsg } from "./score.worker";
 
 export interface ScoreResult {
   scored: ScoredCell[];
-  places: Place[];
+  top: TopResult | null;
 }
 
 export class Scorer {
@@ -31,19 +32,17 @@ export class Scorer {
     this.waiting.delete(m.id);
     // an older request that was overtaken inside the worker never answers, so settle it as stale
     for (const [id, o] of this.waiting) if (id < m.id) { o.res(null); this.waiting.delete(id); }
-    if (m.kind === "done") w.res({ scored: m.scored, places: m.places });
+    if (m.kind === "done") w.res({ scored: m.scored, top: m.top });
     else w.rej(new Error(m.message));
   }
 
   /** Resolves with null when a newer request replaced this one. */
-  async score(key: string, fs: FeatureSet, typeKey: string, cfg: LocationConfig, muni: number, progress?: (done: number, total: number) => void): Promise<ScoreResult | null> {
+  async score(key: string, fs: FeatureSet, typeKey: string, cfg: LocationConfig, muni: number, benchmark: number, progress?: (done: number, total: number) => void): Promise<ScoreResult | null> {
     const id = ++this.nextId;
     if (!this.worker) {
       await new Promise((r) => setTimeout(r, 0));
       if (id !== this.nextId) return null;
-      const scored = muni >= 0 ? scoreMunicipality(fs, cfg, typeKey, muni) : fs.municipalities.flatMap((_, i) => scoreMunicipality(fs, cfg, typeKey, i));
-      const signal = scored.length > 0 && Math.max(...scored.map((s) => s.score)) > 0;
-      return { scored, places: muni >= 0 && signal ? topPlaces(scored, fs, cfg, typeKey, 3) : [] };
+      return scoreAll(fs, cfg, typeKey, muni, benchmark, progress);
     }
     if (!this.loaded.includes(key)) {
       this.worker.postMessage({ kind: "load", key, fs } satisfies InMsg);
@@ -52,7 +51,7 @@ export class Scorer {
     }
     return new Promise((res, rej) => {
       this.waiting.set(id, { res, rej, progress });
-      this.worker!.postMessage({ kind: "score", id, key, typeKey, cfg, muni } satisfies InMsg);
+      this.worker!.postMessage({ kind: "score", id, key, typeKey, cfg, muni, benchmark } satisfies InMsg);
     });
   }
 }

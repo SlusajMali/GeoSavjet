@@ -1,21 +1,24 @@
 import { gridDisk, latLngToCell, cellToLatLng } from "h3-js";
 import { describe, expect, it } from "vitest";
-import { scoreMunicipality, type FeatureSet, type LocationConfig } from "./location";
-import { analyseSpot, circleOverlap, countInRing, countWithin, nearestOf, pointInRing, haversineM, normsOf, peopleWithin, roadAccess, type PointsData, type RoadsData } from "./spot";
+import { decodeFeatures, scoreMunicipality, type BusinessType, type LocationConfig } from "./location";
+import { analyseSpot, circleOverlap, countInRing, countWithin, nearestOf, pointInRing, haversineM, peopleWithin, roadAccess, type PointsData, type RoadsData } from "./spot";
 
 const CATS = ["cafe", "restaurant", "school", "transit", "university"];
-const type = { label: "Kafić", radius_m: 500, lambda: 0.6, pop: 1, attractors: { university: 300 }, competitors: { cafe: 1 } };
-const cfg: LocationConfig = { categories: {}, business_types: { kafic: type } };
+const type: BusinessType = { label: "Kafić", model: "huff", beta: 2, reach_m: 1600, competitors: { cafe: 1 }, rules: ["land_half"], demand: { residents: 1 } };
+const cfg: LocationConfig = {
+  categories: {}, demand_components: {}, rules: { land_half: { reason: "voda", any: [{ field: "land", min: 0.5 }] } },
+  pharmacy_min_distance: { enabled: false, min_m: 400, reason: "", note: "" }, business_types: { kafic: type }, sources: {},
+};
 const home = latLngToCell(42.44, 19.26, 9);
 const [hLat, hLon] = cellToLatLng(home);
+const wet = gridDisk(home, 1).find((c) => c !== home)!;
 
-const fs: FeatureSet = {
-  res: 9,
-  categories: CATS,
-  municipalities: ["Test"],
-  cells: gridDisk(home, 6).map((id) => ({ id, muni: 0, pop: id === home ? 600 : 50, cnt: CATS.map(() => 0), roadKm: 0 })),
+const fs = decodeFeatures({
+  res: 9, categories: CATS, fields: ["land"], municipalities: ["Test"], slugs: ["test"], census2023: [0],
+  muniTotals: [{ pop: 0, kids: 0, cnt: CATS.map(() => 0) }],
+  cells: gridDisk(home, 6).map((id) => [id, 0, id === home ? 600 : 50, 0, CATS.map((_, i) => (id === home && i === 0 ? 3 : 0)), [id === wet ? 0.1 : 1]]),
   names: {},
-};
+});
 const byId = new Map(fs.cells.map((c) => [c.id, c]));
 const points: PointsData = {
   categories: CATS,
@@ -73,25 +76,24 @@ describe("peopleWithin", () => {
 });
 
 describe("analyseSpot", () => {
-  const withCafe: FeatureSet = { ...fs, cells: fs.cells.map((c) => ({ ...c, cnt: c.id === home ? [3, 0, 0, 0, 0] : c.cnt })) };
-  const scored = scoreMunicipality(withCafe, cfg, "kafic", 0);
-  const { norms, scoresByMuni } = normsOf(scored);
-  const run = (lon: number, lat: number, radius = 500) =>
-    analyseSpot({ fs: withCafe, byId: new Map(withCafe.cells.map((c) => [c.id, c])), type, points, roads: null, lon, lat, radius, norms, scoresByMuni });
+  const scored = scoreMunicipality(fs, cfg, "kafic", 0, 1000);
+  const byScored = new Map(scored.map((x) => [x.id, x]));
+  const run = (lon: number, lat: number, radius = 500) => analyseSpot({ fs, byId, type, points, roads: null, lon, lat, radius, scored: byScored });
 
-  it("scores a spot on the same 0..100 scale and tells how many cells it beats", () => {
+  it("uses the score of the cell under the click and tells how many cells it beats", () => {
     const r = run(hLon, hLat);
-    expect(r.score).not.toBeNull();
-    expect(r.score!).toBeGreaterThanOrEqual(0);
-    expect(r.score!).toBeLessThanOrEqual(100);
+    expect(r.score).toBe(byScored.get(home)!.score);
+    expect(r.value).toBeCloseTo(byScored.get(home)!.value, 6);
+    expect(r.excluded).toEqual([]);
     expect(r.beats).not.toBeNull();
     expect(r.competitors.count).toBe(2);
     expect(r.schools.count).toBe(1);
   });
-  it("matches the cell score at the cell centre within a few points", () => {
-    const own = scored.find((s) => s.id === home)!;
-    const r = run(hLon, hLat);
-    expect(Math.abs(r.score! - own.score)).toBeLessThanOrEqual(12);
+  it("names the rule when the clicked cell is excluded", () => {
+    const [la, lo] = cellToLatLng(wet);
+    const r = run(lo, la);
+    expect(r.excluded).toEqual(["land_half"]);
+    expect(r.score).toBe(0);
   });
   it("gives no score outside the loaded data instead of inventing one", () => {
     const r = run(10, 40);

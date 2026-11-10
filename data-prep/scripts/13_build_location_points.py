@@ -8,6 +8,7 @@ Nothing is scored here. Source and licence: OpenStreetMap contributors, ODbL (se
 """
 import json
 import os
+import re
 from pathlib import Path
 
 import osmium
@@ -24,15 +25,20 @@ ROAD_CLASSES = ["motorway", "trunk", "primary", "secondary", "tertiary"]
 
 
 def categories_of(tags):
+    """Same rules as 09_build_location_features.py: keys starting with "_" are options (`_exclude_name` = regex on the name)."""
     found = []
     for cat, rules in CONFIG["categories"].items():
+        excl = rules.get("_exclude_name")
         for key, values in rules.items():
-            v = tags.get(key)
-            if v is None:
+            if key.startswith("_"):
                 continue
-            if "*" in values or v in values:
-                found.append(cat)
-                break
+            v = tags.get(key)
+            if v is None or not ("*" in values or v in values):
+                continue
+            if excl and re.search(excl, tags.get("name") or ""):
+                continue
+            found.append(cat)
+            break
     return found
 
 
@@ -67,7 +73,8 @@ def main():
     (OUT / "sources.json").write_text(json.dumps({
         "points.json": "OpenStreetMap contributors via Geofabrik montenegro-latest.osm.pbf (downloaded 2026-10-29), ODbL",
         "roads.json": "OpenStreetMap contributors via Geofabrik montenegro-latest.osm.pbf, ODbL; highway motorway, trunk, primary, secondary, tertiary, simplified 0.00008 deg",
-        "features_r8.json / features_r9": "OSM places and roads counted per H3 cell, WorldPop 2020 population (CC BY 4.0)",
+        "features_r8.json / features_r9": "OSM places, buildings, landuse, roads counted per H3 cell; population MONSTAT Popis 2023 per opština (data.gov.me, CC BY) spread by GHSL GHS-BUILT-V R2023A 2020 residential volume (EU JRC, CC BY 4.0); children by WorldPop 2020 age structures (CC BY 4.0); land, tree and built shares ESA WorldCover 2021; slope Copernicus DEM GLO-30; drive times on the OSM road network with OSRM car-profile speeds",
+        "municipalities.json": "25 opština, OpenStreetMap admin_level=6 (ODbL), extract 2026-10-29",
         "live_services (called from the browser, not stored)": {
             "OpenFreeMap vector tiles": "https://openfreemap.org, OpenMapTiles schema, data OpenStreetMap contributors, ODbL; free, no key",
             "EOX Sentinel-2 cloudless satellite tiles": "https://s2maps.eu, contains modified Copernicus Sentinel data, CC BY-NC 4.0 (non-commercial; check before any commercial use)",
@@ -76,7 +83,7 @@ def main():
             "Valhalla routing (FOSSGIS)": "https://valhalla1.openstreetmap.de, OpenStreetMap data ODbL; free fair-use, no key",
             "Google Places": "not used; needs a key, only through a future server-side proxy",
         },
-        "built_by": "data-prep/scripts/13_build_location_points.py and 09_build_location_features.py",
+        "built_by": "data-prep/scripts/13_build_location_points.py, 17_location_boundaries.py, 18_export_ghsl_volume.py, 09_build_location_features.py (+ location_network.py), 20_validate_location.ts",
     }, indent=1), encoding="utf-8")
     for c in CATS:
         print(c, len(points[c]))

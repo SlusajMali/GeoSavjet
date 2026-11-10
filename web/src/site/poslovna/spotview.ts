@@ -1,7 +1,8 @@
-// DOM for the "Izabrano mjesto" panel. Pure rendering of a SpotResult: no map, no fetch. Every number carries its label.
-import type { BusinessType } from "../../analysis/location";
+// DOM for the "Izabrano mjesto" panel. Pure rendering of a SpotResult and its explanation: no map, no fetch. Every number carries its label.
+import type { BusinessType, ComponentShare } from "../../analysis/location";
 import { SPOT_RADII, type SpotRadius, type SpotResult } from "../../analysis/spot";
-import { LAYER_LABEL, SPOT, beatsText, competitorsText, distText, gapText, numText, percentText } from "../../explain/location-tool";
+import type { PlaceExplanation } from "../../explain/location";
+import { LAYER_LABEL, SPOT, VERDICT_TEXT, beatsText, competitorsText, gapText, nearText, numText, valueText } from "../../explain/location-tool";
 
 export type Label = "stvarni podaci" | "procjena" | "demo";
 
@@ -24,7 +25,16 @@ export interface SpotView {
   /** the three best places, to compare against, as letter and score */
   places: Array<{ letter: string; score: number }>;
   rank: number | null;
-  confidence: string | null;
+  /** the template explanation of the cell under the click (null when the cell was not scored or is excluded) */
+  explanation: PlaceExplanation | null;
+  /** demand sources with their weights, for the small chart (huff and reach types) */
+  components: ComponentShare[];
+  /** Montenegrin median of the type (50 points) */
+  benchmark: number;
+  /** "Isključeno: ..." when a hard rule removes the cell */
+  excludedText: string;
+  /** a type-specific note that must be shown (the pharmacy distance rule) */
+  note: string | null;
   cannotSee: string[];
   /** points and roads are loaded */
   extras: boolean;
@@ -59,8 +69,10 @@ function row(label: string, value: string, note: string, tag: Label): HTMLElemen
   return r;
 }
 
-function bar(label: string, f: number, note: string, cls = ""): HTMLElement {
+/** One horizontal bar: label left, value right, a thin track under them. `tick` (0..1) draws a reference mark. */
+function bar(label: string, f: number, note: string, cls = "", tick: number | null = null, title = ""): HTMLElement {
   const r = el("div", `pl-bar2 ${cls}`.trim());
+  if (title) r.title = title;
   const l = el("div", "pl-bl");
   l.append(el("span", "", label), el("span", "mono", note));
   const track = el("div", "pl-track");
@@ -68,6 +80,12 @@ function bar(label: string, f: number, note: string, cls = ""): HTMLElement {
   fill.style.transform = "scaleX(0)";
   fill.dataset.t = `scaleX(${Math.max(0.02, Math.min(1, f))})`;
   track.append(fill);
+  if (tick !== null) {
+    const t = el("s", "pl-tick");
+    t.style.left = `${Math.min(100, Math.max(0, tick * 100))}%`;
+    t.setAttribute("aria-hidden", "true");
+    track.append(t);
+  }
   r.append(l, track);
   return r;
 }
@@ -90,17 +108,14 @@ function renderRoute(rt: RouteView, h: SpotHandlers): HTMLElement {
   }
   box.append(seg);
   if (rt.state === "idle") {
-    box.append(el("p", "pl-hint", "Izaberite način kretanja da vidite izohrone na karti i stvarno vrijeme do najbližeg konkurenta."));
+    box.append(el("p", "pl-hint", "Izaberite način kretanja da vidite izohrone na karti i stvarno vrijeme do najbližeg konkurenta. Ovo samo potvrđuje izabrano mjesto, ocjena se ne mijenja."));
   } else if (rt.state === "loading") {
     box.append(el("p", "pl-hint", "Računam put..."));
   } else if (rt.state === "fail") {
-    box.append(el("p", "pl-hint", `Put se nije izračunao, ${rt.reason ?? "servis nije dostupan"}. Vazdušna udaljenost iznad i dalje važi.`));
+    box.append(el("p", "pl-hint", `Put se nije izračunao, ${rt.reason ?? "servis nije dostupan"}. Rezultat iznad i dalje važi.`));
   } else {
     const t = COSTING_TEXT[rt.costing];
-    if (rt.nearest) {
-      const r = row("Najbliži konkurent", `${numText(Math.max(1, Math.round(rt.nearest.minutes)), 0)} min ${t}`, `${numText(rt.nearest.km, 1)} km po putu${rt.nearest.name ? `, ${rt.nearest.name}` : ""}`, "stvarni podaci");
-      box.append(r);
-    }
+    if (rt.nearest) box.append(row("Najbliži konkurent", `${numText(Math.max(1, Math.round(rt.nearest.minutes)), 0)} min ${t}`, `${numText(rt.nearest.km, 1)} km po putu${rt.nearest.name ? `, ${rt.nearest.name}` : ""}`, "stvarni podaci"));
     if (rt.inside) {
       const i = rt.inside;
       box.append(row(`U krugu od ${i.minutes} min ${t}`, competitorsText(i.competitors), `škola i vrtića ${i.schools}, stajališta ${i.transit}`, "stvarni podaci"));
@@ -120,7 +135,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
   titles.append(el("h3", "", v.title), el("span", "mono dim", v.muniName || "izvan učitanih podataka"));
   const seg = el("div", "pl-seg", "");
   seg.setAttribute("role", "radiogroup");
-  seg.setAttribute("aria-label", "Poluprečnik kruga");
+  seg.setAttribute("aria-label", "Poluprečnik kruga za brojanje mjesta");
   for (const rad of SPOT_RADII) {
     const b = el("button", "pl-rad", `${rad} m`);
     b.type = "button";
@@ -132,43 +147,76 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
   head.append(titles, seg);
   box.append(head);
 
-  // score and the comparison with the top three
+  // score, verdict and the comparison with the top three
   const sc = el("div", "pl-scorebox");
-  if (r.score !== null) {
+  if (r.score === null) {
+    sc.append(el("p", "pl-hint", SPOT.noScore));
+  } else if (r.excluded.length) {
+    sc.append(el("p", "pl-excl", v.excludedText));
+  } else {
     const big = el("div", "pl-big");
     big.append(el("b", "", String(r.score)), el("small", "", "/100"));
     const side = el("div", "pl-sside");
-    side.append(chip("procjena"));
-    if (r.beats !== null) side.append(el("span", "", beatsText(r.beats)));
+    const ratio = r.ratio ?? 0;
+    side.append(el("span", "", `Izračunato: ${valueText(v.type.model, r.value ?? 0)}, ${VERDICT_TEXT[ratio >= 1.15 ? "iznad" : ratio >= 0.85 ? "oko" : "ispod"]}`), chip("procjena"));
+    if (r.beats !== null) side.append(el("span", "dim", beatsText(r.beats)));
     const best = v.places[0];
     if (best && v.rank !== 1) side.append(el("span", "dim", gapText(best.letter, best.score, r.score)));
     sc.append(big, side);
-  } else {
-    sc.append(el("p", "pl-hint", SPOT.noScore));
   }
   box.append(sc);
 
-  if (r.score !== null && v.places.length) {
+  if (r.score !== null && !r.excluded.length && v.benchmark > 0) {
+    // bullet bar: this cell's number against the Montenegrin median (the tick at the middle = 50 points)
     const cmp = el("div", "pl-cmp");
-    const items = [...v.places.map((p) => ({ k: `Mjesto ${p.letter}`, s: p.score, me: v.rank !== null && p.letter === String.fromCharCode(64 + v.rank) })), ...(v.rank === null ? [{ k: "Ova tačka", s: r.score, me: true }] : [])];
-    for (const it of items) cmp.append(bar(it.k, it.s / 100, String(it.s), it.me ? "me" : ""));
+    const val = r.value ?? 0;
+    cmp.append(bar("Ovo mjesto prema prosjeku u Crnoj Gori", val / (2 * v.benchmark), `${numText(Math.round(r.ratio! * 100), 0)} % medijane`, "me", 0.5,
+      `Izmjereno ${numText(Math.round(val), 0)}, medijana postojećih ${numText(Math.round(v.benchmark), 0)}. Oznaka na sredini je medijana.`));
+    for (const p of v.places) cmp.append(bar(`Mjesto ${p.letter}`, p.score / 100, `${p.score}/100`));
     box.append(cmp);
   }
 
-  // the counts inside the circle
+  if (v.explanation) {
+    const ex = v.explanation;
+    box.append(el("p", "pl-lead2", ex.lead));
+    const facts = el("div", "pl-facts");
+    for (const l of ex.lines) {
+      const f = el("div", "pl-fact pl-line");
+      const t = el("span", "", l.text);
+      const foot = el("div", "pl-ff");
+      foot.append(chip(l.label));
+      f.append(t, foot);
+      facts.append(f);
+    }
+    box.append(facts);
+  }
+
+  // where the demand comes from: one bar per source, length = weight
+  const comps = v.components.filter((c) => c.weight > 0);
+  if (comps.length > 1) {
+    const wrap = el("div", "pl-shares");
+    wrap.append(el("h3", "", "Odakle dolaze kupci, po težini"));
+    for (const c of [...comps].sort((a, b) => b.weight - a.weight)) {
+      wrap.append(bar(c.label, c.weight, `${Math.round(c.weight * 100)} %`, "", null, `${c.label}: ${Math.round(c.weight * 100)} % potražnje (AHP), ${c.data}`));
+    }
+    wrap.append(el("p", "pl-src mono dim", "Težine iz AHP poređenja u parovima, provjerena dosljednost (CR ispod 0,10)."));
+    box.append(wrap);
+  }
+
+  // counts inside the chosen circle
   const facts = el("div", "pl-facts");
   const ppl = r.people;
-  facts.append(row("Stanovnici u krugu", ppl === null ? "nema podataka" : `oko ${numText(Math.round(ppl / 10) * 10, 0)}`, ppl === null ? "izvan učitanih ćelija" : "WorldPop po šestouglovima", "procjena"));
+  facts.append(row(`Stanovnici u krugu od ${r.radius} m`, ppl === null ? "nema podataka" : `oko ${numText(Math.round(ppl / 10) * 10, 0)}`, ppl === null ? "izvan učitanih ćelija" : "popis 2023, raspoređen po zgradama", "procjena"));
   if (!v.extras) {
     facts.append(el("p", "pl-hint", SPOT.noPoints));
   } else {
     const comp = r.competitors;
-    const compRow = row(`Konkurenti, ${v.type.label.toLowerCase()}`, competitorsText(comp.count), `${distText(comp.nearestM)}, vazdušna udaljenost`, "stvarni podaci");
+    const compRow = row(`Konkurenti u krugu od ${r.radius} m`, competitorsText(comp.count), `${nearText(comp.nearestM)}, vazdušna udaljenost`, "stvarni podaci");
     if (comp.names.length) compRow.append(el("span", "pl-names", comp.names.join(", ")));
     if (comp.byCategory.length > 1) compRow.append(el("span", "pl-names", comp.byCategory.map((c) => `${LAYER_LABEL[c.category] ?? c.category}: ${c.count}`).join(", ")));
     facts.append(compRow);
-    facts.append(row(LAYER_LABEL.school, numText(r.schools.count, 0), distText(r.schools.nearestM), "stvarni podaci"));
-    facts.append(row(LAYER_LABEL.transit, numText(r.transit.count, 0), distText(r.transit.nearestM), "stvarni podaci"));
+    facts.append(row(LAYER_LABEL.school, numText(r.schools.count, 0), nearText(r.schools.nearestM), "stvarni podaci"));
+    facts.append(row(LAYER_LABEL.transit, numText(r.transit.count, 0), nearText(r.transit.nearestM), "stvarni podaci"));
     facts.append(row("Glavni putevi", r.roads.km > 0 ? `${numText(r.roads.km, 1)} km` : "nema", r.roads.nearestM === null ? "nijedan u blizini" : `najbliži ${numText(r.roads.nearestM, 0)} m`, "stvarni podaci"));
   }
   if (v.extras) facts.append(el("p", "pl-src mono dim", `Brojevi mjesta: ${v.countsSource}`));
@@ -176,16 +224,11 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
   box.append(facts);
   box.append(renderRoute(v.route, h));
 
-  if (r.demand !== null && r.competition !== null) {
-    const bars = el("div", "pl-bars");
-    bars.append(bar("Potražnja", r.demand, percentText(r.demand)), bar("Konkurencija", r.competition, percentText(r.competition), "alt"));
-    box.append(bars, el("p", "pl-hint", SPOT.scoreNote));
-  }
-
-  if (v.confidence) box.append(el("h3", "", "Koliko smo sigurni"), el("p", "pl-conf", v.confidence));
+  if (v.note) box.append(el("p", "pl-hint pl-note2", v.note));
+  if (v.explanation) box.append(el("h3", "", "Koliko smo sigurni"), el("p", "pl-conf", v.explanation.confidence));
   if (v.cannotSee.length) {
     const d = el("details", "pl-cs");
-    d.append(el("summary", "", "Šta podaci ne vide"));
+    d.append(el("summary", "", "Šta podaci ne vide, provjerite sami"));
     const ul = el("ul");
     for (const t of v.cannotSee) ul.append(el("li", "", t));
     d.append(ul);
@@ -199,7 +242,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
   clear.type = "button";
   clear.addEventListener("click", h.onClear);
   actions.append(zoom, clear);
-  box.append(actions, el("p", "pl-hint", `${SPOT.radiusNote} Odluku o lokaciji donosi čovjek. Težine su privremene, čeka potvrdu stručnjaka.`));
+  box.append(actions, el("p", "pl-hint", `${SPOT.radiusNote} Odluku o lokaciji donosi čovjek.`));
 
   // bars grow from zero (transform only), a few ms apart
   requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll<HTMLElement>(".pl-track i").forEach((i, n) => { i.style.transitionDelay = `${Math.min(n, 8) * 30}ms`; i.style.transform = i.dataset.t ?? "none"; })));
