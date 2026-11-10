@@ -116,3 +116,17 @@ Before upload, in this order: (1) formal impeccable audit, then polish, on all p
 - Committed: validation (9acd04e), 404 roaming + favicon (c7045f8), racun page + GEO crop fixes (79c520d), real water data (this commit series).
 - Water open points: ZHMS bacteria counts for 10 coastal sites are stored but hidden ("classes only"), owner to confirm; proxies untested on Cloudflare (ZHMS TLS chain), snapshot fallback is manual (scripts 18/19); metals/pesticides and the 2024 report not extracted yet; Copernicus needs a CDSE account (S3 keys) and a Copernicus Marine account; re-export the GEO index for the new metod_voda.md text.
 - Poslovna rebuild still running (resumed after the limit).
+
+### Round 7 audit open items (2026-11-10, all audits committed: 05a4761, ddc3a89, f1f5880, 4a8bfe3)
+Owner decisions:
+1. Olive groves capped by the tree-cover rule (validation report 1.5).
+2. ZHMS bacteria counts for 10 coastal sites: show them or keep classes only.
+3. Café/restaurant AHP weights are the builder's judgments informed by literature (no published numbers found).
+4. Poljoprivreda and Solarni still use 23 municipalities; Poslovna uses 25.
+5. 404 "Nazad na početnu" button back?
+6. The floating "Pitaj GEO" launcher covers content bottom-left on several pages (move or shrink).
+7. The result map legend on phones covers markers 3-4 (collapsible?).
+8. Landing header links overlap text on phones on the first screens.
+9. Contact e-mail is still notsetyet@example.com.
+10. "augusta" vs "avgusta"; "2.002 % medijane" wording for very high values; Solarni top-3 names cut at 1280.
+Technical leftovers: Ekološka off-screen slides hidden from screen readers; Cloudflare proxies for water untested live (ZHMS TLS); snapshot refresh is manual; metals/pesticides and the 2024 ZHMS report are not extracted; Copernicus accounts.
