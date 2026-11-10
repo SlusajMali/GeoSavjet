@@ -79,6 +79,8 @@ export function initMunicipalityPicker(boundaries: Boundaries, list: HTMLElement
     m.touchZoomRotate.disable();
     m.doubleClickZoom.disable();
     m.keyboard.disable();
+    // the map answers only to the pointer; the list is the keyboard path, so the canvas is no empty tab stop
+    m.getCanvas().tabIndex = -1;
     new ResizeObserver(() => { m.resize(); m.fitBounds(MONTENEGRO_BOUNDS, { padding: 12, animate: false }); }).observe(mapEl);
     m.on("load", () => {
       m.addSource("muni", { type: "geojson", data: boundaries as unknown as GeoJSONSourceSpecification["data"], promoteId: "slug" });
