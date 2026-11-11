@@ -430,6 +430,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       await recompute();
       if (fit && my === seq) fitInteresting();
     } catch (e) {
+      if (my !== seq) return;
       ui.sum.classList.add("err");
       ui.sum.textContent = e instanceof Error ? e.message : "Podaci se nisu učitali.";
     }

@@ -291,7 +291,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       const [yb, tr] = await Promise.all([yieldBytes ? Promise.resolve(yieldBytes) : loadYieldBytes(data.rasterMeta), ensureTerrain()]);
       yieldBytes ??= yb;
       return { yieldBytes: yb, terrain: tr, meta: data.rasterMeta, protMask: rasterizeRings(ringsOfGeo(data.protectedGeo), data.rasterMeta) };
-    })());
+    })().catch((err) => { litLoading = null; throw err; })); // a failed load can be retried
   const scheduleLit = () => {
     clearTimeout(litTimer);
     litTimer = window.setTimeout(() => void updateLit(), 170);
@@ -632,15 +632,19 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     if (ps === p) $("probe-body").innerHTML = probeHtml(p);
   };
 
+  let liveRun = 0; // only the newest PVGIS call may write its result
   async function runLive(p: Probe): Promise<void> {
+    const run = ++liveRun;
     p.state = "load";
     redraw(p);
     try {
       const [res, opt] = await Promise.all([pvgisCalc(p.lat, p.lon, { ...live }), pvgisOptimal(p.lat, p.lon, live.loss).catch(() => null)]);
+      if (run !== liveRun) return;
       p.res = res;
       p.opt = opt;
       p.state = "ok";
     } catch (err) {
+      if (run !== liveRun) return;
       console.warn("PVGIS live call failed, using our own data:", err);
       p.state = "fail";
     }

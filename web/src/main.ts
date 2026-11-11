@@ -160,6 +160,7 @@ async function boot() {
       }
     } catch (error) {
       console.error(error);
+      cancelled = true; // the timed-out search stops at its next step
       clearTimeout(slowTimer);
       if (curtained) await curtain.open(true);
       const msg = $("#iz-msg");

@@ -380,11 +380,11 @@ export function createResultView(deps: Deps) {
 
   async function prepare(cropId: string, slugIn: string, modeIn: Mode, hooks: PrepareHooks): Promise<boolean> {
     section.hidden = false; // the map needs a visible container to get its size
-    gen++;
+    const my = ++gen; // a timed-out older search must not overwrite a newer one
     closeCard();
     clearTopMarkers();
     const [data] = await Promise.all([loadMunicipality(deps.source, cropId, slugIn), ensureMap()]);
-    if (hooks.cancelled()) return false;
+    if (hooks.cancelled() || my !== gen) return false;
     result = data;
     slug = slugIn;
     mode = modeIn;
@@ -403,21 +403,24 @@ export function createResultView(deps: Deps) {
     target = f ? geometryBounds(f.geometry) : COUNTRY;
     applyState(slug, nearest);
     await paint(0);
+    if (hooks.cancelled() || my !== gen) return false;
     describe(cropId, mode, big, nearest);
     renderTopList();
     drawTopMarkers();
     $("#res-bg").style.setProperty("--photo", `url(${empty ? EMPTY_PHOTO : REGION_PHOTO[regionOf(slug)]})`);
     hooks.stage(2);
-    if (hooks.cancelled()) return false;
+    if (hooks.cancelled() || my !== gen) return false;
 
     const m = map!;
     m.resize();
     m.fitBounds(empty ? COUNTRY : target, { padding: 28, animate: false });
     await idle(m, 2500);
+    if (my !== gen) return false;
     hooks.stage(3);
     m.jumpTo({ center: [19.3, 42.75], zoom: 6.2 });
     m.fitBounds(COUNTRY, { padding: 28, animate: false });
     await idle(m, 1500);
+    if (my !== gen) return false;
     hooks.stage(4);
     return true;
   }
@@ -443,6 +446,7 @@ export function createResultView(deps: Deps) {
   }
 
   function describe(cropId: string, mode: Mode, big: ZoneStats[], nearestSlug: string | null) {
+    findSeq++; // a late reply from the previous municipality must not fill the list
     const municipality = name(slug);
     const crop = deps.index.crops.find((c) => c.id === cropId)!;
     // "Najbolje" in the summary is place 1 of the list, so the headline and the numbers on the map agree
@@ -521,10 +525,13 @@ export function createResultView(deps: Deps) {
     map!.flyTo({ center: [p.lon, p.lat], zoom: 14, duration: 1100, essential: false });
     inspect({ lng: p.lon, lat: p.lat });
   }
+  let findSeq = 0; // only the newest parcel search may fill the list
   find.addEventListener("submit", async (ev) => {
     ev.preventDefault();
+    const mySeq = ++findSeq;
     findList.replaceChildren(h("li", { class: "fine", text: "Tražimo..." }));
     const places = await searchPlaces(findInput.value, searchBox());
+    if (mySeq !== findSeq) return;
     if (places === null) {
       findList.replaceChildren(h("li", { class: "fine", text: "Pretraga mjesta trenutno nije dostupna. Kliknite na mapu gdje je parcela." }));
     } else if (!places.length) {

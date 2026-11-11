@@ -9,6 +9,8 @@
     "humidity": 0.10
   },
   "min_zone_m2": 2000,
+  "headline_min_zone_m2": 10000,
+  "headline_note": "a municipality counts as having zones, and is offered as nearest, only when it has a zone of at least this area (1 ha); must equal MIN_HEADLINE_ZONE_M2 in web/src/ui/result.ts",
   "zone_block_m": 400,
   "zone_block_note": "provisional: a zone never crosses the edge of a 400 m x 400 m block (at most 16 ha), so a large good area is split into small areas the visitor can click one by one; owner request 2026-11-11 (Gusinje showed one 2227 ha zone)",
   "min_zone_note": "provisional like the weights (see status): good areas under 2000 m2 (5 cells of 20 m) are not listed or counted as zones; 1 ha would hide about a quarter of the good land in Bar. They still count in good_area_ha.",
