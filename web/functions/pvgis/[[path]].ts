@@ -43,7 +43,10 @@ export const onRequest = async ({ request, params, waitUntil }: Ctx): Promise<Re
   const res = new Response(up.body, {
     status: up.status,
     headers: {
-      "content-type": up.headers.get("content-type") ?? "application/json",
+      // always JSON from our origin, never whatever PVGIS sends (security review 2026-11-11)
+      "content-type": "application/json; charset=utf-8",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'",
       "cache-control": up.ok ? `public, max-age=${CACHE_SECONDS}` : "no-store",
       ...cors,
     },

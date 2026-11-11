@@ -52,12 +52,15 @@ export interface GeoClient {
   ask(req: AskRequest, onDelta?: (textSoFar: string) => void, signal?: AbortSignal, onKind?: (kind: ReplyKind) => void): Promise<GeoReply>;
 }
 
+/** only http(s) links reach an href (a javascript: URL from a bad index or backend never does) */
+export const safeUrl = (u?: unknown): string | undefined => (typeof u === "string" && /^https?:\/\//i.test(u) ? u : undefined);
+
 /** turn any server JSON into a reply (the FastAPI backend has no `kind`, so it is read from the fixed lines) */
 export function toReply(body: unknown, status = 200): GeoReply {
   const b = (body ?? {}) as { answer?: unknown; sources?: unknown; refused?: unknown; note?: unknown; kind?: unknown };
   const answer = typeof b.answer === "string" ? b.answer : "";
   const sources = Array.isArray(b.sources)
-    ? (b.sources as ChatSource[]).filter((s) => s && typeof s.title === "string").map((s) => ({ ...(s.n ? { n: s.n } : {}), title: s.title, ...(s.url ? { url: s.url } : {}) }))
+    ? (b.sources as ChatSource[]).filter((s) => s && typeof s.title === "string").map((s) => ({ ...(s.n ? { n: s.n } : {}), title: s.title, ...(safeUrl(s.url) ? { url: safeUrl(s.url) } : {}) }))
     : [];
   let kind: ReplyKind;
   if (typeof b.kind === "string") kind = b.kind as ReplyKind;

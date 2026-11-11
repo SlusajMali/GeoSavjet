@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers (security review 2026-11-11). No Content-Security-Policy yet: the pages call many
+# free APIs and tile hosts from the browser; a CSP must list them all and be tested in a real browser first.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()

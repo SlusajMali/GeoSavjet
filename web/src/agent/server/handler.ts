@@ -69,6 +69,8 @@ export const MESSAGES: Record<Exclude<Kind, "answer" | "general" | "offtopic" | 
 
 /** EU 27 + Iceland, Liechtenstein, Norway + UK + Switzerland (Gemini API terms: only paid services may serve them) */
 const EEA = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
+/** keys of GeoContext (src/agent/geo.ts) that the pages fill in */
+const KNOWN_CONTEXT = new Set(["crop", "municipality", "score", "factors"]);
 const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekoloska", "opste"]);
 const CACHE_VERSION = "geo-v4"; // v4: method documents, method-question prompt, own-doc crediting (2026-11-09)
 
@@ -264,7 +266,9 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   });
   // on-topic questions always reach the model (it answers from sources, else from general knowledge, marked);
   // a follow-up in a running conversation too, the model can still say VAN_TEME
-  const topical = onTopicKeyword(searchText) || !!context || history.length > 0;
+  // an empty or made-up context must not open the model to any question (security review 2026-11-11)
+  const hasContext = !!context && Object.keys(context).some((k) => KNOWN_CONTEXT.has(k));
+  const topical = onTopicKeyword(searchText) || hasContext || history.length > 0;
   if (!found.evidence && !topical) return reply(fixed("offtopic"));
 
   // 7. quotas, counted only for questions that will really reach the model
