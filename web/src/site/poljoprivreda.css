@@ -216,6 +216,9 @@
   .cl{width:62%}
   .pl{width:96px;height:96px}
   .pl-globe{inset:10px}
+  /* touch targets: the map buttons reach 44 px (2026-11-11 phone pass) */
+  .tb{min-height:44px}
+  .zoom .tb{width:44px;height:44px;line-height:42px}
 }
 /* a full-screen card hides the band behind it */
 @media (max-width:900px){body.card-open .top{display:none}}
