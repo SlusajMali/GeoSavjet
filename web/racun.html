@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="bs">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#02070A">
-<title>Kako računamo, GeoSavjet</title>
-<meta property="og:image" content="https://geosavjet.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Planeta Zemlja iz orbite i naslov: A đe raste najbolje?"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Kako računamo, GeoSavjet"><meta name="twitter:image" content="https://geosavjet.pages.dev/og.png">
+<title>GeoSavjet</title>
+<meta property="og:image" content="https://geosavjet.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Planeta Zemlja iz orbite i naslov: A đe raste najbolje?"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Način računanja, GeoSavjet"><meta name="twitter:image" content="https://geosavjet.pages.dev/og.png">
 
-<meta name="description" content="Cijela formula ocjene pogodnosti za kulture u Crnoj Gori: težine, rasponi, jedan primjer izračunat do kraja, izvori podataka i granice procjene.">
-<meta property="og:title" content="Kako računamo, GeoSavjet"><meta property="og:type" content="website"><meta property="og:description" content="Cijela formula ocjene pogodnosti za kulture u Crnoj Gori: težine, rasponi, jedan primjer izračunat do kraja, izvori podataka i granice procjene.">
+<meta name="description" content="Kako GeoSavjet računa: ocjena pogodnosti za kulture, poslovna lokacija, solarni potencijal, satelitsko praćenje vode i izvori za ekološku priču, uz granice svake procjene.">
+<meta property="og:title" content="Način računanja, GeoSavjet"><meta property="og:type" content="website"><meta property="og:description" content="Kako GeoSavjet računa: ocjena pogodnosti za kulture, poslovna lokacija, solarni potencijal, satelitsko praćenje vode i izvori za ekološku priču, uz granice svake procjene.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 </head>
@@ -20,8 +20,21 @@
      terrain_traps.py (canyon), zones.py (thresholds, confidence) and data-prep/config/crops.json. Change the text here whenever
      one of those changes. -->
 <main class="page rc" id="racun">
+  <!-- one method section per segment; racun.ts shows the one named by ?s=<segment> (default poljoprivreda) and hides the rest.
+       Without script every section stays visible, one after another. -->
+  <nav class="rc-seg" aria-label="Način računanja po alatu">
+    <p>Način računanja za</p>
+    <ul>
+      <li><a href="/racun.html?s=poljoprivreda" data-seg-link="poljoprivreda">Pametna poljoprivreda</a></li>
+      <li><a href="/racun.html?s=poslovna" data-seg-link="poslovna">Poslovna lokacija</a></li>
+      <li><a href="/racun.html?s=solarni" data-seg-link="solarni">Solarni potencijal</a></li>
+      <li><a href="/racun.html?s=voda" data-seg-link="voda">Monitoring kvaliteta vode</a></li>
+      <li><a href="/racun.html?s=ekoloska" data-seg-link="ekoloska">Ekološka svijest</a></li>
+    </ul>
+  </nav>
+  <section class="rc-s" id="s-poljoprivreda" data-seg="poljoprivreda" aria-labelledby="h-poljoprivreda">
   <div class="rc-head" data-io>
-    <h1><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">ocjenu pogodnosti</span></span></h1>
+    <h1 id="h-poljoprivreda"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">ocjenu pogodnosti</span></span></h1>
     <p class="lead fade" style="--d:220ms">Svaka ćelija od 20 puta 20 metara u Crnoj Gori dobije ocjenu od 0 do 100 za svaku kulturu, i ta ocjena je obična formula nad stvarnim podacima, bez vještačke inteligencije i bez skrivenih koraka, pa je ovdje cijela, sa težinama, granicama i jednim primjerom izračunatim do kraja.</p>
   </div>
   <nav class="rc-toc" aria-label="Na ovoj stranici">
@@ -112,7 +125,7 @@
           <li>Ako u ćeliji po ESA WorldCover-u preovladava snijeg i led, močvarna trava ili mangrove, ocjena je 0, jer tu nijedna od naših kultura ne može da raste. Drveće, žbunje, travnjak, njiva, golo tlo i mahovina se ne izbacuju, tu odlučuju klima i teren.</li>
           <li>Ako je središte ćelije u izgrađenom području iz OpenStreetMap-a (stambeno, poslovno, industrijsko, zgrade), ocjena je 0, čak i kad satelit tu vidi bašte.</li>
           <li>Kanjon nema ocjenu, piše se kao nepristupačno. Ćelija je kanjon kad joj je u krugu od 1000 m otvorenost neba najviše 0,65, a indeks hladnog vazduha joj je najmanje 0,25, i kad takva mrlja ima bar 4000 m². Obale akumulacije Piva do 100 m od vode računaju se kao kanjon.</li>
-          <li>Zona je skup susjednih pogodnih ćelija (60 i više) od najmanje 2000 m², to jest pet ćelija. Manje mrlje se ne nabrajaju, ali ulaze u ukupnu pogodnu površinu.</li>
+          <li>Zona je skup susjednih pogodnih ćelija (ocjena 60 i više, zaokružena na cijeli broj) od najmanje 2000 m², to jest pet ćelija. Zona nikad ne prelazi granicu bloka od 400 × 400 m, pa je velika pogodna površina podijeljena na manja područja od najviše 16 ha, koja se biraju jedno po jedno. Manje mrlje se ne nabrajaju, ali ulaze u ukupnu pogodnu površinu.</li>
           <li>Sigurnost zone je visoka, pa pada za jedan stepen ako zona ima manje od 25 ćelija, još jedan ako ima manje od 5, i još jedan ako je ljeti bilo u prosjeku manje od 5 čistih satelitskih snimaka.</li>
         </ul>
       </div>
@@ -185,7 +198,7 @@
             <tr><th scope="row">WorldClim v1</th><td data-label="Šta daje">najhladniji mjesec, prosjek april do septembar, godišnje padavine</td><td data-label="Vrijeme">normale 1960. do 1990.</td><td data-label="Rezolucija">oko 1 km</td><td data-label="Navođenje">WorldClim, Hijmans i saradnici 2005, besplatno za akademsku upotrebu</td></tr>
             <tr><th scope="row">ERA5-Land</th><td data-label="Šta daje">relativna vlažnost april do septembar</td><td data-label="Vrijeme">2001. do 2020.</td><td data-label="Rezolucija">oko 11 km</td><td data-label="Navođenje">Copernicus Climate Change Service, ECMWF</td></tr>
             <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">izgrađena područja i zgrade</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
-            <tr><th scope="row">geoBoundaries</th><td data-label="Šta daje">granice 23 opštine</td><td data-label="Vrijeme">ADM1</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">geoBoundaries, CC BY 4.0</td></tr>
+            <tr><th scope="row">OpenStreetMap, granice</th><td data-label="Šta daje">granice 25 opština, uključujući Tuzi i Zetu</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor, administrativni nivo 6</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
           </tbody>
         </table>
       </div>
@@ -205,8 +218,472 @@
       </div>
     </div>
   <p class="rc-back"><a href="/#opcije">Nazad na izbor kulture</a></p>
+  </section>
+
+  <!-- Poslovna lokacija. Mirrors data-prep/config/business_types.json (types, beta, reach_m, rules; pošta since 2026-11-11),
+       web/src/analysis/location.ts (huffPrep/huffAt, coverageGaps, scoreOf, verdictOf, GOOD_RATIO 0.85, ABOVE_RATIO 1.15),
+       web/public/data/location/benchmarks.json and validation.json (built 2026-11-10; pošta 2026-11-11), and
+       backend/data/own_docs/metod_poslovna.md. Change the text here whenever one of those changes. -->
+  <section class="rc-s" id="s-poslovna" data-seg="poslovna" aria-labelledby="h-poslovna">
+    <div class="rc-head" data-io>
+      <h1 id="h-poslovna"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">poslovnu lokaciju</span></span></h1>
+      <p class="lead fade" style="--d:220ms">Alat ne pogađa koji će lokal uspjeti, nego broji ljude oko svakog mjesta, oduzme im one koje već privlači postojeća konkurencija i taj broj uporedi s tipičnim postojećim mjestom iste vrste u Crnoj Gori. To su poznati modeli iz geografije trgovine, bez vještačke inteligencije i bez težina koje bismo sami izmislili.</p>
+    </div>
+    <nav class="rc-toc" aria-label="Na ovoj stranici">
+      <p>Na ovoj stranici</p>
+      <ul><li><a href="#pl-mreza">Mreža i stanovnici</a></li><li><a href="#pl-huff">Kupci i konkurencija</a></li><li><a href="#pl-skola">Nova škola</a></li><li><a href="#pl-pravila">Pravila</a></li><li><a href="#pl-ocjena">Ocjena i tri mjesta</a></li><li><a href="#pl-provjera">Provjera</a></li><li><a href="#pl-izvori">Izvori podataka</a></li><li><a href="#pl-granice">Šta alat ne vidi</a></li></ul>
+    </nav>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="pl-mreza">Mreža šestouglova i ko gdje živi</h2>
+        <p>Crna Gora je podijeljena na šestougaone ćelije H3. Kad izaberete opštinu, ćelija ima oko 10 ha, a za cijelu državu oko 74 ha, pa alat pokazuje koji kvart ili dio ulice ima više kupaca, s tačnošću od nekoliko stotina metara, a ne koji je lokal bolji od lokala preko puta.</p>
+        <p>Broj stanovnika svake od 25 opština je tačno iz popisa 2023. Unutar opštine ljudi su raspoređeni po zapremini stambenih zgrada iz satelitskog sloja GHSL 2020, jer đe je više stambene gradnje, tu živi više ljudi, pa neboder nosi više stanovnika od kuće iste površine.</p>
+        <p class="note">Na karti to piše kao procjena usklađena s popisom 2023. Djeca od 6 do 14 godina su takođe iz popisa, raspoređena po udjelu djece iz WorldPop 2020 procjene.</p>
+      </div>
+      <div>
+        <div class="rc-pan" role="group" aria-label="Veličina ćelija">
+          <h4>Dvije veličine ćelije</h4>
+          <dl class="sym">
+            <dt>rezolucija 9</dt><dd>oko 0,105 km², centri susjednih ćelija oko 348 m, kad je izabrana opština</dd>
+            <dt>rezolucija 8</dt><dd>oko 0,74 km², centri susjednih ćelija oko 920 m, za cijelu državu</dd>
+            <dt>granice</dt><dd>25 opština iz OpenStreetMap-a, uključujući Tuzi, Zetu, Petnjicu i Gusinje</dd>
+          </dl>
+        </div>
+        <p class="cap">Udaljenost je vazdušna, ne po putu. Vrijeme putovanja uživo služi samo da se potvrdi izabrano mjesto.</p>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="pl-huff">Koliko kupaca bi izabralo novo mjesto</h2>
+        <p>Za kafić, restoran, apoteku, market i poštu alat koristi Huffov model iz 1963. Svaki stanovnik dijeli svoje odlaske između svih mjesta iste vrste u blizini, a bliže mjesto dobija veći dio. Novo mjesto se zamisli u ćeliji i izbroji se koliko bi mu ljudi pripalo, kad se postojeća konkurencija uzme u obzir.</p>
+        <p>Kupci se broje do 1,6 km, jer je pješačka tura obično do 800 m, a samo oko 18 % je duže od 1,6 km. Za poštu su konkurencija postojeće pošte iz OpenStreetMap-a, a kurirske službe nisu, jer one ne rade isti posao kao šalter pošte.</p>
+        <p class="note">U ocjenu ulaze samo stanovnici. Zaposlene, učenike i turiste u krugu od 1,6 km kod kafića i restorana alat samo prebroji iz OpenStreetMap-a i pokaže uz oznaku da nisu u ocjeni, jer objavljene težine za njihovo miješanje u Crnoj Gori ne postoje.</p>
+      </div>
+      <div>
+        <div class="rc-pan" role="group" aria-label="Huffov model">
+          <div class="eqs">
+            <div class="m eq eq-main"><span><var>K</var><sub>j</sub></span><span class="op">=</span><span><span class="big">Σ</span> <var>S</var><sub>i</sub></span><span class="op">·</span><span class="frac"><span><var>f</var><sub>ij</sub></span><span><var>f</var><sub>ij</sub> + <span class="big">Σ</span> <var>A</var><sub>k</sub> <var>f</var><sub>ik</sub></span></span></div>
+            <div class="m eq"><span><var>f</var><sub>ij</sub></span><span class="op">=</span><span>max(<var>d</var><sub>ij</sub>, <var>d</var><sub>0</sub>)<sup>−<var>β</var></sup></span></div>
+          </div>
+          <dl class="sym">
+            <dt><var>K</var><sub>j</sub></dt><dd>očekivani broj kupaca novog mjesta u ćeliji <var>j</var></dd>
+            <dt><var>S</var><sub>i</sub></dt><dd>stanovnici ćelije <var>i</var>, samo ćelije do 1,6 km</dd>
+            <dt><var>A</var><sub>k</sub></dt><dd>postojeća mjesta iste vrste u ćeliji <var>k</var>, iz OpenStreetMap-a</dd>
+            <dt><var>d</var><sub>ij</sub></dt><dd>vazdušna udaljenost, a <var>d</var><sub>0</sub> oko 122 m je prosječna udaljenost unutar jedne ćelije, da ćelija nikad nema nultu udaljenost do sebe</dd>
+            <dt><var>β</var></dt><dd>2 za kafić, apoteku, market i poštu, 1,5 za restoran, jer ljudi za restoran idu dalje</dd>
+          </dl>
+        </div>
+        <p class="cap">Raspon 1,5 do 2 za <var>β</var> navodi Esri ArcGIS Business Analyst, a Liang i saradnici (2020) nalaze da posjete marketima brže opadaju s udaljenošću.</p>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="pl-skola">Nova škola: djeca bez škole u blizini</h2>
+        <p>Za školu alat ne traži kupce, nego djecu od 6 do 14 godina koja nemaju osnovnu školu na 4 km vazdušne udaljenosti. Bira mjesto koje bi pokrilo najviše takve djece, označi ih pokrivenom, pa traži sljedeće, što je pohlepna verzija modela maksimalnog pokrivanja (Church i ReVelle, 1974).</p>
+        <p>Danas oko 94 % djece živi do 4 km od neke od 156 osnovnih škola ucrtanih u OpenStreetMap, pa je za novu školu najčešći iskren odgovor da dobrog mjesta nema.</p>
+        <p class="note">Granicu od 4 km je odredio autor projekta. Bosna i Hercegovina daje besplatan prevoz učenicima koji žive dalje od 4 km, a crnogorski propis o tome nismo našli.</p>
+      </div>
+      <div class="rc-txt">
+        <h2 id="pl-pravila">Šta mjesto isključuje</h2>
+        <ul>
+          <li>Kafić i restoran: više od pola ćelije je kopno, u ćeliji je bar jedna ucrtana zgrada, a ulica je bliže od 100 m.</li>
+          <li>Apoteka i pošta: kopno, zgrada i naselje, to jest stambena ili poslovna zona ili bar 20 stanovnika.</li>
+          <li>Market: isto kao apoteka, uz ulicu za dostavu robe bliže od 50 m.</li>
+          <li>Škola: bar 80 % kopna, nagib do 10°, ulica bliže od 100 m i bar 1 ha slobodnog ravnog zemljišta.</li>
+          <li>Isključena ćelija je na karti tamna i u njoj piše razlog. Pravilo najmanje udaljenosti između apoteka je isključeno, jer takav propis u Crnoj Gori, koliko smo našli, ne postoji.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="pl-ocjena">Ocjena i tri najbolja mjesta</h2>
+        <p>Svako postojeće mjesto iste vrste u Crnoj Gori je izmjereno kao da je novo, uz to da sebe izbaci iz konkurencije, i uzeta je medijana. Ocjena 50 tako znači mjesto kao tipično postojeće, a 100 dvostruko ili više.</p>
+        <p>Tri najbolja mjesta su ćelije s najvišom ocjenom koje su međusobno dovoljno razmaknute i dostižu bar 85 % medijane. Ako ih u opštini nema, alat to kaže i pokaže koliko je najbolje mjesto blizu prosjeka.</p>
+        <div class="calc">
+          <div class="m"><var>O</var> = min(100, 50 · <var>K</var> / medijana)</div>
+        </div>
+        <p class="note" style="margin-top:18px">Iznad prosjeka znači bar 115 % medijane, oko prosjeka 85 do 115 %, a ispod prosjeka manje od 85 %.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Medijane postojećih mjesta">
+        <table class="rt">
+          <caption>Medijane postojećih mjesta u Crnoj Gori, 10. 11. 2026, pošta 11. 11. 2026.</caption>
+          <thead><tr><th scope="col">Vrsta</th><th scope="col">Mjeri se</th><th scope="col" class="n">Medijana</th><th scope="col" class="n">Mjesta</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kafić</th><td>kupci do 1,6 km</td><td class="n">305</td><td class="n">1.008</td></tr>
+            <tr><th scope="row">Restoran</th><td>kupci do 1,6 km</td><td class="n">204</td><td class="n">1.251</td></tr>
+            <tr><th scope="row">Apoteka</th><td>kupci do 1,6 km</td><td class="n">1.915</td><td class="n">186</td></tr>
+            <tr><th scope="row">Market</th><td>kupci do 1,6 km</td><td class="n">416</td><td class="n">1.067</td></tr>
+            <tr><th scope="row">Pošta</th><td>kupci do 1,6 km</td><td class="n">3.453</td><td class="n">89</td></tr>
+            <tr><th scope="row">Škola</th><td>djeca do 4 km</td><td class="n">288</td><td class="n">145</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="pl-provjera">Kako smo provjerili metod</h2>
+        <p>Svako postojeće mjesto iz OpenStreetMap-a smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Slučajan izbor bi dao 20 %, a prosječni percentil od 0,5.</p>
+        <p>Provjera pokazuje da postojeća mjesta leže tamo đe model vidi kupce, ali ne i da ta mjesta dobro zarađuju. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Provjera na postojećim mjestima">
+        <table class="rt">
+          <caption>Provjera izostavljanjem jednog po jednog mjesta, 10. 11. 2026, pošta 11. 11. 2026.</caption>
+          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">U najboljih 20 %</th><th scope="col" class="n">Prosječni percentil</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">57,7 %</td><td class="n">0,75</td></tr>
+            <tr><th scope="row">Apoteka</th><td class="n">191</td><td class="n">47,1 %</td><td class="n">0,74</td></tr>
+            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">42,9 %</td><td class="n">0,69</td></tr>
+            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">29,1 %</td><td class="n">0,59</td></tr>
+            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">27,8 %</td><td class="n">0,61</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">0,50</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-blk wide">
+      <div class="rc-txt" style="max-width:none">
+        <h2 id="pl-izvori">Odakle su podaci</h2>
+        <p style="max-width:62ch;margin-top:18px">Sve je pripremljeno unaprijed, a računanje za izabranu opštinu radi sam preglednik nad gotovim fajlovima. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Izvori podataka, tabela se pomjera vodoravno">
+        <table class="rt sources">
+          <thead><tr><th scope="col">Izvor</th><th scope="col">Šta daje</th><th scope="col">Vrijeme</th><th scope="col">Rezolucija</th><th scope="col">Navođenje</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">lokali, pošte, škole, zgrade, ulice, granice 25 opština</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
+            <tr><th scope="row">MONSTAT, popis 2023.</th><td data-label="Šta daje">broj stanovnika po opštini i djeca od 6 do 14 godina</td><td data-label="Vrijeme">konačni rezultati, saopštenje 133/2024</td><td data-label="Rezolucija">opština</td><td data-label="Navođenje">Uprava za statistiku Crne Gore, data.gov.me</td></tr>
+            <tr><th scope="row">GHSL GHS-BUILT-V</th><td data-label="Šta daje">zapremina stambenih zgrada, po kojoj se ljudi raspoređuju unutar opštine</td><td data-label="Vrijeme">2020.</td><td data-label="Rezolucija">100 m</td><td data-label="Navođenje">Evropska komisija, JRC, R2023A, CC BY 4.0</td></tr>
+            <tr><th scope="row">WorldPop</th><td data-label="Šta daje">udio djece u stanovništvu ćelije</td><td data-label="Vrijeme">2020.</td><td data-label="Rezolucija">100 m</td><td data-label="Navođenje">WorldPop, CC BY 4.0</td></tr>
+            <tr><th scope="row">H3</th><td data-label="Šta daje">šestougaona mreža ćelija</td><td data-label="Vrijeme">biblioteka 4.5</td><td data-label="Rezolucija">rezolucija 8 i 9</td><td data-label="Navođenje">Uber H3, Apache 2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-lim">
+      <div>
+        <h2 id="pl-granice">Šta alat ne vidi</h2>
+      </div>
+      <div>
+        <ul>
+          <li>Zakupnine i cijenu prostora, stvarni broj prolaznika, parking, dozvole i uslove opštine.</li>
+          <li>Kvalitet i cijene konkurencije, kao ni lokale koji nisu ucrtani u OpenStreetMap ili su zatvoreni a još ucrtani.</li>
+          <li>Turiste vidi samo preko ucrtanog smještaja i znamenitosti, a ne preko stvarnog broja noćenja.</li>
+        </ul>
+        <p class="last">Prije odluke prošetajte ulicom u različito doba dana, prebrojite prolaznike i konkurente, pitajte za zakup i parking, a za dozvole se obratite opštini.</p>
+      </div>
+    </div>
+    <p class="rc-back"><a href="/poslovna.html">Nazad na poslovnu lokaciju</a></p>
+  </section>
+
+  <!-- Solarni potencijal. Mirrors data-prep/geosavjet/solar.py (model chain), data-prep/config/solar.json (eligible land,
+       site_score weights and spans, high_elevation, confidence), web/src/analysis/solar.ts (siteScore, KWP_PER_HA 600) and
+       docs/reports/validation-2026-11.md section 2 (60 independent PVGIS points). Change the text whenever one changes. -->
+  <section class="rc-s" id="s-solarni" data-seg="solarni" aria-labelledby="h-solarni">
+    <div class="rc-head" data-io>
+      <h1 id="h-solarni"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">solarni potencijal</span></span></h1>
+      <p class="lead fade" style="--d:220ms">Računanje ide u dva koraka. Prvo fizički model izračuna koliko bi struje dao jedan kilovat panela na svakom hektaru zemlje, a onda se mjesta za elektranu ocijene od 0 do 100 po sedam faktora, od sunca do udaljenosti od dalekovoda, s težinama koje su ovdje napisane do kraja.</p>
+    </div>
+    <nav class="rc-toc" aria-label="Na ovoj stranici">
+      <p>Na ovoj stranici</p>
+      <ul><li><a href="#sp-model">Proizvodnja</a></li><li><a href="#sp-zemljiste">Koje zemljište</a></li><li><a href="#sp-ocjena">Ocjena mjesta</a></li><li><a href="#sp-pouzdanost">Tri mjesta i pouzdanost</a></li><li><a href="#sp-provjera">Provjera prema PVGIS-u</a></li><li><a href="#sp-izvori">Izvori podataka</a></li><li><a href="#sp-granice">Šta alat ne vidi</a></li></ul>
+    </nav>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="sp-model">Koliko struje daje jedan kilovat panela</h2>
+        <p>Proizvodnja se računa unaprijed za svaku ćeliju od 100 puta 100 m, za fiksne panele nagnute 30° i okrenute ka jugu, sa 14 % gubitaka sistema. Rezultat je godišnja energija u kilovat-satima po kilovatu instalisane snage, kWh/kWp.</p>
+        <p>Model je lanac poznatih koraka iz udžbenika, pa se svaki korak može provjeriti. Jedino oblaci imaju parametre podešene prema PVGIS-u, i to na 46 slučajnih tačaka, dvije po opštini, a nikad na mjestima na kojima se model kasnije provjerava.</p>
+      </div>
+      <div>
+        <div class="rc-pan" role="group" aria-label="Koraci modela proizvodnje">
+          <h4>Sedam koraka, mjesec po mjesec</h4>
+          <ol class="steps">
+            <li>Položaj sunca za tipičan dan svakog mjeseca, sat po sat.</li>
+            <li>Zračenje vedrog neba po modelu Ineichen i Perez (2002), s korekcijom za nadmorsku visinu.</li>
+            <li>Oblaci kao jedan broj po ćeliji i mjesecu, koji zavisi od godišnjeg doba, padavina, visine i geografske širine.</li>
+            <li>Podjela na direktno i difuzno zračenje po Erbsu (1982).</li>
+            <li>Preračun na nagnutu ploču po modelu Hay i Davies.</li>
+            <li>Sjena okolnih brda iz modela terena, u 24 pravca i do 10 km daleko.</li>
+            <li>Gubici zbog temperature panela, refleksije i samog sistema.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="sp-zemljiste">Koje zemljište dolazi u obzir</h2>
+        <p>Mjesta se ocjenjuju na šestougaonim ćelijama H3 rezolucije 8, od oko 74 ha. Kandidat je ćelija s najmanje 3 ha pogodnog zemljišta, a pogodno je golo tlo, livada, žbunje ili njiva iz ESA WorldCover karte, s nagibom do 15° i na visini do 1800 m.</p>
+        <p>Šuma, izgrađeno, voda, močvare i snijeg nikad ne dolaze u obzir. Na stranici su unaprijed postavljeni i stroži uslovi, nagib do 10°, najmanje 5 ha, proizvodnja od 1200 kWh/kWp, put do 3 km, dalekovod do 5 km, visina do 1300 m i bez zaštićenih područja, a sve to posjetilac može promijeniti.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Faktori ocjene mjesta">
+        <table class="rt">
+          <caption>Sedam faktora ocjene mjesta. Svaki faktor ide od 0 do 1, a između dvije granice raste ili pada pravolinijski.</caption>
+          <thead><tr><th scope="col">Faktor</th><th scope="col">Pun bod</th><th scope="col">Nula</th><th scope="col" class="n"><var>w</var></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Proizvodnja</th><td>od 1450 kWh/kWp</td><td>do 1000 kWh/kWp</td><td class="n">0,35</td></tr>
+            <tr><th scope="row">Teren</th><td>nagib do 3°</td><td>nagib od 15°, a padina ka sjeveru gubi do pola</td><td class="n">0,15</td></tr>
+            <tr><th scope="row">Blizina puta</th><td>do 100 m</td><td>od 3 km</td><td class="n">0,15</td></tr>
+            <tr><th scope="row">Blizina dalekovoda</th><td>do 200 m</td><td>od 5 km</td><td class="n">0,15</td></tr>
+            <tr><th scope="row">Vrsta zemljišta</th><td>golo tlo i livada 1</td><td>žbunje 0,8, njiva 0,6</td><td class="n">0,10</td></tr>
+            <tr><th scope="row">Blizina naselja</th><td>do 500 m</td><td>od 5 km</td><td class="n">0,05</td></tr>
+            <tr><th scope="row">Veličina</th><td>od 10 ha pogodnog</td><td>srazmjerno manje</td><td class="n">0,05</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Zbir težina</th><td></td><td></td><td class="n">1,00</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="sp-ocjena">Ocjena mjesta od 0 do 100</h2>
+        <p>Ocjena je težinski zbir sedam faktora, a na visini od 1200 do 1800 m se smanjuje do 20 %, zbog snijega i težeg pristupa. Težine su privremene i čekaju potvrdu stručnjaka za solarnu energiju.</p>
+        <p class="note">Snaga elektrane se procjenjuje okvirno, 600 kWp po hektaru pogodnog zemljišta.</p>
+      </div>
+      <div>
+        <div class="rc-pan" role="group" aria-label="Formula ocjene mjesta">
+          <div class="eqs">
+            <div class="m eq eq-main"><var>O</var><span class="op">=</span>100<span class="op">·</span><span><span class="big">Σ</span> <var>w</var><sub>i</sub> <var>f</var><sub>i</sub></span><span class="op">·</span><span>(1 − <var>s</var>)</span></div>
+          </div>
+          <dl class="sym">
+            <dt><var>f</var><sub>i</sub></dt><dd>vrijednost faktora <var>i</var>, od 0 do 1, iz tabele iznad</dd>
+            <dt><var>w</var><sub>i</sub></dt><dd>težina faktora, zbir je 1</dd>
+            <dt><var>s</var></dt><dd>umanjenje za visinu: 0 do 1200 m, pa raste pravolinijski do 0,2 na 1800 m</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="sp-pouzdanost">Tri mjesta i koliko smo sigurni</h2>
+        <p>Mjesto je na vrhu liste kad ima visoku proizvodnju, ravan ili blago južni teren, golo tlo ili livadu, i kad je blizu puta i dalekovoda, jer priključak i gradnja tada koštaju manje. Tri najbolja mjesta u opštini moraju biti udaljena bar dva prstena ćelija, oko 2,2 km, a na listi za cijelu državu bar 25 km, da ne bi sva tri bila u istoj dolini.</p>
+      </div>
+      <div class="rc-txt">
+        <h2>Pouzdanost nikad nije visoka</h2>
+        <ul>
+          <li>Pouzdanost je srednja ili niska, jer na terenu nema mjerenja.</li>
+          <li>Niska je kad sjena brda odnosi više od 8 % proizvodnje, kad je mjesto iznad 1300 m, kad je prosječan nagib veći od 10° ili kad je pogodnog zemljišta manje od 5 ha.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="sp-provjera">Provjera prema PVGIS-u</h2>
+        <p>Proizvodnju smo uporedili s PVGIS-om Evropske komisije, verzija 5.2, na 60 tačaka koje model nije vidio dok je podešavan. PVGIS je i sam satelitski model, a ne brojilo na krovu, ali je to standardna evropska referenca koju koriste banke i instalateri.</p>
+        <p>U nizijama, đe su elektrane i realne, model je u prosjeku unutar 1,6 %. Na planinama je preoptimističan, u prosjeku oko 3 %, a najviše 11 %, jer oblaci tamo rastu popodne, a mi koristimo jedan broj za cijeli mjesec, i jer snijeg na panelima ne modelujemo.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Provjera proizvodnje prema PVGIS-u">
+        <table class="rt">
+          <caption>Razlika modela i PVGIS-a u godišnjoj energiji, 60 nezavisnih tačaka, 10. 11. 2026.</caption>
+          <thead><tr><th scope="col">Visina</th><th scope="col" class="n">Tačaka</th><th scope="col" class="n">Prosječna apsolutna razlika</th><th scope="col" class="n">Najveća</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0 do 300 m</th><td class="n">16</td><td class="n">1,6 %</td><td class="n">3,3 %</td></tr>
+            <tr><th scope="row">300 do 800 m</th><td class="n">9</td><td class="n">3,8 %</td><td class="n">5,8 %</td></tr>
+            <tr><th scope="row">800 do 1300 m</th><td class="n">16</td><td class="n">4,6 %</td><td class="n">11,2 %</td></tr>
+            <tr><th scope="row">od 1300 m</th><td class="n">19</td><td class="n">5,3 %</td><td class="n">10,7 %</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Sve tačke</th><td class="n">60</td><td class="n">3,9 %</td><td class="n">11,2 %</td></tr></tfoot>
+        </table>
+        <p class="cap">73 % tačaka je unutar 5 %, a 97 % unutar 10 %. Sve četiri lokacije koje su izabrali stručnjaci su u gornjih 38 % zemlje po našoj ocjeni, a tri od četiri u gornjih 18 %.</p>
+      </div>
+    </div>
+
+    <div class="rc-blk wide">
+      <div class="rc-txt" style="max-width:none">
+        <h2 id="sp-izvori">Odakle su podaci</h2>
+        <p style="max-width:62ch;margin-top:18px">Proizvodnja je izračunata unaprijed, Python skriptama, a sajt čita gotove fajlove. Za kliknutu tačku stranica pita i PVGIS uživo, da možete uporediti. Spisak licenci je na stranici <a href="/uslovi.html">Uslovi</a>.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Izvori podataka, tabela se pomjera vodoravno">
+        <table class="rt sources">
+          <thead><tr><th scope="col">Izvor</th><th scope="col">Šta daje</th><th scope="col">Vrijeme</th><th scope="col">Rezolucija</th><th scope="col">Navođenje</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Copernicus DEM GLO-30</th><td data-label="Šta daje">visina, nagib, strana svijeta i linija horizonta za sjenu</td><td data-label="Vrijeme">snimano 2011. do 2015.</td><td data-label="Rezolucija">30 m, preračunato na 100 m</td><td data-label="Navođenje">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA</td></tr>
+            <tr><th scope="row">ESA WorldCover</th><td data-label="Šta daje">golo tlo, livada, žbunje i njiva</td><td data-label="Vrijeme">2021.</td><td data-label="Rezolucija">10 m</td><td data-label="Navođenje">© ESA WorldCover project 2021, CC BY 4.0</td></tr>
+            <tr><th scope="row">WorldClim v1</th><td data-label="Šta daje">padavine i temperatura vazduha za oblake i toplotu panela</td><td data-label="Vrijeme">normale 1960. do 1990.</td><td data-label="Rezolucija">oko 1 km</td><td data-label="Navođenje">WorldClim, Hijmans i saradnici 2005</td></tr>
+            <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">putevi, dalekovodi, trafostanice, naselja i granice opština</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
+            <tr><th scope="row">PVGIS 5.2</th><td data-label="Šta daje">referenca za provjeru i proračun za kliknutu tačku</td><td data-label="Vrijeme">satelitski podaci 2005. do 2020.</td><td data-label="Rezolucija">tačka</td><td data-label="Navođenje">Evropska komisija, Joint Research Centre</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-lim">
+      <div>
+        <h2 id="sp-granice">Šta alat ne vidi</h2>
+      </div>
+      <div>
+        <ul>
+          <li>Sjenu zgrada i drveća, snijeg i prašinu na panelima, ni promjene oblačnosti iz sata u sat.</li>
+          <li>Slobodan kapacitet mreže i uslove priključenja kod operatora.</li>
+          <li>Vlasništvo i namjenu zemljišta po planu, dozvole, zaštićene vrste ni klizišta.</li>
+        </ul>
+        <p class="last">Na terenu provjerite sjenu u zimskim mjesecima i pristupni put, namjenu zemljišta kod opštine, a prije investicije tražite proračun instalatera.</p>
+      </div>
+    </div>
+    <p class="rc-back"><a href="/solarni.html">Nazad na solarni potencijal</a></p>
+  </section>
+
+  <!-- Monitoring kvaliteta vode. Mirrors data-prep/scripts/11_export_water_scenes.py (masks, MNDWI, NDCI, red),
+       12_build_water_json.py (day and month rules), web/src/analysis/water.ts (robustZ with MAD x 1.4826, thresholds,
+       Mann-Kendall), waterstatus.ts (confidence points), web/src/site/voda/official.ts and backend/data/own_docs/metod_voda.md. -->
+  <section class="rc-s" id="s-voda" data-seg="voda" aria-labelledby="h-voda">
+    <div class="rc-head" data-io>
+      <h1 id="h-voda"><span class="ln"><span>Kako čitamo</span></span><span class="ln"><span style="--d:110ms">kvalitet vode</span></span></h1>
+      <p class="lead fade" style="--d:220ms">Satelit ne mjeri kvalitet vode, nego boju i površinu vode s visine, pa alat svaki mjesec poredi samo s istom vodom u isto doba ranijih godina i kaže je li uobičajeno, više ili manje nego obično. Uz to stoje stvarna mjerenja institucija, svako u svom bloku, i nikad se ne miješaju u jednu ocjenu.</p>
+    </div>
+    <nav class="rc-toc" aria-label="Na ovoj stranici">
+      <p>Na ovoj stranici</p>
+      <ul><li><a href="#vd-indeksi">Tri indeksa</a></li><li><a href="#vd-mjesec">Od snimka do mjeseca</a></li><li><a href="#vd-poredjenje">Uobičajeno ili ne</a></li><li><a href="#vd-pouzdanost">Pouzdanost</a></li><li><a href="#vd-blokovi">Tri bloka</a></li><li><a href="#vd-granice">Šta satelit ne vidi</a></li></ul>
+    </nav>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="vd-indeksi">Šta satelit gleda</h2>
+        <p>Alat prati 26 voda u Crnoj Gori, 13 jezera i akumulacija, 7 dionica rijeka i 6 pojaseva mora, na Sentinel-2 snimcima s pikselom od 10 ili 20 m, mjesec po mjesec od januara 2019. Za svaku vodu i mjesec računa tri satelitska indeksa.</p>
+        <p class="note">Indeks hlorofila nije kalibrisan na stvarne koncentracije, pa se brojevi ne mogu porediti s dozvoljenim granicama, i zato alat nikad ne kaže da je voda sigurna ili nesigurna.</p>
+      </div>
+      <div>
+        <div class="rc-pan" role="group" aria-label="Satelitski indeksi">
+          <div class="eqs">
+            <div class="m eq">MNDWI<span class="op">=</span><span class="frac"><span><var>B</var><sub>3</sub> − <var>B</var><sub>11</sub></span><span><var>B</var><sub>3</sub> + <var>B</var><sub>11</sub></span></span><span class="op">&gt;</span>0</div>
+            <div class="m eq">NDCI<span class="op">=</span><span class="frac"><span><var>B</var><sub>5</sub> − <var>B</var><sub>4</sub></span><span><var>B</var><sub>5</sub> + <var>B</var><sub>4</sub></span></span></div>
+          </div>
+          <dl class="sym">
+            <dt>površina</dt><dd>čisti pikseli s MNDWI većim od 0 su voda, u km²</dd>
+            <dt>NDCI</dt><dd>zamjena za količinu algi, medijan nad čistim pikselima vode u jezgru jezera</dd>
+            <dt>crvena</dt><dd>refleksija u crvenom kanalu <var>B</var><sub>4</sub>, zamjena za mutnoću</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="vd-mjesec">Od snimka do mjesečne vrijednosti</h2>
+        <ul>
+          <li>Dan se koristi samo ako snimak pokriva bar 50 % vode i ako je bar 50 % površine čisto, bez oblaka, sjene, snijega i leda, po Cloud Score+ pragu 0,60 i klasifikaciji scene.</li>
+          <li>Za indekse treba još najmanje 30 čistih piksela vode, odnosno 20 % jezgra jezera, a 10 % za rijeke.</li>
+          <li>Dan s više od 20 % snijega ili leda je označen kao led.</li>
+          <li>Mjesečna vrijednost je medijan upotrebljivih dana, a mjesec bez ijednog takvog dana ostaje prazan i nikad se ne popunjava nagađanjem.</li>
+        </ul>
+      </div>
+      <div class="rc-txt">
+        <h2 id="vd-poredjenje">Uobičajeno, više ili manje nego obično</h2>
+        <p>Vrijednost se poredi samo s istom vodom u istom mjesecu, plus-minus jedan mjesec, u ranijim godinama, i to tek kad ima bar 6 takvih vrijednosti. Odstupanje se mjeri robusnim z-skorom, koji ne nasjeda na jedan čudan mjesec u istoriji.</p>
+        <div class="calc">
+          <div class="m"><var>z</var> = (<var>x</var> − medijan) / (1,4826 · MAD)</div>
+        </div>
+        <p style="margin-top:18px">Od 1 je više ili manje nego obično, od 2 je znatno. Razlika mora biti i dovoljno velika da ne bude šum satelita, bar 5 % medijana za površinu, 0,03 za NDCI i 0,005 za crvenu refleksiju. Trend kroz godine računa se Mann-Kendall testom, tek uz bar 4 godine podataka.</p>
+        <p class="note">MAD je medijan apsolutnih odstupanja od medijana. Za površinu voda manjih od 1 km² alat ne javlja odstupanja.</p>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="vd-pouzdanost">Koliko je pouzdan jedan mjesec</h2>
+        <p>Pouzdanost izabranog mjeseca je dobra, ograničena ili slaba, po bodovima. Rijeke su najviše ograničene, jer piksel od 10 m na uskom toku miješa vodu i obalu, a na moru su vrijednosti NDCI male, pa se čitaju samo u odnosu na isto more ranijih godina.</p>
+        <p class="note">Pravila su privremena i čekaju stručnjaka za kvalitet voda.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Bodovi pouzdanosti">
+        <table class="rt">
+          <caption>Bodovi se saberu: 5 ili 6 je dobra, 3 ili 4 ograničena, manje od 3 slaba.</caption>
+          <thead><tr><th scope="col">Šta se gleda</th><th scope="col">2 boda</th><th scope="col">1 bod</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Čisti dani u mjesecu</th><td>3 ili više</td><td>2</td></tr>
+            <tr><th scope="row">Dužina istorije</th><td>12 ili više ranijih vrijednosti</td><td>6 ili više</td></tr>
+            <tr><th scope="row">Pokrivenost čistim pikselima</th><td>50 % ili više</td><td>25 % ili više</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-blk wide">
+      <div class="rc-txt" style="max-width:none">
+        <h2 id="vd-blokovi">Tri odvojena bloka za svaku vodu</h2>
+        <p style="max-width:62ch;margin-top:18px">Svaki blok ima svoj datum, izvor i link, službene ocjene se prepisuju doslovno, a voda za koju nismo našli laboratorijska mjerenja to i kaže. Podatke Morskog dobra i ZHMS prikazujemo uz njihovu saglasnost.</p>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="Tri bloka podataka, tabela se pomjera vodoravno">
+        <table class="rt sources">
+          <thead><tr><th scope="col">Blok</th><th scope="col">Šta daje</th><th scope="col">Vrijeme</th><th scope="col">Oznaka</th><th scope="col">Izvor</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Laboratorija, rijeke i jezera</th><td data-label="Šta daje">najmanja, srednja i najveća vrijednost godine za pH, kiseonik, nitrate, fosfate i druge parametre, s ocjenom ZHMS, za 49 mjernih mjesta</td><td data-label="Vrijeme">izvještaj za 2025., objavljen 6. 4. 2026.</td><td data-label="Oznaka">stvarni podaci</td><td data-label="Izvor">Zavod za hidrometeorologiju i seizmologiju, uz saglasnost</td></tr>
+            <tr><th scope="row">Laboratorija, kupališta na moru</th><td data-label="Šta daje">ocjena Odlična, Dobra, Zadovoljavajuća ili Loša za 116 kupališta, po ispitivanju i za sezonu</td><td data-label="Vrijeme">2020. do 2026.</td><td data-label="Oznaka">stvarni podaci</td><td data-label="Izvor">JP Morsko dobro, uzorci Instituta za biologiju mora Kotor, uz saglasnost</td></tr>
+            <tr><th scope="row">Uživo</th><td data-label="Šta daje">vodostaj i temperatura vode s automatskih stanica, poređeni s rasponom zadnjih 7 dana</td><td data-label="Vrijeme">posljednje očitavanje</td><td data-label="Oznaka">stvarni podaci, nekontrolisani</td><td data-label="Izvor">ZHMS, a za more Open-Meteo Marine, mreža oko 5 km, kao procjena</td></tr>
+            <tr><th scope="row">Satelit</th><td data-label="Šta daje">površina, NDCI i crvena refleksija, poređeni s istim dobom ranijih godina</td><td data-label="Vrijeme">januar 2019. do septembar 2026.</td><td data-label="Oznaka">procjena</td><td data-label="Izvor">Copernicus Sentinel-2, obrađeno u Google Earth Engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-lim">
+      <div>
+        <h2 id="vd-granice">Šta satelit ne vidi</h2>
+      </div>
+      <div>
+        <ul>
+          <li>Satelit vidi samo površinski sloj vode i samo kad nema oblaka.</li>
+          <li>Ne vidi bakterije, hemijsko zagađenje, teške metale, kiseonik, temperaturu u dubini ni bilo šta ispod površine.</li>
+          <li>Stanice uživo mjere samo nivo i temperaturu, a ZHMS upozorava da podaci u realnom vremenu nisu prošli kontrolu.</li>
+        </ul>
+        <p class="last">Znatno odstupanje je znak da vrijedi pogledati izvještaje nadležnih institucija, a ne dokaz zagađenja, i za kupanje ili piće važe samo njihova laboratorijska mjerenja.</p>
+      </div>
+    </div>
+    <p class="rc-back"><a href="/voda.html">Nazad na monitoring vode</a></p>
+  </section>
+
+  <!-- Ekološka svijest is a sourced story, not a model. Mirrors design/ekoloska-svijest-content.md (fact labels, sources,
+       read dates) and the slide texts in ekoloska.html. -->
+  <section class="rc-s" id="s-ekoloska" data-seg="ekoloska" aria-labelledby="h-ekoloska">
+    <div class="rc-head" data-io>
+      <h1 id="h-ekoloska"><span class="ln"><span>Odakle su</span></span><span class="ln"><span style="--d:110ms">brojke iz priče</span></span></h1>
+      <p class="lead fade" style="--d:220ms">Ekološka svijest nije alat koji nešto računa, nego priča u deset slajdova, pa se ovdje ne vidi formula, nego pravilo po kojem biramo brojke: svaka brojka ima izvor koji se može otvoriti, a uz nju piše je li stvarni podatak, procjena ili naš izračun.</p>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
+        <h2 id="ek-izbor">Kako biramo izvor</h2>
+        <ol>
+          <li>Prvo službeni izvještaji Crne Gore, najviše Četvrti nacionalni izvještaj o klimi Ministarstva ekologije, održivog razvoja i razvoja sjevera iz 2024., uz broj strane na kojoj brojka stoji.</li>
+          <li>Zatim evropske agencije, kao Evropska agencija za životnu sredinu i njen pregled Europe's environment 2025 za Crnu Goru.</li>
+          <li>Na kraju naši izračuni iz otvorenih podataka, na primjer udio njiva od oko 1,3 % koji satelit nalazi na ESA WorldCover karti ili vrijednosti Skadarskog jezera iz modula za vodu od oktobra 2023., uvijek označeni kao naši, s opisom kako su dobijeni.</li>
+        </ol>
+        <p style="margin-top:18px">Za svaki izvor zapišemo datum kad smo ga pročitali, a rečenica koju ne možemo potkrijepiti brojkom piše se kao naše zapažanje, bez brojke.</p>
+      </div>
+      <div class="rc-txt">
+        <h2 id="ek-oznake">Tri oznake uz brojke</h2>
+        <ul>
+          <li><strong>Stvarni podaci</strong> su izmjereno ili službeno objavljeno, na primjer datum Deklaracije o ekološkoj državi iz 1991.</li>
+          <li><strong>Procjena</strong> je rezultat scenarija ili modela, i tako je i označena, a ne predstavlja se kao mjerenje.</li>
+          <li><strong>Naši podaci</strong> su naš izračun iz otvorenih podataka, uz napisan metod, i nisu službena statistika, a naše zapažanje sa terena se tako i zove.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rc-lim">
+      <div>
+        <h2 id="ek-granice">Šta priča ne tvrdi</h2>
+      </div>
+      <div>
+        <ul>
+          <li>Brojke iz izvještaja važe za godine za koje su objavljene, pa na primjer posljednji stub jednog grafikona obuhvata samo tri godine, od 2021. do 2023.</li>
+          <li>Naši izračuni dijele granice i greške karata iz kojih su nastali, pa su gruba slika, a ne mjerenje na terenu.</li>
+          <li>Savjeti s kraja priče su opšti, a za sadnju i đubrenje pitajte savjetodavnu službu.</li>
+        </ul>
+        <p class="last">Spisak izvora je na posljednjem slajdu priče, a odluku uvijek donosi čovjek.</p>
+      </div>
+    </div>
+    <p class="rc-back"><a href="/ekoloska.html">Nazad na ekološku svijest</a></p>
+  </section>
 </main>
-<footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/racun.html">Način računanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
+<footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/racun.html?s=poljoprivreda">Način računanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
 <script type="module" src="/src/pages/racun.ts"></script>
 </body>
 </html>

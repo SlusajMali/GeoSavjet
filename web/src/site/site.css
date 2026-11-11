@@ -115,3 +115,7 @@ p,li,dd{text-wrap:pretty}
 .geo-teaser-t b{display:block;font-size:var(--geo-title,18px);font-weight:700;line-height:1.25;overflow-wrap:break-word}
 .geo-teaser-t p{margin-top:6px;font-size:var(--geo-text,14px);line-height:1.45;overflow-wrap:break-word}
 .geo-teaser-t .chip{margin-top:9px;padding:4px 7px;font-size:12px;color:var(--ink)}
+
+/* boot (web/scripts/boot-html.ts hides <body> and shows a GEO loader until this file applies): keep these two rules last */
+body{visibility:visible;animation:none}
+#boot{display:none}
