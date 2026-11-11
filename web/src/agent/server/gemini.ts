@@ -88,7 +88,7 @@ export async function* streamGemini(o: StreamOptions): AsyncGenerator<{ text: st
     f(url, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": o.key },
-      body: JSON.stringify(requestBody(o.model, o.system, o.user, o.maxTokens ?? 900, thinking)),
+      body: JSON.stringify(requestBody(o.model, o.system, o.user, o.maxTokens ?? 600, thinking)),
       signal: o.signal,
     });
   let res: Response;
