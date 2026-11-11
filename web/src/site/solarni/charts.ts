@@ -137,8 +137,9 @@ export function validationSvg(v: Validation): string {
   const rows = v.validation;
   const rh = 26, left = 124, w = 520, right = 52, zero = left + (w - left - right) / 2, half = (w - left - right) / 2;
   const h = rows.length * rh + 34;
-  const sx = (e: number) => (Math.max(-10, Math.min(10, e)) / 10) * half;
-  const ticks = [-10, -5, 0, 5, 10]
+  const lim = Math.max(10, Math.ceil(Math.max(...rows.map((r) => Math.abs(r.err_kwh_pct))) / 5) * 5);
+  const sx = (e: number) => (Math.max(-lim, Math.min(lim, e)) / lim) * half;
+  const ticks = [-lim, -lim / 2, 0, lim / 2, lim]
     .map((t) => `<line x1="${zero + sx(t)}" x2="${zero + sx(t)}" y1="6" y2="${rows.length * rh + 6}" class="${t === 0 ? "hz" : "ax"}"/><text x="${zero + sx(t)}" y="${h - 6}" text-anchor="middle" class="tx">${t > 0 ? "+" : ""}${t} %</text>`)
     .join("");
   const bars = rows

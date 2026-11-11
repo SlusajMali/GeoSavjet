@@ -98,7 +98,7 @@ export function createResultView(deps: Deps) {
       locale: MAP_TEXT,
       dragRotate: false,
       maxPitch: 0,
-      attributionControl: { compact: true, customAttribution: "Granice: geoBoundaries (ODbL)" },
+      attributionControl: { compact: true, customAttribution: "Granice: OpenStreetMap (ODbL)" },
     });
     const m = map;
     m.on("click", onMapClick);

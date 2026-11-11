@@ -126,7 +126,7 @@
           <li>Ako je središte ćelije u izgrađenom području iz OpenStreetMap-a (stambeno, poslovno, industrijsko, zgrade), ocjena je 0, čak i kad satelit tu vidi bašte.</li>
           <li>Kanjon nema ocjenu, piše se kao nepristupačno. Ćelija je kanjon kad joj je u krugu od 1000 m otvorenost neba najviše 0,65, a indeks hladnog vazduha joj je najmanje 0,25, i kad takva mrlja ima bar 4000 m². Obale akumulacije Piva do 100 m od vode računaju se kao kanjon.</li>
           <li>Zona je skup susjednih pogodnih ćelija (ocjena 60 i više, zaokružena na cijeli broj) od najmanje 2000 m², to jest pet ćelija. Zona nikad ne prelazi granicu bloka od 400 × 400 m, pa je velika pogodna površina podijeljena na manja područja od najviše 16 ha, koja se biraju jedno po jedno. Manje mrlje se ne nabrajaju, ali ulaze u ukupnu pogodnu površinu.</li>
-          <li>Sigurnost zone je visoka, pa pada za jedan stepen ako zona ima manje od 25 ćelija, još jedan ako ima manje od 5, i još jedan ako je ljeti bilo u prosjeku manje od 5 čistih satelitskih snimaka.</li>
+          <li>Pouzdanost zone je visoka, pa pada za jedan stepen ako zona ima manje od 25 ćelija, još jedan ako ima manje od 5, i još jedan ako je ljeti bilo u prosjeku manje od 5 čistih satelitskih snimaka.</li>
         </ul>
       </div>
     </div>
@@ -210,7 +210,7 @@
       </div>
       <div>
         <ul>
-          <li>Težine i rasponi su privremene težine, čeka potvrdu agronoma, postavili smo ih sami i provjerili na nekoliko poznatih mjesta, a na terenu ih još niko nije potvrdio.</li>
+          <li>Težine i rasponi su privremeni, čeka potvrdu agronoma. Postavili smo ih sami i provjerili na nekoliko poznatih mjesta, a na terenu ih još niko nije potvrdio.</li>
           <li>Klima su prosjeci od 1960. do 1990. i vlažnost od 2001. do 2020., a ne današnje vrijeme, pa ni ovogodišnji mraz ni sušno ljeto ne ulaze u broj.</li>
           <li>Satelit ne vidi tlo ni njegovu kiselost, ne zna ima li vode za navodnjavanje, kome parcela pripada, ni kako se hladan vazduh skuplja u maloj uvali koju mreža od 20 m ne razlikuje.</li>
         </ul>
@@ -258,7 +258,7 @@
       <div class="rc-txt">
         <h2 id="pl-huff">Koliko kupaca bi izabralo novo mjesto</h2>
         <p>Za kafić, restoran, apoteku, market i poštu alat koristi Huffov model iz 1963. Svaki stanovnik dijeli svoje odlaske između svih mjesta iste vrste u blizini, a bliže mjesto dobija veći dio. Novo mjesto se zamisli u ćeliji i izbroji se koliko bi mu ljudi pripalo, kad se postojeća konkurencija uzme u obzir.</p>
-        <p>Kupci se broje do 1,6 km, jer je pješačka tura obično do 800 m, a samo oko 18 % je duže od 1,6 km. Za poštu su konkurencija postojeće pošte iz OpenStreetMap-a, a kurirske službe nisu, jer one ne rade isti posao kao šalter pošte.</p>
+        <p>Kupci se broje do 1,6 km, jer je prema američkom istraživanju pješačkih putovanja (Yang i Diez-Roux, 2012) medijan oko 800 m, a oko 18 % ih je duže od 1,6 km. Za Crnu Goru takav podatak nemamo, pa je to pretpostavka. Za poštu su konkurencija postojeće pošte iz OpenStreetMap-a, a kurirske službe nisu, jer one ne rade isti posao kao šalter pošte.</p>
         <p class="note">U ocjenu ulaze samo stanovnici. Zaposlene, učenike i turiste u krugu od 1,6 km kod kafića i restorana alat samo prebroji iz OpenStreetMap-a i pokaže uz oznaku da nisu u ocjeni, jer objavljene težine za njihovo miješanje u Crnoj Gori ne postoje.</p>
       </div>
       <div>
@@ -301,7 +301,7 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-ocjena">Ocjena i tri najbolja mjesta</h2>
-        <p>Svako postojeće mjesto iste vrste u Crnoj Gori je izmjereno kao da je novo, uz to da sebe izbaci iz konkurencije, i uzeta je medijana. Ocjena 50 tako znači mjesto kao tipično postojeće, a 100 dvostruko ili više.</p>
+        <p>Svako postojeće mjesto iste vrste u Crnoj Gori je izmjereno kao da je novo, uz to da sebe izbaci iz konkurencije, i uzeta je medijana, to jest vrijednost u sredini svih tih mjesta. Kad niže pišemo "prosjek" za ovu ocjenu, mislimo upravo na nju. Ocjena 50 tako znači mjesto kao tipično postojeće, a 100 dvostruko ili više.</p>
         <p>Tri najbolja mjesta su ćelije s najvišom ocjenom koje su međusobno dovoljno razmaknute i dostižu bar 85 % medijane. Ako ih u opštini nema, alat to kaže i pokaže koliko je najbolje mjesto blizu prosjeka.</p>
         <div class="calc">
           <div class="m"><var>O</var> = min(100, 50 · <var>K</var> / medijana)</div>
@@ -310,7 +310,7 @@
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Medijane postojećih mjesta">
         <table class="rt">
-          <caption>Medijane postojećih mjesta u Crnoj Gori, 10. 11. 2026, pošta 11. 11. 2026.</caption>
+          <caption>Medijane postojećih mjesta u Crnoj Gori, 10. 11. 2026. (pošta 11. 11. 2026.)</caption>
           <thead><tr><th scope="col">Vrsta</th><th scope="col">Mjeri se</th><th scope="col" class="n">Medijana</th><th scope="col" class="n">Mjesta</th></tr></thead>
           <tbody>
             <tr><th scope="row">Kafić</th><td>kupci do 1,6 km</td><td class="n">305</td><td class="n">1.008</td></tr>
@@ -321,18 +321,19 @@
             <tr><th scope="row">Škola</th><td>djeca do 4 km</td><td class="n">288</td><td class="n">145</td></tr>
           </tbody>
         </table>
+        <p class="cap">Medijana je računata samo na mjestima koja prolaze pravila.</p>
       </div>
     </div>
 
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-provjera">Kako smo provjerili metod</h2>
-        <p>Svako postojeće mjesto iz OpenStreetMap-a smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Slučajan izbor bi dao 20 %, a prosječni percentil od 0,5.</p>
+        <p>Svako postojeće mjesto iz OpenStreetMap-a smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Slučajan izbor bi dao 20 %, a prosječni percentil bi bio 0,5.</p>
         <p>Provjera pokazuje da postojeća mjesta leže tamo đe model vidi kupce, ali ne i da ta mjesta dobro zarađuju. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Provjera na postojećim mjestima">
         <table class="rt">
-          <caption>Provjera izostavljanjem jednog po jednog mjesta, 10. 11. 2026, pošta 11. 11. 2026.</caption>
+          <caption>Provjera izostavljanjem jednog po jednog mjesta, 10. 11. 2026. (pošta 11. 11. 2026.)</caption>
           <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">U najboljih 20 %</th><th scope="col" class="n">Prosječni percentil</th></tr></thead>
           <tbody>
             <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">57,7 %</td><td class="n">0,75</td></tr>
@@ -349,7 +350,7 @@
     <div class="rc-blk wide">
       <div class="rc-txt" style="max-width:none">
         <h2 id="pl-izvori">Odakle su podaci</h2>
-        <p style="max-width:62ch;margin-top:18px">Sve je pripremljeno unaprijed, a računanje za izabranu opštinu radi sam preglednik nad gotovim fajlovima. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
+        <p style="max-width:62ch;margin-top:18px">Sve je pripremljeno unaprijed, a računanje za izabranu opštinu radi sam pregledač nad gotovim fajlovima. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Izvori podataka, tabela se pomjera vodoravno">
         <table class="rt sources">
@@ -398,7 +399,7 @@
       <div class="rc-txt">
         <h2 id="sp-model">Koliko struje daje jedan kilovat panela</h2>
         <p>Proizvodnja se računa unaprijed za svaku ćeliju od 100 puta 100 m, za fiksne panele nagnute 30° i okrenute ka jugu, sa 14 % gubitaka sistema. Rezultat je godišnja energija u kilovat-satima po kilovatu instalisane snage, kWh/kWp.</p>
-        <p>Model je lanac poznatih koraka iz udžbenika, pa se svaki korak može provjeriti. Jedino oblaci imaju parametre podešene prema PVGIS-u, i to na 46 slučajnih tačaka, dvije po opštini, a nikad na mjestima na kojima se model kasnije provjerava.</p>
+        <p>Model je lanac poznatih koraka iz udžbenika, pa se svaki korak može provjeriti. Jedino oblaci imaju parametre podešene prema PVGIS-u, i to na 46 slučajnih tačaka, dvije u svakoj od tadašnje 23 opštine, a nikad na mjestima na kojima se model kasnije provjerava.</p>
       </div>
       <div>
         <div class="rc-pan" role="group" aria-label="Koraci modela proizvodnje">

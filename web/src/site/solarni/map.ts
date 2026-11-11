@@ -104,7 +104,7 @@ export class SolarMap {
     });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
-    this.map.addControl(new AttributionControl({ compact: true, customAttribution: "Podaci: OpenStreetMap, ESA WorldCover, Copernicus DEM, PVGIS, geoBoundaries" }), "bottom-right");
+    this.map.addControl(new AttributionControl({ compact: true, customAttribution: "Podaci: OpenStreetMap, ESA WorldCover, Copernicus DEM, PVGIS" }), "bottom-right");
     this.map.on("load", () => this.map.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     this.ready = new Promise((res) =>
       this.map.on("load", () => {

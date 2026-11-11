@@ -21,7 +21,7 @@ const head = (onClose: () => void, chip: HTMLElement) => {
   return h("div", { class: "card-head" }, chip, close);
 };
 
-const chip = (kind: "real" | "est" | "demo", text: string) => h("span", { class: `chip ${kind}`, text });
+const chip = (kind: "real" | "est" | "demo" | "plain", text: string) => h("span", { class: `chip ${kind}`, text });
 
 const cannotSee = () => [
   h("h4", { text: "Šta satelit ne vidi" }),
@@ -91,9 +91,9 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
 export function pointCard(cropLabel: string, score: number | null, onClose: () => void, weather?: Promise<Outlook | null>): HTMLElement {
   if (score === null) {
     return h("div", { class: "card-in" },
-      head(onClose, chip("demo", "NEMA PROCJENE")),
+      head(onClose, chip("plain", "NEMA PROCJENE")),
       h("h3", { text: "Za ovu tačku nema procjene" }),
-      h("p", { text: "Tačka je more, jezero ili je van opštine." }),
+      h("p", { text: "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine." }),
     );
   }
   const good = score >= 60;

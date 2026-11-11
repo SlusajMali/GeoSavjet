@@ -420,7 +420,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const my = ++seq;
     syncControls();
     ui.sum.classList.remove("err");
-    ui.sum.textContent = "Učitavam podatke...";
+    ui.sum.textContent = "Učitavamo podatke...";
     try {
       const fs = await loadFeatures(effectiveRes(), state.slug);
       if (my !== seq) return;
@@ -445,10 +445,10 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const muni = state.slug ? fs.slugs.indexOf(state.slug) : -1;
     const benchmark = benchOf(typeKey);
     ui.sum.classList.add("busy");
-    ui.sum.textContent = "Računam...";
+    ui.sum.textContent = "Računamo...";
     let result: Awaited<ReturnType<typeof scorer.score>>;
     try {
-      result = await scorer.score(key, fs, typeKey, cfg, muni, benchmark, (d, n) => { if (my === rseq) ui.sum.textContent = `Računam opštinu ${d} od ${n}...`; });
+      result = await scorer.score(key, fs, typeKey, cfg, muni, benchmark, (d, n) => { if (my === rseq) ui.sum.textContent = `Računamo opštinu ${d} od ${n}...`; });
     } catch (e) {
       if (my === rseq) { ui.sum.classList.remove("busy"); ui.sum.classList.add("err"); ui.sum.textContent = e instanceof Error ? e.message : "Račun nije uspio."; }
       return;
@@ -897,7 +897,7 @@ function renderExplain(root: HTMLElement, validationP: Promise<Validation | null
     <div class="pl-ec">
       <p class="pl-asof mono dim" id="pl-asof">Podaci od: OpenStreetMap preuzet 29. oktobra 2026, popis 2023 (MONSTAT), GHSL 2020.</p>
       ${EXPLAIN_BLOCK.map((b) => `<div><h3>${b.h}</h3><p>${b.p}</p></div>`).join("")}
-      <div><h3>Kako smo provjerili</h3><p id="pl-check">Učitavam provjeru...</p></div>
+      <div><h3>Kako smo provjerili</h3><p id="pl-check">Učitavamo provjeru...</p></div>
       <div><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
       <div><h3>Izvori</h3>
         <table class="pl-src"><tbody>${SOURCES.map((s) => `<tr><td>${s.what}</td><td class="mono dim">${s.source}</td><td><span class="chip ${s.label === "stvarni podaci" ? "real" : s.label === "procjena" ? "est" : "demo"}">${s.label}</span></td></tr>`).join("")}</tbody></table>

@@ -38,5 +38,5 @@ export const cropPhoto = (id: string) => `${base}img/${CROP_PHOTO[id] ?? "crop_j
 
 /** Small line under a crop name, as on the landing page. */
 export const CROP_REGION_NOTE: Record<string, string> = {
-  vinova_loza: "sjever i primorje", maslina: "primorje", jabuka: "sjever", sljiva: "sjever", kruska: "sjever", dunja: "sjever", breskva: "primorje",
+  vinova_loza: "cijela Crna Gora", maslina: "primorje", jabuka: "sjever", sljiva: "sjever", kruska: "sjever", dunja: "sjever", breskva: "primorje",
 };

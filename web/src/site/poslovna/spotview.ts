@@ -110,7 +110,7 @@ function renderRoute(rt: RouteView, h: SpotHandlers): HTMLElement {
   if (rt.state === "idle") {
     box.append(el("p", "pl-hint", "Izaberite način kretanja da vidite izohrone na karti i stvarno vrijeme do najbližeg konkurenta. Ovo samo potvrđuje izabrano mjesto, ocjena se ne mijenja."));
   } else if (rt.state === "loading") {
-    box.append(el("p", "pl-hint", "Računam put..."));
+    box.append(el("p", "pl-hint", "Računamo put..."));
   } else if (rt.state === "fail") {
     box.append(el("p", "pl-hint", `Put se nije izračunao, ${rt.reason ?? "servis nije dostupan"}. Rezultat iznad i dalje važi.`));
   } else {
