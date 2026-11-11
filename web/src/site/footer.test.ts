@@ -42,12 +42,25 @@ describe("site footer", () => {
 });
 
 describe("method page link", () => {
-  it("offers 'Način računanja' on every footer and the page exists", () => {
-    for (const active of [undefined, "poljoprivreda", "voda"] as const) {
-      expect(footerHtml(active, "/")).toContain('<a href="/racun.html">Način računanja</a>');
+  it("offers 'Način računanja' on every footer, pointing at the active segment's section", () => {
+    expect(footerHtml(undefined, "/")).toContain('<a href="/racun.html">Način računanja</a>');
+    for (const active of FOOT_COLS.map((c) => c.id)) {
+      expect(footerHtml(active, "/")).toContain(`<a href="/racun.html?s=${active}">Način računanja</a>`);
     }
-    expect(footerHtml(undefined, "/racun.html")).toContain('<a href="/racun.html" aria-current="page">Način računanja</a>');
+    expect(footerHtml("voda", "/racun.html")).toContain('<a href="/racun.html?s=voda" aria-current="page">Način računanja</a>');
     expect(existsSync(fileOf("/racun.html"))).toBe(true);
+  });
+  it("racun.html has its own method section for every segment", () => {
+    const page = readFileSync(fileOf("/racun.html"), "utf8");
+    for (const c of FOOT_COLS) expect(page, c.id).toContain(`data-seg="${c.id}"`);
+    expect(page).toContain("<title>GeoSavjet</title>");
+    expect(page).not.toMatch(/—/);
+  });
+  it("the crop method stays in the agriculture section only", () => {
+    const page = readFileSync(fileOf("/racun.html"), "utf8");
+    const sections = [...page.matchAll(/<section class="rc-s"[^>]*data-seg="([a-z]+)"[\s\S]*?<\/section>/g)];
+    expect(sections.map((m) => m[1])).toEqual(["poljoprivreda", "poslovna", "solarni", "voda", "ekoloska"]);
+    for (const [html, seg] of sections) if (seg !== "poljoprivreda") expect(html, seg).not.toMatch(/vinova loza|trapez/i);
   });
   it("the landing body no longer carries the method section", () => {
     expect(readFileSync(fileOf("/"), "utf8")).not.toContain('id="racun"');

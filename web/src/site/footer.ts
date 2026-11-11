@@ -54,7 +54,8 @@ export const FOOT_COLS: FootCol[] = [
 
 const LEGAL: FootLink[] = [
   { label: "Pitanja", href: "/faq.html" },
-  // the full scoring method (formula, ranges, worked example, sources, limits); moved off the landing body on 2026-11-10
+  // the general method of the current tool (models, ranking, statistics, sources, limits): racun.html shows one section per
+  // segment, chosen by ?s=<segment>; methodHref() fills it in for the active segment (2026-11-11)
   { label: "Način računanja", href: "/racun.html" },
   { label: "Privatnost", href: "/privatnost.html" },
   { label: "Uslovi", href: "/uslovi.html" },
@@ -63,8 +64,14 @@ const LEGAL: FootLink[] = [
 const SOURCES =
   "OpenStreetMap, Copernicus DEM, Sentinel-2, ESA WorldCover, WorldPop, MONSTAT, geoBoundaries, JRC Global Surface Water, PVGIS, Open-Meteo";
 
-/** "/" and "/index.html" are the same page */
-export const samePath = (a: string, b: string) => a.replace(/index\.html$/, "") === b.replace(/index\.html$/, "");
+/** "/" and "/index.html" are the same page; a query or hash on either side is ignored */
+export const samePath = (a: string, b: string) => {
+  const p = (x: string) => x.replace(/[?#].*$/, "").replace(/index\.html$/, "");
+  return p(a) === p(b);
+};
+
+/** "Način računanja" of one segment: racun.html opens on that segment's section (no segment: the page's default) */
+export const methodHref = (active?: SectionId) => (active ? `/racun.html?s=${active}` : "/racun.html");
 
 export function footerHtml(active?: SectionId, path = "/"): string {
   const year = new Date().getFullYear();
@@ -74,7 +81,7 @@ export function footerHtml(active?: SectionId, path = "/"): string {
       <ul>${c.links.map((l) => `<li><a href="${l.href}">${l.label}</a></li>`).join("")}</ul>
     </div>`,
   ).join("");
-  const legal = LEGAL.map(
+  const legal = LEGAL.map((l) => (l.href === "/racun.html" ? { ...l, href: methodHref(active) } : l)).map(
     (l) => `<a href="${l.href}"${samePath(l.href, path) ? ' aria-current="page"' : ""}>${l.label}</a>`,
   ).join("");
   return `<div class="gf-in">

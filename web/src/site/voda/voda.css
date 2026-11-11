@@ -31,7 +31,7 @@
 ===== end of palette blocks ===== */
 .voda-page .page{
   --g:8px; --s:84px;                /* gap, slant of the long edges */
-  --sh:158px;                       /* bottom strip height */
+  --sh:174px;                       /* bottom strip height (2026-11-11: +16 px so the tile scrollbar sits below the level labels) */
   --mw:60%;                         /* map width at the top edge */
 }
 #ink{position:fixed;left:0;right:0;bottom:0;top:var(--band-h);width:100%;height:calc(100% - var(--band-h));display:block;z-index:1;pointer-events:none}
@@ -199,7 +199,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 
 /* strip of tiles */
 .strip .sub{flex:none;margin:0 0 5px 8px}
-.tiles{flex:1;min-height:0;display:flex;gap:var(--g);overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;padding:0 0 6px;scrollbar-width:thin;scrollbar-color:var(--w-teal) transparent;scroll-snap-type:x proximity}
+.tiles{flex:1;min-height:0;display:flex;gap:var(--g);overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;padding:0 0 14px;scrollbar-width:thin;scrollbar-color:var(--w-teal) transparent;scroll-snap-type:x proximity}
 .tile{flex:none;width:224px;position:relative;display:grid;align-content:space-between;padding:10px 30px 16px 28px;background:var(--pbg);color:var(--w-off);text-align:left;scroll-snap-align:start;
   clip-path:polygon(22px 0,100% 0,calc(100% - 22px) 100%,0 100%);transition:background-color .15s var(--ease-out)}
 .tile b{font-size:14px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}

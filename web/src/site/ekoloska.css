@@ -65,6 +65,10 @@ body.eko{
 @keyframes wetB{0%,24%{opacity:0;transform:scale(.2)}50%{opacity:.6;transform:scale(.7,.6)}80%{opacity:.62;transform:scale(1,.92)}100%{opacity:0;transform:scale(1,.92)}}
 .srcs{columns:2;column-gap:36px;font-size:15.5px;line-height:1.5;margin-top:16px}
 .srcs div{break-inside:avoid;margin-bottom:8px}
+/* the one link of the story (2026-11-11): "Način računanja" on the sources slide; slides ignore the pointer, this link takes it back */
+.srcs a{color:inherit;text-decoration:underline;text-decoration-color:var(--melon,#FC734D);text-decoration-thickness:2px;text-underline-offset:3px}
+.slide.on .srcs a{pointer-events:auto}
+.srcs a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .panel>*,.sheet>*{transition:opacity .2s ease-out,transform .2s ease-out}
 .slide:not(.on) .panel>*{opacity:0;transform:translateY(10px)}
 .slide.on .panel>*{transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}

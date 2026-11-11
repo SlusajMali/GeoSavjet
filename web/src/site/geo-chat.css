@@ -11,12 +11,13 @@
   --ease-drawer:cubic-bezier(.32,.72,0,1);
 }
 
-/* launcher: a compact pill (44 px tall). Owner, 2026-11-10: the old bottom-left pill (58 px) covered panels on Poslovna, Solarni,
-   Voda, racun and the legal pages at 1280x720, and the fruit card captions on phones. Every tool page fills its bottom corners with
-   panels, but the right end of the band's section row is empty on all pages from 1100 px up, so on desktop the pill sits there,
-   in the band, right of the section links. Narrower screens (where that row is full or scrolls) keep it at the bottom right, and
-   phones get the GEO face alone in a 48 px circle, right of the crop captions (which sit bottom-left on each tile). */
-.gx-launch{position:fixed;right:18px;top:44px;z-index:70;display:flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 2px;background:var(--night);color:var(--ink);border:1.5px solid var(--melon);border-radius:999px;font:700 14px/1 var(--font);letter-spacing:.01em;transition:transform .16s var(--ease-out),opacity .16s var(--ease-out),background-color .16s ease}
+/* launcher. Owner, 2026-11-11: on the landing (whose band has only "Kako radi" and "Funkcionalnosti") GEO sits top right, a
+   little lower and a little bigger than the 2026-11-10 pill so it clears the band; once a segment is chosen (every other
+   page) it goes back to the bottom-left corner, below everything the band holds. Narrower screens keep it bottom right and
+   phones get the GEO face alone in a 48 px circle (rules at the end). */
+.gx-launch{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:4px;height:46px;padding:0 16px 0 2px;background:var(--night);color:var(--ink);border:1.5px solid var(--melon);border-radius:999px;font:700 14px/1 var(--font);letter-spacing:.01em;transition:transform .16s var(--ease-out),opacity .16s var(--ease-out),background-color .16s ease}
+body.land .gx-launch{left:auto;bottom:auto;right:24px;top:64px;height:54px;padding:0 20px 0 4px;font-size:15.5px;gap:6px}
+body.land .gx-launch-sat{width:52px}
 .gx-launch-sat{display:block;width:44px;margin:-4px -2px -2px -2px}
 .gx-launch-sat svg{width:100%;height:auto;display:block}
 .gx-launch:active{transform:scale(.96)}
@@ -153,7 +154,8 @@ html.gx-locked{overflow:hidden}
   .gx-launch.is-phone-only{display:none}
 }
 @media (max-width:1099px){
-  .gx-launch{top:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .gx-launch,body.land .gx-launch{top:auto;left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:46px;padding:0 16px 0 2px;font-size:14px}
+  body.land .gx-launch-sat{width:44px}
   /* the landing's "Skrolujte dolje" cue (site.css) shares the bottom-right corner on the first screen: it steps up above GEO */
   .cue{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
@@ -161,9 +163,9 @@ html.gx-locked{overflow:hidden}
   :root{--gx-w:100vw}
   .gx::before,.gx::after{display:none}
   .gx{transform:translateX(-100%)}
-  .gx-launch{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;justify-content:center;-webkit-tap-highlight-color:transparent}
+  .gx-launch,body.land .gx-launch{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;justify-content:center;-webkit-tap-highlight-color:transparent}
   .gx-launch-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .gx-launch-sat{width:44px;margin:0}
+  .gx-launch-sat,body.land .gx-launch-sat{width:44px;margin:0}
   .gx-head{padding:calc(14px + env(safe-area-inset-top)) 16px 12px 10px}
   .gx-log,.gx-list{padding:10px 16px 12px}
   .gx-form{margin:6px 12px 4px}

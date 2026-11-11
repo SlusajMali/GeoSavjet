@@ -17,6 +17,18 @@
 .rc-toc a{font-size:16px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(2,151,222,.7);text-decoration-thickness:2px;text-underline-offset:4px;transition:color .15s ease}
 .rc-toc a:focus-visible,.rc-back a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.rc-toc a:hover,.rc-back a:hover{color:var(--melon)}}
+/* segment switch (2026-11-11): the five tools as one quiet row of links above the heading; the shown one is plain bright
+   text with a cantaloupe underline, the others muted, so the reader sees at once which method this is and where the rest are */
+.rc-seg{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:clamp(36px,5vw,64px);padding-bottom:16px;border-bottom:1px solid rgba(232,238,243,.16)}
+.rc-seg p{font-size:14px;font-weight:700;color:#5BB8EE}
+.rc-seg ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px}
+.rc .rc-seg a{font-size:15px;font-weight:600;color:var(--muted);text-decoration:none;padding:4px 0;transition:color .15s ease}
+.rc .rc-seg a[aria-current="page"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--melon);text-decoration-thickness:2px;text-underline-offset:6px}
+.rc-seg a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.rc .rc-seg a:hover{color:var(--ink)}}
+/* without script all five sections follow each other: give each new one room */
+.rc-s+.rc-s{margin-top:clamp(120px,14vw,200px)}
+.rc-s[hidden]{display:none}
 .rc-back{margin-top:clamp(48px,6vw,72px)}
 .rc-back a{font-size:17px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--melon);text-decoration-thickness:2px;text-underline-offset:4px;transition:color .15s ease}
 .rc p,.rc li,.rc dd{font-size:17px;line-height:1.6;color:var(--ink)}
@@ -37,11 +49,17 @@
 .rc-pan{background:var(--night2);clip-path:polygon(0 28px,28px 0,100% 0,100% 100%,0 100%);padding:clamp(24px,3vw,40px)}
 .rc-pan+.rc-pan{margin-top:12px}
 .rc-pan h4{font-size:17px;font-weight:700;color:#5BB8EE;margin-bottom:14px}
+/* numbered steps inside a panel (solar model chain): plain numbers in the blue, no badges */
+.rc-pan .steps{padding-left:1.4em;display:grid;gap:10px}
+.rc-pan .steps li{font-size:16px;line-height:1.5}
+.rc-pan .steps li::marker{color:#5BB8EE;font-weight:700}
+.sym dt{font-variant-numeric:tabular-nums}
 
 /* maths: Nunito italic for variables, real sub/sup, a drawn fraction bar */
 .m{font-family:var(--font);font-size:clamp(20px,2vw,28px);line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
 .m var,.sym var{font-style:italic;font-weight:600;margin-right:.08em}
 .m sub{font-size:.58em;font-style:normal;font-weight:600;vertical-align:-.35em;line-height:0;margin-left:.1em}
+.m sup{font-size:.58em;font-style:normal;font-weight:600;vertical-align:.75em;line-height:0;margin-left:.06em}
 .m .op{padding:0 .22em;color:var(--muted)}
 .m .big{font-size:1.5em;line-height:1;vertical-align:-.12em;font-weight:300}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em}
