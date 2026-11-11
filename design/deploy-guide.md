@@ -151,6 +151,6 @@ A za GitHub: commit, pa `git push`.
 - **Zamrzavanje oko 4.12.2026.**: posljednje objavljivanje najkasnije tada. Poslije toga samo popravke grešaka, svaka uz provjeru iz 2.5 i 2.6.
 - **Snimak ekrana kao rezerva**: snimi prolaz kroz cijeli sajt (Windows: `Win + Alt + R` u Xbox Game Bar-u, ili OBS Studio). Ako na odbrani nema interneta ili Cloudflare zakaže, pustiš snimak.
 - **Lokalna rezerva**: zipuj folder `web/dist` poslije posljednjeg builda. `npm run preview` u `web/` pokreće sajt sa računara (bez GEO-a).
-- **Limit za GEO**: funkcija ima ograničenje broja pitanja po minuti i dnevno (`GEO_RATE_MIN`, `GEO_RATE_DAY`). Ako se kvota Gemini-ja potroši, GEO to mirno kaže, ostatak sajta radi.
+- **Limit za GEO**: funkcija ima ograničenje broja pitanja po minuti i dnevno (`GEO_PER_IP_PER_MIN`, `GEO_PER_IP_PER_HOUR`, `GEO_DAILY_CAP`; zadato 6 u minuti, 20 na sat po posjetiocu, 300 dnevno). Ako se kvota Gemini-ja potroši, GEO to mirno kaže, ostatak sajta radi.
 - **Ako ključ procuri** (npr. greškom u commitu): odmah ga obriši u Google AI Studio, napravi novi, ponovi 2.4. Brisanje iz Git istorije nije dovoljno.
 - Mjesečno osvježavanje podataka na GitHub-u je isključeno do odbrane, pa se podaci neće sami promijeniti.

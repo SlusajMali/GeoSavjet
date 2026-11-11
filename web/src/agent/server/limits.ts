@@ -100,9 +100,11 @@ const utcDay = (now: number) => new Date(now).toISOString().slice(0, 10);
 
 /**
  * Check, then count one model call. Order: site-wide day cap first (the friendlier, clearer message), then the visitor.
- * `visitor` should already be a hash. Counters that fail (storage hiccup) let the question through.
+ * `visitor` should already be a hash. A shared counter that fails (storage hiccup, KV write limit) does not mean
+ * "unlimited": the same check runs once more on this isolate's memory counter (security review 2026-11-11).
  */
-export async function takeQuota(counter: Counter, visitor: string, now: number, cfg: LimitConfig): Promise<LimitResult> {
+let fallback: Counter | null = null;
+export async function takeQuota(counter: Counter, visitor: string, now: number, cfg: LimitConfig, retry = true): Promise<LimitResult> {
   const day = utcDay(now);
   const hour = Math.floor(now / 3_600_000);
   const dayKey = `day:${day}`;
@@ -114,7 +116,8 @@ export async function takeQuota(counter: Counter, visitor: string, now: number, 
     await counter.add(ipKey, 3700);
     await counter.add(dayKey, 90_000);
   } catch {
-    /* a counter that cannot be read must not take GEO down */
+    // a counter that cannot be read must not take GEO down, nor lift the caps: count in memory instead
+    if (retry) return takeQuota((fallback ??= memoryCounter()), visitor, now, cfg, false);
   }
   return "ok";
 }

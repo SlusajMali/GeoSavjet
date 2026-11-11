@@ -99,7 +99,7 @@ export async function handleKupalista(request: Request, route: string, deps: Pro
       const data = route === "calendar" ? normaliseCalendar(raw) : route === "round" ? normaliseRound(raw) : normaliseBeach(raw);
       return { status: 200, body: { ok: true, fetched: now.toISOString(), lang: cookie ? "me" : "unknown", data } };
     } catch (e) {
-      return { status: 502, body: { ok: false, why: (e as Error).message?.slice(0, 80) || "izvor ne odgovara" } };
+      return { status: 502, body: { ok: false, why: "izvor ne odgovara" } };
     }
   });
 }
@@ -129,7 +129,7 @@ export async function handleHidro(request: Request, route: string, deps: ProxyDe
       return { status: 200, body: { ok: true, fetched: now.toISOString(), data: ser } };
     } catch (e) {
       const msg = String((e as Error).message ?? "");
-      return { status: 502, body: { ok: false, why: /ssl|tls|certificate|handshake|526|525/i.test(msg) ? "tls" : msg.slice(0, 80) || "izvor ne odgovara" } };
+      return { status: 502, body: { ok: false, why: /ssl|tls|certificate|handshake|526|525/i.test(msg) ? "tls" : "izvor ne odgovara" } };
     }
   });
 }
