@@ -266,7 +266,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       }
       mv.append(el("p", "pl-hint",
         t.model === "coverage" ? "U Plužinama, Šavniku i Žabljaku OpenStreetMap skoro nema ucrtanih osnovnih škola, pa tamo karta pokazuje više djece bez škole nego što ih zaista ima."
-        : t.model === "reach" ? "Za dostavnu bazu ova provjera ne govori mnogo: postojeće pošte i kurirske službe su u centrima gradova, đe pravila za kamione namjerno ne puštaju."
         : "Provjera koristi OpenStreetMap: mjesto koje postoji je preživjelo, ali ne znamo koliko zarađuje."));
       g4.append(mv);
     }
@@ -881,11 +880,11 @@ function scrollReveal(root: HTMLElement) {
 function checkText(v: Validation | null): string {
   if (!v) return "Provjera na postojećim mjestima se nije učitala.";
   const parts: string[] = [];
-  for (const [k, label] of [["apoteka", "apoteka"], ["market", "marketa"], ["kafic", "kafića"], ["restoran", "restorana"]] as const) {
+  for (const [k, label] of [["apoteka", "apoteka"], ["market", "marketa"], ["kafic", "kafića"], ["restoran", "restorana"], ["posta", "pošta"]] as const) {
     const t = v.types[k];
     if (t) parts.push(`${Math.round(Number(t.hit_rate_top20) * 100)} % ${label}`);
   }
-  return `Svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. U najboljih 20 % šestouglova svoje opštine palo je ${parts.join(", ")}, a slučajni izbor bi dao 20 %. Za dostavnu bazu ova provjera ne govori mnogo, jer su postojeće pošte u centrima gradova, đe pravila za kamione ne puštaju.`;
+  return `Svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. U najboljih 20 % šestouglova svoje opštine palo je ${parts.join(", ")}, a slučajni izbor bi dao 20 %.`;
 }
 
 function renderExplain(root: HTMLElement, validationP: Promise<Validation | null>) {

@@ -345,7 +345,13 @@ inaccurate ones"): the AHP mixes were removed. Kafić and restoran now score res
 GHSL, as apoteka and market already did); workers, students and visitors in the 1.6 km catchment are shown as plain
 OSM counts outside the score. Dostavna baza now scores the count of delivery addresses (OSM shops plus restaurants,
 each counted once) reachable within 15 minutes of driving; reachable residents and the 30-minute count are shown as
-information. Script: `node data-prep/scripts/20_validate_location.ts`, output `web/public/data/location/validation.json`
+information.
+
+Note, 2026-11-11 (owner decision): dostavna baza is replaced by pošta. A delivery base is a large logistics
+centre that does not belong in a town centre, so the test above could not work for it. Pošta uses the apoteka
+pattern: Huff residents (beta 2.0, 1.6 km straight line), rules land_half, has_building, settled, and only existing
+post offices (OSM amenity=post_office, 97 in Montenegro) as competitors. The drive-time reach model stays in the code
+but no type uses it now. Script: `node data-prep/scripts/20_validate_location.ts`, output `web/public/data/location/validation.json`
 and `benchmarks.json`.
 
 Test: every existing OSM place of the type is removed from the competitors, its res-9 hexagon is measured as if the
@@ -358,19 +364,23 @@ Places in a hexagon the hard rules exclude count as misses. Mean percentile = AU
 | Market | 1 126 | residents (unchanged) | 42.9 % | residents | 42.9 % | 0.691 -> 0.691 |
 | Restoran | 1 437 | residents, workers, students, visitors | 38.8 % | residents | 29.1 % | 0.639 -> 0.589 |
 | Kafić | 1 142 | residents, workers, students, visitors | 37.4 % | residents | 27.8 % | 0.649 -> 0.607 |
-| Dostavna baza | 97 | residents, shops, restaurants in 15 min | 10.3 % | shops + restaurants in 15 min | 8.2 % | 0.133 -> 0.124 |
+| Dostavna baza (until 2026-11-10) | 97 | residents, shops, restaurants in 15 min | 10.3 % | shops + restaurants in 15 min | 8.2 % | 0.133 -> 0.124 |
+| Pošta (from 2026-11-11) | 97 | | | residents (Huff) | 57.7 % | 0.753 |
 | Chance | | | 20 % | | 20 % | 0.5 |
 
 What this means, said plainly: the residents-only score is still above chance for every Huff type, but kafić and
 restoran lose about 10 points of hit rate. Cafés and restaurants clearly also live from offices, students and tourists;
-we now show those counts instead of mixing them with weights we cannot source. Dostavna baza stays below chance
+we now show those counts instead of mixing them with weights we cannot source. Dostavna baza stayed below chance
 because 77 of the 97 existing courier and post places sit in town centres that the truck rules exclude on purpose.
+Pošta, the same 97 places scored as a neighbourhood service, is the best-separated type: 57.7 % in the top 20 %
+(8 places in excluded hexagons count as misses), AUC 0.753; beta 1 to 3 gives 55.7 to 57.7 %.
 
 Why 15 and not 30 minutes for dostavna baza (measured, both computed): hit rate 8.2 % vs 4.1 %, mean percentile
 0.124 vs 0.115 over all 97 places, and 0.601 vs 0.556 over the 20 places that pass the rules.
 
 New medians (50 points): kafić 305 residents (old 338), restoran 204 (old 211), apoteka 1 915 and market 416
-(unchanged), dostavna baza 610 delivery addresses within 15 minutes (old unit was 55 141 resident-equivalents).
+(unchanged), dostavna baza 610 delivery addresses within 15 minutes (old unit was 55 141 resident-equivalents),
+replaced on 2026-11-11 by pošta 3 453 residents (Huff, 89 places that pass the rules).
 
 ## 4. Reproduce
 

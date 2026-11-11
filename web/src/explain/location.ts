@@ -21,6 +21,7 @@ const COMPETITOR_PLURAL: Record<string, [string, string, string]> = {
   restaurant: ["postojeći restoran", "postojeća restorana", "postojećih restorana"],
   supermarket: ["postojeći market", "postojeća marketa", "postojećih marketa"],
   courier: ["postojeća kurirska služba ili pošta", "postojeće kurirske službe ili pošte", "postojećih kurirskih službi i pošta"],
+  post_office: ["postojeća pošta", "postojeće pošte", "postojećih pošta"],
   primary_school: ["postojeća osnovna škola", "postojeće osnovne škole", "postojećih osnovnih škola"],
 };
 
@@ -39,7 +40,7 @@ const COMMON_CANNOT_SEE = [
 const EXTRA_CANNOT_SEE: Record<string, string[]> = {
   apoteka: ["Uslove za otvaranje apoteke: Crna Gora, koliko smo našli, nema propisanu minimalnu udaljenost između apoteka, ali to provjerite kod Ministarstva zdravlja prije zakupa prostora."],
   skola: ["Planove opštine i Ministarstva prosvjete, vlasništvo zemljišta i put kojim djeca stvarno idu do škole."],
-  dostavna_baza: ["Širinu i nosivost puta i zabrane za kamione koje nisu upisane u OpenStreetMap."],
+  posta: ["Planove Pošte Crne Gore i ugovorne šaltere u prodavnicama, koji često nisu upisani u OpenStreetMap kao pošta."],
 };
 
 const letter = (rank: number) => String.fromCharCode(64 + rank);
