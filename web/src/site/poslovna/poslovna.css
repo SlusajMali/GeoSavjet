@@ -144,7 +144,7 @@
 .pl-empty{font-size:14px;line-height:1.5}
 
 /* the clicked spot */
-.pl-maphint{position:absolute;left:var(--tl,12px);top:56px;z-index:3;max-width:min(300px,calc(100% - var(--tl,12px) - 60px));padding:7px 11px;font-size:12.5px;line-height:1.45;background:rgba(2,10,16,.9);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.pl-maphint{position:absolute;left:var(--tl,12px);top:calc(var(--mth,36px) + 20px);z-index:3;max-width:min(300px,calc(100% - var(--tl,12px) - 60px));padding:7px 11px;font-size:12.5px;line-height:1.45;background:rgba(2,10,16,.9);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .pl-maphint[hidden]{display:none}
 .pl-maphint .pl-x{font-size:13px;padding:0;height:auto;background:none;border:0;text-align:left}
 .pl-spotcard{position:absolute;right:48px;top:56px;bottom:calc(var(--bb,12px) + 6px);width:min(350px,calc(100% - 70px));z-index:5;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 18px;background:rgba(2,10,16,.96);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
@@ -323,7 +323,16 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
   .pl-search{width:100%}
   .pl-spotcard{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:62%}
   .pl-mapp.has-card .pl-legend,.pl-mapp.has-card .pl-credit{display:none}
-  .pl-maphint{top:110px}
+  /* the toolbar wraps to two or three rows here: the hint follows its real height (--mth, tool.ts), so nothing sits on it */
+  .pl-search input,.pl-basesw .opt span,.pl-mtool .pl-x{height:44px}
+  .pl-mtool{gap:6px}
+  .pl-maphint{top:calc(var(--mth,36px) + 18px);max-width:calc(100% - 24px)}
+  .pl-maphint .pl-x{min-height:32px}
+  .pl-types .opt span{min-height:44px;display:flex;align-items:center}
+  .pl-tab{min-height:44px}
+  .pl-grp>summary,.pl-how summary{min-height:44px;display:flex;align-items:center}
+  .pl-geo-btn{min-height:44px}
+  .pl-mapp .maplibregl-ctrl-group button{width:40px;height:40px}
   .pl-legend{left:12px;bottom:calc(10px + var(--ch,26px));width:min(250px,calc(100% - 24px))}
   .pl-credit{left:12px;bottom:10px}
   .pl-res{padding:24px 18px 22px}
