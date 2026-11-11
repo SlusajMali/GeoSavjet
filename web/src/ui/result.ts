@@ -200,13 +200,13 @@ export function createResultView(deps: Deps) {
     applyPrefs();
   }
 
-  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds) {
+  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds, pointScore?: number | null) {
     if (!result || label <= 0) return;
     const stat = stats[label - 1];
     const zone = matchListedZone(stat, result.zones);
     selectedZone = { stat, zone };
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
-    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, weather: fetchOutlook(at0.lng, at0.lat) }, closeCard));
+    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore, weather: fetchOutlook(at0.lng, at0.lat) }, closeCard));
     void paint(label);
     markTop(top.find((t) => t.stat.label === label)?.rank ?? 0);
     if (fit) flyToZone(fit);
@@ -314,7 +314,7 @@ export function createResultView(deps: Deps) {
     const raw = cell ? result.scores[cell.row * result.width + cell.col] : NODATA;
     const label = cell ? labels[cell.row * result.width + cell.col] : 0;
     if (label > 0) {
-      selectZone(label, e.lngLat);
+      selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw);
       return;
     }
     selectedZone = null;
@@ -389,7 +389,7 @@ export function createResultView(deps: Deps) {
     slug = slugIn;
     mode = modeIn;
     cropLabel = deps.index.crops.find((c) => c.id === cropId)?.label ?? cropId;
-    const zoned = labelZones(result, result.scores, GOOD);
+    const zoned = labelZones(result, result.scores, GOOD, result.zone_block_cells ?? 0);
     labels = zoned.labels;
     stats = zoneStats(result, result.scores, labels, zoned.count);
     hooks.stage(1);
@@ -482,7 +482,8 @@ export function createResultView(deps: Deps) {
     help.append(
       h("p", {}, centre ? `Najbliži regionalni centar savjetodavne službe: ${centre} (vazdušna udaljenost, ne po putu). ` : "",
         h("a", { text: "Aktuelni kontakti za poljoprivredne proizvođače", attrs: { href: deps.advisory.contact_url, target: "_blank", rel: "noopener" } })),
-      h("p", {}, "Podatke o parceli provjerite u ", h("a", { text: "katastru", attrs: { href: "https://www.katastar.me", target: "_blank", rel: "noopener" } }), "."),
+      // official e-cadastre of Uprava za nekretnine (katastar.me is not theirs; checked 2026-11-11)
+      h("p", {}, "Podatke o parceli provjerite u ", h("a", { text: "eKatastru Uprave za nekretnine", attrs: { href: "https://www.ekatastar.me/ekatastar-web/", target: "_blank", rel: "noopener" } }), "."),
     );
     const wx = $("#res-wx");
     wx.replaceChildren();

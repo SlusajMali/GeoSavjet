@@ -48,7 +48,7 @@ describe("matchListedZone", () => {
 describe("real Bar olive data", () => {
   it("finds a browser zone for nearly every one of the top 20 zones listed by Python", async () => {
     const bar = await loadMunicipality(disk, "maslina", "bar");
-    const { labels, count } = labelZones(bar, bar.scores, 60);
+    const { labels, count } = labelZones(bar, bar.scores, 60, bar.zone_block_cells ?? 0);
     const stats = zoneStats(bar, bar.scores, labels, count);
     const unmatched = bar.zones.slice(0, 20).filter(
       (z) => !stats.some((s) => matchListedZone(s, [z]) !== null),

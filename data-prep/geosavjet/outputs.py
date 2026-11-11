@@ -10,7 +10,7 @@ from geosavjet import layers
 from geosavjet.zones import GOOD_THRESHOLD, WEAK_THRESHOLD
 
 NODATA = 255
-MAX_ZONES_IN_JSON = 300  # zone_count still reports the true total (of the zones that pass the minimum size)
+MAX_ZONES_IN_JSON = 1500  # zone_count still reports the true total (of the zones that pass the minimum size)
 
 
 def check_output_folder(out_dir: Path) -> None:
@@ -58,7 +58,7 @@ def write_canyon(slug: str, canyon: np.ndarray, inside: np.ndarray, out_dir: Pat
 
 def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[dict],
                        transform: Affine, out_dir: Path, cell_m: int = 20,
-                       canyon_area_ha: float | None = None) -> None:
+                       canyon_area_ha: float | None = None, zone_block_cells: int = 0) -> None:
     """<crop>/<slug>.bin.gz (uint8 scores, 255 = none) and <crop>/<slug>.json (grid info, zones, summary).
 
     `zones` are the zones that pass the minimum size; good_area_ha counts every good cell, also those in smaller zones.
@@ -67,11 +67,13 @@ def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[d
     height, width = score.shape
     write_bin(out_dir / crop_id / f"{slug}.bin.gz", score)
     best = zones[0] if zones else None
-    good_cells = int(np.count_nonzero(~np.isnan(score) & (score >= GOOD_THRESHOLD)))
-    weak_cells = int(np.count_nonzero(~np.isnan(score) & (score >= WEAK_THRESHOLD) & (score < GOOD_THRESHOLD)))
+    q = encode_scores(score)  # the same whole numbers the browser reads, so both count the same cells
+    good_cells = int(np.count_nonzero((q != NODATA) & (q >= GOOD_THRESHOLD)))
+    weak_cells = int(np.count_nonzero((q != NODATA) & (q >= WEAK_THRESHOLD) & (q < GOOD_THRESHOLD)))
     _dump(out_dir / crop_id / f"{slug}.json", {
         "crop": crop_id, "municipality": slug, "crs": layers.CRS,
         "x0": transform.c, "y1": transform.f, "cell_m": cell_m, "width": width, "height": height,
+        "zone_block_cells": zone_block_cells,
         "summary": {
             "zone_count": len(zones),
             "good_area_ha": round(good_cells * cell_m * cell_m / 10000, 2),

@@ -57,6 +57,7 @@ def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
 def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Path) -> None:
     """One municipality at a time: load its rasters and canyon mask once, score every crop, then write the
     per-crop files and <slug>/all.bin.gz (all crops of the municipality, built from the grids just scored)."""
+    block_cells = int(cfg.get("zone_block_m", 0)) // 20  # 20 m cells
     centroids = {}
     counts: dict[str, dict[str, int]] = {crop_id: {} for crop_id in crops}
     for slug in slugs:
@@ -78,8 +79,9 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
             score, factors = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
             score[~mask] = np.nan
             zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
-                               min_area_m2=cfg["min_zone_m2"], flags=flags)
-            outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha)
+                               min_area_m2=cfg["min_zone_m2"], flags=flags, block_cells=block_cells)
+            outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha,
+                                       zone_block_cells=block_cells)
             scores.append(score)
             counts[crop_id][slug] = len(zones)
             print(f"{crop_id:12s} {slug:14s} zones={len(zones):5d}"

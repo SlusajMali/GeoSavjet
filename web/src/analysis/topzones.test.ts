@@ -126,7 +126,7 @@ describe("real data", () => {
 
   it.each([["jabuka", "berane"], ["maslina", "bar"], ["vinova_loza", "podgorica"]])("%s in %s: ranked, spaced places that mostly have a factor breakdown", async (crop, slug) => {
     const m = await loadMunicipality(disk, crop, slug);
-    const { labels, count } = labelZones(m, m.scores, 60);
+    const { labels, count } = labelZones(m, m.scores, 60, m.zone_block_cells ?? 0);
     const stats = zoneStats(m, m.scores, labels, count);
     const top = pickTopZones(m, labels, stats);
     console.log(crop, slug, top.map((t) => `${t.rank}: ${t.stat.meanScore} / ${Math.round(t.stat.area_m2 / 1e4)} ha / ${matchListedZone(t.stat, m.zones) ? "listed" : "-"}`).join("; "));

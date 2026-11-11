@@ -38,7 +38,9 @@ export interface MunicipalityResult extends GridInfo {
   municipality: string;
   summary: { zone_count: number; best_area_ha: number | null; best_score: number | null };
   nearest_with_zones: string | null;
-  zones: Zone[]; // best first, at most 100
+  /** zones never cross the edge of a block of this many cells (0 or missing: no blocks, older files) */
+  zone_block_cells?: number;
+  zones: Zone[]; // best first, at most 1500
   scores: Uint8Array; // 0..100, 255 = no data
 }
 

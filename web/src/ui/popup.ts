@@ -10,7 +10,9 @@ export interface ZoneCardInput {
   cropLabel: string;
   areaM2: number;
   meanScore: number;
-  zone: Zone | null; // null when the Python build did not list this zone (only the 100 best are listed)
+  zone: Zone | null; // null when the Python build did not list this zone (only the 1500 best are listed)
+  /** score of the exact clicked cell (20 m), shown next to the area's mean; absent for a place picked from the list */
+  pointScore?: number | null;
 }
 
 const head = (onClose: () => void, chip: HTMLElement) => {
@@ -49,6 +51,10 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     head(onClose, chip("est", "OCJENA · PROCJENA")),
     h("h3", { text: `${i.cropLabel}: područje ${formatArea(i.areaM2)}, ocjena ${Math.round(i.meanScore)}` }),
   );
+  // the area is at most 400 x 400 m (one block); the clicked spot itself can be better or worse than its average
+  if (i.pointScore != null) {
+    root.append(h("p", { class: "fine", text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${i.pointScore}. Ocjena ${Math.round(i.meanScore)} je prosjek označenog područja, a područje nikad nije veće od 400 × 400 m.` }));
+  }
 
   if (i.zone) {
     const rows = h("div", { class: "fac" });
@@ -74,7 +80,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
       root.append(chip("real", "SATELITSKI SNIMCI · STVARNI PODACI"), h("p", { class: "fine", text: `Najnoviji satelitski snimak: ${formatDay(i.zone.newest_image_day)}` }));
     }
   } else {
-    root.append(h("p", { text: "Ovo područje nije među 100 najvećih, pa nema detaljnog raspisa po faktorima." }));
+    root.append(h("p", { text: "Ovo područje je premalo ili je daleko niže na listi, pa za njega nemamo detaljan raspis po faktorima." }));
   }
   if (i.weather) root.append(weatherBlock(i.weather));
   root.append(...cannotSee());
