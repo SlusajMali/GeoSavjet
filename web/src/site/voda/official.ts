@@ -202,7 +202,7 @@ export class Official {
     const links = this.linksOf(bodyId);
     const sites = labSitesFor(bodyId, this.links, this.lab);
     const parts: string[] = [];
-    if (type === "sea" && links?.bathing) parts.push(`<div class="bath" id="bath" data-muni="${esc(links.bathing)}"><p class="ev-wait">Učitavam rezultate ispitivanja kupališta...</p></div>`);
+    if (type === "sea" && links?.bathing) parts.push(`<div class="bath" id="bath" data-muni="${esc(links.bathing)}"><p class="ev-wait">Učitavamo rezultate ispitivanja kupališta...</p></div>`);
     for (const s of sites) parts.push(this.siteHtml(s));
     if (sites.length) parts.push(this.labFooter());
     // without our lab or links file we cannot tell whether official measurements exist, so we say the file failed, not "none found"
@@ -308,7 +308,7 @@ export class Official {
   async fillBeach(host: HTMLElement, id: number): Promise<void> {
     const b = this.bathing;
     if (!b) return;
-    host.innerHTML = `<p class="ev-wait">Učitavam uzorke...</p>`;
+    host.innerHTML = `<p class="ev-wait">Učitavamo uzorke...</p>`;
     const y = b.detailYear;
     const d = await this.beachSamples(id, y);
     if (!host.isConnected) return;
@@ -328,10 +328,10 @@ export class Official {
     const parts: string[] = [];
     if (codes.length) {
       parts.push(`<p class="sub-h">ZHMS hidrološke stanice ${chip("stvarni podaci, nekontrolisani", "live")}</p>`);
-      parts.push(`<ul class="hydro">${codes.map((c) => `<li class="hst" data-st="${esc(c)}"><b>${esc(this.links!.stations[c]?.name ?? c)}</b><span class="hv">Učitavam...</span></li>`).join("")}</ul>`);
+      parts.push(`<ul class="hydro">${codes.map((c) => `<li class="hst" data-st="${esc(c)}"><b>${esc(this.links!.stations[c]?.name ?? c)}</b><span class="hv">Učitavamo...</span></li>`).join("")}</ul>`);
       parts.push(`<p class="ev-src">Izvor: <a class="u" href="https://www.meteo.co.me/page.php?id=79" target="_blank" rel="noopener">ZHMS, automatske hidrološke stanice</a>, uz saglasnost ZHMS. ZHMS kaže: „Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti.“ Vodostaj je visina vode na vodomjeru u odnosu na njegovu nulu, nije dubina vode. Stanica mjeri samo vodostaj i temperaturu, ne kvalitet vode.</p>`);
     }
-    if (type === "sea") parts.push(`<div id="live-sea"><p class="ev-wait">Učitavam temperaturu mora...</p></div>`);
+    if (type === "sea") parts.push(`<div id="live-sea"><p class="ev-wait">Učitavamo temperaturu mora...</p></div>`);
     if (!parts.length) parts.push(this.links ? `<p class="ev-none">Za ovu vodu nemamo izvor podataka uživo: na njoj nema automatske stanice ZHMS.</p>` : `<p class="ev-none">Spisak stanica se nije učitao, pa podatke uživo trenutno ne možemo prikazati.</p>`);
     return `<section class="ev ev-live" aria-label="Uživo"><h3 class="ev-h">Uživo</h3>${parts.join("")}</section>`;
   }

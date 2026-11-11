@@ -2,7 +2,7 @@
 
 Reads:  OSM extract (C:/geosavjet-data/raw/osm), HydroRIVERS (raw/water/hydrorivers zip),
         JRC Global Surface Water occurrence (raw/water/gsw, exported from Earth Engine by this script),
-        web/public/data/boundaries.json (23 municipalities), web/public/data/water/lakes.json.
+        web/public/data/boundaries.json (25 municipalities), web/public/data/water/lakes.json.
 Writes: web/public/data/water/{bodies,wetlands,rivers,streams,hydro}.json (compact GeoJSON, each property
         `m` is the municipality slug the piece lies in), occurrence.png + occurrence.json (image bounds),
         index.json (per-municipality counts, named rivers, lake -> municipality), sources.json.
@@ -225,7 +225,14 @@ def build_index(M, Lrc=None, Lsc=None, Bc=None, Wc=None):
     for lk in mon["lakes"]:
         g = gpd.GeoSeries([shape(lk["geometry"])], crs=4326).to_crs(UTM).iloc[0]
         hits = [(row.slug, g.intersection(row.geometry).area / g.area) for row in Mu.itertuples() if g.intersects(row.geometry)]
-        hits = [h for h in hits if h[1] > 0.02]
+        if sum(h[1] for h in hits) < 0.5:
+            # OSM municipality polygons stop at the shore (Skadarsko jezero is mostly outside all of them),
+            # so share the lake by the municipalities that touch its 1 km shore ring
+            ring = g.buffer(1000).difference(g)
+            hits = [(row.slug, ring.intersection(row.geometry).area / ring.area) for row in Mu.itertuples() if ring.intersects(row.geometry)]
+            hits = [h for h in hits if h[1] > 0.03]
+        else:
+            hits = [h for h in hits if h[1] > 0.02]
         hits.sort(key=lambda h: -h[1])
         lake_m[lk["id"]] = [h[0] for h in hits]
         for s_, _ in hits:
@@ -261,16 +268,16 @@ def build_index(M, Lrc=None, Lsc=None, Bc=None, Wc=None):
 def write_sources():
     src = {
         "generated": "2026-11-02",
-        "note": "Satellitski i volonterski slojevi, bez laboratorijskih mjerenja. Granice opština: geoBoundaries (CC BY 4.0).",
+        "note": "Satellitski i volonterski slojevi, bez laboratorijskih mjerenja. Granice opština: OpenStreetMap (ODbL 1.0).",
         "layers": [
             {"file": "lakes.json + series/*.json", "what": "10 praćenih jezera, mjesečni Sentinel-2 pokazatelji 2019 do 2026", "kind": "stvarni podaci (satelitski pokazatelji)", "source": "Copernicus Sentinel-2 L2A preko Google Earth Engine, oblačna maska CloudScore+; oblik obale: OpenStreetMap", "licence": "Sentinel: Copernicus slobodan i otvoren pristup; OSM: ODbL 1.0"},
             {"file": "bodies.json, wetlands.json, rivers.json, streams.json", "what": "vodna tijela, močvare, rijeke i potoci presječeni po opštinama", "kind": "stvarni podaci (volonterska karta, nepotpuna)", "source": "OpenStreetMap preko Geofabrik izvoda za Crnu Goru", "licence": "ODbL 1.0, (c) OpenStreetMap contributors"},
             {"file": "hydro.json", "what": "modelirani prosječni višegodišnji protok velikih tokova (m3/s), debljina linije prati protok", "kind": "procjena (model, ne mjerenje)", "source": "HydroRIVERS v10, HydroSHEDS (Lehner and Grill 2013)", "licence": "HydroSHEDS slobodna upotreba uz navođenje izvora, https://www.hydrosheds.org/products/hydrorivers"},
             {"file": "occurrence.png, occurrence.json", "what": "koliko je dugo tačka bila pod vodom 1984 do 2021 (0 do 100 posto snimaka)", "kind": "stvarni podaci (Landsat istorija, 60 m, ne današnje stanje)", "source": "JRC Global Surface Water v1.4 (Pekel et al. 2016, Nature) preko Google Earth Engine, JRC/GSW1_4/GlobalSurfaceWater", "licence": "Copernicus program, slobodna upotreba uz navođenje izvora"},
             {"file": "monitor.json + series/*.json (more lakes, river stretches, sea strips)", "what": "13 dodatnih jezera (od 0,07 km2), uski izbor širokih rijeka (10 m tačke) i pojas mora od 60 m do 2,5 km od obale kod Herceg Novog, Kotora, Tivta, Budve, Bara i Ulcinja, mjesečni pokazatelji 2019 do 2026, bez odsjaja sunca", "kind": "stvarni podaci (satelitski pokazatelji)", "source": "Copernicus Sentinel-2 L2A preko Google Earth Engine, CloudScore+; obalna linija i oblik jezera: OpenStreetMap", "licence": "Sentinel: Copernicus slobodan i otvoren pristup; OSM: ODbL 1.0"},
-            {"file": "(uživo u pregledniku)", "what": "temperatura mora, talasi i padavine; imenovana vodna tijela; traženje mjesta", "kind": "procjena (model) i volonterski podaci, uživo, nikad ne zamjenjuje satelitske nizove", "source": "Open-Meteo Marine/Forecast/Archive (CC BY 4.0), Overpass API i Photon nad OpenStreetMap-om", "licence": "CC BY 4.0, ODbL 1.0"},
-            {"file": "(podloga karte)", "what": "tamna vektorska podloga i satelitski sloj", "kind": "stvarni podaci, opciono", "source": "OpenFreeMap / OpenMapTiles / OSM; Sentinel-2 cloudless by EOX", "licence": "ODbL 1.0; CC BY-NC 4.0"},
-            {"file": "../boundaries.json", "what": "granice 23 opštine", "kind": "stvarni podaci", "source": "geoBoundaries ADM1 (Crna Gora)", "licence": "CC BY 4.0"},
+            {"file": "(uživo u pregledaču)", "what": "temperatura mora, talasi i padavine; imenovana vodna tijela; traženje mjesta", "kind": "procjena (model) i volonterski podaci, uživo, nikad ne zamjenjuje satelitske nizove", "source": "Open-Meteo Marine/Forecast/Archive (CC BY 4.0), Overpass API i Photon nad OpenStreetMap-om", "licence": "CC BY 4.0, ODbL 1.0"},
+            {"file": "(podloga karte)", "what": "tamna vektorska podloga i satelitski sloj", "kind": "stvarni podaci, opciono", "source": "OpenFreeMap / OpenMapTiles / OSM; Sentinel-2 cloudless by EOX", "licence": "ODbL 1.0; CC BY-NC-SA 4.0 (EOX, snimak 2021)"},
+            {"file": "../boundaries.json", "what": "granice 25 opština", "kind": "stvarni podaci", "source": "OpenStreetMap (granice opština, admin_level 6)", "licence": "ODbL 1.0"},
         ],
     }
     (OUT / "sources.json").write_text(json.dumps(src, ensure_ascii=False, indent=1), encoding="utf-8")

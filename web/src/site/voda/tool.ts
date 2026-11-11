@@ -179,7 +179,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     }
     if (st.muni && st.kind !== "river" && st.kind !== "sea") {
       const l = live && live.muni === st.muni ? live.res : null;
-      if (l === "loading") parts.push(`<p class="note">Učitavam imenovana vodna tijela iz OpenStreetMap-a...</p>`);
+      if (l === "loading") parts.push(`<p class="note">Učitavamo imenovana vodna tijela iz OpenStreetMap-a...</p>`);
       else if (l && l.ok) {
         const have = new Set(bodies.map((b) => b.label.toLowerCase()));
         const extra = l.data.filter((w) => !have.has(w.name.toLowerCase()));
@@ -243,7 +243,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     return `<header class="bh"><div><h2 class="bt">${esc(name)}</h2><p class="bm mono">${r.t === "r" ? "rijeka" : "potok"} · ${comma(r.km)} km u OpenStreetMap-u · ${esc(r.m.map((s) => muniName.get(s) ?? s).join(", "))}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       <p class="stat">Za ovaj tok nema satelitskog pokazatelja.</p>
       <p class="empty-t">Tačka satelitskog snimka je 10 m, a ovaj tok je prema našim provjerama preuzak da bi se voda odvojila od obale i sjenke. Prikazan je samo njegov tok iz OpenStreetMap-a ${real("stvarni podaci")}, koji je volonterski i može imati rupe.</p>
-      <div class="ctx" id="ctx"><p>Učitavam padavine...</p></div>`;
+      <div class="ctx" id="ctx"><p>Učitavamo padavine...</p></div>`;
   };
 
   const pendingHtml = (b: Body) => `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
@@ -252,7 +252,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena", "est")}</h3>
       <p class="stat">Za ovu vodu još nema satelitske serije.</p>
       <p class="empty-t">Mjesečne vrijednosti za nju još nisu obrađene, pa ne prikazujemo ni grafikon ni poređenje s ranijim godinama. Nijedan broj nije izmišljen da bi se popunila praznina.</p>
-      <div class="ctx" id="ctx"><p>Učitavam kontekst (padavine)...</p></div></section>`;
+      <div class="ctx" id="ctx"><p>Učitavamo kontekst (padavine)...</p></div></section>`;
 
   const bodyHtml = (b: Body) => {
     if (b.pending) return pendingHtml(b);
@@ -272,7 +272,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       <p class="chart-note"><span class="key line"></span>mjesečna vrijednost, prekid znači da nema upotrebljivog snimka <span class="key band"></span>uobičajeni raspon, 10. do 90. percentil ranijih godina <span class="key pick"></span>izabrani mjesec <button type="button" class="mini" id="range-toggle" aria-pressed="${st.range === "all"}">${st.range === "all" ? "Zadnjih 36 mjeseci" : "Cijela istorija od 2019."}</button></p>
       <p class="conf"><b>Pouzdanost: ${CONFIDENCE_LABEL[s.confidence]}.</b> ${r.value !== null ? `${esc(danaVedrih(s.obs))} u ovom mjesecu, ${plural(r.baselineN, "ranija vrijednost", "ranije vrijednosti", "ranijih vrijednosti")} za isto doba godine${s.cov !== null ? `, ${Math.round(s.cov * 100)} % površine vidljivo` : ""}.` : ""}</p>
       ${caution ? `<p class="conf">Razlog za oprez: ${esc(caution)}</p>` : ""}
-      <div class="ctx" id="ctx"><p>Učitavam kontekst (padavine)...</p></div>
+      <div class="ctx" id="ctx"><p>Učitavamo kontekst (padavine)...</p></div>
       <p class="disc">${esc(METRIC_NOTE[st.metric])}</p></section>`;
   };
 
@@ -289,13 +289,13 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const javiHtml = (b?: Body) => {
     const opts = bodies.map((x) => `<option value="${x.id}"${x.id === (b?.id ?? st.body) ? " selected" : ""}>${esc(x.label)}</option>`).join("");
     const list = observations.map((o) => `<li><span><b>${esc(o.bodyLabel)}</b>, ${monthLabel(o.month)}${CATEGORIES.find((c) => c.id === o.category) ? `, ${CATEGORIES.find((c) => c.id === o.category)!.label}` : ""}<br>${esc(o.text)}</span><button type="button" class="mini" data-del="${o.id}">Obriši</button></li>`).join("");
-    return `<p class="demo-t"><span class="chip sm demo">demo</span> Još nema servera: opažanje ostaje samo u vašem pregledniku, a vi ga možete kopirati ili poslati mejlom projektu. Nije laboratorijski nalaz i ne provjerava se.</p>
+    return `<p class="demo-t"><span class="chip sm demo">demo</span> Još nema servera: opažanje ostaje samo u vašem pregledaču, a vi ga možete kopirati ili poslati mejlom projektu. Nije laboratorijski nalaz i ne provjerava se.</p>
       <form class="form" id="obs-form" autocomplete="off">
         <div class="two"><div><label for="o-body">Voda</label><select id="o-body"><option value="">Izaberite...</option>${opts}</select></div>
         <div><label for="o-month">Mjesec</label><input id="o-month" type="month" min="2019-01" max="${last}" value="${st.month}"></div></div>
         <div><label for="o-cat">Vrsta opažanja (nije obavezno)</label><select id="o-cat"><option value="">bez vrste</option>${CATEGORIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join("")}</select></div>
         <div><label for="o-text">Šta ste vidjeli</label><textarea id="o-text" maxlength="600" placeholder="Opišite vodu, mjesto i vrijeme, bez ličnih podataka."></textarea></div>
-        <div class="btns"><button class="btn" type="submit">Sačuvaj u pregledniku</button></div>
+        <div class="btns"><button class="btn" type="submit">Sačuvaj u pregledaču</button></div>
         <p class="msg${formMsg.bad ? " bad" : ""}" role="status" id="o-msg">${esc(formMsg.text)}</p>
       </form>
       ${observations.length ? `<h3 class="stat" style="margin-top:12px">Vaša opažanja (${observations.length})</h3><ul class="obs">${list}</ul>
@@ -567,7 +567,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if ("error" in res) { formMsg = { text: res.error, bad: true }; $("#o-msg").textContent = res.error; $("#o-msg").classList.add("bad"); return; }
     observations = [res, ...observations];
     const stored = saveObservations(observations);
-    formMsg = { text: stored ? "Sačuvano u ovom pregledniku. Kopirajte tekst ispod da ga pošaljete." : "Preglednik ne dozvoljava čuvanje (privatni prozor?). Kopirajte tekst da ga ne izgubite.", bad: !stored };
+    formMsg = { text: stored ? "Sačuvano u ovom pregledaču. Kopirajte tekst ispod da ga pošaljete." : "Pregledač ne dozvoljava čuvanje (privatni prozor?). Kopirajte tekst da ga ne izgubite.", bad: !stored };
     drawDetail();
   });
 
