@@ -102,6 +102,30 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   if (opts.launcher === "phone") launcher.classList.add("is-phone-only");
   document.body.append(launcher, scrim, panel);
 
+  // phones: the round launcher sits in the bottom-right corner, where every map keeps its zoom buttons and credit. While a map
+  // or its legend lies under it, the launcher steps aside (fades out) and comes back as soon as the map scrolls past (2026-11-11 phone pass).
+  // the maps plus the legends that sit right under a map on phones (Solarni, Voda)
+  const MAP_PARTS = ".maplibregl-map,.sol .mc-low,.voda-page .legend,.voda-page .attr";
+  const phone = typeof matchMedia === "function" ? matchMedia("(max-width:640px)") : null;
+  let tuckRaf = 0;
+  const tuck = () => {
+    tuckRaf = 0;
+    if (!phone?.matches) { launcher.classList.remove("is-tucked"); return; }
+    const r = launcher.getBoundingClientRect();
+    const over = [...document.querySelectorAll<HTMLElement>(MAP_PARTS)].some((m) => {
+      const b = m.getBoundingClientRect();
+      return b.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+    });
+    launcher.classList.toggle("is-tucked", over);
+  };
+  const askTuck = () => { if (!tuckRaf) tuckRaf = requestAnimationFrame(tuck); };
+  if (phone) {
+    addEventListener("scroll", askTuck, { passive: true });
+    addEventListener("resize", askTuck);
+    phone.addEventListener?.("change", askTuck);
+    setTimeout(askTuck, 600);
+  }
+
   // ---- state -> DOM ----
   function dispatch(a: Action) {
     state = reduce(state, a);
