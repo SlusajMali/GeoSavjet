@@ -300,16 +300,21 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
   .pa,.pb,.strip,.stage .map{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;height:auto}
   .pa{order:1;width:auto;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
   .stage .map{order:3;height:62svh;min-height:380px;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
-  .strip{order:5;height:150px}
-  .pb{order:6;clip-path:polygon(32px 0,100% 0,100% 100%,0 100%,0 32px)}
+  /* same reading order as the wide layout: title, map, status panel beside it, then the strip of tiles at the bottom.
+     The strip keeps the desktop height, so the level labels under each line stay visible (2026-11-11 phone pass). */
+  .pb{order:5;clip-path:polygon(32px 0,100% 0,100% 100%,0 100%,0 32px)}
+  .strip{order:6;height:var(--sh)}
   .pb>*,.pb-body{padding-left:16px}
   .pb-ctl{grid-template-columns:1fr}
   .tabs{flex-wrap:wrap}
   .pb-body{overflow:visible;padding:12px 16px 18px}
   .legend{position:relative;order:4;left:auto;bottom:auto;max-width:none}
   .mctl{position:relative;order:2;left:auto;right:auto;transform:none;top:auto;max-width:none;justify-content:flex-start}
-  .mctl .wide:not(#sat){display:none}
-  .attr{display:none}
+  /* "Cijela zemlja" and the imagery credit (EOX licence) are back on phones; the credit sits right under the legend */
+  .attr{position:relative;order:4;left:auto;bottom:auto;max-width:none;margin-top:calc(-1 * var(--g))}
+  .mctl>button,.lay summary{min-width:44px;height:44px;line-height:42px}
+  .seg-b,.mini{min-height:44px}
+  .mini{min-width:44px}
   .lim-grid{grid-template-columns:1fr}
 }
 /* wide screens: the shared "Pitaj GEO" launcher sits over the start of the tile strip, so the first tile starts after it */
