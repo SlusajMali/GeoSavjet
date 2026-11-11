@@ -78,7 +78,7 @@ def ssl_context() -> ssl.SSLContext:
     for url in LE:
         f = CERTS / url.rsplit("/", 1)[1]
         if not f.exists():
-            with urllib.request.urlopen(url, timeout=30) as r:  # verified HTTPS to letsencrypt.org
+            with urllib.request.urlopen(url, timeout=30) as r:  # nosemgrep: dynamic-urllib-use-detected -- fixed https letsencrypt.org URLs from the LE list
                 f.write_bytes(r.read())
         extra.append(f.read_text())
     ctx = ssl.create_default_context(cafile=certifi.where())
@@ -130,7 +130,7 @@ def main():
         time.sleep(0.6)
         req = urllib.request.Request(SERIES.format(code=code), headers={"User-Agent": UA})
         try:
-            with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
+            with urllib.request.urlopen(req, timeout=60, context=ctx) as r:  # nosemgrep: dynamic-urllib-use-detected -- fixed ZHMS https endpoint, only the station code varies
                 html = r.read().decode("utf-8", "replace")
         except Exception as e:  # one station down must not stop the others
             print(code, "failed:", e)

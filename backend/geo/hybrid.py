@@ -92,7 +92,7 @@ class HybridStore(SqliteVectorStore):
             (out.__setitem__(i, self._chunk_cache[i]) if i in self._chunk_cache else missing.append(i))
         if missing:
             q = ",".join("?" * len(missing))
-            for r in self._db.execute(f"SELECT id,doc,title,url,text,topics FROM chunks WHERE id IN ({q})", missing):
+            for r in self._db.execute(f"SELECT id,doc,title,url,text,topics FROM chunks WHERE id IN ({q})", missing):  # nosemgrep: sqlalchemy-execute-raw-query -- only "?" placeholders are formatted in, values are bound parameters
                 c = Chunk(id=r[0], doc=r[1], title=r[2], url=r[3], text=r[4], topics=json.loads(r[5] or "[]"))
                 self._chunk_cache[c.id] = c
                 out[c.id] = c
