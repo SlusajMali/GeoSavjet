@@ -172,6 +172,12 @@ html.gx-locked{overflow:hidden}
   .gx-fine{padding:4px 16px calc(12px + env(safe-area-inset-bottom))}
   .gx-m.is-user{max-width:88%}
 }
+/* phones: over a map the launcher steps aside so the map's own buttons stay reachable (geo-chat.ts adds .is-tucked) */
+@media (max-width:640px){
+  .gx-launch.is-tucked:not([data-open]){opacity:0;transform:translateY(10px) scale(.92);visibility:hidden;pointer-events:none;
+    transition:opacity .18s ease-out,transform .18s ease-out,visibility 0s .18s}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){.gx-launch.is-tucked:not([data-open]){transform:none}}
 @media (prefers-reduced-motion:reduce){
   .gx,.gx[data-open]{transform:none;opacity:0;transition:opacity .15s ease,visibility 0s .15s}
   .gx[data-open]{opacity:1;transition:opacity .15s ease}
