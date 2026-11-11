@@ -18,7 +18,7 @@ Serves `GET /geo/health` and `POST /geo/ask` for the GEO panel on every page (`s
 - **Retrieval**: the static files `public/geo/index.bin` (chunks, BM25, synonym groups; about 4.9 MiB) and `public/geo/vectors.bin`
   (bge-m3 vectors reduced to 128 dimensions, int8; about 1.2 MiB), built by `backend/scripts/export_web_index.py`. BM25 always;
   the dense channel only when a Workers AI binding named `AI` exists (query embeddings with `@cf/baai/bge-m3`).
-- **Model**: Gemini over REST, default `gemini-3.5-flash-lite` (override with `GEMINI_MODEL`), streamed back to the browser as SSE.
+- **Model**: Gemini over REST, default `gemini-3.5-flash` (override with `GEMINI_MODEL`), streamed back to the browser as SSE.
   Optional: Anthropic Claude (see "Optional provider: Claude" below).
 - **Off-topic**: a keyword router answers with one fixed line before any model call; the model answers `VAN_TEME` for anything outside
   the site's topics and the server swaps it for the same fixed line.

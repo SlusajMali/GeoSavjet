@@ -3,8 +3,8 @@
 import { ModelError, type ModelErrorKind } from "./model-error";
 
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-/** Stable Flash-Lite with a free tier (checked 2026-11-08 on aistudio.google.com/docs/models). Override with GEMINI_MODEL. */
-export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/** Owner choice 2026-11-11: gemini-3.5-flash (2.5 Flash is closed to new keys). Override with GEMINI_MODEL. */
+export const DEFAULT_MODEL = "gemini-3.5-flash";
 
 export type GeminiErrorKind = ModelErrorKind;
 
