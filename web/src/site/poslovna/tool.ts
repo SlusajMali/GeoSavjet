@@ -725,6 +725,9 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   renderExplain($("#pl-expl"), validationP);
   ui.credit.textContent = map.baseCredit;
   // the legend sits right above the credit line, whose height changes with the base map and wraps to two lines on phones
+  // the map hint sits under the toolbar, which wraps to more rows on narrow screens
+  const mtool = ui.mapp.querySelector<HTMLElement>(".pl-mtool");
+  if (mtool) new ResizeObserver(() => ui.mapp.style.setProperty("--mth", `${Math.ceil(mtool.offsetHeight)}px`)).observe(mtool);
   new ResizeObserver(() => ui.mapp.style.setProperty("--ch", `${Math.ceil(ui.credit.offsetHeight) + 6}px`)).observe(ui.credit);
   await refresh(true);
 
