@@ -20,7 +20,7 @@ export const DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5";
  * blocks it streams are skipped below (only text_delta reaches the visitor).
  */
 export const DEFAULT_ANTHROPIC_EFFORT = "medium";
-/** thinking shares max_tokens with the answer, so Claude gets more room than Gemini's 900 */
+/** thinking shares max_tokens with the answer, so Claude gets more room than Gemini's 600 */
 export const ANTHROPIC_MAX_TOKENS = 2048;
 
 export class AnthropicError extends ModelError {}
