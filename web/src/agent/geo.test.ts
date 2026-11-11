@@ -54,6 +54,21 @@ describe("GEO client", () => {
     expect((await geo.ask({ question: "x y", section: "opste" })).kind).toBe("down");
   });
 
+  it("cuts a stream that stalls after the headers (the timeout runs until the body is read)", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchStall = (async (_u: string, init: RequestInit) => {
+        const body = new ReadableStream({ start(c) { init.signal?.addEventListener("abort", () => c.error(new Error("aborted"))); } });
+        return new Response(body, { headers: { "content-type": "text/event-stream" } });
+      }) as unknown as typeof fetch;
+      const p = createGeoClient("/geo", fetchStall).ask({ question: "x y", section: "opste" });
+      await vi.advanceTimersByTimeAsync(91_000);
+      expect((await p).kind).toBe("down");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("health tells ready, nokey, region, daily and down apart", async () => {
     const mk = (f: unknown) => createGeoClient("/geo", f as typeof fetch);
     expect(await mk(async () => json({ ok: true, key: true, region: true, model_service: true })).health()).toBe("ready");

@@ -19,15 +19,18 @@ function readDevVars(root: string): Record<string, string> {
   return out;
 }
 
-async function toRequest(req: IncomingMessage, origin: string): Promise<Request> {
+async function toRequest(req: IncomingMessage, res: ServerResponse, origin: string): Promise<Request> {
   const chunks: Buffer[] = [];
   if (req.method !== "GET" && req.method !== "HEAD") for await (const c of req) chunks.push(c as Buffer);
+  const ctl = new AbortController();
+  res.on("close", () => ctl.abort()); // the browser left: stop the upstream call
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
   // the browser's Origin is http://127.0.0.1:<port>; the handlers compare it with the request URL, so build the URL from it
   return new Request(new URL(req.url ?? "/", origin), {
     method: req.method,
     headers,
+    signal: ctl.signal,
     body: chunks.length ? Buffer.concat(chunks) : undefined,
   });
 }
@@ -70,9 +73,10 @@ export function devFunctions(): Plugin {
       try {
         table ??= routes(load, server.config.root);
         const host = req.headers.host ?? "127.0.0.1";
-        await send(res, await (await table)[base](await toRequest(req, `http://${host}`)));
+        await send(res, await (await table)[base](await toRequest(req, res, `http://${host}`)));
       } catch (e) {
         table = null;
+        if (res.headersSent) { res.destroy(); return; }
         res.statusCode = 500;
         res.setHeader("content-type", "application/json");
         res.end(JSON.stringify({ error: String(e) }));

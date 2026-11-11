@@ -106,14 +106,22 @@ export async function readStream(body: ReadableStream<Uint8Array>, onDelta?: (te
 }
 
 export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => fetch(...a)): GeoClient {
-  const timed = async (url: string, init: RequestInit | undefined, ms: number, outer?: AbortSignal) => {
+  // `hold`: keep the timeout running after the headers arrive (a stalled stream is still cut); the caller clears it
+  const timed = async (url: string, init: RequestInit | undefined, ms: number, outer?: AbortSignal, hold?: { clear?: () => void }) => {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), ms);
-    outer?.addEventListener("abort", () => ctl.abort(), { once: true });
+    const stop = () => ctl.abort();
+    if (outer?.aborted) ctl.abort();
+    else outer?.addEventListener("abort", stop, { once: true });
+    const clear = () => { clearTimeout(t); outer?.removeEventListener("abort", stop); };
+    if (hold) hold.clear = clear;
     try {
       return await doFetch(url, { ...init, signal: ctl.signal });
+    } catch (e) {
+      clear();
+      throw e;
     } finally {
-      clearTimeout(t);
+      if (!hold) clear();
     }
   };
   return {
@@ -133,13 +141,14 @@ export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => 
     },
     async ask(req, onDelta, signal, onKind) {
       let res: Response;
+      const hold: { clear?: () => void } = {};
       try {
         res = await timed(`${base}/ask`, {
           method: "POST",
           headers: { "content-type": "application/json", accept: "text/event-stream, application/json" },
           // `topic` keeps the local FastAPI backend happy; the Pages Function reads `section`
           body: JSON.stringify({ ...req, topic: req.context ? "pretraga" : "kultura", stream: true }),
-        }, 90_000, signal);
+        }, 90_000, signal, hold);
       } catch {
         return { kind: "down", answer: GEO_DOWN, sources: [] };
       }
@@ -149,9 +158,11 @@ export function createGeoClient(base = geoBaseUrl(), doFetch: Fetch = (...a) => 
           return await readStream(res.body, onDelta, onKind);
         } catch {
           return { kind: "down", answer: GEO_DOWN, sources: [] };
+        } finally {
+          hold.clear?.();
         }
       }
-      const body = await res.json().catch(() => null);
+      const body = await res.json().catch(() => null).finally(() => hold.clear?.());
       if (!body) return { kind: res.status === 429 ? "limit" : "down", answer: GEO_DOWN, sources: [] };
       return toReply(body, res.status);
     },

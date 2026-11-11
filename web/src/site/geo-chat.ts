@@ -256,7 +256,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
       const open = el("button", "gx-chat-open", { type: "button", ...(c.id === chat.id ? { "aria-current": "true" } : {}) },
         el("span", "gx-chat-t", {}, c.title || "Razgovor"),
         el("span", "gx-chat-m", {}, `${stamp(c.updated)} · ${c.messages.length} ${c.messages.length === 1 ? "poruka" : c.messages.length < 5 ? "poruke" : "poruka"}`));
-      open.addEventListener("click", () => { chat = c; dispatch({ type: "view", view: "chat" }); renderChat(); input.focus(); });
+      open.addEventListener("click", () => { abort?.abort(); chat = c; dispatch({ type: "view", view: "chat" }); renderChat(); input.focus(); });
       const actions = el("div", "gx-chat-a");
       if (confirmId === c.id) {
         const yes = el("button", "gx-del is-yes", { type: "button" }, "Obriši");
@@ -295,6 +295,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     const question = raw.trim();
     if (!question || state.busy) return;
     dispatch({ type: "send" });
+    const owner = chat; // the chat this question belongs to, even if the panel switches chats meanwhile
     if (!chat.messages.length) { log.replaceChildren(); rescueFocus(); }
     const um = store.add(chat, { role: "user", text: maskPersonal(question).slice(0, 500) });
     log.append(messageEl(um, true));
@@ -304,7 +305,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     scrollEnd();
 
     const finish = (reply: { kind: ChatMessage["kind"]; answer: string; sources?: GeoReply["sources"]; note?: string }, art?: HTMLElement) => {
-      const gm = store.add(chat, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note });
+      const gm = store.add(owner, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note });
       const node = messageEl(gm, !art);
       // measured before the swap: the finished answer (with sources) is taller than the streaming bubble it replaces
       const stick = !art || following();
@@ -339,17 +340,25 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
       renderText(body, pending);
       if (stick) log.scrollTop = log.scrollHeight;
     };
-    abort = new AbortController();
+    const ctl = new AbortController();
+    abort = ctl;
     const history = chat.messages.slice(0, -1).slice(-4).map((m) => ({ role: m.role, text: m.text }));
     const reply = await client.ask({ question: um.text, section: opts.section, context: getContext(), history }, (t) => {
       pending = t;
       if (!frame) frame = requestAnimationFrame(paintDelta);
-    }, abort.signal, (kind) => {
+    }, ctl.signal, (kind) => {
       // the answer leans on general knowledge: show the badge while the text is still arriving
       if (kind === "general" && !wait.querySelector(".gx-tag")) { wait.dataset.kind = "general"; wait.prepend(el("span", "gx-tag", {}, KIND_LABEL.general ?? "")); }
     });
     cancelAnimationFrame(frame);
-    abort = null;
+    if (abort === ctl) abort = null;
+    if (ctl.signal.aborted || chat !== owner) {
+      // the visitor left this conversation: keep a real answer in its own chat, never show "down" for an abort
+      if (reply.kind === "answer" || reply.kind === "general") store.add(owner, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note });
+      if (chat === owner) wait.remove();
+      dispatch({ type: "reply", kind: "local" });
+      return;
+    }
     // a JSON answer (the local FastAPI backend) arrives whole: reveal it word by word, like a streamed one
     if (!pending && (reply.kind === "answer" || reply.kind === "general") && !reducedMotion()) await typeOut(wait, body, reply.answer);
     finish({ kind: reply.kind, answer: reply.answer, sources: reply.sources, note: reply.note }, wait);

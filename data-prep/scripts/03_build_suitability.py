@@ -83,7 +83,7 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
             outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha,
                                        zone_block_cells=block_cells)
             scores.append(score)
-            counts[crop_id][slug] = len(zones)
+            counts[crop_id][slug] = sum(1 for z in zones if z["area_m2"] >= cfg["headline_min_zone_m2"])  # same 1 ha rule as the browser
             print(f"{crop_id:12s} {slug:14s} zones={len(zones):5d}"
                   + (f" best={zones[0]['mean_score']} {zones[0]['area_m2'] / 10000:.1f} ha" if zones else ""))
         allcrops.write_all(slug, crops, scores, out)  # canyon cells are NaN for every crop, so 255 in every layer

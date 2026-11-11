@@ -49,7 +49,9 @@ const store = {
 async function getJson(url: string, ms = 12000, signal?: AbortSignal): Promise<unknown> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), ms);
-  signal?.addEventListener("abort", () => ctl.abort());
+  const stop = () => ctl.abort();
+  if (signal?.aborted) ctl.abort();
+  else signal?.addEventListener("abort", stop, { once: true });
   try {
     const r = await fetch(url, { signal: ctl.signal, headers: { Accept: "application/json" } });
     if (!r.ok) throw new ApiError("http", `${r.status}`);
@@ -65,6 +67,7 @@ async function getJson(url: string, ms = 12000, signal?: AbortSignal): Promise<u
     throw new ApiError("cors", String(e));
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
   }
 }
 
