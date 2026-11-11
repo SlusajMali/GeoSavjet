@@ -145,6 +145,9 @@ body.eko{background:var(--night)}
 body.eko.m .stage{width:100vw}
 /* bottom padding 66 px: the shared GEO launcher sits in the bottom-left corner on a phone, the panel keeps its last lines above it */
 body.eko.m .panel,body.eko.m .panel.r,body.eko.m .panel.wide{left:12px;right:12px;bottom:12px;width:auto;padding:18px 20px 66px;clip-path:none}
+/* the desktop panels are slanted slabs (left panels lean right, right panels lean left): phones keep the same cut, only smaller */
+body.eko.m .panel{clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);padding-right:34px}
+body.eko.m .panel.r{clip-path:polygon(22px 0,100% 0,100% 100%,0 100%);padding-left:34px;padding-right:20px}
 /* very short phones (about 667 px): when the sheet cannot shrink further, the slide text stays on top of it */
 body.eko.m .panel{z-index:1}
 body.eko.m .panel h2{font-size:25px;margin-bottom:8px}
@@ -155,7 +158,10 @@ body.eko.m .srcs{columns:1;font-size:12.5px;margin-top:10px}
 body.eko.m .srcs div{margin-bottom:5px}
 body.eko.m .big{left:16px;top:104px;font-size:112px}
 body.eko.m .big small{font-size:16px;max-width:260px}
-body.eko.m .sheet{left:12px;right:auto;top:100px;width:560px;transform-origin:0 0;clip-path:none}
+body.eko.m .sheet{left:12px;right:auto;top:100px;width:560px;transform-origin:0 0;clip-path:polygon(0 36px,36px 0,100% 0,100% 100%,0 100%)}
+/* with reduced motion the story script never writes a transform, so the phone scale (--ms) is applied here as the base; the
+   script's inline transform, when it runs, still wins */
+body.eko.m .sheet{transform:scale(var(--ms,1))}
 body.eko.m .mq{top:112px}
 body.eko.m .mt{font-size:52px;gap:26px}
 body.eko.m .mt i{width:14px;height:14px}
