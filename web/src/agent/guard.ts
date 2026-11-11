@@ -17,6 +17,7 @@ export function normalise(text: string): string {
   return text.toLowerCase().replace(/đ/g, "dj").normalize("NFKD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
 }
 
+// nosemgrep: detect-non-literal-regexp -- built only from the constant word lists in this file
 const any = (list: string[]) => new RegExp(list.join("|"));
 
 const INJECTION = any([

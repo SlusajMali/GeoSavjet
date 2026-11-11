@@ -127,6 +127,7 @@ export function unsupportedNumbers(answer: string, evidence: string): string[] {
   const norm = (s: string) => s.replace(/(\d)[.\s](?=\d{3}\b)/g, "$1").replace(/,/g, ".");
   const ev = norm(evidence);
   const nums = norm(answer.replace(/\[\d+\]/g, "")).match(/\d+(?:\.\d+)?/g) ?? [];
+  // nosemgrep: detect-non-literal-regexp -- x is digits and one dot from the number regex, escaped, so no ReDoS
   return [...new Set(nums.filter((x) => parseFloat(x) >= 10 && !new RegExp(`(^|[^\\d.])${x.replace(".", "\\.")}([^\\d]|$)`).test(ev)))];
 }
 

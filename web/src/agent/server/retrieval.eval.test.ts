@@ -18,6 +18,7 @@ const buf = (p: string) => {
 
 async function embed(texts: string[]): Promise<number[][] | null> {
   try {
+    // nosemgrep: react-insecure-request -- local Ollama on 127.0.0.1 in an opt-in eval test, never shipped
     const r = await fetch("http://127.0.0.1:11434/api/embed", { method: "POST", body: JSON.stringify({ model: "bge-m3", input: texts }) });
     const j = (await r.json()) as { embeddings: number[][] };
     return j.embeddings.map((v) => { const n = Math.hypot(...v) || 1; return v.map((x) => x / n); });
