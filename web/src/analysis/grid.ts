@@ -58,14 +58,17 @@ export function scoreAt(g: GridInfo, scores: Uint8Array, lon: number, lat: numbe
 
 /**
  * Connected groups of good cells (4-neighbours, like the Python build), numbered 1..count in
- * row-major order of their first cell. 0 = not part of any zone. Scores in the file are rounded,
- * so a cell at 59.6 counts as 60 here; callers match zones to the JSON with a tolerance.
+ * row-major order of their first cell. 0 = not part of any zone. With blockCells > 0 a group never crosses
+ * the edge of a blockCells x blockCells block counted from row 0 / col 0 (zone_block_cells in the municipality
+ * file, data-prep/geosavjet/zones.py label_blocks), so a large good area is split into small clickable zones.
+ * The build decides "good" on the same rounded scores, so both find the same zones.
  */
-export function labelZones(g: GridInfo, scores: Uint8Array, threshold: number): { labels: Int32Array; count: number } {
+export function labelZones(g: GridInfo, scores: Uint8Array, threshold: number, blockCells = 0): { labels: Int32Array; count: number } {
   const { width, height } = g;
   const labels = new Int32Array(width * height);
   const stack = new Int32Array(width * height);
   const good = (i: number) => scores[i] !== NODATA && scores[i] >= threshold;
+  const b = blockCells > 0 ? blockCells : Math.max(width, height) + 1;
   let count = 0;
 
   for (let start = 0; start < labels.length; start++) {
@@ -78,10 +81,11 @@ export function labelZones(g: GridInfo, scores: Uint8Array, threshold: number): 
       const i = stack[--top];
       const row = (i / width) | 0;
       const col = i - row * width;
-      if (row > 0 && labels[i - width] === 0 && good(i - width)) { labels[i - width] = count; stack[top++] = i - width; }
-      if (row < height - 1 && labels[i + width] === 0 && good(i + width)) { labels[i + width] = count; stack[top++] = i + width; }
-      if (col > 0 && labels[i - 1] === 0 && good(i - 1)) { labels[i - 1] = count; stack[top++] = i - 1; }
-      if (col < width - 1 && labels[i + 1] === 0 && good(i + 1)) { labels[i + 1] = count; stack[top++] = i + 1; }
+      // a neighbour across a block edge (row or col a multiple of b) is never joined
+      if (row > 0 && row % b !== 0 && labels[i - width] === 0 && good(i - width)) { labels[i - width] = count; stack[top++] = i - width; }
+      if (row < height - 1 && (row + 1) % b !== 0 && labels[i + width] === 0 && good(i + width)) { labels[i + width] = count; stack[top++] = i + width; }
+      if (col > 0 && col % b !== 0 && labels[i - 1] === 0 && good(i - 1)) { labels[i - 1] = count; stack[top++] = i - 1; }
+      if (col < width - 1 && (col + 1) % b !== 0 && labels[i + 1] === 0 && good(i + 1)) { labels[i + 1] = count; stack[top++] = i + 1; }
     }
   }
   return { labels, count };

@@ -24,7 +24,7 @@ def big_zone_and_tiny_ones():
     score = np.zeros((30, 30), dtype="float32")
     score[1:6, 1:11] = 80.0  # 5 x 10 = 50 cells
     score[15:25:2, 15:25:2] = 80.0  # 5 x 5 = 25 isolated cells
-    score[27:29, 1:10] = 59.9  # just under the good threshold
+    score[27:29, 1:10] = 59.4  # just under the good threshold (rounds to 59 in the file)
     score[27:29, 12:20] = np.nan  # no data
     return score
 

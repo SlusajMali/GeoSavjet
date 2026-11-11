@@ -81,4 +81,16 @@ describe("labelZones", () => {
     expect(labels[13]).toBe(0);
     expect(labels[19]).toBe(0);
   });
+
+  it("splits a large good area at block edges like the Python build (blocks of 2 cells)", () => {
+    const g = { ...grid, width: 5, height: 4 };
+    const all = new Uint8Array(20).fill(80);
+    const { labels, count } = labelZones(g, all, 60, 2);
+    // columns 0-1, 2-3, 4 and rows 0-1, 2-3: 3 x 2 = 6 zones
+    expect(count).toBe(6);
+    expect(labels[0]).toBe(labels[6]); // row 1, col 1: same block
+    expect(labels[0]).not.toBe(labels[2]); // col 2: next block
+    expect(labels[0]).not.toBe(labels[10]); // row 2: next block
+    expect(labelZones(g, all, 60).count).toBe(1);
+  });
 });

@@ -90,3 +90,21 @@ def test_nearest_municipality_skips_empty():
 
 def test_nearest_none_when_no_zones_anywhere():
     assert nearest_municipality_with_zones({"a": 0}, {"a": (0.0, 0.0)}) == {"a": None}
+
+
+def test_block_cells_split_one_large_area():
+    # one 20 x 20 good square, blocks of 8 cells: rows/cols 0-7, 8-15, 16-19 -> 3 x 3 = 9 zones
+    zones = run(grid([(0, 20, 0, 20)]), block_cells=8)
+    assert len(zones) == 9
+    assert sorted(z["cells"] for z in zones) == sorted([64, 64, 32, 64, 64, 32, 32, 32, 16])
+    assert sum(z["cells"] for z in zones) == 400
+
+
+def test_block_cells_zero_keeps_one_zone():
+    assert len(run(grid([(0, 20, 0, 20)]))) == 1
+
+
+def test_rounded_score_counts_as_good():
+    # 59.6 is written to the file as 60, so the browser calls it good: the build must agree
+    zones = run(grid([(2, 5, 2, 5)], value=59.6))
+    assert len(zones) == 1 and zones[0]["cells"] == 9

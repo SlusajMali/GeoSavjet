@@ -23,16 +23,37 @@ def _confidence(cells: int, mean_n_clear: float) -> str:
     return LEVELS[min(step, 2)]
 
 
+def label_blocks(good: np.ndarray, block_cells: int = 0) -> tuple[np.ndarray, int]:
+    """4-neighbour connected groups of `good` cells. With block_cells > 0 a group never crosses the edge of a
+    block_cells x block_cells block counted from row 0 / col 0 of the grid, so one large good area becomes several
+    small, selectable zones (web/src/analysis/grid.ts labelZones does exactly the same with zone_block_cells)."""
+    if block_cells <= 0:
+        return ndimage.label(good)
+    h, w = good.shape
+    # put a False row/column after every block, label, then drop them again: neighbours across a block edge never touch
+    rows = np.arange(block_cells, h, block_cells)
+    cols = np.arange(block_cells, w, block_cells)
+    gapped = np.insert(np.insert(good, rows, False, axis=0), cols, False, axis=1)
+    lab, n = ndimage.label(gapped)
+    keep_r = np.ones(gapped.shape[0], bool)
+    keep_r[rows + np.arange(len(rows))] = False
+    keep_c = np.ones(gapped.shape[1], bool)
+    keep_c[cols + np.arange(len(cols))] = False
+    return lab[keep_r][:, keep_c], n
+
+
 def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
                threshold: float = GOOD_THRESHOLD, cell_m: int = 20, min_area_m2: int = 0,
-               flags: dict[str, np.ndarray] | None = None) -> list[dict]:
+               flags: dict[str, np.ndarray] | None = None, block_cells: int = 0) -> list[dict]:
     """Connected cells (4-neighbour) inside `mask` with score >= threshold, best first.
 
+    A cell is good when its score ROUNDED to a whole number (as written to the .bin file) reaches the threshold, so
+    the browser finds exactly the same zones from the file. block_cells > 0 splits zones at block edges (label_blocks).
     Zones smaller than `min_area_m2` are left out (ids and ranks count only the zones that stay).
     `flags` (name -> boolean grid) adds, per zone, the share 0..1 of its cells where the flag is set, under that
     name (e.g. tree_share: WorldCover tree cover; osm_plantation_share: inside an OSM orchard or vineyard)."""
-    good = mask & ~np.isnan(score) & (score >= threshold)
-    labels, n = ndimage.label(good)
+    good = mask & ~np.isnan(score) & (np.rint(np.nan_to_num(score, nan=-1.0)) >= threshold)
+    labels, n = label_blocks(good, block_cells)
     if n == 0:
         return []
     idx = np.arange(1, n + 1)
