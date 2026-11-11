@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-01",
- "note": "Satellitski i volonterski slojevi, bez laboratorijskih mjerenja. Granice opština: geoBoundaries (CC BY 4.0).",
+ "generated": "2026-11-02",
+ "note": "Satellitski i volonterski slojevi, bez laboratorijskih mjerenja. Granice opština: OpenStreetMap (ODbL 1.0).",
  "layers": [
   {
    "file": "lakes.json + series/*.json",
@@ -31,11 +31,32 @@
    "licence": "Copernicus program, slobodna upotreba uz navođenje izvora"
   },
   {
+   "file": "monitor.json + series/*.json (more lakes, river stretches, sea strips)",
+   "what": "13 dodatnih jezera (od 0,07 km2), uski izbor širokih rijeka (10 m tačke) i pojas mora od 60 m do 2,5 km od obale kod Herceg Novog, Kotora, Tivta, Budve, Bara i Ulcinja, mjesečni pokazatelji 2019 do 2026, bez odsjaja sunca",
+   "kind": "stvarni podaci (satelitski pokazatelji)",
+   "source": "Copernicus Sentinel-2 L2A preko Google Earth Engine, CloudScore+; obalna linija i oblik jezera: OpenStreetMap",
+   "licence": "Sentinel: Copernicus slobodan i otvoren pristup; OSM: ODbL 1.0"
+  },
+  {
+   "file": "(uživo u pregledaču)",
+   "what": "temperatura mora, talasi i padavine; imenovana vodna tijela; traženje mjesta",
+   "kind": "procjena (model) i volonterski podaci, uživo, nikad ne zamjenjuje satelitske nizove",
+   "source": "Open-Meteo Marine/Forecast/Archive (CC BY 4.0), Overpass API i Photon nad OpenStreetMap-om",
+   "licence": "CC BY 4.0, ODbL 1.0"
+  },
+  {
+   "file": "(podloga karte)",
+   "what": "tamna vektorska podloga i satelitski sloj",
+   "kind": "stvarni podaci, opciono",
+   "source": "OpenFreeMap / OpenMapTiles / OSM; Sentinel-2 cloudless by EOX",
+   "licence": "ODbL 1.0; CC BY-NC-SA 4.0 (EOX, snimak 2021)"
+  },
+  {
    "file": "../boundaries.json",
-   "what": "granice 23 opštine",
+   "what": "granice 25 opština",
    "kind": "stvarni podaci",
-   "source": "geoBoundaries ADM1 (Crna Gora)",
-   "licence": "CC BY 4.0"
+   "source": "OpenStreetMap (granice opština, admin_level 6)",
+   "licence": "ODbL 1.0"
   }
  ]
 }
