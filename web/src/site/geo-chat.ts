@@ -94,7 +94,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   const input = el("textarea", "", { id: "gx-q", rows: "1", maxlength: "500", autocomplete: "off", placeholder: PLACEHOLDER.checking, "aria-label": "Vaše pitanje za GEO" });
   const send = el("button", "gx-send", { type: "submit" }, "Pošalji");
   const form = el("form", "gx-form", {}, input, send);
-  const fine = el("p", "gx-fine", {}, "Nije savjet agronoma. Ne unosite lične podatke. ", el("a", "", { href: "/privatnost.html" }, "Privatnost"));
+  const fine = el("p", "gx-fine", {}, "Nije stručni savjet. Ne unosite lične podatke. ", el("a", "", { href: "/privatnost.html" }, "Privatnost"));
   const panel = el("section", "gx", { id: "gx-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": "gx-title", "data-lenis-prevent": "" },
     head, statusRow, el("div", "gx-body", {}, log, list), live, form, fine);
   panel.dataset.sec = copy.sec;
@@ -246,7 +246,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   function renderList() {
     const chats = store.list();
     const head = el("div", "gx-list-head", {},
-      el("p", "", {}, `${chats.length} od ${MAX_CHATS} razgovora, sačuvani samo u ovom pregledaču. Najstariji se briše kad stigne 34. razgovor.`));
+      el("p", "", {}, `${chats.length} od ${MAX_CHATS} razgovora, sačuvani samo u ovom pregledaču. Briše se najduže nekorišteni kad stigne 34. razgovor.`));
     const newBtn = el("button", "gx-hb", { type: "button" }, "Novi razgovor");
     newBtn.addEventListener("click", startNew);
     head.append(newBtn);

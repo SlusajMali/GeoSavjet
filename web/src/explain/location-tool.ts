@@ -109,8 +109,8 @@ export const SOURCES: Array<{ what: string; source: string; label: "stvarni poda
   { what: "Pretraga adrese i mjesta", source: "Photon (komoot), OpenStreetMap, poziva se uživo kad kucate", label: "stvarni podaci" },
   { what: "Mjesta oko kliknute tačke", source: "Overpass API, OpenStreetMap uživo, uz pripremljeni fajl kao rezervu", label: "stvarni podaci" },
   { what: "Put i izohrone za prva tri mjesta", source: "Valhalla (FOSSGIS), OpenStreetMap, poziva se uživo kad zatražite", label: "stvarni podaci" },
-  { what: "Satelitska podloga", source: "Sentinel-2 cloudless by EOX, CC BY-NC 4.0 (samo nekomercijalna upotreba)", label: "stvarni podaci" },
-  { what: "Broj kupaca, ocjena i poređenje s prosjekom", source: "naš račun u pregledniku, metod opisan ispod, izvor svakog parametra je u fajlu business_types.json", label: "procjena" },
+  { what: "Satelitska podloga", source: "Sentinel-2 cloudless 2021 by EOX, CC BY-NC-SA 4.0 (samo nekomercijalna upotreba)", label: "stvarni podaci" },
+  { what: "Broj kupaca, ocjena i poređenje s prosjekom", source: "naš račun u pregledaču, metod opisan ispod, izvor svakog parametra je u fajlu business_types.json", label: "procjena" },
 ];
 
 export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [

@@ -110,7 +110,7 @@ describe("topPlaceTexts", () => {
   it("handles a place without a breakdown", () => {
     const [t] = topPlaceTexts([{ areaM2: 50_000, meanScore: 90, confidence: null, factors: null }]);
     expect(t.meta).toBe("5 ha · ocjena 90");
-    expect(t.why).toContain("100 najvećih");
+    expect(t.why).toContain("prvih 1500");
   });
 });
 

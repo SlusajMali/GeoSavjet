@@ -34,6 +34,8 @@ import {
 import { SLOPE_DOMAIN, YIELD_DOMAIN, rampCss } from "./ramp";
 import { COVER_COLORS, buildCoverImage, buildSlopeImage, buildYieldImage, gridIndex } from "./yieldRaster";
 
+/** Wider check on 60 independent PVGIS points (docs/reports/validation-2026-11.md section 2.1, racun.html). Update together. */
+const INDEPENDENT_CHECK = "Na svih 60 nezavisnih tačaka 3,9 %, najviše 11,2 % na planinama.";
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const thou = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -109,7 +111,7 @@ function sliderHtml(d: SliderDef, k: Constraints): string {
 const LAYER_ROWS: Array<{ key: keyof Overlays; t: string; chip: "real" | "est"; chipT: string; note: string }> = [
   { key: "yield", t: "Prinos, ćelije od 100 m", chip: "est", chipT: "procjena", note: "Model prinosa, prozirno preko podloge" },
   { key: "lit", t: "Ćelije koje ispunjavaju uslove", chip: "est", chipT: "procjena", note: "Nagib, visina i zemljište iz stvarnih slojeva, prinos iz modela" },
-  { key: "borders", t: "Granice opština", chip: "real", chipT: "stvarni podaci", note: "geoBoundaries" },
+  { key: "borders", t: "Granice opština", chip: "real", chipT: "stvarni podaci", note: "OpenStreetMap" },
   { key: "cover", t: "Vrsta zemljišta", chip: "real", chipT: "stvarni podaci", note: "ESA WorldCover 10 m, prikazano na 100 m" },
   { key: "slope", t: "Nagib terena", chip: "real", chipT: "stvarni podaci", note: "Copernicus DEM, svjetlije je strmije" },
   { key: "buildings", t: "Zgrade", chip: "real", chipT: "stvarni podaci", note: "OSM, vide se pri većem zumu" },
@@ -439,7 +441,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   function renderPv(): void {
     const v = data.validation.validation_summary;
     $("pvgis").innerHTML = `<div class="pv-top">${ringSvg(v.mae_kwh_pct, `${dec(v.mae_kwh_pct)} %`, `Prosječno odstupanje od PVGIS-a je ${dec(v.mae_kwh_pct)} posto`)}
-      <div><h3 class="col-h">Prema PVGIS-u</h3><p class="meta"><b>Prosječna razlika ${dec(v.mae_kwh_pct)} %</b> na ${v.n} mjesta koja nismo koristili za podešavanje, najveća ${dec(v.max_abs_err_kwh_pct)} %.</p>
+      <div><h3 class="col-h">Prema PVGIS-u</h3><p class="meta"><b>Na ${v.n} imenovanih mjesta ${dec(v.mae_kwh_pct)} %</b>, najveća razlika ${dec(v.max_abs_err_kwh_pct)} %. ${INDEPENDENT_CHECK}</p>
       <span class="chip est">procjena</span></div></div>
       <div class="pv-mini"><span class="pv-ax mono" aria-hidden="true">+10 %</span>${validationMiniSvg(data.validation)}<span class="pv-ax mono" aria-hidden="true">-10 %</span></div>
       <p class="meta">Svaka crta je jedno od ${v.n} mjesta, iznad nule je naš model viši od PVGIS-a. PVGIS je i sam model, a ne mjerenje.</p>`;
@@ -587,7 +589,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         <p class="pp-m">PVGIS ${esc(r.db)}, godine ${r.years}. Zračenje na ravan panela ${thou(r.irradiation)} kWh po m².</p>${cmp}${opt}<div class="pp-chart">${monthsMiniSvg(r.monthly)}</div>`;
     } else {
       const near = nearestPlace(p.lat, p.lon);
-      body = `<p class="pp-m">PVGIS se iz preglednika ne može pozvati, pa prikazujemo najbliže mjesto iz naših podataka: ${esc(near.place.name)}, oko ${dec(near.km, 0)} km (vazdušna udaljenost, ne po putu). <span class="chip est">procjena</span></p>
+      body = `<p class="pp-m">PVGIS se iz pregledača ne može pozvati, pa prikazujemo najbliže mjesto iz naših podataka: ${esc(near.place.name)}, oko ${dec(near.km, 0)} km (vazdušna udaljenost, ne po putu). <span class="chip est">procjena</span></p>
         <p class="pp-big"><b class="mono">${thou(near.place.E_y)}</b> kWh po kWp godišnje, nagib 30° prema jugu</p><div class="pp-chart">${monthsMiniSvg(near.place.E_m)}</div>`;
     }
     return `<div class="pp-live"><h5>PVGIS uživo <i>EU JRC</i></h5>${params}${body}</div>`;
@@ -852,7 +854,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   async function ensureYield(): Promise<void> {
     if (raster.yield !== "idle") return;
     raster.yield = "loading";
-    note("Učitavam kartu prinosa, oko 0,7 MB.");
+    note("Učitavamo kartu prinosa, oko 0,7 MB.");
     try {
       yieldBytes = await loadYieldBytes(data.rasterMeta);
       const img = await buildYieldImage(yieldBytes, data.rasterMeta);
@@ -869,7 +871,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   async function ensureCover(): Promise<void> {
     if (raster.cover !== "idle") return;
     raster.cover = "loading";
-    note("Učitavam vrste zemljišta, oko 3 MB.");
+    note("Učitavamo vrste zemljišta, oko 3 MB.");
     try {
       const tr = await ensureTerrain();
       const img = await buildCoverImage(tr.cover, data.rasterMeta);
@@ -886,7 +888,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   async function ensureSlope(): Promise<void> {
     if (raster.slope !== "idle") return;
     raster.slope = "loading";
-    note("Učitavam nagib terena, oko 3 MB.");
+    note("Učitavamo nagib terena, oko 3 MB.");
     try {
       const tr = await ensureTerrain();
       const img = await buildSlopeImage(tr.slope, data.rasterMeta);
@@ -940,12 +942,13 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   renderPv();
   $("valnums").innerHTML = `<div><b class="mono">${dec(v.mae_kwh_pct)} %</b><span>prosječno odstupanje</span></div>
     <div><b class="mono">${dec(v.max_abs_err_kwh_pct)} %</b><span>najveće odstupanje</span></div>
-    <div><b class="mono">${v.n}</b><span>poznatih mjesta</span></div>`;
+    <div><b class="mono">${v.n}</b><span>poznatih mjesta</span></div>
+    <div><b class="mono">3,9 %</b><span>na 60 nezavisnih tačaka, najviše 11,2 %</span></div>`;
   $("valchart").innerHTML = validationSvg(val);
   $("valtext").textContent = explainModelAccuracy(v);
   $("valtable").innerHTML = `<table><thead><tr><th>Mjesto</th><th>PVGIS</th><th>Naš model</th><th>Razlika</th></tr></thead><tbody>${val.validation
     .map((r) => `<tr><td>${esc(r.name)}</td><td class="mono">${thou(r.pvgis_kwh_kwp)}</td><td class="mono">${thou(r.model_kwh_kwp)}</td><td class="mono">${r.err_kwh_pct > 0 ? "+" : ""}${dec(r.err_kwh_pct)} %</td></tr>`)
-    .join("")}</tbody></table><p class="note">kWh po kWp godišnje. Model je podešen na 46 drugih tačaka, a ovih deset nije korišćeno za podešavanje.</p>`;
+    .join("")}</tbody></table><p class="note">kWh po kWp godišnje. Model je podešen na 46 drugih tačaka, a ovih deset nije korišćeno za podešavanje. ${INDEPENDENT_CHECK}</p>`;
   $("monthsel").innerHTML = data.monthly.map((p) => `<option>${esc(p.name)}</option>`).join("");
 
   $("sources").innerHTML = [

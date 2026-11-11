@@ -104,7 +104,7 @@ export function topPlaceTexts(items: TopPlaceInput[]): TopPlaceText[] {
       said.add(f.text);
       allGoodSaid ||= f.allGood;
     } else {
-      parts.push(said.has("none") ? "Ni za ovo mjesto nemamo raspis po faktorima." : "Raspis po faktorima postoji samo za 100 najvećih područja, pa ga za ovo mjesto nemamo.");
+      parts.push(said.has("none") ? "Ni za ovo mjesto nemamo raspis po faktorima." : "Raspis po faktorima postoji samo za prvih 1500 područja na listi, pa ga za ovo mjesto nemamo.");
       said.add("none");
     }
     return { meta: metaLine(i), why: parts.join(" ") };
