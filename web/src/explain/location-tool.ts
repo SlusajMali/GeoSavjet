@@ -21,6 +21,7 @@ export const LAYER_LABEL: Record<string, string> = {
   workplace: "Kancelarije i ustanove",
   shop_any: "Radnje",
   courier: "Kuriri i pošte",
+  post_office: "Pošte",
 };
 
 /** One place, for the popup on a map point. */
@@ -39,6 +40,7 @@ export const LAYER_SINGULAR: Record<string, string> = {
   workplace: "Kancelarija ili ustanova",
   shop_any: "Radnja",
   courier: "Kurir ili pošta",
+  post_office: "Pošta",
 };
 
 export const VIEW_LABEL = {
@@ -93,17 +95,16 @@ export const CANNOT_SEE_GENERAL = [
   "Parking i dozvole opštine.",
   "Sezonske promjene, na primjer turiste ljeti.",
   "Konkurenciju koja nije upisana u OpenStreetMap.",
-  "Kod kafića, restorana, apoteke, marketa i škole udaljenosti su vazdušne, ne po putu; kod dostavne baze vrijeme vožnje je po putu.",
+  "Kod kafića, restorana, apoteke, marketa, pošte i škole udaljenosti su vazdušne, ne po putu.",
 ];
 
 export const SOURCES: Array<{ what: string; source: string; label: "stvarni podaci" | "procjena" | "demo" }> = [
-  { what: "Kafići, restorani, apoteke, škole, radnje, kuriri i druga mjesta", source: "OpenStreetMap, Geofabrik, preuzeto 29. oktobra 2026, ODbL", label: "stvarni podaci" },
+  { what: "Kafići, restorani, apoteke, pošte, škole, radnje i druga mjesta", source: "OpenStreetMap, Geofabrik, preuzeto 29. oktobra 2026, ODbL", label: "stvarni podaci" },
   { what: "Putevi, pješačke zone, stepenice, stari gradovi, zone namjene", source: "OpenStreetMap, isti izvor", label: "stvarni podaci" },
   { what: "Broj stanovnika po opštini", source: "MONSTAT, Popis 2023, konačni rezultati (saopštenje 133/2024), data.gov.me", label: "stvarni podaci" },
   { what: "Stanovnici i djeca po šestouglu", source: "popis 2023 raspoređen po zapremini stambenih zgrada (GHSL GHS-BUILT-V 2020, EU JRC) i udjelu djece (WorldPop 2020)", label: "procjena" },
   { what: "Granice 25 opština", source: "OpenStreetMap, admin_level 6, ODbL", label: "stvarni podaci" },
   { what: "Voda, šuma, izgrađeno, nagib", source: "ESA WorldCover 2021 (10 m), Copernicus DEM GLO-30", label: "stvarni podaci" },
-  { what: "Vrijeme vožnje za dostavnu bazu", source: "naša mreža puteva iz OpenStreetMap-a, brzine iz OSRM profila za automobil, bez gužve", label: "procjena" },
   { what: "Ulična podloga i nazivi mjesta", source: "OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, učitava se pri otvaranju stranice", label: "stvarni podaci" },
   { what: "Pretraga adrese i mjesta", source: "Photon (komoot), OpenStreetMap, poziva se uživo kad kucate", label: "stvarni podaci" },
   { what: "Mjesta oko kliknute tačke", source: "Overpass API, OpenStreetMap uživo, uz pripremljeni fajl kao rezervu", label: "stvarni podaci" },
@@ -115,15 +116,15 @@ export const SOURCES: Array<{ what: string; source: string; label: "stvarni poda
 export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
   {
     h: "Tri koraka",
-    p: "Prvo pravila izbace mjesta koja ne mogu da rade: šestougao koji je više od pola more, u kom nema nijedne zgrade, ili, za dostavnu bazu, stari grad, pješačku zonu i strm teren. Onda za svako preostalo mjesto izračunamo jedan broj s jedinicom. Na kraju taj broj poredimo s medijanom postojećih mjesta istog tipa u Crnoj Gori, pa 50 bodova znači tačno taj prosjek, a 100 dvaput više.",
+    p: "Prvo pravila izbace mjesta koja ne mogu da rade: šestougao koji je više od pola more, u kom nema nijedne zgrade, ili, za školu, strm teren bez slobodnog zemljišta. Onda za svako preostalo mjesto izračunamo jedan broj s jedinicom. Na kraju taj broj poredimo s medijanom postojećih mjesta istog tipa u Crnoj Gori, pa 50 bodova znači tačno taj prosjek, a 100 dvaput više.",
   },
   {
-    h: "Kafić, restoran, apoteka, market",
-    p: "Koristimo Huffov model iz 1963. godine: svaki blok stanovnika dijeli svoje posjete između svih mjesta u blizini, a bliže mjesto dobija veći dio. Zbir dijelova koje bi novo mjesto osvojilo je broj kupaca. Krug je 1,6 km, vazdušnom linijom, jer toliko ljudi najviše pješače do ovakvih mjesta, a eksponent udaljenosti je 2 za kafić, apoteku i market i 1,5 za restoran, kako preporučuje literatura. U ocjenu ulaze samo stanovnici: zaposlene, učenike i turiste za kafić i restoran samo prebrojimo u krugu i pokažemo, jer za Crnu Goru nema objavljenih težina koje bi ih pomiješale sa stanovnicima.",
+    h: "Kafić, restoran, apoteka, market, pošta",
+    p: "Koristimo Huffov model iz 1963. godine: svaki blok stanovnika dijeli svoje posjete između svih mjesta u blizini, a bliže mjesto dobija veći dio. Zbir dijelova koje bi novo mjesto osvojilo je broj kupaca. Krug je 1,6 km, vazdušnom linijom, jer toliko ljudi najviše pješače do ovakvih mjesta, a eksponent udaljenosti je 2 za kafić, apoteku, market i poštu i 1,5 za restoran, kako preporučuje literatura. Za poštu su konkurenti samo postojeće pošte, kurirske službe ne. U ocjenu ulaze samo stanovnici: zaposlene, učenike i turiste za kafić i restoran samo prebrojimo u krugu i pokažemo, jer za Crnu Goru nema objavljenih težina koje bi ih pomiješale sa stanovnicima.",
   },
   {
-    h: "Dostavna baza i škola",
-    p: "Za dostavnu bazu brojimo adrese za dostavu, radnje i restorane, do kojih se stiže za 15 minuta vožnje po stvarnoj mreži puteva, a broj za 30 minuta i stanovnike pokažemo samo kao informaciju. Baza mora biti do 300 m po putu od magistralnog ili regionalnog puta. Za školu brojimo djecu od 6 do 14 godina koja žive u krugu od 4 km od mjesta, a danas nemaju osnovnu školu u tom krugu; drugo i treće mjesto ne broje djecu koju prvo već pokriva.",
+    h: "Škola",
+    p: "Za školu brojimo djecu od 6 do 14 godina koja žive u krugu od 4 km od mjesta, a danas nemaju osnovnu školu u tom krugu; drugo i treće mjesto ne broje djecu koju prvo već pokriva.",
   },
   {
     h: "Koliko smo sigurni",

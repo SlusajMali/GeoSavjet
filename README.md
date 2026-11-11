@@ -7,7 +7,7 @@ Uživo: https://geosavjet.pages.dev (adresa se potvrđuje nakon prvog postavljan
 Dijelovi sajta:
 
 - **Pametna poljoprivreda**: pogodnost terena za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu, po opštinama, na mreži od 20 m.
-- **Poslovna lokacija**: H3 heksagoni u 25 sadašnjih opština. Tvrda pravila isključe nemoguća mjesta, zatim se mjeri jedan broj po vrsti posla (Huffov model kupaca za kafić, restoran, apoteku i market, dostupnost vožnjom od 15 i 30 minuta za dostavnu bazu, djeca bez škole na 4 km za školu) i poredi s medijanom postojećih mjesta u Crnoj Gori. Stanovništvo je usklađeno s popisom 2023. Tri najbolja mjesta sa obrazloženjem, ili iskreno "dobrog mjesta nema".
+- **Poslovna lokacija**: H3 heksagoni u 25 sadašnjih opština. Tvrda pravila isključe nemoguća mjesta, zatim se mjeri jedan broj po vrsti posla (Huffov model kupaca za kafić, restoran, apoteku, market i poštu, djeca bez škole na 4 km za školu) i poredi s medijanom postojećih mjesta u Crnoj Gori. Stanovništvo je usklađeno s popisom 2023. Tri najbolja mjesta sa obrazloženjem, ili iskreno "dobrog mjesta nema".
 - **Solarni potencijal**: procijenjena proizvodnja po 100 m ćeliji, provjerena prema PVGIS-u.
 - **Monitoring kvaliteta vode**: za svaku vodu tri odvojena bloka: laboratorija (ZHMS, godišnji izvještaj), uživo (ocjene kupališta Morskog dobra, ZHMS stanice) i satelit (Sentinel-2 indeksi, mjesečno od 2019). Ne tvrdi da je voda bezbjedna ili opasna.
 - **Ekološka svijest**: priča u deset slajdova.

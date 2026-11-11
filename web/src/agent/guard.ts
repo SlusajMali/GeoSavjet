@@ -56,7 +56,7 @@ const ON_TOPIC = new RegExp("\\b(" + [
   "kamenit", "agro", "farm", "crop", "olive", "grape", "vine", "frost", "soil", "irrigat", "orchard", "fruit", "apple", "pear", "plum",
   "quince", "peach", "ecocrop", "zona", "podrucj", "pogodn", "djubr", "gnoj", "organsk", "pcel", "stoc",
   // business location
-  "lokacij", "lokal", "biznis", "posao", "posl", "firm", "kafic", "restoran", "apotek", "market", "prodavnic", "dostav", "skol",
+  "lokacij", "lokal", "biznis", "posao", "posl", "firm", "kafic", "restoran", "apotek", "market", "prodavnic", "dostav", "post[aeiu]\\b", "postom", "postansk", "skol",
   "konkurenc", "potraznj", "stanovni", "stanovnistv", "h3", "sestoug", "heksagon", "kupc", "promet",
   // solar
   "solar", "fotonapon", "panel", "elektran", "pvgis", "kwh", "kwp", "zracenj", "dalekovod", "energij", "struj",
@@ -125,7 +125,7 @@ export const methodQuestion = (question: string): boolean => METHOD.test(normali
 
 const TOOL_WORDS: [tool: string, re: RegExp][] = [
   ["solarni", /\b(solar\w*|fotonapon\w*|panel\w*|elektran\w*|pvgis|kwh|kwp|zracenj\w*)/],
-  ["poslovna", /\b(kafic\w*|restoran\w*|apotek\w*|market\w*|lokal\w*|biznis\w*|posl\w*|dostav\w*|skol\w*|konkurenc\w*|potraznj\w*|h3|sestoug\w*)/],
+  ["poslovna", /\b(kafic\w*|restoran\w*|apotek\w*|market\w*|lokal\w*|biznis\w*|posl\w*|dostav\w*|post[aeiu]\b|postom|postansk\w*|skol\w*|konkurenc\w*|potraznj\w*|h3|sestoug\w*)/],
   ["voda", /\b(vod[aeiu]|jezer\w*|rijek\w*|rijec\w*|mor[aeu]|hlorofil\w*|ndci|mutno\w*|algi?)\b/],
   ["poljoprivreda", /\b(vinov\w*|loz[aeu]|vinograd\w*|maslin\w*|jabuk\w*|sljiv\w*|krusk\w*|dunj\w*|breskv\w*|voc\w*|parcel\w*|kultur\w*|sadn\w*|zemljis\w*|ndvi)/],
 ];

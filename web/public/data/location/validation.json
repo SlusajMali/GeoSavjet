@@ -1,5 +1,5 @@
 {
- "built": "2026-11-10",
+ "built": "2026-11-11",
  "method": "leave-one-out on OpenStreetMap places, res-9 cells of all 25 opština; hit = cell in the top 20 % of eligible cells of its opština (chance 20 %); mean percentile = AUC against a random eligible cell",
  "types": {
   "kafic": {
@@ -474,65 +474,65 @@
    },
    "beta_used": 2
   },
-  "dostavna_baza": {
-   "label": "Dostavna baza",
+  "posta": {
+   "label": "Pošta",
    "places": 97,
-   "excluded_by_rules": 77,
-   "hit_rate_top20": 0.082,
+   "excluded_by_rules": 8,
+   "hit_rate_top20": 0.577,
    "chance": 0.2,
-   "mean_percentile_auc": 0.124,
+   "mean_percentile_auc": 0.753,
    "per_opstina": {
     "Andrijevica": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Bar": {
      "n": 13,
-     "hits": 2
+     "hits": 7
     },
     "Berane": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Bijelo Polje": {
      "n": 3,
-     "hits": 0
+     "hits": 2
     },
     "Budva": {
      "n": 12,
-     "hits": 1
+     "hits": 8
     },
     "Cetinje": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Danilovgrad": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Gusinje": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Herceg Novi": {
      "n": 6,
-     "hits": 1
+     "hits": 2
     },
     "Kolašin": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Kotor": {
      "n": 11,
-     "hits": 0
+     "hits": 4
     },
     "Mojkovac": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Nikšić": {
      "n": 6,
-     "hits": 1
+     "hits": 2
     },
     "Petnjica": {
      "n": 0,
@@ -540,7 +540,7 @@
     },
     "Plav": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Pljevlja": {
      "n": 3,
@@ -548,19 +548,19 @@
     },
     "Plužine": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Podgorica": {
      "n": 25,
-     "hits": 3
+     "hits": 16
     },
     "Rožaje": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     },
     "Tivat": {
      "n": 3,
-     "hits": 0
+     "hits": 2
     },
     "Tuzi": {
      "n": 0,
@@ -568,7 +568,7 @@
     },
     "Ulcinj": {
      "n": 3,
-     "hits": 0
+     "hits": 2
     },
     "Zeta": {
      "n": 1,
@@ -580,26 +580,17 @@
     },
     "Žabljak": {
      "n": 1,
-     "hits": 0
+     "hits": 1
     }
    },
-   "by_minutes": {
-    "15": {
-     "hit_rate_top20": 0.082,
-     "mean_percentile_auc": 0.124,
-     "median": 610,
-     "n": 20,
-     "mean_percentile_eligible_only": 0.601
-    },
-    "30": {
-     "hit_rate_top20": 0.041,
-     "mean_percentile_auc": 0.115,
-     "median": 966,
-     "n": 20,
-     "mean_percentile_eligible_only": 0.556
-    }
+   "hit_rate_by_beta": {
+    "1": 0.557,
+    "2": 0.577,
+    "3": 0.557,
+    "1.5": 0.567,
+    "2.5": 0.567
    },
-   "minutes_used": 15
+   "beta_used": 2
   },
   "skola": {
    "label": "Škola",

@@ -1,6 +1,6 @@
 {
-  "_note": "Poslovna lokacija, round 7 method (approved by the owner 2026-11-10). Stage A: hard rules remove cells that cannot work. Stage B: one measured number per type, nothing weighted by judgment (owner decision 2026-11-10): Huff residents for kafić, restoran, apoteka and market; delivery addresses (shops plus restaurants) reachable by car for dostavna baza; children without a school for škola. Counts listed in `info_components` (and reachable residents for dostavna baza) are shown as information only and never enter the score. Stage C: comparison with the median of existing Montenegrin places of the same type (benchmarks.json, computed by data-prep/scripts/20_validate_location.ts). Every parameter below names its source in `sources`.",
-  "version": "round7-2026-11-10",
+  "_note": "Poslovna lokacija, round 7 method (approved by the owner 2026-11-10). Stage A: hard rules remove cells that cannot work. Stage B: one measured number per type, nothing weighted by judgment (owner decision 2026-11-10): Huff residents for kafić, restoran, apoteka, market and pošta; children without a school for škola. Counts listed in `info_components` are shown as information only and never enter the score. Pošta replaced dostavna baza on 2026-11-11 (owner decision): a delivery base is a large logistics centre that does not fit a town centre, a post office serves the residents around it, so it takes the apoteka pattern with existing post offices (OSM amenity=post_office) as competitors. The reach model (drive-time delivery addresses) stays in the code and the feature files, but no type uses it now. Stage C: comparison with the median of existing Montenegrin places of the same type (benchmarks.json, computed by data-prep/scripts/20_validate_location.ts). Every parameter below names its source in `sources`.",
+  "version": "round7-2026-11-11",
   "categories": {
     "cafe": {"amenity": ["cafe", "bar", "pub"]},
     "restaurant": {"amenity": ["restaurant", "fast_food"]},
@@ -15,7 +15,8 @@
     "transit": {"highway": ["bus_stop"], "railway": ["station", "halt"]},
     "workplace": {"office": ["*"], "amenity": ["bank", "townhall", "post_office"]},
     "shop_any": {"shop": ["*"]},
-    "courier": {"office": ["courier"], "amenity": ["post_office"], "shop": ["courier"]}
+    "courier": {"office": ["courier"], "amenity": ["post_office"], "shop": ["courier"]},
+    "post_office": {"amenity": ["post_office"]}
   },
   "demand_components": {
     "residents": {"label": "Stanovnici", "from": "pop", "data": "procjena, usklađena s popisom 2023"},
@@ -75,11 +76,10 @@
       "rules": ["land_half", "has_building", "settled", "street_50"],
       "max_res": 9
     },
-    "dostavna_baza": {
-      "label": "Dostavna baza", "model": "reach", "minutes": [15, 30], "reach_minutes": 15,
-      "addresses": ["shops", "food"],
-      "competitors": {"courier": 1},
-      "rules": ["land_most", "slope_8", "main_road_300", "no_truck", "no_heritage", "not_forest", "not_residential_only"],
+    "posta": {
+      "label": "Pošta", "model": "huff", "beta": 2.0, "reach_m": 1600,
+      "competitors": {"post_office": 1},
+      "rules": ["land_half", "has_building", "settled"],
       "max_res": 9
     },
     "skola": {
@@ -91,10 +91,11 @@
   },
   "sources": {
     "huff": "Huff, D. L. (1963). A probabilistic analysis of shopping center trade areas. Land Economics 39(1), 81-90. The model: a customer splits visits between all places, nearer and bigger ones get a bigger share.",
-    "beta": "Esri, ArcGIS Business Analyst, 'How Huff Model works' (pro.arcgis.com/en/pro-app/latest/tool-reference/business-analyst/understanding-huff-model.htm, read 2026-11-10): the distance exponent usually lies between 1.5 and 2, and is larger for goods people will not travel far for, such as groceries. Liang, Y., Gao, S., Cai, Y., Foutz, N. Z., Wu, L. (2020). Calibrating the dynamic Huff model for business analysis using location big data. Transactions in GIS (2020), arXiv:2003.10857: supermarket and grocery visits decay faster with distance than department-store visits in all ten cities studied. So: beta 2.0 (upper end) for market, apoteka and kafić, beta 1.5 (lower end) for restoran, where people travel further.",
+    "beta": "Esri, ArcGIS Business Analyst, 'How Huff Model works' (pro.arcgis.com/en/pro-app/latest/tool-reference/business-analyst/understanding-huff-model.htm, read 2026-11-10): the distance exponent usually lies between 1.5 and 2, and is larger for goods people will not travel far for, such as groceries. Liang, Y., Gao, S., Cai, Y., Foutz, N. Z., Wu, L. (2020). Calibrating the dynamic Huff model for business analysis using location big data. Transactions in GIS (2020), arXiv:2003.10857: supermarket and grocery visits decay faster with distance than department-store visits in all ten cities studied. So: beta 2.0 (upper end) for market, apoteka, pošta and kafić, beta 1.5 (lower end) for restoran, where people travel further.",
     "reach_m": "Yang, Y., Diez-Roux, A. V. (2012). Walking distance by trip purpose and population subgroups. American Journal of Preventive Medicine 43(1), 11-19 (US NHTS 2009): median walking trip 0.5 mile (about 800 m), about 18 % of walking trips longer than 1 mile (1.6 km). We cut the Huff catchment at 1.6 km.",
     "d0": "No distance is shorter than the mean distance inside one hexagon (2/3 of the radius of a circle of the same area: about 122 m at H3 res 9, 323 m at res 8), so a cell never has distance zero to itself.",
     "reach": "Cumulative-opportunity accessibility (customers reachable within a fixed travel time): Handy, S. L., Niemeier, D. A. (1997). Measuring accessibility: an exploration of issues and alternatives. Environment and Planning A 29(7), 1175-1194; Hansen, W. G. (1959). How accessibility shapes land use. Journal of the American Institute of Planners 25(2), 73-76. 15 and 30 minutes set by the owner. Speeds: OSRM car profile defaults (Project OSRM, profiles/car.lua). Measured number (2026-11-10): count of delivery addresses, OSM shops (shop=*) plus restaurants (amenity=restaurant, fast_food), each counted once. Scored at 15 minutes because the leave-one-out test on the 97 existing courier and post places separates them better at 15 than at 30 minutes: hit rate 8.2 % vs 4.1 %, mean percentile of the 20 places that pass the rules 0.601 vs 0.556 (validation.json, by_minutes). The 30-minute count and reachable residents are shown as information only.",
+    "posta": "Pošta (2026-11-11): a post office is a nearby errand, like a pharmacy, so it takes the apoteka pattern: Huff, beta 2.0, walking catchment cut at 1.6 km (reach_m), competitors = existing post offices in OpenStreetMap (amenity=post_office). Couriers (office=courier, shop=courier) are not competitors of a post office counter and are left out.",
     "coverage": "Church, R., ReVelle, C. (1974). The maximal covering location problem. Papers of the Regional Science Association 32, 101-118. Greedy version: pick the cell that covers most uncovered children, mark them covered, repeat. 4 km chosen by the owner (2026-11-10); for comparison, Bosnia and Herzegovina gives free transport to pupils living more than 4 km from school (Eurydice, national education systems, BiH).",
     "ahp": "Removed on 2026-11-10 by owner decision. Earlier versions mixed residents, workers, students and visitors (kafić, restoran) and residents, shops and restaurants (dostavna baza) with AHP weights (Saaty 1980) whose pairwise judgments were the builder's own, because no published weights for Montenegro exist. Now every score is one measured quantity; the other counts are shown as plain information.",
     "benchmark": "Median measured number of the existing places of the same type in Montenegro (OpenStreetMap), each computed as if it were new (itself removed from the competitors). 50 points = that median.",

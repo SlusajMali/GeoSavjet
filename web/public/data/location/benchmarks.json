@@ -1,5 +1,5 @@
 {
- "built": "2026-11-10",
+ "built": "2026-11-11",
  "note": "median of existing Montenegrin places of each type, each measured as if it were new; 50 points = this median",
  "types": {
   "kafic": {
@@ -26,11 +26,11 @@
    "unit": "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
    "model": "huff"
   },
-  "dostavna_baza": {
-   "median": 610,
-   "n": 20,
-   "unit": "adresa za dostavu (radnje i restorani, OSM) do 15 min vožnje",
-   "model": "reach"
+  "posta": {
+   "median": 3452.6,
+   "n": 89,
+   "unit": "stanovnika koji bi izabrali ovo mjesto (Huff, samo stanovnici)",
+   "model": "huff"
   },
   "skola": {
    "median": 288.1,

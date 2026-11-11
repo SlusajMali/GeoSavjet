@@ -8,13 +8,13 @@ const NOSPACE = "A".repeat(90);
 
 export function worstCase(pane: HTMLElement, top: HTMLElement, sum: HTMLElement): void {
   const type: BusinessType = {
-    label: "Dostavna baza", model: "reach", minutes: [15, 30], rules: ["main_road_300"],
-    competitors: { courier: 1, cafe: 1, restaurant: 0.3 },
+    label: "Pošta", model: "huff", rules: ["land_half"],
+    competitors: { post_office: 1, cafe: 1, restaurant: 0.3 },
   };
   const result: SpotResult = {
     lon: 19.2, lat: 42.4, radius: 800, cellId: "x", muni: 0,
     people: 123456789,
-    competitors: { count: 12345, nearestM: 99999, names: [LONG, NOSPACE, "Ćevabdžinica Šišmiš Đurđevdan"], byCategory: [{ category: "courier", count: 9999 }, { category: "cafe", count: 1 }, { category: "restaurant", count: 0 }] },
+    competitors: { count: 12345, nearestM: 99999, names: [LONG, NOSPACE, "Ćevabdžinica Šišmiš Đurđevdan"], byCategory: [{ category: "post_office", count: 9999 }, { category: "cafe", count: 1 }, { category: "restaurant", count: 0 }] },
     schools: { count: 0, nearestM: null, names: [] },
     transit: { count: 4321, nearestM: 0, names: [] },
     roads: { km: 987.6, nearestM: 0 },

@@ -84,11 +84,14 @@ describe("shipped config (owner decision 2026-11-10: no judgment weights)", () =
     }
   });
 
-  it("dostavna baza scores one measured count at one drive time", async () => {
+  it("pošta replaced dostavna baza (2026-11-11): Huff residents, only existing post offices compete", async () => {
     const real = JSON.parse(await readFile(configFile, "utf-8")) as LocationConfig;
-    const t = real.business_types.dostavna_baza;
-    expect([15, 30]).toContain(t.reach_minutes);
-    expect(t.addresses).toEqual(["shops", "food"]);
+    expect(real.business_types.dostavna_baza).toBeUndefined();
+    const t = real.business_types.posta;
+    expect(t.label).toBe("Pošta");
+    expect(t.model).toBe("huff");
+    expect(t.competitors).toEqual({ post_office: 1 });
+    expect(real.categories.post_office).toEqual({ amenity: ["post_office"] });
   });
 });
 
@@ -246,7 +249,7 @@ describe("scoreMunicipality and topPlaces", () => {
   });
 });
 
-describe("reach model (dostavna baza)", () => {
+describe("reach model (kept in the code; no shipped type uses it since 2026-11-11)", () => {
   const t: BusinessType = { label: "Dostavna baza", model: "reach", minutes: [15, 30], reach_minutes: 30, addresses: ["shops", "food"], competitors: { courier: 1 }, rules: ["main_road_300"] };
   const cfg = config({ dostavna_baza: t });
 
