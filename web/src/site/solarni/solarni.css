@@ -343,11 +343,18 @@ svg .bar.pk{fill:var(--sun)}
   .ctl .actions{grid-column:1;grid-row:auto}
   .ctl .sls{grid-template-columns:1fr}
   .mc-views{right:auto;max-width:calc(100% - 24px);flex-wrap:wrap}
-  .mc-top{left:12px;right:auto;top:56px}
-  .layers{top:100px}
-  .mc-search{top:100px}
-  .drawer{top:100px}
-  .mc-views .tg{padding:9px 10px;font-size:13px}
+  /* three stacked rows on the map, each 44 px tall (touch target), then the loading note on its own line below the search,
+     so it never covers a layer button (2026-11-11 phone pass) */
+  .mc-views .tg,.mc-top .tg{min-height:44px;padding:0 12px;font-size:13.5px}
+  .mc-top{left:12px;right:auto;top:62px}
+  .layers{top:112px}
+  .mc-search{top:112px;width:calc(100% - 24px)}
+  #q{min-height:44px}
+  .drawer{top:112px}
+  .mapnote{left:12px;right:12px;top:166px;transform:none;max-width:none;text-align:left}
+  .sol .maplibregl-ctrl-group button{width:44px;height:44px}
+  .sol .tg{min-height:44px}
+  .sol details>summary:not(.maplibregl-ctrl-attrib-button){min-height:44px;display:flex;align-items:center;gap:8px}
   .kp4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .geo-teaser{flex-direction:column;align-items:flex-start;text-align:left}
   .sunpath svg .tx{font-size:23px}
