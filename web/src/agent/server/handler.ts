@@ -74,6 +74,9 @@ const EEA = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL
 /** keys of GeoContext (src/agent/geo.ts) that the pages fill in */
 const KNOWN_CONTEXT = new Set(["crop", "municipality", "score", "factors"]);
 const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekoloska", "opste"]);
+/** output caps passed to the model */
+export const MAX_TOKENS = 400;
+export const MAX_TOKENS_METHOD = 700;
 const CACHE_VERSION = "geo-v4"; // v4: method documents, method-question prompt, own-doc crediting (2026-11-09)
 
 let memory: Counter | null = null;
@@ -312,7 +315,14 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     }
   };
 
-  const gen = provider.stream({ system: systemPrompt(riskyQuestion(question), method), user, fetch: deps.fetch });
+  // short answers: about 70 words normally, about 100 for method questions (prompt.ts), with room for Bosnian token length
+  const gen = provider.stream({
+    system: systemPrompt(riskyQuestion(question), method),
+    user,
+    maxTokens: method ? MAX_TOKENS_METHOD : MAX_TOKENS,
+    signal: request.signal, // the visitor left: stop generating
+    fetch: deps.fetch,
+  });
 
   if (!wantStream) {
     let text = "";
