@@ -5,3 +5,14 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()
+
+# Static data: every fetch goes through src/data/fetchData.ts, which adds ?v=<hash of public/data>, so a changed file gets a new URL.
+# Never keep this rule without the ?v= in the code. The two sources files are linked by hand (no ?v=), so they keep revalidating.
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/data/water/sources.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/data/water/sources_official.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

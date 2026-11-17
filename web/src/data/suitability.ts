@@ -1,3 +1,4 @@
+import { fetchData } from "./fetchData";
 import type { GridInfo } from "../analysis/grid";
 import { gunzip } from "./decode";
 
@@ -52,7 +53,7 @@ export interface Source {
 
 export function browserSource(base = `${import.meta.env.BASE_URL}data/suitability/`): Source {
   const get = async (path: string) => {
-    const res = await fetch(base + path);
+    const res = await fetchData(base + path);
     if (!res.ok) throw new Error(`Ne mogu učitati ${path} (${res.status})`);
     return res;
   };

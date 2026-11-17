@@ -10,7 +10,7 @@ import {
   type BathingDetailFile, type BathingFile, type HydroSeries, type HydroSnapshot, type LabFile, type LabSite, type Links, type Pt, type Round, type RoundResult, type Sample,
 } from "../../analysis/waterlive";
 import { bacteriaHtml } from "./bacteria";
-import { waterUrl } from "./data";
+import { waterSrc } from "./data";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const comma = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
@@ -84,7 +84,7 @@ export class Official {
 
   static async load(): Promise<Official> {
     const o = new Official();
-    const [lab, links] = await Promise.all([getJson<LabFile>(waterUrl("lab_2025.json")), getJson<Links>(waterUrl("links.json"))]);
+    const [lab, links] = await Promise.all([getJson<LabFile>(waterSrc("lab_2025.json")), getJson<Links>(waterSrc("links.json"))]);
     o.lab = lab;
     o.links = links;
     return o;
@@ -96,7 +96,7 @@ export class Official {
   loadBathing(): Promise<BathingFile | null> {
     if (this.bathingLoad) return this.bathingLoad;
     this.bathingLoad = (async () => {
-      const file = await getJson<BathingFile>(waterUrl("bathing.json"));
+      const file = await getJson<BathingFile>(waterSrc("bathing.json"));
       if (!file) return null;
       this.bathing = file;
       this.bathingOrigin = { live: false, when: file.generated };
@@ -132,7 +132,7 @@ export class Official {
       if (r && r.ok) { const v = { rows: r.data, origin: { live: true, when: r.fetched } }; this.detail.set(key, v); return v; }
       this.proxyDown.kup = true;
     }
-    this.detailFile ??= getJson<BathingDetailFile>(waterUrl(`bathing_detail_${this.bathing?.detailYear ?? year}.json`));
+    this.detailFile ??= getJson<BathingDetailFile>(waterSrc(`bathing_detail_${this.bathing?.detailYear ?? year}.json`));
     const f = await this.detailFile;
     if (!f || f.year !== year) return null;
     const v = { rows: f.detail[String(id)] ?? [], origin: { live: false, when: f.generated } };
@@ -152,7 +152,7 @@ export class Official {
         if (r && !r.ok && (r as { why?: string }).why === "nema očitavanja") this.liveEmpty.add(code);
         else this.proxyDown.hid = true;
       }
-      this.snapshot ??= getJson<HydroSnapshot>(waterUrl("hydro_live.json"));
+      this.snapshot ??= getJson<HydroSnapshot>(waterSrc("hydro_live.json"));
       const snap = await this.snapshot;
       const s = snap?.stations[code];
       return s && !s.error && s.lastMs ? { s, origin: { live: false, when: snap!.generated } } : null;

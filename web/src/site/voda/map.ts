@@ -6,7 +6,7 @@ import { Map as MapLibreMap, Marker, type GeoJSONSource, type LngLatBoundsLike }
 import type { Boundaries, MuniFeature } from "../../data/extras";
 import { MAP_TEXT } from "../../map/basemap";
 import { addBasemap, GROUND, SATELLITE_FIRST, type Basemap, type BasemapState } from "./basemap";
-import { waterUrl, type Body, type OccurrenceMeta } from "./data";
+import { waterSrc, type Body, type OccurrenceMeta } from "./data";
 import { STANDING_COLOUR, type Standing } from "./model";
 import { BATH_COLOUR, type OfficialPoint } from "./official";
 
@@ -184,9 +184,9 @@ export class WaterMap {
     const m = this.map;
     const [w, s, e, n] = this.occ.bounds;
     m.addSource("muni", { type: "geojson", data: this.boundaries as unknown as GeoJSON.FeatureCollection });
-    m.addSource("occ", { type: "image", url: waterUrl("occurrence.png"), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+    m.addSource("occ", { type: "image", url: waterSrc("occurrence.png"), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
     for (const [id, file] of [["wet", "wetlands.json"], ["bodies", "bodies.json"], ["streams", "streams.json"], ["rivers", "rivers.json"], ["hydro", "hydro.json"]] as const) {
-      m.addSource(id, { type: "geojson", data: waterUrl(file), tolerance: 0.6 });
+      m.addSource(id, { type: "geojson", data: waterSrc(file), tolerance: 0.6 });
     }
     m.addSource("mon", { type: "geojson", data: this.bodyFeatures() });
     m.addSource("monpts", { type: "geojson", data: this.pointFeatures() });

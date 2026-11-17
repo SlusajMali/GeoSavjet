@@ -1,11 +1,12 @@
 // Loads the Poslovna lokacija data files from public/data (all static, no API, no keys).
 import { decodeFeatures, type FeatureSet, type LocationConfig, type RawFeatures } from "../../analysis/location";
 import type { Boundaries } from "../../data/extras";
+import { fetchData } from "../../data/fetchData";
 
 const url = (file: string) => `${import.meta.env.BASE_URL}data/location/${file}`;
 
 async function getJson<T>(file: string): Promise<T> {
-  const res = await fetch(url(file));
+  const res = await fetchData(url(file));
   if (!res.ok) throw new Error(`Ne mogu učitati ${file} (${res.status})`);
   return (await res.json()) as T;
 }
