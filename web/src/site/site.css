@@ -32,6 +32,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .top.locked .opts{opacity:1;visibility:visible;transition:opacity .3s ease-out .12s}
 .opts a{position:relative;z-index:1;display:flex;align-items:center;height:100%;padding:0 14px;font-size:17px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
 .opts a.on{opacity:1}
+/* "demo" marker: superscript in the corner of the label, absolute so it never moves the layout (the link keeps room for it) */
+.demo{font:500 9px/1 var(--mono);letter-spacing:.04em;text-transform:lowercase;color:var(--melon);border:1px solid var(--melon);border-radius:2px;padding:2px 3px;vertical-align:baseline}
+.opts a.has-demo{padding-right:34px}
+.opts a .demo{position:absolute;top:9px;right:6px}
+h1 .demo{position:relative;top:-.9em;margin-left:.5em;font-size:11px;vertical-align:baseline;white-space:nowrap}
+@media (max-width:640px){.opts a.has-demo{padding-right:30px}.opts a .demo{right:4px}}
 /* the moving pill: soft blue, an orange foot, it travels between links on a spring (shell.ts) */
 .opts .pill{position:absolute;left:0;top:7px;bottom:0;width:100px;transform-origin:0 100%;background:rgba(2,151,222,.2);border:1px solid rgba(2,151,222,.45);border-bottom:0;border-radius:2px 2px 0 0;opacity:0;will-change:transform}
 .opts .pill.on{opacity:1}

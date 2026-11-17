@@ -16,6 +16,9 @@
 @media (prefers-reduced-motion:reduce){.geo-tip-b,.geo-tip[data-side=l] .geo-tip-b{transition:opacity .12s ease-out}}
 
 .s{z-index:2;min-height:100svh}
+/* Soft night fade behind the header items so scrolling text never collides with them. Not a bar: no border, blur or box. It paints below the
+   header items (z -1 inside .top, z 50) and above the page (z 2); the GEO launcher (z 70) stays on top. Hidden once the real band (.bg) slides in. */
+.land .top::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(2,7,10,.96) 0,rgba(2,7,10,.9) 38%,rgba(2,7,10,.55) 66%,rgba(2,7,10,.2) 86%,rgba(2,7,10,0) 100%)}
 .land h1{font-size:min(9.4vw,14.5vh,136px)}
 .land h2{font-size:clamp(44px,6vw,92px)}
 .land .lead{margin-top:22px}
