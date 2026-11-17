@@ -3,8 +3,12 @@
 import { ModelError, type ModelErrorKind } from "./model-error";
 
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-/** Owner choice 2026-11-11: gemini-3.5-flash (2.5 Flash is closed to new keys). Override with GEMINI_MODEL. */
-export const DEFAULT_MODEL = "gemini-3.5-flash";
+/**
+ * Explicit model chain, tried in order (quotas are per model). Both names are listed by the models endpoint for the owner's key
+ * (2026-11-18). "gemini-3.5-flash" is not used: Google now routes it silently to gemini-3.6-flash. Override with GEMINI_MODELS
+ * (comma-separated) or a single GEMINI_MODEL.
+ */
+export const DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"];
 
 export type GeminiErrorKind = ModelErrorKind;
 
