@@ -21,6 +21,8 @@ export interface Env {
   GEO_PROVIDER?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** comma-separated fallback chain, tried in order on a 429 (default: gemini-3.6-flash, gemini-3.5-flash-lite) */
+  GEMINI_MODELS?: string;
   /** Claude: the site owner's own console key with credits (no free tier) */
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL?: string;
