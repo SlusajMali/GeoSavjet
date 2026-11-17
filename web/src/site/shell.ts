@@ -15,6 +15,11 @@ const SECTIONS: { id: SectionId; label: string; href: string }[] = [
   { id: "ekoloska", label: "Ekološka svijest", href: "/ekoloska.html" },
 ];
 
+/** Segments still shown as a demo: they get a small "demo" marker in the nav and next to the page title. */
+export const DEMO_SECTIONS: readonly SectionId[] = ["poslovna", "voda"];
+const DEMO_NOTE = "Demo: prikaz s trenutnim podacima, nije osnova za stvarnu odluku";
+const demoTag = () => `<sup class="demo" title="${DEMO_NOTE}" aria-label="${DEMO_NOTE}">demo</sup>`;
+
 export interface ShellOptions {
   /** omit on pages that belong to no section (legal pages, 404) */
   active?: SectionId;
@@ -59,9 +64,14 @@ export function initShell(opts: ShellOptions): Shell {
   header.innerHTML = `<div class="bg"></div>
     <div class="r1"><a class="mark" href="/">GeoSavjet</a><nav class="lk" aria-label="Brzi linkovi"><a href="/#kako">Kako radi</a><a href="/#opcije">Funkcionalnosti</a></nav></div>
     <nav class="opts" aria-label="Glavna navigacija"><i class="pill" aria-hidden="true"></i>${SECTIONS.map(
-      (s) => `<a href="${s.href}"${s.id === opts.active ? ' class="on" aria-current="page"' : ""}>${s.label}</a>`,
+      (s) => {
+        const demo = DEMO_SECTIONS.includes(s.id);
+        const cls = [s.id === opts.active ? "on" : "", demo ? "has-demo" : ""].filter(Boolean).join(" ");
+        return `<a href="${s.href}"${cls ? ` class="${cls}"` : ""}${s.id === opts.active ? ' aria-current="page"' : ""}>${s.label}${demo ? demoTag() : ""}</a>`;
+      },
     ).join("")}</nav>`;
   document.body.prepend(header);
+  if (opts.active && DEMO_SECTIONS.includes(opts.active)) document.querySelector("main h1, h1")?.insertAdjacentHTML("beforeend", demoTag());
   initPill(header.querySelector<HTMLElement>(".opts")!);
 
   if (opts.starfield !== false) {
