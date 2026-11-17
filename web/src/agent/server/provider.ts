@@ -11,6 +11,8 @@ export { ModelError, type ModelErrorKind, type Piece } from "./model-error";
 export interface ModelCall {
   system: string;
   user: string;
+  /** output cap; the provider default applies when absent */
+  maxTokens?: number;
   fetch?: typeof fetch;
   signal?: AbortSignal;
 }
@@ -43,7 +45,8 @@ export function pickProvider(env: ProviderEnv): Provider {
   if (name === "anthropic") {
     const key = env.ANTHROPIC_API_KEY ?? "";
     const model = env.ANTHROPIC_MODEL || DEFAULT_ANTHROPIC_MODEL;
-    return { name, model, models: [model], key, stream: (c) => streamAnthropic({ key, model, ...c }) };
+    // Claude's thinking shares max_tokens with the answer, so it keeps its own roomier cap
+    return { name, model, models: [model], key, stream: ({ maxTokens: _unused, ...c }) => streamAnthropic({ key, model, ...c }) };
   }
   const key = env.GEMINI_API_KEY ?? "";
   const models = geminiModels(env);

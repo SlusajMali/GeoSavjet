@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NO_DATA, OFF_TOPIC } from "../guard";
-import { handleGeo, type Deps, type Env } from "./handler";
+import { MAX_TOKENS, MAX_TOKENS_METHOD, handleGeo, type Deps, type Env } from "./handler";
 import { Lexical } from "./lexical";
 import { memoryCounter, resetBurst, takeQuota } from "./limits";
 import { GENERAL_NOTE, answerStart, unsupportedNumbers } from "./prompt";
@@ -228,5 +228,42 @@ describe("GEO Pages Function handler", () => {
   it("quota counters let questions through when storage fails", async () => {
     const broken = { kind: "kv" as const, get: async () => { throw new Error("kv down"); }, add: async () => 0 };
     expect(await takeQuota(broken, "v", Date.now(), { perIpPerHour: 1, dailyCap: 1, perMinute: 9 })).toBe("ok");
+  });
+});
+
+describe("model call settings", () => {
+  beforeEach(() => resetBurst());
+
+  /** records the body and signal of every request that reaches Gemini */
+  function spy() {
+    const seen: { body: { generationConfig: { maxOutputTokens: number } }; signal?: AbortSignal | null }[] = [];
+    const d = deps(() => geminiSse("Da [1]."));
+    d.fetch = (async (_u: string, init: RequestInit) => {
+      d.calls++;
+      seen.push({ body: JSON.parse(String(init.body)), signal: init.signal });
+      return geminiSse("Da [1].");
+    }) as unknown as typeof fetch;
+    return { d, seen };
+  }
+
+  it("caps normal answers at 400 tokens and method answers at 700", async () => {
+    const { d, seen } = spy();
+    await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }), env, {}, d);
+    await handleGeo(ask({ question: "Kako računate ocjenu pogodnosti?", section: "poljoprivreda" }), env, {}, d);
+    expect(seen.map((s) => s.body.generationConfig.maxOutputTokens)).toEqual([MAX_TOKENS, MAX_TOKENS_METHOD]);
+    expect([MAX_TOKENS, MAX_TOKENS_METHOD]).toEqual([400, 700]);
+  });
+
+  it("passes the request's abort signal on to the model call", async () => {
+    const { d, seen } = spy();
+    const ctl = new AbortController();
+    const req = new Request("https://geosavjet.pages.dev/geo/ask", {
+      method: "POST", body: JSON.stringify({ question: "Maslina i mraz?" }), signal: ctl.signal,
+      headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.4" },
+    });
+    await handleGeo(req, env, {}, d);
+    expect(seen[0].signal).toBeInstanceOf(AbortSignal);
+    ctl.abort();
+    expect(seen[0].signal!.aborted).toBe(true);
   });
 });
