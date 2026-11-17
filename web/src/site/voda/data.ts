@@ -1,6 +1,7 @@
 // Loaders and shapes of the Voda page data (all static files under public/data/water).
 import type { BodySeries, BodyType, MonthRecordX } from "../../analysis/waterstatus";
 import { loadBoundaries, type Boundaries } from "../../data/extras";
+import { dataUrl, fetchData } from "../../data/fetchData";
 
 /** A monitored water body: a lake, a stretch of a river or the sea strip of a coastal municipality. */
 export interface Body {
@@ -71,10 +72,12 @@ export interface WaterData {
 }
 
 const base = () => new URL(`${import.meta.env.BASE_URL}data/water/`, location.href).href;
+/** Plain URL (no version), for fetchData; map sources use waterSrc. */
 export const waterUrl = (file: string) => base() + file;
+export const waterSrc = (file: string) => dataUrl(waterUrl(file));
 
 async function get<T>(file: string): Promise<T> {
-  const res = await fetch(waterUrl(file));
+  const res = await fetchData(waterUrl(file));
   if (!res.ok) throw new Error(`Ne mogu učitati ${file} (${res.status})`);
   return (await res.json()) as T;
 }

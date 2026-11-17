@@ -2,6 +2,7 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { parseFeatures, type RawSolarFeatures, type SolarConfig, type SolarFeatureSet, type YieldRasterMeta } from "../../analysis/solar";
 import { polysFromGeoJSON, protectedCellIds } from "./model";
+import { fetchData } from "../../data/fetchData";
 
 export interface RasterMeta extends YieldRasterMeta {
   crs: string;
@@ -43,7 +44,7 @@ export interface SolarData {
 }
 
 async function json<T>(url: string): Promise<T> {
-  const r = await fetch(url);
+  const r = await fetchData(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return (await r.json()) as T;
 }
@@ -67,7 +68,7 @@ export async function loadSolarData(): Promise<SolarData> {
 
 /** Fetch a .bin.gz file. Some servers (Vite dev) already gunzip it, so decompress only when the size does not match and the gzip magic bytes are there. */
 async function loadGz(url: string, expected: number): Promise<Uint8Array> {
-  const r = await fetch(url);
+  const r = await fetchData(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   let buf = new Uint8Array(await r.arrayBuffer());
   if (buf.length !== expected && buf[0] === 0x1f && buf[1] === 0x8b) {

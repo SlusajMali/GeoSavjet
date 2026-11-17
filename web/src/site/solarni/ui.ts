@@ -33,6 +33,7 @@ import {
 } from "./model";
 import { SLOPE_DOMAIN, YIELD_DOMAIN, rampCss } from "./ramp";
 import { COVER_COLORS, buildCoverImage, buildSlopeImage, buildYieldImage, gridIndex } from "./yieldRaster";
+import { fetchData } from "../../data/fetchData";
 
 /** Wider check on 60 independent PVGIS points (docs/reports/validation-2026-11.md section 2.1, racun.html). Update together. */
 const INDEPENDENT_CHECK = "Na svih 60 nezavisnih tačaka 3,9 %, najviše 11,2 % na planinama.";
@@ -146,7 +147,7 @@ async function showDataDate(): Promise<void> {
   if (!el) return;
   let when = "";
   try {
-    const r = await fetch("/data/solar/layers_sources.json", { method: "HEAD" });
+    const r = await fetchData("/data/solar/layers_sources.json", { method: "HEAD" });
     const lm = r.headers.get("last-modified");
     const d = lm ? new Date(lm) : null;
     if (d && !isNaN(d.getTime())) when = `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}.`;

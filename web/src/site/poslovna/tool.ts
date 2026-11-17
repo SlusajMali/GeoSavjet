@@ -20,6 +20,7 @@ import { COLOUR, EXCLUDED_FILL, HexMap, type HexItem, type PointGroup } from "./
 import { EXCLUDED_BIN, RAMP, SCORE_EDGES, binOf, hexBin, populationEdges } from "./model";
 import type { BaseMode } from "./basemap";
 import { chip, renderSpot, type RouteView } from "./spotview";
+import { fetchData } from "../../data/fetchData";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => {
   const e = root.querySelector<T>(sel);
@@ -821,7 +822,7 @@ function dateText(iso: string): string {
 async function dataDate(): Promise<string> {
   const fallback = "29. oktobra 2026";
   try {
-    const r = await fetch(`${import.meta.env.BASE_URL}data/location/sources.json`);
+    const r = await fetchData(`${import.meta.env.BASE_URL}data/location/sources.json`);
     if (!r.ok) return fallback;
     const j = (await r.json()) as Record<string, unknown>;
     const m = /downloaded (\d{4}-\d{2}-\d{2})/.exec(String(j["points.json"] ?? ""));
