@@ -39,14 +39,18 @@ const svg = (tag: string, attrs: Record<string, string | number>) => {
 };
 const MONTH = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
-/** Line chart on one 12-month axis: the last 12 months solid, the 12 months before them dashed, shifted one year forward. */
-function chart(recent: NdviPoint[], before: NdviPoint[], now: Date, label: string): SVGSVGElement {
-  const W = 480, H = 150, L = 30, R = 8, T = 8, B = 22;
+/** Line chart on one 12-month axis: the last 12 months solid, the 12 months before them dashed, shifted one year forward.
+ *  The viewBox is as wide as the card in CSS px, so axis text and strokes keep their real size on a phone. */
+function chart(recent: NdviPoint[], before: NdviPoint[], now: Date, label: string, width: number): SVGSVGElement {
+  const W = Math.max(280, Math.round(width) || 480), H = 160, L = 34, R = 8, T = 22, B = 24;
   const end = now.getTime();
   const span = 365 * 86_400_000;
   const x = (iso: string, shift = 0) => L + ((new Date(`${iso}T12:00:00Z`).getTime() + shift - (end - span)) / span) * (W - L - R);
   const y = (v: number) => T + (1 - Math.max(0, Math.min(1, v))) * (H - T - B);
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "pc-chart", role: "img", "aria-label": label }) as SVGSVGElement;
+  const unit = svg("text", { x: L - 6, y: 12, class: "pc-ax", "text-anchor": "end" });
+  unit.textContent = "NDVI";
+  root.append(unit);
   for (const v of [0, 0.5, 1]) {
     root.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "pc-grid" }));
     const t = svg("text", { x: L - 6, y: y(v) + 4, class: "pc-ax", "text-anchor": "end" });
@@ -94,7 +98,7 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     const split = splitYears(hist.points, now);
     const lines = ndviLines(split);
     ndviBody.replaceChildren(
-      ...(split.recent.length ? [chart(split.recent, split.before, now, lines.join(" ")),
+      ...(split.recent.length ? [chart(split.recent, split.before, now, lines.join(" "), ndviBody.clientWidth),
         h("p", { class: "pc-key mono" }, h("span", { class: "k-recent", text: "zadnjih 12 mjeseci" }), h("span", { class: "k-before", text: "godinu ranije" }))] : []),
       ...lines.map((t) => h("p", { text: t })),
       h("p", { class: "fine", text: NDVI_NOTE }),

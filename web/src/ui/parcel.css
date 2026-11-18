@@ -1,18 +1,20 @@
 /* "Moja parcela" block inside the parcel card (ui/parcel.ts); uses the card's own type scale and the site tokens */
-.pc{margin-top:26px;padding-top:4px;border-top:1px solid var(--melon)}
+.pc{margin-top:40px}
 .card .pc h4{margin-top:18px}
 .pc h5{font-size:16px;font-weight:600;margin:22px 0 4px}
 .pc .pc-body{margin-top:10px}
+.pc .pc-body>*{animation:pc-in .2s var(--ease-out,ease-out)}
+@keyframes pc-in{from{opacity:0}}
 .pc .pc-body p+p{margin-top:6px}
 .card .pc .pc-alert{font-weight:600;padding-left:12px;border-left:3px solid var(--melon)}
 .pc-chart{display:block;width:100%;height:auto;margin:4px 0 2px;overflow:visible}
 .pc-grid{stroke:rgba(232,238,243,.16);stroke-width:1}
-.pc-ax{fill:var(--muted);font:500 11px var(--mono)}
+.pc-ax{fill:var(--muted);font:500 12px var(--mono)}
 .pc-recent{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
-.pc-before{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-width:1.5;stroke-dasharray:4 4}
+.pc-before{fill:none;stroke:var(--ink);stroke-opacity:.75;stroke-width:1.75;stroke-dasharray:6 4}
 .pc-dot{fill:var(--blue)}
 .card .pc .pc-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink)}
 .pc-key span::before{content:"";display:inline-block;width:18px;margin-right:7px;vertical-align:middle;border-top:2px solid var(--blue)}
-.pc-key .k-before::before{border-top:2px dashed rgba(232,238,243,.6)}
+.pc-key .k-before::before{border-top:2px dashed rgba(232,238,243,.75)}
 .pc .pc-save{margin-top:22px;padding:12px 26px 12px 22px;font-size:15px}
 .pc-back{margin:4px 0 26px}
