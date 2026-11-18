@@ -6,9 +6,9 @@ import { dataVersion } from "./scripts/data-version.ts";
 
 const page = (n: string) => resolve(import.meta.dirname, n);
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // hash of public/data, appended as ?v= to every /data/ fetch (see src/data/fetchData.ts and public/_headers)
-  define: { __DATA_VERSION__: JSON.stringify(dataVersion(resolve(import.meta.dirname, "public/data"))) },
+  define: { __DATA_VERSION__: JSON.stringify(dataVersion(resolve(import.meta.dirname, "public/data"), command === "build")) },
   // /geo, /hidro and /kupalista run locally too (Cloudflare Pages Functions in production), secrets from web/.dev.vars
   plugins: [bootHtml(), devFunctions()],
   // PVGIS sends no CORS header, so dev and preview forward /pvgis to it (production needs a small proxy, see design/site-brief.md round 2b)
@@ -32,4 +32,4 @@ export default defineConfig({
     },
   },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
-});
+}));
