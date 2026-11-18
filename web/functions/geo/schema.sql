@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS answers (
   section        TEXT NOT NULL,
   question       TEXT NOT NULL,
   answer_json    TEXT NOT NULL,
-  emb            BLOB,                -- int8 unit vector of the question (semantic cache), NULL without the AI binding
+  emb            TEXT,                -- base64 of the int8 unit vector of the question (semantic cache), NULL without the AI binding
   created        INTEGER NOT NULL,    -- unix seconds
   expires        INTEGER NOT NULL
 );
