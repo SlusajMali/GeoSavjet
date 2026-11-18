@@ -254,17 +254,24 @@ describe("model call settings", () => {
     expect([MAX_TOKENS, MAX_TOKENS_METHOD]).toEqual([400, 700]);
   });
 
-  it("passes the request's abort signal on to the model call", async () => {
-    const { d, seen } = spy();
+  it("stops the model call when the visitor leaves", async () => {
     const ctl = new AbortController();
+    let modelSignal: AbortSignal | null | undefined;
+    const d = deps(() => geminiSse("x"));
+    d.fetch = (async (_u: string, init: RequestInit) => {
+      modelSignal = init.signal;
+      return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted"))));
+    }) as unknown as typeof fetch;
     const req = new Request("https://geosavjet.pages.dev/geo/ask", {
       method: "POST", body: JSON.stringify({ question: "Maslina i mraz?" }), signal: ctl.signal,
       headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.4" },
     });
-    await handleGeo(req, env, {}, d);
-    expect(seen[0].signal).toBeInstanceOf(AbortSignal);
+    const res = handleGeo(req, env, {}, d);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(modelSignal!.aborted).toBe(false);
     ctl.abort();
-    expect(seen[0].signal!.aborted).toBe(true);
+    expect(modelSignal!.aborted).toBe(true);
+    expect(await (await res).json()).toMatchObject({ kind: "down" });
   });
 });
 

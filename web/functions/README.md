@@ -21,7 +21,7 @@ Serves `GET /geo/health` and `POST /geo/ask` for the GEO panel on every page (`s
 - **Model**: Gemini over REST, streamed back to the browser as SSE. The model is explicit: `GEMINI_MODELS` is a comma-separated
   chain, default `gemini-3.6-flash,gemini-3.5-flash-lite` (both are listed by the models endpoint for the owner's key, 2026-11-18;
   `gemini-3.5-flash` is no longer used because Google routes it silently to 3.6 Flash). Free-tier quotas are per model, so when a
-  model answers 429 (per minute or per day) and nothing has been sent yet, the next model in the chain is tried; only when all
+  model answers 429 (per minute or per day) or 503 (high demand), or stays silent for 10 s, and nothing has been sent yet, the next model in the chain is tried; only when all
   are out does the visitor see "zauzet" or the daily limit. A single `GEMINI_MODEL` still works as a one-model chain.
   Optional: Anthropic Claude (see "Optional provider: Claude" below).
 - **Off-topic**: a keyword router answers with one fixed line before any model call; the model answers `VAN_TEME` for anything outside
