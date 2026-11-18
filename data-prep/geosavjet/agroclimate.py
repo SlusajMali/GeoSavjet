@@ -1,0 +1,106 @@
+"""Agroclimate indices 1991-2020 from ERA5-Land (about 11 km), made usable at 20 m and 100 m.
+
+Downscaling (same idea as the old WorldClim layer, layers.load_climate): temperature falls by LAPSE (6.5 deg C
+per 1000 m) above the mean elevation of the ERA5 cell. Indices that are not linear in temperature (frost days,
+chill, growing degree days) cannot simply be shifted, so each one is computed on the ERA5 series shifted to
+every elevation offset in LEVELS_M; a 20 m cell then takes the value at its own offset (blend, linear between
+the two nearest levels, clamped at the ends). Normals and the absolute winter minimum are linear, so they
+are stored once and shifted directly.
+
+Bands (build): tmin_coldest, tmean_growing, tmean_annual, abs_min (deg C), precip_annual (mm), rh_growing (%),
+and per level i: frost_days_l<i>, late_frost_0401_l<i>, late_frost_0415_l<i> (share of years 0..1),
+chill_portions_l<i>, chill_portions_p10_l<i>, chill_hours_l<i>, chill_hours_p10_l<i>, gdd10_l<i>,
+heat_days_l<i>.
+"""
+import numpy as np
+
+WINTER_HOURS = (30 + 31 + 31 + 28) * 24  # 1 November to 28 February (29 February dropped)
+LAPSE = -0.0065  # deg C per metre, as in layers.LAPSE
+LEVELS_M = tuple(range(-1500, 1501, 250))  # elevation offsets from the ERA5 cell mean
+LATE_FROST_C = -2.0  # spring frost that damages open blossoms (lead's spec; WSU critical temperatures)
+LATE_FROST_END = (6, 30)  # the window ends on 30 June
+LINEAR = ("tmin_coldest", "tmean_growing", "tmean_annual", "abs_min")  # shifted by LAPSE * offset
+LEVELLED = ("frost_days", "late_frost_0401", "late_frost_0415", "chill_portions", "chill_portions_p10",
+            "chill_hours", "chill_hours_p10", "gdd10", "heat_days")
+
+
+def dynamic_model(hourly: np.ndarray) -> np.ndarray:
+    """Chill Portions accumulated over axis 0 (hours, deg C), Dynamic Model of Fishman et al. (1987) with the
+    constants and steps of chillR::Dynamic_Model (Luedeling, CRAN). Other axes are independent places."""
+    e0, e1, a0, a1, slp, tetmlt = 4153.5, 12888.8, 139500.0, 2.567e18, 1.6, 277.0
+    tk = hourly.astype("float64") + 273.0
+    sr = np.exp(slp * tetmlt * (tk - tetmlt) / tk)
+    xi = sr / (1.0 + sr)
+    xs = a0 / a1 * np.exp((e1 - e0) / tk)
+    ak1 = a1 * np.exp(-e1 / tk)
+    e_prev = np.zeros(hourly.shape[1:])
+    total = np.zeros(hourly.shape[1:])
+    for h in range(1, hourly.shape[0]):
+        s = np.where(e_prev < 1.0, e_prev, e_prev - e_prev * xi[h - 1])
+        e = xs[h] - (xs[h] - s) * np.exp(-ak1[h])
+        total += np.where(e >= 1.0, e * xi[h], 0.0)
+        e_prev = e
+    return total
+
+
+def _rh(t: np.ndarray, td: np.ndarray) -> np.ndarray:
+    """Relative humidity (%) from temperature and dewpoint (Magnus, as in 04_export_climate.py)."""
+    f = lambda x: np.exp(17.625 * x / (x + 243.04))
+    return f(td) / f(t) * 100.0
+
+
+def build(daily: dict[str, np.ndarray], dates: np.ndarray, winters: np.ndarray) -> dict[str, np.ndarray]:
+    """daily {tmean, tmin, tmax, tdew, precip}: (days, H, W) deg C / mm on `dates` (datetime64[D], whole
+    calendar years); winters: (years, WINTER_HOURS, H, W) hourly deg C. Returns {band: (H, W)}."""
+    years = dates.astype("datetime64[Y]").astype(int) + 1970
+    months = dates.astype("datetime64[M]").astype(int) % 12 + 1
+    doy_md = months * 100 + (dates - dates.astype("datetime64[M]")).astype(int) + 1  # MMDD
+    n_years = len(np.unique(years))
+    out = {}
+    monthly_tmin = np.stack([daily["tmin"][months == m].mean(axis=0) for m in range(1, 13)])
+    out["tmin_coldest"] = monthly_tmin.min(axis=0)
+    grow = (months >= 4) & (months <= 9)
+    out["tmean_growing"] = daily["tmean"][grow].mean(axis=0)
+    out["tmean_annual"] = daily["tmean"].mean(axis=0)
+    out["abs_min"] = np.stack([daily["tmin"][years == y].min(axis=0) for y in np.unique(years)]).mean(axis=0)
+    out["precip_annual"] = daily["precip"].sum(axis=0) / n_years
+    rh = [_rh(daily["tmean"][months == m].mean(axis=0), daily["tdew"][months == m].mean(axis=0)) for m in range(4, 10)]
+    out["rh_growing"] = np.mean(rh, axis=0)
+
+    end = LATE_FROST_END[0] * 100 + LATE_FROST_END[1]
+    for i, offset in enumerate(LEVELS_M):
+        shift = LAPSE * offset
+        tmin, tmax, tmean = daily["tmin"] + shift, daily["tmax"] + shift, daily["tmean"] + shift
+        out[f"frost_days_l{i}"] = (tmin < 0.0).sum(axis=0) / n_years
+        for name, start in (("late_frost_0401", 401), ("late_frost_0415", 415)):
+            window = (doy_md >= start) & (doy_md <= end)
+            hit = [((tmin[window & (years == y)]) <= LATE_FROST_C).any(axis=0) for y in np.unique(years)]
+            out[f"{name}_l{i}"] = np.mean(hit, axis=0)
+        season = (months >= 4) & (months <= 10)
+        out[f"gdd10_l{i}"] = np.clip(tmean[season] - 10.0, 0.0, None).sum(axis=0) / n_years
+        out[f"heat_days_l{i}"] = (tmax >= 35.0).sum(axis=0) / n_years
+        w = winters + shift
+        cp = dynamic_model(np.moveaxis(w, 1, 0))  # (years, H, W)
+        ch = ((w >= 0.0) & (w <= 7.2)).sum(axis=1)
+        out[f"chill_portions_l{i}"] = cp.mean(axis=0)
+        out[f"chill_portions_p10_l{i}"] = np.percentile(cp, 10, axis=0)
+        out[f"chill_hours_l{i}"] = ch.mean(axis=0)
+        out[f"chill_hours_p10_l{i}"] = np.percentile(ch, 10, axis=0)
+        print(f"  level {offset:+5d} m done")
+    sea = np.isnan(daily["tmean"][0])
+    for a in out.values():
+        a[sea] = np.nan
+    return {k: v.astype("float32") for k, v in out.items()}
+
+
+def blend(levels: list[np.ndarray], offset: np.ndarray) -> np.ndarray:
+    """Value at `offset` metres from the ERA5 cell mean, linear between the two nearest LEVELS_M (each
+    `levels[i]` is the index at LEVELS_M[i] on the target grid); offsets beyond the ends take the end level."""
+    step = LEVELS_M[1] - LEVELS_M[0]
+    pos = np.clip((offset - LEVELS_M[0]) / step, 0, len(LEVELS_M) - 1)
+    out = np.zeros(np.shape(offset), dtype="float32")
+    for i, band in enumerate(levels):
+        weight = np.clip(1.0 - np.abs(pos - i), 0.0, None)
+        if weight.any():
+            out += np.where(weight > 0, weight * band, 0.0)  # a NaN level with weight 0 must not spread
+    return out
