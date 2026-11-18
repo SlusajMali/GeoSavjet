@@ -396,3 +396,7 @@ grids no longer match the old model.
 
 Random seeds are fixed (20261110), so a re-run gives the same numbers. The crop script caches the OSM polygons in
 `C:\geosavjet-data\derived\validation\plantations.gpkg`; delete it only if the OSM extract changes.
+
+## Addendum 2026-11-18: grid distance counts only higher-voltage lines
+
+`12_build_solar.py` no longer counts `power=minor_line` (distribution lines) in the distance to the grid. It keeps `power=line` with voltage 35 kV or more where the voltage is tagged (untagged `line` is kept, a tag of "110" is read as kV) and substations that are not `minor_distribution` and not below 35 kV. Power samples fell to 58 315 and `features_r8.json` was rebuilt. The yield model is untouched, so the 60-point result is identical (mean absolute error 3.91 %, max 11.18 %). The site ranking moved a little (percentile in the country, before to after): Briska Gora 93.6 to 93.0, Velje Brdo 88.5 to 89.6, Niksic steelworks 82.3 to 83.3, Pljevlja Potrlica 62.1 to 64.1, Pljevlja mine 70.8 to 72.4, Briska Gora (GEM coordinates) 99.3 to 99.5. The ranking stays labelled "preliminarno": the weights are not confirmed by experts.
