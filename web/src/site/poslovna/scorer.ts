@@ -37,12 +37,12 @@ export class Scorer {
   }
 
   /** Resolves with null when a newer request replaced this one. */
-  async score(key: string, fs: FeatureSet, typeKey: string, cfg: LocationConfig, muni: number, benchmark: number, progress?: (done: number, total: number) => void): Promise<ScoreResult | null> {
+  async score(key: string, fs: FeatureSet, typeKey: string, cfg: LocationConfig, muni: number, progress?: (done: number, total: number) => void): Promise<ScoreResult | null> {
     const id = ++this.nextId;
     if (!this.worker) {
       await new Promise((r) => setTimeout(r, 0));
       if (id !== this.nextId) return null;
-      return scoreAll(fs, cfg, typeKey, muni, benchmark, progress);
+      return scoreAll(fs, cfg, typeKey, muni, progress);
     }
     if (!this.loaded.includes(key)) {
       this.worker.postMessage({ kind: "load", key, fs } satisfies InMsg);
@@ -51,7 +51,7 @@ export class Scorer {
     }
     return new Promise((res, rej) => {
       this.waiting.set(id, { res, rej, progress });
-      this.worker!.postMessage({ kind: "score", id, key, typeKey, cfg, muni, benchmark } satisfies InMsg);
+      this.worker!.postMessage({ kind: "score", id, key, typeKey, cfg, muni } satisfies InMsg);
     });
   }
 }

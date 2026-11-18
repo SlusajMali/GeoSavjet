@@ -4,7 +4,7 @@ import { cellSpacingM, type BusinessType, type FeatureCell, type FeatureSet, typ
 /**
  * Poslovna lokacija: analysis of ONE spot the visitor clicks on the map.
  * Counts real mapped places inside a circle (300, 500 or 800 m, straight line) and reports the result of the H3 cell under the
- * click (hard rules, measured number, score against the Montenegrin median). No DOM, no fetch.
+ * click (hard rules, people per place, rank inside the opština). No DOM, no fetch.
  */
 
 export type LonLat = [number, number];
@@ -30,15 +30,12 @@ export interface SpotResult {
   schools: CountResult;
   transit: CountResult;
   roads: { km: number; nearestM: number | null };
-  /** 0..100 on the same scale as the hex grid (50 = Montenegrin median), null when the cell was not scored */
+  /** percentile inside the opština (0..100), the same rank as the hex grid; null when the cell was not scored */
   score: number | null;
-  /** the measured number of the cell (customers, resident-equivalents or children), null when not scored */
-  value: number | null;
-  ratio: number | null;
+  /** residents (children) per existing place in reach; null when not scored or no place is in reach */
+  perPlace: number | null;
   /** ids of the hard rules the cell fails */
   excluded: string[];
-  /** share of the eligible cells of the opština that this cell beats, 0..1 */
-  beats: number | null;
 }
 
 export function haversineM(a: LonLat, b: LonLat): number {
@@ -185,16 +182,6 @@ export function analyseSpot(a: SpotArgs): SpotResult {
   const competitors = pts ? countWithin(pts, compCats, lon, lat, radius) : EMPTY;
   const byCategory = pts ? compCats.map((category) => ({ category, count: countWithin(pts, [category], lon, lat, radius, 0).count })) : [];
   const sc = a.scored.get(cellId);
-  let beats: number | null = null;
-  if (sc && !sc.excluded.length) {
-    let n = 0, below = 0;
-    for (const o of a.scored.values()) {
-      if (o.muni !== sc.muni || o.excluded.length) continue;
-      n++;
-      if (o.value < sc.value) below++;
-    }
-    beats = n ? below / n : null;
-  }
   return {
     lon, lat, radius, cellId, muni,
     people: peopleWithin(fs, byId, lon, lat, radius),
@@ -203,9 +190,7 @@ export function analyseSpot(a: SpotArgs): SpotResult {
     transit: pts ? countWithin(pts, ["transit"], lon, lat, radius) : EMPTY,
     roads: a.roads ? roadAccess(a.roads, lon, lat, radius) : { km: 0, nearestM: null },
     score: sc ? sc.score : null,
-    value: sc && !sc.excluded.length ? sc.value : null,
-    ratio: sc && !sc.excluded.length ? sc.ratio : null,
+    perPlace: sc && !sc.excluded.length ? sc.perPlace : null,
     excluded: sc ? sc.excluded : [],
-    beats,
   };
 }

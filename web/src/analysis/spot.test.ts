@@ -4,10 +4,10 @@ import { decodeFeatures, scoreMunicipality, type BusinessType, type LocationConf
 import { analyseSpot, circleOverlap, countInRing, countWithin, nearestOf, pointInRing, haversineM, peopleWithin, roadAccess, type PointsData, type RoadsData } from "./spot";
 
 const CATS = ["cafe", "restaurant", "school", "transit", "university"];
-const type: BusinessType = { label: "Kafić", model: "huff", beta: 2, reach_m: 1600, competitors: { cafe: 1 }, rules: ["land_half"] };
+const type: BusinessType = { label: "Kafić", model: "density", reach_m: 800, min_demand: 0, competitors: { cafe: 1 }, rules: ["land_half"] };
 const cfg: LocationConfig = {
-  categories: {}, demand_components: {}, rules: { land_half: { reason: "voda", any: [{ field: "land", min: 0.5 }] } },
-  pharmacy_min_distance: { enabled: false, min_m: 400, reason: "", note: "" }, business_types: { kafic: type }, sources: {},
+  categories: {}, rules: { land_half: { reason: "voda", any: [{ field: "land", min: 0.5 }] } },
+  pharmacy_min_distance: { enabled: false, min_m: 400, reason: "", note: "" }, zone_weights: [1, 0.68, 0.22], completeness: { medium: 0.8, min: 0.5 }, business_types: { kafic: type }, sources: {},
 };
 const home = latLngToCell(42.44, 19.26, 9);
 const [hLat, hLon] = cellToLatLng(home);
@@ -76,16 +76,15 @@ describe("peopleWithin", () => {
 });
 
 describe("analyseSpot", () => {
-  const scored = scoreMunicipality(fs, cfg, "kafic", 0, 1000);
+  const scored = scoreMunicipality(fs, cfg, "kafic", 0);
   const byScored = new Map(scored.map((x) => [x.id, x]));
   const run = (lon: number, lat: number, radius = 500) => analyseSpot({ fs, byId, type, points, roads: null, lon, lat, radius, scored: byScored });
 
-  it("uses the score of the cell under the click and tells how many cells it beats", () => {
+  it("uses the rank and the people per place of the cell under the click", () => {
     const r = run(hLon, hLat);
     expect(r.score).toBe(byScored.get(home)!.score);
-    expect(r.value).toBeCloseTo(byScored.get(home)!.value, 6);
+    expect(r.perPlace).toBeCloseTo(byScored.get(home)!.perPlace!, 6);
     expect(r.excluded).toEqual([]);
-    expect(r.beats).not.toBeNull();
     expect(r.competitors.count).toBe(2);
     expect(r.schools.count).toBe(1);
   });

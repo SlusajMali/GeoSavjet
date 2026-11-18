@@ -1,10 +1,10 @@
-// Scores a municipality off the main thread, so the page never freezes while the Huff or coverage maths runs.
-// The maths is analysis/location.ts, unchanged. Only the newest request is worked on.
+// Scores a municipality off the main thread, so the page never freezes while the E2SFCA or density maths runs.
+// The maths is analysis/location.ts. Only the newest request is worked on.
 import type { FeatureSet, LocationConfig, ScoredCell, TopResult } from "../../analysis/location";
 import { scoreAll } from "./runscore";
 
 export interface LoadMsg { kind: "load"; key: string; fs: FeatureSet }
-export interface ScoreMsg { kind: "score"; id: number; key: string; typeKey: string; cfg: LocationConfig; muni: number; benchmark: number }
+export interface ScoreMsg { kind: "score"; id: number; key: string; typeKey: string; cfg: LocationConfig; muni: number }
 export type InMsg = LoadMsg | ScoreMsg;
 export type OutMsg =
   | { kind: "progress"; id: number; done: number; total: number }
@@ -38,7 +38,7 @@ function drain() {
   try {
     const fs = sets.get(m.key);
     if (!fs) throw new Error("Podaci nisu stigli u radnu nit.");
-    const r = scoreAll(fs, m.cfg, m.typeKey, m.muni, m.benchmark, (done, total) => ctx.postMessage({ kind: "progress", id: m.id, done, total }));
+    const r = scoreAll(fs, m.cfg, m.typeKey, m.muni, (done, total) => ctx.postMessage({ kind: "progress", id: m.id, done, total }));
     ctx.postMessage({ kind: "done", id: m.id, ...r });
   } catch (err) {
     ctx.postMessage({ kind: "error", id: m.id, message: err instanceof Error ? err.message : String(err) });

@@ -1,8 +1,9 @@
 // DOM for the "Izabrano mjesto" panel. Pure rendering of a SpotResult and its explanation: no map, no fetch. Every number carries its label.
-import type { BusinessType, ComponentShare } from "../../analysis/location";
+import type { BusinessType } from "../../analysis/location";
 import { SPOT_RADII, type SpotRadius, type SpotResult } from "../../analysis/spot";
 import type { PlaceExplanation } from "../../explain/location";
-import { LAYER_LABEL, SPOT, VERDICT_TEXT, beatsText, competitorsText, gapText, medianText, nearText, numText, valueText } from "../../explain/location-tool";
+import { BAND_TEXT, LAYER_LABEL, SPOT, competitorsText, nearText, numText, valueText } from "../../explain/location-tool";
+import { bandOf } from "../../analysis/location";
 
 export type Label = "stvarni podaci" | "procjena" | "demo";
 
@@ -22,15 +23,13 @@ export interface SpotView {
   muniName: string;
   result: SpotResult;
   type: BusinessType;
-  /** the three best places, to compare against, as letter and score */
+  /** the three best places, to compare against, as letter and rank in the opština */
   places: Array<{ letter: string; score: number }>;
   rank: number | null;
   /** the template explanation of the cell under the click (null when the cell was not scored or is excluded) */
   explanation: PlaceExplanation | null;
-  /** the counts behind the number (scored) and next to it (information only) */
-  components: ComponentShare[];
-  /** Montenegrin median of the type (50 points) */
-  benchmark: number;
+  /** procjena when the type beat the population baseline in the validation, otherwise demo */
+  status: Label;
   /** "Isključeno: ..." when a hard rule removes the cell */
   excludedText: string;
   /** a type-specific note that must be shown (the pharmacy distance rule) */
@@ -108,7 +107,7 @@ function renderRoute(rt: RouteView, h: SpotHandlers): HTMLElement {
   }
   box.append(seg);
   if (rt.state === "idle") {
-    box.append(el("p", "pl-hint", "Izaberite način kretanja da vidite izohrone na karti i stvarno vrijeme do najbližeg konkurenta. Ovo samo potvrđuje izabrano mjesto, ocjena se ne mijenja."));
+    box.append(el("p", "pl-hint", "Izaberite način kretanja da vidite izohrone na karti i stvarno vrijeme do najbližeg konkurenta. Ovo samo potvrđuje izabrano mjesto, rang se ne mijenja."));
   } else if (rt.state === "loading") {
     box.append(el("p", "pl-hint", "Računamo put..."));
   } else if (rt.state === "fail") {
@@ -147,7 +146,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
   head.append(titles, seg);
   box.append(head);
 
-  // score, verdict and the comparison with the top three
+  // rank in the opština, the plain unit, and the comparison with the top three
   const sc = el("div", "pl-scorebox");
   if (r.score === null) {
     sc.append(el("p", "pl-hint", SPOT.noScore));
@@ -155,25 +154,19 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     sc.append(el("p", "pl-excl", v.excludedText));
   } else {
     const big = el("div", "pl-big");
-    big.append(el("b", "", String(r.score)), el("small", "", "/100"));
+    big.append(el("b", "", String(r.score)), el("small", "", "rang"));
     const side = el("div", "pl-sside");
-    const ratio = r.ratio ?? 0;
-    side.append(el("span", "", `Izračunato: ${valueText(v.type.model, r.value ?? 0, v.type.reach_minutes)},${VERDICT_TEXT[ratio >= 1.15 ? "iznad" : ratio >= 0.85 ? "oko" : "ispod"]}`), chip("procjena"));
-    // a cell cannot beat itself, so the share is capped at 99 % (rounding 0,996 up would say "bolje od 100 %")
-    if (r.beats !== null) side.append(el("span", "dim", beatsText(Math.min(r.beats, 0.99))));
-    const best = v.places[0];
-    if (best && v.rank !== 1) side.append(el("span", "dim", gapText(best.letter, best.score, r.score)));
+    side.append(el("span", "", valueText(v.type, r.perPlace)), chip(v.status));
+    side.append(el("span", "dim", `Šestougao je ${BAND_TEXT[bandOf(r.score)]}.`));
     sc.append(big, side);
   }
   box.append(sc);
 
-  if (r.score !== null && !r.excluded.length && v.benchmark > 0) {
-    // bullet bar: this cell's number against the Montenegrin median (the tick at the middle = 50 points)
+  if (r.score !== null && !r.excluded.length && v.places.length) {
+    // this cell's rank in the opština next to the top places (the tick = the start of the top 10 %)
     const cmp = el("div", "pl-cmp");
-    const val = r.value ?? 0;
-    cmp.append(bar("Ovo mjesto prema prosjeku u Crnoj Gori", val / (2 * v.benchmark), medianText(r.ratio ?? 0), "me", 0.5,
-      `Izmjereno ${numText(Math.round(val), 0)}, medijana postojećih ${numText(Math.round(v.benchmark), 0)}. Oznaka na sredini je medijana.`));
-    for (const p of v.places) cmp.append(bar(`Mjesto ${p.letter}`, p.score / 100, `${p.score}/100`));
+    cmp.append(bar("Ovo mjesto u opštini", r.score / 100, `rang ${r.score}`, "me", 0.9, "Oznaka je početak 10 % najboljih šestouglova opštine."));
+    for (const p of v.places) cmp.append(bar(`Mjesto ${p.letter}`, p.score / 100, `rang ${p.score}`));
     box.append(cmp);
   }
 
@@ -190,11 +183,11 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     const facts = el("div", "pl-facts");
     for (const l of ex.lines.filter((x) => !x.info)) facts.append(line(l));
     box.append(facts);
-    // counts that are shown but never enter the score (owner decision 2026-11-10: no judgment weights)
+    // counts that are shown but never enter the rank
     const info = ex.lines.filter((x) => x.info);
     if (info.length) {
       const wrap = el("div", "pl-facts pl-info");
-      wrap.append(el("h3", "", "Nije u ocjeni, samo informacija"));
+      wrap.append(el("h3", "", "Nije u rangu, samo informacija"));
       for (const l of info) wrap.append(line(l));
       box.append(wrap);
     }

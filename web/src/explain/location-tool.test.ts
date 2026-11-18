@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { cellsText, competitorsText, excludedText, medianText, noGoodText, numText, valueText } from "./location-tool";
+import type { BusinessType } from "../analysis/location";
+import { cellsText, competitorsText, excludedText, noGoodText, numText, valueText } from "./location-tool";
+
+const apoteka: BusinessType = { label: "Apoteka", model: "e2sfca", reach_m: 1600, min_demand: 200, competitors: { pharmacy: 1 }, rules: [] };
+const skola: BusinessType = { label: "Škola", model: "e2sfca", reach_m: 4000, demand: "kids", min_demand: 30, competitors: { primary_school: 1 }, rules: [] };
 
 describe("numText", () => {
   it("uses a decimal comma and dot thousands", () => {
@@ -20,30 +24,10 @@ describe("plural", () => {
 });
 
 describe("valueText", () => {
-  it("names the unit of each model and rounds to tens", () => {
-    expect(valueText("huff", 2345)).toBe("oko 2.350 kupaca");
-    expect(valueText("reach", 1234, 30)).toBe("1.234 adrese za dostavu do 30 min vožnje");
-    expect(valueText("reach", 65, 15)).toBe("65 adresa za dostavu do 15 min vožnje");
-    expect(valueText("coverage", 1)).toBe("1 dijete bez škole u blizini");
-    expect(valueText("coverage", 140)).toBe("140 djece bez škole u blizini");
-  });
-});
-
-describe("medianText", () => {
-  it("keeps a percentage below 200 %", () => {
-    expect(medianText(0.42)).toBe("42 % medijane");
-    expect(medianText(1.994)).toBe("199 % medijane");
-  });
-  it("from 200 % says how many times more, one decimal up to 9,9", () => {
-    expect(medianText(1.996)).toBe("oko 2 puta više od medijane");
-    expect(medianText(2)).toBe("oko 2 puta više od medijane");
-    expect(medianText(2.5)).toBe("oko 2,5 puta više od medijane");
-    expect(medianText(9.94)).toBe("oko 9,9 puta više od medijane");
-  });
-  it("whole numbers from 10 up", () => {
-    expect(medianText(9.96)).toBe("oko 10 puta više od medijane");
-    expect(medianText(20.02)).toBe("oko 20 puta više od medijane");
-    expect(medianText(123.4)).toBe("oko 123 puta više od medijane");
+  it("residents (children) per place with its unit, rounded to tens from 100", () => {
+    expect(valueText(apoteka, 2345)).toBe("oko 2.350 stanovnika na jednu apoteku");
+    expect(valueText(skola, 87.4)).toBe("oko 87 djece na jednu osnovnu školu");
+    expect(valueText(apoteka, null)).toBe("nema nijedne apoteke u dosegu");
   });
 });
 
@@ -56,17 +40,16 @@ describe("excludedText", () => {
 });
 
 describe("noGoodText", () => {
-  it("says plainly that no place reaches the Montenegrin median, with the numbers", () => {
-    const t = noGoodText("Apoteka", "huff", "Šavnik", 310, 1900);
-    expect(t).toContain("Šavnik");
-    expect(t).toContain("nijedno mjesto");
-    expect(t).toContain("1.900");
-    expect(noGoodText("Apoteka", "huff", "Šavnik", null, 1900)).toContain("nijedno mjesto ne prolazi");
+  it("says plainly why nothing is ranked", () => {
+    expect(noGoodText("Apoteka", "Šavnik", null)).toContain("nijedno mjesto ne prolazi");
+    const g = noGoodText("Škola", "Šavnik", "Rangiranje je isključeno: OpenStreetMap ovdje ima samo oko 0 %.");
+    expect(g).toContain("Rangiranje je isključeno");
+    expect(g).toContain("Šavnik");
   });
   it("never puts the type name in the nominative after a preposition or verb (no 'za apoteka', 'preporučujemo škola')", () => {
-    for (const label of ["Apoteka", "Škola", "Dostavna baza"]) {
-      for (const best of [null, 10]) {
-        const t = noGoodText(label, "huff", "Plužine", best, 300);
+    for (const label of ["Apoteka", "Škola", "Pošta"]) {
+      for (const gated of [null, "Rangiranje je isključeno."]) {
+        const t = noGoodText(label, "Plužine", gated);
         expect(t).not.toContain(`za ${label.toLowerCase()}`);
         expect(t).not.toContain(`preporučujemo ${label.toLowerCase()}`);
       }
