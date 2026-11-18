@@ -325,34 +325,34 @@
           <caption>Koliko službenih mjesta OpenStreetMap ima, 18. 11. 2026.</caption>
           <thead><tr><th scope="col">Spisak</th><th scope="col" class="n">Službeno</th><th scope="col" class="n">U OSM-u</th><th scope="col" class="n">Opštine bez ranga</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Montefarm apoteke</th><td class="n">55</td><td class="n">33 do 250 m</td><td class="n">1 od 25</td></tr>
+            <tr><th scope="row">Apoteke: Montefarm (2025) i privatne (spisak iz 2015)</th><td class="n">289</td><td class="n">191, uz 22 dodate</td><td class="n">3 od 25</td></tr>
             <tr><th scope="row">Pošta Crne Gore</th><td class="n">165</td><td class="n">97</td><td class="n">12 od 25</td></tr>
             <tr><th scope="row">Osnovne škole, jedinice</th><td class="n">365</td><td class="n">156</td><td class="n">16 od 25</td></tr>
           </tbody>
         </table>
-        <p class="cap">Privatne apoteke nemaju otvoren spisak, pa za njih uzimamo udio Montefarma.</p>
+        <p class="cap">Za privatne apoteke najnoviji javni spisak je onaj Ministarstva zdravlja iz 2015, bez koordinata i bez navedene licence, pa iz njega uzimamo samo broj po opštini. Udio je zato približan.</p>
       </div>
     </div>
 
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-provjera">Kako smo provjerili metod</h2>
-        <p>Za apoteku, poštu i školu svako postojeće mjesto smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Za kafić, restoran i market model smo učili na 24 opštine i provjeravali ga na izostavljenoj, jednu po jednu, da ne bi pogađao lokale koje je već vidio. Isto smo uradili s dva najprostija pravila: brojanjem stanovnika u krugu od 1,6 km i brojanjem ucrtanih zgrada (bolje od 800 m i 1,6 km).</p>
-        <p>Kafić, restoran i market su procjena samo ako jasno pobijede oba brojanja: bar 5 poena više pogodaka od boljeg, viši prosječan rang i ne slabiji rezultat u bar dvije od tri grupe (Podgorica, primorje, ostalo). Sva tri su to prošla. I kad izbacimo sve okolne sadržaje i ostavimo samo zgrade i ulice, model i dalje pobjeđuje oba brojanja. Karta nedostatka (apoteka, pošta, škola) namjerno traži krajeve s malo mjesta po stanovniku, pa je očekivano da postojeća mjesta pogađa rjeđe; pošta i škola ipak pobjeđuju brojanje stanovnika, apoteka ne. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
+        <p>Za apoteku, poštu i školu svako postojeće mjesto smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Za kafić, restoran i market model smo učili na 24 opštine i provjeravali ga na izostavljenoj, jednu po jednu, da ne bi pogađao lokale koje je već vidio. Isto smo uradili s dva najprostija pravila, brojanjem stanovnika u krugu od 1,6 km i brojanjem ucrtanih zgrada (bolje od 800 m i 1,6 km), a za kafić, restoran i market i sa starim pravilom stanovnika umanjenih za konkurenciju (E2SFCA s istim konkurentima). Škola se računa na krupnoj mreži, jer doseg od 4 km traži podatke i iz susjednih opština.</p>
+        <p>Kafić, restoran i market su procjena samo ako jasno pobijede sva tri pravila: bar 5 poena više pogodaka od najboljeg, viši prosječan rang i ne slabiji rezultat u bar dvije od tri grupe (Podgorica, primorje, ostalo). Sva tri su to prošla. Pravilo stanovnika umanjenih za konkurenciju pogađa postojeće lokale rjeđe od slučajnog izbora, jer lokali stoje baš tamo đe ih je već mnogo. I kad izbacimo sve okolne sadržaje i ostavimo samo zgrade i ulice, model i dalje pobjeđuje oba brojanja. Karta nedostatka (apoteka, pošta, škola) namjerno traži krajeve s malo mjesta po stanovniku, pa je očekivano da postojeća mjesta pogađa rjeđe; pošta i škola ipak pobjeđuju brojanje stanovnika, apoteka ne. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Provjera na postojećim mjestima">
         <table class="rt">
           <caption>Udio postojećih mjesta u najboljih 20 % ćelija svoje opštine, 18. 11. 2026.</caption>
-          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">Naš metod</th><th scope="col" class="n">Brojanje stanovnika</th><th scope="col" class="n">Brojanje zgrada</th><th scope="col">Na stranici</th></tr></thead>
+          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">Naš metod</th><th scope="col" class="n">Brojanje stanovnika</th><th scope="col" class="n">Brojanje zgrada</th><th scope="col" class="n">Stanovnici minus konkurencija</th><th scope="col">Na stranici</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">67,1 %</td><td class="n">57,4 %</td><td class="n">43,6 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">56,2 %</td><td class="n">43,0 %</td><td class="n">34,2 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">65,1 %</td><td class="n">47,8 %</td><td class="n">47,7 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">49,5 %</td><td class="n">47,4 %</td><td class="n">39,2 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Škola</th><td class="n">157</td><td class="n">26,1 %</td><td class="n">21,0 %</td><td class="n">21,0 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Apoteka</th><td class="n">213</td><td class="n">44,6 %</td><td class="n">69,5 %</td><td class="n">56,8 %</td><td>demo</td></tr>
+            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">66,9 %</td><td class="n">57,4 %</td><td class="n">43,6 %</td><td class="n">9,9 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">56,0 %</td><td class="n">43,0 %</td><td class="n">34,2 %</td><td class="n">10,0 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">65,0 %</td><td class="n">47,8 %</td><td class="n">47,7 %</td><td class="n">27,8 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">49,5 %</td><td class="n">47,4 %</td><td class="n">39,2 %</td><td></td><td>procjena</td></tr>
+            <tr><th scope="row">Škola</th><td class="n">157</td><td class="n">36,3 %</td><td class="n">32,5 %</td><td class="n">28,7 %</td><td></td><td>procjena</td></tr>
+            <tr><th scope="row">Apoteka</th><td class="n">213</td><td class="n">44,6 %</td><td class="n">69,5 %</td><td class="n">56,8 %</td><td></td><td>demo</td></tr>
           </tbody>
-          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">20 %</td><td class="n">20 %</td><td></td></tr></tfoot>
+          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">20 %</td><td class="n">20 %</td><td class="n">20 %</td><td></td></tr></tfoot>
         </table>
       </div>
     </div>

@@ -231,7 +231,9 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       const mv = el("div", "pl-mt");
       const hit = Math.round(Number(vt.hit_rate_top20) * 100), base = Math.round(Number(vt.baseline_hit_rate_top20) * 100);
       const p = el("p");
-      p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije bolji od brojanja ili za ovu vrstu nema službenog spiska, pa je rezultat demo. "}`), chip(statusOf(state.type)));
+      const bld = Math.round(Number(vt.building_hit_rate_top20) * 100), e2 = Math.round(Number(vt.e2sfca_hit_rate_top20) * 100);
+      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ostalim 24 opštinama i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, brojanje ucrtanih zgrada u ${bld} %, a stanovnici umanjeni za konkurenciju u ${e2} %. ${vt.status === "procjena" ? "Model je jasno bolji od sva tri pravila, pa rezultat zovemo procjenom. " : "Model nije jasno bolji od sva tri pravila, pa je rezultat demo. "}`), chip(statusOf(state.type)));
+      else p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije bolji od brojanja ili za ovu vrstu nema službenog spiska, pa je rezultat demo. "}`), chip(statusOf(state.type)));
       mv.append(p);
       mv.append(el("p", "pl-hint", t.model === "e2sfca"
         ? "Karta nedostatka namjerno traži krajeve s malo mjesta po stanovniku, pa ne mora pogađati gdje postojeća mjesta već stoje. Mjesta u šestouglu koji pravila isključuju računaju se kao promašaj."
@@ -870,7 +872,7 @@ function checkText(v: Validation | null): string {
     const t = v.types[k];
     if (t) parts.push(`${label} ${Math.round(Number(t.hit_rate_top20) * 100)} % prema ${Math.round(Number(t.baseline_hit_rate_top20) * 100)} %`);
   }
-  return `Svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo, pa gledali da li pada u najboljih 20 % svoje opštine. Model prema običnom brojanju stanovnika u krugu od 1,6 km: ${parts.join(", ")}. Vrsta posla kod koje model nije bolji od brojanja ostaje demo.`;
+  return `Za apoteku, poštu i školu svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo; za kafić, restoran i market model smo učili na ostalim opštinama i provjeravali ga na izostavljenoj. Gledali smo da li mjesto pada u najboljih 20 % svoje opštine. Model prema običnom brojanju stanovnika u krugu od 1,6 km: ${parts.join(", ")}. Kafić, restoran i market moraju jasno pobijediti brojanje stanovnika, brojanje ucrtanih zgrada i stanovnike umanjene za konkurenciju, inače ostaju demo.`;
 }
 
 function renderExplain(root: HTMLElement, validationP: Promise<Validation | null>) {

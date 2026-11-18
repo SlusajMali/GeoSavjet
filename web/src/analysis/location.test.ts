@@ -4,7 +4,10 @@ import { fileURLToPath } from "node:url";
 import { cellToLatLng, gridDisk, gridDiskDistances, latLngToCell } from "h3-js";
 import { describe, expect, it } from "vitest";
 import {
+  addStreets,
   addSupply,
+  fitLogit,
+  presenceVector,
   baselineValue,
   bandOf,
   cellValue,
@@ -21,6 +24,8 @@ import {
   type BusinessType,
   type FeatureSet,
   type LocationConfig,
+  type PresenceModel,
+  type Streets,
   type RawFeatures,
   type Supply,
 } from "./location";
@@ -74,14 +79,14 @@ function features(cells: Spec[], res: 8 | 9 = 9): FeatureSet {
 const supplyOf = (share: number | null): Supply => ({ built: "", sources: {}, extra: {}, completeness: { pharmacy: { Test: { osm: 1, official: 2, share, basis: "" } } } });
 
 describe("shipped config (round 9, 2026-11-18)", () => {
-  it("apoteka, pošta and škola use E2SFCA with an official list; kafić, restoran and market only density", async () => {
+  it("apoteka, pošta and škola use E2SFCA with an official list; kafić, restoran and market the presence model", async () => {
     const real = JSON.parse(await readFile(configFile, "utf-8")) as LocationConfig;
     for (const k of ["apoteka", "posta", "skola"]) {
       expect(real.business_types[k].model).toBe("e2sfca");
       expect(real.business_types[k].official).toBeTruthy();
     }
     for (const k of ["kafic", "restoran", "market"]) {
-      expect(real.business_types[k].model).toBe("density");
+      expect(real.business_types[k].model).toBe("presence");
       expect(real.business_types[k].official).toBeUndefined();
     }
     expect(real.business_types.skola.demand).toBe("kids");
@@ -285,6 +290,31 @@ describe("leaveOneOut and the population baseline", () => {
   });
 });
 
+describe("presence model", () => {
+  it("fitLogit finds the feature that separates presence from background and ignores noise", () => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const X: number[][] = [], y: number[] = [];
+    for (let i = 0; i < 2000; i++) {
+      const a = rnd() * 10, b = rnd() * 10;
+      X.push([a, b]);
+      y.push(rnd() < 1 / (1 + Math.exp(-(a - 5))) ? 1 : 0);
+    }
+    const fit = fitLogit(X, y);
+    expect(fit.coef[0]).toBeGreaterThan(1.5);
+    expect(Math.abs(fit.coef[1])).toBeLessThan(0.3);
+  });
+
+  it("addStreets appends the street fields, and cells missing from the file read as 0", () => {
+    const home = latLngToCell(42.44, 19.26, 9);
+    const other = gridDisk(home, 1)[1];
+    const fs = addStreets(features([{ id: home, pop: 10 }, { id: other, pop: 10 }]), { fields: ["reach800", "btw1200", "parking", "market"], cells: { [home]: [120, 33, 2, 0] } });
+    expect(cellValue(fs, fs.cells[0], "reach800")).toBe(120);
+    expect(Number.isNaN(cellValue(fs, fs.cells[1], "reach800"))).toBe(true);
+    expect(presenceVector(fs, { label: "K", model: "presence", reach_m: 800, min_demand: 0, competitors: { cafe: 1 }, rules: [] }, 1)[2]).toBe(0);
+  });
+});
+
 const hasData = existsSync(dataDir + "features_r9/podgorica.json") && existsSync(dataDir + "supply.json");
 describe.skipIf(!hasData)("shipped data", () => {
   it("every category used by a business type exists, and every rule id is defined", async () => {
@@ -301,9 +331,17 @@ describe.skipIf(!hasData)("shipped data", () => {
   it("Podgorica kafić no longer saturates: under 1 % of the cells score 100", async () => {
     const supply = JSON.parse(await readFile(dataDir + "supply.json", "utf-8")) as Supply;
     const real = { ...(JSON.parse(await readFile(dataDir + "config.json", "utf-8")) as LocationConfig), supply };
-    const fs = addSupply(decodeFeatures(JSON.parse(await readFile(dataDir + "features_r9/podgorica.json", "utf-8")) as RawFeatures), supply);
+    const presence = JSON.parse(await readFile(dataDir + "presence.json", "utf-8")) as PresenceModel;
+    const streets = JSON.parse(await readFile(dataDir + "streets_r9/podgorica.json", "utf-8")) as Streets;
+    const fs = addStreets(addSupply(decodeFeatures(JSON.parse(await readFile(dataDir + "features_r9/podgorica.json", "utf-8")) as RawFeatures), supply), streets);
     const pg = fs.municipalities.indexOf("Podgorica");
-    const s = scoreMunicipality(fs, real, "kafic", pg).filter((c) => !c.excluded.length);
+    const s = scoreMunicipality(fs, { ...real, presence }, "kafic", pg).filter((c) => !c.excluded.length);
+    // owner report: an empty cell next to a road must not rank high on its own; top 10 % cells stand among buildings and other places
+    const byId = new Map(fs.cells.map((c, i) => [c.id, i]));
+    const top = s.filter((c) => c.score >= 90);
+    const empty = top.filter((c) => { const x = presenceVector(fs, real.business_types.kafic, byId.get(c.id)!); return Math.expm1(x[0]) <= 5 && x[11] === 0; });
+    expect(top.length).toBeGreaterThan(10);
+    expect(empty.length).toBe(0);
     expect(s.length).toBeGreaterThan(100);
     expect(s.filter((c) => c.score === 100).length / s.length).toBeLessThanOrEqual(0.01); // rounding only: was 31 % with the round 7 score
     const ap = topPlaces(scoreMunicipality(fs, real, "apoteka", pg), fs, real, "apoteka", 3);

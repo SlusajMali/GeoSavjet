@@ -41,6 +41,17 @@ describe("explainPlace", () => {
     expect(e.lines.some((l) => l.text.includes("Slobodnog ravnog zemljišta"))).toBe(true);
   });
 
+  it("presence types (kafić, restoran, market): similarity to places that already work, the factors that lift the rank, no profit", () => {
+    const k: BusinessType = { ...kafic, model: "presence" };
+    const drivers = [{ feature: "other400", effect: 1.2, value: 14 }, { feature: "btw1200", effect: 0.5, value: 230 }];
+    const e = explainPlace(place({ confidence: "niska", share: null, breakdown: { ...place().breakdown, model: "presence", drivers } }), "kafic", k, "Kotor", 1, 300);
+    expect(e.lead).toContain("liči na mjesta na kojima kafići i barovi već rade");
+    expect(e.lead).toContain("nije procjena zarade");
+    expect(e.lines[0].text).toBe("Diže rang: drugi lokali i radnje do 400 m, 14 (OpenStreetMap)");
+    expect(e.lines.some((l) => l.text.includes("ulica kroz koju prolazi"))).toBe(true);
+    expect(confidenceText(k, "niska", null)).toContain("ne koliko bi novi lokal zaradio");
+  });
+
   it("no em dashes and no money claims in any text", () => {
     const all = [explainPlace(place(), "apoteka", apoteka, "Bar", 1, 900), explainPlace(place({ confidence: "niska", share: null }), "kafic", kafic, "Bar", 1, 300)];
     for (const e of all) {

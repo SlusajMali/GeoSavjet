@@ -15,7 +15,7 @@ import { UNITS, cellToLatLng, getHexagonAreaAvg, getHexagonEdgeLengthAvg, gridDi
  * Every parameter and its source is in data-prep/config/business_types.json.
  */
 
-export type Model = "e2sfca" | "density";
+export type Model = "e2sfca" | "density" | "presence";
 
 export interface BusinessType {
   label: string;
@@ -61,7 +61,15 @@ export interface LocationConfig {
   business_types: Record<string, BusinessType>;
   sources: Record<string, string>;
   supply?: Supply;
+  /** fitted presence model (presence.json, written by the validation script) */
+  presence?: PresenceModel;
 }
+
+/** streets_r8.json / streets_r9/<slug>.json: street-network centrality and footfall points per cell (26_build_location_streets.py) */
+export interface Streets { fields: string[]; cells: Record<string, number[]> }
+/** Logistic presence model per type: x standardised with the training mean and sd, value = b0 + sum coef * z. */
+export interface PresenceFit { mean: number[]; sd: number[]; coef: number[]; b0: number }
+export interface PresenceModel { built: string; features: string[]; types: Record<string, PresenceFit> }
 
 export interface MuniTotal { pop: number; kids: number; cnt: number[] }
 
@@ -121,6 +129,8 @@ export interface Breakdown {
   competitors: { count: number; nearestM: number | null; names: string[]; withinM: number; official: boolean };
   facts: { land: number; slope: number; driveM: number; mainM: number; schoolM: number; openHa: number; buildings: number };
   info: Array<{ category: string; count: number; withinM: number }>;
+  /** presence model only: the factors that lift this cell most above the average ranked cell (coef x standardised value) */
+  drivers?: Array<{ feature: string; effect: number; value: number }>;
 }
 
 export interface Place extends ScoredCell {
@@ -185,6 +195,16 @@ export function addSupply(fs: FeatureSet, supply: Supply | null | undefined): Fe
     }
   }
   return { ...fs, cells, names };
+}
+
+/** Appends the street-network fields (streets_*.json) to every cell; a cell missing from the file gets nulls (read as 0). */
+export function addStreets(fs: FeatureSet, streets: Streets | null | undefined): FeatureSet {
+  if (!streets) return fs;
+  const fields = [...fs.fields, ...streets.fields];
+  const fieldIndex: Record<string, number> = {};
+  fields.forEach((k, i) => (fieldIndex[k] = i));
+  const blank = streets.fields.map(() => null);
+  return { ...fs, fields, fieldIndex, cells: fs.cells.map((c) => ({ ...c, f: [...c.f, ...(streets.cells[c.id] ?? blank)] })) };
 }
 
 export function typeOf(cfg: LocationConfig, typeKey: string): BusinessType {
@@ -308,6 +328,8 @@ interface Prep {
   den: Float64Array;
   /** step 2: places per resident reachable from each cell (E2SFCA accessibility) */
   A: Float64Array;
+  /** presence model of the type, when presence.json is loaded */
+  fit?: PresenceFit;
 }
 const prepCache = new WeakMap<FeatureSet, Map<string, Prep>>();
 
@@ -316,7 +338,8 @@ function prep(fs: FeatureSet, cfg: LocationConfig, typeKey: string): Prep {
   if (!m) prepCache.set(fs, (m = new Map()));
   const t = typeOf(cfg, typeKey);
   const weights = t.zone_weights ?? cfg.zone_weights;
-  const key = `${typeKey}|${JSON.stringify(t)}|${weights.join(",")}`;
+  const fit = t.model === "presence" ? cfg.presence?.types[typeKey] : undefined;
+  const key = `${typeKey}|${JSON.stringify(t)}|${weights.join(",")}|${cfg.presence?.built ?? ""}`;
   let p = m.get(key);
   if (p) return p;
   const g = geoOf(fs);
@@ -338,7 +361,7 @@ function prep(fs: FeatureSet, cfg: LocationConfig, typeKey: string): Prep {
       for (const [k, d] of near) A[k] += Rj * w(d);
     }
   }
-  p = { t, g, w, P, S, den, A };
+  p = { t, g, w, P, S, den, A, fit };
   m.set(key, p);
   return p;
 }
@@ -355,6 +378,11 @@ function measure(fs: FeatureSet, p: Prep, j: number, removeOne = false): Measure
   const one = Object.entries(p.t.competitors).find(([cat]) => (cell.cnt[fs.categories.indexOf(cat)] ?? 0) >= 1)?.[1] ?? 0;
   const drop = removeOne ? one : 0;
   places -= drop;
+  if (p.t.model === "presence") {
+    // without presence.json every cell ties (the page then shows the type without a ranking)
+    const value = p.fit ? presenceParts(p.fit, presenceVector(fs, p.t, j)).value : 0;
+    return { value, perPlace: places > 0 ? people / places : null, people, places };
+  }
   if (p.t.model === "density") {
     return { value: people / (places + 1), perPlace: places > 0 ? people / places : null, people, places };
   }
@@ -380,6 +408,132 @@ export function baselineValue(fs: FeatureSet, id: string): number {
   let s = 0;
   for (const [k] of within(fs, g, j, BASELINE_REACH_M)) s += fs.cells[k].pop;
   return s;
+}
+
+/** Mapped buildings (OSM) within `radius` metres: the second baseline of the validation, a real count instead of a modelled one. */
+export function buildingsWithin(fs: FeatureSet, id: string, radius: number): number {
+  const g = geoOf(fs);
+  const j = g.idx.get(id);
+  if (j === undefined) return 0;
+  let s = 0;
+  for (const [k] of within(fs, g, j, radius)) s += num(cellValue(fs, fs.cells[k], "bld"));
+  return s;
+}
+
+// ------------------------------------------------------------------ presence model (kafić, restoran, market)
+/**
+ * Where do places of this type already stand, and which cells look like those places? Features are real mapped objects
+ * (OSM buildings, streets, POIs), not the modelled population. The same-type places are never a feature (that would be
+ * circular), so a cell is not rewarded for being empty and not punished for having competitors: cafés cluster on purpose.
+ * Fitted per type by logistic regression (presence = cell with at least one place) in data-prep/scripts/20_validate_location.ts,
+ * checked by leave-one-opština-out cross-validation against two baselines, and stored in presence.json.
+ */
+export const PRESENCE_FEATURES = [
+  "bld400", "bld1600", "reach800", "btw1200", "centre_m", "main_street", "lodging800", "transit400", "work400", "edu800",
+  "attraction800", "other400", "parking", "marketplace", "slope",
+] as const;
+/** features stored as log(1 + x); the breakdown shows them back as plain counts or metres */
+const LOGGED = new Set(["bld400", "bld1600", "reach800", "btw1200", "centre_m", "lodging800", "transit400", "work400", "edu800", "attraction800", "other400", "parking", "marketplace"]);
+/** complementary businesses: other food places and shops; shop_any holds supermarkets, so a market never counts itself */
+const OTHER_PLACES = ["cafe", "restaurant", "shop_any"];
+const num = (v: number) => (Number.isFinite(v) ? v : 0);
+
+const centreCache = new WeakMap<FeatureSet, Map<number, number>>();
+/** The town centre of an opština: its cell with the most mapped buildings within 800 m. */
+function centreOf(fs: FeatureSet, g: Geo, muni: number): number {
+  let m = centreCache.get(fs);
+  if (!m) centreCache.set(fs, (m = new Map()));
+  let best = m.get(muni);
+  if (best === undefined) {
+    let top = -1;
+    best = -1;
+    fs.cells.forEach((c, i) => {
+      if (c.muni !== muni) return;
+      let s = 0;
+      for (const [k] of within(fs, g, i, 800)) s += num(cellValue(fs, fs.cells[k], "bld"));
+      if (s > top) { top = s; best = i; }
+    });
+    m.set(muni, best);
+  }
+  return best;
+}
+
+/** The raw feature vector of cell j for one type, in PRESENCE_FEATURES order. */
+export function presenceVector(fs: FeatureSet, t: BusinessType, j: number): number[] {
+  const g = geoOf(fs);
+  const c = fs.cells[j];
+  const cat = (k: string) => fs.categories.indexOf(k);
+  const others = OTHER_PLACES.filter((k) => !(k in t.competitors) && !(k === "shop_any" && "supermarket" in t.competitors)).map(cat);
+  const [lod, tr, wk, sc, un, at] = ["lodging", "transit", "workplace", "school", "university", "attraction"].map(cat);
+  const s = { bld400: 0, bld1600: 0, lod: 0, tr: 0, wk: 0, edu: 0, at: 0, oth: 0 };
+  for (const [k, d] of within(fs, g, j, 1600)) {
+    const x = fs.cells[k];
+    const b = num(cellValue(fs, x, "bld"));
+    s.bld1600 += b;
+    if (d <= 800) { s.lod += x.cnt[lod] ?? 0; s.edu += (x.cnt[sc] ?? 0) + (x.cnt[un] ?? 0); s.at += x.cnt[at] ?? 0; }
+    if (d <= 400) { s.bld400 += b; s.tr += x.cnt[tr] ?? 0; s.wk += x.cnt[wk] ?? 0; for (const o of others) s.oth += x.cnt[o] ?? 0; }
+  }
+  const ctr = centreOf(fs, g, c.muni);
+  const v = (k: string) => num(cellValue(fs, c, k));
+  const main = cellValue(fs, c, "main_m");
+  return [
+    s.bld400, s.bld1600, v("reach800"), v("btw1200"), ctr < 0 ? 0 : dist(g, j, ctr), Number.isFinite(main) && main <= 150 ? 1 : 0,
+    s.lod, s.tr, s.wk, s.edu, s.at, s.oth, v("parking"), v("market"), v("slope"),
+  ].map((x, i) => (LOGGED.has(PRESENCE_FEATURES[i]) ? Math.log1p(Math.max(0, x)) : x));
+}
+
+/** Contribution of each feature (coef x standardised value) and the total (log-odds; only its order inside the opština is used). */
+export function presenceParts(fit: PresenceFit, x: number[]): { value: number; parts: number[] } {
+  const parts = x.map((v, i) => (fit.sd[i] > 0 ? (fit.coef[i] * (v - fit.mean[i])) / fit.sd[i] : 0));
+  return { value: fit.b0 + parts.reduce((a, b) => a + b, 0), parts };
+}
+
+/**
+ * L2-penalised logistic regression by Newton steps on standardised features (penalty `lambda` on the slopes, not the intercept).
+ * shortcut: dense Gauss-Jordan solve, fine for 15 features and some 50 000 cells; use a library if features grow to hundreds.
+ */
+export function fitLogit(X: number[][], y: number[], lambda = 1, steps = 30): PresenceFit {
+  const n = X.length, p = X[0]?.length ?? 0;
+  const mean = Array.from({ length: p }, (_, k) => X.reduce((a, r) => a + r[k], 0) / Math.max(1, n));
+  const sd = mean.map((m, k) => Math.sqrt(X.reduce((a, r) => a + (r[k] - m) ** 2, 0) / Math.max(1, n)));
+  const Z = X.map((r) => [1, ...r.map((v, k) => (sd[k] > 0 ? (v - mean[k]) / sd[k] : 0))]);
+  const w = new Array(p + 1).fill(0);
+  for (let it = 0; it < steps; it++) {
+    const H = Array.from({ length: p + 1 }, (_, a) => Array.from({ length: p + 1 }, (_, b) => (a === b && a > 0 ? lambda : 0)));
+    const gr = w.map((wk, k) => (k > 0 ? lambda * wk : 0));
+    for (let i = 0; i < n; i++) {
+      const z = Z[i];
+      let eta = 0;
+      for (let k = 0; k <= p; k++) eta += w[k] * z[k];
+      const mu = 1 / (1 + Math.exp(-eta));
+      const s = mu * (1 - mu);
+      for (let a = 0; a <= p; a++) {
+        gr[a] += (mu - y[i]) * z[a];
+        for (let b = a; b <= p; b++) H[a][b] += s * z[a] * z[b];
+      }
+    }
+    for (let a = 0; a <= p; a++) for (let b = 0; b < a; b++) H[a][b] = H[b][a];
+    // solve H d = gr (Gauss-Jordan with partial pivoting)
+    const M = H.map((r, a) => [...r, gr[a]]);
+    for (let col = 0; col <= p; col++) {
+      let piv = col;
+      for (let r = col + 1; r <= p; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      [M[col], M[piv]] = [M[piv], M[col]];
+      for (let r = 0; r <= p; r++) {
+        if (r === col || M[col][col] === 0) continue;
+        const f = M[r][col] / M[col][col];
+        for (let k = col; k <= p + 1; k++) M[r][k] -= f * M[col][k];
+      }
+    }
+    let change = 0;
+    for (let k = 0; k <= p; k++) {
+      const d = M[k][k] === 0 ? 0 : M[k][p + 1] / M[k][k];
+      w[k] -= d;
+      change = Math.max(change, Math.abs(d));
+    }
+    if (change < 1e-8) break;
+  }
+  return { mean, sd, coef: w.slice(1), b0: w[0] };
 }
 
 // ------------------------------------------------------------------ stage C and ranking
@@ -493,6 +647,17 @@ export function describe(s: ScoredCell, fs: FeatureSet, cfg: LocationConfig, typ
     return { category, count: k, withinM: 300 };
   });
   const conf = confidenceOf(cfg, typeKey, fs.municipalities[c.muni] ?? "");
+  const fit = t.model === "presence" ? cfg.presence?.types[typeKey] : undefined;
+  let drivers: Breakdown["drivers"];
+  if (fit) {
+    const x = presenceVector(fs, t, j);
+    const { parts } = presenceParts(fit, x);
+    drivers = parts
+      .map((effect, i) => ({ feature: PRESENCE_FEATURES[i] as string, effect, value: LOGGED.has(PRESENCE_FEATURES[i]) ? Math.round(Math.expm1(x[i])) : x[i] }))
+      .filter((d) => d.effect > 0)
+      .sort((a, b) => b.effect - a.effect)
+      .slice(0, 3);
+  }
   return {
     ...s,
     lat, lon,
@@ -506,6 +671,7 @@ export function describe(s: ScoredCell, fs: FeatureSet, cfg: LocationConfig, typ
       competitors: { count, nearestM: nearest === null ? null : Math.round(nearest), names, withinM: t.reach_m, official: Object.keys(t.competitors).some((cat) => (cfg.supply?.extra[cat]?.length ?? 0) > 0) },
       facts: { land: v("land"), slope: v("slope"), driveM: v("drive_m"), mainM: v("main_m"), schoolM: v("school_m"), openHa: v("open_ha"), buildings: v("bld") },
       info,
+      drivers,
     },
   };
 }
