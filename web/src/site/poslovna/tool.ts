@@ -678,6 +678,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       ol.append(li);
     });
     ui.top.append(ol);
+    ui.top.append(el("p", "pl-hint", "Ocjena 100 znači dvostruko iznad medijane Crne Gore ili više, pa mnogo mjesta dobija 100. Ocjena je demo dok ne doradimo model."));
     if (cur.places.length < 3) ui.top.append(el("p", "pl-hint", "Manje od tri mjesta dostiže prosjek i ima dovoljan razmak jedno od drugog."));
     if (sel?.rank) ui.top.querySelectorAll("button")[sel.rank - 1]?.setAttribute("aria-current", "true");
   }
