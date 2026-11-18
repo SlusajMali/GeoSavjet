@@ -7,7 +7,7 @@ import { NO_DATA, OFF_TOPIC, cacheText } from "../guard";
 import { MAX_TOKENS, MAX_TOKENS_METHOD, exactCacheText, handleGeo, type Deps, type Env } from "./handler";
 import { Lexical } from "./lexical";
 import { memoryCounter, resetBurst, takeQuota } from "./limits";
-import { GENERAL_LABEL, GENERAL_NOTE, answerStart, systemPrompt, unsupportedNumbers } from "./prompt";
+import { GENERAL_LABEL, GENERAL_NOTE, answerStart, hedgeCount, systemPrompt, unsupportedNumbers } from "./prompt";
 import { GeoIndex } from "./retrieval";
 
 const fx = (n: string) => resolve(import.meta.dirname, "__fixtures__", n);
@@ -567,11 +567,52 @@ describe("visitor id for quotas (HMAC)", () => {
     const seen: string[] = [];
     const base = memoryCounter(() => Date.UTC(2026, 10, 9, 12));
     const d = deps(() => geminiSse("Da [1]."));
-    d.counter = { get: base.get, add: async (k, t) => { seen.push(k); return base.add(k, t); } };
+    d.counter = { ...base, add: async (k, t) => { seen.push(k); return base.add(k, t); } };
     const e: Env = { ...env, GEO_PER_IP_PER_HOUR: "1", GEO_PER_IP_PER_MIN: "1", GEO_DAILY_CAP: "3" };
     const kinds: string[] = [];
     for (let i = 0; i < 4; i++) kinds.push(((await (await handleGeo(ask({ question: `Koliko je maslina osjetljiva na mraz ${i}?` }), e, {}, d)).json()) as { kind: string }).kind);
     expect(kinds).toEqual(["answer", "answer", "answer", "daily"]);
     expect(seen.every((k) => k.startsWith("day:"))).toBe(true);
+  });
+});
+
+describe("tone per section", () => {
+  const sys = (s: string) => systemPrompt(false, false, s);
+  it("agri and solar are told to be confident: result stated plainly, one limit, at most one hedge", () => {
+    for (const s of ["poljoprivreda", "solarni"]) {
+      expect(sys(s)).toMatch(/jasno i direktno/);
+      expect(sys(s)).toMatch(/najviše jedna riječ ili fraza koja ublažava/);
+      expect(sys(s)).not.toMatch(/\bdemo\b/);
+    }
+  });
+  it("poslovna and voda keep the honest procjena/demo tone", () => {
+    for (const s of ["poslovna", "voda"]) {
+      expect(sys(s)).toMatch(/procjena i demonstracija/);
+      expect(sys(s)).not.toMatch(/najviše jedna riječ ili fraza koja ublažava/);
+    }
+  });
+  it("other pages and the default have neither", () => {
+    for (const s of ["ekoloska", "opste"]) expect(sys(s)).not.toMatch(/Ton za ovu stranicu/);
+    expect(systemPrompt(false)).not.toMatch(/Ton za ovu stranicu/);
+  });
+  it("the section reaches the model message system prompt", async () => {
+    let sent = "";
+    const d = deps(() => geminiSse("x"));
+    d.fetch = (async (_u: string, i: RequestInit) => { sent = String(i.body); return geminiSse("Da [1]."); }) as unknown as typeof fetch;
+    await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
+    expect(sent).toContain("Ton za ovu stranicu");
+  });
+  it("hedgeCount counts softeners", () => {
+    expect(hedgeCount("Ovo je pogodno područje za vinovu lozu.")).toBe(0);
+    expect(hedgeCount("Možda je otprilike pogodno, treba provjeriti.")).toBe(3);
+  });
+  it("the validation paragraphs of the method documents state the check plainly (agri and solar), with at most one hedge", () => {
+    const dir = resolve(import.meta.dirname, "../../../../backend/data/own_docs");
+    for (const [file, marker, numbers] of [["metod_poljoprivreda.md", "provjera modela, koliko je ocjena tačna", ["0,81", "34"]], ["metod_solarni.md", "provjera modela, koliko je procjena tačna", ["3,7", "PVGIS"]]] as const) {
+      const para = readFileSync(resolve(dir, file), "utf8").split("\n").find((l) => l.includes(marker));
+      expect(para, file).toBeTruthy();
+      for (const n of numbers) expect(para).toContain(n);
+      expect(hedgeCount(para!), file).toBeLessThanOrEqual(1);
+    }
   });
 });

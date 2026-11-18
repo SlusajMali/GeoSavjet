@@ -19,9 +19,10 @@ export const GENERAL_LABEL = "opšte znanje modela, nije iz naših izvora";
  * only then may the model refuse with NEMA_PODATKA. Otherwise that option is not offered at all, because a small model
  * reaches for it far too often ("najbolja nadmorska visina za jabuku" came back as "no data").
  */
-export function systemPrompt(risky: boolean, method = false): string {
+export function systemPrompt(risky: boolean, method = false, section = "opste"): string {
   return [
     ...BASE_RULES,
+    ...(TONE[section] ?? []),
     risky
       ? `Ovo pitanje traži osjetljiv podatak. Ako traži dozu ili količinu sredstva, naziv proizvoda, cijenu, zakon ili propis, ili iznos podrške, a izvori ga ne sadrže, napiši samo: ${SENTINEL_NONE}. Inače odgovori kako je gore opisano.`
       : `Na pitanje o temama sajta UVIJEK odgovori: iz izvora ako ih pokrivaju, a inače iz opšteg znanja (s ${SENTINEL_GENERAL} na početku). Ne odbijaj pitanje samo zato što izvori ne sadrže odgovor. Primjeri pitanja za opšte znanje: koja nadmorska visina odgovara nekoj kulturi, šta je neki pojam, kakvo zemljište voli neka biljka, kako radi solarni panel.`,
@@ -39,6 +40,24 @@ const METHOD_RULES = [
   "Odgovori samo na ono što pitanje traži. Ako je pitanje opšte, pokrij kratko: veličinu ćelije i šta to znači u praksi, koje podatke i iz koje godine alat koristi, kako se računa ocjena (glavni faktori i težine), koliko je pouzdano i šta alat ne vidi, i šta posjetilac treba provjeriti na terenu. Ako izvori daju brojeve, smiješ iz njih izvesti razumnu okvirnu procjenu i označiti je riječju \"okvirno\".",
   "Ne prepričavaj druge dokumente (programe podrške, rejonizaciju, studije) osim ako pitanje to traži, i ne svodi odgovor na \"pitajte stručnjaka\": jedna rečenica o ograničenjima i provjeri na terenu je dovoljna. Za ovakvo pitanje napiši najviše oko 100 riječi, u jednom ili dva kratka pasusa, bez naslova i tabela.",
 ];
+
+/** words and phrases that soften a statement; the agri and solar answers may carry at most one (see CONFIDENT_TONE) */
+export const HEDGES = /(?<!\p{L})(možda|moguće da|vjerovatno|otprilike|okvirno|čini se|izgleda da|eventualno|uglavnom|treba provjeriti|preporučujem da provjerite|ne mogu garantovati)(?!\p{L})/giu;
+export const hedgeCount = (text: string): number => text.match(HEDGES)?.length ?? 0;
+
+/**
+ * Tone per page. Pametna poljoprivreda and Solarni are validated (documents "GeoSavjet metod": crops against real OSM
+ * plantations, solar against PVGIS and planned plants), so GEO states their results plainly. Poslovna and Voda are demo
+ * parts and keep the honest "procjena" tone. Owner request 2026-11-18: "GEO sounds unsure everywhere".
+ */
+const CONFIDENT_TONE = [
+  "Ton za ovu stranicu: rezultati ovog alata su provjereni (izvori \"GeoSavjet metod\" navode provjeru na stvarnim zasadima ili prema PVGIS-u). Kad odgovaraš o rezultatu alata, reci ga jasno i direktno, kao činjenicu o alatu, a ne kao nagađanje. Provjeru iz izvora spomeni jednom kratkom rečenicom. Ograničenje navedi najviše jednom kratkom rečenicom, i samo kad je važno za odluku.",
+  "Ne nizaj ograde: u cijelom odgovoru najviše jedna riječ ili fraza koja ublažava tvrdnju (možda, otprilike, okvirno, čini se, vjerovatno, treba provjeriti). Ovo pravilo ima prednost nad savjetom da se označava \"okvirno\". Iskrenost ostaje: ne tvrdi ništa što izvori ne kažu i ne izmišljaj brojeve.",
+];
+const DEMO_TONE = [
+  "Ton za ovu stranicu: ovaj dio sajta je procjena i demonstracija, ne provjeren model. Reci to jednom jasno (riječima \"procjena\" ili \"demo\"), ne tvrdi da je rezultat provjeren osim ako izvor to doslovno kaže, i objasni šta alat vidi, a šta ne.",
+];
+const TONE: Record<string, string[]> = { poljoprivreda: CONFIDENT_TONE, solarni: CONFIDENT_TONE, poslovna: DEMO_TONE, voda: DEMO_TONE };
 
 const BASE_RULES = [
   "Ti si GEO, prijatni pomoćnik sajta GeoSavjet. Sajt pretvara geografske podatke Crne Gore u procjene: pogodnost za voće, vinovu lozu i maslinu, poslovne lokacije, solarni potencijal, stanje voda i ekološke teme.",
