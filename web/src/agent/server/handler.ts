@@ -187,7 +187,16 @@ function cleanContext(c: unknown): Record<string, unknown> | undefined {
   if (!c || typeof c !== "object" || Array.isArray(c)) return undefined;
   const s = JSON.stringify(c);
   if (s.length > 3000) return undefined;
-  return JSON.parse(maskPersonal(s)) as Record<string, unknown>;
+  const raw = JSON.parse(maskPersonal(s)) as Record<string, unknown>;
+  // only the keys the pages really fill in reach the prompt and the shared caches; crop and municipality must be short strings
+  const out: Record<string, unknown> = {};
+  for (const k of KNOWN_CONTEXT) {
+    const v = raw[k];
+    if (v === undefined || v === null) continue;
+    if ((k === "crop" || k === "municipality") && !(typeof v === "string" && v.length <= 60)) continue;
+    out[k] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /**
@@ -198,6 +207,8 @@ function cleanContext(c: unknown): Record<string, unknown> | undefined {
 export function exactCacheText(section: string, context: Record<string, unknown> | undefined, question: string): string | null {
   const c = context ?? {};
   const has = (v: unknown) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length);
+  if (Object.entries(c).some(([k, v]) => has(v) && !KNOWN_CONTEXT.has(k))) return null; // anything unexpected: never shared
+  if ((has(c.crop) && typeof c.crop !== "string") || (has(c.municipality) && typeof c.municipality !== "string")) return null;
   if (has(c.score) || has(c.factors)) return null;
   if (methodQuestion(question) && Object.entries(c).some(([k, v]) => k !== "crop" && k !== "municipality" && has(v))) return null;
   const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
