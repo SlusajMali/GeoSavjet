@@ -20,9 +20,9 @@
 <nav class="legal-nav" aria-label="Pravne stranice"><a href="/faq.html">Pitanja</a><a href="/privatnost.html" aria-current="page">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav>
 <h1>Privatnost</h1>
 <p class="when">Posljednja izmjena: novembar 2026.</p>
-<p>GeoSavjet nema prijavu, naloge ni našu bazu korisnika. Od vas ne tražimo ime, e-mail ni lokaciju, i nikome ništa ne prodajemo.</p>
+<p>GeoSavjet nema prijavu, naloge ni našu bazu korisnika. Od vas ne tražimo ime ni e-mail, lokaciju pitamo samo kad sami kliknete "Najbliže meni", i nikome ništa ne prodajemo.</p>
 <h2>Šta ostaje u vašem pregledaču</h2>
-<p>Stranica koristi samo <em>localStorage</em> i <em>sessionStorage</em> u vašem pregledaču, za sitnice poput zapamćenog izbora, privremeno sačuvanih odgovora javnih servisa dok je stranica otvorena i opažanja koje sami unesete preko dugmeta "Javi opažanje". To ostaje na vašem uređaju, a možete ga obrisati kad god hoćete u podešavanjima pregledača.</p>
+<p>Stranica koristi samo <em>localStorage</em> i <em>sessionStorage</em> u vašem pregledaču, za sitnice poput zapamćenog izbora, privremeno sačuvanih odgovora javnih servisa dok je stranica otvorena i opažanja koje sami unesete preko dugmeta "Javi opažanje" i parcele koju sačuvate u "Moja parcela". To ostaje na vašem uređaju, a možete ga obrisati kad god hoćete u podešavanjima pregledača.</p>
 <h2>Koje treće strane se zovu dok radite</h2>
 <p>Da bi sve radilo, aplikacija šalje zahtjeve javnim servisima. Oni pri tome vide vašu IP adresu i ono što tražite, recimo koordinate dijela karte, isto kao kad otvorite bilo koji drugi sajt:</p>
 <ul>
@@ -31,7 +31,9 @@
 <li><strong>Photon (komoot)</strong>, pretraga adresa i mjesta.</li>
 <li><strong>Overpass API (OpenStreetMap)</strong>, objekti i konkurencija u blizini. Ako glavni server ne odgovori, pokušavamo i rezervni, overpass.kumi.systems.</li>
 <li><strong>Valhalla</strong>, vrijeme vožnje i dostupnost.</li>
-<li><strong>Open-Meteo</strong>, vrijeme i prognoza.</li>
+<li><strong>Open-Meteo</strong>, vrijeme, prognoza i podaci o padavinama i temperaturi iz prošlosti, za koordinate mjesta koje gledate.</li>
+<li><strong>Open-Meteo Marine</strong>, temperatura mora i visina talasa kod kupališta, za koordinate tog kupališta.</li>
+<li><strong>Microsoft Planetary Computer</strong>, Sentinel-2 satelitski snimci za zdravlje biljaka (NDVI) na vašoj parceli u "Moja parcela". Pitamo za koordinate parcele koju ste izabrali, a oni vide vašu IP adresu.</li>
 <li><strong>PVGIS (Evropska komisija, JRC)</strong>, solarno zračenje i proizvodnja. Zahtjev ide preko našeg posrednika.</li>
 <li><strong>JP Morsko dobro i ZHMS</strong>, ocjene kupališta, vodostaj i temperatura rijeka. Te zahtjeve ne šaljete im direktno, nego preko našeg posrednika (servera), koji pita njih umjesto vas, pa oni vide naš server, a ne vašu IP adresu.</li>
 <li><strong>Google Fonts</strong>, učitavanje slova.</li>
@@ -42,6 +44,8 @@
 <h2>GEO Savjetnik</h2>
 <p>GEO Savjetnik piše odgovore uz pomoć besplatnog nivoa Googleovog Gemini API-ja. To znači da Google smije koristiti pitanja koja mu pošaljete i odgovore koje dobijete za unapređenje svojih proizvoda, a te podatke mogu pročitati i ljudi koji ih kod njih pregledaju, zato vas molimo da u GEO ne upisujete lične podatke. Vaš razgovor ostaje u vašem pregledaču (localStorage). Na našem serveru čuvamo samo tekst prvog pitanja, bez e-mail adresa i brojeva telefona koje prepoznamo i sakrijemo, zajedno sa odgovorom, najviše 30 dana, da bi drugi posjetilac koji postavi isto pitanje dobio odgovor odmah i da ne bismo trošili besplatni limit. Uz to ne čuvamo ni IP adresu ni bilo šta po čemu bi se pitanje moglo vezati za vas. Osim toga brojimo koliko pitanja stiže, preko otiska IP adrese koji pravimo tajnim ključem (HMAC) i koji važi jedan dan, tako da se ne može pogoditi ni vratiti u adresu, kako niko ne bi sam potrošio dnevni limit. Ako taj ključ nije podešen, ne čuvamo nikakav otisak IP adrese i važi samo zajednički dnevni limit.</p>
 <p>Kad GEO u našim dokumentima ne nađe dovoljno za pitanje o temama sajta, naš server može potražiti kratak izvod na Vikipediji. Vikipediji se šalje samo tekst pitanja, nakon što sakrijemo e-mail adrese i brojeve telefona, bez vaše IP adrese i bez kolačića, a pitanja o dozama, cijenama i propisima se tamo uopšte ne šalju. Takav izvor je u odgovoru označen kao „izvor s weba“ i ima vezu na stranicu. Rezultat pretrage čuvamo sedam dana na serveru, bez ikakve veze s vama. Za Vikipediju važe pravila Wikimedia fondacije.</p>
+<h2>Lokacija</h2>
+<p>Lokaciju uređaja koristimo samo kad kliknete "Najbliže meni" na stranici o vodi, i samo ako pregledač vama dopusti. Njome u vašem pregledaču izračunamo koje je kupalište najbliže, i ona se nigdje ne šalje, ne čuva i ne upisuje u localStorage.</p>
 <h2>Analitika</h2>
 <p>Posjete zasad uopšte ne brojimo. Ako to jednom uvedemo, biće to alat bez kolačića koji ne prati pojedince, i ovdje ćemo napisati koji.</p>
 <h2>Kontakt</h2>
