@@ -7,7 +7,7 @@ import { NO_DATA, OFF_TOPIC, cacheText } from "../guard";
 import { MAX_TOKENS, MAX_TOKENS_METHOD, exactCacheText, handleGeo, type Deps, type Env } from "./handler";
 import { Lexical } from "./lexical";
 import { memoryCounter, resetBurst, takeQuota } from "./limits";
-import { GENERAL_NOTE, answerStart, unsupportedNumbers } from "./prompt";
+import { GENERAL_LABEL, GENERAL_NOTE, answerStart, systemPrompt, unsupportedNumbers } from "./prompt";
 import { GeoIndex } from "./retrieval";
 
 const fx = (n: string) => resolve(import.meta.dirname, "__fixtures__", n);
@@ -396,5 +396,43 @@ describe("coalescing identical in-flight questions", () => {
     expect(d.calls).toBe(1);
     fail = false;
     expect((await (await handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, d)).json()).kind).toBe("answer");
+  });
+});
+
+describe("general-knowledge answers", () => {
+  beforeEach(() => resetBurst());
+
+  it("labels them and states the label text the panel shows", async () => {
+    const { KIND_LABEL } = await import("../../site/geo-chat-model");
+    expect(KIND_LABEL.general).toBe("opšte znanje modela, nije iz naših izvora");
+    expect(GENERAL_LABEL).toBe(KIND_LABEL.general);
+  });
+
+  it("never passes on a dose, price or legal article the sources and page do not hold", async () => {
+    for (const answer of [
+      "OPSTE_ZNANJE: Uobičajeno je oko 250 ml na 10 l vode.",
+      "OPSTE_ZNANJE: Sadnica košta oko 30 eura.",
+      "OPSTE_ZNANJE: To uređuje član 12 zakona.",
+      "OPSTE_ZNANJE: Potrebno je 5 l/ha sredstva.",
+    ]) {
+      const r = await handleGeo(ask({ question: "Šta je dobro za jabuku?" }), env, {}, deps(() => geminiSse(answer)));
+      expect(await r.json()).toMatchObject({ kind: "nodata", answer: NO_DATA });
+    }
+  });
+
+  it("lets ordinary general knowledge through (altitudes, temperatures, areas)", async () => {
+    const r = await handleGeo(ask({ question: "Šta je dobro za jabuku?" }), env, {}, deps(() => geminiSse("OPSTE_ZNANJE: Jabuka voli 400 do 1000 m nadmorske visine i do minus 20 stepeni zimi, na 2 hektara.")));
+    expect(await r.json()).toMatchObject({ kind: "general", note: GENERAL_NOTE });
+  });
+
+  it("keeps a dose that a cited source carries, with its citation", async () => {
+    const r = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }), env, {}, deps(() => geminiSse("Maslina strada na minus 7 stepeni [1].")));
+    expect(await r.json()).toMatchObject({ kind: "answer" });
+  });
+
+  it("the prompt limits general knowledge to the site's topics and forbids products, doses, prices and rules", () => {
+    const p = systemPrompt(false);
+    expect(p).toContain("samo za teme sajta");
+    expect(p).toMatch(/nikad ne navodi nazive proizvoda, doze, cijene, propise/);
   });
 });

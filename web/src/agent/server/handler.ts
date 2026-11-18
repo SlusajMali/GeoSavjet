@@ -6,7 +6,7 @@
 // streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, "opšte znanje" marking for OPSTE_ZNANJE, cited sources, number
 // check. Keys are read from server secrets only; nothing here is sent to the browser except answers.
 import {
-  MAX_QUESTION, NO_DATA, OFF_TOPIC, cacheText, maskPersonal, methodQuestion, methodTool, onTopicKeyword, riskyQuestion, route,
+  MAX_QUESTION, NO_DATA, OFF_TOPIC, cacheText, doseOrPriceNumbers, maskPersonal, methodQuestion, methodTool, onTopicKeyword, riskyQuestion, route,
 } from "../guard";
 import {
   GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
@@ -361,6 +361,9 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     }
     // marked by the model, or no source cited at all: general knowledge, said so under the answer
     if (start.general || !cited.length) {
+      // no source stands behind this: a dose, price or legal article that the sources and the page do not hold is never passed on
+      const known = new Set(evidenceText.replace(/(\d)[.\s](?=\d{3}\b)/g, "$1").replace(/,/g, ".").match(/\d+(?:\.\d+)?/g) ?? []);
+      if (doseOrPriceNumbers(t).some((x) => !known.has(x))) return fixed("nodata");
       return { kind: "general", answer: t.replace(/\[\d{1,2}\]/g, (m) => (cited.includes(Number(m.slice(1, -1))) ? m : "")), sources: cited.map((n) => sources[n - 1]), note: GENERAL_NOTE };
     }
     const odd = unsupportedNumbers(t, evidenceText);
