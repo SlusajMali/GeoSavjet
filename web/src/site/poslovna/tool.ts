@@ -1,4 +1,4 @@
-// Poslovna lokacija: one composition (intro and controls, map, results, GEO). Scoring in the browser with analysis/location.ts
+// Poslovna lokacija: a large map with one column beside it (type, opština, the three places); layers, method and explanation below. Scoring in the browser with analysis/location.ts
 // (round 9 method: hard rules, people per existing place, rank inside the opština); a click anywhere on the map
 // shows the result of the cell under it with analysis/spot.ts.
 import { cellToLatLng } from "h3-js";
@@ -14,8 +14,7 @@ import {
 import type { Boundaries } from "../../data/extras";
 import { COSTING_LABEL, SOURCES as API, google, isochrone, livePoints, routeTo, searchPlaces, type Costing } from "./api";
 import { loadConfig, loadFeatures, loadMunicipalities, loadPoints, loadRoads, loadValidation, type Points, type Roads, type Validation } from "./data";
-import { mountGeoTeaser, type GeoTeaser } from "./geo-teaser";
-import { isStacked, mountComposition, type Layout } from "./layout";
+import { isStacked } from "./layout";
 import { COLOUR, EXCLUDED_FILL, HexMap, type HexItem, type PointGroup } from "./map";
 import { EXCLUDED_BIN, RAMP, SCORE_EDGES, binOf, hexBin, populationEdges } from "./model";
 import type { BaseMode } from "./basemap";
@@ -108,26 +107,28 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   };
 
   root.innerHTML = template(cfg, boundaries, typeKeys);
-  const layout: Layout = mountComposition(root);
+  // layers, method and confidence live in the section under the map, so the column beside the map stays short
+  const tools = $("#pl-tools");
+  tools.innerHTML = toolsTemplate();
   const ui = {
     types: root.querySelectorAll<HTMLInputElement>('input[name="pl-type"]'),
     muni: $<HTMLSelectElement>("#pl-muni", root),
     go: $<HTMLButtonElement>("#pl-go", root),
     sum: $("#pl-sum", root),
-    howT: $("#pl-how-t", root),
+    howT: $("#pl-how-t", tools),
+    conf: $("#pl-conf", tools),
     top: $("#pl-top", root),
     legend: $("#pl-legend", root),
     credit: $("#pl-credit", root),
     mapEl: $("#pl-map", root),
     whole: $<HTMLButtonElement>("#pl-whole", root),
     bases: root.querySelectorAll<HTMLInputElement>('input[name="pl-base"]'),
-    tabs: root.querySelectorAll<HTMLButtonElement>(".pl-tab"),
-    panes: { slojevi: $("#pl-tp-slojevi", root), metod: $("#pl-tp-metod", root) } as Record<TabKey, HTMLElement>,
+    tabs: tools.querySelectorAll<HTMLButtonElement>(".pl-tab"),
+    panes: { slojevi: $("#pl-tp-slojevi", tools), metod: $("#pl-tp-metod", tools) } as Record<TabKey, HTMLElement>,
     spot: $("#pl-spot", root),
     hint: $("#pl-hint", root),
     mapp: $(".pl-mapp", root),
     mid: $<HTMLButtonElement>("#pl-mid", root),
-    geo: $("#pl-geo", root),
     q: $<HTMLInputElement>("#pl-q", root),
     hits: $("#pl-hits", root),
   };
@@ -141,12 +142,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   let sel: Selection | null = null;
   let hoverText = "";
   void COSTING_LABEL;
-
-  const geo: GeoTeaser = mountGeoTeaser(ui.geo, () => ({
-    municipality: cur?.muniName ?? "",
-    type: baseType().label,
-    summary: cur?.places.map((p, i) => `${String.fromCharCode(65 + i)} rang ${p.score} (${valueText(baseType(), p.perPlace)})`).join(", ") ?? "",
-  }));
 
   const map = new HexMap(ui.mapEl, boundaries, {
     onSpot: (lon, lat) => void analyse(lon, lat, null),
@@ -171,13 +166,13 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     ui.whole.textContent = state.slug ? "Cijela opština" : "Cijela Crna Gora";
     ui.bases.forEach((i) => (i.checked = i.value === state.base));
     const canFine = !!state.slug && (baseType().max_res ?? 9) === 9;
-    root.querySelectorAll<HTMLInputElement>('input[name="pl-res"]').forEach((i) => {
+    tools.querySelectorAll<HTMLInputElement>('input[name="pl-res"]').forEach((i) => {
       i.disabled = i.value === "9" && !canFine;
       i.checked = Number(i.value) === effectiveRes();
     });
-    const note = root.querySelector("#pl-resnote");
+    const note = tools.querySelector("#pl-resnote");
     if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : "Fina mreža se računa samo za jednu opštinu.";
-    root.querySelectorAll<HTMLInputElement>('input[name="pl-view"]').forEach((i) => (i.checked = i.value === state.view));
+    tools.querySelectorAll<HTMLInputElement>('input[name="pl-view"]').forEach((i) => (i.checked = i.value === state.view));
     ui.howT.textContent = methodText(baseType());
     const url = new URL(location.href);
     url.searchParams.set("tip", state.type);
@@ -373,7 +368,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   });
   ui.q.addEventListener("blur", () => setTimeout(closeHits, 120));
 
-  const fitBox = (box: [number, number, number, number]) => { const i = layout.insets(); map.fitBox(box, i.left, i.bottom); };
+  const fitBox = (box: [number, number, number, number]) => map.fitBox(box, isStacked() ? 16 : 40, isStacked() ? 16 : 56);
 
   function commit() {
     ui.go.classList.remove("dirty");
@@ -435,7 +430,6 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     renderSummary();
     renderTop();
     void buildMethod();
-    geo.setTopic(cur.places.length > 1 ? `Pitajte GEO-a zašto je A ispred B` : "Pitajte GEO-a o ovom rezultatu");
     if (sel) void analyse(sel.lon, sel.lat, sel.rank && cur.places[sel.rank - 1] ? sel.rank : null, true);
   }
 
@@ -613,6 +607,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   function renderTop() {
     if (!cur) return;
     ui.top.replaceChildren();
+    ui.conf.textContent = "";
     const t = baseType();
     if (!state.slug) {
       ui.top.append(el("p", "pl-hint", "Rang se računa unutar svake opštine posebno, a tri najbolja mjesta tražimo kad izaberete opštinu. Kliknite na kartu da vidite bilo koju tačku."));
@@ -620,6 +615,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     }
     const top = cur.top;
     const conf = top ? confidenceText(t, top.confidence, top.share, top.national) : "";
+    ui.conf.textContent = conf;
     if (!top || top.noGood) {
       ui.top.append(el("p", "pl-hint", noGoodText(t.label, cur.muniName, top?.confidence === "iskljuceno" ? conf : null)));
       return;
@@ -654,7 +650,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       ol.append(li);
     });
     ui.top.append(ol);
-    ui.top.append(el("p", "pl-hint", `Rang je mjesto u opštini od 0 do 100, a 90 i više je 10 % najboljih šestouglova. ${conf}`));
+    ui.top.append(el("p", "pl-hint", "Rang od 0 do 100 je mjesto u opštini: 90 i više je 10 % najboljih šestouglova."));
     if (cur.places.length < 3) ui.top.append(el("p", "pl-hint", "Manje od tri mjesta ima dovoljno ljudi u dosegu i dovoljan razmak jedno od drugog."));
     if (sel?.rank) ui.top.querySelectorAll("button")[sel.rank - 1]?.setAttribute("aria-current", "true");
   }
@@ -740,7 +736,7 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
     <div class="pl-pan pl-intro" data-shape="intro">
       <div class="pl-in">
         <h1><span>A đe otvoriti</span> <span class="bl">svoj posao?</span></h1>
-        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokazuje koliko ljudi dolazi na jedno postojeće mjesto i gdje ga najviše nedostaje.</p>
+        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokaže gdje ga najviše nedostaje.</p>
         <fieldset class="pl-types"><legend class="sr">Vrsta posla</legend>
           ${typeKeys.map((k) => `<label class="opt"><input type="radio" name="pl-type" value="${k}"><span>${cfg.business_types[k].label}</span></label>`).join("")}
         </fieldset>
@@ -775,17 +771,25 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
       <div class="pl-rl" data-lenis-prevent>
         <div class="pl-rh"><h2>Tri najbolja mjesta</h2><p id="pl-sum" class="pl-sum mono" role="status"></p></div>
         <div id="pl-top"></div>
-        <details class="pl-how"><summary>Kako smo došli do ranga</summary><p id="pl-how-t"></p></details>
+        <a class="pl-more" href="#pl-tools">Slojevi, metod i pouzdanost ispod karte</a>
       </div>
-      <div class="pl-rr">
-        <div class="pl-tabs" role="tablist" aria-label="Alati ispod karte">
-          ${TABS.map((t) => `<button class="pl-tab" role="tab" type="button" data-tab="${t.k}" aria-controls="pl-tp-${t.k}" id="pl-tab-${t.k}">${t.label}</button>`).join("")}
-        </div>
-        ${TABS.map((t) => `<div class="pl-tp" role="tabpanel" id="pl-tp-${t.k}" aria-labelledby="pl-tab-${t.k}" data-lenis-prevent></div>`).join("")}
-      </div>
-    </div>
+    </div>`;
+}
 
-    <div class="pl-pan pl-geo" data-shape="geo" id="pl-geo" data-lenis-prevent></div>`;
+/** The section under the map: confidence and method of the chosen type, then the layer and method tabs. */
+function toolsTemplate(): string {
+  return `
+    <div class="pl-th">
+      <h2>Slojevi i metod</h2>
+      <p id="pl-conf" class="pl-conf" aria-live="polite"></p>
+      <details class="pl-how"><summary>Kako smo došli do ranga</summary><p id="pl-how-t"></p></details>
+    </div>
+    <div class="pl-rr">
+      <div class="pl-tabs" role="tablist" aria-label="Slojevi i metod">
+        ${TABS.map((t) => `<button class="pl-tab" role="tab" type="button" data-tab="${t.k}" aria-controls="pl-tp-${t.k}" id="pl-tab-${t.k}">${t.label}</button>`).join("")}
+      </div>
+      ${TABS.map((t) => `<div class="pl-tp" role="tabpanel" id="pl-tp-${t.k}" aria-labelledby="pl-tab-${t.k}"></div>`).join("")}
+    </div>`;
 }
 
 const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra"];

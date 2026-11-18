@@ -364,3 +364,35 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
 .pl .btn:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
 .pl-place:focus-visible{outline:2px solid var(--ink);outline-offset:-5px}
 .pl-tp .pl-gb{padding-left:4px}
+
+/* ---------- 2026-11-18 layout (owner feedback): the map takes most of the screen, one short column beside it (type, opština,
+   the three places, one line), layers, method and confidence in the section under the map, no GEO panel (the GEO launcher
+   floats on every page). Same colours and outline as before; the column is joined to the map by the page's blue line. */
+@media (min-width:901px){
+  .pl-comp{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,27vw,420px);grid-template-rows:auto minmax(0,1fr);height:max(640px,calc(100svh - var(--band-h)))}
+  .pl-mapp{grid-column:1;grid-row:1/3;min-height:0;--bb:62px} /* legend and credit clear the GEO launcher bottom left */
+  .pl-intro{grid-column:2;grid-row:1;border-left:1.5px solid var(--pl-line)}
+  .pl-res{grid-column:2;grid-row:2;min-height:0;border-left:1.5px solid var(--pl-line)}
+  .pl-in{position:static;width:auto;padding:16px 22px 18px;gap:9px}
+  .pl-in h1{font-size:clamp(26px,2.3vw,34px)}
+  .pl-lead{font-size:13.5px}
+  .pl-rl{left:22px;right:14px;top:14px;bottom:0;width:auto}
+  .pl-comp.in .pl-intro{transition-delay:60ms}.pl-comp.in .pl-res{transition-delay:120ms}
+}
+.pl-more{display:inline-block;margin-top:12px;font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--blue)}
+@media (hover:hover) and (pointer:fine){.pl-more:hover{text-decoration-color:var(--melon)}}
+
+/* the section under the map */
+.pl-tools{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,80px);padding-top:clamp(56px,9vh,110px);scroll-margin-top:var(--band-h)}
+.pl-th h2{font-size:clamp(30px,3.4vw,52px);margin-bottom:16px}
+.pl-th .pl-conf{font-size:clamp(15px,1.1vw,17px);line-height:1.55;max-width:52ch}
+.pl-th .pl-how{font-size:15px;margin-top:16px}
+.pl-tools .pl-rr{position:static;width:auto;display:block}
+.pl-tools .pl-tp{overflow:visible;padding:8px 0 0}
+.pl-tools .pl-mt,.pl-tools .pl-chk{font-size:14.5px}
+.pl-expl{padding-top:clamp(56px,9vh,110px)}
+
+@media (max-width:900px){
+  .pl-pan{clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
+  .pl-tools{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:56px}
+}
