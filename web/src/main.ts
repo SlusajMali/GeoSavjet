@@ -114,7 +114,7 @@ async function boot() {
     choice.mode = mode;
     if (step === "oblaci") document.body.classList.add("pin-curtain");
     $("#iz-msg").hidden = true;
-    document.querySelectorAll<HTMLElement>(".choice").forEach((b) => b.setAttribute("aria-busy", "true"));
+    document.querySelectorAll<HTMLElement>(".choice").forEach((b) => { b.setAttribute("aria-busy", "true"); b.toggleAttribute("data-chosen", b.dataset.mode === mode); });
     let cancelled = false;
     let stage = 0;
     let curtained = false;
@@ -168,7 +168,7 @@ async function boot() {
       msg.hidden = false;
       go("izbor", true);
     } finally {
-      document.querySelectorAll<HTMLElement>(".choice").forEach((b) => b.removeAttribute("aria-busy"));
+      document.querySelectorAll<HTMLElement>(".choice").forEach((b) => { b.removeAttribute("aria-busy"); b.removeAttribute("data-chosen"); });
       searching = false;
     }
   }
