@@ -57,6 +57,29 @@ const EXTRA_CANNOT_SEE: Record<string, string[]> = {
 
 const letter = (rank: number) => String.fromCharCode(64 + rank);
 
+/** presence types: who already works in similar places (nominative plural) */
+const PRESENCE_WHO: Record<string, string> = { cafe: "kafići i barovi", restaurant: "restorani", supermarket: "marketi" };
+export const presenceWho = (t: BusinessType) => PRESENCE_WHO[Object.keys(t.competitors)[0]] ?? "takva mjesta";
+
+/** label of each presence feature for the "what lifts the rank" lines; the value follows after a comma */
+const DRIVER_LABEL: Record<string, (v: number) => string> = {
+  bld400: (v) => `ucrtane zgrade do 400 m, ${numText(v, 0)}`,
+  bld1600: (v) => `ucrtane zgrade do 1,6 km, ${numText(v, 0)}`,
+  reach800: (v) => `raskrsnice do 800 m hoda ulicama, ${numText(v, 0)}`,
+  btw1200: () => "ulica kroz koju prolazi mnogo kratkih pješačkih puteva",
+  centre_m: (v) => `udaljenost od centra opštine, ${kmText(v)}`,
+  main_street: () => "glavna ulica do 150 m",
+  lodging800: (v) => `smještaj za turiste do 800 m, ${numText(v, 0)}`,
+  transit400: (v) => `autobuska stajališta do 400 m, ${numText(v, 0)}`,
+  work400: (v) => `kancelarije, banke i ustanove do 400 m, ${numText(v, 0)}`,
+  edu800: (v) => `škole, vrtići i fakulteti do 800 m, ${numText(v, 0)}`,
+  attraction800: (v) => `znamenitosti i vidikovci do 800 m, ${numText(v, 0)}`,
+  other400: (v) => `drugi lokali i radnje do 400 m, ${numText(v, 0)}`,
+  parking: (v) => `parkinzi do 400 m, ${numText(v, 0)}`,
+  marketplace: (v) => `pijace do 400 m, ${numText(v, 0)}`,
+  slope: (v) => `nagib ${numText(v, 0)}°`,
+};
+
 /** "oko 3.400 stanovnika" or "oko 120 djece" */
 export function peopleText(n: number, demand: "pop" | "kids"): string {
   const r = round10(n);
@@ -78,6 +101,7 @@ export function typicalText(t: BusinessType, typical: number | null, municipalit
 
 export function confidenceText(t: BusinessType, level: Confidence, share: number | null): string {
   const cat = Object.keys(t.competitors)[0];
+  if (t.model === "presence") return `Pouzdanost: niska. Za ovu vrstu posla ne postoji službeni spisak, pa ne znamo koliko lokala OpenStreetMap propušta. Rang kaže koliko mjesto liči na mjesta na kojima ${presenceWho(t)} već rade, a ne koliko bi novi lokal zaradio.`;
   if (!t.official) return `Pouzdanost: niska. Za ${wordsOf(t)[2]} ne postoji službeni spisak, pa ne znamo koliko ih OpenStreetMap propušta. Rezultat je demo i ne govori ništa o zaradi.`;
   const pct = share === null ? null : `${Math.round(share * 100)} %`;
   const of = OFFICIAL_LIST[cat] ?? "službenog spiska";
@@ -94,7 +118,10 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
   const f = b.facts;
   const w = wordsOf(type);
   const lines: PlaceExplanation["lines"] = [];
-  const lead = `${perPlaceText(type, place.perPlace, place.people)} ${typicalText(type, typical, municipality)}`;
+  const lead = type.model === "presence"
+    ? `Po zgradama, ulicama i sadržajima okolo, ovo mjesto liči na mjesta na kojima ${presenceWho(type)} već rade. To nije procjena zarade.`
+    : `${perPlaceText(type, place.perPlace, place.people)} ${typicalText(type, typical, municipality)}`;
+  for (const d of b.drivers ?? []) lines.push({ text: `Diže rang: ${DRIVER_LABEL[d.feature]?.(d.value) ?? d.feature} (OpenStreetMap)`, label: "stvarni podaci" });
   lines.push({ text: `${b.demand === "kids" ? "Djeca od 6 do 14 godina" : "Stanovnici"} u krugu od ${kmText(b.reachM)}: ${peopleText(place.people, b.demand)} (procjena, usklađena s popisom 2023)`, label: "procjena" });
   const c = b.competitors;
   const src = c.official ? "OpenStreetMap i službeni spisak" : "OpenStreetMap";

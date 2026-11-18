@@ -1,6 +1,6 @@
 // Bosnian copy for the Poslovna lokacija tool page (Latin script, ijekavica). Fixed templates, nothing here is AI.
 import type { BusinessType, Place, Rule } from "../analysis/location";
-import { explainPlace, wordsOf, type PlaceExplanation } from "./location";
+import { explainPlace, presenceWho, wordsOf, type PlaceExplanation } from "./location";
 import { kmText, numText, plural } from "./location-text";
 
 export { numText, plural } from "./location-text";
@@ -91,8 +91,8 @@ export const CANNOT_SEE_GENERAL = [
   "Parking i dozvole opštine.",
   "Sezonske promjene, na primjer turiste ljeti.",
   "Mjesta koja nisu upisana u OpenStreetMap; državne apoteke smo dodali sa spiska Montefarma.",
-  "Zaradu: za potrošnju, zakupnine i zatvaranja lokala nema slobodnih podataka, pa kafić, restoran i market ostaju demo.",
-  "Kod kafića, restorana, apoteke, marketa, pošte i škole udaljenosti su vazdušne, ne po putu.",
+  "Zaradu: za potrošnju, zakupnine i zatvaranja lokala nema slobodnih podataka, pa za kafić, restoran i market pokazujemo samo koliko mjesto liči na mjesta na kojima takvi lokali već rade.",
+  "Udaljenosti su vazdušne, ne po putu, osim mjera ulične mreže za kafić, restoran i market, koje se mjere hodom ulicama.",
 ];
 
 export const SOURCES: Array<{ what: string; source: string; label: "stvarni podaci" | "procjena" | "demo" }> = [
@@ -111,7 +111,8 @@ export const SOURCES: Array<{ what: string; source: string; label: "stvarni poda
   { what: "Mjesta oko kliknute tačke", source: "Overpass API, OpenStreetMap uživo, uz pripremljeni fajl kao rezervu", label: "stvarni podaci" },
   { what: "Put i izohrone za prva tri mjesta", source: "Valhalla (FOSSGIS), OpenStreetMap, poziva se uživo kad zatražite", label: "stvarni podaci" },
   { what: "Satelitska podloga", source: "Sentinel-2 cloudless 2021 by EOX, CC BY-NC-SA 4.0 (samo nekomercijalna upotreba)", label: "stvarni podaci" },
-  { what: "Ljudi po mjestu i rang u opštini", source: "naš račun u pregledaču (E2SFCA, Luo i Qi 2009, za apoteku, poštu i školu; gustina za kafić, restoran i market), izvor svakog parametra je u fajlu business_types.json", label: "procjena" },
+  { what: "Ulična mreža: raskrsnice na 800 m hoda i prolaznost ulica, parkinzi i pijace", source: "OpenStreetMap, isti izvor; naš račun (data-prep/scripts/26_build_location_streets.py)", label: "stvarni podaci" },
+  { what: "Ljudi po mjestu i rang u opštini", source: "naš račun u pregledaču (E2SFCA, Luo i Qi 2009, za apoteku, poštu i školu; sličnost s postojećim lokalima, logistička regresija naučena na OpenStreetMap-u, za kafić, restoran i market), izvor svakog parametra je u fajlu business_types.json", label: "procjena" },
 ];
 
 export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
@@ -125,7 +126,7 @@ export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
   },
   {
     h: "Kafić, restoran, market",
-    p: "Za ove poslove nema slobodnih podataka o potrošnji, prolaznicima ni zakupninama, pa ne možemo reći gdje bi se zaradilo. Pokazujemo samo koliko stanovnika u krugu od 800 m dolazi na jedan postojeći lokal. To je demo.",
+    p: "Za ove poslove nema slobodnih podataka o potrošnji, prolaznicima ni zakupninama, pa ne možemo reći gdje bi se zaradilo. Zato tražimo krajeve koji liče na mjesta na kojima takvi lokali već rade: gusto ucrtane zgrade, ulice kroz koje prolazi mnogo pješačkih puteva, blizina centra i glavne ulice, smještaj za turiste, stajališta, kancelarije, škole, drugi lokali i radnje, parking. Koliko koji od tih činilaca vrijedi naučili smo na postojećim lokalima u drugim opštinama. Konkurencija ne obara rang, jer se kafići i restorani namjerno grupišu, a prazno mjesto pored puta nije dobro samo zato što je prazno.",
   },
   {
     h: "Koliko smo sigurni",
@@ -143,6 +144,8 @@ export function methodText(type: BusinessType): string {
   const who = type.demand === "kids" ? "djece od 6 do 14 godina" : "stanovnika";
   if (type.model === "e2sfca")
     return `Koliko ${who} dolazi ${wordsOf(type)[3]} u dosegu od ${kmText(type.reach_m)} (vazdušna udaljenost, ne po putu), po metodu E2SFCA: bliži ljudi i bliža mjesta se broje više. Rang je mjesto šestougla u opštini po tome koliko bi ljudi novo mjesto dijelilo s postojećim; mjesta s manje od ${numText(type.min_demand, 0)} ${type.demand === "kids" ? "djece" : "stanovnika"} u dosegu ne rangiramo.`;
+  if (type.model === "presence")
+    return `Koliko šestougao liči na mjesta na kojima ${presenceWho(type)} već rade, po ucrtanim zgradama, ulicama, udaljenosti od centra, smještaju za turiste, stajalištima, kancelarijama, školama, drugim lokalima i parkingu (OpenStreetMap). Težine smo naučili na postojećim lokalima u drugim opštinama. Rang je mjesto šestougla u opštini; konkurencija ga ne obara, a o zaradi ne kaže ništa.`;
   return `Koliko stanovnika u krugu od ${kmText(type.reach_m)} dolazi ${wordsOf(type)[3]} (OpenStreetMap). Rang je mjesto šestougla u opštini, a manje gužve znači viši rang. Ovo je demo: ne kaže ništa o zaradi.`;
 }
 
