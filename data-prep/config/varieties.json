@@ -1,0 +1,1707 @@
+{
+ "version": 1,
+ "generated": "2026-11-18",
+ "species": [
+  {
+   "id": "vinova_loza",
+   "label": "Vinova loza (Vitis vinifera)",
+   "hardiness_min_c": {
+    "value": "klase po sorti",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "Most Vitis vinifera",
+    "confidence": "izvor",
+    "note": "Texas A&M: dormant-bud critical temperature classes: Very tender 5 to -5 F, Tender 0 to -8 F, Moderately tender -5 to -15 F (about -15 to -26 C). Per-variety class in varieties table."
+   },
+   "soil_ph": {
+    "value": [
+     5.5,
+     7.0
+    ],
+    "unit": "pH",
+    "source_id": "uf_ph",
+    "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
+    "confidence": "procjena",
+    "note": "Generic statement for fruit crops, not specific to this species."
+   }
+  },
+  {
+   "id": "maslina",
+   "label": "Maslina (Olea europaea)",
+   "hardiness_min_c": {
+    "value": [
+     -7,
+     -12
+    ],
+    "unit": "C (damage begins / significant threat)",
+    "source_id": "ioc_frost",
+    "quote": "Typically, when temperatures drop below -7°C, olive trees are susceptible to damage at different levels, with temperatures of -12°C or lower posing a significant threat",
+    "confidence": "izvor"
+   },
+   "chill": {
+    "value": [
+     7,
+     15
+    ],
+    "unit": "C chill accumulation window (optimum 12.5 C)",
+    "source_id": "ioc_chill",
+    "quote": "A wide range of temperatures, from 7ºC to 15ºC, contributes to chilling accumulation, with the optimum temperature being 12.5ºC",
+    "confidence": "izvor",
+    "note": "Catalogue also says temperatures above 16 C do not accumulate chill. Olive chill is not in Chill Portions here."
+   },
+   "heat_tolerance": {
+    "value": 35,
+    "unit": "C (complete flower death)",
+    "source_id": "ioc_heat",
+    "quote": "When temperature exceeds 35ºC, we may observe complete flower death and crop failure",
+    "confidence": "izvor"
+   }
+  },
+  {
+   "id": "jabuka",
+   "label": "Jabuka (Malus domestica)",
+   "bud_kill_10_full_bloom_c": {
+    "value": -2.2,
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "Apples in tight cluster to first bloom should be able to withstand temperatures down to 27 or 28F until there is a 10% kill",
+    "confidence": "izvor",
+    "note": "Converted from 27-28 F; WSU fact sheet values relayed by Virginia Tech."
+   },
+   "bud_kill_90_full_bloom_c": {
+    "value": [
+     -3.9,
+     -4.4
+    ],
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "24-25F for pink to full bloom until there is a 90% kill",
+    "confidence": "izvor",
+    "note": "Converted from 24-25 F."
+   },
+   "chill": {
+    "value": [
+     50,
+     55
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "hort_review",
+    "quote": "Golden Delicious (50 CP) and Gala (50-55 CP)",
+    "confidence": "izvor",
+    "note": "Two cultivars only; no species range sourced."
+   },
+   "soil_ph": {
+    "value": [
+     5.5,
+     7.0
+    ],
+    "unit": "pH",
+    "source_id": "uf_ph",
+    "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
+    "confidence": "procjena",
+    "note": "Generic statement for fruit crops, not specific to this species."
+   }
+  },
+  {
+   "id": "kruska",
+   "label": "Kruska (Pyrus communis)",
+   "bud_kill_10_full_bloom_c": {
+    "value": [
+     -2.2,
+     -2.8
+    ],
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "Pears in first to full bloom can withstand 27-28F until there is a 10% kill",
+    "confidence": "izvor",
+    "note": "Converted from 27-28 F."
+   },
+   "bud_kill_90_full_bloom_c": {
+    "value": [
+     -4.4,
+     -5.0
+    ],
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "down to 23-24F until there is a 90% kill",
+    "confidence": "izvor",
+    "note": "Converted from 23-24 F."
+   },
+   "chill": {
+    "value": [
+     43.9,
+     49.2
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "pear_cp",
+    "quote": "Chill requirements ranged from 43.9 to 49.2 Chill Portions",
+    "confidence": "izvor",
+    "note": "16 traditional European cultivars, Zaragoza."
+   },
+   "soil_ph": {
+    "value": [
+     5.5,
+     7.0
+    ],
+    "unit": "pH",
+    "source_id": "uf_ph",
+    "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
+    "confidence": "procjena",
+    "note": "Generic statement for fruit crops, not specific to this species."
+   }
+  },
+  {
+   "id": "sljiva",
+   "label": "Sljiva (Prunus domestica)",
+   "chill": {
+    "value": [
+     55,
+     60
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "uc_chill",
+    "quote": "Prune (‘Improved French’)* | 55-60",
+    "confidence": "procjena",
+    "note": "One cultivar, Improved French; asterisk in the source means an estimate from field response. No Balkan plum value found."
+   },
+   "soil_ph": {
+    "value": [
+     5.5,
+     7.0
+    ],
+    "unit": "pH",
+    "source_id": "uf_ph",
+    "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
+    "confidence": "procjena",
+    "note": "Generic statement for fruit crops, not specific to this species."
+   }
+  },
+  {
+   "id": "dunja",
+   "label": "Dunja (Cydonia oblonga)",
+   "hardiness_min_c": {
+    "value": -29,
+    "unit": "C",
+    "source_id": "quince_gv",
+    "quote": "tolerating winter temperatures to -29°C",
+    "confidence": "procjena",
+    "note": "Garden website, not peer reviewed; low confidence."
+   },
+   "chill": {
+    "value": 300,
+    "unit": "chill hours (minimum, model not stated)",
+    "source_id": "quince_gv",
+    "quote": "Quince requires more than 300 winter chill hours",
+    "confidence": "procjena",
+    "note": "Same website; another site gave at least 200 hours, so treat as uncertain."
+   }
+  },
+  {
+   "id": "breskva",
+   "label": "Breskva (Prunus persica)",
+   "bud_kill_10_full_bloom_c": {
+    "value": [
+     -2.2,
+     -2.8
+    ],
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "Peaches in full bloom to petal fall can withstand 27-28F until there is a 10% kill",
+    "confidence": "izvor",
+    "note": "Converted from 27-28 F."
+   },
+   "bud_kill_90_full_bloom_c": {
+    "value": [
+     -3.9,
+     -4.4
+    ],
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "down to 24-25F until there is a 90% kill",
+    "confidence": "izvor",
+    "note": "Converted from 24-25 F."
+   },
+   "chill": {
+    "value": [
+     8,
+     75
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "uc_chill",
+    "quote": "Peaches | 8-75",
+    "confidence": "izvor",
+    "note": "Range across California cultivars; very wide."
+   },
+   "soil_ph": {
+    "value": [
+     6.0,
+     7.5
+    ],
+    "unit": "pH",
+    "source_id": "uf_ph",
+    "quote": "peach has been shown to be productive between pH levels of 6.0 to 7.5",
+    "confidence": "izvor"
+   }
+  },
+  {
+   "id": "tresnja",
+   "label": "Tresnja (Prunus avium)",
+   "bud_kill_10_full_bloom_c": {
+    "value": -2.2,
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "Cherries in first to full bloom can withstand 28F until there is a 10% kill",
+    "confidence": "izvor",
+    "note": "Converted from 28 F."
+   },
+   "bud_kill_90_full_bloom_c": {
+    "value": -3.9,
+    "unit": "C",
+    "source_id": "vt_frost",
+    "quote": "down to 25F until there is a 90% kill",
+    "confidence": "izvor",
+    "note": "Converted from 25 F."
+   },
+   "chill": {
+    "value": [
+     30,
+     70
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "uc_chill",
+    "quote": "Cherry | 30-70",
+    "confidence": "izvor",
+    "note": "California cultivars."
+   }
+  },
+  {
+   "id": "kajsija",
+   "label": "Kajsija (Prunus armeniaca)",
+   "chill": {
+    "value": [
+     52,
+     72
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "The chilling requirements ranged between 52 CP and 72 CP",
+    "confidence": "izvor",
+    "note": "13 cultivars, Aragon (Spain)."
+   }
+  },
+  {
+   "id": "orah",
+   "label": "Orah (Juglans regia)",
+   "chill": {
+    "value": [
+     38,
+     72
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "uc_chill",
+    "quote": "Walnut | 38-72",
+    "confidence": "izvor",
+    "note": "California cultivars."
+   }
+  }
+ ],
+ "varieties": [
+  {
+   "species": "maslina",
+   "variety": "Zutica",
+   "synonyms": [
+    "Zuticha"
+   ],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "primorje, Bar (autohtona)",
+    "unit": "region",
+    "source_id": "oleadb_zutica",
+    "quote": "Bar (Montenegro) - Autochthonous",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": {
+    "value": "samokompatibilna",
+    "unit": "class",
+    "source_id": "oleadb_zutica",
+    "quote": "Flower-Fertility | Self-compatible",
+    "confidence": "izvor"
+   },
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": "OleaDB lists Cold High, Soil moisture High and Wind High only against the synonym BJELICA, so those are not used for Zutica."
+  },
+  {
+   "species": "maslina",
+   "variety": "Crnica",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "primorje, Boka Kotorska (35 %), Budva i Bar (oko 15 %)",
+    "unit": "region",
+    "source_id": "ioc_crnica",
+    "quote": "In the area of Boka Kotorska, it constitutes 35%",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": {
+    "value": "Low",
+    "unit": "class",
+    "source_id": "ioc_chill",
+    "quote": "Crnica | | Low | 20 Feb",
+    "confidence": "izvor",
+    "note": "Class from the catalogue table; column (empirical or modelling) not distinguishable in the extracted text."
+   },
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": "last decade of May, 8-10 days",
+    "unit": "phenology",
+    "source_id": "ioc_crnica",
+    "quote": "Flowering takes place in the last decade of May, and lasting from 8 to 10 days",
+    "confidence": "izvor"
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "early October, one month",
+    "unit": "phenology",
+    "source_id": "ioc_crnica",
+    "quote": "The ripening of the fruits takes place from the beginning of October and lasts for a month",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Istarska bjelica",
+   "synonyms": [],
+   "origin": "introdukovana (regionalna)",
+   "recorded_in_montenegro": {
+    "value": "Podgorica, Cemovsko polje (Plantaze)",
+    "unit": "region",
+    "source_id": "plantaze_olive",
+    "quote": "a famous regional variety Istarska bjelica was planted on Plantaže oliveyards",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": "Mid-Late (budburst class)",
+    "unit": "class",
+    "source_id": "ioc_chill",
+    "quote": "Istarska Bjelica | | | | Mid-Late",
+    "confidence": "izvor",
+    "note": "Budburst class in the catalogue table (Cordoba/Marrakech collections)."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Leccino",
+   "synonyms": [
+    "Lecino (spelling in Plantaze text)"
+   ],
+   "origin": "introdukovana (Italija)",
+   "recorded_in_montenegro": {
+    "value": "Podgorica, Cemovsko polje (Plantaze)",
+    "unit": "region",
+    "source_id": "plantaze_olive",
+    "quote": "the Italian olive variety Lecino was selected, because it is resistant to all mentioned conditions",
+    "confidence": "izvor"
+   },
+   "chill": {
+    "value": 104,
+    "unit": "Chill Portions (PhenoFlex)",
+    "source_id": "abousaaid2026",
+    "quote": "High chill cultivars | Leccino | November 21st -February 24th | 104",
+    "confidence": "izvor",
+    "note": "Group representative; preprint, not peer reviewed."
+   },
+   "chill_class": {
+    "value": "High / Highest",
+    "unit": "class",
+    "source_id": "ioc_chill",
+    "quote": "Leccino | High | Highest | 6 Mar",
+    "confidence": "izvor"
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Tolerant",
+    "unit": "class",
+    "source_id": "ioc_frost",
+    "quote": "Several commercial olive cultivars, including Cornicabra, Leccino, Picual, Sourani and Zard, are generally recognised for their frost tolerance",
+    "confidence": "izvor"
+   },
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Maurino",
+   "synonyms": [],
+   "origin": "introdukovana (Italija)",
+   "recorded_in_montenegro": {
+    "value": "Podgorica, Cemovsko polje (Plantaze, oprasivac)",
+    "unit": "region",
+    "source_id": "plantaze_olive",
+    "quote": "Maurino (as a pollinator), typical olive oil variety , resistant to low temperatures",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": {
+    "value": "Medium",
+    "unit": "class",
+    "source_id": "ioc_chill",
+    "quote": "Maurino | | Medium | 21 Feb",
+    "confidence": "izvor"
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "otporna na niske temperature (izjava proizvodjaca)",
+    "unit": "class",
+    "source_id": "plantaze_olive",
+    "quote": "resistant to low temperatures",
+    "confidence": "procjena",
+    "note": "Statement by the grower, not a trial."
+   },
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Frantoio",
+   "synonyms": [],
+   "origin": "introdukovana (Italija)",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": {
+    "value": "High / Medium",
+    "unit": "class",
+    "source_id": "ioc_chill",
+    "quote": "Frantoio | High | Medium | 26 Feb",
+    "confidence": "izvor"
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": {
+    "value": "Tolerant",
+    "unit": "class",
+    "source_id": "ioc_heat",
+    "quote": "Frantoio | Italy | Arbequina",
+    "confidence": "izvor",
+    "note": "Listed in the Tolerant block of Table 2."
+   },
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Sensitive",
+    "unit": "class",
+    "source_id": "ioc_frost",
+    "quote": "while Frantoio, Coratina and Koroneiki are considered sensitive",
+    "confidence": "izvor"
+   },
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Koroneiki",
+   "synonyms": [],
+   "origin": "introdukovana (Grcka)",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": {
+    "value": "Low",
+    "unit": "class",
+    "source_id": "ioc_heat",
+    "quote": "Koroneiki and Arbequina have low chilling requirements",
+    "confidence": "izvor"
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Sensitive",
+    "unit": "class",
+    "source_id": "ioc_frost",
+    "quote": "while Frantoio, Coratina and Koroneiki are considered sensitive",
+    "confidence": "izvor"
+   },
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Arbequina",
+   "synonyms": [],
+   "origin": "introdukovana (Spanija)",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": {
+    "value": "Low",
+    "unit": "class",
+    "source_id": "ioc_heat",
+    "quote": "Koroneiki and Arbequina have low chilling requirements",
+    "confidence": "izvor"
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Picual",
+   "synonyms": [],
+   "origin": "introdukovana (Spanija)",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": {
+    "value": "High / Medium",
+    "unit": "class",
+    "source_id": "ioc_chill",
+    "quote": "Picual | High | Medium | 28 Feb",
+    "confidence": "izvor"
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Tolerant",
+    "unit": "class",
+    "source_id": "ioc_frost",
+    "quote": "Several commercial olive cultivars, including Cornicabra, Leccino, Picual, Sourani and Zard, are generally recognised for their frost tolerance",
+    "confidence": "izvor"
+   },
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Coratina",
+   "synonyms": [],
+   "origin": "introdukovana (Italija)",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Sensitive",
+    "unit": "class",
+    "source_id": "ioc_frost",
+    "quote": "while Frantoio, Coratina and Koroneiki are considered sensitive",
+    "confidence": "izvor"
+   },
+   "notes": null
+  },
+  {
+   "species": "maslina",
+   "variety": "Cornicabra",
+   "synonyms": [],
+   "origin": "introdukovana (Spanija)",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Tolerant",
+    "unit": "class",
+    "source_id": "ioc_frost",
+    "quote": "Several commercial olive cultivars, including Cornicabra, Leccino, Picual, Sourani and Zard, are generally recognised for their frost tolerance",
+    "confidence": "izvor"
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Vranac",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Vranaca | 76 | 13,179 | Montenegro | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": "VIVC pedigree confirmed by markers: Duljenga x Kratosija."
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Kratosija",
+   "synonyms": [
+    "Kratošija"
+   ],
+   "origin": "autohtona (Balkan)",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Kratošijaa | 106 | 9,703 | Balkan | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Krstac",
+   "synonyms": [
+    "Krstač"
+   ],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Krstaca | 22 | 24,930 | Montenegro | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "beginning of September (Cemovsko valley, 4-year trial)",
+    "unit": "phenology",
+    "source_id": "agroznanje_krstac",
+    "quote": "The data showed that grape ripens by the beginning of September",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": "Same trial: berries sensitive to gray rot, ripening did not finish well in an over-average rainfall year."
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Lisica",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Lisicaa | 35 | 6,856 | Croatia | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Razaklija",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Razaklija | 27 | 8,945 | Turkey | Table",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Bioka",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Bioka | 8 | 4,217 | Dalmatia | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Cubrica",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Čubrica | 5 | 12,298 | Montenegro | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Kadarun",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Kadarun | 5 | 5,900 | Turkey | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Bratkovina bijela",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Bratkovina Bijelaa | 4 | 1,660 | Croatia | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Prokupac",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Prokupac | 3 | 9,734 | Serbia | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Merlot",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Very tender (5 to -5 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "Chenin blanc, Merlot, Semillon,",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Syrah",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Very tender (5 to -5 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "Syrah, Sauvignon blanc, Zinfandel",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Sauvignon blanc",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Very tender (5 to -5 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "Syrah, Sauvignon blanc, Zinfandel",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Chardonnay",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Tender (0 to -8 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "Chardonnay, Cabernet-Sauvignon,",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Cabernet Sauvignon",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Tender (0 to -8 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "Chardonnay, Cabernet-Sauvignon,",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Pinot noir",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Tender (0 to -8 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "noir, Sangiovese, Viognier",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Riesling",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Moderately tender (-5 to -15 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "White Riesling, Cabernet franc,",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "vinova_loza",
+   "variety": "Cabernet franc",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (popis starih vinograda)",
+    "unit": "region",
+    "source_id": "pmc_mne_grape",
+    "quote": "Cabernet Franc | 1 | 1927 | France | Wine",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": {
+    "value": "Moderately tender (-5 to -15 F)",
+    "unit": "class",
+    "source_id": "tamu_grape",
+    "quote": "White Riesling, Cabernet franc,",
+    "confidence": "izvor",
+    "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
+   },
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Golden Delicious",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 50,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "hort_review",
+    "quote": "Golden Delicious (50 CP)",
+    "confidence": "izvor",
+    "note": "Pacific Northwest (USA) study relayed by a review; UC list also gives 50."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Gala",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": [
+     50,
+     55
+    ],
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "hort_review",
+    "quote": "Gala (50-55 CP)",
+    "confidence": "izvor",
+    "note": "Pacific Northwest (USA) study relayed by a review."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Granny Smith",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": {
+    "value": "medium",
+    "unit": "class",
+    "source_id": "hort_review",
+    "quote": "medium (RS103-110, Granny Smith, Cripps Pink, Kalei)",
+    "confidence": "izvor",
+    "note": "Queensland (Australia) study relayed by a review."
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Fuji",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": {
+    "value": "higher chill",
+    "unit": "class",
+    "source_id": "hort_review",
+    "quote": "higher chill (Galaxy, Fuji, Hi-Early) classes",
+    "confidence": "izvor",
+    "note": "Queensland (Australia) study relayed by a review."
+   },
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Bigred",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 57,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Bigred’ | 16 January 2018 | 57",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Colorado",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 52,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Colorado’ | 8 January 2018 | 52",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Hargrand",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 67,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Hargrand’ | 31 January 2018 | 67",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Magic Cot",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 55,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Magic Cot’ | 16 January 2018 | 55",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Mirlo Blanco",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 57,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Mirlo Blanco’ | 21 January 2018 | 57",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Orange Red",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 72,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Orange Red’ | 14 February 2018 | 72",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  },
+  {
+   "species": "kajsija",
+   "variety": "Pinkcot",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": {
+    "value": 59,
+    "unit": "Chill Portions (Dynamic)",
+    "source_id": "apricot_cp",
+    "quote": "‘Pinkcot’ | 21 January 2018 | 59",
+    "confidence": "izvor",
+    "note": "Caspe (Spain) table; quote shows first-year meiosis date then the Chilling Portions mean over two winters."
+   },
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "notes": null
+  }
+ ],
+ "sources": [
+  {
+   "id": "ioc_chill",
+   "title": "Chilling requirements (World catalogue of olive varieties, section 1.3.2, Table 1)",
+   "publisher": "International Olive Council, World catalogue of olive varieties (D. Cabello et al.)",
+   "year": null,
+   "url": "https://worldolivecatalogue.internationaloliveoil.org/es/node/472",
+   "licence": null
+  },
+  {
+   "id": "ioc_frost",
+   "title": "Frost (World catalogue of olive varieties, section 2.2.2, Table 3)",
+   "publisher": "International Olive Council, World catalogue of olive varieties (M. Hosseini-Mazinani et al.)",
+   "year": null,
+   "url": "https://worldolivecatalogue.internationaloliveoil.org/es/node/459",
+   "licence": null
+  },
+  {
+   "id": "ioc_heat",
+   "title": "High temperatures (World catalogue of olive varieties, section 2.2.1, Table 2)",
+   "publisher": "International Olive Council, World catalogue of olive varieties (G. Koubouris et al.)",
+   "year": null,
+   "url": "https://worldolivecatalogue.internationaloliveoil.org/es/node/458",
+   "licence": null
+  },
+  {
+   "id": "ioc_crnica",
+   "title": "Crnica (World catalogue of olive varieties)",
+   "publisher": "International Olive Council, World catalogue of olive varieties",
+   "year": null,
+   "url": "https://worldolivecatalogue.internationaloliveoil.org/en/variety/crnica",
+   "licence": null
+  },
+  {
+   "id": "oleadb_zutica",
+   "title": "Cultivar: ZUTICA (OleaDB)",
+   "publisher": "OleaDB",
+   "year": null,
+   "url": "https://www.oleadb.it/scheda/cultivars/209",
+   "licence": null
+  },
+  {
+   "id": "plantaze_olive",
+   "title": "Liquid gold of Montenegro",
+   "publisher": "13. jul Plantaze",
+   "year": null,
+   "url": "https://stari.plantaze.com/en/?p=6476",
+   "licence": null
+  },
+  {
+   "id": "abousaaid2026",
+   "title": "Assessment of Chilling Requirements of a Comprehensive Diversity of Olive Cultivars: A PhenoFlex and Forcing Test Approach (supplementary Table S3; preprint, not peer reviewed)",
+   "publisher": "Abou-Saaid O. et al., Research Square",
+   "year": 2026,
+   "url": "https://assets-eu.researchsquare.com/files/rs-9565553/v1/9324438757e27fd359a3d945.docx",
+   "licence": null
+  },
+  {
+   "id": "tamu_grape",
+   "title": "Grapevine Cold Hardiness (Table 1, adapted from Dami 2007)",
+   "publisher": "Texas A&M AgriLife Extension (P. Helwi, J. Scheiner)",
+   "year": 2018,
+   "url": "https://aggie-horticulture.tamu.edu/wp-content/uploads/sites/13/2018/06/Grapevine-Cold-Hardiness.pdf",
+   "licence": null
+  },
+  {
+   "id": "pmc_mne_grape",
+   "title": "Population genetic analysis in old Montenegrin vineyards reveals ancient ways currently active to generate diversity in Vitis vinifera (Table 1)",
+   "publisher": "Sci Rep 10:15000",
+   "year": 2020,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7490262/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "vivc_vranac",
+   "title": "VIVC passport data: VRANAC (variety number 13179)",
+   "publisher": "Vitis International Variety Catalogue",
+   "year": null,
+   "url": "https://www.vivc.de/index.php?r=passport%2Fview&id=13179",
+   "licence": null
+  },
+  {
+   "id": "agroznanje_krstac",
+   "title": "Perspektiva sirenja loznog kultivara krstac u podgorickom vinogorju (summary)",
+   "publisher": "Agroznanje (S. Savic, A. Despotovic)",
+   "year": 2002,
+   "url": "https://agroznanje.agro.unibl.org/dokumenti/2274/perspektiva-irenja-loznog-kultivara-krsta-u-podgorikom-vinogorju",
+   "licence": null
+  },
+  {
+   "id": "vt_frost",
+   "title": "Early bloom and potential frost damage (cites Washington State University critical temperature fact sheets)",
+   "publisher": "Virginia Tech, Tree Fruit Horticulture Updates",
+   "year": 2012,
+   "url": "https://tree-fruit-horticulture.vaes.vt.edu/2012/03/24/early-bloom-and-potential-frost-damage/",
+   "licence": null
+  },
+  {
+   "id": "uc_chill",
+   "title": "Chilling Requirements in Chill Portions for California Crops (list from UC Davis Fruit and Nut Center)",
+   "publisher": "The Almond Doctor (K. Pope, UC ANR)",
+   "year": 2015,
+   "url": "https://thealmonddoctor.com/blog/chill-portions-for-ca-crops",
+   "licence": null
+  },
+  {
+   "id": "hort_review",
+   "title": "Methods of evaluating the chilling and heat requirements of apple and pear trees (review)",
+   "publisher": "Butcaru et al., Scientific Papers Series B Horticulture, USAMV Bucharest",
+   "year": 2023,
+   "url": "https://www.horticulturejournal.usamv.ro/pdf/2023/issue_2/Art4.pdf",
+   "licence": null
+  },
+  {
+   "id": "apricot_cp",
+   "title": "Chilling Requirements of Apricot (Prunus armeniaca L.) Cultivars Using Male Meiosis as a Dormancy Biomarker",
+   "publisher": "Plants 12(17):3025",
+   "year": 2023,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10489937/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "pear_cp",
+   "title": "Agroclimatic requirements of 16 traditional cultivars of European pear in Zaragoza (abstract via Crossref)",
+   "publisher": "Fadon et al., Agronomy 13(2):518",
+   "year": 2023,
+   "url": "https://doi.org/10.3390/agronomy13020518",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "uf_ph",
+   "title": "Soil pH Management for Tree Fruit (HS1234)",
+   "publisher": "UF/IFAS Extension",
+   "year": null,
+   "url": "https://edis.ifas.ufl.edu/publication/HS1234/pdf",
+   "licence": null
+  },
+  {
+   "id": "quince_gv",
+   "title": "Quince Growing Guide",
+   "publisher": "GrowVeg (garden-planning website, not peer reviewed)",
+   "year": null,
+   "url": "https://www.growveg.co.uk/plants/uk-and-europe/how-to-grow-quince/",
+   "licence": null
+  }
+ ]
+}
