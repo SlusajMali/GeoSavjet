@@ -255,6 +255,10 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const history = cleanHistory(body.history);
   const wantStream = body.stream === true || (request.headers.get("accept") ?? "").includes("text/event-stream");
 
+  // Server-Timing: where the time goes (total, loading the index + search, query embedding, model first token)
+  const t0 = performance.now();
+  const timing: Record<string, number> = {};
+  const serverTiming = () => Object.entries({ ...timing, total: performance.now() - t0 }).map(([k, v]) => `${k};dur=${v.toFixed(1)}`).join(", ");
   let flight: Flight | null = null; // set when this request is the one calling the model for its key
   let flightKey = "";
   const settleFlight = (f: Final) => {
@@ -267,8 +271,9 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const reply = (f: Final, status = 200) => {
     settleFlight(f);
     const payload = { answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}), ...(f.fromCache ? { fromCache: true } : {}) };
-    if (!wantStream) return json(status, payload, cors);
-    return sse([{ type: "done", ...payload }], cors);
+    const headers = { ...cors, "server-timing": serverTiming() };
+    if (!wantStream) return json(status, payload, headers);
+    return sse([{ type: "done", ...payload }], headers);
   };
 
   // 1. fixed line for anything clearly outside GEO's scope: no model, no quota, same text every time
@@ -311,6 +316,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
 
   // 6. retrieval
   let index: GeoIndex;
+  const tIndex = performance.now();
   try {
     index = await deps.loadIndex(request, env);
   } catch {
@@ -318,7 +324,9 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   }
   const lastUser = [...history].reverse().find((t) => t.role === "user")?.text;
   const searchText = lastUser && question.length < 60 ? `${lastUser} ${question}` : question; // short follow-ups ("a za šljivu?")
+  const tEmbed = performance.now();
   const qvec = index.hasVectors ? await embedQuery(env, searchText, index.queryDims) : null;
+  if (index.hasVectors) timing.embed = performance.now() - tEmbed;
   // "koliko precizno...", "kako računate...", "zašto je ovo mjesto najbolje": our own method documents come first
   const method = methodQuestion(question) || (question.length < 60 && !!lastUser && methodQuestion(lastUser));
   const tool = method ? methodTool(searchText, section) : null;
@@ -327,6 +335,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     queryVector: qvec,
     own: method ? { prefer: tool ? METHOD_DOC[tool] : null } : null,
   });
+  timing.retrieval = performance.now() - tIndex - (timing.embed ?? 0); // index load + search, without the embedding call
   // on-topic questions always reach the model (it answers from sources, else from general knowledge, marked);
   // a follow-up in a running conversation too, the model can still say VAN_TEME
   // an empty or made-up context must not open the model to any question (security review 2026-11-11)
@@ -376,6 +385,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     }
   };
 
+  const tModel = performance.now();
   // short answers: about 70 words normally, about 100 for method questions (prompt.ts), with room for Bosnian token length
   const gen = provider.stream({
     system: systemPrompt(riskyQuestion(question), method),
@@ -389,6 +399,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     let text = "";
     try {
       for await (const c of gen) {
+        timing.ttft ??= performance.now() - tModel;
         if (c.blocked) return reply(fixed("offtopic"));
         text += c.text;
       }
@@ -410,6 +421,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
       let flushed = -1; // -1: nothing sent yet, the start may still be a sentinel
       try {
         for await (const c of gen) {
+          timing.ttft ??= performance.now() - tModel;
           if (c.blocked) { text = SENTINEL_OFF; break; }
           text += c.text;
           const t = text.trimStart();
@@ -426,6 +438,8 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
         const f = finish(text);
         remember(f);
         settleFlight(f);
+        // the header went out with the first byte, so the model's first-token time comes as its own event
+        send({ type: "timing", ...Object.fromEntries(Object.entries({ ...timing, total: performance.now() - t0 }).map(([k, v]) => [k, Math.round(v * 10) / 10])) });
         // fixed lines and a sentinel that slipped through replace whatever was shown
         send({ type: "done", answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}) });
       } catch (e) {
@@ -437,7 +451,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
       }
     },
   });
-  return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no", ...cors } });
+  return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no", "server-timing": serverTiming(), ...cors } });
 }
 
 function sse(events: unknown[], cors: Record<string, string>): Response {
