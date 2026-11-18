@@ -16,13 +16,17 @@
 @media (prefers-reduced-motion:reduce){.geo-tip-b,.geo-tip[data-side=l] .geo-tip-b{transition:opacity .12s ease-out}}
 
 .s{z-index:2;min-height:100svh}
-/* Soft night fade behind the header items so scrolling text never collides with them. Not a bar: no border, blur or box. It paints below the
-   header items (z -1 inside .top, z 50) and above the page (z 2); the GEO launcher (z 70) stays on top. Hidden once the real band (.bg) slides in. */
-.land .top::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(2,7,10,.96) 0,rgba(2,7,10,.9) 38%,rgba(2,7,10,.55) 66%,rgba(2,7,10,.2) 86%,rgba(2,7,10,0) 100%)}
-/* header hides while scrolling down over the planet (landing.ts): slide up + fade, transform and opacity only; the night fade is its ::before so it goes with it */
-.land .top{transition:transform .24s var(--ease-out),opacity .24s var(--ease-out),visibility 0s}
-.land .top.nav-hide{transform:translateY(-100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s var(--ease-out),opacity .22s var(--ease-out),visibility 0s .22s}
-@media (prefers-reduced-motion:reduce){.land .top,.land .top.nav-hide{transition:none}}
+/* Soft blurred band behind the header items (owner, 2026-11-18): content scrolling under it blurs and darkens progressively towards the top
+   edge. One backdrop-filter layer; the mask fades blur and night from strong at the top to nothing at the bottom edge, so the hero
+   heading at scroll 0 stays clear. It sits below the header items (z -1 inside .top) and slides away with the header. */
+.land .top::before{content:"";position:absolute;left:0;right:0;top:0;height:148px;pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(2,7,10,.82) 0,rgba(2,7,10,.5) 50%,rgba(2,7,10,0) 100%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%)}
+/* header hides while scrolling down over the planet (landing.ts): the whole group slides up out of view (transform only on .top, so the
+   blur band keeps a backdrop to read); the links fade with a soft blur on the way back. No opacity on .top itself: it would cut the backdrop. */
+.land .top{transition:transform .34s var(--ease-out),visibility 0s}
+.land .top .r1{transition:opacity .34s var(--ease-out),filter .34s var(--ease-out)}
+.land .top.nav-hide{transform:translateY(-100%);visibility:hidden;pointer-events:none;transition:transform .34s var(--ease-out),visibility 0s .34s}
+.land .top.nav-hide .r1{opacity:0;filter:blur(4px)}
+@media (prefers-reduced-motion:reduce){.land .top,.land .top .r1,.land .top.nav-hide{transition:none}}
 .land h1{font-size:min(9.4vw,14.5vh,136px)}
 .land h2{font-size:clamp(44px,6vw,92px)}
 .land .lead{margin-top:22px}

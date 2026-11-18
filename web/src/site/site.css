@@ -33,7 +33,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .opts a{position:relative;z-index:1;display:flex;align-items:center;height:100%;padding:0 14px;font-size:17px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
 .opts a.on{opacity:1}
 /* "demo" marker: superscript in the corner of the label, absolute so it never moves the layout (the link keeps room for it) */
-.demo{font:500 9px/1 var(--mono);letter-spacing:.04em;text-transform:lowercase;color:var(--melon);border:1px solid var(--melon);border-radius:2px;padding:2px 3px;vertical-align:baseline}
+.demo{font:500 9px/1 var(--mono);letter-spacing:.04em;text-transform:lowercase;color:#FF6A13;border:1px solid #FF6A13;border-radius:2px;padding:2px 3px;vertical-align:baseline;font-weight:700;box-shadow:0 0 6px rgba(255,106,19,.45);text-shadow:0 0 5px rgba(255,106,19,.5)}
 .opts a.has-demo{padding-right:34px}
 .opts a .demo{position:absolute;top:9px;right:6px}
 h1 .demo{position:relative;top:-.9em;margin-left:.5em;font-size:11px;vertical-align:baseline;white-space:nowrap}
