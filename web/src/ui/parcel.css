@@ -18,3 +18,5 @@
 .pc-key .k-before::before{border-top:2px dashed rgba(232,238,243,.75)}
 .pc .pc-save{margin-top:22px;padding:12px 26px 12px 22px;font-size:15px}
 .pc-back{margin:4px 0 26px}
+/* the card's "Zatvori" link-button: a full 44 px tap target on touch screens (lives here because parcel.css loads with the result card) */
+@media (pointer:coarse){.card .x{min-height:44px;padding:12px 4px}}

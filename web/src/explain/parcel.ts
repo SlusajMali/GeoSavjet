@@ -47,4 +47,7 @@ export function ndviLines(split: YearSplit): string[] {
 /** The search itself found no Sentinel-2 scene (not the same as "every scene was cloudy"). */
 export const NDVI_NO_SCENES = "Servis za ovu tačku nije vratio nijedan satelitski snimak iz zadnje dvije godine. Pokušajte kasnije.";
 
+/** A remembered parcel whose point has no score any more (data rebuilt, or the point is now water, built-up land or outside). */
+export const STALE_PARCEL = "Za zapamćenu tačku više nemamo procjenu: podaci su u međuvremenu osvježeni ili tačka sada pada na vodu, izgrađeno zemljište ili van opštine. Označite parcelu ponovo na karti ili je zaboravite.";
+
 export const NDVI_NOTE = "NDVI mjeri koliko je zelenila na snimku, od 0 (golo tlo) do oko 0,9 (gusta zelena biljka). Jedna tačka od 10 × 10 m na mjestu oznake, najviše jedan snimak u pola mjeseca. Trava i korov među redovima takođe su zeleni, pa nizak NDVI ljeti ne znači uvijek bolesnu biljku.";

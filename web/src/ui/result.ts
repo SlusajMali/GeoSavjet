@@ -12,7 +12,7 @@ import { fetchOutlook, searchPlaces, type Outlook, type Place } from "../map/api
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
-import { parcelBlock } from "./parcel";
+import { parcelBlock, staleParcelBlock } from "./parcel";
 import { pointCard, weatherBlock, zoneCard } from "./popup";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
 
@@ -573,7 +573,10 @@ export function createResultView(deps: Deps) {
   }
 
   /** a remembered parcel (localStorage): pin, flight and card, as if the visitor had found it again */
-  const openParcel = (lon: number, lat: number) => goToPlace({ name: "", detail: "", lon, lat });
+  const openParcel = (lon: number, lat: number) => {
+    goToPlace({ name: "", detail: "", lon, lat });
+    if (!card.querySelector(".pc")) card.querySelector(".card-in")?.append(staleParcelBlock());
+  };
 
   return { prepare, reveal, getContext, closeCard, openBestZone, openParcel, isEmpty: () => empty, get map() { return map; } };
 }

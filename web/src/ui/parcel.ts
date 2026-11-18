@@ -3,7 +3,7 @@
 // this browser only (localStorage); nothing goes to our server.
 import { parcelAlerts } from "../analysis/frost";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
-import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, ndviLines } from "../explain/parcel";
+import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, ndviLines, STALE_PARCEL } from "../explain/parcel";
 import type { Outlook } from "../map/api";
 import { h } from "./dom";
 import "./parcel.css";
@@ -75,6 +75,19 @@ function chart(recent: NdviPoint[], before: NdviPoint[], now: Date, label: strin
 
 const chip = (text: string) => h("span", { class: "chip real", text });
 const link = (href: string, text: string) => h("a", { text, attrs: { href, target: "_blank", rel: "noopener" } });
+
+/** A remembered parcel that can no longer be scored: say so and offer to forget it. */
+export function staleParcelBlock(): HTMLElement {
+  const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
+  const forget = h("button", { class: "btn ghost pc-save", attrs: { type: "button" }, text: "Zaboravi parcelu" });
+  forget.addEventListener("click", () => {
+    if (!store(null)) { note.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci)."; return; }
+    forget.remove();
+    note.textContent = "Parcela je zaboravljena u ovom pregledaču.";
+  });
+  return h("section", { class: "pc", attrs: { "aria-labelledby": "h-pc" } },
+    h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }), h("p", { text: STALE_PARCEL }), forget, note);
+}
 
 export interface ParcelInput { cropId: string; slug: string; lon: number; lat: number; weather: Promise<Outlook | null> }
 
