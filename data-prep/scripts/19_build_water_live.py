@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import ssl
 import time
@@ -29,7 +30,8 @@ import certifi
 ROOT = Path(__file__).resolve().parents[2]
 CFG = ROOT / "data-prep" / "config" / "water_stations.json"
 OUT = ROOT / "web" / "public" / "data" / "water"
-CERTS = Path(r"C:\geosavjet-data\raw\water\certs")
+# DATA_DIR is set in CI (no C:\geosavjet-data there); the two certificates are downloaded on first use
+CERTS = Path(os.environ.get("DATA_DIR", r"C:\geosavjet-data")) / "raw" / "water" / "certs"
 LE = ["https://letsencrypt.org/certs/gen-y/int-ye2.pem", "https://letsencrypt.org/certs/gen-y/root-ye-by-x2.pem"]
 SERIES = "https://www.meteo.co.me/Hidrologija/aws-graph-h.php?s={code}"
 DISCLAIMER = "Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti."
