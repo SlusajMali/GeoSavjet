@@ -220,25 +220,26 @@
   <p class="rc-back"><a href="/#opcije">Nazad na izbor kulture</a></p>
   </section>
 
-  <!-- Poslovna lokacija. Mirrors data-prep/config/business_types.json (types, beta, reach_m, rules; pošta since 2026-11-11),
-       web/src/analysis/location.ts (huffPrep/huffAt, coverageGaps, scoreOf, verdictOf, GOOD_RATIO 0.85, ABOVE_RATIO 1.15),
-       web/public/data/location/benchmarks.json and validation.json (built 2026-11-10; pošta 2026-11-11), and
-       backend/data/own_docs/metod_poslovna.md. Change the text here whenever one of those changes. -->
+  <!-- Poslovna lokacija. Mirrors data-prep/config/business_types.json (round 9, 2026-11-18: types, reach_m, min_demand,
+       zone_weights, completeness, rules), web/src/analysis/location.ts (prep/measure E2SFCA and density, percentiles,
+       confidenceOf, leaveOneOut with the population baseline), web/public/data/location/supply.json (built by
+       data-prep/scripts/25_build_location_supply.py) and validation.json (data-prep/scripts/20_validate_location.ts,
+       docs/reports/poslovna-validation-2026-11.md). Change the text here whenever one of those changes. -->
   <section class="rc-s" id="s-poslovna" data-seg="poslovna" aria-labelledby="h-poslovna">
     <div class="rc-head" data-io>
       <h1 id="h-poslovna"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">poslovnu lokaciju</span></span></h1>
-      <p class="lead fade" style="--d:220ms">Alat ne pogađa koji će lokal uspjeti, nego broji ljude oko svakog mjesta, oduzme im one koje već privlači postojeća konkurencija i taj broj uporedi s tipičnim postojećim mjestom iste vrste u Crnoj Gori. To su poznati modeli iz geografije trgovine, bez vještačke inteligencije i bez težina koje bismo sami izmislili.</p>
+      <p class="lead fade" style="--d:220ms">Alat ne pogađa koji će lokal uspjeti. Za apoteku, poštu i školu traži krajeve u kojima na jedno postojeće mjesto dolazi mnogo ljudi, a za kafić, restoran i market samo pokaže koliko je gužve po stanovniku. Bez vještačke inteligencije i bez težina koje bismo sami izmislili.</p>
     </div>
     <nav class="rc-toc" aria-label="Na ovoj stranici">
       <p>Na ovoj stranici</p>
-      <ul><li><a href="#pl-mreza">Mreža i stanovnici</a></li><li><a href="#pl-huff">Kupci i konkurencija</a></li><li><a href="#pl-skola">Nova škola</a></li><li><a href="#pl-pravila">Pravila</a></li><li><a href="#pl-ocjena">Ocjena i tri mjesta</a></li><li><a href="#pl-provjera">Provjera</a></li><li><a href="#pl-izvori">Izvori podataka</a></li><li><a href="#pl-granice">Šta alat ne vidi</a></li></ul>
+      <ul><li><a href="#pl-mreza">Mreža i stanovnici</a></li><li><a href="#pl-e2sfca">Apoteka, pošta, škola</a></li><li><a href="#pl-gustina">Kafić, restoran, market</a></li><li><a href="#pl-pravila">Pravila</a></li><li><a href="#pl-ocjena">Rang i pouzdanost</a></li><li><a href="#pl-provjera">Provjera</a></li><li><a href="#pl-izvori">Izvori podataka</a></li><li><a href="#pl-granice">Šta alat ne vidi</a></li></ul>
     </nav>
 
     <div class="rc-blk">
       <div class="rc-txt">
-        <h2 id="pl-mreza">Mreža šestouglova i ko gdje živi</h2>
-        <p>Crna Gora je podijeljena na šestougaone ćelije H3. Kad izaberete opštinu, ćelija ima oko 10 ha, a za cijelu državu oko 74 ha, pa alat pokazuje koji kvart ili dio ulice ima više kupaca, s tačnošću od nekoliko stotina metara, a ne koji je lokal bolji od lokala preko puta.</p>
-        <p>Broj stanovnika svake od 25 opština je tačno iz popisa 2023. Unutar opštine ljudi su raspoređeni po zapremini stambenih zgrada iz satelitskog sloja GHSL 2020, jer đe je više stambene gradnje, tu živi više ljudi, pa neboder nosi više stanovnika od kuće iste površine.</p>
+        <h2 id="pl-mreza">Mreža šestouglova i ko đe živi</h2>
+        <p>Crna Gora je podijeljena na šestougaone ćelije H3. Kad izaberete opštinu, ćelija ima oko 10 ha, a za cijelu državu oko 74 ha, pa alat pokazuje koji kvart ili dio ulice ima manjak, s tačnošću od nekoliko stotina metara, a ne koji je lokal bolji od lokala preko puta.</p>
+        <p>Broj stanovnika svake od 25 opština je tačno iz popisa 2023. Unutar opštine ljudi su raspoređeni po zapremini stambenih zgrada iz satelitskog sloja GHSL 2020, jer đe je više stambene gradnje, tu živi više ljudi.</p>
         <p class="note">Na karti to piše kao procjena usklađena s popisom 2023. Djeca od 6 do 14 godina su takođe iz popisa, raspoređena po udjelu djece iz WorldPop 2020 procjene.</p>
       </div>
       <div>
@@ -256,35 +257,35 @@
 
     <div class="rc-blk">
       <div class="rc-txt">
-        <h2 id="pl-huff">Koliko kupaca bi izabralo novo mjesto</h2>
-        <p>Za kafić, restoran, apoteku, market i poštu alat koristi Huffov model iz 1963. Svaki stanovnik dijeli svoje odlaske između svih mjesta iste vrste u blizini, a bliže mjesto dobija veći dio. Novo mjesto se zamisli u ćeliji i izbroji se koliko bi mu ljudi pripalo, kad se postojeća konkurencija uzme u obzir.</p>
-        <p>Kupci se broje do 1,6 km, jer je prema američkom istraživanju pješačkih putovanja (Yang i Diez-Roux, 2012) medijan oko 800 m, a oko 18 % ih je duže od 1,6 km. Za Crnu Goru takav podatak nemamo, pa je to pretpostavka. Za poštu su konkurencija postojeće pošte iz OpenStreetMap-a, a kurirske službe nisu, jer one ne rade isti posao kao šalter pošte.</p>
-        <p class="note">U ocjenu ulaze samo stanovnici. Zaposlene, učenike i turiste u krugu od 1,6 km kod kafića i restorana alat samo prebroji iz OpenStreetMap-a i pokaže uz oznaku da nisu u ocjeni, jer objavljene težine za njihovo miješanje u Crnoj Gori ne postoje.</p>
+        <h2 id="pl-e2sfca">Apoteka, pošta, škola: đe usluge nedostaje</h2>
+        <p>Koristimo metod E2SFCA (Luo i Qi, 2009), koji se u zdravstvu koristi da se nađu krajevi bez dovoljno ljekara. U prvom koraku svako postojeće mjesto se podijeli na sve ljude oko sebe, pa apoteka okružena s 5.000 ljudi vrijedi manje po čovjeku od apoteke okružene s 1.000. U drugom koraku za svaku ćeliju saberemo koliko joj tih dijelova pripada, a obrnuta vrijednost je broj ljudi na jedno mjesto.</p>
+        <p>Bliži ljudi i bliža mjesta se broje više, u tri jednake zone dosega. Doseg je 1,6 km za apoteku i poštu, jer je prema američkom istraživanju pješačkih putovanja (Yang i Diez-Roux, 2012) oko 18 % putovanja duže od 1,6 km, i 4 km za školu, a za školu brojimo samo djecu od 6 do 14 godina.</p>
+        <p class="note">Za novo mjesto u ćeliji gledamo koliko bi ljudi ono dijelilo s mjestima koja tu već rade: što je taj broj veći, to je rang viši. Težine zona su iz rada Luo i Qi, a doseg je naša pretpostavka, nije kalibrisan na Crnu Goru.</p>
       </div>
       <div>
-        <div class="rc-pan" role="group" aria-label="Huffov model">
+        <div class="rc-pan" role="group" aria-label="Metod E2SFCA">
           <div class="eqs">
-            <div class="m eq eq-main"><span><var>K</var><sub>j</sub></span><span class="op">=</span><span><span class="big">Σ</span> <var>S</var><sub>i</sub></span><span class="op">·</span><span class="frac"><span><var>f</var><sub>ij</sub></span><span><var>f</var><sub>ij</sub> + <span class="big">Σ</span> <var>A</var><sub>k</sub> <var>f</var><sub>ik</sub></span></span></div>
-            <div class="m eq"><span><var>f</var><sub>ij</sub></span><span class="op">=</span><span>max(<var>d</var><sub>ij</sub>, <var>d</var><sub>0</sub>)<sup>−<var>β</var></sup></span></div>
+            <div class="m eq eq-main"><span><var>R</var><sub>j</sub></span><span class="op">=</span><span class="frac"><span><var>S</var><sub>j</sub></span><span><span class="big">Σ</span> <var>P</var><sub>k</sub> <var>W</var>(<var>d</var><sub>kj</sub>)</span></span></div>
+            <div class="m eq"><span><var>A</var><sub>i</sub></span><span class="op">=</span><span><span class="big">Σ</span> <var>R</var><sub>j</sub> <var>W</var>(<var>d</var><sub>ij</sub>)</span></div>
+            <div class="m eq"><span><var>N</var><sub>c</sub></span><span class="op">=</span><span class="frac"><span><span class="big">Σ</span> <var>P</var><sub>k</sub> <var>W</var>(<var>d</var><sub>kc</sub>)</span><span>1 + <span class="big">Σ</span> <var>P</var><sub>k</sub> <var>W</var>(<var>d</var><sub>kc</sub>) <var>A</var><sub>k</sub></span></span></div>
           </div>
           <dl class="sym">
-            <dt><var>K</var><sub>j</sub></dt><dd>očekivani broj kupaca novog mjesta u ćeliji <var>j</var></dd>
-            <dt><var>S</var><sub>i</sub></dt><dd>stanovnici ćelije <var>i</var>, samo ćelije do 1,6 km</dd>
-            <dt><var>A</var><sub>k</sub></dt><dd>postojeća mjesta iste vrste u ćeliji <var>k</var>, iz OpenStreetMap-a</dd>
-            <dt><var>d</var><sub>ij</sub></dt><dd>vazdušna udaljenost, a <var>d</var><sub>0</sub> oko 122 m je prosječna udaljenost unutar jedne ćelije, da ćelija nikad nema nultu udaljenost do sebe</dd>
-            <dt><var>β</var></dt><dd>2 za kafić, apoteku, market i poštu, 1,5 za restoran, jer ljudi za restoran idu dalje</dd>
+            <dt><var>S</var><sub>j</sub></dt><dd>postojeća mjesta u ćeliji <var>j</var>: OpenStreetMap, a za apoteke i 22 državne apoteke Montefarma kojih u njemu nema</dd>
+            <dt><var>P</var><sub>k</sub></dt><dd>stanovnici ćelije <var>k</var> (za školu djeca od 6 do 14 godina)</dd>
+            <dt><var>W</var></dt><dd>težina zone: 1,00, 0,68 i 0,22 za poštu i školu, a za apoteku oštrije 1,00, 0,42 i 0,09, kako Luo i Qi predlažu za apoteke; iza dosega 0</dd>
+            <dt>1 / <var>A</var><sub>i</sub></dt><dd>ljudi na jedno mjesto u ćeliji <var>i</var>, broj koji piše na karti</dd>
+            <dt><var>N</var><sub>c</sub></dt><dd>ljudi po mjestu kad bi se u ćeliji <var>c</var> otvorilo još jedno; po njemu se rangira</dd>
           </dl>
         </div>
-        <p class="cap">Raspon 1,5 do 2 za <var>β</var> navodi Esri ArcGIS Business Analyst, a Liang i saradnici (2020) nalaze da posjete marketima brže opadaju s udaljenošću.</p>
+        <p class="cap">Luo, W., Qi, Y. (2009). Health &amp; Place 15(4), 1100 do 1107.</p>
       </div>
     </div>
 
     <div class="rc-blk">
       <div class="rc-txt">
-        <h2 id="pl-skola">Nova škola: djeca bez škole u blizini</h2>
-        <p>Za školu alat ne traži kupce, nego djecu od 6 do 14 godina koja nemaju osnovnu školu na 4 km vazdušne udaljenosti. Bira mjesto koje bi pokrilo najviše takve djece, označi ih pokrivenom, pa traži sljedeće, što je pohlepna verzija modela maksimalnog pokrivanja (Church i ReVelle, 1974).</p>
-        <p>Danas oko 94 % djece živi do 4 km od neke od 156 osnovnih škola ucrtanih u OpenStreetMap, pa je za novu školu najčešći iskren odgovor da dobrog mjesta nema.</p>
-        <p class="note">Granicu od 4 km je odredio autor projekta. Bosna i Hercegovina daje besplatan prevoz učenicima koji žive dalje od 4 km, a crnogorski propis o tome nismo našli.</p>
+        <h2 id="pl-gustina">Kafić, restoran, market: samo gužva, demo</h2>
+        <p>Za ove poslove ne postoje slobodni podaci o potrošnji, prolaznicima, zakupninama ni zatvaranju lokala, pa ne možemo reći đe bi se zaradilo. Pokazujemo samo koliko stanovnika u krugu od 800 m dolazi na jedan postojeći lokal iz OpenStreetMap-a, što je medijan pješačkog putovanja iz istog istraživanja.</p>
+        <p class="note">Rang ide po broju stanovnika podijeljenom s brojem lokala plus jedan, jer bi i novi lokal dijelio iste ljude. Rezultat je uvijek označen kao demo.</p>
       </div>
       <div class="rc-txt">
         <h2 id="pl-pravila">Šta mjesto isključuje</h2>
@@ -293,6 +294,7 @@
           <li>Apoteka i pošta: kopno, zgrada i naselje, to jest stambena ili poslovna zona ili bar 20 stanovnika.</li>
           <li>Market: isto kao apoteka, uz ulicu za dostavu robe bliže od 50 m.</li>
           <li>Škola: bar 80 % kopna, nagib do 10°, ulica bliže od 100 m i bar 1 ha slobodnog ravnog zemljišta.</li>
+          <li>Svi: u dosegu mora živjeti bar 200 stanovnika (za školu 30 djece), da prazno zemljište ne bi ispalo najbolje.</li>
           <li>Isključena ćelija je na karti tamna i u njoj piše razlog. Pravilo najmanje udaljenosti između apoteka je isključeno, jer takav propis u Crnoj Gori, koliko smo našli, ne postoji.</li>
         </ul>
       </div>
@@ -300,49 +302,47 @@
 
     <div class="rc-blk">
       <div class="rc-txt">
-        <h2 id="pl-ocjena">Ocjena i tri najbolja mjesta</h2>
-        <p>Svako postojeće mjesto iste vrste u Crnoj Gori je izmjereno kao da je novo, uz to da sebe izbaci iz konkurencije, i uzeta je medijana, to jest vrijednost u sredini svih tih mjesta. Kad niže pišemo "prosjek" za ovu ocjenu, mislimo upravo na nju. Ocjena 50 tako znači mjesto kao tipično postojeće, a 100 dvostruko ili više.</p>
-        <p>Tri najbolja mjesta su ćelije s najvišom ocjenom koje su međusobno dovoljno razmaknute i dostižu bar 85 % medijane. Ako ih u opštini nema, alat to kaže i pokaže koliko je najbolje mjesto blizu prosjeka.</p>
+        <h2 id="pl-ocjena">Rang u opštini i pouzdanost</h2>
+        <p>Umjesto ocjene od 0 do 100 prema prosjeku Crne Gore, svaka ćelija dobija rang unutar svoje opštine: rang 90 znači da je bolja od 90 % naseljenih ćelija iste opštine. Tako najviši rang ima samo jedno mjesto, a stara ocjena je davala 100 trećini Podgorice. Tri najbolja mjesta su ćelije s najvišim rangom koje su međusobno dovoljno razmaknute.</p>
+        <p>Pouzdanost zavisi od toga koliko službenog spiska OpenStreetMap ima u toj opštini: 80 % i više je srednja, od 50 do 80 % niska, a ispod 50 % rangiranje isključujemo i to piše na karti. Za kafić, restoran i market službenog spiska nema, pa je pouzdanost uvijek niska.</p>
         <div class="calc">
-          <div class="m"><var>O</var> = min(100, 50 · <var>K</var> / medijana)</div>
+          <div class="m">rang = udio naseljenih ćelija opštine s nižim <var>N</var> · 100</div>
         </div>
-        <p class="note" style="margin-top:18px">Iznad prosjeka znači bar 115 % medijane, oko prosjeka 85 do 115 %, a ispod prosjeka manje od 85 %.</p>
+        <p class="note" style="margin-top:18px">Pojasevi na karti: 90 i više je 10 % najboljih, od 60 do 89 sljedećih 30 %, ispod 60 ostalo.</p>
       </div>
-      <div class="tw" tabindex="0" role="region" aria-label="Medijane postojećih mjesta">
+      <div class="tw" tabindex="0" role="region" aria-label="Potpunost OpenStreetMap-a">
         <table class="rt">
-          <caption>Medijane postojećih mjesta u Crnoj Gori, 10. 11. 2026. (pošta 11. 11. 2026.)</caption>
-          <thead><tr><th scope="col">Vrsta</th><th scope="col">Mjeri se</th><th scope="col" class="n">Medijana</th><th scope="col" class="n">Mjesta</th></tr></thead>
+          <caption>Koliko službenih mjesta OpenStreetMap ima, 18. 11. 2026.</caption>
+          <thead><tr><th scope="col">Spisak</th><th scope="col" class="n">Službeno</th><th scope="col" class="n">U OSM-u</th><th scope="col" class="n">Opštine bez ranga</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Kafić</th><td>kupci do 1,6 km</td><td class="n">305</td><td class="n">1.008</td></tr>
-            <tr><th scope="row">Restoran</th><td>kupci do 1,6 km</td><td class="n">204</td><td class="n">1.251</td></tr>
-            <tr><th scope="row">Apoteka</th><td>kupci do 1,6 km</td><td class="n">1.915</td><td class="n">186</td></tr>
-            <tr><th scope="row">Market</th><td>kupci do 1,6 km</td><td class="n">416</td><td class="n">1.067</td></tr>
-            <tr><th scope="row">Pošta</th><td>kupci do 1,6 km</td><td class="n">3.453</td><td class="n">89</td></tr>
-            <tr><th scope="row">Škola</th><td>djeca do 4 km</td><td class="n">288</td><td class="n">145</td></tr>
+            <tr><th scope="row">Montefarm apoteke</th><td class="n">55</td><td class="n">33 do 250 m</td><td class="n">1 od 25</td></tr>
+            <tr><th scope="row">Pošta Crne Gore</th><td class="n">165</td><td class="n">97</td><td class="n">12 od 25</td></tr>
+            <tr><th scope="row">Osnovne škole, jedinice</th><td class="n">365</td><td class="n">156</td><td class="n">16 od 25</td></tr>
           </tbody>
         </table>
-        <p class="cap">Medijana je računata samo na mjestima koja prolaze pravila.</p>
+        <p class="cap">Privatne apoteke nemaju otvoren spisak, pa za njih uzimamo udio Montefarma.</p>
       </div>
     </div>
 
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-provjera">Kako smo provjerili metod</h2>
-        <p>Svako postojeće mjesto iz OpenStreetMap-a smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Slučajan izbor bi dao 20 %, a prosječni percentil bi bio 0,5.</p>
-        <p>Provjera pokazuje da postojeća mjesta leže tamo đe model vidi kupce, ali ne i da ta mjesta dobro zarađuju. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
+        <p>Svako postojeće mjesto smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Isto smo uradili s najprostijim mogućim pravilom, običnim brojanjem stanovnika u krugu od 1,6 km. Vrsta posla kod koje naš metod nije bolji od tog brojanja ostaje označena kao demo.</p>
+        <p>Karta nedostatka namjerno traži krajeve s malo mjesta po stanovniku, pa je očekivano da postojeća mjesta pogađa rjeđe od brojanja. Pošta i škola ga ipak pobjeđuju, pošta tijesno i ne u Podgorici, a apoteka ne. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Provjera na postojećim mjestima">
         <table class="rt">
-          <caption>Provjera izostavljanjem jednog po jednog mjesta, 10. 11. 2026. (pošta 11. 11. 2026.)</caption>
-          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">U najboljih 20 %</th><th scope="col" class="n">Prosječni percentil</th></tr></thead>
+          <caption>Provjera izostavljanjem jednog po jednog mjesta, 18. 11. 2026.</caption>
+          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">Naš metod</th><th scope="col" class="n">Brojanje stanovnika</th><th scope="col">Na stranici</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">57,7 %</td><td class="n">0,75</td></tr>
-            <tr><th scope="row">Apoteka</th><td class="n">191</td><td class="n">47,1 %</td><td class="n">0,74</td></tr>
-            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">42,9 %</td><td class="n">0,69</td></tr>
-            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">29,1 %</td><td class="n">0,59</td></tr>
-            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">27,8 %</td><td class="n">0,61</td></tr>
+            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">49,5 %</td><td class="n">47,4 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Škola</th><td class="n">157</td><td class="n">26,1 %</td><td class="n">21,0 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Apoteka</th><td class="n">213</td><td class="n">44,6 %</td><td class="n">69,5 %</td><td>demo</td></tr>
+            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">15,5 %</td><td class="n">47,8 %</td><td>demo</td></tr>
+            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">4,0 %</td><td class="n">43,0 %</td><td>demo</td></tr>
+            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">4,6 %</td><td class="n">57,4 %</td><td>demo</td></tr>
           </tbody>
-          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">0,50</td></tr></tfoot>
+          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">20 %</td><td></td></tr></tfoot>
         </table>
       </div>
     </div>
@@ -356,7 +356,10 @@
         <table class="rt sources">
           <thead><tr><th scope="col">Izvor</th><th scope="col">Šta daje</th><th scope="col">Vrijeme</th><th scope="col">Rezolucija</th><th scope="col">Navođenje</th></tr></thead>
           <tbody>
-            <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">lokali, pošte, škole, zgrade, ulice, granice 25 opština</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
+            <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">lokali, apoteke, pošte, škole, zgrade, ulice, granice 25 opština</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
+            <tr><th scope="row">Montefarm</th><td data-label="Šta daje">55 državnih apoteka s koordinatama</td><td data-label="Vrijeme">9. 5. 2025.</td><td data-label="Rezolucija">tačka</td><td data-label="Navođenje">data.gov.me, CC BY</td></tr>
+            <tr><th scope="row">Pošta Crne Gore</th><td data-label="Šta daje">165 poslovnica, samo broj po opštini za provjeru, ništa se ne objavljuje dalje</td><td data-label="Vrijeme">pročitano 18. 11. 2026.</td><td data-label="Rezolucija">opština</td><td data-label="Navođenje">postacg.me, licenca nije navedena</td></tr>
+            <tr><th scope="row">Ministarstvo prosvjete</th><td data-label="Šta daje">jedinice osnovnih škola s učenicima, samo broj po opštini</td><td data-label="Vrijeme">školska 2025/26</td><td data-label="Rezolucija">opština</td><td data-label="Navođenje">data.gov.me, CC BY</td></tr>
             <tr><th scope="row">MONSTAT, popis 2023.</th><td data-label="Šta daje">broj stanovnika po opštini i djeca od 6 do 14 godina</td><td data-label="Vrijeme">konačni rezultati, saopštenje 133/2024</td><td data-label="Rezolucija">opština</td><td data-label="Navođenje">Uprava za statistiku Crne Gore, data.gov.me</td></tr>
             <tr><th scope="row">GHSL GHS-BUILT-V</th><td data-label="Šta daje">zapremina stambenih zgrada, po kojoj se ljudi raspoređuju unutar opštine</td><td data-label="Vrijeme">2020.</td><td data-label="Rezolucija">100 m</td><td data-label="Navođenje">Evropska komisija, JRC, R2023A, CC BY 4.0</td></tr>
             <tr><th scope="row">WorldPop</th><td data-label="Šta daje">udio djece u stanovništvu ćelije</td><td data-label="Vrijeme">2020.</td><td data-label="Rezolucija">100 m</td><td data-label="Navođenje">WorldPop, CC BY 4.0</td></tr>
@@ -372,9 +375,9 @@
       </div>
       <div>
         <ul>
-          <li>Zakupnine i cijenu prostora, stvarni broj prolaznika, parking, dozvole i uslove opštine.</li>
-          <li>Kvalitet i cijene konkurencije, kao ni lokale koji nisu ucrtani u OpenStreetMap ili su zatvoreni a još ucrtani.</li>
-          <li>Turiste vidi samo preko ucrtanog smještaja i znamenitosti, a ne preko stvarnog broja noćenja.</li>
+          <li>Zaradu: potrošnju, zakupnine, stvarni broj prolaznika, parking, dozvole i uslove opštine.</li>
+          <li>Privatne apoteke, pošte i škole koje nisu ucrtane u OpenStreetMap, i lokale koji su zatvoreni a još ucrtani.</li>
+          <li>Turiste i sezonu, jer MONSTAT broji noćenja samo po opštini i mjesecu.</li>
         </ul>
         <p class="last">Prije odluke prošetajte ulicom u različito doba dana, prebrojite prolaznike i konkurente, pitajte za zakup i parking, a za dozvole se obratite opštini.</p>
       </div>
