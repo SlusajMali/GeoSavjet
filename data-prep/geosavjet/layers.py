@@ -17,7 +17,7 @@ from scipy.ndimage import distance_transform_edt
 from rasterio.windows import Window, from_bounds
 from rasterio.windows import transform as window_transform
 
-from geosavjet import terrain_traps
+from geosavjet import agroclimate, terrain_traps
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
@@ -51,6 +51,7 @@ def _read(stem: str, bands: list[str], window: Window | None) -> tuple[dict[str,
     return out, transform
 
 
+SOIL_TIF = DATA_DIR / "raw" / "soil" / "soil_0-30cm_100m.tif"  # scripts/24_export_soilgrids.py
 CLIMATE_TIF = DATA_DIR / "raw" / "climate" / "climate_1km.tif"
 ELEV_MEAN_TIF = DATA_DIR / "raw" / "climate" / "elev_mean_1km.tif"
 LAPSE = -0.0065  # deg C per metre of elevation
@@ -104,6 +105,88 @@ def load_climate(transform: Affine, elevation: np.ndarray) -> dict[str, np.ndarr
     return out
 
 
+ERA5_TIF = DATA_DIR / "raw" / "climate" / "era5_agroclimate.tif"  # scripts/23_export_era5_land.py
+# levelled indices the crop model reads (geosavjet/agroclimate.py has them all)
+ERA5_LEVELLED = ("late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10")
+ERA5_DIRECT = ("precip_annual", "rh_growing")
+# Cold-air pooling (owner task 2026-11-18, privremeno, čeka potvrdu agronoma): on clear spring nights cold air
+# collects in hollows and valley floors, a few degrees below the open slope (Geiger, The Climate near the
+# Ground). ERA5-Land at 11 km cannot see that, so the late-frost indices of a cell are read POOL_DROP_C colder
+# times its cold-air index (terrain_traps.cold_air_pool, 0..1, the measure the canyon mask uses): a full pool
+# reads the frost of a place about 460 m higher. Canyon cells themselves get no score at all.
+POOL_DROP_C = 3.0
+
+
+@lru_cache(maxsize=1)
+def _era5_grids() -> tuple[dict[str, np.ndarray], Affine]:
+    """All bands of the ERA5 agroclimate grid (EPSG:4326, 0.1 degree), sea cells filled from the nearest land."""
+    with rasterio.open(ERA5_TIF) as src:
+        bands = {n: _fill_nan(src.read(i + 1)) for i, n in enumerate(src.descriptions)}
+        return bands, src.transform
+
+
+def _from_era5(band: np.ndarray, src_transform: Affine, transform: Affine, shape) -> np.ndarray:
+    dst = np.empty(shape, dtype="float32")
+    reproject(band.astype("float32"), dst, src_transform=src_transform, src_crs="EPSG:4326",
+              dst_transform=transform, dst_crs=CRS, resampling=Resampling.bilinear)
+    return dst
+
+
+def load_era5(transform: Affine, elevation: np.ndarray, cold_air: np.ndarray | None = None) -> dict[str, np.ndarray]:
+    """ERA5-Land 1991-2020 on any grid, corrected for the cell's elevation against the mean elevation of its
+    ERA5 cell (agroclimate.py: linear bands shifted by LAPSE, levelled indices read at the cell's offset).
+    `cold_air` (0..1) makes the late-frost indices colder in hollows (POOL_DROP_C)."""
+    bands, src_transform = _era5_grids()
+    get = lambda name: _from_era5(bands[name], src_transform, transform, elevation.shape)
+    offset = elevation - get("elev_era5")
+    out = {name: get(name) + agroclimate.LAPSE * offset for name in agroclimate.LINEAR}
+    out.update({name: get(name) for name in ERA5_DIRECT})
+    pooled = offset if cold_air is None else offset + np.nan_to_num(cold_air) * POOL_DROP_C / -agroclimate.LAPSE
+    for name in ERA5_LEVELLED:
+        at = pooled if name.startswith("late_frost") else offset
+        out[name] = agroclimate.blend([get(f"{name}_l{i}") for i in range(len(agroclimate.LEVELS_M))], at)
+    return out
+
+
+def load_soil(transform: Affine, shape: tuple[int, int]) -> dict[str, np.ndarray]:
+    """SoilGrids 0-30 cm (scripts/24_export_soilgrids.py) on any grid, bilinear from the 100 m file; NaN where
+    SoilGrids has no value (water, towns), so the soil factor is then left out, not counted as 0."""
+    out = {}
+    with rasterio.open(SOIL_TIF) as src:
+        for i, name in enumerate(src.descriptions, 1):
+            dst = np.full(shape, np.nan, dtype="float32")
+            reproject(rasterio.band(src, i), dst, dst_transform=transform, dst_crs=CRS,
+                      resampling=Resampling.bilinear, src_nodata=np.nan, dst_nodata=np.nan)
+            out[name] = dst
+    return out
+
+
+def _padded_elevation(resolution: int, window: Window | None, pad: int) -> tuple[np.ndarray, Window, Window, Affine]:
+    """Elevation of `window` (None = whole grid) with `pad` cells around it, cut at the grid edge."""
+    suffix = "_20m" if resolution == 20 else ""
+    with rasterio.open(RASTER_DIR / f"terrain{suffix}.tif") as src:
+        full = Window(0, 0, src.width, src.height)
+        win = window if window is not None else full
+        padded = Window(win.col_off - pad, win.row_off - pad, win.width + 2 * pad, win.height + 2 * pad)
+        padded = padded.intersection(full)
+        z = src.read(list(src.descriptions).index("elevation") + 1, window=padded).astype("float32")
+        transform = window_transform(win, src.transform)
+    return z, win, padded, transform
+
+
+def _crop(a: np.ndarray, win: Window, padded: Window) -> np.ndarray:
+    r0, c0 = int(win.row_off - padded.row_off), int(win.col_off - padded.col_off)
+    return a[r0:r0 + int(win.height), c0:c0 + int(win.width)]
+
+
+def load_cold_air(resolution: int, window: Window | None) -> np.ndarray:
+    """Cold-air index 0..1 (terrain_traps.cold_air_pool with its default 1 km radius and 100 m depth, the
+    values of config canyon) for one window, read with a 1 km margin so a window matches the whole grid."""
+    pad = round(terrain_traps.RADIUS_CELLS * 20 / resolution)
+    z, win, padded, _ = _padded_elevation(resolution, window, pad)
+    return _crop(terrain_traps.cold_air_pool(z, resolution, pad), win, padded)
+
+
 URBAN_GPKG = DATA_DIR / "derived" / "urban_landuse.gpkg"
 
 
@@ -144,14 +227,19 @@ def load_plantations(transform: Affine, shape: tuple[int, int]) -> np.ndarray | 
 
 
 def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = None,
-               with_ndvi: bool = True, with_climate: bool = False) -> tuple[dict[str, np.ndarray], Affine]:
-    """All layers for one grid (resolution 20 or 100 m), optionally one window of it."""
+               with_ndvi: bool = True, with_climate: bool = False, era5: bool = False) -> tuple[dict[str, np.ndarray], Affine]:
+    """All layers for one grid (resolution 20 or 100 m), optionally one window of it. With era5=True the climate
+    is ERA5-Land 1991-2020 with frost, chill and warmth (load_era5) plus SoilGrids (load_soil), as the crop model
+    uses since 2026-11-18; without it WorldClim 1960-1990 (load_climate, still used by the solar model)."""
     suffix = "_20m" if resolution == 20 else ""
     stack, transform = _read(f"terrain{suffix}", _TERRAIN, window)
     stack.update(_read(f"landcover{suffix}", _LANDCOVER, window)[0])
     if with_ndvi:
         stack.update(_read(f"ndvi_{ndvi_year}{suffix}", _NDVI, window)[0])
-    if with_climate:
+    if with_climate and era5:
+        stack.update(load_soil(transform, stack["elevation"].shape))
+        stack.update(load_era5(transform, stack["elevation"], load_cold_air(resolution, window)))
+    elif with_climate:
         stack.update(load_climate(transform, stack["elevation"]))
     if resolution == 20:
         urban = load_urban(transform, stack["elevation"].shape)
@@ -204,13 +292,7 @@ def load_canyon(resolution: int, window: Window | None, cfg: dict) -> tuple[np.n
     margin_m = max([cfg["radius_m"], *(r["buffer_m"] for r in reservoirs)])
     pad = max(1, math.ceil(margin_m / resolution))
     suffix = "_20m" if resolution == 20 else ""
-    with rasterio.open(RASTER_DIR / f"terrain{suffix}.tif") as src:
-        full = Window(0, 0, src.width, src.height)
-        win = window if window is not None else full
-        padded = Window(win.col_off - pad, win.row_off - pad, win.width + 2 * pad, win.height + 2 * pad)
-        padded = padded.intersection(full)
-        z = src.read(list(src.descriptions).index("elevation") + 1, window=padded).astype("float32")
-        transform = window_transform(win, src.transform)
+    z, win, padded, transform = _padded_elevation(resolution, window, pad)
     water, _ = _read(f"landcover{suffix}", ["share_water"], padded)
     share = water["share_water"]
     layer = terrain_traps.canyon_layer(z, resolution, cfg, share_water=share)
@@ -222,8 +304,7 @@ def load_canyon(resolution: int, window: Window | None, cfg: dict) -> tuple[np.n
         lake[rows[inside], cols[inside]] = True
         land = ~np.isnan(z) & ~(np.nan_to_num(share) > res["water_share"])
         layer[terrain_traps.buffer_land(lake, land, resolution, res["buffer_m"])] = 1.0
-    r0, c0 = int(win.row_off - padded.row_off), int(win.col_off - padded.col_off)
-    return layer[r0:r0 + int(win.height), c0:c0 + int(win.width)], transform
+    return _crop(layer, win, padded), transform
 
 
 def overview_canyon(cfg: dict, window: Window | None = None, band_rows: int = 160) -> np.ndarray:

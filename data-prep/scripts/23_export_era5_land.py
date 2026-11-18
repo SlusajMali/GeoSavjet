@@ -1,0 +1,140 @@
+"""Download ERA5-Land 1991-2020 for Montenegro from Earth Engine and build the agroclimate grid.
+
+Raw cache: DATA_DIR/raw/climate/era5/ (one .npy per variable and year, one per winter month; a file that
+exists is never downloaded again). Output: DATA_DIR/raw/climate/era5_agroclimate.tif on the native ERA5-Land
+grid (0.1 degree, EPSG:4326, 23 x 21 cells), bands described in geosavjet/agroclimate.py (normals, frost,
+chill, warmth; each index at the elevation levels LEVELS_M, see there) plus elev_era5, the mean
+Copernicus DEM elevation (terrain.tif, 100 m) inside each ERA5 cell, so layers.load_climate can correct for
+local elevation. Old climate files (climate_1km.tif) are left as they are.
+
+Sources: ECMWF/ERA5_LAND/DAILY_AGGR (2 m temperature mean, min, max; dewpoint; precipitation) and
+ECMWF/ERA5_LAND/HOURLY (2 m temperature, 1 November to end of February, for the chill models).
+Licence: Copernicus licence (contains modified Copernicus Climate Change Service information).
+
+Run: C:/geosavjet-venv/Scripts/python.exe -X utf8 data-prep/scripts/23_export_era5_land.py
+"""
+import io
+import os
+import sys
+import time
+from pathlib import Path
+
+import ee
+import numpy as np
+import rasterio
+from dotenv import load_dotenv
+from rasterio.transform import from_origin
+from rasterio.warp import Resampling, reproject
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "data-prep"))
+load_dotenv(ROOT / ".env")
+
+from geosavjet import agroclimate  # noqa: E402
+from geosavjet.layers import DATA_DIR, RASTER_DIR  # noqa: E402
+
+CACHE = DATA_DIR / "raw" / "climate" / "era5"
+OUT = DATA_DIR / "raw" / "climate" / "era5_agroclimate.tif"
+# native ERA5-Land grid (cell edges at x.x5 degrees) around the terrain grid with one cell of margin
+X0, Y1, CELL, W, H = 18.25, 43.75, 0.1, 23, 21
+YEARS = range(1991, 2021)
+DAILY = {"tmean": "temperature_2m", "tmin": "temperature_2m_min", "tmax": "temperature_2m_max",
+         "tdew": "dewpoint_temperature_2m", "precip": "total_precipitation_sum"}
+WINTER_MONTHS = (11, 12, 1, 2)  # winter Y = Nov and Dec of Y-1, Jan and Feb of Y
+
+
+def _pixels(collection: ee.ImageCollection) -> np.ndarray:
+    """(bands, H, W) float32 of the collection on the ERA5 grid; NaN where ERA5-Land has no land."""
+    grid = {"dimensions": {"width": W, "height": H}, "crsCode": "EPSG:4326",
+            "affineTransform": {"scaleX": CELL, "shearX": 0, "translateX": X0,
+                                "shearY": 0, "scaleY": -CELL, "translateY": Y1}}
+    for attempt in range(5):
+        try:
+            raw = ee.data.computePixels({"expression": collection.toBands(), "fileFormat": "NPY", "grid": grid})
+            break
+        except ee.EEException as err:  # quota or transient server error: wait and retry
+            if attempt == 4:
+                raise
+            print("  retry:", err)
+            time.sleep(20 * (attempt + 1))
+    # one named field per band; hundreds of names make a long header that numpy refuses by default
+    arr = np.load(io.BytesIO(raw), max_header_size=1_000_000)
+    return np.stack([arr[n].astype("float32") for n in arr.dtype.names])
+
+
+def _cached(path: Path, fetch) -> np.ndarray:
+    if not path.exists():
+        t = time.time()
+        np.save(path, fetch())
+        print(f"  {path.name} {time.time() - t:.0f} s")
+    return np.load(path)
+
+
+def download() -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray]:
+    """Daily {var: (days, H, W)} 1991-2020 in deg C / mm, day-of-year index per day, hourly winters (30, hours, H, W)."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    daily_coll = ee.ImageCollection("ECMWF/ERA5_LAND/DAILY_AGGR")
+    hourly_coll = ee.ImageCollection("ECMWF/ERA5_LAND/HOURLY").select("temperature_2m")
+    daily = {k: [] for k in DAILY}
+    for y in YEARS:
+        for key, band in DAILY.items():
+            coll = daily_coll.filterDate(f"{y}-01-01", f"{y + 1}-01-01").select(band)
+            daily[key].append(_cached(CACHE / f"daily_{key}_{y}.npy", lambda c=coll: _pixels(c)))
+    out = {}
+    sea = np.concatenate(daily["tmean"])[0] == 0  # Earth Engine sends 0 where ERA5-Land has no land cell
+    for key, parts in daily.items():
+        a = np.concatenate(parts)
+        a = a * 1000.0 if key == "precip" else a - 273.15  # m -> mm, K -> deg C
+        a[:, sea] = np.nan
+        out[key] = a
+    dates = np.arange(np.datetime64("1991-01-01"), np.datetime64("2021-01-01"))
+    if len(dates) != len(out["tmin"]):
+        raise ValueError(f"expected {len(dates)} days, got {len(out['tmin'])}")
+    winters = []
+    for y in YEARS:
+        months = []
+        for m in WINTER_MONTHS:
+            yy = y - 1 if m >= 11 else y
+            start = np.datetime64(f"{yy}-{m:02d}")
+            coll = hourly_coll.filterDate(str(start) + "-01", str(start + np.timedelta64(1, "M")) + "-01")
+            months.append(_cached(CACHE / f"hourly_{yy}-{m:02d}.npy", lambda c=coll: _pixels(c)))
+        w = np.concatenate(months) - 273.15
+        w[:, sea] = np.nan
+        winters.append(w[: agroclimate.WINTER_HOURS])  # leap-year 29 February dropped, so every winter is equal
+    return out, dates, np.stack(winters)
+
+
+def era5_elevation() -> np.ndarray:
+    """Mean elevation (Copernicus DEM via terrain.tif) of each ERA5 cell; NaN outside the terrain grid."""
+    dst = np.full((H, W), np.nan, dtype="float32")
+    with rasterio.open(RASTER_DIR / "terrain.tif") as src:
+        z = src.read(1)
+        z[z <= 0] = np.nan  # the DEM gives the sea 0 in places; ERA5-Land cells are land, so leave the sea out
+        reproject(z, dst, src_transform=src.transform, src_crs=src.crs, dst_transform=from_origin(X0, Y1, CELL, CELL),
+                  dst_crs="EPSG:4326", resampling=Resampling.average, src_nodata=np.nan, dst_nodata=np.nan)
+    return dst
+
+
+def main() -> None:
+    ee.Initialize(project=os.environ["EE_PROJECT"])
+    daily, dates, winters = download()
+    bands = agroclimate.build(daily, dates, winters)
+    bands["elev_era5"] = era5_elevation()
+    names = list(bands)
+    arr = np.stack([bands[n] for n in names]).astype("float32")
+    profile = dict(driver="GTiff", dtype="float32", count=len(names), width=W, height=H, crs="EPSG:4326",
+                   transform=from_origin(X0, Y1, CELL, CELL), nodata=np.nan, compress="deflate")
+    with rasterio.open(OUT, "w", **profile) as dst:
+        dst.write(arr)
+        for i, n in enumerate(names, 1):
+            dst.set_band_description(i, n)
+    print("done", OUT, arr.shape)
+    mid = f"_l{agroclimate.LEVELS_M.index(0)}"  # the indices at the ERA5 cell's own elevation
+    for n in names:
+        if n.endswith(mid) or "_l" not in n:
+            v = bands[n]
+            print(f"  {n:24s} {np.nanmin(v):8.2f} .. {np.nanmax(v):8.2f}")
+
+
+if __name__ == "__main__":
+    main()
