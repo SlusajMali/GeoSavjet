@@ -77,6 +77,11 @@ const FACTORS: [key: string, label: string][] = [
   ["warmth", "Temperatura u sezoni rasta"],
   ["precip", "Godišnje padavine"],
   ["humidity", "Vlažnost vazduha"],
+  // added 2026-11-18: ERA5-Land 1991-2020 (frost, chill, warmth) and SoilGrids (soil, a modelled estimate)
+  ["frost", "Zaštita od kasnog mraza"],
+  ["chill", "Zimsko hlađenje"],
+  ["gdd", "Toplotna suma sezone"],
+  ["soil", "Kiselost zemljišta (procjena)"],
   ["aspect", "Izloženost suncu"],
   ["ndvi", "Stanje vegetacije (satelit)"],
 ];
