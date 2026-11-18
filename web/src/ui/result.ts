@@ -8,10 +8,11 @@ import type { Advisory, Boundaries } from "../data/extras";
 import { loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { cropAfterZa, factorRows, noZonesLine, summaryLine } from "../explain/templates";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
-import { fetchOutlook, searchPlaces, type Place } from "../map/api";
+import { fetchOutlook, searchPlaces, type Outlook, type Place } from "../map/api";
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
+import { parcelBlock } from "./parcel";
 import { pointCard, weatherBlock, zoneCard } from "./popup";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
 
@@ -200,13 +201,13 @@ export function createResultView(deps: Deps) {
     applyPrefs();
   }
 
-  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds, pointScore?: number | null) {
+  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds, pointScore?: number | null, weather?: Promise<Outlook | null>) {
     if (!result || label <= 0) return;
     const stat = stats[label - 1];
     const zone = matchListedZone(stat, result.zones);
     selectedZone = { stat, zone };
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
-    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore, weather: fetchOutlook(at0.lng, at0.lat) }, closeCard));
+    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore, weather: weather ?? fetchOutlook(at0.lng, at0.lat) }, closeCard));
     void paint(label);
     markTop(top.find((t) => t.stat.label === label)?.rank ?? 0);
     if (fit) flyToZone(fit);
@@ -313,14 +314,22 @@ export function createResultView(deps: Deps) {
     const cell = lonLatToCell(result, e.lngLat.lng, e.lngLat.lat);
     const raw = cell ? result.scores[cell.row * result.width + cell.col] : NODATA;
     const label = cell ? labels[cell.row * result.width + cell.col] : 0;
+    const weather = raw === NODATA ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat);
     if (label > 0) {
-      selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw);
-      return;
+      selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw, weather);
+    } else {
+      selectedZone = null;
+      showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, weather));
+      void paint(0);
+      flyToCard(e.lngLat);
     }
-    selectedZone = null;
-    showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, raw === NODATA ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat)));
-    void paint(0);
-    flyToCard(e.lngLat);
+    // "Moja parcela": alerts, satellite history and "Zapamti", only for the visitor's own parcel on land we score
+    if (mode === "parcel" && weather) {
+      const block = parcelBlock({ cropId, slug, lon: ll.lng, lat: ll.lat, weather });
+      const wx = card.querySelector(".card-in > .wx");
+      if (wx) wx.before(block);
+      else card.querySelector(".card-in")?.append(block);
+    }
   }
 
   /** keep the clicked place visible next to the card (desktop: the card covers the right part of the map) */
@@ -376,19 +385,21 @@ export function createResultView(deps: Deps) {
   );
 
   let mode: Mode = "areas";
+  let cropId = "";
   let gen = 0; // one number per search, so late timers of an older search do nothing
 
-  async function prepare(cropId: string, slugIn: string, modeIn: Mode, hooks: PrepareHooks): Promise<boolean> {
+  async function prepare(cropIn: string, slugIn: string, modeIn: Mode, hooks: PrepareHooks): Promise<boolean> {
     section.hidden = false; // the map needs a visible container to get its size
     const my = ++gen; // a timed-out older search must not overwrite a newer one
     closeCard();
     clearTopMarkers();
-    const [data] = await Promise.all([loadMunicipality(deps.source, cropId, slugIn), ensureMap()]);
+    const [data] = await Promise.all([loadMunicipality(deps.source, cropIn, slugIn), ensureMap()]);
     if (hooks.cancelled() || my !== gen) return false;
     result = data;
     slug = slugIn;
     mode = modeIn;
-    cropLabel = deps.index.crops.find((c) => c.id === cropId)?.label ?? cropId;
+    cropLabel = deps.index.crops.find((c) => c.id === cropIn)?.label ?? cropIn;
+    cropId = cropIn;
     const zoned = labelZones(result, result.scores, GOOD, result.zone_block_cells ?? 0);
     labels = zoned.labels;
     stats = zoneStats(result, result.scores, labels, zoned.count);
@@ -561,5 +572,8 @@ export function createResultView(deps: Deps) {
     if (best) selectZone(best.label);
   }
 
-  return { prepare, reveal, getContext, closeCard, openBestZone, isEmpty: () => empty, get map() { return map; } };
+  /** a remembered parcel (localStorage): pin, flight and card, as if the visitor had found it again */
+  const openParcel = (lon: number, lat: number) => goToPlace({ name: "", detail: "", lon, lat });
+
+  return { prepare, reveal, getContext, closeCard, openBestZone, openParcel, isEmpty: () => empty, get map() { return map; } };
 }
