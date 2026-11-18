@@ -108,7 +108,7 @@ def load_climate(transform: Affine, elevation: np.ndarray) -> dict[str, np.ndarr
 ERA5_TIF = DATA_DIR / "raw" / "climate" / "era5_agroclimate.tif"  # scripts/23_export_era5_land.py
 # levelled indices the crop model reads (geosavjet/agroclimate.py has them all)
 ERA5_LEVELLED = ("late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10")
-ERA5_DIRECT = ("precip_annual", "rh_growing")
+ERA5_DIRECT = ("rh_growing",)
 # Cold-air pooling (owner task 2026-11-18, privremeno, čeka potvrdu agronoma): on clear spring nights cold air
 # collects in hollows and valley floors, a few degrees below the open slope (Geiger, The Climate near the
 # Ground). ERA5-Land at 11 km cannot see that, so the late-frost indices of a cell are read POOL_DROP_C colder
@@ -141,6 +141,13 @@ def load_era5(transform: Affine, elevation: np.ndarray, cold_air: np.ndarray | N
     offset = elevation - get("elev_era5")
     out = {name: get(name) + agroclimate.LAPSE * offset for name in agroclimate.LINEAR}
     out.update({name: get(name) for name in ERA5_DIRECT})
+    # precipitation: the 1 km WorldClim 1960-1990 pattern times the ERA5-Land change to 1991-2020 (see
+    # scripts/23_export_era5_land.py precip_ratio); the 11 km ERA5 rain itself is too smooth over the mountains
+    wc, _, wc_transform = _climate_grids()
+    precip = np.empty(elevation.shape, dtype="float32")
+    reproject(wc["precip_annual"].astype("float32"), precip, src_transform=wc_transform, src_crs=CRS,
+              dst_transform=transform, dst_crs=CRS, resampling=Resampling.bilinear)
+    out["precip_annual"] = precip * get("precip_ratio")
     pooled = offset if cold_air is None else offset + np.nan_to_num(cold_air) * POOL_DROP_C / -agroclimate.LAPSE
     for name in ERA5_LEVELLED:
         at = pooled if name.startswith("late_frost") else offset

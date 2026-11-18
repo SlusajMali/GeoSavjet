@@ -158,3 +158,20 @@ def test_osm_urban_mask_removes_a_cell_worldcover_calls_cropland():
     for crop_id in CFG["crops"]:
         s, _ = score(crop_id, urban=1.0, elevation=300.0, tmin_coldest=5.0)
         assert s == 0.0, crop_id
+
+
+def test_new_factors_lower_the_score_only_when_the_layer_and_the_range_exist():
+    base, f = score("jabuka", elevation=600.0, tmin_coldest=-5.0, tmean_growing=16.0)
+    assert np.isnan(f["frost"][0]) and np.isnan(f["chill"][0])  # no ERA5 layers: factor left out
+    good, f = score("jabuka", elevation=600.0, tmin_coldest=-5.0, tmean_growing=16.0,
+                    late_frost_0415=0.0, chill_portions_p10=60.0)
+    assert f["frost"][0] == 1.0 and f["chill"][0] == 1.0 and good == pytest.approx(base)
+    bad, f = score("jabuka", elevation=600.0, tmin_coldest=-5.0, tmean_growing=16.0,
+                   late_frost_0415=0.8, chill_portions_p10=10.0)
+    assert f["frost"][0] == 0.0 and f["chill"][0] == 0.0 and bad < good
+    assert np.isnan(f["gdd"][0])  # gdd10 only for the vine
+
+
+def test_late_frost_window_is_the_one_the_crop_names():
+    _, f = score("breskva", late_frost_0401=0.8, late_frost_0415=0.0)
+    assert f["frost"][0] == 0.0

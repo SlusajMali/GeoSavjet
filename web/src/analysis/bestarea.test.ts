@@ -82,6 +82,14 @@ describe("cropFacts", () => {
     expect(cropFacts(coastOnly, { breskva: "south" }).breskva.map((x) => x.kind)).toEqual(["largest", "score", "share"]);
   });
 
+  it("adds the runner-up by area when every other fact names the same place", () => {
+    const olive = [row("maslina", "ulcinj", 17800, 25800, 91), row("maslina", "bar", 9000, 59000, 85), row("maslina", "budva", 3000, 12000, 80)];
+    const f = cropFacts(olive, { maslina: "south" }).maslina;
+    expect(f.map((x) => x.kind)).toEqual(["largest", "score", "share", "second"]);
+    expect(f[3]).toEqual({ kind: "second", municipality: "bar", value: 9000 });
+    expect(factTip("maslina", f[3], "Bar")).toBe("Za maslinu je druga po pogodnoj površini opština Bar, oko 9.000 ha (procjena).");
+  });
+
   it("returns no facts when nothing is suitable", () => {
     expect(cropFacts([row("breskva", "zabljak", 0, 44000, null)]).breskva).toEqual([]);
   });

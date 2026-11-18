@@ -400,3 +400,16 @@ Random seeds are fixed (20261110), so a re-run gives the same numbers. The crop 
 ## Addendum 2026-11-18: grid distance counts only higher-voltage lines
 
 `12_build_solar.py` no longer counts `power=minor_line` (distribution lines) in the distance to the grid. It keeps `power=line` with voltage 35 kV or more where the voltage is tagged (untagged `line` is kept, a tag of "110" is read as kV) and substations that are not `minor_distribution` and not below 35 kV. Power samples fell to 58 315 and `features_r8.json` was rebuilt. The yield model is untouched, so the 60-point result is identical (mean absolute error 3.91 %, max 11.18 %). The site ranking moved a little (percentile in the country, before to after): Briska Gora 93.6 to 93.0, Velje Brdo 88.5 to 89.6, Niksic steelworks 82.3 to 83.3, Pljevlja Potrlica 62.1 to 64.1, Pljevlja mine 70.8 to 72.4, Briska Gora (GEM coordinates) 99.3 to 99.5. The ranking stays labelled "preliminarno": the weights are not confirmed by experts.
+
+## Addendum 2026-11-18: crops on ERA5-Land 1991-2020 with frost, chill, warmth sum and soil
+
+The crop model now reads ERA5-Land 1991-2020 (about 11 km, downscaled with 6.5 C per 1000 m, late frost read up to 3 C colder in cold-air hollows) instead of WorldClim 1960-1990, and has four new weighted factors (late frost 0.07, chill 0.03, soil 0.03, warmth sum 0.02; the old six scaled by 0.85). Precipitation is the 1 km WorldClim pattern times the ERA5-Land change 1961-1990 to 1991-2020, because ERA5-Land rain itself is smoothed over 11 km. The new ranges come from `data-prep/config/varieties.json` v2 (sourced values only, see `agroclimate_note` in `crops.json`); weights stay provisional and were NOT tuned to the OSM plantations. Same script, same polygons, same seed; the published grids were rebuilt with this model and match it cell for cell (checked on Tivat and Zeta, 0 difference). Polygon AUC with 95 % interval, before (2026-11-10 run) to after:
+
+| Group (OSM polygons) | Climate + terrain | Full model | Climate + terrain without the 4 new factors |
+|---|---|---|---|
+| Vinova loza (34) | 0.774 [0.733, 0.814] to 0.818 [0.775, 0.855] | 0.784 [0.746, 0.819] to **0.820** [0.779, 0.858] | 0.817 |
+| Maslina (63) | 0.889 [0.864, 0.913] to 0.878 [0.850, 0.903] | 0.885 [0.858, 0.910] to 0.871 [0.844, 0.897] | 0.878 |
+| Voće sjever (313) | 0.866 to 0.866 | 0.868 to 0.869 | 0.865 |
+| Voće jug (587) | 0.722 to 0.728 | 0.710 to 0.715 | 0.726 |
+
+Reading: almost all of the change comes from the 1991-2020 normals, not from the new factors (third column is within 0.003 of the first). Vineyards improve (full model 0.82; the headline 0.81 above was an earlier run), olive groves get a little worse (area-weighted AUC 0.755 to 0.733), both orchard groups stay about the same; all intervals overlap the old ones, so no change is significant. The negative check holds: no cell above 1500 m is "pogodno" or "manje pogodno" for olive, peach or vine. Soil pH ranges (UF/IFAS) now apply to vine, apple, pear, plum and peach, but SoilGrids pH is a coarse global model, so its weight is small (0.03).

@@ -1,13 +1,18 @@
 {
   "status": "privremene težine, čeka potvrdu agronoma",
   "weights": {
-    "elevation": 0.25,
-    "slope": 0.25,
-    "aspect": 0.15,
-    "ndvi": 0.10,
-    "precip": 0.15,
-    "humidity": 0.10
+    "elevation": 0.21,
+    "slope": 0.21,
+    "aspect": 0.13,
+    "ndvi": 0.09,
+    "precip": 0.13,
+    "humidity": 0.08,
+    "frost": 0.07,
+    "chill": 0.03,
+    "gdd": 0.02,
+    "soil": 0.03
   },
+  "agroclimate_note": "2026-11-18, privremene težine, čeka potvrdu agronoma: frost, chill, gdd and soil are weighted factors only, never caps; the older six were scaled by 0.85 to make room (not tuned to the OSM plantations). Species values come from data-prep/config/varieties.json (sources and verbatim quotes there). frost = share of the years 1991-2020 with Tmin <= -2 C after 1 April (late_frost_0401, plum and peach bloom earlier) or 15 April (late_frost_0415); -2 C is about the 10 % bud kill at full bloom (WSU, varieties.json: apple -2.2 C); the probability ranges (ideal at most 1 year in 10, zero at 5 in 10) are ours. chill = Chill Portions (Dynamic Model) reached in 9 of 10 winters (10th percentile); ideal lower bounds from varieties.json: apple 50 (Golden Delicious, Gala), pear 44 (43.9-49.2, Spanish cultivars), plum 55 (one prune cultivar, procjena), peach 40 (our choice inside the cited 8-75 cultivar range, ok from 8); ok bounds 30 are ours; quince (hours only), vine and olive have no CP value, so no chill range. gdd = growing degree days base 10 C, April-October (Winkler index), vine only, regions Ia to V of Jones et al. 2010 (Am. J. Enol. Vitic. 61: 313-326): ideal 1111-2222, ok 850-2700. soil = SoilGrids pH (modelled, niska pouzdanost): ideal peach 6.0-7.5 (UF/IFAS, izvor), apple, pear, plum and vine 5.5-7.0 (UF/IFAS generic fruit crops, procjena); ok one pH unit wider (ours); quince and olive have no sourced pH, so no soil range.",
   "min_zone_m2": 2000,
   "headline_min_zone_m2": 10000,
   "headline_note": "a municipality counts as having zones, and is offered as nearest, only when it has a zone of at least this area (1 ha); must equal MIN_HEADLINE_ZONE_M2 in web/src/ui/result.ts",
@@ -30,7 +35,7 @@
   },
   "slope_note": "2026-11-05, privremeno, čeka potvrdu agronoma: slope limits of the northern fruit trees widened (jabuka, kruška, dunja ideal 0-15 ok 0-25 degrees; šljiva ideal 0-18 ok 0-30) because hillside orchards on 15-25 degrees are normal in Berane, Bijelo Polje and Rožaje and the old limits (ideal 12, ok 20) hid them. Tree cover scores 0.35 (scoring.TREE_SCORE), built-up share limit 0.15, OSM urban areas are removed (layers.load_urban)",
   "rules": "land cover, elevation, slope, cold and warmth CAP the score (the most limiting one multiplies it); the weights above only mix the rest",
-  "climate_source": "WorldClim v1 (1960-1990 normals, 1 km) and ERA5-Land humidity (2001-2020, about 11 km); temperatures are adjusted to local elevation with 6.5 C per 1000 m",
+  "climate_source": "ERA5-Land 1991-2020 (about 11 km, scripts/23_export_era5_land.py); temperatures and the frost, chill and warmth indices are adjusted to local elevation with 6.5 C per 1000 m (geosavjet/agroclimate.py), late frost also for cold-air hollows (layers.POOL_DROP_C). Precipitation is the 1 km WorldClim 1960-1990 pattern times the ERA5-Land change 1961-1990 to 1991-2020 (ERA5-Land rain is too smooth: about 1950 mm in Podgorica against a station normal of about 1650 mm). Until 2026-11-18: WorldClim v1 1960-1990",
   "crops": {
     "vinova_loza": {
       "label": "Vinova loza", "region": "all", "sun": "south",
@@ -39,7 +44,10 @@
       "tmin_coldest": {"ideal": [-3, 99], "ok": [-7, 99]},
       "tmean_growing": {"ideal": [15, 21], "ok": [12, 24]},
       "precip_annual": {"ideal": [400, 1200], "ok": [300, 2000]},
-      "rh_growing": {"ideal": [40, 70], "ok": [30, 80]}
+      "rh_growing": {"ideal": [40, 70], "ok": [30, 80]},
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "gdd10": {"ideal": [1111, 2222], "ok": [850, 2700]},
+      "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
     "maslina": {
       "label": "Maslina", "region": "south", "sun": "south",
@@ -57,7 +65,10 @@
       "tmin_coldest": {"ideal": [-9, 99], "ok": [-14, 99]},
       "tmean_growing": {"ideal": [13, 19], "ok": [10.5, 22]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
-      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [50, 999], "ok": [30, 999]},
+      "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
     "sljiva": {
       "label": "Šljiva", "region": "north", "sun": "neutral",
@@ -66,7 +77,10 @@
       "tmin_coldest": {"ideal": [-8, 99], "ok": [-13, 99]},
       "tmean_growing": {"ideal": [15, 19], "ok": [12.5, 22]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
-      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
+      "late_frost_0401": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [55, 999], "ok": [30, 999]},
+      "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
     "kruska": {
       "label": "Kruška", "region": "north", "sun": "neutral",
@@ -75,7 +89,10 @@
       "tmin_coldest": {"ideal": [-7, 99], "ok": [-12, 99]},
       "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
-      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [44, 999], "ok": [30, 999]},
+      "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
     "dunja": {
       "label": "Dunja", "region": "north", "sun": "neutral",
@@ -84,7 +101,8 @@
       "tmin_coldest": {"ideal": [-9, 99], "ok": [-14, 99]},
       "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
-      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]}
+      "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]}
     },
     "breskva": {
       "label": "Breskva", "region": "south", "sun": "south",
@@ -93,7 +111,10 @@
       "tmin_coldest": {"ideal": [-3, 99], "ok": [-7, 99]},
       "tmean_growing": {"ideal": [16, 23], "ok": [13, 26]},
       "precip_annual": {"ideal": [500, 1400], "ok": [350, 2200]},
-      "rh_growing": {"ideal": [40, 70], "ok": [30, 82]}
+      "rh_growing": {"ideal": [40, 70], "ok": [30, 82]},
+      "late_frost_0401": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [40, 999], "ok": [8, 999]},
+      "ph_h2o": {"ideal": [6.0, 7.5], "ok": [5.0, 8.5]}
     }
   }
 }

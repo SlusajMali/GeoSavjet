@@ -25,12 +25,12 @@ export interface CropMuniRow extends AreaSummaryRow {
   good_mean_score: number | null;
 }
 
-export type FactKind = "largest" | "score" | "share" | "north" | "coast";
+export type FactKind = "largest" | "score" | "share" | "north" | "coast" | "second";
 
 export interface CropFact {
   kind: FactKind;
   municipality: string;
-  /** largest/north/coast: hectares; score: mean score 0..100; share: percent of the municipality's land */
+  /** largest/north/coast/second: hectares; score: mean score 0..100; share: percent of the municipality's land */
   value: number;
 }
 
@@ -80,6 +80,7 @@ function top<T extends CropMuniRow>(rows: readonly T[], key: (r: T) => number): 
  * Up to five true statements per crop, in a fixed order: the largest suitable area, the best mean score of the good
  * land, the largest share of the municipality's land, and the largest area in the crop's own region (north for the
  * northern fruit, coast for the southern crops and vine) when that place is not already named by the largest-area fact.
+ * When all of these name one place (olive: Ulcinj), the second largest suitable area is added so GEO has two places.
  * Score, share and the regional fact need at least minHa of good land. Crops with no suitable land anywhere get an empty list.
  */
 export function cropFacts(
@@ -109,6 +110,10 @@ export function cropFacts(
     const set: readonly string[] = kind === "north" ? NORTH : COAST;
     const alt = top(big.filter((r) => set.includes(r.municipality)), (r) => ha(r.good_area_ha));
     if (alt && alt.municipality !== largest?.municipality) facts.push({ kind, municipality: alt.municipality, value: r2(ha(alt.good_area_ha)) });
+    if (new Set(facts.map((f) => f.municipality)).size === 1) {
+      const second = top(big.filter((r) => r.municipality !== largest!.municipality), (r) => ha(r.good_area_ha));
+      if (second) facts.push({ kind: "second", municipality: second.municipality, value: r2(ha(second.good_area_ha)) });
+    }
     out[crop] = facts;
   }
   return out;
@@ -160,6 +165,8 @@ export function factTip(crop: string, f: CropFact, name: string | undefined): st
       return `Na sjeveru je za ${acc} najviše pogodne površine ${loc}, oko ${fmtHa(f.value)} ha (procjena).`;
     case "coast":
       return `Na primorju je za ${acc} najviše pogodne površine ${loc}, oko ${fmtHa(f.value)} ha (procjena).`;
+    case "second":
+      return `Za ${acc} je druga po pogodnoj površini opština ${name ?? f.municipality}, oko ${fmtHa(f.value)} ha (procjena).`;
   }
 }
 
