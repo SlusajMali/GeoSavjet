@@ -11,7 +11,7 @@ body.eko{
 .panel.r{left:auto;right:56px}
 .panel h2{font-family:var(--font-head);font-weight:600;font-size:46px;line-height:1.08;letter-spacing:-.02em;font-variation-settings:"opsz" 72;margin-bottom:18px}
 .panel p{font-size:20px;line-height:1.5;font-weight:400}
-.panel .fact{margin-top:18px;font-size:15px;line-height:1.4;color:var(--moss)}
+.panel .fact{margin-top:18px;font-size:15px;line-height:1.4;color:#B7CBA3} /* lighter tint of --moss: 5.5:1 on --forest (--moss was 3.6:1) */
 .panel .fact b{color:var(--cream);font-weight:600}
 .sheet{position:absolute;right:56px;top:116px;width:560px;height:520px;background:var(--cream);color:var(--deep);padding:34px 36px}
 .sheet h2{font-family:var(--font-head);font-weight:600;font-size:24px;line-height:1.2;margin-bottom:6px}
