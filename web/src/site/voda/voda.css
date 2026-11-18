@@ -328,3 +328,20 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 
 /* long copy breaks without a lone last word where the browser supports it */
 .voda-page .empty-t,.voda-page .lead,.voda-page .plainlist li,.voda-page .fl li,.voda-page .ev-none,.voda-page .ev-src{text-wrap:pretty}
+
+/* two questions (2026-11-18): the satellite demo is off by default, so its controls, strip and legend are not shown */
+.ask{margin-top:10px;font-size:15px;line-height:1.35;font-weight:600;color:var(--v-pa-title)}
+.sat-sw{position:relative;flex:none;display:flex;align-items:center;gap:9px;padding-top:10px;padding-right:20px;font-size:12.5px;line-height:1.35;color:var(--w-off);cursor:pointer}
+.sat-sw input{position:absolute;opacity:0;width:20px;height:20px;margin:0}
+.sat-sw .box{flex:none;width:17px;height:17px;border:1.5px solid var(--w-off);border-radius:2px;transition:background-color .12s var(--ease-out)}
+.sat-sw input:checked+.box{background:var(--w-light);border-color:var(--w-light)}
+.sat-sw input:focus-visible+.box{outline:3px solid var(--ink);outline-offset:3px}
+.tabs[hidden],.lay[hidden],#q-place[hidden]{display:none}
+.stage:not(.sat-on){--sh:0px}
+.stage:not(.sat-on) .strip,.stage:not(.sat-on) .legend,.stage:not(.sat-on) .pb-ctl{display:none}
+.warn{color:var(--melon);font-weight:700}
+.hist{margin-top:8px;gap:8px}
+.hist li{font-size:14px;line-height:1.5}
+.hist .strip-d{display:inline-flex;margin-left:6px;vertical-align:middle}
+.beach-b{margin-top:10px}
+.stat .bd{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px}

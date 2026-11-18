@@ -8,7 +8,7 @@ import { MAP_TEXT } from "../../map/basemap";
 import { addBasemap, GROUND, SATELLITE_FIRST, type Basemap, type BasemapState } from "./basemap";
 import { waterSrc, type Body, type OccurrenceMeta } from "./data";
 import { STANDING_COLOUR, type Standing } from "./model";
-import { BATH_COLOUR, type OfficialPoint } from "./official";
+import { BATH_COLOUR, type OfficialPoint, type QPoint } from "./official";
 
 /** Palette of the water page: black, light blue, deep teal, cyan, off-white. Orange only marks the selection. */
 export const COLOUR = { night: "#02070A", night2: "#0B1822", land: GROUND, light: "#0099FF", teal: "#0A6BB5", cyan: "#66C2FF", off: "#FDFDFE", melon: "#FC734D", muted: "#B9C6CF" };
@@ -36,6 +36,7 @@ export interface MapHandlers {
   onBody(id: string): void;
   onRiver(name: string): void;
   onMuni(slug: string): void;
+  onPoint(kind: "kup" | "hid", id: string): void;
 }
 export interface BodyColour { standing: Standing; text: string }
 
@@ -248,6 +249,20 @@ export class WaterMap {
         "circle-stroke-width": ["match", ["get", "k"], "lab", 2.4, 1.2],
       },
     });
+    // the two questions: every beach (class ramp) and every ZHMS gauge (ring); the page switches one kind on at a time
+    m.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    m.addLayer({
+      id: "pts-kup", type: "circle", source: "pts", filter: ["==", ["get", "k"], "kup"],
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.5, 4.5, 10, 7, 13, 10], "circle-color": ["get", "c"], "circle-stroke-color": COLOUR.off, "circle-stroke-width": 1.4 },
+    });
+    m.addLayer({
+      id: "pts-hid", type: "circle", source: "pts", filter: ["==", ["get", "k"], "hid"], layout: { visibility: "none" },
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.5, 6, 10, 8, 13, 10], "circle-color": COLOUR.cyan, "circle-stroke-color": COLOUR.night, "circle-stroke-width": 2 },
+    });
+    m.addLayer({
+      id: "pts-sel", type: "circle", source: "pts", filter: ["==", ["get", "key"], ""],
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.5, 9, 10, 12, 13, 15], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": COLOUR.melon, "circle-stroke-width": 2.8 },
+    });
     m.addLayer({ id: "muni-dim", type: "fill", source: "muni", filter: ["==", ["get", "slug"], "~none~"], paint: { "fill-color": COLOUR.night, "fill-opacity": 0.72 } });
     m.addLayer({ id: "muni-line", type: "line", source: "muni", paint: { "line-color": COLOUR.light, "line-opacity": 0.45, "line-width": 1 } });
     m.addLayer({ id: "muni-focus", type: "line", source: "muni", filter: ["==", ["get", "slug"], ""], paint: { "line-color": COLOUR.cyan, "line-width": 2.4 } });
@@ -289,6 +304,8 @@ export class WaterMap {
       return m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: present })[0];
     };
     m.on("click", (e) => {
+      const pt = hit(e.point, ["pts-kup", "pts-hid"], 7);
+      if (pt) return this.h.onPoint(pt.properties?.k as "kup" | "hid", String(pt.properties?.id));
       const body = hit(e.point, ["mon-pt", "mon-fill"]);
       if (body) return this.h.onBody(String(body.properties?.id));
       const river = hit(e.point, ["rivers-mon", "rivers", "streams"], 6);
@@ -302,7 +319,7 @@ export class WaterMap {
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
-        const off = hit(e.point, ["off-pt"], 6);
+        const off = hit(e.point, ["pts-kup", "pts-hid", "off-pt"], 7);
         const body = off ? undefined : hit(e.point, ["mon-pt", "mon-fill"]);
         const other = body || off ? undefined : hit(e.point, ["rivers-mon", "rivers", "streams", "res-fill", "body-fill", "wet-fill"], 6);
         let text = "";
@@ -313,7 +330,7 @@ export class WaterMap {
           const p = other.properties ?? {};
           text = `${p.n ? p.n + ", " : "bez imena u OSM-u, "}${kind}`;
         }
-        m.getCanvas().style.cursor = body || (other && other.properties?.n) ? "pointer" : "";
+        m.getCanvas().style.cursor = off || body || (other && other.properties?.n) ? "pointer" : "";
         if (!text) { this.tip.hidden = true; return; }
         this.tip.hidden = false;
         this.tip.textContent = text;
@@ -339,6 +356,25 @@ export class WaterMap {
       type: "FeatureCollection",
       features: pts.map((p) => ({ type: "Feature", properties: { k: p.kind, tip: p.tip, c: p.kind === "kup" ? (p.cls ? BATH_COLOUR[p.cls] : "rgba(0,0,0,0)") : "" }, geometry: { type: "Point", coordinates: p.lonlat } })),
     });
+  }
+
+  /** All beaches and gauges of the two questions. */
+  setPoints(pts: QPoint[]) {
+    const src = this.map.getSource("pts") as GeoJSONSource | undefined;
+    src?.setData({
+      type: "FeatureCollection",
+      features: pts.map((p) => ({ type: "Feature", properties: { k: p.kind, id: p.id, key: `${p.kind}:${p.id}`, tip: p.tip, c: p.c || "rgba(0,0,0,0)" }, geometry: { type: "Point", coordinates: p.lonlat } })),
+    });
+  }
+  /** Show beaches or gauges. */
+  setMode(mode: "kup" | "hid") {
+    this.map.setLayoutProperty("pts-kup", "visibility", mode === "kup" ? "visible" : "none");
+    this.map.setLayoutProperty("pts-hid", "visibility", mode === "hid" ? "visible" : "none");
+  }
+  /** Ring round the chosen beach or gauge ("" clears it). */
+  selectPoint(key: string, lonlat?: [number, number]) {
+    this.map.setFilter("pts-sel", ["==", ["get", "key"], key] as never);
+    if (lonlat) this.map.flyTo({ center: lonlat, zoom: Math.max(this.map.getZoom(), 10.5), duration: reduced() ? 0 : 900, essential: false });
   }
 
   setBodyColours(c: Map<string, BodyColour>) {

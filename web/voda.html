@@ -10,11 +10,11 @@
 <meta name="theme-color" content="#02070A">
 <meta property="og:title" content="Monitoring kvaliteta vode, GeoSavjet">
 <meta property="og:type" content="website">
-<meta property="og:description" content="Jezera, rijeke i more uz primorske opštine Crne Gore na jednoj karti, s mjesečnim satelitskim pokazateljem od 2019. godine, poređenim samo s istorijom iste vode, i jasnom granicom onoga što satelit ne vidi.">
+<meta property="og:description" content="Dva pitanja o vodi u Crnoj Gori: je li kupalište ispitano i kakva je službena ocjena, i koliki je vodostaj sada. Samo službeni podaci, uz jasno označen satelitski demo.">
 <title>GeoSavjet</title>
 <meta property="og:image" content="https://geosavjet.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Planeta Zemlja iz orbite i naslov: A đe raste najbolje?"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Monitoring kvaliteta vode, GeoSavjet"><meta name="twitter:image" content="https://geosavjet.pages.dev/og.png">
 
-<meta name="description" content="Jezera, rijeke i more uz primorske opštine Crne Gore na jednoj karti, s mjesečnim satelitskim pokazateljem od 2019. godine, poređenim samo s istorijom iste vode, i jasnom granicom onoga što satelit ne vidi.">
+<meta name="description" content="Dva pitanja o vodi u Crnoj Gori: je li kupalište ispitano i kakva je službena ocjena, i koliki je vodostaj sada. Samo službeni podaci, uz jasno označen satelitski demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -30,18 +30,20 @@
 
       <!-- floating notched title block -->
       <section class="pa" aria-labelledby="h1">
-        <h1 id="h1">Voda Crne Gore,<br><span class="bl">mjesec po mjesec</span></h1>
-        <div class="seg kinds" id="kinds" role="radiogroup" aria-label="Vrsta vode"></div>
+        <h1 id="h1">Voda Crne Gore,<br><span class="bl">dva pitanja</span></h1>
+        <div class="seg kinds" id="kinds" role="radiogroup" aria-label="Pitanje"></div>
+        <p class="ask" id="ask"></p>
         <div class="two-f">
           <div><label class="gl" for="sel-muni">Opština</label><select id="sel-muni"></select></div>
           <div><label class="gl" for="q">Traži</label>
-            <div class="qrow"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Morača, Budva..."><button type="button" id="q-place" class="mini" title="Traži mjesto u OpenStreetMap-u preko Photona">Mjesto</button></div></div>
+            <div class="qrow"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ime kupališta ili opštine"><button type="button" id="q-place" class="mini" title="Traži mjesto u OpenStreetMap-u preko Photona" hidden>Mjesto</button></div></div>
         </div>
       </section>
 
       <!-- slanted status block -->
       <section class="pb" id="pb" aria-label="Stanje izabrane vode">
-        <div class="tabs" id="tabs" role="tablist" aria-label="Prikaz"></div>
+        <label class="sat-sw"><input type="checkbox" id="sat-on"><span class="box" aria-hidden="true"></span><span>Demo: procjena sa satelita, bez mjerenja na terenu</span></label>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Prikaz" hidden></div>
         <div class="pb-ctl">
           <div class="seg metrics" id="metrics" role="radiogroup" aria-label="Pokazatelj"></div>
           <div class="mrow">
@@ -74,7 +76,7 @@
         <button type="button" id="z-out" aria-label="Odzumiraj">&minus;</button>
         <button type="button" id="z-all" class="wide">Cijela zemlja</button>
         <button type="button" id="sat" class="wide" aria-pressed="false">Satelitska podloga</button>
-        <details class="lay" id="lay"><summary>Slojevi</summary><ul class="layers" id="layers"></ul></details>
+        <details class="lay" id="lay" hidden><summary>Slojevi</summary><ul class="layers" id="layers"></ul></details>
       </div>
       <p class="attr mono" id="attr"></p>
     </div>

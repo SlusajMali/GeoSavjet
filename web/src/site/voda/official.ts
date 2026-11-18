@@ -6,7 +6,7 @@
 // are never used. Live sources go through our Pages Functions (/kupalista, /hidro); when they fail, the page uses the static
 // snapshots in public/data/water and says how old they are.
 import {
-  BATHING_CLASS, beachHistory, classWord, dmy, fmtLab, hydroSummary, labSitesFor, LAB_ORDER, localNowMs, newSince, seasonState, tally, zhmsTime,
+  BATHING_CLASS, beachHistory, beachSummary, classWord, dmy, fmtLab, hydroSummary, labSitesFor, LAB_ORDER, localNowMs, newSince, seasonState, tally, zhmsTime,
   type BathingDetailFile, type BathingFile, type HydroSeries, type HydroSnapshot, type LabFile, type LabSite, type Links, type Pt, type Round, type RoundResult, type Sample,
 } from "../../analysis/waterlive";
 import { bacteriaHtml } from "./bacteria";
@@ -67,6 +67,8 @@ type ProxyAnswer<T> = { ok: true; fetched: string; data: T } | { ok: false; why:
 
 export interface Origin { live: boolean; when: string }
 export interface OfficialPoint { kind: "lab" | "hidro" | "kup"; lonlat: [number, number]; tip: string; cls?: number }
+/** A point of the two questions: a beach (id = Morsko dobro id) or a ZHMS gauge (id = station code). c = fill colour. */
+export interface QPoint { kind: "kup" | "hid"; id: string; lonlat: [number, number]; tip: string; c: string }
 
 export class Official {
   lab: LabFile | null = null;
@@ -177,6 +179,80 @@ export class Official {
       }
     }
     return out;
+  }
+
+  // ------------------------------------------------------------ the two questions (beach class, gauge level)
+  /** Every beach (newest official class as colour) and every ZHMS gauge, for the map. */
+  async questionPoints(): Promise<QPoint[]> {
+    const b = await this.loadBathing();
+    const out: QPoint[] = [];
+    const today = todayIso();
+    for (const x of b?.beaches ?? []) {
+      if (!okLonLat(x.c)) continue;
+      const l = beachSummary(b!, x.id, today).latest;
+      out.push({ kind: "kup", id: String(x.id), lonlat: x.c, c: l ? BATH_COLOUR[l.cls] ?? "rgba(0,0,0,0)" : "rgba(0,0,0,0)", tip: `${x.name || "kupalište"}: ${l ? `${clsName(l.cls)}, ${dmy(l.date)}` : "nema objavljenog rezultata"} (Morsko dobro)` });
+    }
+    for (const [code, st] of Object.entries(this.links?.stations ?? {})) if (okLonLat(st.lonlat)) out.push({ kind: "hid", id: code, lonlat: st.lonlat, c: "", tip: `${st.name}, ${st.water} (ZHMS vodomjerna stanica)` });
+    return out;
+  }
+
+  /** Newest sampling round of the whole coast and the state of the season (start screen of question 1). */
+  async bathingOverview(): Promise<string> {
+    const b = await this.loadBathing();
+    if (!b) return `<p class="ev-none">Rezultati ispitivanja kupališta se nisu učitali (Morsko dobro). Pokušajte kasnije.</p>`;
+    const nr = newestRound(b);
+    if (!nr) return `<p class="ev-none">Morsko dobro još nije objavilo nijedno ispitivanje u podacima koje imamo.</p>`;
+    const yr = b.years[String(nr.y)];
+    const round = (yr.rounds ?? []).find((r) => r.rb === nr.rb);
+    const t = tally(nr.res);
+    const counts = [1, 2, 3, 4].filter((c) => t[c]).map((c) => `${clsName(c)}: ${t[c]}`).join(", ");
+    const st = seasonState(yr.rounds ?? [], nr.y, todayIso());
+    const season = st.ended ? `Sezona uzorkovanja ${nr.y}. je završena, sljedeća obično počinje krajem maja ili početkom juna. Prikazani su posljednji rezultati.` : "Sezona uzorkovanja traje, Morsko dobro uzorkuje otprilike svakih 15 dana.";
+    return `<p class="ov">Posljednje ispitivanje, ${nr.rb}. u ${nr.y}.${round ? ` (${dmy(round.from)} do ${dmy(round.to)})` : ""}: ${counts || "nema rezultata"}.</p><p class="season">${season}</p>`;
+  }
+
+  /** Card of one beach: newest official class, sampling date, season history. Nothing beyond what Morsko dobro published. */
+  async beachCard(id: number): Promise<string> {
+    const b = await this.loadBathing();
+    if (!b) return `<p class="ev-none">Rezultati ispitivanja kupališta se nisu učitali (Morsko dobro). Pokušajte kasnije.</p>`;
+    const x = b.beaches.find((v) => v.id === id);
+    if (!x) return `<p class="ev-none">Ovo kupalište nije u našim podacima.</p>`;
+    const today = todayIso();
+    const s = beachSummary(b, id, today);
+    const nr = newestRound(b);
+    const st = nr ? seasonState(b.years[String(nr.y)].rounds ?? [], nr.y, today) : null;
+    let head = `<p class="stat">Za ovo kupalište Morsko dobro nije objavilo nijedan rezultat u podacima koje imamo (od 2020. godine).</p>`;
+    let note = "";
+    if (s.latest) {
+      head = `<p class="stat"><i class="bd" style="background:${clsColour(s.latest.cls)}"></i><b>${esc(clsName(s.latest.cls))}</b>, uzorkovano ${dmy(s.latest.date)}${s.ageDays !== null ? `, prije ${s.ageDays} ${s.ageDays === 1 ? "dan" : "dana"}` : ""}.</p>`;
+      if (st?.ended) note = `Sezona ispitivanja ${st.year}. je završena${st.last ? ` (posljednje ispitivanje ${dmy(st.last.to)})` : ""}; sljedeća obično počinje krajem maja ili početkom juna. Ovo je posljednji rezultat.`;
+      else if (s.ageDays !== null && s.ageDays > 20) note = `Sezona traje, a posljednji rezultat ovog kupališta je star ${s.ageDays} dana; noviji još nije u podacima koje prikazujemo.`;
+      else if (st?.nextEstimate) note = `Sljedeće ispitivanje se očekuje oko ${dmy(st.nextEstimate)} ${chip("procjena", "est")}.`;
+    }
+    const seasons = s.seasons.map((y) => `<li><b>${y.year}.</b> ${y.cls !== null ? `ocjena za sezonu: ${esc(clsName(y.cls))}` : "ocjena za sezonu nije objavljena"}, ${y.results.length} ${y.results.length === 1 ? "ispitivanje" : "ispitivanja"} <span class="strip-d" aria-hidden="true">${y.results.map((r) => `<i class="bd" style="background:${clsColour(r.cls)}" title="${dmy(r.date)}: ${clsName(r.cls)}"></i>`).join("")}</span></li>`).join("");
+    const o = this.bathingOrigin;
+    return `<header class="bh"><div><h2 class="bt">${esc(x.name || "Kupalište bez imena")}</h2><p class="bm mono">kupalište · ${esc(x.muni)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      <section class="ev ev-lab" aria-label="Ocjena kupališta"><h3 class="ev-h">Službena ocjena ${chip("stvarni podaci")}</h3>
+      ${head}${note ? `<p class="season">${note}</p>` : ""}
+      <p class="fixed">Ocjena važi za to kupalište i taj dan uzorkovanja. Ne tvrdimo ništa osim službene ocjene.</p>
+      ${seasons ? `<h4>Zadnje sezone</h4><ul class="plainlist hist">${seasons}</ul>` : ""}
+      ${s.latest ? `<button type="button" class="mini beach-b" data-beach="${id}" aria-expanded="false">Detalji uzoraka</button><div class="beach-d" id="bd-${id}" hidden></div>` : ""}
+      <p class="ev-src">Izvor: <a class="u" href="${esc(b.source?.url ?? "https://monitoring.morskodobro.me")}" target="_blank" rel="noopener">JP Morsko dobro</a> (laboratorija Instituta za biologiju mora Kotor), ocjena po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19), ${esc(b.source?.permission ?? "")}. ${o ? (o.live ? `Provjereno uživo ${dmy(o.when)}.` : `Snimak podataka od ${dmy(o.when)}${ageNote(o.when)}; uživo provjera trenutno ne radi.`) : ""}</p></section>`;
+  }
+
+  /** Card of one ZHMS gauge: current level and temperature (filled by fillHydro). `labHtml` = optional yearly lab block, shown collapsed. */
+  gaugeCard(code: string, labHtml = ""): string {
+    const st = this.links?.stations[code];
+    return `<header class="bh"><div><h2 class="bt">${esc(st?.name ?? code)}</h2><p class="bm mono">vodomjerna stanica · ${esc(st?.water ?? "")}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
+      <section class="ev ev-live" aria-label="Vodostaj"><h3 class="ev-h">Vodostaj sada ${chip("operativni, nekontrolisani podaci ZHMS", "live")}</h3>
+      <ul class="hydro"><li class="hst" data-st="${esc(code)}"><span class="hv">Učitavamo...</span></li></ul>
+      <p class="ev-src">Izvor: <a class="u" href="https://www.meteo.co.me/page.php?id=79" target="_blank" rel="noopener">ZHMS, automatske hidrološke stanice</a>, uz saglasnost ZHMS. ZHMS kaže: „Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti.“ Vodostaj je visina vode na vodomjeru u odnosu na njegovu nulu, nije dubina ni protok.</p></section>
+      ${labHtml ? `<details class="more"><summary>Godišnja laboratorijska ocjena ZHMS, detalji</summary>${labHtml}</details>` : ""}`;
+  }
+
+  /** Body ids whose links list this gauge (for the collapsed lab block). */
+  bodiesOfGauge(code: string): string[] {
+    return Object.entries(this.links?.bodies ?? {}).filter(([, v]) => v.hydro?.includes(code)).map(([id]) => id);
   }
 
   // ------------------------------------------------------------ "new since your last visit"
@@ -366,7 +442,7 @@ export class Official {
       const age = (ref - readMs) / 3_600_000;
       const ageTxt = age > 48 ? `${Math.round(age / 24)} dana` : `${Math.max(0, Math.round(age))} h`;
       const vsTxt = lv ? (lv.vs === "iznad" ? `više od svih očitavanja ${lastDays(lv.days)}` : lv.vs === "ispod" ? `niže od svih očitavanja ${lastDays(lv.days)}` : `unutar raspona ${lastDays(lv.days)} (${Math.round(lv.min)} do ${Math.round(lv.max)} cm)`) : "";
-      out.innerHTML = `${lv ? `vodostaj <b>${Math.round(lv.now[1])} cm</b>, ${vsTxt}` : `<span class="na">vodostaj nije dostupan</span>`}${tv ? `; temperatura vode <b>${comma(tv[1])} °C</b>` : "; ova stanica ne mjeri temperaturu vode"}
+      out.innerHTML = `${!r.origin.live ? `<b class="warn">Nije uživo: prikazan je naš snimak od ${dmy(r.origin.when)}${ageNote(r.origin.when)}.</b> ` : age > 6 ? `<b class="warn">Zadnje očitavanje je staro ${ageTxt}, stanica možda kasni ili ne radi.</b> ` : ""}${lv ? `vodostaj <b>${Math.round(lv.now[1])} cm</b>, ${vsTxt}` : `<span class="na">vodostaj nije dostupan</span>`}${tv ? `; temperatura vode <b>${comma(tv[1])} °C</b>` : "; ova stanica ne mjeri temperaturu vode"}
         <span class="when">očitano ${zhmsTime(readMs)}${age > 6 ? `; stanica tada već ${ageTxt} nije slala novo očitavanje, možda kasni ili ne radi` : ""}${r.origin.live ? "" : `; nije dostupno uživo, prikazan naš snimak od ${dmy(r.origin.when)}${ageNote(r.origin.when)}`}</span>
         ${lv && V.length > 2 ? levelSpark(V, lv.now) : ""}`;
     }
