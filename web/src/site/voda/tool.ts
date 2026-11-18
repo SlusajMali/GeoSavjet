@@ -1,6 +1,10 @@
-// The Voda tool: one map of all monitored waters (lakes, river stretches, the sea off six coastal municipalities) plus every named
-// river of OpenStreetMap, a month slider, the status of the chosen water against its OWN history, a municipality level, free web
-// APIs as context and a small "Javi opažanje" demo block. Everything is computed here in the browser from public/data/water.
+// The Voda tool: one map, one panel, two honest questions (2026-11-18).
+//   1. "Je li kupalište ispitano i kakva je ocjena?"  every beach, newest official Morsko dobro class, date, season history
+//   2. "Vodostaj sada?"                                every ZHMS gauge, current level and temperature with time
+// The Sentinel-2 monitoring of lakes, rivers and sea (monthly status against own history, chart, tiles, layers) stays in this file
+// behind one toggle that is off by default and labelled "demo: procjena sa satelita, bez mjerenja na terenu". The "Javi opažanje" tab
+// and the plain list tab are hidden, not removed (reachable only through the ?tab= test hook).
+import { beachSummary, BATHING_CLASS } from "../../analysis/waterlive";
 import { statusAt, type BodyType, type Metric, type Status } from "../../analysis/waterstatus";
 import { CONFIDENCE_LABEL, DISCLAIMER, METRIC_NOTE, cannotSee, confidenceText, danaVedrih, runText, statusHeadline } from "../../explain/waterbody";
 import { namedWater, rainMonth, rainRecent, searchPlace, seaNow, SEA_POINTS, type ApiResult, type OsmWater, type Place } from "./api";
@@ -10,7 +14,7 @@ import { loadWater, type Body, type RiverEntry, type WaterData } from "./data";
 import { CATEGORIES, exportText, loadObservations, mailtoHref, makeObservation, saveObservations, type CategoryId } from "./feedback";
 import { bboxOf, FIRST_PAD, MNE_ARR, WaterMap, type BodyColour, type LayerKey } from "./map";
 import { METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthLoc, monthsOf, plural, type Reading, type Standing } from "./model";
-import { Official } from "./official";
+import { BATH_COLOUR, Official, type QPoint } from "./official";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -18,13 +22,18 @@ const comma = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
 
 type Kind = "all" | BodyType;
 type Tab = "stanje" | "spisak" | "ne-vidi" | "javi";
+type Mode = "kup" | "hid";
+const MODES: { id: Mode; label: string; ask: string; ph: string }[] = [
+  { id: "kup", label: "Kupališta", ask: "Je li kupalište ispitano i kakva je ocjena?", ph: "Ime kupališta ili opštine" },
+  { id: "hid", label: "Vodostaj", ask: "Kolik je vodostaj sada?", ph: "Ime stanice ili vode" },
+];
 const KINDS: { id: Kind; label: string }[] = [{ id: "all", label: "Sve" }, { id: "lake", label: "Jezera" }, { id: "river", label: "Rijeke" }, { id: "sea", label: "More" }];
 const TABS: { id: Tab; label: string }[] = [{ id: "stanje", label: "Stanje" }, { id: "spisak", label: "Spisak i mjesta" }, { id: "ne-vidi", label: "Šta satelit ne vidi" }, { id: "javi", label: "Javi opažanje" }];
 
 interface LayerDef { key: LayerKey; label: string; chip: "real" | "est"; chipText: string; note: string; on: boolean }
 const LAYERS: LayerDef[] = [
-  { key: "monitored", label: "Praćene vode", chip: "est", chipText: "procjena, demo", note: "Sentinel-2, bez mjerenja na terenu, boja prati izabrani pokazatelj", on: true },
-  { key: "occurrence", label: "Koliko je dugo voda tu", chip: "real", chipText: "stvarni podaci", note: "JRC, Landsat 1984 do 2021, ne današnje stanje", on: true },
+  { key: "monitored", label: "Praćene vode", chip: "est", chipText: "procjena, demo", note: "Sentinel-2, bez mjerenja na terenu, boja prati izabrani pokazatelj", on: false },
+  { key: "occurrence", label: "Koliko je dugo voda tu", chip: "real", chipText: "stvarni podaci", note: "JRC, Landsat 1984 do 2021, ne današnje stanje", on: false },
   { key: "rivers", label: "Rijeke", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
   { key: "streams", label: "Potoci", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, od većeg zuma", on: false },
   { key: "bodies", label: "Jezera i bare", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
@@ -34,6 +43,12 @@ const LAYERS: LayerDef[] = [
 ];
 
 interface State {
+  mode: Mode;
+  /** chosen beach (Morsko dobro id) or gauge (ZHMS code), "" = none */
+  kup: string;
+  hid: string;
+  /** the satellite demo toggle */
+  sat: boolean;
   metric: Metric;
   month: string;
   muni: string;
@@ -72,7 +87,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const muniList = [...muniName.entries()].sort((a, b) => a[1].localeCompare(b[1], "bs"));
   const bodyOf = (id: string) => bodies.find((b) => b.id === id);
   const bodyOfRiver = (name: string) => bodies.find((b) => b.type === "river" && b.river === name);
-  const st: State = { metric: "ndci", month: last, muni: "", kind: "all", body: "", river: "", tab: "stanje", range: "36", q: "" };
+  const st: State = { mode: "kup", kup: "", hid: "", sat: false, metric: "ndci", month: last, muni: "", kind: "all", body: "", river: "", tab: "stanje", range: "36", q: "" };
   const metricsFor = (b?: Body): Metric[] => (b && b.type !== "lake" ? ["ndci", "red"] : ["ndci", "red", "ext"]);
   const hasExt = bodies.some((b) => b.type === "lake");
 
@@ -99,9 +114,11 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     onBody: (id) => setBody(id, true),
     onRiver: (n) => setRiver(n),
     onMuni: (s) => setMuni(s),
+    onPoint: (k, id) => setPoint(k, id, false),
   }, (s) => { basemapState = s; drawAttr(); });
 
-  $("#kinds").innerHTML = KINDS.map((k) => `<button type="button" role="radio" class="seg-b" data-kind="${k.id}" aria-checked="${k.id === st.kind}">${k.label}</button>`).join("");
+  $("#kinds").innerHTML = MODES.map((k) => `<button type="button" role="radio" class="seg-b" data-mode="${k.id}" aria-checked="${k.id === st.mode}">${k.label}</button>`).join("");
+  $("#ask").textContent = MODES[0].ask;
   $("#sel-muni").innerHTML = `<option value="">Cijela Crna Gora</option>` + muniList.map(([s, n]) => `<option value="${s}">${esc(n)}</option>`).join("");
   $("#layers").innerHTML = LAYERS.map((l) => `<li><label class="sw"><input type="checkbox" data-layer="${l.key}"${l.on ? " checked" : ""}><span class="box" aria-hidden="true"></span><span class="sw-t"><b>${l.label}</b><i>${l.note}</i></span><span class="chip sm ${l.chip}">${l.chipText}</span></label></li>`).join("");
   $("#legend-sw").innerHTML = STANDING_ORDER.map((s) => `<li><span class="lg-box" style="background:${STANDING_COLOUR[s]}"></span><span data-lg="${s}"></span></li>`).join("") + `<li><span class="lg-box none"></span><span>nema vrijednosti ili poređenja</span></li>`;
@@ -246,8 +263,9 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       <div class="ctx" id="ctx"><p>Učitavamo padavine...</p></div>`;
   };
 
+  const labDetails = (b: Body) => `<details class="more"><summary>Laboratorijski nalazi, detalji</summary>${official.labBlock(b.id, b.type, b.label)}</details>`;
   const pendingHtml = (b: Body) => `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
-      ${official.labBlock(b.id, b.type, b.label)}
+      ${labDetails(b)}
       ${official.liveBlock(b.id, b.type)}
       <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</h3>
       <p class="stat">Za ovu vodu još nema satelitske serije.</p>
@@ -262,7 +280,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const size = type === "river" ? `${comma(b.length_km ?? 0)} km toka u OSM-u` : type === "sea" ? `obalna linija ${comma(b.coast_km ?? 0)} km` : `${comma(b.area_km2, b.area_km2 < 1 ? 2 : 1)} km²`;
     const caution = confidenceText(type, s).split("Razlog za oprez: ")[1];
     return `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)} · ${size}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
-      ${official.labBlock(b.id, b.type, b.label)}
+      ${labDetails(b)}
       ${official.liveBlock(b.id, b.type)}
       <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</h3>
       <p class="stat">${esc(statusHeadline(type === "sea" ? "ovo more" : type === "river" ? "ovu rijeku" : "ovo jezero", st.metric, s))}</p>
@@ -327,19 +345,96 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (st.tab === "spisak") { host.innerHTML = `<div id="list"></div>`; drawListInner(); return; }
     if (st.tab === "ne-vidi") { host.innerHTML = neVidiHtml(b); return; }
     if (st.tab === "javi") { host.innerHTML = javiHtml(b); return; }
+    if (st.kup) { void showBeach(host, st.kup); return; }
+    if (st.hid) { showGauge(host, st.hid); return; }
+    if (!b && !st.river && !st.sat) { host.innerHTML = askHtml(); void fillAsk(host); return; }
     host.innerHTML = b ? bodyHtml(b) : st.river ? osmRiverHtml(st.river) : overviewHtml();
     if (b && !b.pending) drawChart(b);
     if (b) fillOfficial(b, host);
     const c = b ? { lon: b.centre[0], lat: b.centre[1], sea: b.type === "sea", id: b.id } : st.river ? riverCentre(st.river) : null;
     if (c) void loadContext(c);
   };
+  // ---- the two questions
+  let pts = new Map<string, QPoint>();
+  const clsLabel = (c: number) => BATHING_CLASS[c] ?? "nepoznata ocjena";
+  const askHtml = () => st.mode === "kup"
+    ? `<p class="empty-t"><b>${MODES[0].ask}</b> Izaberite kupalište na karti ili ukucajte njegovo ime. Pokazujemo samo službenu ocjenu JP Morsko dobro i datum uzorkovanja ${real("stvarni podaci")}.</p><div id="ask-sum"><p class="ev-wait">Učitavamo...</p></div><div id="ask-list"></div>`
+    : `<p class="empty-t"><b>${MODES[1].ask}</b> Izaberite stanicu na karti ili u spisku. Pokazujemo zadnje očitanje ZHMS-a i njegovo vrijeme ${real("operativni, nekontrolisani podaci ZHMS", "live")}.</p><div id="ask-list"></div>`;
+  const fillAsk = async (host: HTMLElement) => {
+    const q = st.q.trim().toLowerCase();
+    const list = host.querySelector<HTMLElement>("#ask-list")!;
+    if (st.mode === "hid") {
+      const rows = Object.entries(official.links?.stations ?? {})
+        .filter(([, s]) => !q || s.name.toLowerCase().includes(q) || s.water.toLowerCase().includes(q))
+        .sort((a, b) => a[1].water.localeCompare(b[1].water, "bs") || a[1].name.localeCompare(b[1].name, "bs"));
+      list.innerHTML = rows.map(([c, s]) => `<button type="button" class="row osm" data-pt="hid:${esc(c)}"><span class="lg-box none"></span><b>${esc(s.name)}</b><i>${esc(s.water)}</i></button>`).join("") || `<p class="note">Nema stanice za ovaj upit.</p>`;
+      return;
+    }
+    const sum = host.querySelector<HTMLElement>("#ask-sum")!;
+    const html = await official.bathingOverview();
+    if (!host.isConnected) return;
+    sum.innerHTML = html;
+    const bath = await official.loadBathing();
+    if (!bath || !host.isConnected) return;
+    if (q.length < 2) { list.innerHTML = `<p class="note">Ukucajte barem dva slova imena kupališta ili opštine.</p>`; return; }
+    const today = new Date().toISOString().slice(0, 10);
+    const hits = bath.beaches.filter((x) => `${x.name} ${x.muni} ${x.plaza ?? ""}`.toLowerCase().includes(q)).sort((a, b) => a.muni.localeCompare(b.muni, "bs") || a.name.localeCompare(b.name, "bs"));
+    list.innerHTML = hits.slice(0, 15).map((x) => {
+      const l = beachSummary(bath, x.id, today).latest;
+      return `<button type="button" class="row osm" data-pt="kup:${x.id}"><span class="lg-box${l ? "" : " none"}" style="background:${l ? BATH_COLOUR[l.cls] : "transparent"}"></span><b>${esc(x.name || "kupalište bez imena")}</b><i>${esc(x.muni)}, ${l ? `${esc(clsLabel(l.cls))}, ${l.date.slice(8, 10)}. ${Number(l.date.slice(5, 7))}. ${l.date.slice(0, 4)}.` : "nema objavljenog rezultata"}</i></button>`;
+    }).join("") + (hits.length > 15 ? `<p class="note">Još ${hits.length - 15}, suzite pretragu.</p>` : "") || `<p class="note">Nema kupališta za ovaj upit.</p>`;
+  };
+  const showBeach = async (host: HTMLElement, id: string) => {
+    host.innerHTML = `<p class="ev-wait">Učitavamo ocjenu kupališta...</p>`;
+    const html = await official.beachCard(Number(id));
+    if (st.kup === id && host.isConnected) host.innerHTML = html;
+  };
+  const showGauge = (host: HTMLElement, code: string) => {
+    const bid = official.bodiesOfGauge(code)[0];
+    const bd = bid ? bodyOf(bid) : undefined;
+    host.innerHTML = official.gaugeCard(code, bd ? official.labBlock(bd.id, bd.type, bd.label) : "");
+    void official.fillHydro(host);
+  };
+  function setPoint(kind: Mode, id: string, fly: boolean) {
+    if (st.mode !== kind) setMode(kind);
+    st.kup = kind === "kup" ? id : "";
+    st.hid = kind === "hid" ? id : "";
+    if (id) { st.body = ""; st.river = ""; map.selectBody(""); map.selectRiver("", undefined); map.setOfficial([]); }
+    const p = pts.get(`${kind}:${id}`);
+    map.selectPoint(id ? `${kind}:${id}` : "", id && fly ? p?.lonlat : undefined);
+    if (p) { const [x, y] = map.clientPoint(p.lonlat[0], p.lonlat[1]); ripple(x, y, 1.2); }
+    drawDetail();
+    if (id && innerWidth <= 1000) setTimeout(() => ($("#pb") as HTMLElement).scrollIntoView({ block: "start", behavior: "smooth" }), 300);
+  }
+  function setMode(m: Mode) {
+    st.mode = m;
+    st.kup = ""; st.hid = "";
+    document.querySelectorAll<HTMLElement>("[data-mode]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === m)));
+    const def = MODES.find((x) => x.id === m)!;
+    $("#ask").textContent = def.ask;
+    $<HTMLInputElement>("#q").placeholder = def.ph;
+    map.setMode(m);
+    map.selectPoint("");
+    drawDetail();
+  }
+  function setSat(on: boolean) {
+    st.sat = on;
+    $("#stage").classList.toggle("sat-on", on);
+    $<HTMLInputElement>("#sat-on").checked = on;
+    map.setVisible("monitored", on);
+    const box = document.querySelector<HTMLInputElement>('[data-layer="monitored"]');
+    if (box) box.checked = on;
+    if (!on && st.body) setBody("", false);
+    else { refresh(); if (on) shell.watch(document); }
+  }
+
   const riverCentre = (name: string) => {
     const r = index.rivers.find((x) => x.n === name)!;
     return { lon: (r.bb[0] + r.bb[2]) / 2, lat: (r.bb[1] + r.bb[3]) / 2, sea: false, id: name };
   };
 
   /** async parts of the Laboratorija and Uživo blocks, plus the official points on the map */
-  const drawOfficialPoints = (b: Body | undefined) => map.setOfficial(b ? official.points(b.id) : []);
+  const drawOfficialPoints = (b: Body | undefined) => map.setOfficial(b ? official.points(b.id).filter((p) => p.kind === "lab") : []);
   const fillOfficial = (b: Body, host: HTMLElement) => {
     void official.fillHydro(host);
     const bath = host.querySelector<HTMLElement>("#bath");
@@ -433,6 +528,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (id && st.muni && !bodyOf(id)!.m.includes(st.muni)) setMuni("");
     st.body = id;
     st.river = "";
+    if (id || st.kup || st.hid) { st.kup = ""; st.hid = ""; map.selectPoint(""); }
     st.range = "36";
     hoverRead = null;
     const b = id ? bodyOf(id) : undefined;
@@ -448,6 +544,12 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     }
   }
   function setRiver(name: string, fit = true) {
+    if (!st.sat && name) {
+      // without the satellite demo a river means its ZHMS gauge, if it has one
+      const g = Object.entries(official.links?.stations ?? {}).find(([, s]) => s.water === name);
+      if (g) setPoint("hid", g[0], true);
+      return;
+    }
     const mon = bodyOfRiver(name);
     if (mon) { setBody(mon.id, true); return; }
     st.river = name;
@@ -459,12 +561,13 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   function setTab(t: Tab) { st.tab = t; drawDetail(); }
 
   // ---------------------------------------------------------------- wiring
-  $("#kinds").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-kind]"); if (b) setKind(b.dataset.kind as Kind); });
+  $("#kinds").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-mode]"); if (b) setMode(b.dataset.mode as Mode); });
+  $("#sat-on").addEventListener("change", (e) => setSat((e.target as HTMLInputElement).checked));
   $("#metrics").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-metric]"); if (b && !b.disabled) setMetric(b.dataset.metric as Metric); });
   $("#tabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) setTab(b.dataset.tab as Tab); });
   // arrow keys inside the tab list and the two option groups (ARIA tabs and radio pattern); the groups are redrawn on change, so the
   // new button is looked up again by its data attribute
-  const arrows = (root: HTMLElement, attr: "tab" | "kind" | "metric") => root.addEventListener("keydown", (e) => {
+  const arrows = (root: HTMLElement, attr: "tab" | "mode" | "metric") => root.addEventListener("keydown", (e) => {
     const k = e.key;
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(k)) return;
     const items = [...root.querySelectorAll<HTMLButtonElement>(`[data-${attr}]`)].filter((b) => !b.disabled);
@@ -477,7 +580,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     root.querySelector<HTMLElement>(`[data-${attr}="${v}"]`)?.focus();
   });
   arrows($("#tabs"), "tab");
-  arrows($("#kinds"), "kind");
+  arrows($("#kinds"), "mode");
   arrows($("#metrics"), "metric");
   slider.addEventListener("input", () => setMonth(months[Number(slider.value)]));
   $("#m-prev").addEventListener("click", () => setMonth(months[Math.max(0, months.indexOf(st.month) - 1)]));
@@ -498,7 +601,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   });
   const q = $<HTMLInputElement>("#q");
   let qTimer = 0;
-  q.addEventListener("input", () => { clearTimeout(qTimer); qTimer = window.setTimeout(() => { st.q = q.value; osmShown = 80; placeRes = null; drawTiles(); if (st.tab === "spisak") drawListInner(); }, 140); });
+  q.addEventListener("input", () => { clearTimeout(qTimer); qTimer = window.setTimeout(() => { st.q = q.value; osmShown = 80; placeRes = null; drawTiles(); if (st.tab === "spisak") drawListInner(); if (st.tab === "stanje" && !st.body && !st.river && !st.kup && !st.hid) drawDetail(); }, 140); });
   const searchPlaces = async () => {
     const text = q.value.trim();
     if (text.length < 3) return;
@@ -514,7 +617,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   $("#tiles").addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>("[data-body]"); if (t) setBody(t.dataset.body!, true); });
   $("#detail").addEventListener("click", async (e) => {
     const t = e.target as HTMLElement;
-    const row = t.closest<HTMLElement>("[data-body],[data-river],[data-place],[data-live]");
+    const row = t.closest<HTMLElement>("[data-pt],[data-body],[data-river],[data-place],[data-live]");
     if (t.closest("#more-osm")) { osmShown += 120; drawList(); return; }
     if (t.closest("#load-live") && st.muni) {
       const slug = st.muni;
@@ -526,7 +629,8 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       return;
     }
     if (!row) return;
-    if (row.dataset.body) setBody(row.dataset.body, true);
+    if (row.dataset.pt) { const [k, ...id] = row.dataset.pt.split(":"); setPoint(k as Mode, id.join(":"), true); }
+    else if (row.dataset.body) setBody(row.dataset.body, true);
     else if (row.dataset.river) setRiver(row.dataset.river);
     else if (row.dataset.place && placeRes && placeRes.res !== "loading" && placeRes.res.ok) { const p = placeRes.res.data[Number(row.dataset.place)]; map.flyToPoint(p.lon, p.lat, p.name); }
     else if (row.dataset.live && live && live.res !== "loading" && live.res.ok) {
@@ -588,6 +692,15 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   shell.watch(document);
   // test hook for screenshots: ?muni=budva&body=m_budva&metric=ndci&month=2026-08&tab=javi&kind=sea&sat=1
   const qp = new URLSearchParams(location.search);
+  if (qp.get("demo") === "1") setSat(true);
+  void official.questionPoints().then((all) => {
+    pts = new Map(all.map((p) => [`${p.kind}:${p.id}`, p]));
+    map.setPoints(all);
+    const kp = qp.get("kup"), hp = qp.get("hid");
+    if (kp && pts.has(`kup:${kp}`)) setPoint("kup", kp, true);
+    else if (hp && pts.has(`hid:${hp}`)) setPoint("hid", hp, true);
+    else if (qp.get("mode") === "hid") setMode("hid");
+  });
   if (qp.get("kind") && KINDS.some((k) => k.id === qp.get("kind"))) setKind(qp.get("kind") as Kind);
   if (qp.get("muni")) setMuni(qp.get("muni")!);
   if (qp.get("metric") && ["ndci", "red", "ext"].includes(qp.get("metric")!)) setMetric(qp.get("metric") as Metric);
