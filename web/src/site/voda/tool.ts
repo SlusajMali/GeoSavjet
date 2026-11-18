@@ -413,9 +413,9 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
       const n = bath ? nearestBeach(bath.beaches, pos.coords.longitude, pos.coords.latitude) : null;
       if (!n) { nearMsg("Nijedno kupalište nije nađeno."); return done(false); }
       setPoint("kup", String(n.beach.id), true);
-      nearMsg(`Najbliže kupalište je ${comma(n.km, n.km < 10 ? 1 : 0)} km daleko, vazdušnom linijom. Lokaciju ne čuvamo.`);
+      nearMsg(`Najbliže kupalište je ${comma(n.km, n.km < 10 ? 1 : 0)} km daleko, vazdušnom linijom.${n.km > 100 ? " Niste u blizini crnogorske obale, pa je to samo najbliže kupalište." : ""} Lokaciju ne čuvamo.`);
       done(true);
-    }, () => { nearMsg("Lokacija nije dopuštena, pa je prikazano kupalište u Budvi."); done(false); }, { timeout: 8000, maximumAge: 600_000 });
+    }, () => { nearMsg("Lokacija nije dostupna ili nije dopuštena, pa je prikazano kupalište u Budvi."); done(false); }, { timeout: 8000, maximumAge: 600_000 });
   });
   /** First beach shown: the nearest one when the browser already allows location, else Slovenska plaža 03 in Budva. */
   const pickStart = async () => {

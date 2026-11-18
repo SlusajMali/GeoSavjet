@@ -315,7 +315,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
   .mctl>button,.lay summary{min-width:44px;height:44px;line-height:42px}
   .seg-b,.mini{min-height:44px}
   .mini{min-width:44px}
-  .lim-grid{grid-template-columns:1fr}
+  .lim-grid{grid-template-columns:minmax(0,1fr)}
 }
 /* wide screens: the shared "Pitaj GEO" launcher sits over the start of the tile strip, so the first tile starts after it */
 @media (min-width:1001px){.tiles::before{content:"";flex:none;width:150px;scroll-snap-align:start}}
@@ -385,3 +385,5 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
   .ann-t td i{display:inline;margin-left:6px}
   .ann-t td>span{min-width:0}
 }
+.limits .plainlist li,.limits .lead,.annual .lead,.ev-src,.row b,.beach b,.bt,.bm,.stat{overflow-wrap:anywhere}
+.limits .chip.sm,.annual .chip.sm,.ann-lab .chip{white-space:normal}
