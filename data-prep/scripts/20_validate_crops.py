@@ -177,7 +177,7 @@ def terrain_stack(stack: dict) -> dict:
 def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, cfg: dict, rng) -> dict:
     window, transform, mask = layers.municipality_window(slug, 20)
     shape = mask.shape
-    stack, _ = layers.load_stack(20, window=window, with_climate=True)
+    stack, _ = layers.load_stack(20, window=window, with_climate=True, era5=True)
     canyon = published_canyon(slug, shape)
     excluded = hard_mask(stack)  # built-up, water, OSM urban, snow, wetland (superset of the old _excluded mask)
     domain = mask & ~canyon & ~excluded & ~np.isnan(stack["elevation"])
@@ -203,11 +203,14 @@ def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, 
 
     tstack = terrain_stack(stack)
     w_terrain = dict(cfg["weights"], ndvi=0.0)
+    # ablation (2026-11-18): the same without frost, chill, gdd and soil, so the new 1991-2020 normals and the
+    # new factors can be told apart
+    w_base = dict(w_terrain, frost=0.0, chill=0.0, gdd=0.0, soil=0.0)
     out = {"plant": {"poly": labels[plant_idx] - 1, "domain": domain[plant_idx], "canyon": canyon[plant_idx],
                      "excluded": excluded[plant_idx], "farmland": farmland[plant_idx],
                      "elev": stack["elevation"][plant_idx], "slope": stack["slope"][plant_idx]},
            "bg": {"farmland": farmland[bg_idx], "elev": stack["elevation"][bg_idx]},
-           "old": {}, "full": {}, "terrain": {}, "factors": {}, "domain_cells": int(domain.sum())}
+           "old": {}, "full": {}, "terrain": {}, "terrain_base": {}, "factors": {}, "domain_cells": int(domain.sum())}
     pub = published_all(slug, shape) if CHECK_PUBLISHED else None
     diffs = []
     for ci, crop in enumerate(CROPS):
@@ -228,13 +231,18 @@ def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, 
         s[canyon] = np.nan
         out["full"][crop] = (s[plant_idx], s[bg_idx])
         out["factors"][crop] = {k: f[k][plant_idx].astype("float32") for k in
-                                ("elevation", "slope", "cold", "warmth", "ndvi", "precip", "humidity")}
+                                ("elevation", "slope", "cold", "warmth", "ndvi", "precip", "humidity",
+                                 "frost", "chill", "gdd", "soil")}
         out["factors"][crop]["landcover_old"] = lc_old
         del s, f
         s, _ = score_cells(tstack, cfg["crops"][crop], w_terrain)
         s[~mask] = np.nan
         s[canyon] = np.nan
         out["terrain"][crop] = (s[plant_idx], s[bg_idx])
+        s, _ = score_cells(tstack, cfg["crops"][crop], w_base)
+        s[~mask] = np.nan
+        s[canyon] = np.nan
+        out["terrain_base"][crop] = (s[plant_idx], s[bg_idx])
         del s
     d = np.concatenate(diffs) if diffs else np.array([0])
     out["check_published"] = {"cells": int(d.size), "max_abs_diff": float(d.max()) if d.size else 0.0,
@@ -345,7 +353,7 @@ def main() -> None:
             continue
         entry = {"label": label, "crops": crops, "polygons_osm": int(len(gp)), "ha_osm": round(float(gp.ha.sum()), 1),
                  "by_region": {}, "models": {}}
-        for model in ("old", "full", "terrain"):
+        for model in ("old", "full", "terrain", "terrain_base"):
             for scope in ["all", "primorje", "centar", "sjever"]:
                 cells = {}
                 for slug in sorted(gp.slug.unique()):
@@ -419,7 +427,7 @@ def main() -> None:
                      "share_manje_pogodno": round(float(((g[high] >= 40) & (g[high] < 60)).mean()), 4)}
     results["negative_check_over_1500m"] = neg
     results["meta"] = {
-        "date": "2026-11-10",
+        "date": "2026-11-18",
         "osm_extract": str(PBF.name),
         "osm_counts": df.groupby(["landuse", "group"]).agg(n=("ha", "size"), ha=("ha", "sum")).round(1)
         .reset_index().to_dict("records"),
@@ -428,7 +436,9 @@ def main() -> None:
         "background_per_opstina": BG_PER_MUNI, "bootstrap": N_BOOT, "seed": SEED,
         "models": {"old": "stari model do 2026-11-10 (zemljišni pokrivač u ograničenju, drveće 0,35)",
                    "full": "novi model od 2026-11-10 (pokrivač izvan ograničenja, samo tvrda maska: izgrađeno, voda, snijeg, močvara; NDVI uključen)",
-                   "terrain": "samo klima i teren (bez zemljišnog pokrivača i NDVI-ja)"},
+                   "terrain": "samo klima i teren (bez zemljišnog pokrivača i NDVI-ja)",
+                   "terrain_base": "kao terrain, ali bez kasnog mraza, zimskog hlađenja, toplotne sume i zemljišta (provjera samo novih normala 1991-2020)"},
+        "climate": "ERA5-Land 1991-2020 (do 2026-11-18: WorldClim 1960-1990)",
         "published_grid_check": checks,
         "seconds": round(time.time() - t0),
     }

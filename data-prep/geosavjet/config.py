@@ -5,8 +5,10 @@ from pathlib import Path
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "crops.json"
 # land cover, elevation, slope, cold and warmth also cap the score (see scoring.py)
-WEIGHT_KEYS = {"elevation", "slope", "aspect", "ndvi", "precip", "humidity"}
+WEIGHT_KEYS = {"elevation", "slope", "aspect", "ndvi", "precip", "humidity", "frost", "chill", "gdd", "soil"}
 RANGE_KEYS = ("elevation", "slope", "tmin_coldest", "tmean_growing", "precip_annual", "rh_growing")
+# optional per crop (2026-11-18): late frost (one of the two windows), safe winter chill, warmth sum, soil pH
+OPTIONAL_RANGE_KEYS = ("late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10", "ph_h2o")
 REGIONS = {"north", "south", "all"}
 SUN = {"south", "neutral"}
 CELL_M2 = 20 * 20  # one 20 m x 20 m cell; a zone cannot be smaller than this
@@ -90,4 +92,9 @@ def load_config(path: Path | None = None) -> dict:
             raise ValueError(f"{crop_id}: bad region or sun value")
         for key in RANGE_KEYS:
             _check_range(crop_id, key, crop[key])
+        for key in OPTIONAL_RANGE_KEYS:
+            if key in crop:
+                _check_range(crop_id, key, crop[key])
+        if "late_frost_0401" in crop and "late_frost_0415" in crop:
+            raise ValueError(f"{crop_id}: give one late-frost window, not both")
     return cfg

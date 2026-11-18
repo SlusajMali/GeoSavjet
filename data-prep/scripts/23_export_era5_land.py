@@ -104,6 +104,18 @@ def download() -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray]:
     return out, dates, np.stack(winters)
 
 
+def precip_ratio() -> np.ndarray:
+    """Annual precipitation 1991-2020 divided by 1961-1990 (ERA5-Land monthly sums). ERA5-Land rain is smoothed
+    over its forcing grid (Podgorica gets about 1950 mm, the station normal is about 1650 mm), so the crop model
+    keeps the 1 km WorldClim pattern and only applies this change (layers.load_era5)."""
+    monthly = ee.ImageCollection("ECMWF/ERA5_LAND/MONTHLY_AGGR").select("total_precipitation_sum")
+    total = lambda a, b: _pixels(ee.ImageCollection([monthly.filterDate(a, b).sum()]))[0]
+    new = _cached(CACHE / "precip_1991-2020.npy", lambda: total("1991-01-01", "2021-01-01"))
+    old = _cached(CACHE / "precip_1961-1990.npy", lambda: total("1961-01-01", "1991-01-01"))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(old > 0, new / old, np.nan).astype("float32")
+
+
 def era5_elevation() -> np.ndarray:
     """Mean elevation (Copernicus DEM via terrain.tif) of each ERA5 cell; NaN outside the terrain grid."""
     dst = np.full((H, W), np.nan, dtype="float32")
@@ -120,6 +132,7 @@ def main() -> None:
     daily, dates, winters = download()
     bands = agroclimate.build(daily, dates, winters)
     bands["elev_era5"] = era5_elevation()
+    bands["precip_ratio"] = precip_ratio()
     names = list(bands)
     arr = np.stack([bands[n] for n in names]).astype("float32")
     profile = dict(driver="GTiff", dtype="float32", count=len(names), width=W, height=H, crs="EPSG:4326",

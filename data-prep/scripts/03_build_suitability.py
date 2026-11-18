@@ -38,7 +38,7 @@ DEFAULT_OUT = ROOT / "web" / "public" / "data" / "suitability"
 
 def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
     """100 m score per crop; cells outside every municipality and canyon cells (13 of 25 cells of 20 m) are 'no data'."""
-    stack, transform = layers.load_stack(100, with_climate=True)
+    stack, transform = layers.load_stack(100, with_climate=True, era5=True)
     masks = layers.municipality_masks(stack["elevation"].shape, transform)
     inside = np.any(list(masks.values()), axis=0)
     canyon = layers.overview_canyon(cfg["canyon"])
@@ -64,7 +64,7 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
         window, transform, mask = layers.municipality_window(slug, 20)
         centroids[slug] = (transform.c + transform.a * window.width / 2,
                            transform.f + transform.e * window.height / 2)
-        stack, _ = layers.load_stack(20, window=window, with_climate=True)
+        stack, _ = layers.load_stack(20, window=window, with_climate=True, era5=True)
         canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
         canyon_ha = outputs.write_canyon(slug, canyon, mask, out)
         stack["canyon"] = canyon.astype("float16").astype("float32")

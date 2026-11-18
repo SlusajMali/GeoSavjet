@@ -20,6 +20,7 @@ HARD_MASK_CLASSES = (70, 90, 95)
 # ---- old model, kept only for the validation comparison (20_validate_crops.py, landcover_cap=True) ----
 # land cover factor of tree cover in the old cap (until 2026-11-10)
 TREE_SCORE = 0.35
+FROST_KEYS = ("late_frost_0401", "late_frost_0415")  # a crop names the late-frost window that fits its bloom
 FLAT_DEG = 2.0  # below this slope the sun direction means nothing
 # score of the land that is neither tree nor crop, by the cell's dominant class
 OTHER_LAND = {30: 0.9, 20: 0.7, 60: 0.4}
@@ -87,6 +88,14 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict, landco
         "precip": trapezoid(layers["precip_annual"], crop["precip_annual"]["ideal"], crop["precip_annual"]["ok"]),
         "humidity": trapezoid(layers["rh_growing"], crop["rh_growing"]["ideal"], crop["rh_growing"]["ok"]),
     }
+    # added 2026-11-18 (ERA5-Land 1991-2020 and SoilGrids, layers.load_era5 / load_soil): weighted only, never in
+    # the cap. A crop without a range for one of them, or a cell without the layer, leaves that factor out.
+    frost_key = next((k for k in FROST_KEYS if k in crop), None)
+    for name, key in (("frost", frost_key), ("chill", "chill_portions_p10"), ("gdd", "gdd10"), ("soil", "ph_h2o")):
+        if key in crop and key in layers:
+            factors[name] = trapezoid(layers[key], crop[key]["ideal"], crop[key]["ok"])
+        else:
+            factors[name] = np.full(np.shape(layers["elevation"]), np.nan)
     if crop["sun"] == "south":
         sun = (-layers["northness"] + 1.0) / 2.0
         factors["aspect"] = np.where(layers["slope"] < FLAT_DEG, 0.5, sun)

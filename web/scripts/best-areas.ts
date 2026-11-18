@@ -48,7 +48,7 @@ const best = bestByCrop(rows);
 const facts = cropFacts(rows, Object.fromEntries(index.crops.map((c) => [c.id, c.region])));
 const out = {
   note:
-    "procjena: po kulturi opština s najviše pogodne površine (best) i nekoliko činjenica za GEO savjet (facts: largest, score = prosječna ocjena pogodnih ćelija, share = % površine opštine, north, coast); " +
+    "procjena: po kulturi opština s najviše pogodne površine (best) i nekoliko činjenica za GEO savjet (facts: largest, score = prosječna ocjena pogodnih ćelija, share = % površine opštine, north, coast, second = druga po površini kad sve ostale navode istu opštinu); " +
     index.status,
   best: Object.fromEntries(Object.entries(best).map(([k, v]) => [k, { ...v, name: names[v.municipality] ?? v.municipality }])),
   facts: Object.fromEntries(
