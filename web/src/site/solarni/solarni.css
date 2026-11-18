@@ -407,3 +407,8 @@ svg .bar.pk{fill:var(--sun)}
 .roofctl .note{grid-column:1/-1;margin:0}
 .col-places .field{margin-bottom:10px}
 .pl-title [hidden],.pl-res [hidden]{display:none!important}
+@media (max-width:640px){
+  .roofctl{grid-template-columns:1fr}
+  .sol input[type=number],.sol input[type=text]{font-size:16px} /* 16px stops iOS zooming into the field */
+  .modesw{max-width:none}
+}
