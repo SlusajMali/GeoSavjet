@@ -8,7 +8,7 @@ const NOSPACE = "A".repeat(90);
 
 export function worstCase(pane: HTMLElement, top: HTMLElement, sum: HTMLElement): void {
   const type: BusinessType = {
-    label: "Pošta", model: "huff", rules: ["land_half"],
+    label: "Pošta", model: "e2sfca", reach_m: 1600, min_demand: 200, rules: ["land_half"],
     competitors: { post_office: 1, cafe: 1, restaurant: 0.3 },
   };
   const result: SpotResult = {
@@ -18,14 +18,13 @@ export function worstCase(pane: HTMLElement, top: HTMLElement, sum: HTMLElement)
     schools: { count: 0, nearestM: null, names: [] },
     transit: { count: 4321, nearestM: 0, names: [] },
     roads: { km: 987.6, nearestM: 0 },
-    score: 100, value: 987654321, ratio: 99.9, excluded: [], beats: 0.999,
+    score: 100, perPlace: 987654321, excluded: [],
   };
   renderSpot(pane, {
     title: "Mjesto C", muniName: "Opština s veoma dugačkim imenom " + NOSPACE, result, type,
     places: [{ letter: "A", score: 100 }, { letter: "B", score: 1 }, { letter: "C", score: 0 }], rank: 3,
     explanation: { headline: LONG, lead: LONG + " " + NOSPACE, lines: [{ text: LONG, label: "procjena" }, { text: NOSPACE, label: "stvarni podaci" }], confidence: LONG + " " + LONG, cannotSee: [] },
-    components: [{ key: "residents", label: LONG, data: "procjena", scored: true, value: 1 }, { key: "shops", label: NOSPACE, data: "x", scored: false, value: 0 }],
-    benchmark: 1, excludedText: "", note: LONG,
+    status: "demo", excludedText: "", note: LONG,
     cannotSee: [LONG, NOSPACE, "日本語の店 и кириллица"], extras: true,
     countsSource: "Overpass API, OpenStreetMap uživo, stvarni podaci", liveNote: LONG,
     route: { costing: "pedestrian", state: "ok", source: "Valhalla (FOSSGIS), OpenStreetMap", nearest: { name: NOSPACE, minutes: 1234.5, km: 99.9 }, inside: { minutes: 10, competitors: 0, schools: 99999, transit: 0 } },

@@ -1,6 +1,6 @@
 {
- "_note": "Poslovna lokacija, round 7 method (approved by the owner 2026-11-10). Stage A: hard rules remove cells that cannot work. Stage B: one measured number per type, nothing weighted by judgment (owner decision 2026-11-10): Huff residents for kafić, restoran, apoteka, market and pošta; children without a school for škola. Counts listed in `info_components` are shown as information only and never enter the score. Pošta replaced dostavna baza on 2026-11-11 (owner decision): a delivery base is a large logistics centre that does not fit a town centre, a post office serves the residents around it, so it takes the apoteka pattern with existing post offices (OSM amenity=post_office) as competitors. The reach model (drive-time delivery addresses) stays in the code and the feature files, but no type uses it now. Stage C: comparison with the median of existing Montenegrin places of the same type (benchmarks.json, computed by data-prep/scripts/20_validate_location.ts). Every parameter below names its source in `sources`.",
- "version": "round7-2026-11-11",
+ "_note": "Poslovna lokacija, round 9 method (owner approved 2026-11-18, replaces the round 7 Huff score). Stage A: hard rules remove cells that cannot work, and cells with fewer than `min_demand` residents (children for škola) within `reach_m` are not ranked. Stage B: apoteka, pošta and škola = residents (children) per existing place by the enhanced two-step floating catchment area method (E2SFCA, Luo and Qi 2009), supply = OpenStreetMap plus official lists (supply.json); kafić, restoran and market = residents within 800 m per existing place (demo, no money claims). Stage C: percentile inside the opština (no national median, so nothing saturates at 100). Ranking is switched off in an opština when OSM holds less than `completeness.min` of the official list. A type is labelled procjena only when it beats the population-only baseline in the leave-one-out validation (validation.json).",
+ "version": "round9-2026-11-18",
  "categories": {
   "cafe": {
    "amenity": [
@@ -111,51 +111,6 @@
    "amenity": [
     "post_office"
    ]
-  }
- },
- "demand_components": {
-  "residents": {
-   "label": "Stanovnici",
-   "from": "pop",
-   "data": "procjena, usklađena s popisom 2023"
-  },
-  "workers": {
-   "label": "Zaposleni (kancelarije, banke, ustanove)",
-   "from": [
-    "workplace",
-    "clinic"
-   ],
-   "data": "stvarni podaci, OpenStreetMap"
-  },
-  "students": {
-   "label": "Učenici i studenti",
-   "from": [
-    "university",
-    "school"
-   ],
-   "data": "stvarni podaci, OpenStreetMap"
-  },
-  "visitors": {
-   "label": "Turisti i posjetioci (smještaj, znamenitosti)",
-   "from": [
-    "lodging",
-    "attraction"
-   ],
-   "data": "stvarni podaci, OpenStreetMap"
-  },
-  "shops": {
-   "label": "Radnje",
-   "from": [
-    "shop_any"
-   ],
-   "data": "stvarni podaci, OpenStreetMap"
-  },
-  "food": {
-   "label": "Restorani",
-   "from": [
-    "restaurant"
-   ],
-   "data": "stvarni podaci, OpenStreetMap"
   }
  },
  "rules": {
@@ -296,6 +251,14 @@
      "min": 1
     }
    ]
+  },
+  "few_people": {
+   "reason": "U dosegu živi premalo ljudi da bi se mjesto rangiralo.",
+   "any": []
+  },
+  "incomplete_supply": {
+   "reason": "U OpenStreetMap-u nedostaje previše postojećih mjesta ove vrste u ovoj opštini, pa rangiranje ne bi bilo pošteno.",
+   "any": []
   }
  },
  "pharmacy_min_distance": {
@@ -307,9 +270,9 @@
  "business_types": {
   "kafic": {
    "label": "Kafić",
-   "model": "huff",
-   "beta": 2.0,
-   "reach_m": 1600,
+   "model": "density",
+   "reach_m": 800,
+   "min_demand": 200,
    "competitors": {
     "cafe": 1
    },
@@ -318,18 +281,13 @@
     "has_building",
     "street_100"
    ],
-   "info_components": [
-    "workers",
-    "students",
-    "visitors"
-   ],
    "max_res": 9
   },
   "restoran": {
    "label": "Restoran",
-   "model": "huff",
-   "beta": 1.5,
-   "reach_m": 1600,
+   "model": "density",
+   "reach_m": 800,
+   "min_demand": 200,
    "competitors": {
     "restaurant": 1
    },
@@ -338,21 +296,17 @@
     "has_building",
     "street_100"
    ],
-   "info_components": [
-    "workers",
-    "students",
-    "visitors"
-   ],
    "max_res": 9
   },
   "apoteka": {
    "label": "Apoteka",
-   "model": "huff",
-   "beta": 2.0,
+   "model": "e2sfca",
    "reach_m": 1600,
+   "min_demand": 200,
    "competitors": {
     "pharmacy": 1
    },
+   "official": "pharmacy",
    "rules": [
     "land_half",
     "has_building",
@@ -361,13 +315,18 @@
    "info_categories": [
     "clinic"
    ],
-   "max_res": 9
+   "max_res": 9,
+   "zone_weights": [
+    1.0,
+    0.42,
+    0.09
+   ]
   },
   "market": {
    "label": "Market",
-   "model": "huff",
-   "beta": 2.0,
-   "reach_m": 1600,
+   "model": "density",
+   "reach_m": 800,
+   "min_demand": 200,
    "competitors": {
     "supermarket": 1
    },
@@ -381,12 +340,13 @@
   },
   "posta": {
    "label": "Pošta",
-   "model": "huff",
-   "beta": 2.0,
+   "model": "e2sfca",
    "reach_m": 1600,
+   "min_demand": 200,
    "competitors": {
     "post_office": 1
    },
+   "official": "post_office",
    "rules": [
     "land_half",
     "has_building",
@@ -396,12 +356,14 @@
   },
   "skola": {
    "label": "Škola",
-   "model": "coverage",
-   "cover_m": 4000,
-   "min_kids": 1,
+   "model": "e2sfca",
+   "reach_m": 4000,
+   "demand": "kids",
+   "min_demand": 30,
    "competitors": {
     "primary_school": 1
    },
+   "official": "primary_school",
    "rules": [
     "land_most",
     "slope_10",
@@ -412,16 +374,25 @@
   }
  },
  "sources": {
-  "huff": "Huff, D. L. (1963). A probabilistic analysis of shopping center trade areas. Land Economics 39(1), 81-90. The model: a customer splits visits between all places, nearer and bigger ones get a bigger share.",
-  "beta": "Esri, ArcGIS Business Analyst, 'How Huff Model works' (pro.arcgis.com/en/pro-app/latest/tool-reference/business-analyst/understanding-huff-model.htm, read 2026-11-10): the distance exponent usually lies between 1.5 and 2, and is larger for goods people will not travel far for, such as groceries. Liang, Y., Gao, S., Cai, Y., Foutz, N. Z., Wu, L. (2020). Calibrating the dynamic Huff model for business analysis using location big data. Transactions in GIS (2020), arXiv:2003.10857: supermarket and grocery visits decay faster with distance than department-store visits in all ten cities studied. So: beta 2.0 (upper end) for market, apoteka, pošta and kafić, beta 1.5 (lower end) for restoran, where people travel further.",
-  "reach_m": "Yang, Y., Diez-Roux, A. V. (2012). Walking distance by trip purpose and population subgroups. American Journal of Preventive Medicine 43(1), 11-19 (US NHTS 2009): median walking trip 0.5 mile (about 800 m), about 18 % of walking trips longer than 1 mile (1.6 km). We cut the Huff catchment at 1.6 km.",
-  "d0": "No distance is shorter than the mean distance inside one hexagon (2/3 of the radius of a circle of the same area: about 122 m at H3 res 9, 323 m at res 8), so a cell never has distance zero to itself.",
-  "reach": "Cumulative-opportunity accessibility (customers reachable within a fixed travel time): Handy, S. L., Niemeier, D. A. (1997). Measuring accessibility: an exploration of issues and alternatives. Environment and Planning A 29(7), 1175-1194; Hansen, W. G. (1959). How accessibility shapes land use. Journal of the American Institute of Planners 25(2), 73-76. 15 and 30 minutes set by the owner. Speeds: OSRM car profile defaults (Project OSRM, profiles/car.lua). Measured number (2026-11-10): count of delivery addresses, OSM shops (shop=*) plus restaurants (amenity=restaurant, fast_food), each counted once. Scored at 15 minutes because the leave-one-out test on the 97 existing courier and post places separates them better at 15 than at 30 minutes: hit rate 8.2 % vs 4.1 %, mean percentile of the 20 places that pass the rules 0.601 vs 0.556 (validation.json, by_minutes). The 30-minute count and reachable residents are shown as information only.",
-  "posta": "Pošta (2026-11-11): a post office is a nearby errand, like a pharmacy, so it takes the apoteka pattern: Huff, beta 2.0, walking catchment cut at 1.6 km (reach_m), competitors = existing post offices in OpenStreetMap (amenity=post_office). Couriers (office=courier, shop=courier) are not competitors of a post office counter and are left out.",
-  "coverage": "Church, R., ReVelle, C. (1974). The maximal covering location problem. Papers of the Regional Science Association 32, 101-118. Greedy version: pick the cell that covers most uncovered children, mark them covered, repeat. 4 km chosen by the owner (2026-11-10); for comparison, Bosnia and Herzegovina gives free transport to pupils living more than 4 km from school (Eurydice, national education systems, BiH).",
+  "reach_m": "Yang, Y., Diez-Roux, A. V. (2012). Walking distance by trip purpose and population subgroups. American Journal of Preventive Medicine 43(1), 11-19 (US NHTS 2009): median walking trip 0.5 mile (about 800 m), about 18 % of walking trips longer than 1 mile (1.6 km). Apoteka and pošta: catchment 1.6 km. Kafić, restoran, market: circle of 800 m. Škola: 4 km, chosen by the owner (2026-11-10); for comparison, Bosnia and Herzegovina gives free transport to pupils living more than 4 km from school (Eurydice).",
   "ahp": "Removed on 2026-11-10 by owner decision. Earlier versions mixed residents, workers, students and visitors (kafić, restoran) and residents, shops and restaurants (dostavna baza) with AHP weights (Saaty 1980) whose pairwise judgments were the builder's own, because no published weights for Montenegro exist. Now every score is one measured quantity; the other counts are shown as plain information.",
-  "benchmark": "Median measured number of the existing places of the same type in Montenegro (OpenStreetMap), each computed as if it were new (itself removed from the competitors). 50 points = that median.",
   "population": "MONSTAT, Popis stanovništva 2023, konačni rezultati, saopštenje 133/2024 (15. 10. 2024), Tabela 1 and Tabela 4 (data.gov.me, CC BY); spread inside each opština by residential built volume, GHSL GHS-BUILT-V R2023A epoch 2020 (EU JRC, CC BY 4.0); children by WorldPop 2020 constrained age structures (CC BY 4.0).",
-  "boundaries": "OpenStreetMap, boundary=administrative admin_level=6, ISO3166-2 ME-01 to ME-25 (25 opština, ODbL), extract 2026-10-29."
+  "boundaries": "OpenStreetMap, boundary=administrative admin_level=6, ISO3166-2 ME-01 to ME-25 (25 opština, ODbL), extract 2026-10-29.",
+  "e2sfca": "Luo, W., Qi, Y. (2009). An enhanced two-step floating catchment area (E2SFCA) method for measuring spatial accessibility to primary care physicians. Health & Place 15(4), 1100-1107 (PDF read 2026-11-18, niu.edu/landform/papers/JHAP741_e2sfca.pdf; restated in Nakamura et al. 2017, BMC Health Services Research, CC BY, pmc.ncbi.nlm.nih.gov/articles/PMC5485617). Builds on Luo, W., Wang, F. (2003), Environment and Planning B 30(6), 865-884. Step 1: for each place j, R_j = places in j / sum of demand around j, each weighted by its distance zone. Step 2: for each cell i, A_i = sum of R_j of the places around i, weighted the same way; 1 / A_i = residents per place. Our ranked number for a new place in cell c = weighted demand around c / (1 + places already serving it, sum of demand x weight x A), i.e. residents per place if one more opened.",
+  "zone_weights": "Luo, W., Qi, Y. (2009), Health & Place 15(4), 1100-1107, read 2026-11-18 from niu.edu/landform/papers/JHAP741_e2sfca.pdf: three travel-time zones (0-10, 10-20, 20-30 min) with Gaussian weights; 'Weight set 1 (1.00, 0.68, and 0.22 for the three travel time zones) represents a slower distance decay, whereas weight set 2 (1.00, 0.42, and 0.09) represents a sharper distance decay', and 'for access to pharmacy, a sharper decay function could be used'. So: set 2 for apoteka, set 1 for pošta and škola. We keep the weights and scale the three zones to the straight-line catchment (reach_m); an assumption (procjena), not calibrated on Montenegro.",
+  "density": "Kafić, restoran, market: residents within 800 m divided by the places of the type already there (OpenStreetMap). Only crowding per resident; there is no free data on spending, footfall, rent or closures, so this is never a profit estimate and stays demo.",
+  "min_demand": "A cell is ranked only with at least 200 residents (30 children for škola) within its reach, so empty land never ranks first. Our choice, shown on the page.",
+  "percentile": "Score = percentile of the cell among the ranked cells of the same opština (mid-rank for ties). Bands: top 10 %, next 30 %, rest. Replaces the round 7 score (50 = national median, 100 = twice it), which gave 100 to 31 % of the Podgorica cells for kafić.",
+  "completeness": "Share of the official list that OpenStreetMap holds, per opština (supply.json, data-prep/scripts/25_build_location_supply.py): pharmacies = Montefarm sites with an OSM pharmacy within 250 m; post offices = OSM / 165 Pošta CG branches; primary schools = OSM / units with pupils in the 2025-26 school list. 0.8 or more = pouzdanost srednja, 0.5 to 0.8 = niska, under 0.5 = ranking switched off.",
+  "baseline": "Validation (data-prep/scripts/20_validate_location.ts): leave-one-out on the real places of each type; hit = the cell of the place ranks in the top 20 % of its opština. The baseline ranks the same cells by residents within 1.6 km only. A type is shown as procjena only when its model beats the baseline; otherwise it is labelled demo."
+ },
+ "zone_weights": [
+  1.0,
+  0.68,
+  0.22
+ ],
+ "completeness": {
+  "medium": 0.8,
+  "min": 0.5
  }
 }

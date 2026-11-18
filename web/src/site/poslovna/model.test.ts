@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { decodeFeatures, scoreMunicipality, topPlaces, type LocationConfig, type RawFeatures } from "../../analysis/location";
+import { addSupply, decodeFeatures, INCOMPLETE, scoreMunicipality, topPlaces, type LocationConfig, type RawFeatures, type Supply } from "../../analysis/location";
 import { EXCLUDED_BIN, SCORE_EDGES, binOf, circleRing, hexBin, populationEdges } from "./model";
 
 const dir = new URL("../../../public/data/location/", import.meta.url);
 
 describe("classes", () => {
-  it("puts values into five bins, with edges at the verdict limits (0,85 and 1,15 of the median)", () => {
-    expect(SCORE_EDGES).toEqual([20, 43, 58, 80]);
-    expect([0, 19, 20, 42, 43, 57, 58, 80, 100].map((v) => binOf(v, SCORE_EDGES))).toEqual([0, 0, 1, 1, 2, 2, 3, 4, 4]);
+  it("puts ranks into five bins, the last one is the top 10 % of the opština", () => {
+    expect(SCORE_EDGES).toEqual([20, 40, 60, 90]);
+    expect([0, 19, 20, 39, 40, 59, 60, 89, 90, 100].map((v) => binOf(v, SCORE_EDGES))).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
   it("an excluded cell gets its own class whatever its value", () => {
     expect(hexBin({ excluded: ["land_half"] }, 90, SCORE_EDGES)).toBe(EXCLUDED_BIN);
@@ -27,17 +27,23 @@ describe("classes", () => {
 });
 
 describe("real data", () => {
-  const cfg = JSON.parse(readFileSync(new URL("config.json", dir), "utf-8")) as LocationConfig;
-  const bench = JSON.parse(readFileSync(new URL("benchmarks.json", dir), "utf-8")) as { types: Record<string, { median: number }> };
-  const fs = decodeFeatures(JSON.parse(readFileSync(new URL("features_r9/savnik.json", dir), "utf-8")) as RawFeatures);
+  const supply = JSON.parse(readFileSync(new URL("supply.json", dir), "utf-8")) as Supply;
+  const cfg = { ...(JSON.parse(readFileSync(new URL("config.json", dir), "utf-8")) as LocationConfig), supply };
+  const fs = addSupply(decodeFeatures(JSON.parse(readFileSync(new URL("features_r9/savnik.json", dir), "utf-8")) as RawFeatures), supply);
   const muni = fs.municipalities.indexOf("Šavnik");
-  it("a tiny mountain opština gets the honest answer for a pharmacy: no place reaches the Montenegrin median", () => {
-    const s = scoreMunicipality(fs, cfg, "apoteka", muni, bench.types.apoteka.median);
+  it("Šavnik: OSM has none of its 6 school units, so the škola ranking is switched off", () => {
+    const s = scoreMunicipality(fs, cfg, "skola", muni);
     expect(s.length).toBeGreaterThan(0);
-    const r = topPlaces(s, fs, cfg, "apoteka", bench.types.apoteka.median, 3);
+    expect(s.every((c) => c.excluded.includes(INCOMPLETE))).toBe(true);
+    const r = topPlaces(s, fs, cfg, "skola", 3);
     expect(r.noGood).toBe(true);
+    expect(r.confidence).toBe("iskljuceno");
+  });
+  it("Šavnik: the Montefarm pharmacy (not in OSM) is in the supply", () => {
+    const pi = fs.categories.indexOf("pharmacy");
+    expect(fs.cells.filter((c) => c.muni === muni).reduce((a, c) => a + c.cnt[pi], 0)).toBeGreaterThanOrEqual(1);
   });
   it("every type scores without errors there", () => {
-    for (const k of Object.keys(cfg.business_types)) expect(() => scoreMunicipality(fs, cfg, k, muni, bench.types[k].median)).not.toThrow();
-  });
+    for (const k of Object.keys(cfg.business_types)) expect(() => scoreMunicipality(fs, cfg, k, muni)).not.toThrow();
+  }, 30000);
 });
