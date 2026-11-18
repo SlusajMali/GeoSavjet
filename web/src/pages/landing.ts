@@ -83,15 +83,18 @@ onScroll();
 // One rAF-throttled passive listener; the CSS (landing.css .nav-hide) moves transform + opacity only.
 {
   const top = shell.header;
-  let lastY = scrollY, tick = 0;
-  const HIDE_AFTER = 80, DELTA = 6;
+  let lastY = scrollY, prevY = scrollY, tick = 0, dir = 0;
+  const HIDE_AFTER = 80, HIDE_DELTA = 14, SHOW_DELTA = 6;
   const run = () => {
     tick = 0;
-    const y = scrollY, d = y - lastY;
-    if (top.classList.contains("locked") || y <= 24 || top.contains(document.activeElement)) top.classList.remove("nav-hide");
-    else if (d > DELTA && y > HIDE_AFTER) top.classList.add("nav-hide");
-    else if (d < -DELTA) top.classList.remove("nav-hide");
-    if (Math.abs(d) > DELTA || y <= 24) lastY = y;
+    const y = scrollY, step = y - prevY, nd = step > 0 ? 1 : step < 0 ? -1 : 0;
+    // the anchor resets on a direction change, so slow scrolling still adds up while jitter back and forth never reaches a threshold
+    if (nd && nd !== dir) { dir = nd; lastY = prevY; }
+    prevY = y;
+    const d = y - lastY;
+    if (top.classList.contains("locked") || y <= 24 || top.contains(document.activeElement)) { top.classList.remove("nav-hide"); lastY = y; }
+    else if (d > HIDE_DELTA && y > HIDE_AFTER) { top.classList.add("nav-hide"); lastY = y; }
+    else if (d < -SHOW_DELTA) { top.classList.remove("nav-hide"); lastY = y; }
   };
   if (at === null) {
     addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(run); }, { passive: true });
