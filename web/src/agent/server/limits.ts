@@ -1,7 +1,8 @@
 // Quota guards for GEO, so one visitor (or a bot) cannot spend the free Gemini quota of everyone else.
 //   per visitor: GEO_PER_IP_PER_HOUR questions per clock hour (default 20), plus a short burst brake of 6 per minute
 //   whole site:  GEO_DAILY_CAP model calls per UTC day (default 300), then the panel says "dnevni limit"
-// Counters live in a KV namespace when one is bound as GEO_KV (shared by every Cloudflare location; KV is eventually
+// Counters live in a D1 database when one is bound as GEO_DB (atomic, shared by every location; schema in
+// functions/geo/schema.sql), else in a KV namespace when one is bound as GEO_KV (shared by every Cloudflare location; KV is eventually
 // consistent, so a burst can overshoot by a few). Without KV they fall back to the Workers Cache API (per data centre)
 // and, outside Cloudflare, to memory (per isolate). Visitor keys are a hash of IP + day, never the IP itself.
 
@@ -10,11 +11,44 @@ export interface KVLike {
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
 }
 
+/** the part of Cloudflare D1 that GEO uses */
+export interface D1Like {
+  prepare(sql: string): {
+    bind(...values: unknown[]): {
+      first<T>(): Promise<T | null>;
+      all<T>(): Promise<{ results: T[] }>;
+      run(): Promise<{ meta: { changes: number } }>;
+    };
+  };
+}
+
 export interface Counter {
-  readonly kind: "kv" | "cache" | "memory";
+  readonly kind: "d1" | "kv" | "cache" | "memory";
   get(key: string): Promise<number>;
   /** add one and return the new value; the key expires after `ttl` seconds */
   add(key: string, ttl: number): Promise<number>;
+}
+
+export function d1Counter(db: D1Like, now: () => number = Date.now): Counter {
+  return {
+    kind: "d1",
+    async get(key) {
+      const r = await db.prepare("SELECT n FROM counters WHERE key = ? AND expires > ?").bind(key, Math.floor(now() / 1000)).first<{ n: number }>();
+      return r?.n ?? 0;
+    },
+    async add(key, ttl) {
+      const t = Math.floor(now() / 1000);
+      // one atomic statement: an expired row restarts at 1, a live one counts up
+      const r = await db
+        .prepare(
+          "INSERT INTO counters (key, n, expires) VALUES (?1, 1, ?2) ON CONFLICT(key) DO UPDATE SET " +
+            "n = CASE WHEN expires <= ?3 THEN 1 ELSE n + 1 END, expires = CASE WHEN expires <= ?3 THEN ?2 ELSE expires END RETURNING n",
+        )
+        .bind(key, t + ttl, t)
+        .first<{ n: number }>();
+      return r?.n ?? 1;
+    },
+  };
 }
 
 export function kvCounter(kv: KVLike): Counter {

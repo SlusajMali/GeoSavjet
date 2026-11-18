@@ -12,7 +12,7 @@ import {
   GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
   unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
-import { cacheCounter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type KVLike } from "./limits";
+import { cacheCounter, d1Counter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type D1Like, type KVLike } from "./limits";
 import { ModelError, pickProvider } from "./provider";
 import { GeoIndex, METHOD_DOC, isOwnDoc } from "./retrieval";
 
@@ -32,6 +32,8 @@ export interface Env {
   GEO_PER_IP_PER_HOUR?: string;
   GEO_DAILY_CAP?: string;
   GEO_PER_IP_PER_MIN?: string;
+  /** optional D1 database: atomic quota counters, answer archive and lock (schema: functions/geo/schema.sql); the site works without it */
+  GEO_DB?: D1Like;
   /** optional KV namespace for the quota counters (shared across Cloudflare locations) */
   GEO_KV?: KVLike;
   ASSETS?: { fetch(input: Request | string | URL): Promise<Response> };
@@ -49,7 +51,7 @@ export interface Deps {
   now: () => number;
   loadIndex: (request: Request, env: Env) => Promise<GeoIndex>;
   cache: Cache | null;
-  /** quota counter; default: GEO_KV when bound, else the Cache API, else memory */
+  /** quota counter; default: GEO_DB when bound, else GEO_KV, else the Cache API, else memory */
   counter?: Counter;
 }
 
@@ -91,7 +93,7 @@ const FOLLOW_MS = 30_000;
 
 let memory: Counter | null = null;
 const counterFor = (env: Env, deps: Deps): Counter =>
-  deps.counter ?? (env.GEO_KV ? kvCounter(env.GEO_KV) : deps.cache ? cacheCounter(deps.cache) : (memory ??= memoryCounter()));
+  deps.counter ?? (env.GEO_DB ? d1Counter(env.GEO_DB, deps.now) : env.GEO_KV ? kvCounter(env.GEO_KV) : deps.cache ? cacheCounter(deps.cache) : (memory ??= memoryCounter()));
 
 // ---- index loading (once per isolate) --------------------------------------------------------------------------
 let indexPromise: Promise<GeoIndex> | null = null;
