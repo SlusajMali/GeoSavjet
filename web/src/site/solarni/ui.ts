@@ -403,7 +403,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         <div><dt>Po kWp, kWh</dt><dd class="mono" data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</dd></div>
         <div><dt>Zemljište, ha</dt><dd class="mono" data-n="${Math.round(s.eligibleHa)}">${Math.round(s.eligibleHa)}</dd></div>
       </dl>
-      <p class="meta"><span class="chip est">procjena</span> ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost. Model ne vidi sjenu zgrada i drveća, ni slobodnu snagu mreže.</p>
+      <p class="meta"><span class="chip est">procjena</span> preliminarna ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost. Model ne vidi sjenu zgrada i drveća, ni slobodnu snagu mreže.</p>
       <p class="acts"><button type="button" class="tg" data-fly="${s.id}">Približi na karti</button><a class="tg" href="#detalji">Faktori ocjene</a></p>`;
     countUp($("sel"));
   }
@@ -465,7 +465,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const head = rank ? `<span class="rk">${rank}</span>` : `<span class="rk x">+</span>`;
     return `<article class="site${open ? " open" : ""}" data-id="${s.id}">
       <button type="button" class="site-h" aria-expanded="${open}" data-site="${s.id}">
-        ${head}<span class="site-n"><b>${esc(placeName(s))}</b><i class="mono">ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost</i></span>
+        ${head}<span class="site-n"><b>${esc(placeName(s))}</b><i class="mono">preliminarna ocjena ${s.score} od 100,${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost</i></span>
       </button>
       <dl class="kpis">
         <div><dt>Snaga</dt><dd class="mono">${thou(s.kwp)} kWp</dd></div>
@@ -519,7 +519,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         : ev.failed.has(selectedId) ? `<h3 class="sub">Odabrano na karti</h3>${reasonsCard(selectedId)}` : "";
     }
     el.innerHTML = `<div class="pn-h"><h3>${top.length === 3 ? "Najbolja tri mjesta" : "Najbolja mjesta"}, ${esc(scope)}</h3><span class="chip est">procjena</span></div>
-      <p class="note mono tmp">privremene težine, čeka potvrdu stručnjaka</p>
+      <p class="note mono tmp">preliminarna ocjena: težine još nisu potvrdili stručnjaci</p>
       ${top.length ? top.map((s, i) => siteCard(s, i + 1, s.id === selectedId)).join("") : emptyHtml()}
       ${top.length && top.length < 3 ? `<p class="note">${ev.matching.length <= top.length ? "Samo toliko šestouglova ispunjava uslove." : `Ostali šestouglovi koji ispunjavaju uslove (${thou(ev.matching.length - top.length)}) leže odmah uz ova mjesta ili preblizu, pa ih ne računamo kao posebna.`}</p>` : ""}
       ${extra}`;
