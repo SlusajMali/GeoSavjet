@@ -781,13 +781,14 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     else if (roof.state === "load" || !roof.per) el.innerHTML = head + `<p class="meta">Pitam PVGIS za ovu tačku.</p>`;
     else {
       const e = roofEnergy(roof.per, roofInput().kwp);
+      const capped = roof.kwp > roofInput().kwp ? `<p class="meta">Računamo za najviše ${thou(roofInput().kwp)} kWp, veći sistemi nisu krov nego elektrana.</p>` : "";
       const src = roof.per.near
         ? `<p class="meta">PVGIS se iz pregledača ne može pozvati, pa je ovo najbliže mjesto iz naših podataka, ${esc(roof.per.near.name)}, oko ${dec(roof.per.near.km, 0)} km (vazdušna udaljenost, ne po putu), za nagib 30° prema jugu. Vaš nagib i smjer nisu uračunati.</p>`
         : `<p class="meta">PVGIS ${esc(roof.per.db ?? "")}, godine ${roof.per.years ?? ""}, gubici ${Math.round(cfg.model.system_loss * 100)} %.</p>`;
       el.innerHTML = `${head}<p class="nm"><b class="mono">${dec(roof.pt.lat, 3)} N, ${dec(roof.pt.lon, 3)} E</b></p>
-        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje <span class="chip est">procjena, PVGIS (EU JRC)</span></p>
-        <div class="pp-chart">${monthsMiniSvg(e.monthly, "kWh")}</div>${src}
-        <p class="meta">Ovo je satelitski model EU JRC-a, a ne brojilo.</p>`;
+        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje <span class="chip est">${roof.per.near ? "procjena, najbliže mjesto" : "procjena, PVGIS (EU JRC)"}</span></p>
+        <div class="pp-chart">${monthsMiniSvg(e.monthly, "kWh")}</div>${capped}${src}
+        <p class="meta">${roof.per.near ? "Ovo je procjena modela, a ne brojilo." : "Ovo je satelitski model EU JRC-a, a ne brojilo."}</p>`;
     }
     renderSaving();
   }
