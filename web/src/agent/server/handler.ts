@@ -142,6 +142,8 @@ export interface Final {
   answer: string;
   sources: Source[];
   note?: string;
+  /** set on the way out when the answer came from the answer archive (never stored in it) */
+  fromCache?: boolean;
 }
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
@@ -264,7 +266,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   };
   const reply = (f: Final, status = 200) => {
     settleFlight(f);
-    const payload = { answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}) };
+    const payload = { answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}), ...(f.fromCache ? { fromCache: true } : {}) };
     if (!wantStream) return json(status, payload, cors);
     return sse([{ type: "done", ...payload }], cors);
   };
@@ -281,7 +283,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const cacheKey = keyText && deps.cache ? new Request(`https://geo-cache.invalid/${CACHE_VERSION}/${await sha(keyText)}`) : null;
   if (cacheKey) {
     const hit = await deps.cache!.match(cacheKey).catch(() => undefined);
-    if (hit) return reply((await hit.json()) as Final);
+    if (hit) return reply({ ...((await hit.json()) as Final), fromCache: true });
   }
   // 5b. the same question is being answered right now in this isolate: wait for that answer (no second model call, no quota)
   let abortModel: AbortController | null = null;

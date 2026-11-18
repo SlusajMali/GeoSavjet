@@ -23,6 +23,8 @@ export interface ChatMessage {
   kind?: MessageKind;
   sources?: ChatSource[];
   note?: string;
+  /** shown with the label "odgovor iz arhive" */
+  fromCache?: boolean;
 }
 
 export interface Chat {

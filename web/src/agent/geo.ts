@@ -24,6 +24,8 @@ export interface GeoReply {
   answer: string;
   sources: ChatSource[];
   note?: string;
+  /** the server answered from its archive of earlier answers */
+  fromCache?: boolean;
 }
 
 export interface AskRequest {
@@ -57,7 +59,7 @@ export const safeUrl = (u?: unknown): string | undefined => (typeof u === "strin
 
 /** turn any server JSON into a reply (the FastAPI backend has no `kind`, so it is read from the fixed lines) */
 export function toReply(body: unknown, status = 200): GeoReply {
-  const b = (body ?? {}) as { answer?: unknown; sources?: unknown; refused?: unknown; note?: unknown; kind?: unknown };
+  const b = (body ?? {}) as { answer?: unknown; sources?: unknown; refused?: unknown; note?: unknown; kind?: unknown; fromCache?: unknown };
   const answer = typeof b.answer === "string" ? b.answer : "";
   const sources = Array.isArray(b.sources)
     ? (b.sources as ChatSource[]).filter((s) => s && typeof s.title === "string").map((s) => ({ ...(s.n ? { n: s.n } : {}), title: s.title, ...(safeUrl(s.url) ? { url: safeUrl(s.url) } : {}) }))
@@ -70,7 +72,7 @@ export function toReply(body: unknown, status = 200): GeoReply {
   else if (b.refused || answer.startsWith(OLD_REFUSAL)) kind = "offtopic";
   else kind = "answer";
   const fixedAnswer = kind === "offtopic" ? OFF_TOPIC : kind === "down" && !answer ? GEO_DOWN : answer;
-  return { kind, answer: fixedAnswer, sources: kind === "answer" || kind === "general" ? sources : [], ...(typeof b.note === "string" && b.note ? { note: b.note } : {}) };
+  return { kind, answer: fixedAnswer, sources: kind === "answer" || kind === "general" ? sources : [], ...(typeof b.note === "string" && b.note ? { note: b.note } : {}), ...(b.fromCache === true && (kind === "answer" || kind === "general") ? { fromCache: true } : {}) };
 }
 
 /** read our SSE protocol: {type:"delta",t} ... {type:"done", ...reply} or {type:"error", kind, answer} */

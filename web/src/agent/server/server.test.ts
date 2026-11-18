@@ -312,9 +312,11 @@ describe("exact answer cache key", () => {
     const d = deps(() => geminiSse("Maslina je osjetljiva na mraz [1]."));
     d.cache = memCache();
     const first = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
-    expect(await first.json()).toMatchObject({ kind: "answer" });
+    const firstBody = await first.json();
+    expect(firstBody).toMatchObject({ kind: "answer" });
+    expect(firstBody).not.toHaveProperty("fromCache");
     const again = await handleGeo(ask({ question: "maslina, koliko je osjetljiva na MRAZ", section: "poljoprivreda" }), env, {}, d);
-    expect(await again.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
+    expect(await again.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1].", fromCache: true });
     expect(d.calls).toBe(1);
   });
 

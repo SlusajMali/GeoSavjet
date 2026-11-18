@@ -41,6 +41,12 @@ describe("GEO client", () => {
     expect(toReply({ answer: NO_DATA_LEGACY }).kind).toBe("nodata");
   });
 
+  it("keeps the archive flag only on real answers", () => {
+    expect(toReply({ kind: "answer", answer: "Da [1].", sources: [], fromCache: true })).toMatchObject({ fromCache: true });
+    expect(toReply({ kind: "answer", answer: "Da [1].", sources: [] })).not.toHaveProperty("fromCache");
+    expect(toReply({ kind: "busy", answer: "x", fromCache: true })).not.toHaveProperty("fromCache");
+  });
+
   it("an SSE error event becomes a typed reply", async () => {
     const body = new Response(`data: ${JSON.stringify({ type: "error", kind: "daily", answer: "GEO je za danas iskoristio dnevni limit, pokušajte sutra." })}\n\n`).body!;
     expect((await readStream(body)).kind).toBe("daily");

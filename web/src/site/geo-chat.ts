@@ -191,7 +191,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   }
 
   function fillMeta(art: HTMLElement, m: ChatMessage) {
-    art.querySelectorAll(".gx-src,.gx-note,.gx-time").forEach((n) => n.remove());
+    art.querySelectorAll(".gx-src,.gx-note,.gx-arch,.gx-time").forEach((n) => n.remove());
     if (m.sources?.length) {
       const ol = el("ol", "gx-src", { "aria-label": "Izvori" });
       m.sources.forEach((s, i) => {
@@ -203,6 +203,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
       art.append(ol);
     }
     if (m.note) art.append(el("p", "gx-note", {}, m.note));
+    if (m.fromCache) art.append(el("span", "gx-arch", {}, "odgovor iz arhive"));
     const t = new Date(m.at);
     art.append(el("time", "gx-time", { datetime: t.toISOString() }, stamp(m.at)));
   }
@@ -304,8 +305,8 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     autosize();
     scrollEnd();
 
-    const finish = (reply: { kind: ChatMessage["kind"]; answer: string; sources?: GeoReply["sources"]; note?: string }, art?: HTMLElement) => {
-      const gm = store.add(owner, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note });
+    const finish = (reply: { kind: ChatMessage["kind"]; answer: string; sources?: GeoReply["sources"]; note?: string; fromCache?: boolean }, art?: HTMLElement) => {
+      const gm = store.add(owner, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note, ...(reply.fromCache ? { fromCache: true } : {}) });
       const node = messageEl(gm, !art);
       // measured before the swap: the finished answer (with sources) is taller than the streaming bubble it replaces
       const stick = !art || following();
@@ -354,14 +355,14 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
     if (abort === ctl) abort = null;
     if (ctl.signal.aborted || chat !== owner) {
       // the visitor left this conversation: keep a real answer in its own chat, never show "down" for an abort
-      if (reply.kind === "answer" || reply.kind === "general") store.add(owner, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note });
+      if (reply.kind === "answer" || reply.kind === "general") store.add(owner, { role: "geo", text: reply.answer, kind: reply.kind, sources: reply.sources, note: reply.note, ...(reply.fromCache ? { fromCache: true } : {}) });
       if (chat === owner) wait.remove();
       dispatch({ type: "reply", kind: "local" });
       return;
     }
     // a JSON answer (the local FastAPI backend) arrives whole: reveal it word by word, like a streamed one
     if (!pending && (reply.kind === "answer" || reply.kind === "general") && !reducedMotion()) await typeOut(wait, body, reply.answer);
-    finish({ kind: reply.kind, answer: reply.answer, sources: reply.sources, note: reply.note }, wait);
+    finish({ kind: reply.kind, answer: reply.answer, sources: reply.sources, note: reply.note, fromCache: reply.fromCache }, wait);
   }
 
   function typeOut(art: HTMLElement, body: HTMLElement, text: string): Promise<void> {
