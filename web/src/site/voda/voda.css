@@ -356,3 +356,17 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .flood-note .lg li{display:flex;align-items:center;gap:8px}
 .sea-now{margin-top:12px}
 .sea-now h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* "Jezera i rijeke" (2026-11-18): secondary section, ZHMS annual report values, collapsed by default */
+.annual{padding-top:48px;padding-bottom:12px}
+.annual h2{margin-bottom:16px}
+.annual h3{margin-top:22px;font-size:20px}
+.annual .lead{max-width:70ch;margin-top:0}
+.ann-lab{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.ann-lab .sub{margin:0}
+.ann-more{margin-top:14px}
+.ann-more summary{font-size:15px}
+.ann-t th,.ann-t td{white-space:normal;text-align:left;vertical-align:top;font-size:13.5px;padding:6px 10px}
+.ann-t th[scope=row]{min-width:190px}
+.ann-t td i{display:block;font-style:normal;font-size:11.5px;color:var(--v-soft,#C9D8E2)}
+.ann-t td.na{color:var(--v-soft,#C9D8E2)}

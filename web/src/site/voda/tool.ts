@@ -15,6 +15,7 @@ import { loadWater, type Body, type RiverEntry, type WaterData } from "./data";
 import { CATEGORIES, exportText, loadObservations, mailtoHref, makeObservation, saveObservations, type CategoryId } from "./feedback";
 import { bboxOf, FIRST_PAD, MNE_ARR, WaterMap, type BodyColour, type LayerKey } from "./map";
 import { METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthLoc, monthsOf, plural, type Reading, type Standing } from "./model";
+import { annualHtml } from "./annual";
 import { BATH_COLOUR, Official, type QPoint } from "./official";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -80,6 +81,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   }
   const { bodies, index, summary, boundaries } = data;
   const official = await officialP;
+  if (official.lab) { const ann = document.getElementById("annual"); if (ann) { ann.innerHTML = annualHtml(official.lab); (ann.parentElement as HTMLElement).hidden = false; } }
   let news: string[] | null = null;
   void official.visitNews(summary.to).then((n) => { news = n; const el = document.getElementById("news"); if (el && n.length) { el.hidden = false; el.textContent = `Novo od vaše posljednje posjete: ${n.join("; ")}.`; } });
   const months = monthsOf(bodies.map((b) => b.series));
