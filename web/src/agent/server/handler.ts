@@ -103,7 +103,7 @@ const FOLLOW_MS = 30_000;
 /** part of the D1 archive key: a new index build or a new system prompt makes every older archived answer unreachable */
 let promptVersion: Promise<string> | null = null;
 async function sourceVersion(index: GeoIndex): Promise<string> {
-  promptVersion ??= sha(systemPrompt(false, false) + systemPrompt(true, true)).then((h) => h.slice(0, 8));
+  promptVersion ??= sha([...SECTIONS].map((s) => systemPrompt(false, false, s) + systemPrompt(true, true, s)).join("|")).then((h) => h.slice(0, 8));
   return `${index.header.built}|${await promptVersion}|${WEB_VERSION}`;
 }
 
@@ -482,7 +482,7 @@ ${w.extract}`);
   const tModel = performance.now();
   // short answers: about 70 words normally, about 100 for method questions (prompt.ts), with room for Bosnian token length
   const gen = provider.stream({
-    system: systemPrompt(riskyQuestion(question), method),
+    system: systemPrompt(riskyQuestion(question), method, section),
     user,
     maxTokens: method ? MAX_TOKENS_METHOD : MAX_TOKENS,
     signal: abortModel?.signal ?? request.signal, // the visitor left: stop generating
