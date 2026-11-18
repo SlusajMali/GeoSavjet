@@ -23,7 +23,7 @@ const TABS: { id: Tab; label: string }[] = [{ id: "stanje", label: "Stanje" }, {
 
 interface LayerDef { key: LayerKey; label: string; chip: "real" | "est"; chipText: string; note: string; on: boolean }
 const LAYERS: LayerDef[] = [
-  { key: "monitored", label: "Praćene vode", chip: "real", chipText: "stvarni podaci", note: "Sentinel-2, boja prati izabrani pokazatelj", on: true },
+  { key: "monitored", label: "Praćene vode", chip: "est", chipText: "procjena, demo", note: "Sentinel-2, bez mjerenja na terenu, boja prati izabrani pokazatelj", on: true },
   { key: "occurrence", label: "Koliko je dugo voda tu", chip: "real", chipText: "stvarni podaci", note: "JRC, Landsat 1984 do 2021, ne današnje stanje", on: true },
   { key: "rivers", label: "Rijeke", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
   { key: "streams", label: "Potoci", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, od većeg zuma", on: false },
@@ -234,7 +234,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const nl = bodies.filter((b) => b.type === "lake").length, nr = bodies.filter((b) => b.type === "river").length, ns = bodies.filter((b) => b.type === "sea").length;
     return `<p class="news" id="news"${news && news.length ? "" : " hidden"}>${news && news.length ? esc(`Novo od vaše posljednje posjete: ${news.join("; ")}.`) : ""}</p>
       <p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. Za svaku vodu prikazujemo odvojeno laboratorijske nalaze, podatke uživo i satelitsku procjenu, kad postoje. U <b>${monthLoc(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.${bodies.some((b) => b.pending) ? ` Za ${bodies.filter((b) => b.pending).length} voda satelitska serija još nije obrađena.` : ""}</p>
-      <p class="disc">${esc(METRIC_NOTE[st.metric])} ${real("stvarni podaci")} ${real("procjena", "est")}</p>`;
+      <p class="disc">${esc(METRIC_NOTE[st.metric])} ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</p>`;
   };
 
   const osmRiverHtml = (name: string) => {
@@ -249,7 +249,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const pendingHtml = (b: Body) => `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       ${official.labBlock(b.id, b.type, b.label)}
       ${official.liveBlock(b.id, b.type)}
-      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena", "est")}</h3>
+      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</h3>
       <p class="stat">Za ovu vodu još nema satelitske serije.</p>
       <p class="empty-t">Mjesečne vrijednosti za nju još nisu obrađene, pa ne prikazujemo ni grafikon ni poređenje s ranijim godinama. Nijedan broj nije izmišljen da bi se popunila praznina.</p>
       <div class="ctx" id="ctx"><p>Učitavamo kontekst (padavine)...</p></div></section>`;
@@ -264,13 +264,13 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     return `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)} · ${size}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       ${official.labBlock(b.id, b.type, b.label)}
       ${official.liveBlock(b.id, b.type)}
-      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena", "est")}</h3>
-      <p class="stat">${esc(statusHeadline(type === "sea" ? "ovo more" : type === "river" ? "ovu rijeku" : "ovo jezero", st.metric, s))} ${r.value !== null ? real("stvarni podaci") : ""} ${r.standing !== "nema_poredenja" && r.value !== null ? real("procjena", "est") : ""}</p>
+      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</h3>
+      <p class="stat">${esc(statusHeadline(type === "sea" ? "ovo more" : type === "river" ? "ovu rijeku" : "ovo jezero", st.metric, s))}</p>
       ${runText(s) ? `<p class="run">${esc(runText(s)!)}</p>` : ""}
       <div class="chart" id="chart"></div>
       <p class="chart-cap mono" id="chart-cap" aria-live="polite"></p>
       <p class="chart-note"><span class="key line"></span>mjesečna vrijednost, prekid znači da nema upotrebljivog snimka <span class="key band"></span>uobičajeni raspon, 10. do 90. percentil ranijih godina <span class="key pick"></span>izabrani mjesec <button type="button" class="mini" id="range-toggle" aria-pressed="${st.range === "all"}">${st.range === "all" ? "Zadnjih 36 mjeseci" : "Cijela istorija od 2019."}</button></p>
-      <p class="conf"><b>Pouzdanost: ${CONFIDENCE_LABEL[s.confidence]}.</b> ${r.value !== null ? `${esc(danaVedrih(s.obs))} u ovom mjesecu, ${plural(r.baselineN, "ranija vrijednost", "ranije vrijednosti", "ranijih vrijednosti")} za isto doba godine${s.cov !== null ? `, ${Math.round(s.cov * 100)} % površine vidljivo` : ""}.` : ""}</p>
+      <p class="conf"><b>Pouzdanost (procjena, demo): ${CONFIDENCE_LABEL[s.confidence]}.</b> ${r.value !== null ? `${esc(danaVedrih(s.obs))} u ovom mjesecu, ${plural(r.baselineN, "ranija vrijednost", "ranije vrijednosti", "ranijih vrijednosti")} za isto doba godine${s.cov !== null ? `, ${Math.round(s.cov * 100)} % površine vidljivo` : ""}.` : ""}</p>
       ${caution ? `<p class="conf">Razlog za oprez: ${esc(caution)}</p>` : ""}
       <div class="ctx" id="ctx"><p>Učitavamo kontekst (padavine)...</p></div>
       <p class="disc">${esc(METRIC_NOTE[st.metric])}</p></section>`;
