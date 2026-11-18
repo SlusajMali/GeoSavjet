@@ -129,6 +129,7 @@ def main():
     prev_file = OUT / "hydro_live.json"
     prev = json.loads(prev_file.read_text(encoding="utf-8")) if prev_file.exists() else {}
     stations = {}
+    fresh = 0  # stations that answered in THIS run with readings (a kept old record does not count)
     week_ms = 7 * 86400_000
     for code in cfg["hydro_stations"]:
         time.sleep(0.6)
@@ -154,8 +155,9 @@ def main():
             rec["nowV"] = newest(m["V"], h["V"])
             rec["nowTv"] = newest(m["Tv"], h["Tv"])
         stations[code] = rec
+        fresh += bool(last_t)
         print(code, "points", len(rec.get("V", [])), len(rec.get("Tv", [])), "last", dt.datetime.fromtimestamp((last_t or 0) / 1000, dt.UTC).strftime("%Y-%m-%d %H:%M") if last_t else "-")
-    if not any(r.get("lastMs") for r in stations.values()):
+    if not fresh:
         raise SystemExit("no station returned data: hydro_live.json left unchanged")
     if {k: v for k, v in prev.get("stations", {}).items()} == stations:
         print("no new readings: hydro_live.json left unchanged")
