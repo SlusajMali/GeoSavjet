@@ -15,6 +15,7 @@ Everything here is computed (procjena) or counted from sources (stvarni podaci);
 import gzip
 import json
 import math
+import re
 import sys
 import time
 from collections import defaultdict
@@ -51,6 +52,12 @@ def write_new(path: Path, data: bytes) -> None:
     path.write_bytes(data)
 
 
+def high_voltage(tags) -> bool:
+    """Grid a plant can connect to: voltage >= osm.min_voltage_v where tagged (OSM often gives "110000;35000"), untagged counts."""
+    v = [int(x) * (1000 if int(x) < 1000 else 1) for x in re.findall(r"\d+", tags.get("voltage") or "")]  # "110" means kV
+    return not v or max(v) >= CFG["osm"]["min_voltage_v"]
+
+
 def read_osm():
     """Return road sample points, power sample points, place list [(x, y, name)] in EPSG:32634 metres."""
     to_utm = Transformer.from_crs("EPSG:4326", layers.CRS, always_xy=True)
@@ -69,15 +76,15 @@ def read_osm():
             pl = tags.get("place")
             if pl in place_classes and tags.get("name"):
                 places.append((o.location.lon, o.location.lat, tags.get("name")))
-            elif tags.get("power") == "substation":
+            elif tags.get("power") == "substation" and high_voltage(tags) and tags.get("substation") != "minor_distribution":
                 subst.append((o.location.lon, o.location.lat))
         elif o.is_way():
             hw, pw = tags.get("highway"), tags.get("power")
             if hw in classes:
                 road_ways.append([(n.lon, n.lat) for n in o.nodes if n.location.valid()])
-            elif pw in power_lines:
+            elif pw in power_lines and high_voltage(tags):
                 power_ways.append([(n.lon, n.lat) for n in o.nodes if n.location.valid()])
-            elif pw == "substation":
+            elif pw == "substation" and high_voltage(tags) and tags.get("substation") != "minor_distribution":
                 pts = [(n.lon, n.lat) for n in o.nodes if n.location.valid()]
                 if pts:
                     subst.append((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)))

@@ -109,8 +109,8 @@
       "suburb"
     ],
     "power_lines": [
-      "line",
-      "minor_line"
-    ]
+      "line"
+    ],
+    "min_voltage_v": 35000
   }
 }

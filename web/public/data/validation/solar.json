@@ -903,35 +903,35 @@
    "elev_m": 124,
    "built_ha": 0,
    "candidate": true,
-   "score": 86,
+   "score": 84,
    "factors": {
     "yield": 0.958,
     "terrain": 0.724,
     "landcover": 0.8,
     "road": 0.693,
-    "grid": 0.976,
+    "grid": 0.87,
     "settlement": 0.675,
     "size": 1.0
    },
-   "pct_in_opstina": 38.2,
-   "pct_country": 93.6,
-   "rank_in_opstina": 166,
+   "pct_in_opstina": 41.2,
+   "pct_country": 93.0,
+   "rank_in_opstina": 153,
    "disk2": {
     "n": 17,
     "pct_in_opstina": {
-     "min": 38.2,
-     "median": 50.7,
-     "max": 86.8
+     "min": 32.2,
+     "median": 65.1,
+     "max": 92.6
     },
     "pct_country": {
-     "min": 93.6,
-     "median": 96.2,
-     "max": 99.7
+     "min": 90.9,
+     "median": 97.2,
+     "max": 99.8
     }
    },
    "ring1_best": 96,
-   "ring1_pct_in_opstina": 59.7,
-   "ring1_pct_country": 98.8
+   "ring1_pct_in_opstina": 74.3,
+   "ring1_pct_country": 99.2
   },
   {
    "id": "velje_brdo",
@@ -961,25 +961,25 @@
     "settlement": 1.0,
     "size": 1.0
    },
-   "pct_in_opstina": 74.8,
-   "pct_country": 88.5,
-   "rank_in_opstina": 205,
+   "pct_in_opstina": 75.3,
+   "pct_country": 89.6,
+   "rank_in_opstina": 200,
    "disk2": {
     "n": 14,
     "pct_in_opstina": {
-     "min": 63.8,
-     "median": 78.9,
-     "max": 99.2
+     "min": 64.6,
+     "median": 79.2,
+     "max": 99.3
     },
     "pct_country": {
-     "min": 82.3,
-     "median": 90.2,
-     "max": 98.2
+     "min": 83.3,
+     "median": 91.45,
+     "max": 98.7
     }
    },
    "ring1_best": 93,
-   "ring1_pct_in_opstina": 97.4,
-   "ring1_pct_country": 97.0
+   "ring1_pct_in_opstina": 97.5,
+   "ring1_pct_country": 97.7
   },
   {
    "id": "niksic_zeljezara",
@@ -1009,25 +1009,25 @@
     "settlement": 0.477,
     "size": 0.6
    },
-   "pct_in_opstina": 88.6,
-   "pct_country": 82.3,
-   "rank_in_opstina": 220,
+   "pct_in_opstina": 89.0,
+   "pct_country": 83.3,
+   "rank_in_opstina": 215,
    "disk2": {
     "n": 17,
     "pct_in_opstina": {
-     "min": 47.3,
-     "median": 90.4,
-     "max": 95.9
+     "min": 52.1,
+     "median": 90.7,
+     "max": 96.3
     },
     "pct_country": {
-     "min": 43.4,
-     "median": 84.1,
-     "max": 89.7
+     "min": 45.5,
+     "median": 85.1,
+     "max": 90.9
     }
    },
    "ring1_best": 82,
-   "ring1_pct_in_opstina": 91.5,
-   "ring1_pct_country": 85.7
+   "ring1_pct_in_opstina": 92.1,
+   "ring1_pct_country": 86.8
   },
   {
    "id": "pljevlja_potrlica",
@@ -1057,25 +1057,25 @@
     "settlement": 1.0,
     "size": 1.0
    },
-   "pct_in_opstina": 73.1,
-   "pct_country": 62.1,
-   "rank_in_opstina": 294,
+   "pct_in_opstina": 73.4,
+   "pct_country": 64.1,
+   "rank_in_opstina": 292,
    "disk2": {
     "n": 19,
     "pct_in_opstina": {
-     "min": 63.3,
-     "median": 84.4,
+     "min": 63.6,
+     "median": 84.7,
      "max": 98.4
     },
     "pct_country": {
-     "min": 56.7,
-     "median": 68.1,
-     "max": 80.4
+     "min": 58.7,
+     "median": 69.8,
+     "max": 81.6
     }
    },
    "ring1_best": 76,
    "ring1_pct_in_opstina": 95.2,
-   "ring1_pct_country": 73.1
+   "ring1_pct_country": 74.7
   },
   {
    "id": "pljevlja_kop_potrlica",
@@ -1106,25 +1106,25 @@
     "settlement": 1.0,
     "size": 1.0
    },
-   "pct_in_opstina": 88.9,
-   "pct_country": 70.8,
-   "rank_in_opstina": 112,
+   "pct_in_opstina": 89.1,
+   "pct_country": 72.4,
+   "rank_in_opstina": 110,
    "disk2": {
     "n": 16,
     "pct_in_opstina": {
-     "min": 36.6,
-     "median": 92.5,
+     "min": 36.9,
+     "median": 92.6,
      "max": 99.5
     },
     "pct_country": {
-     "min": 37.8,
-     "median": 73.4,
-     "max": 84.1
+     "min": 39.9,
+     "median": 74.9,
+     "max": 85.1
     }
    },
    "ring1_best": 76,
    "ring1_pct_in_opstina": 95.2,
-   "ring1_pct_country": 73.1
+   "ring1_pct_country": 74.7
   },
   {
    "id": "briska_gora_gem",
@@ -1155,25 +1155,25 @@
     "settlement": 0.952,
     "size": 0.3
    },
-   "pct_in_opstina": 73.9,
-   "pct_country": 99.3,
-   "rank_in_opstina": 62,
+   "pct_in_opstina": 84.6,
+   "pct_country": 99.5,
+   "rank_in_opstina": 38,
    "disk2": {
     "n": 14,
     "pct_in_opstina": {
-     "min": 17.3,
-     "median": 68.9,
-     "max": 95.0
+     "min": 27.4,
+     "median": 80.9,
+     "max": 97.1
     },
     "pct_country": {
-     "min": 88.5,
-     "median": 99.0,
+     "min": 89.6,
+     "median": 99.3,
      "max": 99.9
     }
    },
    "ring1_best": 98,
-   "ring1_pct_in_opstina": 72.0,
-   "ring1_pct_country": 99.4
+   "ring1_pct_in_opstina": 84.1,
+   "ring1_pct_country": 99.6
   }
  ],
  "histogram_independent": {
