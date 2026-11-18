@@ -48,9 +48,14 @@ vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2
 vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(0.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
 
 const PLANET_VS = `varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
-const PLANET_FS = `uniform sampler2D dayMap;uniform sampler2D nightMap;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vV;
+// detail patch (Europe, Mediterranean, N Africa) cut from the full-resolution NASA maps by data-prep/scripts/30_planet_patch.py
+const PATCH = { lon0: -12, lon1: 42, lat0: 28, lat1: 58 };
+const PLANET_FS = `uniform sampler2D dayMap;uniform sampler2D nightMap;uniform sampler2D dayPatch;uniform sampler2D nightPatch;uniform float patchK;uniform vec4 patchBox;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vV;
   void main(){vec3 N=normalize(vN),V=normalize(vV);float ndl=dot(N,sun);
    vec3 day=texture2D(dayMap,vUv).rgb;vec3 night=texture2D(nightMap,vUv).rgb;
+   vec2 pu=(vUv-patchBox.xy)/patchBox.zw;vec2 pc=clamp(pu,0.,1.);
+   vec2 e=min(pu,1.-pu);float pm=smoothstep(0.,.06,min(e.x,e.y))*patchK;
+   day=mix(day,texture2D(dayPatch,pc).rgb,pm);night=mix(night,texture2D(nightPatch,pc).rgb,pm);
    float dayAmt=smoothstep(-.05,.35,ndl);float nightF=smoothstep(.18,-.30,ndl);float lightsF=smoothstep(.30,-.35,ndl);
    float water=smoothstep(-.005,.03,day.b-max(day.r,day.g));
    vec3 ocean=mix(day,vec3(.03,.12,.30),water*.55);
@@ -101,13 +106,28 @@ export function createPlanet(canvas: HTMLCanvasElement, options: PlanetOptions =
   const base = import.meta.env.BASE_URL;
   const tex = (u: string) => { const t = loader.load(base + u); t.anisotropy = maxA; t.colorSpace = THREE.NoColorSpace; return t; };
   const SUN = new THREE.Vector3(-0.9, 0.18, 0.4).normalize();
+  const dummy = new THREE.Texture();
+  const patchBox = new THREE.Vector4((PATCH.lon0 + 180) / 360, (PATCH.lat0 + 90) / 180, (PATCH.lon1 - PATCH.lon0) / 360, (PATCH.lat1 - PATCH.lat0) / 180);
 
   const planetMat = new THREE.ShaderMaterial({
-    uniforms: { dayMap: { value: tex("tex/earth_day_s.jpg") }, nightMap: { value: tex("tex/earth_night_s.jpg") }, sun: { value: SUN } },
+    uniforms: { dayMap: { value: tex("tex/earth_day_s.jpg") }, nightMap: { value: tex("tex/earth_night_s.jpg") }, dayPatch: { value: dummy }, nightPatch: { value: dummy }, patchK: { value: 0 }, patchBox: { value: patchBox }, sun: { value: SUN } },
     vertexShader: PLANET_VS, fragmentShader: PLANET_FS,
   });
   const planet = new THREE.Mesh(new THREE.SphereGeometry(R, backdrop ? 96 : 128, backdrop ? 72 : 96), planetMat);
   spin.add(planet);
+
+  // detail patch loads after first paint and fades in once both files are decoded (landing only: the backdrop never zooms in)
+  let patchK = 0, patchGoal = 0;
+  if (!backdrop) {
+    const load = () => {
+      let n = 0;
+      const done = () => { if (++n === 2 && !dead) patchGoal = 1; };
+      const p = (u: string, key: "dayPatch" | "nightPatch") => loader.load(base + u, (t) => { t.anisotropy = maxA; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; planetMat.uniforms[key].value = t; done(); });
+      p("tex/earth_day_eu.webp", "dayPatch"); p("tex/earth_night_eu.webp", "nightPatch");
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (ric) ric(load, { timeout: 2500 }); else setTimeout(load, 800);
+  }
 
   const cloudMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, sun: { value: SUN } }, vertexShader: CLOUD_VS, fragmentShader: CLOUD_FS });
   const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 96, 72), cloudMat);
@@ -268,6 +288,7 @@ export function createPlanet(canvas: HTMLCanvasElement, options: PlanetOptions =
       if (options.onSatellite) options.onSatellite({ px: S.px, py: S.py, k: S.k, vis: satVis }, dt);
       else satEl.style.opacity = satVis < 0.004 ? "0" : satVis.toFixed(3);
     }
+    if (patchK !== patchGoal) { patchK = Math.min(patchGoal, patchK + dt * 1.5); planetMat.uniforms.patchK.value = patchK; }
     renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(frame);
