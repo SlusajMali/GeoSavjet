@@ -327,3 +327,72 @@ describe("exact answer cache key", () => {
     expect(d.calls).toBe(2);
   });
 });
+
+describe("coalescing identical in-flight questions", () => {
+  beforeEach(() => resetBurst());
+
+  /** a model that answers only when released, so several asks are in flight together */
+  function gated(answer: string) {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const d = deps(() => geminiSse(answer));
+    d.fetch = (async () => { d.calls++; await gate; return geminiSse(answer); }) as unknown as typeof fetch;
+    return { d, release };
+  }
+  const settle = () => new Promise((r) => setTimeout(r, 20));
+
+  it("two concurrent identical asks cause exactly one model call and share the answer", async () => {
+    const { d, release } = gated("Maslina je osjetljiva na mraz [1].");
+    const a = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
+    const b = handleGeo(ask({ question: "maslina, koliko je osjetljiva na mraz", section: "poljoprivreda" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
+    await settle();
+    release();
+    const [ra, rb] = await Promise.all([a, b]);
+    expect(await ra.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
+    expect(await rb.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
+    expect(d.calls).toBe(1);
+    // the entry is gone afterwards: the next ask is a new call
+    const c = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
+    expect(await c.json()).toMatchObject({ kind: "answer" });
+    expect(d.calls).toBe(2);
+  });
+
+  it("a streaming follower gets the shared answer as one done event", async () => {
+    const { d, release } = gated("Maslina je osjetljiva na mraz [1].");
+    const a = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", stream: true }), env, {}, d);
+    const b = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", stream: true }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
+    await settle();
+    release();
+    const evB = await events(await b);
+    expect(evB.at(-1)).toMatchObject({ type: "done", kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
+    expect((await events(await a)).at(-1)).toMatchObject({ type: "done", kind: "answer" });
+    expect(d.calls).toBe(1);
+  });
+
+  it("different questions do not share a call", async () => {
+    const { d, release } = gated("Da [1].");
+    const a = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }), env, {}, d);
+    const b = handleGeo(ask({ question: "Koliko je jabuka osjetljiva na mraz?" }), env, {}, d);
+    await settle();
+    release();
+    await Promise.all([a, b]);
+    expect(d.calls).toBe(2);
+  });
+
+  it("shares a model failure too, then lets the next ask try again", async () => {
+    let fail = true;
+    const d = deps(() => new Response("oops", { status: 500 }));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    d.fetch = (async () => { d.calls++; await gate; return fail ? new Response("oops", { status: 500 }) : geminiSse("Da [1]."); }) as unknown as typeof fetch;
+    const a = handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, d);
+    const b = handleGeo(ask({ question: "Maslina i mraz?" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
+    await settle();
+    release();
+    expect((await (await a).json()).kind).toBe("down");
+    expect((await (await b).json()).kind).toBe("down");
+    expect(d.calls).toBe(1);
+    fail = false;
+    expect((await (await handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, d)).json()).kind).toBe("answer");
+  });
+});

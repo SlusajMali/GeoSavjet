@@ -79,6 +79,16 @@ export const MAX_TOKENS = 400;
 export const MAX_TOKENS_METHOD = 700;
 const CACHE_VERSION = "geo-v5"; // v5: normalised key (2026-11-18); v4: method documents, method-question prompt, own-doc crediting
 
+/**
+ * Identical questions that arrive while the first one is still being answered share its answer instead of starting their own
+ * model call (one isolate only; other isolates and data centres still ask the model themselves). `followers` keeps the model
+ * call alive when the first visitor leaves but others still wait for it.
+ */
+interface Flight { promise: Promise<Final>; settle: (f: Final) => void; followers: number; at: number }
+const flights = new Map<string, Flight>();
+/** a follower stops waiting after this long and asks the model itself */
+const FOLLOW_MS = 30_000;
+
 let memory: Counter | null = null;
 const counterFor = (env: Env, deps: Deps): Counter =>
   deps.counter ?? (env.GEO_KV ? kvCounter(env.GEO_KV) : deps.cache ? cacheCounter(deps.cache) : (memory ??= memoryCounter()));
@@ -243,7 +253,17 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const history = cleanHistory(body.history);
   const wantStream = body.stream === true || (request.headers.get("accept") ?? "").includes("text/event-stream");
 
+  let flight: Flight | null = null; // set when this request is the one calling the model for its key
+  let flightKey = "";
+  const settleFlight = (f: Final) => {
+    if (!flight) return;
+    const fl = flight;
+    flight = null;
+    if (flights.get(flightKey) === fl) flights.delete(flightKey);
+    fl.settle(f);
+  };
   const reply = (f: Final, status = 200) => {
+    settleFlight(f);
     const payload = { answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}) };
     if (!wantStream) return json(status, payload, cors);
     return sse([{ type: "done", ...payload }], cors);
@@ -257,11 +277,34 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   if (!provider.key) return reply(fixed("nokey"), 503);
 
   // 5. cache (first question of a conversation only; follow-ups depend on the history)
-  const keyText = !history.length && deps.cache ? exactCacheText(section, context, question) : null;
-  const cacheKey = keyText ? new Request(`https://geo-cache.invalid/${CACHE_VERSION}/${await sha(keyText)}`) : null;
+  const keyText = !history.length ? exactCacheText(section, context, question) : null;
+  const cacheKey = keyText && deps.cache ? new Request(`https://geo-cache.invalid/${CACHE_VERSION}/${await sha(keyText)}`) : null;
   if (cacheKey) {
     const hit = await deps.cache!.match(cacheKey).catch(() => undefined);
     if (hit) return reply((await hit.json()) as Final);
+  }
+  // 5b. the same question is being answered right now in this isolate: wait for that answer (no second model call, no quota)
+  let abortModel: AbortController | null = null;
+  if (keyText) {
+    const running = flights.get(keyText);
+    if (running && deps.now() - running.at < FOLLOW_MS) { // an older entry is a leader that never finished: ignore it
+      running.followers++;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const shared = await Promise.race([running.promise, new Promise<null>((r) => { timer = setTimeout(() => r(null), FOLLOW_MS); })]);
+      clearTimeout(timer);
+      // a per-visitor limit belongs to the first visitor only: this one is checked on its own below
+      if (shared && shared.kind !== "limit" && shared.kind !== "region" && shared.kind !== "nokey") return reply(shared);
+    } else {
+      let settle!: (f: Final) => void;
+      const promise = new Promise<Final>((r) => { settle = r; });
+      flight = { promise, settle, followers: 0, at: deps.now() };
+      flightKey = keyText;
+      flights.set(keyText, flight);
+      // the visitor left: stop the model call, unless somebody else is waiting for the same answer
+      abortModel = new AbortController();
+      const fl = flight;
+      request.signal?.addEventListener("abort", () => { if (!fl.followers) abortModel!.abort(); }, { once: true });
+    }
   }
 
   // 6. retrieval
@@ -333,7 +376,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
     system: systemPrompt(riskyQuestion(question), method),
     user,
     maxTokens: method ? MAX_TOKENS_METHOD : MAX_TOKENS,
-    signal: request.signal, // the visitor left: stop generating
+    signal: abortModel?.signal ?? request.signal, // the visitor left: stop generating
     fetch: deps.fetch,
   });
 
@@ -377,10 +420,12 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
         }
         const f = finish(text);
         remember(f);
+        settleFlight(f);
         // fixed lines and a sentinel that slipped through replace whatever was shown
         send({ type: "done", answer: f.answer, sources: f.sources, refused: !answered(f.kind), kind: f.kind, ...(f.note ? { note: f.note } : {}) });
       } catch (e) {
         const kind = upstreamKind(e);
+        settleFlight(fixed(kind));
         send({ type: "error", kind, answer: fixed(kind).answer, refused: true });
       } finally {
         controller.close();
