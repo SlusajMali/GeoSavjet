@@ -99,6 +99,7 @@ export const SOURCES: Array<{ what: string; source: string; label: "stvarni poda
   { what: "Kafići, restorani, apoteke, pošte, škole, radnje i druga mjesta", source: "OpenStreetMap, Geofabrik, preuzeto 29. oktobra 2026, ODbL", label: "stvarni podaci" },
   { what: "Putevi, pješačke zone, stepenice, stari gradovi, zone namjene", source: "OpenStreetMap, isti izvor", label: "stvarni podaci" },
   { what: "Državne apoteke (55)", source: "Montefarm, data.gov.me, CC BY, ažurirano 9. maja 2025; 22 kojih nema u OpenStreetMap-u dodali smo na kartu", label: "stvarni podaci" },
+  { what: "Broj privatnih apoteka po opštini (234)", source: "Ministarstvo zdravlja, Spisak privatnih apoteka u Crnoj Gori, gov.me, objavljeno 21. marta 2015; licenca nije navedena, pa koristimo samo broj po opštini za provjeru potpunosti", label: "stvarni podaci" },
   { what: "Broj poslovnica pošte po opštini (165)", source: "Pošta Crne Gore, postacg.me, pročitano 18. novembra 2026; licenca nije navedena, pa koristimo samo broj po opštini za provjeru potpunosti", label: "stvarni podaci" },
   { what: "Broj osnovnih škola po opštini", source: "Ministarstvo prosvjete, data.gov.me, CC BY, školska 2025/26; bez koordinata, pa samo za provjeru potpunosti", label: "stvarni podaci" },
   { what: "Broj stanovnika po opštini", source: "MONSTAT, Popis 2023, konačni rezultati (saopštenje 133/2024), data.gov.me", label: "stvarni podaci" },
@@ -120,7 +121,7 @@ export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
   },
   {
     h: "Apoteka, pošta, škola",
-    p: "Tražimo kraj kom nedostaje usluga. Metod se zove E2SFCA (Luo i Qi, 2009): svako postojeće mjesto dijeli se na sve ljude oko sebe, bliži se broje više, a onda za svaki kraj saberemo koliko mjesta mu pripada. Doseg je 1,6 km za apoteku i poštu i 4 km za školu, vazdušnom linijom. Uz OpenStreetMap koristimo službeni spisak državnih apoteka (Montefarm), a spiskom pošta i škola provjeravamo koliko je mapa potpuna.",
+    p: "Tražimo kraj kom nedostaje usluga. Metod se zove E2SFCA (Luo i Qi, 2009): svako postojeće mjesto dijeli se na sve ljude oko sebe, bliži se broje više, a onda za svaki kraj saberemo koliko mjesta mu pripada. Doseg je 1,6 km za apoteku i poštu i 4 km za školu, vazdušnom linijom. Uz OpenStreetMap koristimo službeni spisak državnih apoteka (Montefarm), a brojem apoteka (državne i privatne sa spiska iz 2015), pošta i škola u svakoj opštini provjeravamo koliko je mapa tu potpuna.",
   },
   {
     h: "Kafić, restoran, market",

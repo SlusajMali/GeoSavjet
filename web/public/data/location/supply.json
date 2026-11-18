@@ -2,7 +2,7 @@
  "built": "2026-11-18",
  "note": "Official lists for Poslovna lokacija. extra = supply points added to OSM on the site; completeness = how much of the official list OSM holds, per opština (share 0..1, null = no official count). Built by data-prep/scripts/25_build_location_supply.py.",
  "sources": {
-  "pharmacy": "Montefarm, 'Apoteke Montefarm' (data.gov.me/dataset/apoteke-montefarm, CC BY, updated 2025-05-09); OpenStreetMap amenity=pharmacy (ODbL). Private pharmacies are only in OSM.",
+  "pharmacy": "Montefarm, 'Apoteke Montefarm' (data.gov.me/dataset/apoteke-montefarm, CC BY, updated 2025-05-09); Ministarstvo zdravlja, 'Spisak privatnih apoteka u Crnoj Gori' (gov.me, published 2015-03-21, 234 pharmacies, no licence stated, so only the count per opština is used); OpenStreetMap amenity=pharmacy (ODbL).",
   "post_office": "Pošta Crne Gore, 'Lokacije poslovnica' (postacg.me/centar-za-korisnike/lokacije-poslovnica, 165 branches, read 2026-11-18; no licence stated, so only the count per opština is used, nothing is republished); OpenStreetMap amenity=post_office (ODbL).",
   "primary_school": "Ministarstvo prosvjete via data.gov.me, 'Broj učenika osnovne škole ... po jedinicama 2025-26' (CC BY, updated 2026-03-23), units with at least one pupil; OpenStreetMap amenity=school without secondary/other names (ODbL)."
  },
@@ -126,201 +126,226 @@
     "osm": 1,
     "official": 1,
     "extra": 1,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Bar": {
     "osm": 23,
-    "official": 3,
+    "official": 31,
     "extra": 0,
-    "share": 1.0,
-    "basis": "Montefarm sites found in OSM within 250 m",
-    "national": false
+    "montefarm": 3,
+    "private_2015": 28,
+    "share": 0.742,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Berane": {
     "osm": 1,
-    "official": 2,
+    "official": 11,
     "extra": 2,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 2,
+    "private_2015": 9,
+    "share": 0.273,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Bijelo Polje": {
     "osm": 7,
-    "official": 1,
+    "official": 13,
     "extra": 1,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 12,
+    "share": 0.615,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Budva": {
     "osm": 26,
-    "official": 2,
+    "official": 21,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 2,
+    "private_2015": 19,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Cetinje": {
     "osm": 4,
-    "official": 1,
+    "official": 7,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 6,
+    "share": 0.571,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Danilovgrad": {
     "osm": 2,
-    "official": 2,
+    "official": 5,
     "extra": 2,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 2,
+    "private_2015": 3,
+    "share": 0.8,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Gusinje": {
     "osm": 1,
     "official": 1,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Herceg Novi": {
     "osm": 25,
-    "official": 4,
+    "official": 26,
     "extra": 0,
-    "share": 1.0,
-    "basis": "Montefarm sites found in OSM within 250 m",
-    "national": false
+    "montefarm": 4,
+    "private_2015": 22,
+    "share": 0.962,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Kolašin": {
     "osm": 3,
-    "official": 2,
+    "official": 3,
     "extra": 2,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 2,
+    "private_2015": 1,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Kotor": {
     "osm": 7,
-    "official": 3,
+    "official": 13,
     "extra": 1,
-    "share": 0.667,
-    "basis": "Montefarm sites found in OSM within 250 m",
-    "national": false
+    "montefarm": 3,
+    "private_2015": 10,
+    "share": 0.615,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Mojkovac": {
     "osm": 2,
     "official": 1,
     "extra": 1,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Nikšić": {
     "osm": 9,
-    "official": 6,
+    "official": 21,
     "extra": 6,
-    "share": 0.0,
-    "basis": "Montefarm sites found in OSM within 250 m",
-    "national": false
+    "montefarm": 6,
+    "private_2015": 15,
+    "share": 0.714,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Petnjica": {
     "osm": 0,
     "official": 1,
     "extra": 1,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Plav": {
     "osm": 3,
-    "official": 2,
+    "official": 5,
     "extra": 0,
+    "montefarm": 2,
+    "private_2015": 3,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Pljevlja": {
     "osm": 4,
-    "official": 1,
+    "official": 8,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 7,
+    "share": 0.5,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Plužine": {
     "osm": 1,
     "official": 1,
     "extra": 1,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Podgorica": {
     "osm": 56,
-    "official": 14,
+    "official": 87,
     "extra": 1,
-    "share": 0.929,
-    "basis": "Montefarm sites found in OSM within 250 m",
-    "national": false
+    "montefarm": 14,
+    "private_2015": 73,
+    "share": 0.655,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Rožaje": {
     "osm": 2,
-    "official": 1,
+    "official": 3,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 2,
+    "share": 0.667,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Tivat": {
     "osm": 5,
-    "official": 1,
+    "official": 9,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 8,
+    "share": 0.556,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Tuzi": {
     "osm": 1,
-    "official": 1,
+    "official": 4,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 3,
+    "share": 0.25,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Ulcinj": {
     "osm": 6,
-    "official": 2,
+    "official": 10,
     "extra": 2,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 2,
+    "private_2015": 8,
+    "share": 0.8,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Zeta": {
     "osm": 0,
-    "official": 0,
+    "official": 5,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 0,
+    "private_2015": 5,
+    "share": 0.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Šavnik": {
     "osm": 0,
     "official": 1,
     "extra": 1,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    },
    "Žabljak": {
     "osm": 2,
     "official": 1,
     "extra": 0,
-    "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share",
-    "national": true
+    "montefarm": 1,
+    "private_2015": 0,
+    "share": 1.0,
+    "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)"
    }
   },
   "post_office": {
@@ -631,6 +656,7 @@
  "totals": {
   "montefarm_sites": 55,
   "montefarm_in_osm_250m": 33,
+  "private_pharmacies_2015": 234,
   "post_offices_official": 165,
   "post_offices_assigned": 165,
   "post_offices_osm": 97,

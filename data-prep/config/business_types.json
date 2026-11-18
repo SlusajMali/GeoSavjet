@@ -370,7 +370,7 @@
         "street_100",
         "open_land_1ha"
       ],
-      "max_res": 9
+      "max_res": 8
     }
   },
   "sources": {
@@ -383,7 +383,7 @@
     "density": "Kafić, restoran, market: residents within 800 m divided by the places of the type already there (OpenStreetMap). Only crowding per resident; there is no free data on spending, footfall, rent or closures, so this is never a profit estimate and stays demo.",
     "min_demand": "A cell is ranked only with at least 200 residents (30 children for škola) within its reach, so empty land never ranks first. Our choice, shown on the page.",
     "percentile": "Score = percentile of the cell among the ranked cells of the same opština (mid-rank for ties). Bands: top 10 %, next 30 %, rest. Replaces the round 7 score (50 = national median, 100 = twice it), which gave 100 to 31 % of the Podgorica cells for kafić.",
-    "completeness": "Share of the official list that OpenStreetMap holds, per opština (supply.json, data-prep/scripts/25_build_location_supply.py): pharmacies = Montefarm sites with an OSM pharmacy within 250 m; post offices = OSM / 165 Pošta CG branches; primary schools = OSM / units with pupils in the 2025-26 school list. 0.8 or more = pouzdanost srednja, 0.5 to 0.8 = niska, under 0.5 = ranking switched off.",
+    "completeness": "Share of the official list that OpenStreetMap holds, per opština (supply.json, data-prep/scripts/25_build_location_supply.py): pharmacies = (OSM + Montefarm sites missing from OSM) / (Montefarm 2025 + Ministry of Health private list of 2015-03-21, counted per opština); post offices = OSM / 165 Pošta CG branches; primary schools = OSM / units with pupils in the 2025-26 school list. 0.8 or more = pouzdanost srednja, 0.5 to 0.8 = niska, under 0.5 = ranking switched off.",
     "baseline": "Validation (data-prep/scripts/20_validate_location.ts): leave-one-out on the real places of each type; hit = the cell of the place ranks in the top 20 % of its opština. The baseline ranks the same cells by residents within 1.6 km only. A type is shown as procjena only when its model beats the baseline; otherwise it is labelled demo."
   },
   "zone_weights": [

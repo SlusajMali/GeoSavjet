@@ -2,6 +2,8 @@ r"""Official supply lists for Poslovna lokacija: extra pharmacies and a complete
 
 Reads (downloaded to C:\geosavjet-data\raw\official, see `SOURCES` for the URLs and licences):
   montefarm_apoteke.json            Montefarm state pharmacies, 55 sites with coordinates (data.gov.me, CC BY)
+  privatne_apoteke.txt              Ministry of Health 'Spisak privatnih apoteka u Crnoj Gori' (gov.me, published 2015-03-21,
+                                    no licence stated), text of the PDF by `pdftotext -layout`; only counted per opština
   postacg_p1.json, postacg_p2.json  Pošta Crne Gore branch list, 165 names (WordPress REST of postacg.me; no licence stated)
   skole_2025_26.xls                 primary-school units per opština, school year 2025-26 (data.gov.me, CC BY)
   raw/osm/montenegro-latest.osm.pbf place names (to find the opština of each post office by its name)
@@ -9,12 +11,15 @@ Reads (downloaded to C:\geosavjet-data\raw\official, see `SOURCES` for the URLs 
 Writes web/public/data/location/supply.json:
   extra.pharmacy    Montefarm sites with no OSM pharmacy within MATCH_M, added to the supply on the site (CC BY, attribution kept)
   completeness      per category and opština: OSM count, official count, share (0..1) and how it was measured
+The private pharmacy list has no licence statement either and no coordinates: only its count per opština is used.
 Pošta CG has no licence statement, so its list is used ONLY to count branches per opština (validation, completeness);
 no branch name or coordinate is published. The school list has no coordinates, so it is also only a count.
 
 Download (run once, then this script):
   curl -L -o montefarm_apoteke.json https://data.gov.me/dataset/e89e5e90-2ade-48a6-9689-5a4682a31ff2/resource/c818962c-0cdd-47b9-b1a2-e66b0d74bd50/download/apoteke.json
   curl -o postacg_p1.json "https://www.postacg.me/wp-json/wp/v2/poste?per_page=100&page=1"   (and page=2)
+  curl -L -o privatne_apoteke.pdf "https://wapi.gov.me/download/edc090d4-6350-4507-84f5-3d8f7aa91bee?version=1.0"
+  pdftotext -layout privatne_apoteke.pdf privatne_apoteke.txt
   curl -L -o skole_2025_26.xls <resource URL of data.gov.me dataset broj-ucenika-osnovne-skole-...-po-jedinicama-2025-26>
 """
 import html
@@ -40,7 +45,7 @@ OUT = ROOT / "web" / "public" / "data" / "location"
 MATCH_M = 250  # a Montefarm site with an OSM pharmacy this close is the same pharmacy (research note: 33 of 55 within 250 m)
 
 SOURCES = {
-    "pharmacy": "Montefarm, 'Apoteke Montefarm' (data.gov.me/dataset/apoteke-montefarm, CC BY, updated 2025-05-09); OpenStreetMap amenity=pharmacy (ODbL). Private pharmacies are only in OSM.",
+    "pharmacy": "Montefarm, 'Apoteke Montefarm' (data.gov.me/dataset/apoteke-montefarm, CC BY, updated 2025-05-09); Ministarstvo zdravlja, 'Spisak privatnih apoteka u Crnoj Gori' (gov.me, published 2015-03-21, 234 pharmacies, no licence stated, so only the count per opština is used); OpenStreetMap amenity=pharmacy (ODbL).",
     "post_office": "Pošta Crne Gore, 'Lokacije poslovnica' (postacg.me/centar-za-korisnike/lokacije-poslovnica, 165 branches, read 2026-11-18; no licence stated, so only the count per opština is used, nothing is republished); OpenStreetMap amenity=post_office (ODbL).",
     "primary_school": "Ministarstvo prosvjete via data.gov.me, 'Broj učenika osnovne škole ... po jedinicama 2025-26' (CC BY, updated 2026-03-23), units with at least one pupil; OpenStreetMap amenity=school without secondary/other names (ODbL).",
 }
@@ -65,6 +70,36 @@ POST_OVERRIDES = {
     "vladimir": "Ulcinj",
     "ostros": "Bar",
 }
+
+
+# the private list gives a street address and a town; numbering restarts at 1 for every town
+PRIVATE_TOWNS = {"PODGORICA": "Podgorica", "NIKSI": "Nikšić", "ANDRIJEVICA": "Andrijevica", "BAR": "Bar", "BIJELO POLJE": "Bijelo Polje",
+                 "BUDVA": "Budva", "PLAV": "Plav", "GUSINJE": "Gusinje", "DANILOVGRAD": "Danilovgrad", "ZABLJAK": "Žabljak",
+                 "KOTOR": "Kotor", "MOJKOVAC": "Mojkovac", "TIVAT": "Tivat", "HERCEG": "Herceg Novi", "CETINJE": "Cetinje",
+                 "BERANE": "Berane", "KOLASIN": "Kolašin", "PLJEVLJA": "Pljevlja", "ROZAJE": "Rožaje", "ULCINJ": "Ulcinj",
+                 "PLUZINE": "Plužine", "SAVNIK": "Šavnik", "PETNJICA": "Petnjica"}
+PRIVATE_SUB = {"GOLUBOVCI": "Zeta", "TUZI": "Tuzi"}  # listed under Podgorica in 2015, separate opštine since 2018 and 2022
+
+
+def private_pharmacies() -> Counter:
+    """Count of the 2015 private pharmacies per current opština: each town block takes the town most of its addresses name."""
+    txt = (OFF / "privatne_apoteke.txt").read_text(encoding="utf-8")
+    parts = re.split(r"\n\s*(\d+)\.\s*P\.\s*Z\.\s*U", txt)
+    groups, prev = [], 10**9
+    for num, body in zip(parts[1::2], parts[2::2]):
+        if int(num) <= prev:
+            groups.append([])
+        prev = int(num)
+        u = re.sub(r"\s+", " ", unicodedata.normalize("NFKD", body).encode("ascii", "ignore").decode().upper())
+        towns = [v for k, v in PRIVATE_TOWNS.items() for _ in re.finditer(rf"\b{k}\b", u)]
+        sub = next((v for k, v in PRIVATE_SUB.items() if re.search(rf"\b{k}\b", u)), None)
+        groups[-1].append((sub, towns))
+    out = Counter()
+    for g in groups:
+        town = Counter(t for _, ts in g for t in ts).most_common(1)[0][0]
+        for sub, _ in g:
+            out[sub or town] += 1
+    return out
 
 
 def norm(s: str) -> str:
@@ -176,7 +211,7 @@ def main():
             matched[m] += 1
         else:
             extra.append([round(ll[0], 5), round(ll[1], 5), a["name"]])
-    national = sum(matched.values()) / max(1, sum(sites.values()))
+    private = private_pharmacies()
 
     gaz = place_gazetteer(muni_of)
     posts, post_missing, post_total = post_offices(names, gaz)
@@ -184,12 +219,12 @@ def main():
 
     comp = {"pharmacy": {}, "post_office": {}, "primary_school": {}}
     for n in names:
-        s = sites.get(n, 0)
+        # local share: pharmacies on the map (OSM + added Montefarm) / official count (Montefarm 2025 + private list 2015)
+        o, x, k = osm_count["pharmacy"].get(n, 0), sum(1 for e in extra if muni_of(e[0], e[1]) == n), sites.get(n, 0) + private.get(n, 0)
         comp["pharmacy"][n] = {
-            "osm": osm_count["pharmacy"].get(n, 0), "official": s, "extra": sum(1 for e in extra if muni_of(e[0], e[1]) == n),
-            "share": round(matched[n] / s, 3) if s >= 3 else round(national, 3),
-            "basis": "Montefarm sites found in OSM within 250 m" if s >= 3 else "fewer than 3 Montefarm sites here: national share",
-            "national": s < 3,
+            "osm": o, "official": k, "extra": x, "montefarm": sites.get(n, 0), "private_2015": private.get(n, 0),
+            "share": round(min(1.0, (o + x) / k), 3) if k else None,
+            "basis": "(OSM + added Montefarm) / (Montefarm 2025 + private list 2015)",
         }
         for cat, off in (("post_office", posts), ("primary_school", units)):
             o, k = osm_count[cat].get(n, 0), off.get(n, 0)
@@ -201,11 +236,11 @@ def main():
         "sources": SOURCES,
         "extra": {"pharmacy": extra},
         "completeness": comp,
-        "totals": {"montefarm_sites": len(mf), "montefarm_in_osm_250m": sum(matched.values()), "post_offices_official": post_total,
+        "totals": {"montefarm_sites": len(mf), "montefarm_in_osm_250m": sum(matched.values()), "private_pharmacies_2015": sum(private.values()), "post_offices_official": post_total,
                    "post_offices_assigned": sum(posts.values()), "post_offices_osm": sum(osm_count["post_office"].values()),
                    "school_units_official": sum(units.values()), "primary_schools_osm": sum(osm_count["primary_school"].values())},
     }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Montefarm {len(mf)}: {sum(matched.values())} in OSM within {MATCH_M} m, {len(extra)} added")
+    print(f"Montefarm {len(mf)}: {sum(matched.values())} in OSM within {MATCH_M} m, {len(extra)} added; private 2015: {sum(private.values())}")
     print(f"Pošta CG {post_total}: {sum(posts.values())} assigned, unmatched: {post_missing}")
     print(f"School units {sum(units.values())}, opštine not in our 25: {unknown_munis}")
     for n in names:

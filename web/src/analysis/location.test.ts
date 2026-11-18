@@ -223,9 +223,7 @@ describe("completeness gate", () => {
     expect(confidenceOf(config(types, false, supplyOf(0.9)), "apoteka", "Test").level).toBe("srednja");
     expect(confidenceOf(config(types, false, supplyOf(0.6)), "apoteka", "Test").level).toBe("niska");
     expect(confidenceOf(config(types, false, supplyOf(0.3)), "apoteka", "Test").level).toBe("iskljuceno");
-    expect(confidenceOf(config(types, false, supplyOf(0.9)), "kafic", "Test")).toEqual({ level: "niska", share: null, national: false });
-    const nat: Supply = { ...supplyOf(0.6), completeness: { pharmacy: { Test: { osm: 1, official: 2, share: 0.6, basis: "", national: true } } } };
-    expect(confidenceOf(config(types, false, nat), "apoteka", "Test")).toEqual({ level: "niska", share: 0.6, national: true });
+    expect(confidenceOf(config(types, false, supplyOf(0.9)), "kafic", "Test")).toEqual({ level: "niska", share: null });
   });
 
   it("switches the ranking off when OSM holds too little of the official list", () => {
@@ -310,6 +308,6 @@ describe.skipIf(!hasData)("shipped data", () => {
     expect(s.filter((c) => c.score === 100).length / s.length).toBeLessThanOrEqual(0.01); // rounding only: was 31 % with the round 7 score
     const ap = topPlaces(scoreMunicipality(fs, real, "apoteka", pg), fs, real, "apoteka", 3);
     expect(ap.places.length).toBe(3);
-    expect(ap.confidence).toBe("srednja");
+    expect(ap.confidence).toBe("niska"); // 56 OSM + 0 added of 87 official (Montefarm + private 2015 list): 0.66
   });
 });

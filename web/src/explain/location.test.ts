@@ -61,19 +61,16 @@ describe("one sentence per type", () => {
 
 describe("confidenceText", () => {
   it("names the share of the official list, and says when the ranking is off", () => {
-    expect(confidenceText(apoteka, "srednja", 0.929)).toContain("oko 93 % službenog spiska Montefarma");
+    expect(confidenceText(apoteka, "srednja", 0.929)).toContain("oko 93 % službenog broja apoteka");
     expect(confidenceText(skola, "iskljuceno", 0)).toMatch(/^Rangiranje je isključeno: .*0 % spiska osnovnih škola/);
     expect(confidenceText(kafic, "niska", null)).toContain("ne postoji službeni spisak");
     expect(confidenceText(kafic, "niska", null)).toContain("demo");
   });
 
-  it("says when the share is national, and that the pharmacy check covers Montefarm only", () => {
+  it("uses the local share, and the pharmacy count covers state and private pharmacies", () => {
     const local = confidenceText(apoteka, "niska", 0.6);
     expect(local).toContain("ovdje ima samo oko 60 %");
-    expect(local).toContain("samo državne apoteke (Montefarm)");
-    const national = confidenceText(apoteka, "niska", 0.6, true);
-    expect(national).toContain("u cijeloj Crnoj Gori");
-    expect(national).not.toContain("ovdje");
+    expect(local).toContain("državnih apoteka (Montefarm, 2025) i privatnih sa spiska Ministarstva zdravlja iz 2015");
     expect(confidenceText(skola, "srednja", 0.9)).not.toContain("Montefarm");
   });
 
