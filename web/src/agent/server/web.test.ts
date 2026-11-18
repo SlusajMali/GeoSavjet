@@ -67,7 +67,7 @@ describe("webLookup", () => {
     let calls = 0;
     const f = (async () => { calls++; return reply([page("Maslina", "Maslina je drvo.")]); }) as unknown as typeof fetch;
     const a = await webLookup("Kako raste maslina?", { fetch: f, cache });
-    const b = await webLookup("maslina, kako raste", { fetch: f, cache }); // same words, other order: same cache key
+    const b = await webLookup("kako RASTE maslina?!", { fetch: f, cache }); // other case and punctuation, same cache key
     expect(calls).toBe(1);
     expect(b).toEqual(a);
     expect(cache.puts[0].headers.get("cache-control")).toBe(`public, max-age=${WEB_CACHE_DAYS * 86400}`);

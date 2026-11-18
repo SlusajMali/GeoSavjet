@@ -343,7 +343,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
       const shared = await Promise.race([running.promise, new Promise<null>((r) => { timer = setTimeout(() => r(null), FOLLOW_MS); })]);
       clearTimeout(timer);
       // a per-visitor limit belongs to the first visitor only: this one is checked on its own below
-      if (shared && shared.kind !== "limit" && shared.kind !== "region" && shared.kind !== "nokey") return reply(shared);
+      if (shared && shared.kind !== "limit" && shared.kind !== "region" && shared.kind !== "nokey" && shared.kind !== "down") return reply(shared);
     } else {
       let settle!: (f: Final) => void;
       const promise = new Promise<Final>((r) => { settle = r; });
@@ -501,7 +501,8 @@ ${w.extract}`);
   const enc = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (o: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
+      // the visitor may have left: a closed stream must not stop the answer from being finished, archived and shared
+      const send = (o: unknown) => { try { controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`)); } catch { /* disconnected */ } };
       let text = "";
       let flushed = -1; // -1: nothing sent yet, the start may still be a sentinel
       try {
@@ -532,7 +533,7 @@ ${w.extract}`);
         settleFlight(fixed(kind));
         send({ type: "error", kind, answer: fixed(kind).answer, refused: true });
       } finally {
-        controller.close();
+        try { controller.close(); } catch { /* already closed */ }
       }
     },
   });
