@@ -70,13 +70,15 @@
         <section class="col col-places" id="roofnote" aria-label="Račun u eurima i ograničenja"></section>
         <section class="col col-sel" id="sel" hidden aria-live="polite" aria-label="Odabrano mjesto"></section>
         <section class="col col-places" id="places" hidden aria-label="Tri predložena mjesta"></section>
-        <section class="col col-pv" id="pvgis" hidden aria-label="Provjera prema PVGIS-u"></section>
       </div>
     </div>
 
-    <div class="pl pl-geo" data-shape="geo">
-      <div class="pl-in" id="geo-slot"></div>
-    </div>
+  </section>
+
+  <section class="s detail" id="krov-info">
+    <h2 id="h-krov" data-io>Kako se računa<br><span class="bl">krov.</span></h2>
+    <p class="lead" id="lead-long"></p>
+    <ul class="cant" id="roof-cant"></ul>
   </section>
 
   <section class="s detail" id="detalji" hidden>
@@ -84,6 +86,7 @@
     <p class="lead">Faktori ocjene, činjenice o mjestu i ono što model ne vidi. Prinos smo unaprijed izračunali modelom podešenim prema PVGIS-u, a rang mjesta se u vašem pregledaču računa iz stvarnih slojeva terena, zemljišta, puteva i dalekovoda.</p>
     <div class="det-grid">
       <div class="pn solid" id="results" aria-live="polite"></div>
+      <div class="pn solid col-pv" id="pvgis" aria-label="Provjera prema PVGIS-u"></div>
       <figure class="pn solid sunpath">
         <div class="pn-h"><h3>Gdje je sunce nad Crnom Gorom</h3><span class="chip est">procjena</span></div>
         <div id="sunpath"></div>
