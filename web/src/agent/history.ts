@@ -12,6 +12,8 @@ export interface ChatSource {
   n?: number;
   title: string;
   url?: string;
+  /** from the open web (Wikipedia): shown as "izvor s weba: <naslov>" */
+  web?: boolean;
 }
 
 export interface ChatMessage {

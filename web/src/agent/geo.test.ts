@@ -43,6 +43,7 @@ describe("GEO client", () => {
 
   it("keeps the archive flag only on real answers", () => {
     expect(toReply({ kind: "answer", answer: "Da [1].", sources: [], fromCache: true })).toMatchObject({ fromCache: true });
+    expect(toReply({ kind: "answer", answer: "Da [1].", sources: [{ n: 1, title: "Kruška", url: "https://bs.wikipedia.org/wiki/K", web: true }] }).sources[0]).toMatchObject({ web: true });
     expect(toReply({ kind: "answer", answer: "Da [1].", sources: [] })).not.toHaveProperty("fromCache");
     expect(toReply({ kind: "busy", answer: "x", fromCache: true })).not.toHaveProperty("fromCache");
   });

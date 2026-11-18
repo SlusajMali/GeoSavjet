@@ -62,7 +62,7 @@ export function toReply(body: unknown, status = 200): GeoReply {
   const b = (body ?? {}) as { answer?: unknown; sources?: unknown; refused?: unknown; note?: unknown; kind?: unknown; fromCache?: unknown };
   const answer = typeof b.answer === "string" ? b.answer : "";
   const sources = Array.isArray(b.sources)
-    ? (b.sources as ChatSource[]).filter((s) => s && typeof s.title === "string").map((s) => ({ ...(s.n ? { n: s.n } : {}), title: s.title, ...(safeUrl(s.url) ? { url: safeUrl(s.url) } : {}) }))
+    ? (b.sources as ChatSource[]).filter((s) => s && typeof s.title === "string").map((s) => ({ ...(s.n ? { n: s.n } : {}), title: s.title, ...(safeUrl(s.url) ? { url: safeUrl(s.url) } : {}), ...(s.web === true ? { web: true } : {}) }))
     : [];
   let kind: ReplyKind;
   if (typeof b.kind === "string") kind = b.kind as ReplyKind;

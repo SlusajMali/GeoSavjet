@@ -469,3 +469,62 @@ describe("Server-Timing", () => {
     expect(r.headers.get("server-timing")).toMatch(/^total;dur=\d/);
   });
 });
+
+describe("free web lookup", () => {
+  beforeEach(() => resetBurst());
+  const Q = "Kakvo zemljište voli kruška?"; // on topic, nothing in the 6-chunk fixture index
+  const wiki = [{ title: "Kruška", extract: "Kruška je voćka koja voli duboko, dobro drenirano zemljište.", url: "https://bs.wikipedia.org/wiki/Kru%C5%A1ka", lang: "bs" }];
+  const withWeb = (d: ReturnType<typeof deps>, web: Deps["web"]) => Object.assign(d, { web });
+
+  it("is not asked when our sources already cover the question", async () => {
+    let asked = 0;
+    const d = withWeb(deps(() => geminiSse("Da [1].")), async () => { asked++; return wiki; });
+    await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }), env, {}, d);
+    expect(asked).toBe(0);
+  });
+
+  it("is asked with the masked question when retrieval finds nothing, and its sources are labelled web", async () => {
+    let q = "";
+    const d = withWeb(deps(() => geminiSse("Kruška voli duboko zemljište [1].")), async (x) => { q = x; return wiki; });
+    const res = await handleGeo(ask({ question: `${Q} pišite na ime@primjer.me` }), env, {}, d);
+    const body = (await res.json()) as { kind: string; sources: { title: string; web?: boolean; url?: string }[]; note?: string };
+    expect(q).not.toContain("@");
+    expect(body.kind).toBe("answer");
+    expect(body.sources).toEqual([{ n: 1, title: "Kruška", url: wiki[0].url, web: true }]);
+    expect(body.note).toMatch(/Vikipedij/);
+  });
+
+  it("puts the extract in the model message after our sources, marked WEB", async () => {
+    let sent = "";
+    const d = withWeb(deps(() => geminiSse("x")), async () => wiki);
+    d.fetch = (async (_u: string, i: RequestInit) => { sent = String(i.body); return geminiSse("Kruška voli duboko zemljište [1]."); }) as unknown as typeof fetch;
+    await handleGeo(ask({ question: Q }), env, {}, d);
+    expect(sent).toContain("WEB");
+    expect(sent).toContain("duboko, dobro drenirano zemljište");
+  });
+
+  it("a failing lookup falls back to the plain path (general knowledge)", async () => {
+    const d = withWeb(deps(() => geminiSse("OPSTE_ZNANJE: Kruška voli duboko zemljište.")), async () => { throw new Error("down"); });
+    const body = (await (await handleGeo(ask({ question: Q }), env, {}, d)).json()) as { kind: string; sources: unknown[] };
+    expect(body).toMatchObject({ kind: "general", sources: [] });
+  });
+
+  it("is skipped for dose, price and law questions, and when GEO_WEB=0", async () => {
+    let asked = 0;
+    const web = async () => { asked++; return wiki; };
+    await handleGeo(ask({ question: "Koja je doza prskanja kruške protiv krastavosti?" }), env, {}, withWeb(deps(() => geminiSse("NEMA_PODATKA")), web));
+    await handleGeo(ask({ question: Q }), { ...env, GEO_WEB: "0" }, {}, withWeb(deps(() => geminiSse("OPSTE_ZNANJE: ok")), web));
+    expect(asked).toBe(0);
+  });
+
+  it("off-topic questions never reach the lookup", async () => {
+    let asked = 0;
+    const d = withWeb(deps(() => geminiSse("x")), async () => { asked++; return wiki; });
+    await handleGeo(ask({ question: "koji si model" }), env, {}, d);
+    expect(asked).toBe(0);
+  });
+
+  it("the prompt tells the model how to use WEB sources", () => {
+    expect(systemPrompt(false)).toMatch(/WEB/);
+  });
+});
