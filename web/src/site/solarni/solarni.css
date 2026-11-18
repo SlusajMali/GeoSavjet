@@ -398,3 +398,12 @@ svg .bar.pk{fill:var(--sun)}
 .pl-row:focus-visible,.site-h:focus-visible,#q-res button:focus-visible{outline-offset:-3px}
 /* the sun-path card stays in view next to the long list of factors on wide screens */
 @media (min-width:1001px){.sunpath{position:sticky;top:calc(var(--band-h,90px) + 16px)}}
+
+/* roof view: number and text inputs share the select look, the mode switch sits above the heading */
+.sol input[type=number],.sol input[type=text]{color-scheme:dark;width:100%;padding:9px 11px;background:var(--night);border:1px solid var(--edge);border-radius:2px;font-size:15px;color:var(--ink)}
+.modesw{margin-bottom:10px;max-width:420px}
+.roofctl{grid-template-columns:1fr 1fr;align-items:start}
+.roofctl .field{margin:0}
+.roofctl .note{grid-column:1/-1;margin:0}
+.col-places .field{margin-bottom:10px}
+.pl-title [hidden],.pl-res [hidden]{display:none!important}

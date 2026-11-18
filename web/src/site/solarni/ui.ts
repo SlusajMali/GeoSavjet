@@ -2,6 +2,7 @@
 // All user-facing text is Bosnian (Latin, ijekavica). Numbers carry a label: stvarni podaci, procjena or demo.
 import { latLngToCell } from "h3-js";
 import { aspectName, decodeYield, isCandidate, type SolarSite } from "../../analysis/solar";
+import { clampRoof, parseTariff, roofEnergy, roofSavingsEur } from "../../analysis/roof";
 import { explainModelAccuracy, explainSite } from "../../explain/solar";
 import { geoTeaserHtml, initGeo } from "../geo";
 import { openGeo } from "../geo-hook";
@@ -95,8 +96,8 @@ const km = (v: number) => (v >= 1000 ? `${dec(v / 1000)} km` : `${v} m`);
 const SLIDERS: SliderDef[] = [
   { id: "slope", label: "Najveći nagib", min: 0, max: 15, step: 1, quick: true, read: (k) => k.maxSlopeDeg, write: (k, v) => (k.maxSlopeDeg = v), show: (v) => `${v}°` },
   { id: "area", label: "Najmanja površina", min: 3, max: 60, step: 1, quick: true, read: (k) => k.minHa, write: (k, v) => (k.minHa = v), show: (v) => `${v} ha` },
-  { id: "yield", label: "Najmanji prinos", min: 1000, max: 1450, step: 10, quick: true, read: (k) => k.minYield, write: (k, v) => (k.minYield = v), show: (v) => `${thou(v)} kWh po kWp`, hint: "Procjena modela za panel nagnut 30° prema jugu." },
-  { id: "grid", label: "Najdalji dalekovod", min: 250, max: 16500, step: 250, quick: true, read: (k) => k.maxGridM ?? 16500, write: (k, v) => (k.maxGridM = v >= 16500 ? null : v), show: (v) => (v >= 16500 ? "bez ograničenja" : km(v)), hint: "Vazdušna udaljenost, ne po putu. Vidimo upisane vodove, ne i slobodnu snagu." },
+  { id: "yield", label: "Najmanji prinos", min: 1000, max: 1450, step: 10, quick: false, read: (k) => k.minYield, write: (k, v) => (k.minYield = v), show: (v) => `${thou(v)} kWh po kWp`, hint: "Procjena modela za panel nagnut 30° prema jugu." },
+  { id: "grid", label: "Najdalji dalekovod", min: 250, max: 16500, step: 250, quick: true, read: (k) => k.maxGridM ?? 16500, write: (k, v) => (k.maxGridM = v >= 16500 ? null : v), show: (v) => (v >= 16500 ? "bez ograničenja" : km(v)), hint: "Računamo samo dalekovode od 35 kV naviše i trafostanice, ne i vodove za domaćinstva. Vazdušna udaljenost, ne po putu. Vidimo upisane vodove, ne i slobodnu snagu." },
   { id: "elev", label: "Najveća nadmorska visina", min: 0, max: 1800, step: 50, quick: false, read: (k) => k.maxElevM, write: (k, v) => (k.maxElevM = v), show: (v) => `${thou(v)} m` },
   { id: "road", label: "Najdalji put", min: 100, max: 6500, step: 100, quick: false, read: (k) => k.maxRoadM ?? 6500, write: (k, v) => (k.maxRoadM = v >= 6500 ? null : v), show: (v) => (v >= 6500 ? "bez ograničenja" : km(v)), hint: "Vazdušna udaljenost, ne po putu." },
 ];
@@ -117,7 +118,7 @@ const LAYER_ROWS: Array<{ key: keyof Overlays; t: string; chip: "real" | "est"; 
   { key: "slope", t: "Nagib terena", chip: "real", chipT: "stvarni podaci", note: "Copernicus DEM, svjetlije je strmije" },
   { key: "buildings", t: "Zgrade", chip: "real", chipT: "stvarni podaci", note: "OSM, vide se pri većem zumu" },
   { key: "protectedAreas", t: "Zaštićena područja", chip: "est", chipT: "djelimično", note: "OSM, Natura 2000 uglavnom nedostaje" },
-  { key: "grid", t: "Dalekovodi i trafostanice", chip: "real", chipT: "stvarni podaci", note: "OSM, upisani vodovi bez slobodne snage" },
+  { key: "grid", t: "Dalekovodi od 35 kV i trafostanice", chip: "real", chipT: "stvarni podaci", note: "OSM, upisani vodovi bez slobodne snage" },
   { key: "hexes", t: "Mreža analize, obrisi", chip: "real", chipT: "stvarni podaci", note: "H3 šestouglovi od oko 74 ha, samo obrisi" },
 ];
 
@@ -203,9 +204,10 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
 
   // ---- map chrome ----
   $("viewsw").innerHTML = `<button type="button" class="tg" data-ov="yield" aria-pressed="true">Prinos</button>
-    <button type="button" class="tg" data-ov="lit" aria-pressed="true">Pogodne ćelije</button>`;
+    <button type="button" class="tg" data-ov="lit" aria-pressed="false" hidden>Pogodne ćelije</button>`;
   $("basesw").innerHTML = `<button type="button" class="tg" data-base="dark" aria-pressed="${DEFAULT_BASE === "dark"}">Karta</button><button type="button" class="tg" data-base="sat" aria-pressed="${DEFAULT_BASE === "sat"}">Satelit</button>`;
   const overlays = defaultOverlays();
+  overlays.lit = false; // the ground-plant cells belong to the ground view, the roof view starts clean
   const layerHtml = () =>
     `<h3>Slojevi na karti</h3>` +
     LAYER_ROWS.map(
@@ -214,7 +216,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   $("layers").innerHTML = layerHtml();
 
   const map = new SolarMap($("map"), data, {
-    onPoint: (lon, lat) => void probe(lon, lat),
+    onPoint: (lon, lat) => pointAt(lon, lat),
     onHoverMuni: (slug) => {
       hoverMuni = slug === null ? null : data.slugs.indexOf(slug);
       if (hoverMuni === -1) hoverMuni = null;
@@ -238,6 +240,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   let yieldBytes: Uint8Array | null = null;
   let terrain: Promise<TerrainPlanes> | null = null;
   let noteTimer = 0;
+  let mode: "roof" | "ground" = "roof";
 
   function note(text: string, ms = 0): void {
     const el = $("mapnote");
@@ -275,7 +278,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     scored = new Map(ev.matching.map((s) => [s.cell.id, s]));
     if (!selectedId || (!scored.has(selectedId) && !ev.failed.has(selectedId))) selectedId = top[0]?.id ?? null;
     else if (!scored.has(selectedId) && !userPicked) selectedId = top[0]?.id ?? null;
-    void map.setTop(top, (id) => pick(id, "marker"));
+    void map.setTop(mode === "ground" ? top : [], (id) => pick(id, "marker"));
     renderAll();
     scheduleLit();
   }
@@ -297,6 +300,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     })().catch((err) => { litLoading = null; throw err; })); // a failed load can be retried
   const scheduleLit = () => {
     clearTimeout(litTimer);
+    if (mode !== "ground") return;
     litTimer = window.setTimeout(() => void updateLit(), 170);
   };
   async function updateLit(): Promise<void> {
@@ -328,8 +332,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   /** Outlines of the top sites and the selected one, from the real lit cells. */
   function updateFoot(): void {
     if (!litCur) return;
-    const ids = new Set(top.map((t) => t.id));
-    if (selectedId) ids.add(selectedId);
+    const ids = new Set(mode === "ground" ? top.map((t) => t.id) : []);
+    if (selectedId && mode === "ground") ids.add(selectedId);
     const features = [...ids].map((id) => {
       const f = footprint(id, litCur!, data.rasterMeta);
       f.properties = { id, sel: id === selectedId ? 1 : 0 };
@@ -518,7 +522,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         ? `<h3 class="sub">Odabrano na karti</h3>${siteCard(toPicked(sc.cell, fs, cfg, data.protectedIds.has(selectedId)), null, true)}`
         : ev.failed.has(selectedId) ? `<h3 class="sub">Odabrano na karti</h3>${reasonsCard(selectedId)}` : "";
     }
-    el.innerHTML = `<div class="pn-h"><h3>${top.length === 3 ? "Najbolja tri mjesta" : "Najbolja mjesta"}, ${esc(scope)}</h3><span class="chip est">procjena</span></div>
+    el.innerHTML = `<div class="pn-h"><h3>${top.length === 3 ? "Najbolja tri mjesta" : "Najbolja mjesta"}, ${esc(scope)}</h3><span class="chip est">preliminarno</span></div>
       <p class="note mono tmp">preliminarna ocjena: težine još nisu potvrdili stručnjaci</p>
       ${top.length ? top.map((s, i) => siteCard(s, i + 1, s.id === selectedId)).join("") : emptyHtml()}
       ${top.length && top.length < 3 ? `<p class="note">${ev.matching.length <= top.length ? "Samo toliko šestouglova ispunjava uslove." : `Ostali šestouglovi koji ispunjavaju uslove (${thou(ev.matching.length - top.length)}) leže odmah uz ova mjesta ili preblizu, pa ih ne računamo kao posebna.`}</p>` : ""}
@@ -719,7 +723,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
           qRes.hidden = true;
           qEl.value = f.name;
           map.flyTo(f.lat, f.lon, 11);
-          void probe(f.lon, f.lat);
+          pointAt(f.lon, f.lat);
         };
       } catch (err) {
         if (ctl.signal.aborted) return;
@@ -744,6 +748,131 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     renderResults();
     renderMonths();
   }
+
+  // ---- roof view: one PVGIS call per point, tilt and direction, scaled to the user's kWp (maths in analysis/roof.ts) ----
+  const LEAD = {
+    roof: "Kliknite na kartu ili potražite mjesto, upišite snagu i nagib krova, pa evropski model PVGIS izračuna koliko struje možete očekivati godišnje. To je procjena, a ne mjerenje.",
+    ground: "Odaberite opštinu i uslove, pa karta pokaže gdje bi solarna elektrana na zemlji imala najviše smisla. Ocjena je preliminarna, jer težine još nisu potvrdili stručnjaci.",
+  };
+  const ROOF_ASPECTS: Array<[string, number]> = [["Jug", 0], ["Jugoistok", -45], ["Jugozapad", 45], ["Istok", -90], ["Zapad", 90], ["Sjever", 180]];
+  interface RoofPer { yearKwh: number; monthly: number[]; near?: { name: string; km: number }; db?: string; years?: string }
+  const roof = { pt: null as { lat: number; lon: number } | null, kwp: 5, angle: 30, aspect: 0, tariff: "", per: null as RoofPer | null, state: "idle" as "idle" | "load" | "ok" | "fail" };
+  $("modesw").innerHTML = `<button type="button" class="tg" data-mode="roof" aria-pressed="true">Moj krov</button><button type="button" class="tg" data-mode="ground" aria-pressed="false">Elektrana na zemlji</button>`;
+  $("roofform").innerHTML = `<label class="field fm"><span>Snaga, kWp</span><input id="r-kwp" type="number" min="0.5" max="100" step="0.5" value="${roof.kwp}" inputmode="decimal"></label>
+    <label class="field"><span>Nagib krova</span><select id="r-angle">${[0, 15, 30, 45, 60].map((a) => `<option value="${a}"${a === roof.angle ? " selected" : ""}>${a}°</option>`).join("")}</select></label>
+    <label class="field"><span>Okrenut prema</span><select id="r-aspect">${ROOF_ASPECTS.map(([t, v]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
+    <p class="note" id="r-hint">Nagib 30° prema jugu je dobar početak, a ravan krov je 0°.</p>`;
+  $("roofnote").innerHTML = `<h3 class="col-h">Račun u eurima <span class="chip demo">demo</span></h3>
+    <label class="field"><span>Cijena struje, EUR po kWh</span><input id="r-tariff" type="text" inputmode="decimal" placeholder="na primjer 0,12" autocomplete="off"></label>
+    <p class="meta" id="saving" aria-live="polite"></p>
+    <p class="meta">Nemamo provjerenu cijenu struje, pa upišite onu s vašeg računa. Iznos je gruba gornja granica, jer ne znamo koliko struje potrošite sami ni kako se višak obračunava.</p>
+    <h3 class="col-h">Šta ovo ne vidi</h3>
+    <ul class="ln2 plain"><li>Sjenu susjednih zgrada i drveća, računa se samo sjena brda.</li><li>Stanje i nosivost krova.</li><li>Dozvolu i priključak, o tome odlučuje distributer.</li><li>Inverter i bateriju.</li></ul>`;
+
+  const roofInput = () => clampRoof({ kwp: roof.kwp, angle: roof.angle, aspect: roof.aspect });
+  function renderSaving(): void {
+    const el = $("saving");
+    if (!roof.per) { el.textContent = "Prvo odaberite mjesto na karti."; return; }
+    if (roof.tariff.trim() === "") { el.textContent = "Bez cijene ne prikazujemo iznos u eurima."; return; }
+    const eur = roofSavingsEur(roofEnergy(roof.per, roofInput().kwp).yearKwh, parseTariff(roof.tariff));
+    el.innerHTML = eur === null ? "Upišite broj veći od nule, na primjer 0,12." : `Oko <b class="mono">${thou(eur)}</b> EUR godišnje, ako se sva energija računa po vašoj cijeni.`;
+  }
+  function renderRoof(): void {
+    const el = $("roofres");
+    const head = `<h3 class="col-h">Vaš krov</h3>`;
+    if (!roof.pt) el.innerHTML = head + `<p class="meta">Kliknite na kartu ili potražite mjesto, pa se ovdje pojavi procjena.</p>`;
+    else if (roof.state === "load" || !roof.per) el.innerHTML = head + `<p class="meta">Pitam PVGIS za ovu tačku.</p>`;
+    else {
+      const e = roofEnergy(roof.per, roofInput().kwp);
+      const src = roof.per.near
+        ? `<p class="meta">PVGIS se iz pregledača ne može pozvati, pa je ovo najbliže mjesto iz naših podataka, ${esc(roof.per.near.name)}, oko ${dec(roof.per.near.km, 0)} km (vazdušna udaljenost, ne po putu), za nagib 30° prema jugu. Vaš nagib i smjer nisu uračunati.</p>`
+        : `<p class="meta">PVGIS ${esc(roof.per.db ?? "")}, godine ${roof.per.years ?? ""}, gubici ${Math.round(cfg.model.system_loss * 100)} %.</p>`;
+      el.innerHTML = `${head}<p class="nm"><b class="mono">${dec(roof.pt.lat, 3)} N, ${dec(roof.pt.lon, 3)} E</b></p>
+        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje <span class="chip est">procjena, PVGIS (EU JRC)</span></p>
+        <div class="pp-chart">${monthsMiniSvg(e.monthly, "kWh")}</div>${src}
+        <p class="meta">Ovo je satelitski model EU JRC-a, a ne brojilo.</p>`;
+    }
+    renderSaving();
+  }
+  let roofRun = 0; // only the newest PVGIS call may write its result
+  async function runRoof(): Promise<void> {
+    if (!roof.pt) return renderRoof();
+    const run = ++roofRun;
+    const { lat, lon } = roof.pt;
+    const r = roofInput();
+    roof.state = "load";
+    renderRoof();
+    try {
+      const res = await pvgisCalc(lat, lon, { angle: r.angle, aspect: r.aspect, loss: Math.round(cfg.model.system_loss * 100) });
+      if (run !== roofRun) return;
+      roof.per = { yearKwh: res.yearKwh, monthly: res.monthly, db: res.db, years: res.years };
+      roof.state = "ok";
+    } catch (err) {
+      if (run !== roofRun) return;
+      console.warn("PVGIS roof call failed, using our own data:", err);
+      const n = nearestPlace(lat, lon);
+      roof.per = { yearKwh: n.place.E_y, monthly: n.place.E_m, near: { name: n.place.name, km: n.km } };
+      roof.state = "fail";
+    }
+    renderRoof();
+  }
+  let roofTimer = 0;
+  const roofLater = () => {
+    clearTimeout(roofTimer);
+    roofTimer = window.setTimeout(() => void runRoof(), 300);
+  };
+  function setRoofPoint(lon: number, lat: number): void {
+    roof.pt = { lat, lon };
+    void map.showProbe(lon, lat);
+    void runRoof();
+  }
+  function pointAt(lon: number, lat: number): void {
+    if (mode === "roof") setRoofPoint(lon, lat);
+    else void probe(lon, lat);
+  }
+  $("roofform").addEventListener("input", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.id === "r-kwp") {
+      roof.kwp = Number(t.value);
+      if (roof.per) renderRoof();
+    } else if (t.id === "r-angle") {
+      roof.angle = Number(t.value);
+      roofLater();
+    } else if (t.id === "r-aspect") {
+      roof.aspect = Number(t.value);
+      roofLater();
+    }
+  });
+  $("roofnote").addEventListener("input", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.id !== "r-tariff") return;
+    roof.tariff = t.value;
+    renderSaving();
+  });
+  function setMode(m: "roof" | "ground"): void {
+    mode = m;
+    const on = m === "roof";
+    $("roofform").hidden = !on;
+    $("controls").hidden = on;
+    for (const id of ["roofres", "roofnote"]) $(id).hidden = !on;
+    for (const id of ["sel", "places", "pvgis", "detalji"]) $(id).hidden = on;
+    $("lead").textContent = LEAD[m];
+    $("modesw").querySelectorAll<HTMLElement>("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    const lit = $("viewsw").querySelector<HTMLElement>('[data-ov="lit"]')!;
+    lit.hidden = on;
+    closeProbe();
+    if (overlays.lit === on) toggleOverlay(lit);
+    if (on) {
+      void map.setTop([], () => {});
+      updateFoot();
+      if (roof.pt) void map.showProbe(roof.pt.lon, roof.pt.lat);
+      renderRoof();
+    } else recompute();
+  }
+  $("modesw").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-mode]");
+    if (b && b.dataset.mode !== mode) setMode(b.dataset.mode as "roof" | "ground");
+  });
 
   // ---- events ----
   const root = document.querySelector<HTMLElement>(".sol")!;
@@ -975,6 +1104,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   }
 
   recompute();
+  setMode("roof");
   void ensureYield();
   // the composition fades in panel by panel (opacity and transform only)
   requestAnimationFrame(() => document.querySelector(".comp")?.classList.add("go"));
