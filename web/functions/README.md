@@ -7,6 +7,9 @@ In dev and `vite preview` the same path is handled by the proxy in `vite.config.
 - Query string limit: 600 characters (414 above that).
 - Edge cache: 24 hours for successful answers (Cloudflare Cache API).
 - CORS: same origin only. Other origins get 403.
+- Same-site check: a request needs our own `Origin` or `Referer` (localhost is allowed for dev), otherwise 403. curl without a Referer is rejected. This can be spoofed, so the rate limit is the real wall.
+- Soft rate limit in the function: 20 upstream calls per IP and minute (counter in the Cache API, per data centre), then 429 with `retry-after: 60`. Cache hits are free.
+- Deploy step, free Cloudflare rate limiting rule (the free plan has one rule): Security, WAF, Rate limiting rules, create a rule with expression `(http.request.uri.path starts_with "/pvgis/")`, 30 requests per 1 minute per IP, action Block for 1 minute. If the GEO rule on `/geo/ask` already uses the free slot, widen that rule's expression instead of adding a second one.
 - Needs no secret and no key. Deployed automatically with the site when the Pages project builds `web/` (output `dist`, functions folder `functions`).
 - Untested outside Cloudflare: check it once after the first deploy with `/pvgis/PVcalc?lat=42.44&lon=19.26&peakpower=1&loss=14&angle=35&aspect=0&outputformat=json`.
 

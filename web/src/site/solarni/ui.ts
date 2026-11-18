@@ -469,7 +469,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const head = rank ? `<span class="rk">${rank}</span>` : `<span class="rk x">+</span>`;
     return `<article class="site${open ? " open" : ""}" data-id="${s.id}">
       <button type="button" class="site-h" aria-expanded="${open}" data-site="${s.id}">
-        ${head}<span class="site-n"><b>${esc(placeName(s))}</b><i class="mono">preliminarna ocjena ${s.score} od 100,${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost</i></span>
+        ${head}<span class="site-n"><b>${esc(placeName(s))}</b><i class="mono">preliminarna ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost</i></span>
       </button>
       <dl class="kpis">
         <div><dt>Snaga</dt><dd class="mono">${thou(s.kwp)} kWp</dd></div>
@@ -781,6 +781,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const el = $("roofres");
     const head = `<h3 class="col-h">Vaš krov</h3>`;
     if (!roof.pt) el.innerHTML = head + `<p class="meta">Kliknite na kartu ili potražite mjesto, pa se ovdje pojavi procjena.</p>`;
+    else if (!(roof.kwp >= 0.5)) el.innerHTML = head + `<p class="meta">Upišite snagu sistema, najmanje 0,5 kWp.</p>`;
     else if (roof.state === "load" || !roof.per) el.innerHTML = head + `<p class="meta">Pitam PVGIS za ovu tačku.</p>`;
     else {
       const e = roofEnergy(roof.per, roofInput().kwp);

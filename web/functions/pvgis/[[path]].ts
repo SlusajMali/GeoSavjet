@@ -1,14 +1,40 @@
 // Cloudflare Pages Function: /pvgis/<endpoint>?<query> forwards to PVGIS (Evropska komisija, JRC), which sends no CORS header.
-// Only three read endpoints, short queries, cached 24 h at the edge, answers only to our own origin.
+// Only three read endpoints, short queries, cached 24 h at the edge, answers only to our own origin (Origin or Referer),
+// and at most RATE_PER_MINUTE upstream calls per IP and minute (cache hits are free). Add the Cloudflare rate-limit rule from functions/README.md as well.
 const UPSTREAM = "https://re.jrc.ec.europa.eu/api/v5_2";
 const ALLOWED = new Set(["PVcalc", "seriescalc", "MRcalc"]);
 const MAX_QUERY = 600;
 const CACHE_SECONDS = 86400;
+const RATE_PER_MINUTE = 20;
 
 interface Ctx {
   request: Request;
   params: { path?: string | string[] };
   waitUntil(p: Promise<unknown>): void;
+}
+
+const isLocal = (h: string) => h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+
+/** Browsers send Origin on cross-origin requests and Referer on same-origin GETs; a missing both (curl, scripts) is rejected. Spoofable, so the rate limit below is the real wall. */
+function fromOurSite(url: URL, origin: string | null, referer: string | null): boolean {
+  if (isLocal(url.hostname)) return true;
+  if (origin) return origin === url.origin;
+  if (!referer) return false;
+  try {
+    return new URL(referer).origin === url.origin;
+  } catch {
+    return false;
+  }
+}
+
+/** Counter per IP and minute in the Cache API (free, per data centre, not atomic: a soft limit). Returns true when the call may go on. */
+async function underLimit(cache: Cache, ip: string): Promise<boolean> {
+  const key = new Request(`https://rate.invalid/pvgis/${encodeURIComponent(ip)}/${Math.floor(Date.now() / 60000)}`);
+  const hit = await cache.match(key);
+  const n = hit ? Number(await hit.text()) || 0 : 0;
+  if (n >= RATE_PER_MINUTE) return false;
+  await cache.put(key, new Response(String(n + 1), { headers: { "cache-control": "max-age=60" } }));
+  return true;
 }
 
 const json = (status: number, body: Record<string, unknown>, headers: Record<string, string> = {}) =>
@@ -17,7 +43,7 @@ const json = (status: number, body: Record<string, unknown>, headers: Record<str
 export const onRequest = async ({ request, params, waitUntil }: Ctx): Promise<Response> => {
   const url = new URL(request.url);
   const origin = request.headers.get("origin");
-  const sameOrigin = !origin || origin === url.origin;
+  const sameOrigin = fromOurSite(url, origin, request.headers.get("referer"));
   const cors: Record<string, string> = sameOrigin && origin ? { "access-control-allow-origin": origin, vary: "Origin" } : { vary: "Origin" };
 
   if (!sameOrigin) return json(403, { error: "origin not allowed" });
@@ -33,6 +59,8 @@ export const onRequest = async ({ request, params, waitUntil }: Ctx): Promise<Re
   const key = new Request(url.toString(), { method: "GET" });
   const hit = await cache.match(key);
   if (hit) return hit;
+
+  if (!(await underLimit(cache, request.headers.get("cf-connecting-ip") ?? "unknown"))) return json(429, { error: "too many requests" }, { ...cors, "retry-after": "60" });
 
   let up: Response;
   try {
