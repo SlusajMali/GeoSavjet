@@ -9,8 +9,8 @@ const ACC = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const list = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} i ${a[a.length - 1]}`);
 
-export const ALERT_SOURCE = "PROGNOZA · OPEN-METEO";
-export const NDVI_SOURCE = "STVARNI PODACI (SENTINEL-2), OBLACI ISKLJUČENI";
+export const ALERT_SOURCE = "Prognoza · Open-Meteo";
+export const NDVI_SOURCE = "Stvarni podaci (Sentinel-2), oblaci isključeni";
 
 /** "Mraz moguć u noći srijeda/četvrtak, −3 °C": the daily minimum falls in the early morning, so the night before it is named. */
 export function alertLine(a: WeatherAlert, cropId: string): string {
