@@ -181,14 +181,14 @@ export function validationMiniSvg(v: Validation): string {
 }
 
 /** Twelve monthly values (kWh per kWp) as small bars with one-letter month labels, for the click popup. */
-export function monthsMiniSvg(values: number[]): string {
+export function monthsMiniSvg(values: number[], unit = "kWh po kWp"): string {
   const w = 264, h = 84, l = 2, b = 66, bw = (w - l) / 12, max = Math.max(...values);
   const pk = values.indexOf(max), letters = "JFMAMJJASOND";
   const bars = values
     .map((v, i) => {
       const hh = (v / max) * (b - 14), x = l + i * bw + 1;
-      return `<rect x="${x.toFixed(1)}" y="${(b - hh).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${hh.toFixed(1)}" class="bar${i === pk ? " pk" : ""}"><title>${MONTHS[i]}: ${dec(v)} kWh po kWp</title></rect><text x="${(x + (bw - 2) / 2).toFixed(1)}" y="${b + 13}" text-anchor="middle" class="tx">${letters[i]}</text>`;
+      return `<rect x="${x.toFixed(1)}" y="${(b - hh).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${hh.toFixed(1)}" class="bar${i === pk ? " pk" : ""}"><title>${MONTHS[i]}: ${dec(v)} ${unit}</title></rect><text x="${(x + (bw - 2) / 2).toFixed(1)}" y="${b + 13}" text-anchor="middle" class="tx">${letters[i]}</text>`;
     })
     .join("");
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Mjesečna proizvodnja jednog kilovata snage" focusable="false">${bars}<text x="${(l + pk * bw + bw / 2).toFixed(1)}" y="${(b - (b - 14) - 4).toFixed(1)}" text-anchor="middle" class="tx lb">${dec(max, 0)}</text></svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Mjesečna proizvodnja, ${unit}" focusable="false">${bars}<text x="${(l + pk * bw + bw / 2).toFixed(1)}" y="${(b - (b - 14) - 4).toFixed(1)}" text-anchor="middle" class="tx lb">${dec(max, 0)}</text></svg>`;
 }

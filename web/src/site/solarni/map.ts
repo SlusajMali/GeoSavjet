@@ -144,7 +144,7 @@ export class SolarMap {
     m.addLayer({ id: "all-line", type: "line", source: "all", layout: { visibility: "none" }, paint: { "line-color": INK, "line-opacity": 0.28, "line-width": 0.6 } });
     m.addLayer({ id: "prot-fill", type: "fill", source: "prot", layout: { visibility: "none" }, paint: { "fill-color": GREEN, "fill-opacity": 0.14 } });
     m.addLayer({ id: "prot-line", type: "line", source: "prot", layout: { visibility: "none" }, paint: { "line-color": GREEN, "line-width": 1.4, "line-dasharray": [3, 2] } });
-    m.addLayer({ id: "grid-line", type: "line", source: "grid", filter: ["!=", ["get", "kind"], "substation"], layout: { visibility: "none" }, paint: { "line-color": INK, "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.6] } });
+    m.addLayer({ id: "grid-line", type: "line", source: "grid", filter: ["all", ["!=", ["get", "kind"], "substation"], ["!=", ["get", "kind"], "minor_line"]], layout: { visibility: "none" }, paint: { "line-color": INK, "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.6] } });
     m.addLayer({ id: "grid-sub", type: "circle", source: "grid", filter: ["==", ["get", "kind"], "substation"], layout: { visibility: "none" }, paint: { "circle-radius": 3, "circle-color": NIGHT, "circle-stroke-color": INK, "circle-stroke-width": 1.4 } });
     m.addLayer({ id: "muni-line", type: "line", source: "munis", paint: { "line-color": BLUE, "line-width": 1, "line-opacity": 0.85 } });
     m.addLayer({ id: "muni-sel", type: "line", source: "munis", filter: ["==", ["get", "slug"], ""], paint: { "line-color": INK, "line-width": 2.2 } });

@@ -392,7 +392,7 @@
     </div>
     <nav class="rc-toc" aria-label="Na ovoj stranici">
       <p>Na ovoj stranici</p>
-      <ul><li><a href="#sp-model">Proizvodnja</a></li><li><a href="#sp-zemljiste">Koje zemljište</a></li><li><a href="#sp-ocjena">Ocjena mjesta</a></li><li><a href="#sp-pouzdanost">Tri mjesta i pouzdanost</a></li><li><a href="#sp-provjera">Provjera prema PVGIS-u</a></li><li><a href="#sp-izvori">Izvori podataka</a></li><li><a href="#sp-granice">Šta alat ne vidi</a></li></ul>
+      <ul><li><a href="#sp-model">Proizvodnja</a></li><li><a href="#sp-krov">Krov</a></li><li><a href="#sp-zemljiste">Koje zemljište</a></li><li><a href="#sp-ocjena">Ocjena mjesta</a></li><li><a href="#sp-pouzdanost">Tri mjesta i pouzdanost</a></li><li><a href="#sp-provjera">Provjera prema PVGIS-u</a></li><li><a href="#sp-izvori">Izvori podataka</a></li><li><a href="#sp-granice">Šta alat ne vidi</a></li></ul>
     </nav>
 
     <div class="rc-blk">
@@ -419,9 +419,17 @@
 
     <div class="rc-blk">
       <div class="rc-txt">
+        <h2 id="sp-krov">Krov: koliko struje daje vaš sistem</h2>
+        <p>Za krov ne koristimo naš model nego evropski PVGIS (Zajednički istraživački centar Evropske komisije). Pošaljemo mu tačku s karte, nagib i smjer krova, a on vrati godišnju i mjesečnu proizvodnju za jedan kilovat, koju mi pomnožimo vašom snagom. Poziv ide preko našeg servera, jer PVGIS ne dozvoljava pozive direktno iz pregledača, a iste upite pamtimo 24 sata.</p>
+        <p>Ovo je procjena satelitskog modela, a ne mjerenje. Iznos u eurima je samo vaša cijena struje puta energija, označen kao demo, jer nemamo provjerenu cijenu ni pravila obračuna viška. Sjena zgrada i drveća, stanje krova, dozvola i priključak nisu uračunati.</p>
+      </div>
+    </div>
+
+    <div class="rc-blk">
+      <div class="rc-txt">
         <h2 id="sp-zemljiste">Koje zemljište dolazi u obzir</h2>
         <p>Mjesta se ocjenjuju na šestougaonim ćelijama H3 rezolucije 8, od oko 74 ha. Kandidat je ćelija s najmanje 3 ha pogodnog zemljišta, a pogodno je golo tlo, livada, žbunje ili njiva iz ESA WorldCover karte, s nagibom do 15° i na visini do 1800 m.</p>
-        <p>Šuma, izgrađeno, voda, močvare i snijeg nikad ne dolaze u obzir. Na stranici su unaprijed postavljeni i stroži uslovi, nagib do 10°, najmanje 5 ha, proizvodnja od 1200 kWh/kWp, put do 3 km, dalekovod do 5 km, visina do 1300 m i bez zaštićenih područja, a sve to posjetilac može promijeniti.</p>
+        <p>Šuma, izgrađeno, voda, močvare i snijeg nikad ne dolaze u obzir. Na stranici su unaprijed postavljeni i stroži uslovi, nagib do 10°, najmanje 5 ha, proizvodnja od 1200 kWh/kWp, put do 3 km, dalekovod do 5 km, visina do 1300 m i bez zaštićenih područja, a sve to posjetilac može promijeniti. Za udaljenost od mreže brojimo samo dalekovode od 35 kV naviše (kad napon u OSM-u nije upisan, vod se računa) i trafostanice, a vodove za domaćinstva ne, jer na njih ne može elektrana.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Faktori ocjene mjesta">
         <table class="rt">

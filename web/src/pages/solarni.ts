@@ -16,6 +16,6 @@ loadSolarData()
   .then((data) => initSolarTool(data, shell))
   .catch((err) => {
     console.error(err);
-    const c = document.getElementById("controls");
+    const c = document.getElementById("roofform");
     if (c) c.innerHTML = `<h3>Podaci se nisu učitali</h3><p class="note">Osvježite stranicu. Ako se ponovi, provjerite vezu s internetom.</p>`;
   });
