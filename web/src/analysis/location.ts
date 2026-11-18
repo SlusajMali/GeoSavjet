@@ -41,7 +41,7 @@ export interface RuleCond { field: string; min?: number; max?: number }
 export interface Rule { reason: string; any: RuleCond[] }
 
 export type PointRow = [number, number, string | null];
-export interface Completeness { osm: number; official: number; share: number | null; basis: string; extra?: number; national?: boolean }
+export interface Completeness { osm: number; official: number; share: number | null; basis: string; extra?: number }
 /** supply.json: official supply points added to OSM, and how much of each official list OSM holds per opština. */
 export interface Supply {
   built: string;
@@ -129,8 +129,6 @@ export interface Place extends ScoredCell {
   confidence: Confidence;
   /** share of the official list that OSM holds in this opština, null when no official list exists */
   share: number | null;
-  /** the share is the national one (too few official sites in this opština to measure it locally) */
-  national?: boolean;
   breakdown: Breakdown;
 }
 
@@ -144,7 +142,6 @@ export interface TopResult {
   confidence: Confidence;
   /** share of the official list that OSM holds here, null when no official list exists */
   share: number | null;
-  national?: boolean;
 }
 
 export const FEW_PEOPLE = "few_people";
@@ -407,15 +404,14 @@ export function bandOf(score: number): Band {
 }
 
 /** How far the ranking can be trusted in an opština: from how much of the official list OSM holds there. */
-export function confidenceOf(cfg: LocationConfig, typeKey: string, muniName: string): { level: Confidence; share: number | null; national: boolean } {
+export function confidenceOf(cfg: LocationConfig, typeKey: string, muniName: string): { level: Confidence; share: number | null } {
   const t = typeOf(cfg, typeKey);
-  if (!t.official) return { level: "niska", share: null, national: false };
+  if (!t.official) return { level: "niska", share: null };
   const row = cfg.supply?.completeness[t.official]?.[muniName];
   const share = row?.share ?? null;
-  const national = row?.national === true;
-  if (share === null) return { level: "niska", share, national };
+  if (share === null) return { level: "niska", share };
   const level = share >= cfg.completeness.medium ? "srednja" : share >= cfg.completeness.min ? "niska" : "iskljuceno";
-  return { level, share, national };
+  return { level, share };
 }
 
 /** Rules, measured number and percentile of every cell of one opština (or of all, each ranked in its own opština, when muni is -1). */
@@ -451,7 +447,7 @@ const median = (a: number[]): number | null => {
 export function topPlaces(scored: ScoredCell[], fs: FeatureSet, cfg: LocationConfig, typeKey: string, n = 3): TopResult {
   const g = geoOf(fs);
   const muni = scored[0]?.muni ?? 0;
-  const { level, share, national } = confidenceOf(cfg, typeKey, fs.municipalities[muni] ?? "");
+  const { level, share } = confidenceOf(cfg, typeKey, fs.municipalities[muni] ?? "");
   const eligible = scored.filter((s) => !s.excluded.length);
   const typical = median(eligible.flatMap((s) => (s.perPlace === null ? [] : [s.perPlace])));
   const picked: Place[] = [];
@@ -462,7 +458,7 @@ export function topPlaces(scored: ScoredCell[], fs: FeatureSet, cfg: LocationCon
     if (picked.some((q) => dist(g, g.idx.get(q.id)!, j) < minM)) continue;
     picked.push(describe(s, fs, cfg, typeKey));
   }
-  return { places: picked, noGood: picked.length === 0, eligible: eligible.length, typical, confidence: level, share, national };
+  return { places: picked, noGood: picked.length === 0, eligible: eligible.length, typical, confidence: level, share };
 }
 
 /** Full explanation of one cell, for the result list and the click card. */
@@ -502,7 +498,6 @@ export function describe(s: ScoredCell, fs: FeatureSet, cfg: LocationConfig, typ
     lat, lon,
     confidence: conf.level,
     share: conf.share,
-    national: conf.national,
     breakdown: {
       model: t.model,
       band: bandOf(s.score),

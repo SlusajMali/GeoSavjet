@@ -171,7 +171,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       i.checked = Number(i.value) === effectiveRes();
     });
     const note = tools.querySelector("#pl-resnote");
-    if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : "Fina mreža se računa samo za jednu opštinu.";
+    if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : !canFine ? "Za školu računamo samo krupnu mrežu: doseg od 4 km traži podatke i iz susjednih opština, a krupna mreža pokriva cijelu zemlju." : "Fina mreža se računa samo za jednu opštinu.";
     tools.querySelectorAll<HTMLInputElement>('input[name="pl-view"]').forEach((i) => (i.checked = i.value === state.view));
     ui.howT.textContent = methodText(baseType());
     const url = new URL(location.href);
@@ -614,7 +614,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       return;
     }
     const top = cur.top;
-    const conf = top ? confidenceText(t, top.confidence, top.share, top.national) : "";
+    const conf = top ? confidenceText(t, top.confidence, top.share) : "";
     ui.conf.textContent = conf;
     if (!top || top.noGood) {
       ui.top.append(el("p", "pl-hint", noGoodText(t.label, cur.muniName, top?.confidence === "iskljuceno" ? conf : null)));

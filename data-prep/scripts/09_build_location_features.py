@@ -51,7 +51,7 @@ DER = DATA / "derived" / "location"
 OUT = ROOT / "web" / "public" / "data" / "location"
 CONFIG = json.loads((ROOT / "data-prep" / "config" / "business_types.json").read_text(encoding="utf-8"))
 CATS = list(CONFIG["categories"].keys())
-BUFFER_RINGS = 12  # res 9: about 4.2 km, the school coverage distance plus margin; Huff needs 2 x 1.6 km
+BUFFER_RINGS = 12  # res 9: at least 3.7 km in every direction; E2SFCA at 1.6 km needs 2 x 1.6 km. Škola (4 km, needs 8 km) runs on res 8 only (max_res 8)
 MAX_NAMES = 3
 FINE = 20  # metres per cell of the helper rasters
 TO_UTM = Transformer.from_crs(4326, 32634, always_xy=True)

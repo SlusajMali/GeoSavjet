@@ -36,7 +36,7 @@ export const BAND_TEXT: Record<Band, string> = {
 };
 
 const OFFICIAL_LIST: Record<string, string> = {
-  pharmacy: "službenog spiska Montefarma",
+  pharmacy: "službenog broja apoteka",
   post_office: "spiska poslovnica Pošte Crne Gore",
   primary_school: "spiska osnovnih škola za 2025/26",
 };
@@ -76,18 +76,16 @@ export function typicalText(t: BusinessType, typical: number | null, municipalit
   return `U opštini ${municipality} je tipično ${peopleText(typical, t.demand ?? "pop")}.`;
 }
 
-export function confidenceText(t: BusinessType, level: Confidence, share: number | null, national = false): string {
+export function confidenceText(t: BusinessType, level: Confidence, share: number | null): string {
   const cat = Object.keys(t.competitors)[0];
   if (!t.official) return `Pouzdanost: niska. Za ${wordsOf(t)[2]} ne postoji službeni spisak, pa ne znamo koliko ih OpenStreetMap propušta. Rezultat je demo i ne govori ništa o zaradi.`;
   const pct = share === null ? null : `${Math.round(share * 100)} %`;
   const of = OFFICIAL_LIST[cat] ?? "službenog spiska";
-  const where = national ? "u cijeloj Crnoj Gori" : "ovdje";
-  const why = national ? " U ovoj opštini je premalo mjesta sa spiska da bismo to izmjerili posebno." : "";
-  const scope = t.official === "pharmacy" ? " Spisak pokriva samo državne apoteke (Montefarm), privatne ne provjeravamo." : "";
-  if (level === "iskljuceno") return `Rangiranje je isključeno: OpenStreetMap ${where} ima samo oko ${pct} ${of}, pa bi karta pokazala manjak i tamo gdje ga nema.${why}${scope}`;
-  if (level === "srednja") return `Pouzdanost: srednja. OpenStreetMap ${where} ima oko ${pct} ${of}; stanovnici po ćeliji su procjena iz popisa 2023.${why}${scope}`;
+  const scope = t.official === "pharmacy" ? " Službeni broj je zbir državnih apoteka (Montefarm, 2025) i privatnih sa spiska Ministarstva zdravlja iz 2015, pa je udio približan." : "";
+  if (level === "iskljuceno") return `Rangiranje je isključeno: OpenStreetMap ovdje ima samo oko ${pct} ${of}, pa bi karta pokazala manjak i tamo gdje ga nema.${scope}`;
+  if (level === "srednja") return `Pouzdanost: srednja. OpenStreetMap ovdje ima oko ${pct} ${of}; stanovnici po ćeliji su procjena iz popisa 2023.${scope}`;
   return pct
-    ? `Pouzdanost: niska. OpenStreetMap ${where} ima samo oko ${pct} ${of}, pa postojećih mjesta vjerovatno ima više nego što vidimo.${why}${scope}`
+    ? `Pouzdanost: niska. OpenStreetMap ovdje ima samo oko ${pct} ${of}, pa postojećih mjesta vjerovatno ima više nego što vidimo.${scope}`
     : "Pouzdanost: niska. Za ovu opštinu nemamo službeni broj za poređenje.";
 }
 
@@ -112,7 +110,7 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
     headline: `${type.label}, ${municipality}: ${head}, ${BAND_TEXT[b.band]}`,
     lead,
     lines,
-    confidence: confidenceText(type, place.confidence, place.share, place.national),
+    confidence: confidenceText(type, place.confidence, place.share),
     cannotSee: [...COMMON_CANNOT_SEE, ...(EXTRA_CANNOT_SEE[typeKey] ?? [])],
   };
 }
