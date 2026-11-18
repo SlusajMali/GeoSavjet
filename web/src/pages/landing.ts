@@ -78,6 +78,27 @@ addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);
 onScroll();
 
+// The brief header (wordmark + two links) slides away while the planet screens scroll down and returns on scroll up or at the top.
+// Scroll position is native (Lenis only eases window scroll), so scrollY is the source. Not while the band is locked (crop screen on).
+// One rAF-throttled passive listener; the CSS (landing.css .nav-hide) moves transform + opacity only.
+{
+  const top = shell.header;
+  let lastY = scrollY, tick = 0;
+  const HIDE_AFTER = 80, DELTA = 6;
+  const run = () => {
+    tick = 0;
+    const y = scrollY, d = y - lastY;
+    if (top.classList.contains("locked") || y <= 24 || top.contains(document.activeElement)) top.classList.remove("nav-hide");
+    else if (d > DELTA && y > HIDE_AFTER) top.classList.add("nav-hide");
+    else if (d < -DELTA) top.classList.remove("nav-hide");
+    if (Math.abs(d) > DELTA || y <= 24) lastY = y;
+  };
+  if (at === null) {
+    addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(run); }, { passive: true });
+    top.addEventListener("focusin", () => top.classList.remove("nav-hide"));
+  }
+}
+
 // header links point at sections of this page: scroll instead of reloading
 document.querySelectorAll<HTMLAnchorElement>('.top a[href^="/#"]').forEach((a) =>
   a.addEventListener("click", (e) => {
