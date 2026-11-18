@@ -87,6 +87,7 @@ Only questions that really reach Gemini count (fixed off-topic answers and cache
 never by the IP itself. Gemini's own 429 maps to the same daily state (per-day quota) or "zauzet" (per-minute rate).
 
 Where the counters live, best first:
+0. **D1 database bound as `GEO_DB`** (see "D1: counters, answer archive, lock" below): atomic `UPDATE`, no write wall, shared by every location.
 1. **KV namespace bound as `GEO_KV`** (Pages project > Settings > Bindings > KV namespace; free plan: 100k reads and 1k writes a day,
    which covers about 500 model questions a day, since each counts two writes). Shared by every Cloudflare location; KV is eventually
    consistent, so a burst can overshoot a cap by a few questions.
@@ -97,6 +98,52 @@ Where the counters live, best first:
 
 Pick `GEO_DAILY_CAP` below the free daily request limit shown for the chosen model in Google AI Studio (the limits are not published
 as fixed numbers and change), and for a hard wall add a Cloudflare rate limiting rule on `/geo/ask` (the free plan has one rule).
+
+### D1: counters, answer archive, lock (optional binding `GEO_DB`)
+
+Without the binding nothing changes. With it (`src/agent/server/answers.ts`, `limits.ts`, schema in `functions/geo/schema.sql`):
+
+- **Counters** move to D1 (one atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`), so the KV 1,000 writes/day wall and the read-then-write race are gone.
+  If D1 fails, `takeQuota` counts in the memory of the isolate instead; a D1 outage never lifts a cap.
+- **Answer archive** (exact L2 cache behind the Cache API): key = SHA-256 of `CACHE_VERSION | SOURCE_VERSION | section | crop | municipality | normalised question`;
+  `SOURCE_VERSION` = the `built` date of `index.bin` plus a hash of the system prompts, so a new index or prompt makes every older row unreachable
+  (purged lazily, about 2% of misses). Only answers that passed `finish()` (`answer`, `general`) are stored, with a 30-day TTL. Fixed lines and
+  `limit`/`down`/`busy` are never stored. Stored: the masked question, section, the answer. Never an IP, a visitor hash or the page context.
+- **Lock**: the request that misses both caches does `INSERT OR IGNORE INTO locks`; if it wins it calls the model, otherwise it polls the archive every
+  400 ms for at most 8 s and replays the answer (no model call, no quota). A lock older than 20 s is ignored; if the holder ends without an answer
+  (error, limit) the waiting request calls the model itself. Hits are labelled `fromCache` ("odgovor iz arhive").
+- **Semantic cache, log-only**: with the `AI` binding, each missed question's bge-m3 vector (the same 128-dimension projection as retrieval, int8, 128 bytes)
+  is stored with its answer, and the closest archived question of the same section is compared (cosine scan of at most 2,000 rows). Anything at 0.80 or above goes to the
+  table `semantic_log` (similarity, `entities` = crops, places and numbers agree and the risky flag matches, `would_hit` = also above `SEMANTIC_THRESHOLD`, 0.92).
+  **Nothing is served from it yet.** Read it with `npx wrangler d1 execute geosavjet-geo --remote --command "SELECT * FROM semantic_log ORDER BY similarity DESC LIMIT 50"`;
+  once `would_hit` rows look like true paraphrases, serving can be switched on in `handler.ts`. `GEO_EVAL=1 npx vitest run src/agent/server/semantic.eval.test.ts`
+  (needs `ollama pull bge-m3`) prints paraphrase vs near-miss similarities for 20 hand-made pairs and a suggested threshold (0.90 on 2026-11-18; the guard
+  does not catch "mraz" vs "suša" at 0.86, so keep the margin).
+- Free limits (D1): 5 million rows read and 100,000 rows written a day. A miss costs about 6 writes, a hit 0; the cosine scan reads one row per archived answer.
+
+**Deploy (owner, needs `wrangler login`; nothing here has been run against the real account):**
+
+1. `cd web; npx wrangler d1 create geosavjet-geo` (free), note the database id.
+2. `npx wrangler d1 execute geosavjet-geo --remote --file=functions/geo/schema.sql` (safe to run again).
+3. Pages project > Settings > Bindings > D1 database: variable name `GEO_DB`, database `geosavjet-geo` (production, and preview if wanted). Redeploy.
+4. Check: ask one question twice; the second answer says "odgovor iz arhive". Rows: `npx wrangler d1 execute geosavjet-geo --remote --command "SELECT question, created FROM answers"`.
+
+Do not commit a `wrangler.toml` with `pages_build_output_dir`: Pages would then take its bindings from that file instead of the dashboard.
+
+**Local run (no Cloudflare account, local SQLite in `web/.wrangler/`, ignored by git):** `.dev.vars` holds the Gemini key.
+
+```
+cd web; npm run build
+# temporary web/wrangler.toml, delete it afterwards:
+#   name = "geosavjet-local" / pages_build_output_dir = "dist" / compatibility_date = "2026-11-01"
+#   [[d1_databases]] binding = "GEO_DB", database_name = "geosavjet-geo", database_id = "00000000-0000-0000-0000-000000000000"
+npx wrangler d1 execute geosavjet-geo --local --file=functions/geo/schema.sql
+npx wrangler pages dev dist --port 8788
+```
+
+Measured on this laptop, 2026-11-18 (`Server-Timing`): first ask (model, `gemini-3.6-flash` fallback chain busy) total 11.3 s of which 10.8 s model first token and
+7 ms retrieval; same ask again from the Cache API 1-9 ms; from D1 only (Cache API emptied, cold isolate) 272 ms including the index load, no model call. The local
+Workers AI binding is remote-only, so the semantic log is covered by unit tests, not by this run.
 
 ### Check after the first deploy (untested outside vitest)
 
