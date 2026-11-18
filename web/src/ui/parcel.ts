@@ -3,7 +3,7 @@
 // this browser only (localStorage); nothing goes to our server.
 import { parcelAlerts } from "../analysis/frost";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
-import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NOTE, NDVI_SOURCE, ndviLines } from "../explain/parcel";
+import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, ndviLines } from "../explain/parcel";
 import type { Outlook } from "../map/api";
 import { h } from "./dom";
 import "./parcel.css";
@@ -88,13 +88,14 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     const alerts = parcelAlerts(o.days, i.cropId);
     alertBody.replaceChildren(...(alerts.length
       ? alerts.map((a) => h("p", { class: a.sensitive ? "pc-alert" : "", text: alertLine(a, i.cropId) }))
-      : [h("p", { text: calmLine() })]));
+      : [h("p", { text: calmLine() })]), h("p", { class: "fine", text: ALERT_NOTE }));
   });
 
   // vegetation history
   const ndviBody = h("div", { class: "pc-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: "Učitavamo satelitske snimke, oko 10 sekundi..." }));
   void fetchNdviHistory(i.lon, i.lat, now).then((hist) => {
     if (!hist) { ndviBody.replaceChildren(h("p", { class: "fine", text: "Satelitski snimci trenutno nisu dostupni. Pokušajte kasnije." })); return; }
+    if (!hist.checked) { ndviBody.replaceChildren(h("p", { class: "fine", text: NDVI_NO_SCENES })); return; }
     const split = splitYears(hist.points, now);
     const lines = ndviLines(split);
     ndviBody.replaceChildren(
@@ -130,7 +131,7 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }),
     h("p", { class: "fine", text: "Vratite se kroz sezonu: upozorenja na mraz i vrućinu i zelenilo vaše parcele sa satelita." }),
     h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), chip(ALERT_SOURCE), alertBody,
-    h("p", { class: "fine" }, `${ALERT_NOTE} `, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
+    h("p", { class: "fine" }, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
     h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), chip(NDVI_SOURCE), ndviBody,
     save, saveNote,
   );
