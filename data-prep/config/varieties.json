@@ -23,6 +23,16 @@
     "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
     "confidence": "procjena",
     "note": "Generic statement for fruit crops, not specific to this species."
+   },
+   "area_ha": {
+    "value": {
+     "2023": 2617.1,
+     "2024": 2672.7
+    },
+    "unit": "ha plantation vineyards",
+    "source_id": "monstat24",
+    "quote": "Vineyards - plantations 2 617.1 2 672.7 102.1",
+    "confidence": "izvor"
    }
   },
   {
@@ -55,6 +65,17 @@
     "source_id": "ioc_heat",
     "quote": "When temperature exceeds 35ºC, we may observe complete flower death and crop failure",
     "confidence": "izvor"
+   },
+   "production_t": {
+    "value": {
+     "2023": 683.5,
+     "2024": 2148.0
+    },
+    "unit": "t total production",
+    "source_id": "monstat24",
+    "quote": "Olives 683.5 414.1 2 148.0 1 678.1 314.3",
+    "confidence": "izvor",
+    "note": "MONSTAT Table 4; first two numbers per year are total and plantation production, so 2023 total = first, 2024 total = third number."
    }
   },
   {
@@ -100,6 +121,17 @@
     "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
     "confidence": "procjena",
     "note": "Generic statement for fruit crops, not specific to this species."
+   },
+   "production_t": {
+    "value": {
+     "2023": 6164.0,
+     "2024": 8717.3
+    },
+    "unit": "t total production",
+    "source_id": "monstat24",
+    "quote": "Apples 6 164.0 1 499.6 8 717.3 2 287.1 141.4",
+    "confidence": "izvor",
+    "note": "MONSTAT Table 4; first two numbers per year are total and plantation production, so 2023 total = first, 2024 total = third number."
    }
   },
   {
@@ -148,6 +180,24 @@
     "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
     "confidence": "procjena",
     "note": "Generic statement for fruit crops, not specific to this species."
+   },
+   "production_t": {
+    "value": {
+     "2023": 1719.0,
+     "2024": 2645.5
+    },
+    "unit": "t total production",
+    "source_id": "monstat24",
+    "quote": "Pears 1 719.0 344.5 2 645.5 531.6 153.9",
+    "confidence": "izvor",
+    "note": "MONSTAT Table 4; first two numbers per year are total and plantation production, so 2023 total = first, 2024 total = third number."
+   },
+   "note_mne": {
+    "value": "earliest 26.04 (Buzdovanka, Kaličanka, Kačmorka), latest 05.05 (Medunak)",
+    "unit": "dd.mm",
+    "source_id": "sebek_pear",
+    "quote": "The phenophase of flowering in the examined autochtonious pear cultivars begins at the earliest in the varieties: Buzdovanka, Kaličanka and Kačmorka (26.04). The variety medunak begins to bloom at the latest (05.05).",
+    "confidence": "izvor"
    }
   },
   {
@@ -174,6 +224,17 @@
     "quote": "Because most fruit crops grow well in a soil pH range from 5.5 to 7.0",
     "confidence": "procjena",
     "note": "Generic statement for fruit crops, not specific to this species."
+   },
+   "production_t": {
+    "value": {
+     "2023": 8516.8,
+     "2024": 16432.1
+    },
+    "unit": "t total production",
+    "source_id": "monstat24",
+    "quote": "Plums 8 516.8 1 076.0 16 432.1 3 433.6 192.9",
+    "confidence": "izvor",
+    "note": "MONSTAT Table 4; first two numbers per year are total and plantation production, so 2023 total = first, 2024 total = third number."
    }
   },
   {
@@ -241,6 +302,17 @@
     "source_id": "uf_ph",
     "quote": "peach has been shown to be productive between pH levels of 6.0 to 7.5",
     "confidence": "izvor"
+   },
+   "production_t": {
+    "value": {
+     "2023": 904.9,
+     "2024": 734.6
+    },
+    "unit": "t total production",
+    "source_id": "monstat24",
+    "quote": "Peaches 904.9 852.1 734.6 684.7 81.2",
+    "confidence": "izvor",
+    "note": "MONSTAT Table 4; first two numbers per year are total and plantation production, so 2023 total = first, 2024 total = third number."
    }
   },
   {
@@ -303,6 +375,118 @@
     "confidence": "izvor",
     "note": "California cultivars."
    }
+  },
+  {
+   "id": "agrumi",
+   "label": "Agrumi (mandarine, Citrus reticulata)",
+   "production_t": {
+    "value": {
+     "2023": 2987.2,
+     "2024": 4392.3
+    },
+    "unit": "t total production",
+    "source_id": "monstat24",
+    "quote": "Mandarins 2 987.2 2 666.2 4 392.3 4 142.5 147.0",
+    "confidence": "izvor",
+    "note": "MONSTAT lists only mandarins among citrus."
+   },
+   "hardiness_min_c": {
+    "value": -6.7,
+    "unit": "C (mature Satsuma mandarin, converted from 20 F; 15-16 F on trifoliate rootstock when acclimatised)",
+    "source_id": "uc_citrus",
+    "quote": "General cold hardiness for mature trees: kumquat (18°) > Satsuma mandarin (20°)",
+    "confidence": "izvor"
+   }
+  },
+  {
+   "id": "lijeska",
+   "label": "Lijeska (Corylus avellana)",
+   "soil_ph": {
+    "value": [
+     6,
+     7
+    ],
+    "unit": "pH",
+    "source_id": "bc_hazel",
+    "quote": "soil pH between 6-7",
+    "confidence": "izvor",
+    "note": "British Columbia guide; chill and winter-minimum not sourced (a nursery site gave 800-1200 chill hours, not opened)."
+   }
+  },
+  {
+   "id": "smokva",
+   "label": "Smokva (Ficus carica)",
+   "hardiness_min_c": {
+    "value": -9.4,
+    "unit": "C (converted from 15 F)",
+    "source_id": "rutgers_fig",
+    "quote": "thrive in areas where winter temperatures do not drop below 15° F",
+    "confidence": "izvor"
+   },
+   "soil_ph": {
+    "value": [
+     6,
+     7.5
+    ],
+    "unit": "pH",
+    "source_id": "rutgers_fig",
+    "quote": "pH of 6-7.5",
+    "confidence": "izvor"
+   }
+  },
+  {
+   "id": "nar",
+   "label": "Nar (Punica granatum)",
+   "hardiness_min_c": {
+    "value": [
+     -11.1,
+     -13.9
+    ],
+    "unit": "C (most cultivars / hardier types, converted from 12 and 7 F)",
+    "source_id": "uga_pom",
+    "quote": "Most pomegranate cultivars are hardy down to 12 degrees F, with the hardier types surviving without damage down to 7 degrees F",
+    "confidence": "izvor"
+   },
+   "soil_ph": {
+    "value": [
+     5.5,
+     7.2
+    ],
+    "unit": "pH",
+    "source_id": "uga_pom",
+    "quote": "grow best in a soil pH range of 5.5 to 7.2",
+    "confidence": "izvor"
+   }
+  },
+  {
+   "id": "kivi",
+   "label": "Kivi (Actinidia deliciosa)",
+   "soil_ph": {
+    "value": [
+     5.6,
+     6.5
+    ],
+    "unit": "pH",
+    "source_id": "osu_kiwi",
+    "quote": "Kiwifruit and table grapes require a soil pH between 5.6 and 6.5",
+    "confidence": "izvor",
+    "note": "Chill and frost values: UC page blocked, not sourced."
+   }
+  },
+  {
+   "id": "borovnica",
+   "label": "Borovnica (Vaccinium corymbosum)",
+   "chill": {
+    "value": [
+     800,
+     1000
+    ],
+    "unit": "chill hours (northern highbush; southern highbush 150-800)",
+    "source_id": "uc_blueberry",
+    "quote": "have high chilling requirements (800 to 1000 hours per year)",
+    "confidence": "izvor",
+    "note": "Hours below 45 F; pH not sourced (UMass page blocked; extension sources seen only in search text)."
+   }
   }
  ],
  "varieties": [
@@ -340,6 +524,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": "OleaDB lists Cold High, Soil moisture High and Wind High only against the synonym BJELICA, so those are not used for Zutica."
   },
   {
@@ -387,6 +572,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -422,6 +608,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -471,6 +658,7 @@
     "quote": "Several commercial olive cultivars, including Cornicabra, Leccino, Picual, Sourani and Zard, are generally recognised for their frost tolerance",
     "confidence": "izvor"
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -512,6 +700,7 @@
     "confidence": "procjena",
     "note": "Statement by the grower, not a trial."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -553,6 +742,7 @@
     "quote": "while Frantoio, Coratina and Koroneiki are considered sensitive",
     "confidence": "izvor"
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -587,6 +777,7 @@
     "quote": "while Frantoio, Coratina and Koroneiki are considered sensitive",
     "confidence": "izvor"
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -615,6 +806,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -649,6 +841,7 @@
     "quote": "Several commercial olive cultivars, including Cornicabra, Leccino, Picual, Sourani and Zard, are generally recognised for their frost tolerance",
     "confidence": "izvor"
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -677,6 +870,7 @@
     "quote": "while Frantoio, Coratina and Koroneiki are considered sensitive",
     "confidence": "izvor"
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -705,12 +899,17 @@
     "quote": "Several commercial olive cultivars, including Cornicabra, Leccino, Picual, Sourani and Zard, are generally recognised for their frost tolerance",
     "confidence": "izvor"
    },
+   "site_climate": null,
    "notes": null
   },
   {
    "species": "vinova_loza",
    "variety": "Vranac",
-   "synonyms": [],
+   "synonyms": [
+    "Vranac krstač",
+    "crmnička loza",
+    "Vranac crmnički"
+   ],
    "origin": "autohtona",
    "recorded_in_montenegro": {
     "value": "Crna Gora (popis starih vinograda)",
@@ -733,7 +932,15 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
-   "notes": "VIVC pedigree confirmed by markers: Duljenga x Kratosija."
+   "site_climate": {
+    "value": 23.0,
+    "unit": "C mean growing-season (vegetational) temperature 2011-2013, Podgorica station, Ljeskopolje vineyard",
+    "source_id": "popovic_vranac",
+    "quote": "2011– 2013. 5.8 6.2 8.5 16.1 20.1 25.8 28.7 29.3 23.8 17.0 11.9 6.7 16.5 23.0 4916.1",
+    "confidence": "izvor",
+    "note": "Study: average yield 13.2 t/ha, sugar about 23 %, acid 5.5 g/l (abstract). Climate of the site where the data were measured, not a requirement."
+   },
+   "notes": "VIVC pedigree confirmed by markers: Duljenga x Kratosija. Synonyms from Popovic et al. (\"Vranac krstac, crmnicka loza, Vranac crmnicki\")."
   },
   {
    "species": "vinova_loza",
@@ -763,6 +970,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -799,6 +1007,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": "Same trial: berries sensitive to gray rot, ripening did not finish well in an over-average rainfall year."
   },
   {
@@ -827,6 +1036,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -855,6 +1065,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -883,6 +1094,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -911,6 +1123,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -939,6 +1152,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -967,6 +1181,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -995,6 +1210,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1024,6 +1240,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1053,6 +1270,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1082,6 +1300,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1111,6 +1330,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1140,6 +1360,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1169,6 +1390,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1198,6 +1420,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1233,6 +1456,7 @@
     "confidence": "izvor",
     "note": "Class from a US extension table; presence in Montenegro not sourced unless recorded_in_montenegro is set."
    },
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1262,6 +1486,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1294,6 +1519,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1323,6 +1549,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1352,6 +1579,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1381,6 +1609,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1410,6 +1639,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1439,6 +1669,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1468,6 +1699,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1497,6 +1729,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1526,6 +1759,7 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
   },
   {
@@ -1555,7 +1789,2614 @@
    "soil_ph": null,
    "drought_tolerance": null,
    "frost_class": null,
+   "site_climate": null,
    "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Petrovača",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Petrovača 19°41’E 41°01’N 879",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "27.03",
+     "full_flowering": "31.03",
+     "end_flowering": "10.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "27.03 d 31.03 d 10.04 d 14a 13.07 d",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "13.07",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "27.03 d 31.03 d 10.04 d 14a 13.07 d",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     879,
+     879
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Petrovača 19°41’E 41°01’N 879",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Mednica",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Mednica 19°59’E 42°70’N 670",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "30.03",
+     "full_flowering": "03.04",
+     "end_flowering": "13.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "30.03 d 03.04 d 13.04 d 14a 25.07 d",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "25.07",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "30.03 d 03.04 d 13.04 d 14a 25.07 d",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     670,
+     670
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Mednica 19°59’E 42°70’N 670",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Kapavac",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Kapavac 19°29’E 42°50’N 974",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "03.04",
+     "full_flowering": "06.04",
+     "end_flowering": "12.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "03.04 c 06.04 c 12.04 d 9c 29.07 d",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "29.07",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "03.04 c 06.04 c 12.04 d 9c 29.07 d",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     974,
+     974
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Kapavac 19°29’E 42°50’N 974",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Grkaja",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Grkaja 19°59’E 42°70’N 670",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "01.04",
+     "full_flowering": "04.04",
+     "end_flowering": "10.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "01.04 cd 04.04 cd 10.04 d 10c 02.08 d",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "02.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "01.04 cd 04.04 cd 10.04 d 10c 02.08 d",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     670,
+     670
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Grkaja 19°59’E 42°70’N 670",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Crvena ranka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Crvena ranka 19°43’E 42°59’N 601",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "29.03",
+     "full_flowering": "03.04",
+     "end_flowering": "11.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "29.03 d 03.04 d 11.04 d 13a 05.08 cd",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "05.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "29.03 d 03.04 d 11.04 d 13a 05.08 cd",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     601,
+     601
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Crvena ranka 19°43’E 42°59’N 601",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Mudara",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Mudara 19°43’E 42°59’N 601",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "01.04",
+     "full_flowering": "06.04",
+     "end_flowering": "13.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "01.04 c 06.04 c 13.04 d 12b 06.08 c",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "06.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "01.04 c 06.04 c 13.04 d 12b 06.08 c",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     601,
+     601
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Mudara 19°43’E 42°59’N 601",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Belošljiva",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Belošljiva 19°52’E 43°03’N 850",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "30.03",
+     "full_flowering": "03.04",
+     "end_flowering": "13.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "30.03 d 03.04 d 13.04 d 14a 07.08 c",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "07.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "30.03 d 03.04 d 13.04 d 14a 07.08 c",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     850,
+     850
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Belošljiva 19°52’E 43°03’N 850",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Crnošljiva",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Crnošljiva 19°20’E 42°38’N 978",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "31.03",
+     "full_flowering": "04.04",
+     "end_flowering": "13.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "31.03 d 04.04 cd 13.04 d 13a 08.08 c",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "08.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "31.03 d 04.04 cd 13.04 d 13a 08.08 c",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     978,
+     978
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Crnošljiva 19°20’E 42°38’N 978",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Šara",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Šara 19°57’E 42°40’N 900",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "28.03",
+     "full_flowering": "01.04",
+     "end_flowering": "11.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "28.03 d 01.04 d 11.04 d 14a 12.08 c",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "12.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "28.03 d 01.04 d 11.04 d 14a 12.08 c",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     900,
+     900
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Šara 19°57’E 42°40’N 900",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Metlaš",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Metlaš 19°29’E 42°51’N 984",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "01.04",
+     "full_flowering": "06.04",
+     "end_flowering": "12.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "01.04 c 06.04 c 12.04 d 12b 13.08 c",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "13.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "01.04 c 06.04 c 12.04 d 12b 13.08 c",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     984,
+     984
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Metlaš 19°29’E 42°51’N 984",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Crvena durgulja",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Crvena durgulja 19°48’E 42°57’N 870",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "30.03",
+     "full_flowering": "03.04",
+     "end_flowering": "13.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "30.03 d 03.04 d 13.04 d 14a 15.08 c",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "15.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "30.03 d 03.04 d 13.04 d 14a 15.08 c",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     870,
+     870
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Crvena durgulja 19°48’E 42°57’N 870",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Plavski piskavac",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Plavski piskavac 19°55’E 42°33’N 940",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "07.04",
+     "full_flowering": "11.04",
+     "end_flowering": "16.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "07.04 b 11.04 b 16.04 c 9c 21.08 b",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "21.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "07.04 b 11.04 b 16.04 c 9c 21.08 b",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     940,
+     940
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Plavski piskavac 19°55’E 42°33’N 940",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Turgulja",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Turgulja 19°56’E 42°37’N 910",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "04.04",
+     "full_flowering": "08.04",
+     "end_flowering": "13.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "04.04 c 08.04 c 13.04 d 9c 23.08 b",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "23.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "04.04 c 08.04 c 13.04 d 9c 23.08 b",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     910,
+     910
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Turgulja 19°56’E 42°37’N 910",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus insititia"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Piskavac",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Piskavac 18°49’E 42°26’N 858",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "07.04",
+     "full_flowering": "10.04",
+     "end_flowering": "17.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "07.04 b 10.04 c 17.04 c 10c 23.08 b",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "23.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "07.04 b 10.04 c 17.04 c 10c 23.08 b",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     858,
+     858
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Piskavac 18°49’E 42°26’N 858",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Komperuša",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Komperuša 19°49’E 42°43’N 850",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "09.04",
+     "full_flowering": "13.04",
+     "end_flowering": "18.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "09.04 a 13.04 b 18.04 c 9c 24.08 b",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "24.08",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "09.04 a 13.04 b 18.04 c 9c 24.08 b",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     850,
+     850
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Komperuša 19°49’E 42°43’N 850",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Mudovalj",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Mudovalj 19°55’E 42°33’N 940",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "09.04",
+     "full_flowering": "15.04",
+     "end_flowering": "21.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "09.04 a 15.04 ab 21.04 ab 12b 02.09 b",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "02.09",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "09.04 a 15.04 ab 21.04 ab 12b 02.09 b",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     940,
+     940
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Mudovalj 19°55’E 42°33’N 940",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Dronga",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Dronga 19°55’E 42°33’N 940",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "09.04",
+     "full_flowering": "15.04",
+     "end_flowering": "21.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "09.04 a 15.04 ab 21.04 ab 12b 09.09 a",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "09.09",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "09.04 a 15.04 ab 21.04 ab 12b 09.09 a",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     940,
+     940
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Dronga 19°55’E 42°33’N 940",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Dupljanka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Dupljanka 19°59’E 43°02’N 1180",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "12.04",
+     "full_flowering": "18.04",
+     "end_flowering": "24.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "12.04 a 18.04 a 24.04 a 12b 11.09 a",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "11.09",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "12.04 a 18.04 a 24.04 a 12b 11.09 a",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     1180,
+     1180
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Dupljanka 19°59’E 43°02’N 1180",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Jesenka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Jesenka 19°55’E 42°33’N 940",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "10.04",
+     "full_flowering": "16.04",
+     "end_flowering": "22.04"
+    },
+    "unit": "dd.mm, 4-year mean 2010-2013",
+    "source_id": "sebek_plum",
+    "quote": "10.04 a 16.04 a 22.04 a 12b 11.09 a",
+    "confidence": "izvor",
+    "note": "Quote is the 4-year mean row: first, full, end of flowering, duration in days, harvest date."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "11.09",
+    "unit": "dd.mm, 4-year mean harvest date",
+    "source_id": "sebek_plum",
+    "quote": "10.04 a 16.04 a 22.04 a 12b 11.09 a",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     940,
+     940
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Jesenka 19°55’E 42°33’N 940",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus domestica"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Trnovača",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (in situ, 2010-2013)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "Trnovača 19°20’E 42°38’N 979",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "26.03",
+     "full_flowering": "30.03",
+     "end_flowering": "07.04"
+    },
+    "unit": "dd.mm",
+    "source_id": "sebek_plum",
+    "quote": "The earliest onset of flowering was observed in cultivar ʽTrnovačaʼ (26.03)",
+    "confidence": "izvor",
+    "note": "Full flowering 30 March and end 7 April from the same results text."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "18.09",
+    "unit": "dd.mm",
+    "source_id": "sebek_plum",
+    "quote": "18th September (Trnovača)",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": {
+    "value": [
+     979,
+     979
+    ],
+    "unit": "m (altitude of the sampled tree)",
+    "source_id": "sebek_plum",
+    "quote": "Trnovača 19°20’E 42°38’N 979",
+    "confidence": "izvor",
+    "note": "Single recorded site; not a range limit."
+   },
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Prunus insititia"
+  },
+  {
+   "species": "sljiva",
+   "variety": "Pozegaca",
+   "synonyms": [
+    "Požegača"
+   ],
+   "origin": "autohtona (zapadna Srbija / Balkan)",
+   "recorded_in_montenegro": {
+    "value": "Crna Gora (oko 35 % sortimenta)",
+    "unit": "region",
+    "source_id": "sebek_plum",
+    "quote": "The cultivars include Požegača (35%), foreign standard and introduction newly bred cultivars (15%) and autochthonous (local, primitive) cultivars (50%)",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Stanley",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 12,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Stanley 62 11 de 65 12 i",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Cacanska Najbolja",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 56,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Cacanska Najbolja 62 10 de 65 56 c",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Tita",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 6,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Tita md md 65 6 i",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Top Hit Plus",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 52,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Top Hit Plus 62 5 e 65 52 cd",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Robelle",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 22,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Robelle md md 65 22 h",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Pitestean",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 24,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Pitestean md md 65 24 h",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Bellamira",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 44,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Bellamira 62 20 c 65 44 de",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Toptaste",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 26,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Toptaste 62 51 a 65 26 gh",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Topking",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 48,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Topking 62 33 b 65 48 cde",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "sljiva",
+   "variety": "Haganta",
+   "synonyms": [],
+   "origin": "introdukovana",
+   "recorded_in_montenegro": null,
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": {
+    "value": {
+     "event_min_c": -5.0,
+     "bud_damage_pct": 50,
+     "bbch": "65-67 (full flowering to petals falling)"
+    },
+    "unit": "one frost event 29.03.2019, Plovdiv (Bulgaria)",
+    "source_id": "nesheva_plum",
+    "quote": "Haganta 62 13 cd 65 50 cde",
+    "confidence": "izvor",
+    "note": "Relative sensitivity from one natural frost with minimum -5.0 C for over 2 h (source text), not a controlled kill temperature. Damage = flower buds damaged in 2019 (second number after the BBCH 65 code). Serbian cultivar Cacanska najbolja = Cacanska Najbolja."
+   },
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": null,
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Pećanka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "02.05 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Pećanka 02.05 08.05 13.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "end July to end August",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group I (ripens from the end of VII to the end of VIII month) Pećanka, Lubeničarka, Buzdovanka and Sinka",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Lubeničarka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "29.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Lubeničarka 29.04 06.05 10.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "end July to end August",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group I (ripens from the end of VII to the end of VIII month) Pećanka, Lubeničarka, Buzdovanka and Sinka",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Medunak",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "05.05 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Medunak 05.05 11.05 14.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "September",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group II (ripens in IX month) Medunak, Kaličanka, Turšijača, Kačmorka and Koravac",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Kaličanka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "26.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Kaličanka 26.04 29.04 05.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "September",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group II (ripens in IX month) Medunak, Kaličanka, Turšijača, Kačmorka and Koravac",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Buzdovanka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "26.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Buzdovanka 26.04 29.04 05.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "end July to end August",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group I (ripens from the end of VII to the end of VIII month) Pećanka, Lubeničarka, Buzdovanka and Sinka",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Sinka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "28.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Sinka 28.04",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "end July to end August",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group I (ripens from the end of VII to the end of VIII month) Pećanka, Lubeničarka, Buzdovanka and Sinka",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Turšijača",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "28.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Turšijača 28.04 02.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "September",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group II (ripens in IX month) Medunak, Kaličanka, Turšijača, Kačmorka and Koravac",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Kačmorka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "26.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Kačmorka 26.04 29.04 05.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "September",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group II (ripens in IX month) Medunak, Kaličanka, Turšijača, Kačmorka and Koravac",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Koravac",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "28.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Koravac 28.04",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "September or October (listed in both groups)",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group II (ripens in IX month) Medunak, Kaličanka, Turšijača, Kačmorka and Koravac",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Jeribasma",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "28.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Jeribasma 28.04 02.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "October",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group III (ripens in the X month) - Koravac, Jeribasma, Jarac and Sijerak",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Jarac",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": {
+     "first_flowering": "28.04 (dd.mm)"
+    },
+    "unit": "multi-year flowering, Sebek 1995 / 1997 data",
+    "source_id": "sebek_pear",
+    "quote": "Jarac 28.04 03.05",
+    "confidence": "izvor",
+    "note": "Table columns are jumbled in the text for some rows; the first date is beginning of flowering."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "October",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group III (ripens in the X month) - Koravac, Jeribasma, Jarac and Sijerak",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "kruska",
+   "variety": "Sijerak",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora (Gornje Polimlje)",
+    "unit": "region",
+    "source_id": "sebek_pear",
+    "quote": "Autochthonous Pear Varieties in the Area of North Montenegro",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "October",
+    "unit": "ripening group",
+    "source_id": "sebek_pear",
+    "quote": "Group III (ripens in the X month) - Koravac, Jeribasma, Jarac and Sijerak",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Pazarka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Pazarka 6 7 6 1 3 6",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 7,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Pazarka 6 7 6 1 3 6",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Ljutača",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 5,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Ljutača 5 9 6 1 2 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 9,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Ljutača 5 9 6 1 2 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Zukvača",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 7,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Zukvača 7 9 5 3 5 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 9,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Zukvača 7 9 5 3 5 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Tvrdljaja",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Tvrdljaja 6 7 6 2 2 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 7,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Tvrdljaja 6 7 6 2 2 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Trpezljika",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Trpezljika 6 6 6 2 4 4",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Trpezljika 6 6 6 2 4 4",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Dunja",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 4,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Dunja 4 7 4 2 2 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 7,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Dunja 4 7 4 2 2 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Kolačuša",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 5,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Kolačuša 5 8 6 0 1 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 8,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Kolačuša 5 8 6 0 1 3",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Litrenjača",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 5,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Litrenjača 5 8 6 3 3 5",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 8,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Litrenjača 5 8 6 3 3 5",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Đula",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 8,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Đula 8 6 4 2 5 5",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Đula 8 6 4 2 5 5",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Busuta",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 8,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Busuta 8 6 5 5 5 5",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Busuta 8 6 5 5 5 5",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Havajnika",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 3,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Havajnika 3 6 4 2 2 4",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Havajnika 3 6 4 2 2 4",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Luma",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 8,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Luma 8 6 6 2 2 4",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Luma 8 6 6 2 2 4",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Lagatorka",
+   "synonyms": [],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": {
+    "value": 6,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Lagatorka 6 7 6 4 8 6",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November. Quote row: flowering, ripening, ground colour, over colour, russet, quality."
+   },
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": 7,
+    "unit": "descriptor score 1-9",
+    "source_id": "bozovic_apple",
+    "quote": "Lagatorka 6 7 6 4 8 6",
+    "confidence": "izvor",
+    "note": "UPOV/IBPGR apple descriptor score 1-9 (Watkins and Smith 1982, named in the paper), higher = later; the paper says most cultivars flower late and Zukvača and Ljutača (score 9) ripen at the beginning of November."
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": null
+  },
+  {
+   "species": "jabuka",
+   "variety": "Petrovaca",
+   "synonyms": [
+    "Petrovača"
+   ],
+   "origin": "autohtona",
+   "recorded_in_montenegro": {
+    "value": "sjeverna Crna Gora: Pljevlja, Zabljak, Mojkovac, Petnjica, Rozaje (in situ 2008-2009)",
+    "unit": "region",
+    "source_id": "bozovic_apple",
+    "quote": "Ispitivane sorte jabuke se nalaze na teritoriji opština: Pljevlja, Žabljak, Mojkovac, Petnjica i Rožaje",
+    "confidence": "izvor"
+   },
+   "chill": null,
+   "chill_class": null,
+   "heat_req_gdh": null,
+   "bloom_class": null,
+   "bud_kill_10": null,
+   "bud_kill_90": null,
+   "hardiness_min_c": null,
+   "heat_tolerance": null,
+   "harvest_class": {
+    "value": "beginning of August (earliest)",
+    "unit": "phenology",
+    "source_id": "bozovic_apple",
+    "quote": "Najranije zrenje (početak avgusta) je utvrđeno kod sorte Petrovača",
+    "confidence": "izvor"
+   },
+   "pollination": null,
+   "elevation_range_m": null,
+   "soil_ph": null,
+   "drought_tolerance": null,
+   "frost_class": null,
+   "site_climate": null,
+   "notes": "Flowering score in the table row is unreadable in the extracted text, so not recorded."
   }
  ],
  "sources": [
@@ -1701,6 +4542,102 @@
    "publisher": "GrowVeg (garden-planning website, not peer reviewed)",
    "year": null,
    "url": "https://www.growveg.co.uk/plants/uk-and-europe/how-to-grow-quince/",
+   "licence": null
+  },
+  {
+   "id": "monstat24",
+   "title": "Crop production 2024 (Table 3 permanent crops, Table 4 fruit, citrus and olive production)",
+   "publisher": "MONSTAT, Statistical Office of Montenegro",
+   "year": 2025,
+   "url": "https://monstat.org/uploads/files/Biljna/2024/Crop%20production_2024.pdf",
+   "licence": null
+  },
+  {
+   "id": "sebek_plum",
+   "title": "The phenological and pomological traits of autochthonous plum cultivars in the area of North Montenegro",
+   "publisher": "G. Sebek, Acta Sci. Pol. Hortorum Cultus 15(4):45-63",
+   "year": 2016,
+   "url": "https://czasopisma.up.lublin.pl/asphc/article/download/2460/1732/9024",
+   "licence": null
+  },
+  {
+   "id": "sebek_pear",
+   "title": "The Pomological Traits of Autochthonous Pear Varieties in the Area of North Montenegro",
+   "publisher": "G. Sebek, Turkish J. Agric. Eng. Res. 1(1):141-151",
+   "year": 2020,
+   "url": "https://dergipark.org.tr/en/download/article-file/1161769",
+   "licence": null
+  },
+  {
+   "id": "bozovic_apple",
+   "title": "Fenoloske i pomoloske osobine autohtonih sorti jabuke u sjevernoj Crnoj Gori",
+   "publisher": "Dj. Bozovic et al., Agroznanje 16(2):163-171",
+   "year": 2015,
+   "url": "https://scindeks-clanci.ceon.rs/data/pdf/2233-0070/2015/2233-00701502163B.pdf",
+   "licence": null
+  },
+  {
+   "id": "nesheva_plum",
+   "title": "Spring frost damages of plum and apricot cultivars grown in the region of Plovdiv, Bulgaria",
+   "publisher": "M. Nesheva, V. Bozhkova, Scientific Papers Series B Horticulture (USAMV Bucharest) 65(1)",
+   "year": 2021,
+   "url": "https://www.horticulturejournal.usamv.ro/pdf/2021/issue_1/Art26.pdf",
+   "licence": null
+  },
+  {
+   "id": "popovic_vranac",
+   "title": "Yield and quality of grapes of autochthonous variety Vranac in agroecological conditions of Podgorica subregion",
+   "publisher": "T. Popovic et al., Biotechnical Faculty Podgorica",
+   "year": null,
+   "url": "https://canupub.me/9xt4",
+   "licence": null
+  },
+  {
+   "id": "rutgers_fig",
+   "title": "Fig (Fact Sheet FS1198)",
+   "publisher": "Rutgers NJAES",
+   "year": null,
+   "url": "https://njaes.rutgers.edu/FS1198",
+   "licence": null
+  },
+  {
+   "id": "uga_pom",
+   "title": "Pomegranates (UGA Cooperative Extension C 997)",
+   "publisher": "University of Georgia Extension",
+   "year": null,
+   "url": "https://secure.caes.uga.edu/extension/publications/files/pdf/C%20997_7.PDF",
+   "licence": null
+  },
+  {
+   "id": "osu_kiwi",
+   "title": "Growing berries on the Oregon coast: kiwifruit and table grapes (EM 9181)",
+   "publisher": "Oregon State University Extension",
+   "year": null,
+   "url": "https://extension.oregonstate.edu/sites/default/files/documents/em9181.pdf",
+   "licence": null
+  },
+  {
+   "id": "uc_citrus",
+   "title": "Citrus in the home garden (cold hardiness)",
+   "publisher": "UC Cooperative Extension (Placer and Nevada Counties)",
+   "year": 2010,
+   "url": "https://class.ucanr.edu/sites/default/files/2010-12/63817.pdf",
+   "licence": null
+  },
+  {
+   "id": "uc_blueberry",
+   "title": "Blueberries (UC Master Gardeners of Sacramento County)",
+   "publisher": "UC Cooperative Extension",
+   "year": 2012,
+   "url": "https://ccfruitandnuts.ucanr.edu/sites/default/files/2012-04/141264.pdf",
+   "licence": null
+  },
+  {
+   "id": "bc_hazel",
+   "title": "Hazelnut reference guide, May 2023",
+   "publisher": "BC Ministry of Agriculture and Food",
+   "year": 2023,
+   "url": "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/agriservicebc/production-guides/hazelnuts/hazelnut_reference_guide_may_2023.pdf",
    "licence": null
   }
  ]

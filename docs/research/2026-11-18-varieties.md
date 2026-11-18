@@ -10,21 +10,27 @@ Scope: research and data only. No app code changed, nothing committed. Output fi
 - Fahrenheit values were converted to Celsius and the note says so.
 - Blocked or unreadable: HAL (Parker 2013 grape phenology table), CITA repository and MDPI direct links (pear and Prunus chill papers; the pear abstract was read through Crossref), Rutgers, MSU and Utah State frost tables, UC ANR node 128184 (all redirects end in "page not found"), the `efncp.org` olive PDF. Montenegrin journal full texts (Agriculture and Forestry, Agroznanje) were reachable only as abstracts.
 
-## 2. Coverage
+## 2. Coverage (round 2, same day)
 
-Varieties in the file: 40. Fields checked per variety: 15 (recorded in Montenegro, chill, chill class, heat requirement, bloom class, bud kill 10 %, bud kill 90 %, winter minimum, heat tolerance, harvest class, pollination, elevation, soil pH, drought tolerance, frost class). Share filled: 56 of 600 = 9 %.
+Varieties in the file: 97 (was 40). Fields checked per variety: 16 (the 15 of round 1 plus site climate). Share filled: 224 of 1 552 = 14 % (was 9 %). Sources: 30 (was 18). Every quote is still machine-checked against the saved page text.
 
 | Species | Varieties | Recorded in Montenegro (sourced) | Fields filled |
 |---|---|---|---|
-| Vinova loza | 18 | 11 (Vranac, Kratošija, Krstač, Lisica, Razaklija, Bioka, Čubrica, Kadarun, Bratkovina bijela, Prokupac, Cabernet franc) | 20 of 270 (7 %) |
-| Maslina | 11 | 5 (Žutica, Crnica, Istarska bjelica, Leccino, Maurino) | 25 of 165 (15 %) |
-| Jabuka | 4 | 0 | 4 of 60 (7 %) |
-| Kajsija | 7 | 0 | 7 of 105 (7 %) |
-| Kruška, šljiva, dunja, breskva, trešnja, orah | 0 | 0 | species table only |
+| Šljiva | 31 | 21 (20 autochthonous North Montenegro cultivars with altitude of the sampled tree and 4-year bloom and harvest dates, plus Požegača) | 91 of 496 (18 %) |
+| Jabuka | 18 | 14 (14 autochthonous cultivars, Pljevlja, Žabljak, Mojkovac, Petnjica, Rožaje) | 45 of 288 (16 %) |
+| Kruška | 12 | 12 (12 autochthonous cultivars, Upper Polimlje) | 35 of 192 (18 %) |
+| Vinova loza | 18 | 11 | 21 of 288 (7 %) |
+| Maslina | 11 | 5 | 25 of 176 (14 %) |
+| Kajsija | 7 | 0 | 7 of 112 (6 %) |
+| Dunja, breskva, trešnja, orah, agrumi, lijeska, smokva, nar, kivi, borovnica | 0 | 0 | species table only |
 
-Species table (10 entries): vinova loza, maslina, jabuka, kruška, šljiva, dunja, breskva, trešnja, kajsija, orah. Species not covered at all: višnja, lijeska, smokva, nar, agrumi, kivi, malina, kupina, borovnica, jagoda. I did not check MONSTAT or data.gov.me for area per species, so the list of "species with real area" is not confirmed.
+Species table: 16 entries. Still missing: višnja, malina, kupina, jagoda (no opened source with numbers; UMass small-fruit pages were blocked and the sour-cherry search gave only a vendor figure of -30 C, not opened).
 
-Honest reading: this is a starting base, not "hundreds of varieties". Most commercial-cultivar numbers come from Spain, Australia and the USA. They show how big the spread between varieties is, but they are not Montenegrin trials. Only the "recorded in Montenegro" field says where a variety is actually grown.
+### Which species matter (MONSTAT, 2024 crop production release)
+
+MONSTAT publishes production in tonnes per species, not area per species. Total production 2023 and 2024 (t): plums 8 517 and 16 432, apples 6 164 and 8 717, mandarins 2 987 and 4 392, pears 1 719 and 2 646, olives 684 and 2 148, peaches 905 and 735. Area: plantation vineyards 2 617 ha (2023) and 2 673 ha (2024); orchards 2 613 ha (2023) and 6 762 ha (2024). The orchard jump looks like a survey-frame change (extensive orchards 1 168 to 3 703 ha), so do not read it as real growth. Trešnja, višnja, kajsija, orah, smokva, lijeska are not listed in the tables I read. Ranking by tonnes: šljiva, jabuka, mandarina, kruška, maslina, breskva; so plum and apple are the species where variety advice matters most, which is where the new data is. The same Šebek paper says Montenegrin plum is Požegača 35 %, introduced and newly bred 15 %, autochthonous 50 %.
+
+Honest reading: the autochthonous plum, apple and pear cultivars now have sourced place (north Montenegro), plum altitude and bloom dates, and relative bloom and ripening class. They still have no sourced chill, bud-kill temperature or winter hardiness, because the studies measured phenology and fruit traits only. One apple paper says autochthonous cultivars are "otpornije na mraz" (more frost resistant) in its introduction; that is a general claim, so it is not stored as a value.
 
 ## 3. What is sourced (short)
 
@@ -33,13 +39,18 @@ Honest reading: this is a starting base, not "hundreds of varieties". Most comme
 - Fruit trees: bud-kill temperatures at bloom for apple, pear, peach, cherry (WSU values via Virginia Tech); chill ranges for apple, pear, peach, apricot, cherry, walnut, prune; seven apricot cultivars with 52 to 72 Chill Portions.
 - Soil pH: only peach (6.0 to 7.5, UF/IFAS) and a generic fruit-crop range 5.5 to 7.0 (`procjena`).
 
-## 4. Biggest gaps
+- Round 2, plum: 20 autochthonous cultivars (Petrovača, Mednica, Kapavac, Grkaja, Crvena ranka, Mudara, Belošljiva, Crnošljiva, Šara, Metlaš, Crvena durgulja, Plavski piskavac, Turgulja, Piskavac, Komperuša, Mudovalj, Dronga, Dupljanka, Jesenka, Trnovača) with the altitude of the sampled tree (601 to 1 180 m) and 2010-2013 mean first, full and end of flowering and harvest date (flowering starts 26 March to 12 April, harvest 13 July to 18 September). Frost: one natural frost of -5.0 C on 29 March 2019 at full flowering in Plovdiv damaged 12 % of Stanley buds, 56 % of Čačanska najbolja, 6 % of Tita and 100 % of several others (relative sensitivity, one event).
+- Round 2, apple and pear: 14 apple cultivars with UPOV bloom and ripening scores (Petrovača earliest, early August; Zukvača and Ljutača ripen early November) and 12 pear cultivars with first-flowering date (26 April to 5 May) and ripening group (late July to October).
+- Round 2, other species: fig minimum 15 F (-9.4 C), pH 6 to 7.5 (Rutgers); pomegranate hardy to 12 F (-11 C), 7 F for hardier types, pH 5.5 to 7.2 (UGA); mandarin (Satsuma) 20 F (-6.7 C) mature, 15 to 16 F on trifoliate rootstock (UC); hazelnut pH 6 to 7 (BC guide); kiwi pH 5.6 to 6.5 (OSU); northern highbush blueberry 800 to 1 000 chill hours (UC).
+- The Vranac synonyms (Vranac krstač, crmnička loza, Vranac crmnički) and the Podgorica growing-season temperature of 23.0 C (2011-2013) come from the Biotechnical Faculty paper; Krstač is a separate cultivar in the survey, so the earlier search hint that Krstač is a synonym of Vranac is wrong.
 
-1. No sourced per-variety winter hardiness, bud-kill temperatures, bloom class, heat requirement or elevation for any Montenegrin autochthonous variety (Vranac, Kratošija, Krstač, Žutica, local apples, pears and plums). The studies exist (Šebek on 12 Upper Polimlje apples with cold-resistance tests on 4; pear phenology in North Montenegro; plum flowering 26 March to 12 April) but only abstracts were reachable. Names seen only in search-result text and NOT in the JSON: apples Senabija, Arapka, Pasinka, Šarenika (Bijelo Polje, Šebek 2003). Next step: get the full texts from agricultforest.ac.me or the Biotechnical Faculty.
-2. Grape heat requirement for flowering and veraison per variety: Parker 2013 (Agric. Forest Meteorol. 180:249) has about 100 varieties but HAL was blocked. Try the Lincoln University repository or ask for the PDF.
-3. Plum (šljiva), quince (dunja), pear and peach commercial varieties: no cultivar-level chill or hardiness found; plum has one prune estimate, quince one garden website.
-4. Cultivar chill tables of the UC Davis Fruit and Nut Center (the full per-cultivar list) could not be opened; only the short 2015 summary.
-5. Elevation range per variety and drought tolerance: nothing sourced. Also no official Montenegrin recommended-variety list (sortna lista) was found, same as in the earlier agriculture report.
+## 4. Biggest gaps (after round 2)
+
+1. No sourced winter hardiness, bud-kill temperature or chill requirement for any Montenegrin autochthonous cultivar (plum, apple, pear, vine, olive). The Šebek cold-resistance test on 4 apples (bark nitrogen, anthocyanins) was reachable only as an abstract without per-cultivar results; Senabija, Arapka, Pasinka, Šarenika are still not in the file (Bijelo Polje 1996-1998 study, abstracts only).
+2. Grape: no sourced phenology or heat requirement per variety. Parker 2013 (HAL), the Podgorica Vranac phenology papers and the Plantaže variety pages did not give dates; Vranac harvest dates (5 to 20 September at 21 to 23 Brix) were seen only in search-result text, not in an opened page.
+3. Chill and hardiness of commercial plum, pear, peach, quince and sweet-cherry cultivars grown in Montenegro (Stanley and Čačanska cultivars only have a Bulgarian frost-damage comparison). Čačak institute and Acta Horticulturae pages found no chill values for Požegača or the Čačanska cultivars. Quince has one garden website.
+4. Kiwi chill, hazelnut chill and winter minimum, raspberry, blackberry, strawberry, sour cherry: nothing sourced; species with only soil pH have no climate values.
+5. No official Montenegrin recommended-variety list, and no area per species from MONSTAT.
 
 ## 5. Variety suitability formula (transparent, to be built after the agronomist signs)
 
@@ -65,4 +76,4 @@ All thresholds and the class limits are provisional until an agronomist confirms
 
 ## 6. Sources
 
-Listed with URL and licence in `sources` of the JSON (18 entries). Licence is stated only for the Sci Rep, Plants, Frontiers and Agronomy papers (CC BY 4.0). The IOC catalogue, OleaDB, VIVC, Texas A&M, UF/IFAS and Virginia Tech pages state no reuse licence on the pages read, so quotes are short and cited, not copied in bulk.
+Listed with URL and licence in `sources` of the JSON (30 entries). Licence is stated only for the Sci Rep, Plants, Frontiers and Agronomy papers (CC BY 4.0). The IOC catalogue, OleaDB, VIVC, Texas A&M, UF/IFAS and Virginia Tech pages state no reuse licence on the pages read, so quotes are short and cited, not copied in bulk.
