@@ -13,6 +13,7 @@ import { $, h, wait } from "./ui/dom";
 import { openGeo, setGeoContext } from "./site/geo-hook";
 import { initMunicipalityPicker } from "./ui/municipality";
 import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
+import { loadSavedParcel } from "./ui/parcel";
 import { createResultView, type Mode } from "./ui/result";
 
 // the band slides down first, then the first section opens under it (same as the landing choice screen)
@@ -177,6 +178,22 @@ async function boot() {
   document.querySelectorAll<HTMLAnchorElement>("[data-back]").forEach((a) =>
     a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.back!); if (a.dataset.back === "opstina") requestAnimationFrame(() => picker.mount()); }),
   );
+
+  // "Moja parcela": a parcel remembered in this browser (localStorage) opens straight from the first step
+  const saved = loadSavedParcel();
+  if (saved && index.crops.some((c) => c.id === saved.cropId) && index.municipalities.some((m) => m.slug === saved.slug)) {
+    const back = h("button", { class: "btn ghost", attrs: { type: "button" }, text: `Moja parcela: ${cropLabel(saved.cropId)}, ${picker.name(saved.slug)}` });
+    back.addEventListener("click", async () => {
+      pickCrop(saved.cropId, true);
+      picker.select(saved.slug);
+      pickMunicipality(saved.slug, true);
+      await search("parcel");
+      if (section("rezultat").hidden) return;
+      await wait(900); // let the arrival flight land first
+      result.openParcel(saved.lon, saved.lat);
+    });
+    $("#kultura .lead").after(h("p", { class: "pc-back" }, back));
+  }
 
   // arriving from the landing page with ?kultura=<id> starts at the municipality step
   const wanted = params.get("kultura");
