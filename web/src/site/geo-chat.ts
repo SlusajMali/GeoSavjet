@@ -197,6 +197,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
       m.sources.forEach((s, i) => {
         const n = s.n ?? i + 1;
         const li = el("li", "", {}, el("span", "gx-src-n", {}, `[${n}]`), " ");
+        if (s.web) li.append(el("span", "gx-src-web", {}, "izvor s weba: "));
         li.append(s.url ? el("a", "", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title) : el("span", "", {}, s.title));
         ol.append(li);
       });

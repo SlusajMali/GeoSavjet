@@ -30,7 +30,7 @@ describe("pickProvider models", () => {
     const p = pickProvider({ GEMINI_API_KEY: "k" });
     expect(p.models).toEqual(DEFAULT_MODELS);
     expect(p.model).toBe(DEFAULT_MODELS[0]);
-    expect(DEFAULT_MODELS.length).toBeGreaterThan(1);
+    expect(DEFAULT_MODELS).toEqual(["gemini-3.5-flash-lite", "gemini-3.6-flash"]); // fast model first (owner choice)
   });
 
   it("reads a comma-separated GEMINI_MODELS, trimmed, without empties or duplicates", () => {

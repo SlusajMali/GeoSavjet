@@ -22,11 +22,23 @@ Serves `GET /geo/health` and `POST /geo/ask` for the GEO panel on every page (`s
   (bge-m3 vectors reduced to 128 dimensions, int8; about 1.2 MiB), built by `backend/scripts/export_web_index.py`. BM25 always;
   the dense channel only when a Workers AI binding named `AI` exists (query embeddings with `@cf/baai/bge-m3`).
 - **Model**: Gemini over REST, streamed back to the browser as SSE. The model is explicit: `GEMINI_MODELS` is a comma-separated
-  chain, default `gemini-3.6-flash,gemini-3.5-flash-lite` (both are listed by the models endpoint for the owner's key, 2026-11-18;
+  chain, default `gemini-3.5-flash-lite,gemini-3.6-flash` (the fast lite model first, the slower 3.6 Flash as fallback; both are listed by the models endpoint for the owner's key, 2026-11-18;
   `gemini-3.5-flash` is no longer used because Google routes it silently to 3.6 Flash). Free-tier quotas are per model, so when a
   model answers 429 (per minute or per day) or 503 (high demand), or stays silent for 10 s, and nothing has been sent yet, the next model in the chain is tried; only when all
   are out does the visitor see "zauzet" or the daily limit. A single `GEMINI_MODEL` still works as a one-model chain.
   Optional: Anthropic Claude (see "Optional provider: Claude" below).
+- **Free web lookup (Wikipedia)**: `src/agent/server/web.ts`. When retrieval finds no strong evidence for an on-topic question (not for
+  dose, price or law questions, not for method questions, `GEO_WEB=0` turns it off), the server asks the MediaWiki Action API, one wiki at
+  a time (`bs`, `hr`, `sr`, `sh`, `en`), until one has a page that shares a word with the question; one deadline of 3 s for the whole
+  lookup, any error or timeout gives an empty list and GEO answers without it. At most 2 intro extracts (500 characters) go to the model
+  as `WEB` sources; the panel shows them as "izvor s weba: <naslov>" with a link, apart from "opšte znanje modela" and our own sources, and
+  the answer carries a note. Only the masked question text is sent to Wikipedia, with a descriptive User-Agent and no IP or cookie. Results
+  are kept in the Cache API (edge, 7 days; an empty result 1 day; errors are not cached) and `web1` is part of the D1 archive key, so a change
+  of the lookup makes older archived answers unreachable. No key and no cost. Terms (not re-opened in the session that built this, check them
+  before launch): Wikimedia User-Agent policy https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
+  (descriptive User-Agent; contact details are recommended, add a real contact once the site has one), API etiquette
+  https://www.mediawiki.org/wiki/API:Etiquette (serial requests), text licence CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+  (we show title and link with every extract). Google Search grounding is not used because it is not free.
 - **Off-topic**: a keyword router answers with one fixed line before any model call; the model answers `VAN_TEME` for anything outside
   the site's topics and the server swaps it for the same fixed line.
 - **On-topic answers**: from the retrieved sources with `[n]` markers when they cover the question. When they do not, the model answers

@@ -16,13 +16,14 @@ import { answerStore, logSemantic, quantise, type AnswerStore } from "./answers"
 import { cacheCounter, d1Counter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type D1Like, type KVLike } from "./limits";
 import { ModelError, pickProvider } from "./provider";
 import { GeoIndex, METHOD_DOC, isOwnDoc } from "./retrieval";
+import { WEB_VERSION, webLookup, type WebSource } from "./web";
 
 export interface Env {
   /** "gemini" (default) or "anthropic" */
   GEO_PROVIDER?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
-  /** comma-separated fallback chain, tried in order on a 429 (default: gemini-3.6-flash, gemini-3.5-flash-lite) */
+  /** comma-separated fallback chain, tried in order on a 429 (default: gemini-3.5-flash-lite, gemini-3.6-flash) */
   GEMINI_MODELS?: string;
   /** Claude: the site owner's own console key with credits (no free tier) */
   ANTHROPIC_API_KEY?: string;
@@ -37,6 +38,8 @@ export interface Env {
   GEO_DB?: D1Like;
   /** optional KV namespace for the quota counters (shared across Cloudflare locations) */
   GEO_KV?: KVLike;
+  /** "0" turns the free Wikipedia lookup off */
+  GEO_WEB?: string;
   ASSETS?: { fetch(input: Request | string | URL): Promise<Response> };
   /** optional Workers AI binding: query embeddings with @cf/baai/bge-m3 for the dense channel */
   AI?: { run(model: string, input: unknown): Promise<unknown> };
@@ -52,6 +55,8 @@ export interface Deps {
   now: () => number;
   loadIndex: (request: Request, env: Env) => Promise<GeoIndex>;
   cache: Cache | null;
+  /** free web lookup (Wikipedia); absent in tests that do not need it */
+  web?: (question: string) => Promise<WebSource[]>;
   /** quota counter; default: GEO_DB when bound, else GEO_KV, else the Cache API, else memory */
   counter?: Counter;
 }
@@ -80,7 +85,8 @@ const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekolo
 /** output caps passed to the model */
 export const MAX_TOKENS = 400;
 export const MAX_TOKENS_METHOD = 700;
-const CACHE_VERSION = "geo-v5"; // v5: normalised key (2026-11-18); v4: method documents, method-question prompt, own-doc crediting
+const WEB_NOTE = "Dio odgovora je iz Vikipedije, slobodne enciklopedije. Naš tim ga nije provjerio.";
+const CACHE_VERSION = "geo-v6"; // v6: web lookup sources (2026-11-18); v5: normalised key (2026-11-18); v4: method documents, method-question prompt, own-doc crediting
 
 /**
  * Identical questions that arrive while the first one is still being answered share its answer instead of starting their own
@@ -96,7 +102,7 @@ const FOLLOW_MS = 30_000;
 let promptVersion: Promise<string> | null = null;
 async function sourceVersion(index: GeoIndex): Promise<string> {
   promptVersion ??= sha(systemPrompt(false, false) + systemPrompt(true, true)).then((h) => h.slice(0, 8));
-  return `${index.header.built}|${await promptVersion}`;
+  return `${index.header.built}|${await promptVersion}|${WEB_VERSION}`;
 }
 
 let memory: Counter | null = null;
@@ -131,12 +137,16 @@ function upstreamKind(e: unknown): Kind {
   return /per[_ ]?day|PerDay|daily/i.test(e.message) ? "daily" : "busy";
 }
 
-export const defaultDeps = (): Deps => ({
-  fetch: (...a) => fetch(...a),
-  now: () => Date.now(),
-  loadIndex: loadIndexFromAssets,
-  cache: typeof caches !== "undefined" ? (caches as unknown as { default?: Cache }).default ?? null : null,
-});
+export const defaultDeps = (): Deps => {
+  const cache = typeof caches !== "undefined" ? (caches as unknown as { default?: Cache }).default ?? null : null;
+  return {
+    fetch: (...a) => fetch(...a),
+    now: () => Date.now(),
+    loadIndex: loadIndexFromAssets,
+    cache,
+    web: (q) => webLookup(q, { fetch: (...a) => fetch(...a), cache }),
+  };
+};
 
 // ---- helpers -------------------------------------------------------------------------------------------------------
 interface AskBody {
@@ -397,6 +407,18 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   if (quota !== "ok") return reply(fixed(quota), 429);
 
   const { sources, blocks } = groupSources(found.hits);
+  // 7b. our documents do not cover it: a free Wikipedia lookup (masked question only), at most 2 extracts, fails open
+  if (!found.evidence && !method && !riskyQuestion(question) && env.GEO_WEB !== "0" && deps.web) {
+    const tWeb = performance.now();
+    const web = await deps.web(searchText).catch(() => [] as WebSource[]);
+    timing.web = performance.now() - tWeb;
+    for (const w of web.slice(0, 2)) {
+      const n = sources.length + 1;
+      sources.push({ n, title: w.title, url: w.url, web: true });
+      blocks.push(`[${n}] WEB (Vikipedija, ${w.lang}): ${w.title}
+${w.extract}`);
+    }
+  }
   const user = buildUserMessage({ question, section, context, history, blocks });
   const evidenceText = blocks.join("\n") + "\n" + JSON.stringify(context ?? {});
   const ownTitles = new Set(found.hits.filter((h) => isOwnDoc(h.doc)).map((h) => h.title));
@@ -422,7 +444,9 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
       return { kind: "general", answer: t.replace(/\[\d{1,2}\]/g, (m) => (cited.includes(Number(m.slice(1, -1))) ? m : "")), sources: cited.map((n) => sources[n - 1]), note: GENERAL_NOTE };
     }
     const odd = unsupportedNumbers(t, evidenceText);
-    return { kind: "answer", answer: t, sources: cited.map((n) => sources[n - 1]), ...(odd.length ? { note: "Provjerite brojeve u izvoru: neki broj iz odgovora ne piše doslovno u izvodima." } : {}) };
+    const used = cited.map((n) => sources[n - 1]);
+    const note = odd.length ? "Provjerite brojeve u izvoru: neki broj iz odgovora ne piše doslovno u izvodima." : used.some((s) => s.web) ? WEB_NOTE : undefined;
+    return { kind: "answer", answer: t, sources: used, ...(note ? { note } : {}) };
   };
   const remember = (f: Final) => {
     if (cacheKey && answered(f.kind)) {
