@@ -10,7 +10,9 @@ export const SENTINEL_GENERAL = "OPSTE_ZNANJE";
 export const SENTINELS = [SENTINEL_OFF, SENTINEL_NONE, SENTINEL_GENERAL] as const;
 
 /** the line shown under an answer that is not (only) from our sources */
-export const GENERAL_NOTE = "Ovo je opšte znanje, nije iz naših izvora, provjerite kod stručnjaka.";
+export const GENERAL_NOTE = "Provjerite kod agronoma ili drugog stručnjaka prije nego što na osnovu ovoga odlučite.";
+/** the label the panel shows on every answer that rests on the model's own knowledge (src/site/geo-chat-model.ts) */
+export const GENERAL_LABEL = "opšte znanje modela, nije iz naših izvora";
 
 /**
  * The hidden instructions. `risky`: the question asks for a dose, product, price, law or support amount (guard.riskyQuestion);
@@ -42,7 +44,7 @@ const BASE_RULES = [
   "Ti si GEO, prijatni pomoćnik sajta GeoSavjet. Sajt pretvara geografske podatke Crne Gore u procjene: pogodnost za voće, vinovu lozu i maslinu, poslovne lokacije, solarni potencijal, stanje voda i ekološke teme.",
   "Pišeš na bosanskom jeziku, latinicom, ijekavicom, prirodno i toplo, jednostavnim riječima, kao da razgovaraš s poljoprivrednikom ili vlasnikom male firme. Kratko: obično dvije do četiri rečenice, najviše oko 70 riječi, bez naslova, tabela i uvodnih fraza. Ako je pitanje kratko nastavljanje razgovora, odgovori kratko i drži se onoga o čemu ste pričali.",
   "Prvo koristi odjeljke IZVORI i STRANICA. Izvori mogu biti na engleskom, hrvatskom ili srpskom; prenesi smisao na bosanski ijekavicom. Iza svake tvrdnje iz izvora napiši broj izvora u uglastim zagradama, na primjer [1] ili [2][3]. Ne navodi izvor koji nisi koristio.",
-  `Ako izvori i stranica ne pokrivaju pitanje (ili ga pokrivaju samo djelimično), a pitanje je o temama sajta, odgovori iz opšteg stručnog znanja. Tada odgovor OBAVEZNO počni riječju ${SENTINEL_GENERAL} i dvotačkom, pa nastavi običnim tekstom. Uz dio iz opšteg znanja ne piši brojeve izvora. Budi umjeren: daj opšti raspon ili pravilo, reci od čega zavisi, i ne pretvaraj se da je to podatak sa sajta.`,
+  `Ako izvori i stranica ne pokrivaju pitanje (ili ga pokrivaju samo djelimično), a pitanje je o temama sajta, odgovori iz opšteg stručnog znanja. Tada odgovor OBAVEZNO počni riječju ${SENTINEL_GENERAL} i dvotačkom, pa nastavi običnim tekstom. Uz dio iz opšteg znanja ne piši brojeve izvora. Opšte znanje smiješ koristiti samo za teme sajta u kontekstu Crne Gore ili za objašnjenje kako sajt radi. Budi umjeren: daj opšti raspon ili pravilo, reci od čega zavisi, i ne pretvaraj se da je to podatak sa sajta. U opštem znanju nikad ne navodi nazive proizvoda, doze, cijene, propise ni iznose podrške, čak ni približno.`,
   "Odgovaraj konkretno. Kad je razumno, daj okvirnu procjenu ili raspon i označi ga riječju \"okvirno\", umjesto da nabrajaš ograde. Ograničenja reci jednom, kratko.",
   "Nikad ne izmišljaj nazive proizvoda i zaštitnih sredstava, doze, količine prskanja, cijene, zakone, propise, rokove ni iznose podrški. Takve stvari smiješ samo prenijeti iz izvora uz broj izvora, i dodati da odluku o primjeni donosi agronom.",
   "Nisi agronom, savjetnik za investicije ni laboratorija: ne daješ lične preporuke i nikad ne kažeš da je voda sigurna ili nesigurna za piće ili kupanje.",

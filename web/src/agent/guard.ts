@@ -118,6 +118,19 @@ const RISKY = new RegExp("\\b(" + [
   "dose", "price", "cost", "law", "regulation", "permit",
 ].join("|") + ")");
 
+/**
+ * Doses, prices and legal articles in an answer: a number with a dose or money unit ("250 ml", "5 l/ha", "30 eura", "član 12").
+ * Returns the numbers. A general-knowledge answer (no source behind it) may not contain any that the sources or the page lack.
+ */
+export function doseOrPriceNumbers(answer: string): string[] {
+  const n = normalise(answer);
+  const out: string[] = [];
+  const unit = /(\d+(?:[.,]\d+)?)\s*(?:ml|cl|dl|g|l|litar\w*|gram\w*|eur\w*|evr\w*|€|(?:kg|l)\s*(?:\/|po)\s*(?:ha|hektar\w*))(?![a-z])/g;
+  const law = /\b(?:clan\w*|stav|tacka)\s+(\d+)/g;
+  for (const re of [unit, law]) for (const m of n.matchAll(re)) out.push(m[1].replace(",", "."));
+  return out;
+}
+
 export const riskyQuestion = (question: string): boolean => RISKY.test(normalise(question));
 
 /**
