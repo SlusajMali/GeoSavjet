@@ -7,6 +7,8 @@
 //   Photon (Komoot)         place search                                                              (OSM data, ODbL)
 // All of them are model or volunteer data, not laboratory measurements. Base addresses can be swapped with VITE_* variables.
 
+import { marineNow, type MarineHourly, type MarineNow } from "../../analysis/watermarine";
+
 const env = import.meta.env as Record<string, string | undefined>;
 const URLS = {
   marine: env.VITE_OPENMETEO_MARINE_URL ?? "https://marine-api.open-meteo.com/v1/marine",
@@ -61,6 +63,16 @@ export async function seaNow(lon: number, lat: number): Promise<ApiResult<Marine
   const time = r.data.daily?.time ?? [];
   if (!t.length && !w.length) return { ok: false, why: "nema podataka za ovu tačku" };
   return { ok: true, cached: r.cached, data: { sst: t.length ? t.reduce((a, b) => a + b, 0) / t.length : null, waveMax: w.length ? Math.max(...w) : null, days: time.length, from: time[0] ?? "", to: time[time.length - 1] ?? "" } };
+}
+
+/** Sea surface temperature and wave height of the current hour at a beach (nearest model cell, about 5 km), Open-Meteo Marine. */
+export async function seaToday(lon: number, lat: number): Promise<ApiResult<MarineNow>> {
+  const r = await cachedJson<{ utc_offset_seconds?: number; hourly?: MarineHourly }>(
+    `${URLS.marine}?${qs({ latitude: lat.toFixed(3), longitude: lon.toFixed(3), hourly: "sea_surface_temperature,wave_height", forecast_days: 1, timezone: "auto" })}`, 30 * MIN);
+  if (!r.ok) return r;
+  const local = new Date(Date.now() + (r.data.utc_offset_seconds ?? 3600) * 1000).toISOString().slice(0, 16);
+  const m = r.data.hourly ? marineNow(r.data.hourly, local) : null;
+  return m ? { ok: true, cached: r.cached, data: m } : { ok: false, why: "nema podataka za ovu tačku" };
 }
 
 export interface Rain { mm: number; days: number; from: string; to: string }
