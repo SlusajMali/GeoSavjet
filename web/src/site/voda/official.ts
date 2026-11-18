@@ -11,6 +11,7 @@ import {
 } from "../../analysis/waterlive";
 import { bacteriaHtml } from "./bacteria";
 import { waterSrc } from "./data";
+import { plural } from "./model";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const comma = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
@@ -30,7 +31,7 @@ const lastDays = (n: number) => (n <= 1 ? "zadnjeg dana" : n % 10 >= 2 && n % 10
 /** how old a snapshot is, said only when it is older than two days, so an old file is never read as today's */
 const ageNote = (iso: string) => {
   const d = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
-  return Number.isFinite(d) && d > 2 ? ` (prije ${d} dana)` : "";
+  return Number.isFinite(d) && d > 2 ? ` (prije ${plural(d, "dan", "dana", "dana")})` : "";
 };
 /** newest season with at least one published round, or null */
 function newestRound(b: BathingFile): { y: number; rb: number; res: Record<string, RoundResult> } | null {
@@ -224,12 +225,12 @@ export class Official {
     let head = `<p class="stat">Za ovo kupalište Morsko dobro nije objavilo nijedan rezultat u podacima koje imamo (od 2020. godine).</p>`;
     let note = "";
     if (s.latest) {
-      head = `<p class="stat"><i class="bd" style="background:${clsColour(s.latest.cls)}"></i><b>${esc(clsName(s.latest.cls))}</b>, uzorkovano ${dmy(s.latest.date)}${s.ageDays !== null ? `, prije ${s.ageDays} ${s.ageDays === 1 ? "dan" : "dana"}` : ""}.</p>`;
+      head = `<p class="stat"><i class="bd" style="background:${clsColour(s.latest.cls)}"></i><b>${esc(clsName(s.latest.cls))}</b>, uzorkovano ${dmy(s.latest.date)}${s.ageDays !== null ? `, prije ${plural(s.ageDays, "dan", "dana", "dana")}` : ""}.</p>`;
       if (st?.ended) note = `Sezona ispitivanja ${st.year}. je završena${st.last ? ` (posljednje ispitivanje ${dmy(st.last.to)})` : ""}; sljedeća obično počinje krajem maja ili početkom juna. Ovo je posljednji rezultat.`;
-      else if (s.ageDays !== null && s.ageDays > 20) note = `Sezona traje, a posljednji rezultat ovog kupališta je star ${s.ageDays} dana; noviji još nije u podacima koje prikazujemo.`;
+      else if (s.ageDays !== null && s.ageDays > 20) note = `Sezona traje, a posljednji rezultat ovog kupališta je star ${plural(s.ageDays, "dan", "dana", "dana")}; noviji još nije u podacima koje prikazujemo.`;
       else if (st?.nextEstimate) note = `Sljedeće ispitivanje se očekuje oko ${dmy(st.nextEstimate)} ${chip("procjena", "est")}.`;
     }
-    const seasons = s.seasons.map((y) => `<li><b>${y.year}.</b> ${y.cls !== null ? `ocjena za sezonu: ${esc(clsName(y.cls))}` : "ocjena za sezonu nije objavljena"}, ${y.results.length} ${y.results.length === 1 ? "ispitivanje" : "ispitivanja"} <span class="strip-d" aria-hidden="true">${y.results.map((r) => `<i class="bd" style="background:${clsColour(r.cls)}" title="${dmy(r.date)}: ${clsName(r.cls)}"></i>`).join("")}</span></li>`).join("");
+    const seasons = s.seasons.map((y) => `<li><b>${y.year}.</b> ${y.cls !== null ? `ocjena za sezonu: ${esc(clsName(y.cls))}` : "ocjena za sezonu nije objavljena"}, ${plural(y.results.length, "ispitivanje", "ispitivanja", "ispitivanja")} <span class="strip-d" aria-hidden="true">${y.results.map((r) => `<i class="bd" style="background:${clsColour(r.cls)}" title="${dmy(r.date)}: ${clsName(r.cls)}"></i>`).join("")}</span></li>`).join("");
     const o = this.bathingOrigin;
     return `<header class="bh"><div><h2 class="bt">${esc(x.name || "Kupalište bez imena")}</h2><p class="bm mono">kupalište · ${esc(x.muni)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       <section class="ev ev-lab" aria-label="Ocjena kupališta"><h3 class="ev-h">Službena ocjena ${chip("stvarni podaci")}</h3>
