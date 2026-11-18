@@ -2,7 +2,7 @@
 //   GET  /geo/health  -> { ok, key, retrieval, region }            (cheap, loads nothing)
 //   POST /geo/ask     -> SSE stream (Accept: text/event-stream or {stream:true}) or one JSON answer
 // Chain: method and origin -> keyword router (fixed off-topic line, no model) -> EEA/UK/CH check (Gemini free tier)
-// -> key -> cache -> retrieval on the static index -> quota -> model (Gemini by default, Claude with GEO_PROVIDER=anthropic,
+// -> key -> cache (Cache API, then the D1 archive and lock when GEO_DB is bound) -> retrieval on the static index -> quota -> model (Gemini by default, Claude with GEO_PROVIDER=anthropic,
 // streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, "opšte znanje" marking for OPSTE_ZNANJE, cited sources, number
 // check. Keys are read from server secrets only; nothing here is sent to the browser except answers.
 import {
@@ -12,6 +12,7 @@ import {
   GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
   unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
+import { answerStore, type AnswerStore } from "./answers";
 import { cacheCounter, d1Counter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type D1Like, type KVLike } from "./limits";
 import { ModelError, pickProvider } from "./provider";
 import { GeoIndex, METHOD_DOC, isOwnDoc } from "./retrieval";
@@ -90,6 +91,13 @@ interface Flight { promise: Promise<Final>; settle: (f: Final) => void; follower
 const flights = new Map<string, Flight>();
 /** a follower stops waiting after this long and asks the model itself */
 const FOLLOW_MS = 30_000;
+
+/** part of the D1 archive key: a new index build or a new system prompt makes every older archived answer unreachable */
+let promptVersion: Promise<string> | null = null;
+async function sourceVersion(index: GeoIndex): Promise<string> {
+  promptVersion ??= sha(systemPrompt(false, false) + systemPrompt(true, true)).then((h) => h.slice(0, 8));
+  return `${index.header.built}|${await promptVersion}`;
+}
 
 let memory: Counter | null = null;
 const counterFor = (env: Env, deps: Deps): Counter =>
@@ -263,12 +271,23 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const serverTiming = () => Object.entries({ ...timing, total: performance.now() - t0 }).map(([k, v]) => `${k};dur=${v.toFixed(1)}`).join(", ");
   let flight: Flight | null = null; // set when this request is the one calling the model for its key
   let flightKey = "";
+  // D1 archive (only when GEO_DB is bound): the lock this request holds, and the write that must land before it is released
+  let store: AnswerStore | null = null;
+  let dbKey = "";
+  let svVersion = "";
+  let locked = false;
+  let stored: Promise<unknown> = Promise.resolve();
+  const later = (p: Promise<unknown>) => (ctx.waitUntil ? ctx.waitUntil(p) : void p);
   const settleFlight = (f: Final) => {
     if (!flight) return;
     const fl = flight;
     flight = null;
     if (flights.get(flightKey) === fl) flights.delete(flightKey);
     fl.settle(f);
+    if (locked && store) {
+      locked = false;
+      later(stored.then(() => store!.release(dbKey)));
+    }
   };
   const reply = (f: Final, status = 200) => {
     settleFlight(f);
@@ -313,6 +332,22 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
       abortModel = new AbortController();
       const fl = flight;
       request.signal?.addEventListener("abort", () => { if (!fl.followers) abortModel!.abort(); }, { once: true });
+    }
+  }
+
+  // 5c. D1 archive: the exact answer of an earlier visitor, or wait for the request that is answering it right now
+  if (flight && env.GEO_DB) {
+    const s = answerStore(env.GEO_DB, deps.now);
+    const idx = await deps.loadIndex(request, env).catch(() => null);
+    if (idx) {
+      store = s;
+      svVersion = await sourceVersion(idx);
+      dbKey = await sha(`${CACHE_VERSION}|${svVersion}|${keyText}`);
+      const archived = (await s.get(dbKey)) ?? ((locked = await s.claim(dbKey)) ? null : await s.wait(dbKey));
+      if (archived) {
+        if (cacheKey) later(deps.cache!.put(cacheKey, new Response(JSON.stringify(archived), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } })).catch(() => undefined));
+        return reply({ ...archived, fromCache: true });
+      }
     }
   }
 
@@ -382,8 +417,12 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   };
   const remember = (f: Final) => {
     if (cacheKey && answered(f.kind)) {
-      const p = deps.cache!.put(cacheKey, new Response(JSON.stringify(f), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } })).catch(() => undefined);
-      ctx.waitUntil ? ctx.waitUntil(p) : void p;
+      later(deps.cache!.put(cacheKey, new Response(JSON.stringify(f), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } })).catch(() => undefined));
+    }
+    if (store && dbKey && answered(f.kind)) {
+      stored = store.put(dbKey, { sourceVersion: svVersion, section, question, final: f });
+      later(stored);
+      if (Math.random() < 0.02) later(store.purge(svVersion));
     }
   };
 
