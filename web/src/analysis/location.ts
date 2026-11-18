@@ -7,8 +7,8 @@ import { UNITS, cellToLatLng, getHexagonAreaAvg, getHexagonEdgeLengthAvg, gridDi
  * Stage A: hard rules from the config remove cells that cannot work (water, no buildings, slope...), plus cells with fewer
  *          than `min_demand` residents (children for škola) in reach, so empty land never ranks first.
  * Stage B: one plain number per type, with a unit:
- *   e2sfca   apoteka, pošta, škola: residents (children) per existing place, by the enhanced two-step floating catchment
- *            area method (Luo and Qi 2009) with distance-zone weights; supply = OSM plus official lists (supply.json)
+ *   e2sfca   apoteka, pošta, škola: ranked by the enhanced two-step floating catchment area method (Luo and Qi 2009) with
+ *            distance-zone weights, supply = OSM plus official lists (supply.json); shown as residents (children) per place in reach
  *   density  kafić, restoran, market: residents within `reach_m` per existing place (demo, no money claims)
  * Stage C: rank inside the opština: score = percentile (0..100) among the eligible cells of the same opština and type. It can
  *          never saturate: only one cell is the best. Ranking is switched off when OSM holds too little of the official list.
@@ -101,7 +101,7 @@ export interface ScoredCell {
   value: number;
   /** percentile inside the opština, 0..100 (100 = better than every other eligible cell) */
   score: number;
-  /** residents (children) per existing place here today; null when no place is in reach */
+  /** residents (children) within reach_m per existing place within reach_m, plain counts; null when no place is in reach */
   perPlace: number | null;
   /** residents (children) within reach_m, plain count */
   people: number;
@@ -359,13 +359,10 @@ function measure(fs: FeatureSet, p: Prep, j: number, removeOne = false): Measure
     E += p.P[k] * wd * p.A[k];
     cross += p.P[k] * wd * wd;
   }
-  let Aj = p.A[j];
-  if (drop && p.den[j] > 0) {
-    // one place less in j lowers A_k by w(d_kj) / den_j around j
-    E -= cross / p.den[j];
-    Aj -= p.w(0) / p.den[j];
-  }
-  return { value: D / (1 + Math.max(0, E)), perPlace: Aj > 1e-12 ? 1 / Aj : null, people, places };
+  // one place less in j lowers A_k by w(d_kj) / den_j around j
+  if (drop && p.den[j] > 0) E -= cross / p.den[j];
+  // shown number = plain people / places in reach: 1 / A_j explodes where only a far, low-weight place is in reach
+  return { value: D / (1 + Math.max(0, E)), perPlace: places > 0 ? people / places : null, people, places };
 }
 
 /** Residents within 1.6 km, nothing else: the baseline every model must beat in the validation. */
