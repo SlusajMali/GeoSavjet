@@ -122,6 +122,7 @@ Napomene:
 - **Uživo** rade dva proxyja (Cloudflare Pages Functions): `/kupalista/{calendar,round,beach}` (keš 6 h u sezoni od 15.05. do 20.10., inače 7 dana, prošle godine 30 dana) i `/hidro/series?s=<šifra>` (keš 30 min). Kad proxy ne radi (u `npm run dev` ih nema, a Cloudflare možda odbije ZHMS-ov nepotpuni lanac), stranica koristi snimke iz skripti 18 i 19 i to piše uz podatak ("nije dostupno uživo, prikazan naš snimak od ..."). Snimci se osvježavaju samo ručnim pokretanjem skripti (nema rasporeda).
 - **Open-Meteo Marine** (temperatura površine mora, talasi) poziva se iz preglednika, bez ključa, CC BY 4.0, i označen je kao "procjena (model)".
 - Skripte 18 i 19 su osvježivači snimaka: za razliku od ostalih, namjerno pišu preko svojih izlaza.
+- **Dnevno osvježavanje `hydro_live.json`:** `.github/workflows/hydro-refresh.yml` (svaki dan u 04:23 UTC, ručno preko workflow_dispatch) pokreće skriptu 19 (Python 3.13, samo `certifi`, bez tajni i bez fajlova s vlasnikovog računara; `DATA_DIR` upućuje na privremeni folder za dva sertifikata) i commituje samo `hydro_live.json`, ako se promijenio. Radi tek kad vlasnik pusha repozitorijum.
 
 #### Copernicus: provjereno, još nije uključeno
 
