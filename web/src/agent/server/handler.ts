@@ -12,7 +12,7 @@ import {
   GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
   unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
-import { answerStore, type AnswerStore } from "./answers";
+import { answerStore, logSemantic, quantise, type AnswerStore } from "./answers";
 import { cacheCounter, d1Counter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type D1Like, type KVLike } from "./limits";
 import { ModelError, pickProvider } from "./provider";
 import { GeoIndex, METHOD_DOC, isOwnDoc } from "./retrieval";
@@ -276,6 +276,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   let dbKey = "";
   let svVersion = "";
   let locked = false;
+  let emb: Int8Array | null = null;
   let stored: Promise<unknown> = Promise.resolve();
   const later = (p: Promise<unknown>) => (ctx.waitUntil ? ctx.waitUntil(p) : void p);
   const settleFlight = (f: Final) => {
@@ -364,6 +365,14 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   const tEmbed = performance.now();
   const qvec = index.hasVectors ? await embedQuery(env, searchText, index.queryDims) : null;
   if (index.hasVectors) timing.embed = performance.now() - tEmbed;
+  // semantic cache, log-only: remember this question's vector with its answer, and log how close the archive already was
+  if (store && dbKey && qvec) {
+    const v = index.project(qvec);
+    if (v) {
+      emb = quantise(v);
+      later(logSemantic(env.GEO_DB!, { section, sourceVersion: svVersion, question, emb, now: deps.now() }));
+    }
+  }
   // "koliko precizno...", "kako računate...", "zašto je ovo mjesto najbolje": our own method documents come first
   const method = methodQuestion(question) || (question.length < 60 && !!lastUser && methodQuestion(lastUser));
   const tool = method ? methodTool(searchText, section) : null;
@@ -420,7 +429,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
       later(deps.cache!.put(cacheKey, new Response(JSON.stringify(f), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } })).catch(() => undefined));
     }
     if (store && dbKey && answered(f.kind)) {
-      stored = store.put(dbKey, { sourceVersion: svVersion, section, question, final: f });
+      stored = store.put(dbKey, { sourceVersion: svVersion, section, question, final: f, emb });
       later(stored);
       if (Math.random() < 0.02) later(store.purge(svVersion));
     }

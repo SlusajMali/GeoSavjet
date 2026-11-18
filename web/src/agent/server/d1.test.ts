@@ -75,7 +75,7 @@ describe("D1 answer archive", () => {
   it("a repeated question is answered from D1 without a model call", async () => {
     const t = setup();
     expect(await t.run()).toMatchObject({ kind: "answer" });
-    await sleep(20);
+    await sleep(80);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(1);
     expect(t.rows("SELECT key FROM locks")).toHaveLength(0);
     const again = await t.run({ question: "maslina, koliko je osjetljiva na mraz", section: "poljoprivreda" });
@@ -86,7 +86,7 @@ describe("D1 answer archive", () => {
   it("stores only the masked question: no email, no IP, no visitor hash", async () => {
     const t = setup();
     await t.run({ question: "Maslina i mraz, javite na marko@example.com?", section: "poljoprivreda" });
-    await sleep(20);
+    await sleep(80);
     const dump = JSON.stringify(t.rows("SELECT * FROM answers"));
     expect(dump).not.toContain("marko@example.com");
     expect(dump).not.toContain("1.2.3.4");
@@ -96,7 +96,7 @@ describe("D1 answer archive", () => {
     const t = setup();
     t.st.status = 500;
     expect(await t.run()).toMatchObject({ kind: "down" });
-    await sleep(20);
+    await sleep(80);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(0);
     expect(t.rows("SELECT key FROM locks")).toHaveLength(0);
     t.st.status = 200;
@@ -106,7 +106,7 @@ describe("D1 answer archive", () => {
   it("another isolate holds the lock: wait for its answer, no model call", async () => {
     const t = setup();
     const first = await t.run(); // fills the archive, learn the key
-    await sleep(20);
+    await sleep(80);
     const row = t.rows("SELECT * FROM answers")[0];
     t.db.raw.exec("DELETE FROM answers");
     t.db.raw.prepare("INSERT INTO locks (key, started) VALUES (?, ?)").run(row.key as string, t.st.now);
@@ -123,7 +123,7 @@ describe("D1 answer archive", () => {
   it("the lock holder gave up without an answer: ask the model yourself", async () => {
     const t = setup();
     await t.run();
-    await sleep(20);
+    await sleep(80);
     const row = t.rows("SELECT key FROM answers")[0];
     t.db.raw.exec("DELETE FROM answers");
     t.db.raw.prepare("INSERT INTO locks (key, started) VALUES (?, ?)").run(row.key as string, t.st.now);
@@ -143,11 +143,11 @@ describe("D1 answer archive", () => {
   it("a new source version or the 30-day TTL makes an archived answer unreachable", async () => {
     const t = setup();
     await t.run();
-    await sleep(20);
+    await sleep(80);
     t.st.built = "b2";
     await t.run();
     expect(t.st.calls).toBe(2);
-    await sleep(20);
+    await sleep(80);
     t.st.now += 31 * 86_400_000;
     await t.run();
     expect(t.st.calls).toBe(3);
@@ -156,10 +156,10 @@ describe("D1 answer archive", () => {
   it("purge removes expired and old-version rows", async () => {
     const t = setup();
     await t.run();
-    await sleep(20);
+    await sleep(80);
     t.st.built = "b2";
     await t.run();
-    await sleep(20);
+    await sleep(80);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(2);
     await answerStore(t.db, () => t.st.now).purge((t.rows("SELECT source_version FROM answers ORDER BY created DESC, rowid DESC")[0].source_version) as string);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(1);
@@ -175,8 +175,75 @@ describe("D1 answer archive", () => {
     const t = setup();
     delete t.env.GEO_DB;
     await t.run();
-    await sleep(20);
+    await sleep(80);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(0);
     expect(await t.run()).toMatchObject({ kind: "answer" });
+  });
+});
+
+// ---- semantic cache, log-only ---------------------------------------------------------------------------------
+import { cosine, entitiesOf, quantise } from "./answers";
+
+describe("semantic cache (log-only)", () => {
+  beforeEach(() => resetBurst());
+  const dims = new GeoIndex(buf("mini-index.bin"), buf("mini-vectors.bin")).queryDims;
+  /** a unit vector pointing mostly along axis `a`, tilted by `tilt` towards axis 1 */
+  const vec = (a: number, tilt = 0) => { const v = new Array(dims).fill(0); v[a] = 1; v[1] += tilt; return v; };
+  const withAi = (t: ReturnType<typeof setup>, byText: Record<string, number[]>) => {
+    t.env.AI = { run: async (_m: string, input: unknown) => ({ shape: [1, dims], data: [byText[(input as { text: string[] }).text[0]] ?? vec(5)] }) };
+  };
+  const A = "Koliko je maslina osjetljiva na mraz?";
+  const B = "Koliko mraza podnosi maslina?";
+  const sec = { section: "poljoprivreda" };
+
+  it("entities: crops, places and numbers must agree", () => {
+    expect(entitiesOf("Koliko je jabuka osjetljiva na mraz?")).not.toBe(entitiesOf("Koliko je kruška osjetljiva na mraz?"));
+    expect(entitiesOf("sadnja na 5 m razmaka")).not.toBe(entitiesOf("sadnja na 50 m razmaka"));
+    expect(entitiesOf("maslina u Baru")).toBe(entitiesOf("masline u Baru?"));
+    expect(entitiesOf("jabuke u Beranama")).toBe(entitiesOf("jabuka u Beranama"));
+  });
+
+  it("cosine of int8 vectors", () => {
+    expect(cosine(quantise([1, 0]), quantise([1, 0]))).toBeCloseTo(1);
+    expect(cosine(quantise([1, 0]), quantise([0, 1]))).toBeCloseTo(0);
+  });
+
+  it("stores the vector and logs a would-be hit, but still asks the model", async () => {
+    const t = setup();
+    withAi(t, { [A]: vec(0), [B]: vec(0, 0.05) });
+    await t.run({ question: A, ...sec });
+    await sleep(80);
+    expect(t.rows("SELECT emb FROM answers")[0].emb).toBeTruthy();
+    const second = await t.run({ question: B, ...sec });
+    await sleep(80);
+    expect(second.fromCache).toBeUndefined(); // log-only: never served
+    expect(t.st.calls).toBe(2);
+    expect(t.rows("SELECT question, matched, entities, would_hit, similarity FROM semantic_log")).toMatchObject([{ matched: A, entities: 1, would_hit: 1 }]);
+  });
+
+  it("the entity guard blocks a close vector with another crop", async () => {
+    const t = setup();
+    const J = "Koliko je jabuka osjetljiva na mraz?";
+    const K = "Koliko je kruška osjetljiva na mraz?";
+    withAi(t, { [J]: vec(0), [K]: vec(0, 0.02) });
+    await t.run({ question: J, ...sec });
+    await sleep(80);
+    await t.run({ question: K, ...sec });
+    await sleep(80);
+    expect(t.rows("SELECT entities, would_hit FROM semantic_log")).toMatchObject([{ entities: 0, would_hit: 0 }]);
+  });
+
+  it("far questions are not logged, and no AI binding means no vector and no log", async () => {
+    const t = setup();
+    withAi(t, { [A]: vec(0), [B]: vec(7) });
+    await t.run({ question: A, ...sec });
+    await sleep(80);
+    await t.run({ question: B, ...sec });
+    await sleep(80);
+    expect(t.rows("SELECT id FROM semantic_log")).toHaveLength(0);
+    const u = setup();
+    await u.run();
+    await sleep(80);
+    expect(u.rows("SELECT emb FROM answers")[0].emb).toBeNull();
   });
 });
