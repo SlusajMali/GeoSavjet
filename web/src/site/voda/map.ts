@@ -19,8 +19,9 @@ const MNE_BOUNDS: LngLatBoundsLike = MNE_ARR;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Layer switches and the map layers each one owns. */
-export type LayerKey = "monitored" | "bodies" | "reservoirs" | "rivers" | "streams" | "wetlands" | "hydro" | "occurrence";
+export type LayerKey = "flood" | "monitored" | "bodies" | "reservoirs" | "rivers" | "streams" | "wetlands" | "hydro" | "occurrence";
 const GROUP: Record<LayerKey, string[]> = {
+  flood: ["flood-fill", "flood-line"],
   monitored: ["mon-fill", "mon-line", "mon-sel", "mon-pt", "mon-pt-sel", "rivers-mon"],
   bodies: ["body-fill", "body-line"],
   reservoirs: ["res-fill", "res-line"],
@@ -249,6 +250,11 @@ export class WaterMap {
         "circle-stroke-width": ["match", ["get", "k"], "lab", 2.4, 1.2],
       },
     });
+    // flood-risk zones of the ministry (HQ500 widest, HQ10 narrowest), off until the page switches them on
+    m.addSource("flood", { type: "geojson", data: waterSrc("flood.json"), tolerance: 0.4 });
+    const hq = (a: number, b: number, c: number) => ["match", ["get", "s"], "HQ10", a, "HQ100", b, c] as never;
+    m.addLayer({ id: "flood-fill", type: "fill", source: "flood", layout: { visibility: "none" }, paint: { "fill-color": COLOUR.cyan, "fill-opacity": hq(0.55, 0.35, 0.2) } });
+    m.addLayer({ id: "flood-line", type: "line", source: "flood", layout: { visibility: "none" }, paint: { "line-color": COLOUR.cyan, "line-width": 1, "line-dasharray": [3, 2], "line-opacity": hq(1, 0.8, 0.6) } });
     // the two questions: every beach (class ramp) and every ZHMS gauge (ring); the page switches one kind on at a time
     m.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     m.addLayer({

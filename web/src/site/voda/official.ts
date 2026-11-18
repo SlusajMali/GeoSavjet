@@ -236,9 +236,10 @@ export class Official {
       <section class="ev ev-lab" aria-label="Ocjena kupališta"><h3 class="ev-h">Službena ocjena ${chip("stvarni podaci")}</h3>
       ${head}${note ? `<p class="season">${note}</p>` : ""}
       <p class="fixed">Ocjena važi za to kupalište i taj dan uzorkovanja. Ne tvrdimo ništa osim službene ocjene.</p>
+      <div class="sea-now" id="sea-now"><p class="ev-wait">Učitavamo stanje mora...</p></div>
       ${seasons ? `<h4>Zadnje sezone</h4><ul class="plainlist hist">${seasons}</ul>` : ""}
       ${s.latest ? `<button type="button" class="mini beach-b" data-beach="${id}" aria-expanded="false" aria-controls="bd-${id}">Detalji uzoraka</button><div class="beach-d" id="bd-${id}" hidden></div>` : ""}
-      <p class="ev-src">Izvor: <a class="u" href="${esc(b.source?.url ?? "https://monitoring.morskodobro.me")}" target="_blank" rel="noopener">JP Morsko dobro</a> (laboratorija Instituta za biologiju mora Kotor), ocjena po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19), ${esc(b.source?.permission ?? "")}. ${o ? (o.live ? `Provjereno uživo ${dmy(o.when)}.` : `Snimak podataka od ${dmy(o.when)}${ageNote(o.when)}; uživo provjera trenutno ne radi.`) : ""}</p></section>`;
+      <p class="ev-src">Izvor: <a class="u" href="${esc(b.source?.url ?? "https://monitoring.morskodobro.me")}" target="_blank" rel="noopener">JP Morsko dobro</a> (laboratorija Instituta za biologiju mora Kotor), ocjena po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19), ${esc(b.source?.permission ?? "")}. ${o ? (o.live ? `Provjereno uživo ${dmy(o.when)}` : `Snimak podataka od ${dmy(o.when)}${ageNote(o.when)}; uživo provjera trenutno ne radi.`) : ""}</p></section>`;
   }
 
   /** Card of one ZHMS gauge: current level and temperature (filled by fillHydro). `labHtml` = optional yearly lab block, shown collapsed. */

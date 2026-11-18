@@ -30,18 +30,24 @@
 
       <!-- floating notched title block -->
       <section class="pa" aria-labelledby="h1">
-        <h1 id="h1">Voda Crne Gore,<br><span class="bl">dva pitanja</span></h1>
-        <div class="seg kinds" id="kinds" role="radiogroup" aria-label="Pitanje"></div>
+        <h1 id="h1">Može li se<br><span class="bl">na kupanje?</span></h1>
+        <div class="seg kinds" id="kinds" role="radiogroup" aria-label="Pitanje" hidden></div>
         <p class="ask" id="ask"></p>
         <div class="two-f">
           <div><label class="gl" for="sel-muni">Opština</label><select id="sel-muni"></select></div>
           <div><label class="gl" for="q">Traži</label>
             <div class="qrow"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ime kupališta ili opštine"><button type="button" id="q-place" class="mini" title="Traži mjesto u OpenStreetMap-u preko Photona" hidden>Mjesto</button></div></div>
         </div>
+        <div class="near-row"><button type="button" id="near" class="mini">Najbliže meni</button><span class="sub" id="near-msg" role="status"></span></div>
       </section>
 
       <!-- slanted status block -->
       <section class="pb" id="pb" aria-label="Stanje izabrane vode">
+        <label class="sat-sw"><input type="checkbox" id="flood-on"><span class="box" aria-hidden="true"></span><span>Zone rizika od poplava (procjena rizika)</span></label>
+        <div class="flood-note" id="flood-note" hidden>
+          <ul class="lg"><li><span class="lg-box" style="background:rgba(102,194,255,.75)"></span>HQ10: poplava jednom u 10 godina</li><li><span class="lg-box" style="background:rgba(102,194,255,.5)"></span>HQ100: jednom u 100 godina</li><li><span class="lg-box" style="background:rgba(102,194,255,.3)"></span>HQ500: jednom u 500 godina</li></ul>
+          <p>Karta postoji samo za Skadarsko jezero, Zetu i Moraču. Modelirana procjena rizika Ministarstva poljoprivrede, šumarstva i vodoprivrede, ne mjerenje. Izvor: data.gov.me, CC BY.</p>
+        </div>
         <label class="sat-sw"><input type="checkbox" id="sat-on"><span class="box" aria-hidden="true"></span><span>Demo: procjena sa satelita, bez mjerenja na terenu</span></label>
         <div class="tabs" id="tabs" role="tablist" aria-label="Prikaz" hidden></div>
         <div class="pb-ctl">
