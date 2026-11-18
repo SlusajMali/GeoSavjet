@@ -126,6 +126,8 @@ def main():
         return
 
     ctx = ssl_context()
+    prev_file = OUT / "hydro_live.json"
+    prev = json.loads(prev_file.read_text(encoding="utf-8")) if prev_file.exists() else {}
     stations = {}
     week_ms = 7 * 86400_000
     for code in cfg["hydro_stations"]:
@@ -135,8 +137,10 @@ def main():
             with urllib.request.urlopen(req, timeout=60, context=ctx) as r:  # nosemgrep: dynamic-urllib-use-detected -- fixed ZHMS https endpoint, only the station code varies
                 html = r.read().decode("utf-8", "replace")
         except Exception as e:  # one station down must not stop the others
+            # the raw error text stays in the log, not in the published file; the previous good record is kept
             print(code, "failed:", e)
-            stations[code] = {"error": str(e)[:120]}
+            old = prev.get("stations", {}).get(code)
+            stations[code] = old if old and old.get("lastMs") else {"error": "nema odgovora"}
             continue
         s = parse_series(html)
         h, m = s["Data_h"], s["Data_m"]
@@ -151,6 +155,11 @@ def main():
             rec["nowTv"] = newest(m["Tv"], h["Tv"])
         stations[code] = rec
         print(code, "points", len(rec.get("V", [])), len(rec.get("Tv", [])), "last", dt.datetime.fromtimestamp((last_t or 0) / 1000, dt.UTC).strftime("%Y-%m-%d %H:%M") if last_t else "-")
+    if not any(r.get("lastMs") for r in stations.values()):
+        raise SystemExit("no station returned data: hydro_live.json left unchanged")
+    if {k: v for k, v in prev.get("stations", {}).items()} == stations:
+        print("no new readings: hydro_live.json left unchanged")
+        return
     snap = {
         "generated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%MZ"),
         "source": {"name": "ZHMS, automatske hidrološke stanice", "url": "https://www.meteo.co.me/page.php?id=79", "permission": "uz saglasnost ZHMS (2026-11)"},
