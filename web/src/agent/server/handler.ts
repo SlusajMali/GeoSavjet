@@ -40,6 +40,8 @@ export interface Env {
   GEO_KV?: KVLike;
   /** "0" turns the free Wikipedia lookup off */
   GEO_WEB?: string;
+  /** secret for the per-visitor quota id: HMAC-SHA-256(IP + day). Without it no IP-derived value is kept and only the site-wide cap applies */
+  GEO_IP_SALT?: string;
   ASSETS?: { fetch(input: Request | string | URL): Promise<Response> };
   /** optional Workers AI binding: query embeddings with @cf/baai/bge-m3 for the dense channel */
   AI?: { run(model: string, input: unknown): Promise<unknown> };
@@ -217,6 +219,13 @@ export function exactCacheText(section: string, context: Record<string, unknown>
 
 async function sha(text: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** keyed hash: without the secret nobody can test candidate IP addresses against a stored value */
+export async function hmac(secret: string, text: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const d = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -413,7 +422,7 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   // 7. quotas, counted only for questions that will really reach the model
   const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "anon";
   const now = deps.now();
-  const visitor = (await sha(`${ip}|${new Date(now).toISOString().slice(0, 10)}`)).slice(0, 20);
+  const visitor = env.GEO_IP_SALT ? (await hmac(env.GEO_IP_SALT, `${ip}|${new Date(now).toISOString().slice(0, 10)}`)).slice(0, 20) : null;
   const quota = await takeQuota(counterFor(env, deps), visitor, now, limitConfig(env));
   if (quota !== "ok") return reply(fixed(quota), 429);
 

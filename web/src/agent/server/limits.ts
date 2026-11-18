@@ -134,21 +134,22 @@ const utcDay = (now: number) => new Date(now).toISOString().slice(0, 10);
 
 /**
  * Check, then count one model call. Order: site-wide day cap first (the friendlier, clearer message), then the visitor.
- * `visitor` should already be a hash. A shared counter that fails (storage hiccup, KV write limit) does not mean
+ * `visitor` should already be a keyed hash (HMAC with GEO_IP_SALT), or null when no secret is set. A shared counter that fails (storage hiccup, KV write limit) does not mean
  * "unlimited": the same check runs once more on this isolate's memory counter (security review 2026-11-11).
  */
 let fallback: Counter | null = null;
-export async function takeQuota(counter: Counter, visitor: string, now: number, cfg: LimitConfig, retry = true): Promise<LimitResult> {
+export async function takeQuota(counter: Counter, visitor: string | null, now: number, cfg: LimitConfig, retry = true): Promise<LimitResult> {
   const day = utcDay(now);
   const hour = Math.floor(now / 3_600_000);
   const dayKey = `day:${day}`;
   const ipKey = `ip:${visitor}:${hour}`;
   try {
     if ((await counter.get(dayKey)) >= cfg.dailyCap) return "daily";
-    if (burstLimited(visitor, now, cfg.perMinute)) return "limit";
+    if (visitor !== null && burstLimited(visitor, now, cfg.perMinute)) return "limit";
     // the reads above are only a cheap early answer; the real check is the number add() returns, so two requests that
     // arrive together cannot both pass the last free slot (read-then-add race, review 2026-11-18)
-    if ((await counter.add(ipKey, 3700)) > cfg.perIpPerHour) return "limit";
+    // no visitor id (no GEO_IP_SALT): only the site-wide day cap applies, nothing is kept per visitor
+    if (visitor !== null && (await counter.add(ipKey, 3700)) > cfg.perIpPerHour) return "limit";
     if ((await counter.add(dayKey, 90_000)) > cfg.dailyCap) return "daily";
   } catch {
     // a counter that cannot be read must not take GEO down, nor lift the caps: count in memory instead
