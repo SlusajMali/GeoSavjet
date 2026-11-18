@@ -4,8 +4,7 @@ import { latLngToCell } from "h3-js";
 import { aspectName, decodeYield, isCandidate, type SolarSite } from "../../analysis/solar";
 import { clampRoof, parseTariff, roofEnergy, roofSavingsEur } from "../../analysis/roof";
 import { explainModelAccuracy, explainSite } from "../../explain/solar";
-import { geoTeaserHtml, initGeo } from "../geo";
-import { openGeo } from "../geo-hook";
+import { initGeo } from "../geo";
 import type { Shell } from "../shell";
 import { type BaseMode, BASE_CREDIT, DEFAULT_BASE } from "./basemap";
 import { searchPlace, pvgisCalc, pvgisOptimal, weatherNow, type PvgisResult, type PvgisOptimal, type Weather } from "./api";
@@ -171,8 +170,6 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   // ---- sun path (explanation block) and GEO teaser ----
   $("sunpath").innerHTML = sunPathSvg(42.8);
   animateSun($("sunpath").querySelector("svg")!);
-  $("geo-slot").innerHTML = geoTeaserHtml({ sec: "sec-solarni", title: "Pitajte GEO-a, zašto je prvo mjesto ispred drugog?", text: "Odgovara iz naših izvora, a kad ih nema, iz opšteg znanja, i to jasno označi." });
-  { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Pitaj GEO-a"; b.addEventListener("click", () => openGeo("Zašto je prvo mjesto ispred drugog na solarnoj karti?")); $("geo-slot").querySelector(".geo-teaser-t")?.append(b); }
 
   // ---- controls: quick sliders next to the title, the rest in the drawer ----
   const order = names.map((n, i) => ({ n, i })).sort((a, b) => a.n.localeCompare(b.n, "bs"));
@@ -750,8 +747,9 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   }
 
   // ---- roof view: one PVGIS call per point, tilt and direction, scaled to the user's kWp (maths in analysis/roof.ts) ----
-  const LEAD = {
-    roof: "Kliknite na kartu ili potražite mjesto, upišite snagu i nagib krova, pa evropski model PVGIS izračuna koliko struje možete očekivati godišnje. To je procjena, a ne mjerenje.",
+  const LEAD = { roof: "Kliknite na kartu ili potražite mjesto.", ground: "Odaberite opštinu i uslove." };
+  const LEAD_LONG = {
+    roof: "Kliknite na kartu ili potražite mjesto, upišite snagu i nagib krova, pa evropski model PVGIS izračuna koliko struje možete očekivati godišnje. To je procjena, a ne mjerenje. Iznos u eurima je samo vaša cijena struje puta energija i označen je kao demo, jer nemamo provjerenu cijenu ni pravila obračuna viška.",
     ground: "Odaberite opštinu i uslove, pa karta pokaže gdje bi solarna elektrana na zemlji imala najviše smisla. Ocjena je preliminarna, jer težine još nisu potvrdili stručnjaci.",
   };
   const ROOF_ASPECTS: Array<[string, number]> = [["Jug", 0], ["Jugoistok", -45], ["Jugozapad", 45], ["Istok", -90], ["Zapad", 90], ["Sjever", 180]];
@@ -764,10 +762,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     <p class="note" id="r-hint">Nagib 30° prema jugu je dobar početak, a ravan krov je 0°.</p>`;
   $("roofnote").innerHTML = `<h3 class="col-h">Račun u eurima <span class="chip demo">demo</span></h3>
     <label class="field"><span>Cijena struje, EUR po kWh</span><input id="r-tariff" type="text" inputmode="decimal" placeholder="na primjer 0,12" autocomplete="off"></label>
-    <p class="meta" id="saving" aria-live="polite"></p>
-    <p class="meta">Nemamo provjerenu cijenu struje, pa upišite onu s vašeg računa. Iznos je gruba gornja granica, jer ne znamo koliko struje potrošite sami ni kako se višak obračunava.</p>
-    <h3 class="col-h">Šta ovo ne vidi</h3>
-    <ul class="ln2 plain"><li>Sjenu susjednih zgrada i drveća, računa se samo sjena brda.</li><li>Stanje i nosivost krova.</li><li>Dozvolu i priključak, o tome odlučuje distributer.</li><li>Inverter i bateriju.</li></ul>`;
+    <p class="meta" id="saving" aria-live="polite"></p>`;
+  $("roof-cant").innerHTML = ["Sjenu susjednih zgrada i drveća, računa se samo sjena brda.", "Stanje i nosivost krova.", "Dozvolu i priključak, o tome odlučuje distributer.", "Inverter i bateriju.", "Koliko struje potrošite sami i kako se višak obračunava, pa je iznos u eurima gruba gornja granica."].map((t) => `<li>${t}</li>`).join("");
 
   const roofInput = () => clampRoof({ kwp: roof.kwp, angle: roof.angle, aspect: roof.aspect });
   function renderSaving(): void {
@@ -856,8 +852,10 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     $("roofform").hidden = !on;
     $("controls").hidden = on;
     for (const id of ["roofres", "roofnote"]) $(id).hidden = !on;
-    for (const id of ["sel", "places", "pvgis", "detalji"]) $(id).hidden = on;
+    for (const id of ["sel", "places", "detalji"]) $(id).hidden = on;
+    $("krov-info").hidden = !on;
     $("lead").textContent = LEAD[m];
+    $("lead-long").textContent = LEAD_LONG[m];
     $("modesw").querySelectorAll<HTMLElement>("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
     const lit = $("viewsw").querySelector<HTMLElement>('[data-ov="lit"]')!;
     lit.hidden = on;
