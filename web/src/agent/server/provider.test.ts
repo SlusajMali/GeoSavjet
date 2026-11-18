@@ -1,7 +1,7 @@
 // Model choice and the fallback list: a per-minute 429 on one Gemini model moves on to the next one.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_MODELS } from "./gemini";
-import { pickProvider } from "./provider";
+import { FIRST_TOKEN_MS, pickProvider } from "./provider";
 
 const sse = (t: string) =>
   new Response(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] })}\r\n\r\n`, { headers: { "content-type": "text/event-stream" } });
@@ -44,6 +44,8 @@ describe("pickProvider models", () => {
 });
 
 describe("model fallback", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("tries the next model after a per-minute 429", async () => {
     const { f, seen } = fake({ a: () => quota("PerMinute"), b: () => sse("Da [1].") });
     const p = pickProvider({ GEMINI_API_KEY: "k", GEMINI_MODELS: "a,b" });
@@ -62,6 +64,29 @@ describe("model fallback", () => {
     const { f, seen } = fake({ a: () => quota("PerMinute"), b: () => quota("PerDay") });
     const p = pickProvider({ GEMINI_API_KEY: "k", GEMINI_MODELS: "a,b" });
     await expect(collect(p.stream({ system: "s", user: "u", fetch: f }))).rejects.toMatchObject({ kind: "limit", message: expect.stringContaining("PerDay") });
+    expect(seen).toEqual(["a", "b"]);
+  });
+
+  it("moves on after a 503 high-demand answer too", async () => {
+    const { f, seen } = fake({ a: () => new Response('{"error":{"status":"UNAVAILABLE"}}', { status: 503 }), b: () => sse("ok") });
+    const p = pickProvider({ GEMINI_API_KEY: "k", GEMINI_MODELS: "a,b" });
+    expect(await collect(p.stream({ system: "s", user: "u", fetch: f }))).toBe("ok");
+    expect(seen).toEqual(["a", "b"]);
+  });
+
+  it("gives up on a model that sends nothing for too long and tries the next", async () => {
+    vi.useFakeTimers();
+    const seen: string[] = [];
+    const f = ((url: string, init: RequestInit) => {
+      const model = /models\/([^:]+):/.exec(url)![1];
+      seen.push(model);
+      if (model === "b") return Promise.resolve(sse("ok"));
+      return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted"))));
+    }) as unknown as typeof fetch;
+    const p = pickProvider({ GEMINI_API_KEY: "k", GEMINI_MODELS: "a,b" });
+    const out = collect(p.stream({ system: "s", user: "u", fetch: f }));
+    await vi.advanceTimersByTimeAsync(FIRST_TOKEN_MS + 5);
+    expect(await out).toBe("ok");
     expect(seen).toEqual(["a", "b"]);
   });
 

@@ -59,8 +59,12 @@ function geminiModels(env: ProviderEnv): string[] {
   return list.length ? [...new Set(list)] : GEMINI_DEFAULTS;
 }
 
+/** a Gemini model that has sent nothing after this long is given up on and the next one is tried (measured: 503 after 3 to 65 s) */
+export const FIRST_TOKEN_MS = 10_000;
+
 /**
- * Free-tier quotas are per model, so a 429 on one model (per minute or per day) moves on to the next. Only before the first
+ * Free-tier quotas are per model, so a 429 on one model (per minute or per day) moves on to the next, and so does a 503
+ * "high demand" (seen on gemini-3.6-flash on 2026-11-18, after 3 to 25 s of waiting). Only before the first
  * piece of text: once an answer has started it is never mixed with another model's. The last limit error is thrown when
  * every model is out.
  */
@@ -68,15 +72,25 @@ async function* streamModels(key: string, models: string[], call: ModelCall): As
   let last: unknown;
   for (const model of models) {
     let started = false;
+    let timedOut = false;
+    const ctl = new AbortController();
+    const stop = () => ctl.abort();
+    if (call.signal?.aborted) ctl.abort();
+    else call.signal?.addEventListener("abort", stop, { once: true });
+    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, FIRST_TOKEN_MS);
     try {
-      for await (const piece of streamGemini({ key, model, ...call })) {
+      for await (const piece of streamGemini({ key, model, ...call, signal: ctl.signal })) {
+        if (!started) clearTimeout(timer);
         started = true;
         yield piece;
       }
       return;
     } catch (e) {
-      last = e;
-      if (started || !(e instanceof ModelError) || e.kind !== "limit") throw e;
+      last = timedOut && !started ? new ModelError("down", 504, `${model}: no first token in ${FIRST_TOKEN_MS} ms`) : e;
+      if (started || !(last instanceof ModelError) || (last.kind !== "limit" && last.status !== 503 && last.status !== 504)) throw last;
+    } finally {
+      clearTimeout(timer);
+      call.signal?.removeEventListener("abort", stop);
     }
   }
   throw last;
