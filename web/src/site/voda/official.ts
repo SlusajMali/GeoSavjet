@@ -236,7 +236,7 @@ export class Official {
       ${head}${note ? `<p class="season">${note}</p>` : ""}
       <p class="fixed">Ocjena važi za to kupalište i taj dan uzorkovanja. Ne tvrdimo ništa osim službene ocjene.</p>
       ${seasons ? `<h4>Zadnje sezone</h4><ul class="plainlist hist">${seasons}</ul>` : ""}
-      ${s.latest ? `<button type="button" class="mini beach-b" data-beach="${id}" aria-expanded="false">Detalji uzoraka</button><div class="beach-d" id="bd-${id}" hidden></div>` : ""}
+      ${s.latest ? `<button type="button" class="mini beach-b" data-beach="${id}" aria-expanded="false" aria-controls="bd-${id}">Detalji uzoraka</button><div class="beach-d" id="bd-${id}" hidden></div>` : ""}
       <p class="ev-src">Izvor: <a class="u" href="${esc(b.source?.url ?? "https://monitoring.morskodobro.me")}" target="_blank" rel="noopener">JP Morsko dobro</a> (laboratorija Instituta za biologiju mora Kotor), ocjena po Pravilniku o kvalitetu vode za kupanje (Sl. list CG 28/19), ${esc(b.source?.permission ?? "")}. ${o ? (o.live ? `Provjereno uživo ${dmy(o.when)}.` : `Snimak podataka od ${dmy(o.when)}${ageNote(o.when)}; uživo provjera trenutno ne radi.`) : ""}</p></section>`;
   }
 
