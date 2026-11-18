@@ -6,7 +6,7 @@
 // streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, "opšte znanje" marking for OPSTE_ZNANJE, cited sources, number
 // check. Keys are read from server secrets only; nothing here is sent to the browser except answers.
 import {
-  MAX_QUESTION, NO_DATA, OFF_TOPIC, maskPersonal, methodQuestion, methodTool, normalise, onTopicKeyword, riskyQuestion, route,
+  MAX_QUESTION, NO_DATA, OFF_TOPIC, cacheText, maskPersonal, methodQuestion, methodTool, onTopicKeyword, riskyQuestion, route,
 } from "../guard";
 import {
   GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
@@ -77,7 +77,7 @@ const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekolo
 /** output caps passed to the model */
 export const MAX_TOKENS = 400;
 export const MAX_TOKENS_METHOD = 700;
-const CACHE_VERSION = "geo-v4"; // v4: method documents, method-question prompt, own-doc crediting (2026-11-09)
+const CACHE_VERSION = "geo-v5"; // v5: normalised key (2026-11-18); v4: method documents, method-question prompt, own-doc crediting
 
 let memory: Counter | null = null;
 const counterFor = (env: Env, deps: Deps): Counter =>
@@ -156,6 +156,20 @@ function cleanContext(c: unknown): Record<string, unknown> | undefined {
   const s = JSON.stringify(c);
   if (s.length > 3000) return undefined;
   return JSON.parse(maskPersonal(s)) as Record<string, unknown>;
+}
+
+/**
+ * What the exact answer cache is keyed on, or null when the answer must not be shared: it depends on the visible score and
+ * factors of one map cell, or a "how does this work here" question that leans on page details beyond crop and municipality.
+ * Only crop and municipality stay in the key.
+ */
+export function exactCacheText(section: string, context: Record<string, unknown> | undefined, question: string): string | null {
+  const c = context ?? {};
+  const has = (v: unknown) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length);
+  if (has(c.score) || has(c.factors)) return null;
+  if (methodQuestion(question) && Object.entries(c).some(([k, v]) => k !== "crop" && k !== "municipality" && has(v))) return null;
+  const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  return `${section}|${str(c.crop)}|${str(c.municipality)}|${cacheText(question)}`;
 }
 
 async function sha(text: string): Promise<string> {
@@ -243,9 +257,8 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
   if (!provider.key) return reply(fixed("nokey"), 503);
 
   // 5. cache (first question of a conversation only; follow-ups depend on the history)
-  const cacheKey = !history.length && deps.cache
-    ? new Request(`https://geo-cache.invalid/${CACHE_VERSION}/${await sha(`${section}|${JSON.stringify(context ?? {})}|${normalise(question)}`)}`)
-    : null;
+  const keyText = !history.length && deps.cache ? exactCacheText(section, context, question) : null;
+  const cacheKey = keyText ? new Request(`https://geo-cache.invalid/${CACHE_VERSION}/${await sha(keyText)}`) : null;
   if (cacheKey) {
     const hit = await deps.cache!.match(cacheKey).catch(() => undefined);
     if (hit) return reply((await hit.json()) as Final);
