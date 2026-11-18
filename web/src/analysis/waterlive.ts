@@ -239,6 +239,26 @@ export function beachHistory(file: Pick<BathingFile, "years">, id: number | stri
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export interface BeachSummary {
+  /** newest published class of the beach (any season), null when it has never been sampled */
+  latest: { year: number; rb: number; date: string; cls: number } | null;
+  /** whole days between the newest sampling and `todayIso` */
+  ageDays: number | null;
+  /** the last `n` seasons that have a result for this beach, oldest first; cls = official season class (null when not published) */
+  seasons: { year: number; cls: number | null; results: { date: string; cls: number }[] }[];
+}
+/** Newest official result and the last seasons of one beach. Only copies what Morsko dobro published, never combines or rates. */
+export function beachSummary(file: Pick<BathingFile, "years">, id: number | string, todayIso: string, n = 3): BeachSummary {
+  const hist = beachHistory(file, id);
+  const l = hist[hist.length - 1];
+  const years = [...new Set(hist.map((h) => h.year))].sort((a, b) => a - b).slice(-n);
+  return {
+    latest: l ?? null,
+    ageDays: l ? Math.max(0, Math.round((Date.parse(todayIso.slice(0, 10)) - Date.parse(l.date.slice(0, 10))) / 86_400_000)) : null,
+    seasons: years.map((year) => ({ year, cls: file.years[String(year)]?.season?.[String(id)] ?? null, results: hist.filter((h) => h.year === year).map((h) => ({ date: h.date, cls: h.cls })) })),
+  };
+}
+
 // ---------------------------------------------------------------- lab (ZHMS yearly report)
 
 export const labSitesFor = (bodyId: string, links: Links | null, lab: LabFile | null): LabSite[] => {
