@@ -619,7 +619,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       return;
     }
     const top = cur.top;
-    const conf = top ? confidenceText(t, top.confidence, top.share) : "";
+    const conf = top ? confidenceText(t, top.confidence, top.share, top.national) : "";
     if (!top || top.noGood) {
       ui.top.append(el("p", "pl-hint", noGoodText(t.label, cur.muniName, top?.confidence === "iskljuceno" ? conf : null)));
       return;

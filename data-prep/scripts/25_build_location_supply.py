@@ -189,6 +189,7 @@ def main():
             "osm": osm_count["pharmacy"].get(n, 0), "official": s, "extra": sum(1 for e in extra if muni_of(e[0], e[1]) == n),
             "share": round(matched[n] / s, 3) if s >= 3 else round(national, 3),
             "basis": "Montefarm sites found in OSM within 250 m" if s >= 3 else "fewer than 3 Montefarm sites here: national share",
+            "national": s < 3,
         }
         for cat, off in (("post_office", posts), ("primary_school", units)):
             o, k = osm_count[cat].get(n, 0), off.get(n, 0)
