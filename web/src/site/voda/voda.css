@@ -345,3 +345,14 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .hist .strip-d{display:inline-flex;margin-left:6px;vertical-align:middle}
 .beach-b{margin-top:10px}
 .stat .bd{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px}
+
+/* "Može li se na kupanje?" (2026-11-18) */
+.near-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.near-row .mini{flex:none}
+.pa .near-row .sub{font-size:12.5px;line-height:1.35}
+.flood-note{flex:none;padding-top:8px;padding-right:20px;font-size:12px;line-height:1.45;color:var(--v-soft,#C9D8E2)}
+.flood-note[hidden]{display:none}
+.flood-note .lg{list-style:none;display:grid;gap:3px;margin-bottom:6px}
+.flood-note .lg li{display:flex;align-items:center;gap:8px}
+.sea-now{margin-top:12px}
+.sea-now h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

@@ -7,7 +7,8 @@
 import { beachSummary, BATHING_CLASS } from "../../analysis/waterlive";
 import { statusAt, type BodyType, type Metric, type Status } from "../../analysis/waterstatus";
 import { CONFIDENCE_LABEL, DISCLAIMER, METRIC_NOTE, cannotSee, confidenceText, danaVedrih, runText, statusHeadline } from "../../explain/waterbody";
-import { namedWater, rainMonth, rainRecent, searchPlace, seaNow, SEA_POINTS, type ApiResult, type OsmWater, type Place } from "./api";
+import { nearestBeach } from "../../analysis/watermarine";
+import { namedWater, rainMonth, rainRecent, searchPlace, seaNow, seaToday, SEA_POINTS, type ApiResult, type OsmWater, type Place } from "./api";
 import { ATTRIBUTION_SAT, ATTRIBUTION_VECTOR, SATELLITE_FIRST, preloadSatellite } from "./basemap";
 import { chartCaption, renderChart } from "./chart";
 import { loadWater, type Body, type RiverEntry, type WaterData } from "./data";
@@ -387,7 +388,40 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const showBeach = async (host: HTMLElement, id: string) => {
     host.innerHTML = `<p class="ev-wait">Učitavamo ocjenu kupališta...</p>`;
     const html = await official.beachCard(Number(id));
-    if (st.kup === id && host.isConnected) host.innerHTML = html;
+    if (st.kup !== id || !host.isConnected) return;
+    host.innerHTML = html;
+    const p = pts.get(`kup:${id}`);
+    if (p) void fillSea(host, p.lonlat, id);
+  };
+  /** Sea temperature and waves now, from the Open-Meteo Marine model. Always labelled procjena (model). */
+  const fillSea = async (host: HTMLElement, [lon, lat]: [number, number], id: string) => {
+    const r = await seaToday(lon, lat);
+    const el = host.querySelector<HTMLElement>("#sea-now");
+    if (!el || st.kup !== id) return;
+    el.innerHTML = r.ok
+      ? `<h4>More danas ${real("procjena (model)", "est")}</h4><p class="stat">${r.data.sst !== null ? `Temperatura mora <b>${comma(r.data.sst)} °C</b>` : "Temperatura mora nema podatka"}${r.data.wave !== null ? `, visina talasa <b>${comma(r.data.wave)} m</b>` : ""}${r.data.waveDayMax !== null && r.data.wave !== null && r.data.waveDayMax > r.data.wave ? ` (danas do ${comma(r.data.waveDayMax)} m)` : ""}.</p><p class="src">Izvor: Open-Meteo Marine (CC BY 4.0), model s mrežom od oko 5 km za sat ${r.data.at.slice(11, 16)}. Ovo nije mjerenje na plaži.</p>`
+      : `<h4>More danas</h4><p class="note">Temperatura mora i talasi trenutno nisu dostupni (${esc(r.why)}).</p>`;
+  };
+  const nearMsg = (t: string) => { $("#near-msg").textContent = t; };
+  /** Nearest beach to the visitor (straight line). The position is used once, in memory, and never stored or sent anywhere by us. */
+  const locate = (): Promise<boolean> => new Promise((done) => {
+    if (!navigator.geolocation) { nearMsg("Ovaj pregledač ne daje lokaciju."); return done(false); }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const bath = await official.loadBathing();
+      const n = bath ? nearestBeach(bath.beaches, pos.coords.longitude, pos.coords.latitude) : null;
+      if (!n) { nearMsg("Nijedno kupalište nije nađeno."); return done(false); }
+      setPoint("kup", String(n.beach.id), true);
+      nearMsg(`Najbliže kupalište je ${comma(n.km, n.km < 10 ? 1 : 0)} km daleko, vazdušnom linijom. Lokaciju ne čuvamo.`);
+      done(true);
+    }, () => { nearMsg("Lokacija nije dopuštena, pa je prikazano kupalište u Budvi."); done(false); }, { timeout: 8000, maximumAge: 600_000 });
+  });
+  /** First beach shown: the nearest one when the browser already allows location, else Slovenska plaža 03 in Budva. */
+  const pickStart = async () => {
+    let granted = false;
+    try { granted = (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch { /* no Permissions API */ }
+    if (granted && (await locate())) return;
+    const id = pts.has("kup:28") ? "28" : [...pts.values()].find((p) => p.kind === "kup")?.id;
+    if (id && !st.kup) setPoint("kup", id, true);
   };
   const showGauge = (host: HTMLElement, code: string) => {
     const bid = official.bodiesOfGauge(code)[0];
@@ -563,6 +597,14 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   // ---------------------------------------------------------------- wiring
   $("#kinds").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-mode]"); if (b) setMode(b.dataset.mode as Mode); });
   $("#sat-on").addEventListener("change", (e) => setSat((e.target as HTMLInputElement).checked));
+  $("#near").addEventListener("click", () => void locate());
+  $("#flood-on").addEventListener("change", (e) => {
+    const on = (e.target as HTMLInputElement).checked;
+    map.setVisible("flood", on);
+    $("#flood-note").hidden = !on;
+    // the ministry file covers only the Skadar lake, Zeta and Moraca area, so show it
+    if (on) map.map.fitBounds([[19.01, 41.85], [19.58, 42.37]], { padding: 40, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900 });
+  });
   $("#metrics").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-metric]"); if (b && !b.disabled) setMetric(b.dataset.metric as Metric); });
   $("#tabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) setTab(b.dataset.tab as Tab); });
   // arrow keys inside the tab list and the two option groups (ARIA tabs and radio pattern); the groups are redrawn on change, so the
@@ -700,6 +742,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (kp && pts.has(`kup:${kp}`)) setPoint("kup", kp, true);
     else if (hp && pts.has(`hid:${hp}`)) setPoint("hid", hp, true);
     else if (qp.get("mode") === "hid") setMode("hid");
+    else void pickStart();
   });
   if (qp.get("kind") && KINDS.some((k) => k.id === qp.get("kind"))) setKind(qp.get("kind") as Kind);
   if (qp.get("muni")) setMuni(qp.get("muni")!);
