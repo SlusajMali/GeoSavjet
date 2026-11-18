@@ -27,12 +27,21 @@ Serves `GET /geo/health` and `POST /geo/ask` for the GEO panel on every page (`s
 - **Off-topic**: a keyword router answers with one fixed line before any model call; the model answers `VAN_TEME` for anything outside
   the site's topics and the server swaps it for the same fixed line.
 - **On-topic answers**: from the retrieved sources with `[n]` markers when they cover the question. When they do not, the model answers
-  from general knowledge and starts with `OPSTE_ZNANJE`; the server strips the marker and returns `kind: "general"` with the note
-  "Ovo je opšte znanje, nije iz naših izvora, provjerite kod stručnjaka." (the panel shows an "opšte znanje" badge). An answer with no
-  source marker at all is treated the same way. `NEMA_PODATKA` (a fixed, friendly "not guessing" line) is kept only for doses and
+  from the model's general knowledge, only on the site's topics (agriculture, land, solar, water, business location in Montenegro,
+  how the site works), and starts with `OPSTE_ZNANJE`; the server strips the marker and returns `kind: "general"`. The panel shows the
+  badge "opšte znanje modela, nije iz naših izvora" (`KIND_LABEL.general`) and a note to check with an expert. An answer with no
+  source marker at all is treated the same way. Google Search grounding is not used (not free). A general answer that contains a
+  dose, a price or a legal article which neither the sources nor the page hold (`doseOrPriceNumbers` in `guard.ts`) is replaced by the
+  fixed `NEMA_PODATKA` line, so nothing like that is ever invented. `NEMA_PODATKA` (a fixed, friendly "not guessing" line) is kept only for doses and
   products, prices, laws and support amounts that the sources do not hold. The last 4 turns of the conversation go with each question.
 - **Visitors from the EU, EEA, UK and Switzerland** get a polite "not available" state: the Gemini API terms allow only paid services
   for them. Set `GEO_ALLOW_EEA=1` only after switching the project to a paid tier.
+- **Speed and cost**: the model call is capped at 400 output tokens (700 for questions about how the tools work) and is aborted
+  when the visitor leaves and nobody else waits for the same answer. The exact answer cache (Cache API, 24 h) is keyed on
+  section, crop, municipality and the question folded to lower case without punctuation, diacritics or filler words, tokens sorted
+  (`cacheText` in `guard.ts`); questions that depend on the visible score or factors are never cached. Identical questions that
+  arrive while the first is still being answered share one model call (per isolate). A cached answer is marked `fromCache` and the
+  panel labels it "odgovor iz arhive". Every `/geo/ask` response carries a `Server-Timing` header (`total`, `retrieval` = index load + search, `embed` when Workers AI is bound, `ttft` = model first token for JSON answers); a streamed answer sends `ttft` in a `{type:"timing"}` event just before `done`.
 - **Same origin only** (other origins get 403), body limit 12 kB, question limit 500 characters, e-mails and phone numbers masked.
 
 ### Secret: the Gemini key

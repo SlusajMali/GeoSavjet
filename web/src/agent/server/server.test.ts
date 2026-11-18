@@ -436,3 +436,29 @@ describe("general-knowledge answers", () => {
     expect(p).toMatch(/nikad ne navodi nazive proizvoda, doze, cijene, propise/);
   });
 });
+
+describe("Server-Timing", () => {
+  beforeEach(() => resetBurst());
+
+  it("a JSON answer reports total, retrieval and model first-token time in the header", async () => {
+    const r = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?" }), env, {}, deps(() => geminiSse("Da [1].")));
+    const h = r.headers.get("server-timing") ?? "";
+    expect(h).toMatch(/retrieval;dur=\d/);
+    expect(h).toMatch(/ttft;dur=\d/);
+    expect(h).toMatch(/total;dur=\d/);
+  });
+
+  it("a streamed answer has retrieval in the header and the model time in a timing event", async () => {
+    const r = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", stream: true }), env, {}, deps(() => geminiSse("Da [1].")));
+    expect(r.headers.get("server-timing")).toMatch(/retrieval;dur=\d/);
+    const ev = await events(r);
+    expect(ev.at(-2)).toMatchObject({ type: "timing" });
+    expect(typeof ev.at(-2)!.ttft).toBe("number");
+    expect(ev.at(-1)).toMatchObject({ type: "done" });
+  });
+
+  it("fixed lines still carry a total", async () => {
+    const r = await handleGeo(ask({ question: "koji si model" }), env, {}, deps(() => geminiSse("x")));
+    expect(r.headers.get("server-timing")).toMatch(/^total;dur=\d/);
+  });
+});
