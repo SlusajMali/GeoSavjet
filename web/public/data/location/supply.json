@@ -1,0 +1,615 @@
+{
+ "built": "2026-11-18",
+ "note": "Official lists for Poslovna lokacija. extra = supply points added to OSM on the site; completeness = how much of the official list OSM holds, per opština (share 0..1, null = no official count). Built by data-prep/scripts/25_build_location_supply.py.",
+ "sources": {
+  "pharmacy": "Montefarm, 'Apoteke Montefarm' (data.gov.me/dataset/apoteke-montefarm, CC BY, updated 2025-05-09); OpenStreetMap amenity=pharmacy (ODbL). Private pharmacies are only in OSM.",
+  "post_office": "Pošta Crne Gore, 'Lokacije poslovnica' (postacg.me/centar-za-korisnike/lokacije-poslovnica, 165 branches, read 2026-11-18; no licence stated, so only the count per opština is used, nothing is republished); OpenStreetMap amenity=post_office (ODbL).",
+  "primary_school": "Ministarstvo prosvjete via data.gov.me, 'Broj učenika osnovne škole ... po jedinicama 2025-26' (CC BY, updated 2026-03-23), units with at least one pupil; OpenStreetMap amenity=school without secondary/other names (ODbL)."
+ },
+ "extra": {
+  "pharmacy": [
+   [
+    18.9448,
+    42.7732,
+    "Apoteka ŽUPA"
+   ],
+   [
+    19.0971,
+    42.9599,
+    "Apoteka ŠAVNIK"
+   ],
+   [
+    19.2071,
+    41.9278,
+    "Apoteka VLADIMIR"
+   ],
+   [
+    18.9449,
+    42.7733,
+    "Apoteka VIDROVAN"
+   ],
+   [
+    19.1008,
+    42.5542,
+    "Apoteka SPUŽ"
+   ],
+   [
+    18.6965,
+    42.5167,
+    "Apoteka RISAN"
+   ],
+   [
+    19.5234,
+    42.8219,
+    "Apoteka REMEDIJA"
+   ],
+   [
+    18.8395,
+    43.1523,
+    "Apoteka PLUŽINE"
+   ],
+   [
+    19.9643,
+    42.9087,
+    "Apoteka PETNJICA"
+   ],
+   [
+    18.945,
+    42.7734,
+    "Apoteka ONOGOŠT"
+   ],
+   [
+    19.3956,
+    42.7823,
+    "Apoteka MANASTIR MORAČA"
+   ],
+   [
+    19.8612,
+    42.8408,
+    "Apoteka LIM"
+   ],
+   [
+    18.9571,
+    42.7518,
+    "Apoteka KLIČEVO"
+   ],
+   [
+    19.2072,
+    41.9279,
+    "Apoteka JADRAN"
+   ],
+   [
+    19.8613,
+    42.8409,
+    "Apoteka HIPOKRAT"
+   ],
+   [
+    19.1009,
+    42.5543,
+    "Apoteka HIGIJA"
+   ],
+   [
+    19.1987,
+    42.4012,
+    "Apoteka GOLUBOVCI"
+   ],
+   [
+    18.9451,
+    42.7735,
+    "Apoteka GOJKO DARIĆ"
+   ],
+   [
+    18.9452,
+    42.7736,
+    "Apoteka GOJKO DARIĆ 1"
+   ],
+   [
+    19.5841,
+    42.9598,
+    "Apoteka FARMAKON"
+   ],
+   [
+    19.7478,
+    43.0389,
+    "Apoteka ESKULAP"
+   ],
+   [
+    19.7921,
+    42.7362,
+    "Apoteka ANDRIJEVICA"
+   ]
+  ]
+ },
+ "completeness": {
+  "pharmacy": {
+   "Andrijevica": {
+    "osm": 1,
+    "official": 1,
+    "extra": 1,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Bar": {
+    "osm": 23,
+    "official": 3,
+    "extra": 0,
+    "share": 1.0,
+    "basis": "Montefarm sites found in OSM within 250 m"
+   },
+   "Berane": {
+    "osm": 1,
+    "official": 2,
+    "extra": 2,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Bijelo Polje": {
+    "osm": 7,
+    "official": 1,
+    "extra": 1,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Budva": {
+    "osm": 26,
+    "official": 2,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Cetinje": {
+    "osm": 4,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Danilovgrad": {
+    "osm": 2,
+    "official": 2,
+    "extra": 2,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Gusinje": {
+    "osm": 1,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Herceg Novi": {
+    "osm": 25,
+    "official": 4,
+    "extra": 0,
+    "share": 1.0,
+    "basis": "Montefarm sites found in OSM within 250 m"
+   },
+   "Kolašin": {
+    "osm": 3,
+    "official": 2,
+    "extra": 2,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Kotor": {
+    "osm": 7,
+    "official": 3,
+    "extra": 1,
+    "share": 0.667,
+    "basis": "Montefarm sites found in OSM within 250 m"
+   },
+   "Mojkovac": {
+    "osm": 2,
+    "official": 1,
+    "extra": 1,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Nikšić": {
+    "osm": 9,
+    "official": 6,
+    "extra": 6,
+    "share": 0.0,
+    "basis": "Montefarm sites found in OSM within 250 m"
+   },
+   "Petnjica": {
+    "osm": 0,
+    "official": 1,
+    "extra": 1,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Plav": {
+    "osm": 3,
+    "official": 2,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Pljevlja": {
+    "osm": 4,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Plužine": {
+    "osm": 1,
+    "official": 1,
+    "extra": 1,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Podgorica": {
+    "osm": 56,
+    "official": 14,
+    "extra": 1,
+    "share": 0.929,
+    "basis": "Montefarm sites found in OSM within 250 m"
+   },
+   "Rožaje": {
+    "osm": 2,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Tivat": {
+    "osm": 5,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Tuzi": {
+    "osm": 1,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Ulcinj": {
+    "osm": 6,
+    "official": 2,
+    "extra": 2,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Zeta": {
+    "osm": 0,
+    "official": 0,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Šavnik": {
+    "osm": 0,
+    "official": 1,
+    "extra": 1,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   },
+   "Žabljak": {
+    "osm": 2,
+    "official": 1,
+    "extra": 0,
+    "share": 0.6,
+    "basis": "fewer than 3 Montefarm sites here: national share"
+   }
+  },
+  "post_office": {
+   "Andrijevica": {
+    "osm": 1,
+    "official": 3,
+    "share": 0.333,
+    "basis": "OSM count / official count"
+   },
+   "Bar": {
+    "osm": 13,
+    "official": 13,
+    "share": 1.0,
+    "basis": "OSM count / official count"
+   },
+   "Berane": {
+    "osm": 1,
+    "official": 2,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   },
+   "Bijelo Polje": {
+    "osm": 3,
+    "official": 8,
+    "share": 0.375,
+    "basis": "OSM count / official count"
+   },
+   "Budva": {
+    "osm": 12,
+    "official": 8,
+    "share": 1.0,
+    "basis": "OSM count / official count"
+   },
+   "Cetinje": {
+    "osm": 1,
+    "official": 7,
+    "share": 0.143,
+    "basis": "OSM count / official count"
+   },
+   "Danilovgrad": {
+    "osm": 1,
+    "official": 5,
+    "share": 0.2,
+    "basis": "OSM count / official count"
+   },
+   "Gusinje": {
+    "osm": 1,
+    "official": 1,
+    "share": 1.0,
+    "basis": "OSM count / official count"
+   },
+   "Herceg Novi": {
+    "osm": 6,
+    "official": 11,
+    "share": 0.545,
+    "basis": "OSM count / official count"
+   },
+   "Kolašin": {
+    "osm": 1,
+    "official": 6,
+    "share": 0.167,
+    "basis": "OSM count / official count"
+   },
+   "Kotor": {
+    "osm": 11,
+    "official": 12,
+    "share": 0.917,
+    "basis": "OSM count / official count"
+   },
+   "Mojkovac": {
+    "osm": 1,
+    "official": 1,
+    "share": 1.0,
+    "basis": "OSM count / official count"
+   },
+   "Nikšić": {
+    "osm": 6,
+    "official": 15,
+    "share": 0.4,
+    "basis": "OSM count / official count"
+   },
+   "Petnjica": {
+    "osm": 0,
+    "official": 1,
+    "share": 0.0,
+    "basis": "OSM count / official count"
+   },
+   "Plav": {
+    "osm": 1,
+    "official": 2,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   },
+   "Pljevlja": {
+    "osm": 3,
+    "official": 6,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   },
+   "Plužine": {
+    "osm": 1,
+    "official": 3,
+    "share": 0.333,
+    "basis": "OSM count / official count"
+   },
+   "Podgorica": {
+    "osm": 25,
+    "official": 33,
+    "share": 0.758,
+    "basis": "OSM count / official count"
+   },
+   "Rožaje": {
+    "osm": 1,
+    "official": 5,
+    "share": 0.2,
+    "basis": "OSM count / official count"
+   },
+   "Tivat": {
+    "osm": 3,
+    "official": 5,
+    "share": 0.6,
+    "basis": "OSM count / official count"
+   },
+   "Tuzi": {
+    "osm": 0,
+    "official": 2,
+    "share": 0.0,
+    "basis": "OSM count / official count"
+   },
+   "Ulcinj": {
+    "osm": 3,
+    "official": 9,
+    "share": 0.333,
+    "basis": "OSM count / official count"
+   },
+   "Zeta": {
+    "osm": 1,
+    "official": 2,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   },
+   "Šavnik": {
+    "osm": 0,
+    "official": 3,
+    "share": 0.0,
+    "basis": "OSM count / official count"
+   },
+   "Žabljak": {
+    "osm": 1,
+    "official": 2,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   }
+  },
+  "primary_school": {
+   "Andrijevica": {
+    "osm": 7,
+    "official": 12,
+    "share": 0.583,
+    "basis": "OSM count / official count"
+   },
+   "Bar": {
+    "osm": 12,
+    "official": 16,
+    "share": 0.75,
+    "basis": "OSM count / official count"
+   },
+   "Berane": {
+    "osm": 13,
+    "official": 27,
+    "share": 0.481,
+    "basis": "OSM count / official count"
+   },
+   "Bijelo Polje": {
+    "osm": 22,
+    "official": 54,
+    "share": 0.407,
+    "basis": "OSM count / official count"
+   },
+   "Budva": {
+    "osm": 4,
+    "official": 4,
+    "share": 1.0,
+    "basis": "OSM count / official count"
+   },
+   "Cetinje": {
+    "osm": 2,
+    "official": 4,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   },
+   "Danilovgrad": {
+    "osm": 6,
+    "official": 10,
+    "share": 0.6,
+    "basis": "OSM count / official count"
+   },
+   "Gusinje": {
+    "osm": 2,
+    "official": 5,
+    "share": 0.4,
+    "basis": "OSM count / official count"
+   },
+   "Herceg Novi": {
+    "osm": 12,
+    "official": 8,
+    "share": 1.0,
+    "basis": "OSM count / official count"
+   },
+   "Kolašin": {
+    "osm": 2,
+    "official": 11,
+    "share": 0.182,
+    "basis": "OSM count / official count"
+   },
+   "Kotor": {
+    "osm": 6,
+    "official": 10,
+    "share": 0.6,
+    "basis": "OSM count / official count"
+   },
+   "Mojkovac": {
+    "osm": 4,
+    "official": 8,
+    "share": 0.5,
+    "basis": "OSM count / official count"
+   },
+   "Nikšić": {
+    "osm": 10,
+    "official": 33,
+    "share": 0.303,
+    "basis": "OSM count / official count"
+   },
+   "Petnjica": {
+    "osm": 3,
+    "official": 14,
+    "share": 0.214,
+    "basis": "OSM count / official count"
+   },
+   "Plav": {
+    "osm": 2,
+    "official": 10,
+    "share": 0.2,
+    "basis": "OSM count / official count"
+   },
+   "Pljevlja": {
+    "osm": 11,
+    "official": 26,
+    "share": 0.423,
+    "basis": "OSM count / official count"
+   },
+   "Plužine": {
+    "osm": 1,
+    "official": 9,
+    "share": 0.111,
+    "basis": "OSM count / official count"
+   },
+   "Podgorica": {
+    "osm": 20,
+    "official": 33,
+    "share": 0.606,
+    "basis": "OSM count / official count"
+   },
+   "Rožaje": {
+    "osm": 3,
+    "official": 23,
+    "share": 0.13,
+    "basis": "OSM count / official count"
+   },
+   "Tivat": {
+    "osm": 2,
+    "official": 5,
+    "share": 0.4,
+    "basis": "OSM count / official count"
+   },
+   "Tuzi": {
+    "osm": 4,
+    "official": 12,
+    "share": 0.333,
+    "basis": "OSM count / official count"
+   },
+   "Ulcinj": {
+    "osm": 4,
+    "official": 15,
+    "share": 0.267,
+    "basis": "OSM count / official count"
+   },
+   "Zeta": {
+    "osm": 3,
+    "official": 7,
+    "share": 0.429,
+    "basis": "OSM count / official count"
+   },
+   "Šavnik": {
+    "osm": 0,
+    "official": 6,
+    "share": 0.0,
+    "basis": "OSM count / official count"
+   },
+   "Žabljak": {
+    "osm": 1,
+    "official": 3,
+    "share": 0.333,
+    "basis": "OSM count / official count"
+   }
+  }
+ },
+ "totals": {
+  "montefarm_sites": 55,
+  "montefarm_in_osm_250m": 33,
+  "post_offices_official": 165,
+  "post_offices_assigned": 165,
+  "post_offices_osm": 97,
+  "school_units_official": 365,
+  "primary_schools_osm": 156
+ }
+}
