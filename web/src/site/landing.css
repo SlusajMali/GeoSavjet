@@ -100,7 +100,11 @@
   .sat{width:96px}
   /* on a phone the planet fills the width and scrolls under the text (Sahara, ice caps): a tight night halo keeps the words
      readable on bright land without a box behind them; on the night sky it does not show */
-  .land :is(.two,.steps,.three) :is(h2,h3,p),.land .credit{text-shadow:0 1px 2px rgba(2,7,10,.95),0 0 10px rgba(2,7,10,.9),0 0 24px rgba(2,7,10,.75)}
+  /* plus a soft night wash behind the text block (no edge, fades out) and full-ink body text, so the words hold on Greenland and the Sahara */
+  .land .steps{position:relative;isolation:isolate}
+  .land .steps::before{content:"";position:absolute;inset:-48px -40px -40px -28px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 45% 50%,rgba(2,7,10,.75) 0,rgba(2,7,10,.64) 45%,rgba(2,7,10,0) 100%)}
+  .land .steps p{color:var(--ink)}
+  .land :is(.two,.steps,.three) :is(h2,h3,p),.land .glass>h3,.land .credit{text-shadow:0 1px 2px rgba(2,7,10,.95),0 0 10px rgba(2,7,10,.9),0 0 24px rgba(2,7,10,.75)}
 }
 /* debug only: ?debug&bare hides the page so a screenshot shows the planet alone */
 .bare .top,.bare main,.bare .cue{visibility:hidden}
