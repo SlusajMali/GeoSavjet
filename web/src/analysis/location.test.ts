@@ -172,11 +172,18 @@ describe("E2SFCA (apoteka, pošta, škola)", () => {
 
   it("official extra places are added to the cell they fall in", () => {
     const [lat, lon] = cellToLatLng(home);
-    const fs = addSupply(features([{ id: home, pop: 1000, counts: { pharmacy: 1 } }]), { ...supplyOf(1), extra: { pharmacy: [[lon, lat, "Montefarm"]] } });
+    const supply: Supply = { ...supplyOf(1), extra: { pharmacy: [[lon, lat, "Montefarm"]] } };
+    const fs = addSupply(features([{ id: home, pop: 1000, counts: { pharmacy: 1 } }]), supply);
     expect(fs.cells[0].cnt[CATS.indexOf("pharmacy")]).toBe(2);
     expect(scoreMunicipality(fs, cfg, "apoteka", 0)[0].perPlace).toBeCloseTo(500, 6);
+    expect(fs.names[home].pharmacy).toEqual(["Montefarm"]);
+    expect(describe_(fs, { ...cfg, supply }).breakdown.competitors).toMatchObject({ names: ["Montefarm"], official: true });
   });
 });
+
+function describe_(fs: FeatureSet, cfg: LocationConfig) {
+  return topPlaces(scoreMunicipality(fs, cfg, "apoteka", 0), fs, cfg, "apoteka").places[0];
+}
 
 describe("density (kafić, restoran, market)", () => {
   it("residents within 800 m per existing place", () => {
@@ -216,7 +223,9 @@ describe("completeness gate", () => {
     expect(confidenceOf(config(types, false, supplyOf(0.9)), "apoteka", "Test").level).toBe("srednja");
     expect(confidenceOf(config(types, false, supplyOf(0.6)), "apoteka", "Test").level).toBe("niska");
     expect(confidenceOf(config(types, false, supplyOf(0.3)), "apoteka", "Test").level).toBe("iskljuceno");
-    expect(confidenceOf(config(types, false, supplyOf(0.9)), "kafic", "Test")).toEqual({ level: "niska", share: null });
+    expect(confidenceOf(config(types, false, supplyOf(0.9)), "kafic", "Test")).toEqual({ level: "niska", share: null, national: false });
+    const nat: Supply = { ...supplyOf(0.6), completeness: { pharmacy: { Test: { osm: 1, official: 2, share: 0.6, basis: "", national: true } } } };
+    expect(confidenceOf(config(types, false, nat), "apoteka", "Test")).toEqual({ level: "niska", share: 0.6, national: true });
   });
 
   it("switches the ranking off when OSM holds too little of the official list", () => {
@@ -260,6 +269,15 @@ describe("leaveOneOut and the population baseline", () => {
     expect(loo.places).toHaveLength(1);
     expect(loo.places[0].value).toBeCloseTo(scoreMunicipality(without, cfg, "apoteka", 0).find((c) => c.id === home)!.value, 6);
     expect(loo.places[0].baseline).toBe(baselineValue(withPlace, home));
+  });
+
+  it("removes one place by its category weight", () => {
+    const cfg = config({ apoteka: e2({ competitors: { pharmacy: 0.5 } }) });
+    const disk = gridDisk(home, 3);
+    const one = features(disk.map((id) => ({ id, pop: 200, counts: id === home || id === disk[20] ? { pharmacy: 1 } : ({} as Record<string, number>) })));
+    const rest = features(disk.map((id) => ({ id, pop: 200, counts: id === disk[20] ? { pharmacy: 1 } : ({} as Record<string, number>) })));
+    const loo = leaveOneOut(one, cfg, "apoteka", 0).places.find((x) => x.id === home)!;
+    expect(loo.value).toBeCloseTo(scoreMunicipality(rest, cfg, "apoteka", 0).find((c) => c.id === home)!.value, 6);
   });
 
   it("the baseline is residents within 1.6 km and nothing else", () => {

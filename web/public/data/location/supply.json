@@ -127,175 +127,200 @@
     "official": 1,
     "extra": 1,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Bar": {
     "osm": 23,
     "official": 3,
     "extra": 0,
     "share": 1.0,
-    "basis": "Montefarm sites found in OSM within 250 m"
+    "basis": "Montefarm sites found in OSM within 250 m",
+    "national": false
    },
    "Berane": {
     "osm": 1,
     "official": 2,
     "extra": 2,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Bijelo Polje": {
     "osm": 7,
     "official": 1,
     "extra": 1,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Budva": {
     "osm": 26,
     "official": 2,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Cetinje": {
     "osm": 4,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Danilovgrad": {
     "osm": 2,
     "official": 2,
     "extra": 2,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Gusinje": {
     "osm": 1,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Herceg Novi": {
     "osm": 25,
     "official": 4,
     "extra": 0,
     "share": 1.0,
-    "basis": "Montefarm sites found in OSM within 250 m"
+    "basis": "Montefarm sites found in OSM within 250 m",
+    "national": false
    },
    "Kolašin": {
     "osm": 3,
     "official": 2,
     "extra": 2,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Kotor": {
     "osm": 7,
     "official": 3,
     "extra": 1,
     "share": 0.667,
-    "basis": "Montefarm sites found in OSM within 250 m"
+    "basis": "Montefarm sites found in OSM within 250 m",
+    "national": false
    },
    "Mojkovac": {
     "osm": 2,
     "official": 1,
     "extra": 1,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Nikšić": {
     "osm": 9,
     "official": 6,
     "extra": 6,
     "share": 0.0,
-    "basis": "Montefarm sites found in OSM within 250 m"
+    "basis": "Montefarm sites found in OSM within 250 m",
+    "national": false
    },
    "Petnjica": {
     "osm": 0,
     "official": 1,
     "extra": 1,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Plav": {
     "osm": 3,
     "official": 2,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Pljevlja": {
     "osm": 4,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Plužine": {
     "osm": 1,
     "official": 1,
     "extra": 1,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Podgorica": {
     "osm": 56,
     "official": 14,
     "extra": 1,
     "share": 0.929,
-    "basis": "Montefarm sites found in OSM within 250 m"
+    "basis": "Montefarm sites found in OSM within 250 m",
+    "national": false
    },
    "Rožaje": {
     "osm": 2,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Tivat": {
     "osm": 5,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Tuzi": {
     "osm": 1,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Ulcinj": {
     "osm": 6,
     "official": 2,
     "extra": 2,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Zeta": {
     "osm": 0,
     "official": 0,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Šavnik": {
     "osm": 0,
     "official": 1,
     "extra": 1,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    },
    "Žabljak": {
     "osm": 2,
     "official": 1,
     "extra": 0,
     "share": 0.6,
-    "basis": "fewer than 3 Montefarm sites here: national share"
+    "basis": "fewer than 3 Montefarm sites here: national share",
+    "national": true
    }
   },
   "post_office": {

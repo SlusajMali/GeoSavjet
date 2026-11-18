@@ -41,7 +41,7 @@ export interface RuleCond { field: string; min?: number; max?: number }
 export interface Rule { reason: string; any: RuleCond[] }
 
 export type PointRow = [number, number, string | null];
-export interface Completeness { osm: number; official: number; share: number | null; basis: string; extra?: number }
+export interface Completeness { osm: number; official: number; share: number | null; basis: string; extra?: number; national?: boolean }
 /** supply.json: official supply points added to OSM, and how much of each official list OSM holds per opština. */
 export interface Supply {
   built: string;
@@ -117,7 +117,8 @@ export interface Breakdown {
   band: Band;
   reachM: number;
   demand: "pop" | "kids";
-  competitors: { count: number; nearestM: number | null; names: string[]; withinM: number };
+  /** official: the count includes points from an official list (supply.json `extra`), not only OSM */
+  competitors: { count: number; nearestM: number | null; names: string[]; withinM: number; official: boolean };
   facts: { land: number; slope: number; driveM: number; mainM: number; schoolM: number; openHa: number; buildings: number };
   info: Array<{ category: string; count: number; withinM: number }>;
 }
@@ -128,6 +129,8 @@ export interface Place extends ScoredCell {
   confidence: Confidence;
   /** share of the official list that OSM holds in this opština, null when no official list exists */
   share: number | null;
+  /** the share is the national one (too few official sites in this opština to measure it locally) */
+  national?: boolean;
   breakdown: Breakdown;
 }
 
@@ -141,6 +144,7 @@ export interface TopResult {
   confidence: Confidence;
   /** share of the official list that OSM holds here, null when no official list exists */
   share: number | null;
+  national?: boolean;
 }
 
 export const FEW_PEOPLE = "few_people";
@@ -169,18 +173,21 @@ export function addSupply(fs: FeatureSet, supply: Supply | null | undefined): Fe
   if (!supply) return fs;
   const byId = new Map(fs.cells.map((c, i) => [c.id, i]));
   const cells = [...fs.cells];
+  const names = { ...fs.names };
   for (const [cat, rows] of Object.entries(supply.extra)) {
     const ci = fs.categories.indexOf(cat);
     if (ci < 0) continue;
-    for (const [lon, lat] of rows) {
-      const i = byId.get(latLngToCell(lat, lon, fs.res));
+    for (const [lon, lat, name] of rows) {
+      const id = latLngToCell(lat, lon, fs.res);
+      const i = byId.get(id);
       if (i === undefined) continue;
       const cnt = [...cells[i].cnt];
       cnt[ci] += 1;
       cells[i] = { ...cells[i], cnt };
+      if (name) names[id] = { ...names[id], [cat]: [...(names[id]?.[cat] ?? []), name] };
     }
   }
-  return { ...fs, cells };
+  return { ...fs, cells, names };
 }
 
 export function typeOf(cfg: LocationConfig, typeKey: string): BusinessType {
@@ -346,7 +353,10 @@ function measure(fs: FeatureSet, p: Prep, j: number, removeOne = false): Measure
   const near = within(fs, p.g, j, p.t.reach_m);
   let people = 0, places = 0;
   for (const [k] of near) { people += p.P[k]; places += p.S[k]; }
-  const drop = removeOne && p.S[j] >= 1 ? 1 : 0;
+  // one place = the weight of its category; take out the first competitor category present in j
+  const cell = fs.cells[j];
+  const one = Object.entries(p.t.competitors).find(([cat]) => (cell.cnt[fs.categories.indexOf(cat)] ?? 0) >= 1)?.[1] ?? 0;
+  const drop = removeOne ? one : 0;
   places -= drop;
   if (p.t.model === "density") {
     return { value: people / (places + 1), perPlace: places > 0 ? people / places : null, people, places };
@@ -359,8 +369,8 @@ function measure(fs: FeatureSet, p: Prep, j: number, removeOne = false): Measure
     E += p.P[k] * wd * p.A[k];
     cross += p.P[k] * wd * wd;
   }
-  // one place less in j lowers A_k by w(d_kj) / den_j around j
-  if (drop && p.den[j] > 0) E -= cross / p.den[j];
+  // `drop` places less in j lower A_k by drop * w(d_kj) / den_j around j
+  if (drop && p.den[j] > 0) E -= (drop * cross) / p.den[j];
   // shown number = plain people / places in reach: 1 / A_j explodes where only a far, low-weight place is in reach
   return { value: D / (1 + Math.max(0, E)), perPlace: places > 0 ? people / places : null, people, places };
 }
@@ -397,13 +407,15 @@ export function bandOf(score: number): Band {
 }
 
 /** How far the ranking can be trusted in an opština: from how much of the official list OSM holds there. */
-export function confidenceOf(cfg: LocationConfig, typeKey: string, muniName: string): { level: Confidence; share: number | null } {
+export function confidenceOf(cfg: LocationConfig, typeKey: string, muniName: string): { level: Confidence; share: number | null; national: boolean } {
   const t = typeOf(cfg, typeKey);
-  if (!t.official) return { level: "niska", share: null };
-  const share = cfg.supply?.completeness[t.official]?.[muniName]?.share ?? null;
-  if (share === null) return { level: "niska", share };
+  if (!t.official) return { level: "niska", share: null, national: false };
+  const row = cfg.supply?.completeness[t.official]?.[muniName];
+  const share = row?.share ?? null;
+  const national = row?.national === true;
+  if (share === null) return { level: "niska", share, national };
   const level = share >= cfg.completeness.medium ? "srednja" : share >= cfg.completeness.min ? "niska" : "iskljuceno";
-  return { level, share };
+  return { level, share, national };
 }
 
 /** Rules, measured number and percentile of every cell of one opština (or of all, each ranked in its own opština, when muni is -1). */
@@ -439,7 +451,7 @@ const median = (a: number[]): number | null => {
 export function topPlaces(scored: ScoredCell[], fs: FeatureSet, cfg: LocationConfig, typeKey: string, n = 3): TopResult {
   const g = geoOf(fs);
   const muni = scored[0]?.muni ?? 0;
-  const { level, share } = confidenceOf(cfg, typeKey, fs.municipalities[muni] ?? "");
+  const { level, share, national } = confidenceOf(cfg, typeKey, fs.municipalities[muni] ?? "");
   const eligible = scored.filter((s) => !s.excluded.length);
   const typical = median(eligible.flatMap((s) => (s.perPlace === null ? [] : [s.perPlace])));
   const picked: Place[] = [];
@@ -450,7 +462,7 @@ export function topPlaces(scored: ScoredCell[], fs: FeatureSet, cfg: LocationCon
     if (picked.some((q) => dist(g, g.idx.get(q.id)!, j) < minM)) continue;
     picked.push(describe(s, fs, cfg, typeKey));
   }
-  return { places: picked, noGood: picked.length === 0, eligible: eligible.length, typical, confidence: level, share };
+  return { places: picked, noGood: picked.length === 0, eligible: eligible.length, typical, confidence: level, share, national };
 }
 
 /** Full explanation of one cell, for the result list and the click card. */
@@ -490,12 +502,13 @@ export function describe(s: ScoredCell, fs: FeatureSet, cfg: LocationConfig, typ
     lat, lon,
     confidence: conf.level,
     share: conf.share,
+    national: conf.national,
     breakdown: {
       model: t.model,
       band: bandOf(s.score),
       reachM: t.reach_m,
       demand: t.demand ?? "pop",
-      competitors: { count, nearestM: nearest === null ? null : Math.round(nearest), names, withinM: t.reach_m },
+      competitors: { count, nearestM: nearest === null ? null : Math.round(nearest), names, withinM: t.reach_m, official: Object.keys(t.competitors).some((cat) => (cfg.supply?.extra[cat]?.length ?? 0) > 0) },
       facts: { land: v("land"), slope: v("slope"), driveM: v("drive_m"), mainM: v("main_m"), schoolM: v("school_m"), openHa: v("open_ha"), buildings: v("bld") },
       info,
     },

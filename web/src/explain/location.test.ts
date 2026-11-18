@@ -11,7 +11,7 @@ function place(over: Partial<Place> = {}): Place {
     id: "x", muni: 0, excluded: [], value: 900, score: 96, perPlace: 2134, people: 6984, places: 3, lat: 42.4, lon: 19.2, confidence: "srednja", share: 0.93,
     breakdown: {
       model: "e2sfca", band: "top", reachM: 1600, demand: "pop",
-      competitors: { count: 3, nearestM: 420, names: ["Apoteka A"], withinM: 1600 },
+      competitors: { count: 3, nearestM: 420, names: ["Apoteka A"], withinM: 1600, official: true },
       facts: { land: 1, slope: 2, driveM: 10, mainM: 150, schoolM: 900, openHa: 2, buildings: 40 },
       info: [{ category: "clinic", count: 2, withinM: 300 }],
     },
@@ -65,5 +65,19 @@ describe("confidenceText", () => {
     expect(confidenceText(skola, "iskljuceno", 0)).toMatch(/^Rangiranje je isključeno: .*0 % spiska osnovnih škola/);
     expect(confidenceText(kafic, "niska", null)).toContain("ne postoji službeni spisak");
     expect(confidenceText(kafic, "niska", null)).toContain("demo");
+  });
+
+  it("says when the share is national, and that the pharmacy check covers Montefarm only", () => {
+    const local = confidenceText(apoteka, "niska", 0.6);
+    expect(local).toContain("ovdje ima samo oko 60 %");
+    expect(local).toContain("samo državne apoteke (Montefarm)");
+    const national = confidenceText(apoteka, "niska", 0.6, true);
+    expect(national).toContain("u cijeloj Crnoj Gori");
+    expect(national).not.toContain("ovdje");
+    expect(confidenceText(skola, "srednja", 0.9)).not.toContain("Montefarm");
+  });
+
+  it("labels counts that include the official list", () => {
+    expect(explainPlace(place(), "apoteka", apoteka, "Bar", 1).lines.some((l) => l.text.includes("OpenStreetMap i službeni spisak"))).toBe(true);
   });
 });

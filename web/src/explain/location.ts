@@ -76,15 +76,18 @@ export function typicalText(t: BusinessType, typical: number | null, municipalit
   return `U opštini ${municipality} je tipično ${peopleText(typical, t.demand ?? "pop")}.`;
 }
 
-export function confidenceText(t: BusinessType, level: Confidence, share: number | null): string {
+export function confidenceText(t: BusinessType, level: Confidence, share: number | null, national = false): string {
   const cat = Object.keys(t.competitors)[0];
   if (!t.official) return `Pouzdanost: niska. Za ${wordsOf(t)[2]} ne postoji službeni spisak, pa ne znamo koliko ih OpenStreetMap propušta. Rezultat je demo i ne govori ništa o zaradi.`;
   const pct = share === null ? null : `${Math.round(share * 100)} %`;
   const of = OFFICIAL_LIST[cat] ?? "službenog spiska";
-  if (level === "iskljuceno") return `Rangiranje je isključeno: OpenStreetMap ovdje ima samo oko ${pct} ${of}, pa bi karta pokazala manjak i tamo gdje ga nema.`;
-  if (level === "srednja") return `Pouzdanost: srednja. OpenStreetMap ovdje ima oko ${pct} ${of}; stanovnici po ćeliji su procjena iz popisa 2023.`;
+  const where = national ? "u cijeloj Crnoj Gori" : "ovdje";
+  const why = national ? " U ovoj opštini je premalo mjesta sa spiska da bismo to izmjerili posebno." : "";
+  const scope = t.official === "pharmacy" ? " Spisak pokriva samo državne apoteke (Montefarm), privatne ne provjeravamo." : "";
+  if (level === "iskljuceno") return `Rangiranje je isključeno: OpenStreetMap ${where} ima samo oko ${pct} ${of}, pa bi karta pokazala manjak i tamo gdje ga nema.${why}${scope}`;
+  if (level === "srednja") return `Pouzdanost: srednja. OpenStreetMap ${where} ima oko ${pct} ${of}; stanovnici po ćeliji su procjena iz popisa 2023.${why}${scope}`;
   return pct
-    ? `Pouzdanost: niska. OpenStreetMap ovdje ima samo oko ${pct} ${of}, pa postojećih mjesta vjerovatno ima više nego što vidimo.`
+    ? `Pouzdanost: niska. OpenStreetMap ${where} ima samo oko ${pct} ${of}, pa postojećih mjesta vjerovatno ima više nego što vidimo.${why}${scope}`
     : "Pouzdanost: niska. Za ovu opštinu nemamo službeni broj za poređenje.";
 }
 
@@ -96,10 +99,11 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
   const lead = `${perPlaceText(type, place.perPlace, place.people)} ${typicalText(type, typical, municipality)}`;
   lines.push({ text: `${b.demand === "kids" ? "Djeca od 6 do 14 godina" : "Stanovnici"} u krugu od ${kmText(b.reachM)}: ${peopleText(place.people, b.demand)} (procjena, usklađena s popisom 2023)`, label: "procjena" });
   const c = b.competitors;
-  if (c.count === 0) lines.push({ text: `Postojeće u krugu od ${kmText(c.withinM)}: nema upisanih (OpenStreetMap)`, label: "stvarni podaci" });
+  const src = c.official ? "OpenStreetMap i službeni spisak" : "OpenStreetMap";
+  if (c.count === 0) lines.push({ text: `Postojeće u krugu od ${kmText(c.withinM)}: nema upisanih (${src})`, label: "stvarni podaci" });
   else {
     const names = c.names.length ? `, među njima ${c.names.slice(0, 3).join(", ")}` : "";
-    lines.push({ text: `Postojeće: ${numText(c.count, 0)} ${plural(c.count, w[0], w[1], w[2])} u krugu od ${kmText(c.withinM)}, najbliža ${distText(c.nearestM)} (vazdušna udaljenost, ne po putu)${names}`, label: "stvarni podaci" });
+    lines.push({ text: `Postojeće: ${numText(c.count, 0)} ${plural(c.count, w[0], w[1], w[2])} u krugu od ${kmText(c.withinM)}, najbliža ${distText(c.nearestM)} (vazdušna udaljenost, ne po putu; ${src})${names}`, label: "stvarni podaci" });
   }
   if (typeKey === "skola") lines.push({ text: `Slobodnog ravnog zemljišta u šestouglu: oko ${numText(f.openHa, 1)} ha (ESA WorldCover)`, label: "stvarni podaci" });
   for (const i of b.info) lines.push({ text: `${INFO_LABEL[i.category] ?? i.category} do ${i.withinM} m: ${numText(i.count, 0)} (OpenStreetMap)`, label: "stvarni podaci", info: true });
@@ -108,7 +112,7 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
     headline: `${type.label}, ${municipality}: ${head}, ${BAND_TEXT[b.band]}`,
     lead,
     lines,
-    confidence: confidenceText(type, place.confidence, place.share),
+    confidence: confidenceText(type, place.confidence, place.share, place.national),
     cannotSee: [...COMMON_CANNOT_SEE, ...(EXTRA_CANNOT_SEE[typeKey] ?? [])],
   };
 }
