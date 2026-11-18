@@ -17,6 +17,18 @@ export function normalise(text: string): string {
   return text.toLowerCase().replace(/đ/g, "dj").normalize("NFKD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
 }
 
+/** filler words that do not change what is asked; "ne", "nije", "bez" and numbers stay */
+const CACHE_STOP = new Set("je li se da u na i za mi me ti te a o sa s od".split(" "));
+
+/**
+ * Text that two spellings of the same question share: lower case, c/c/s/z/dj variants folded, punctuation gone, stop words
+ * dropped, tokens sorted. "Kako se sadi maslina?" and "maslina, kako sadi" give the same text. Only for the exact answer cache.
+ */
+export function cacheText(text: string): string {
+  const tokens = normalise(text).replace(/[^a-z0-9]+/g, " ").split(" ").filter((t) => t && !CACHE_STOP.has(t));
+  return [...new Set(tokens)].sort().join(" ");
+}
+
 // nosemgrep: detect-non-literal-regexp -- built only from the constant word lists in this file
 const any = (list: string[]) => new RegExp(list.join("|"));
 

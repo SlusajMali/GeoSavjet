@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { NO_DATA, OFF_TOPIC } from "../guard";
-import { MAX_TOKENS, MAX_TOKENS_METHOD, handleGeo, type Deps, type Env } from "./handler";
+import { NO_DATA, OFF_TOPIC, cacheText } from "../guard";
+import { MAX_TOKENS, MAX_TOKENS_METHOD, exactCacheText, handleGeo, type Deps, type Env } from "./handler";
 import { Lexical } from "./lexical";
 import { memoryCounter, resetBurst, takeQuota } from "./limits";
 import { GENERAL_NOTE, answerStart, unsupportedNumbers } from "./prompt";
@@ -265,5 +265,65 @@ describe("model call settings", () => {
     expect(seen[0].signal).toBeInstanceOf(AbortSignal);
     ctl.abort();
     expect(seen[0].signal!.aborted).toBe(true);
+  });
+});
+
+describe("exact answer cache key", () => {
+  beforeEach(() => resetBurst());
+
+  /** a Cache API stand-in that keeps what is put into it */
+  function memCache(): Cache {
+    const m = new Map<string, Response>();
+    return {
+      match: async (r: Request) => m.get(r.url)?.clone(),
+      put: async (r: Request, res: Response) => void m.set(r.url, res.clone()),
+    } as unknown as Cache;
+  }
+
+  it("cacheText folds case, punctuation, diacritics, stop words and word order", () => {
+    const same = ["Kako se sadi maslina?", "kako sadi maslina", "MASLINA, kako se sadi!!", "Maslina - kako da se sadi?"];
+    expect(new Set(same.map(cacheText)).size).toBe(1);
+    expect(cacheText(same[0])).toBe("kako maslina sadi");
+  });
+
+  it("treats c/c/s/z/dj variants as one", () => {
+    expect(cacheText("Što je šljiva, čuvanje đubriva")).toBe(cacheText("sto je sljiva cuvanje djubriva"));
+    expect(cacheText("đubrivo")).toBe(cacheText("djubrivo"));
+  });
+
+  it("keeps words that change the meaning", () => {
+    expect(cacheText("maslina bez navodnjavanja")).not.toBe(cacheText("maslina navodnjavanja"));
+    expect(cacheText("nije otporna na mraz")).not.toBe(cacheText("otporna na mraz"));
+    expect(cacheText("jabuka na 500 m")).not.toBe(cacheText("jabuka na 50 m"));
+  });
+
+  it("keys on crop and municipality only, and skips the cache for score-dependent questions", () => {
+    const k = (ctx: Record<string, unknown> | undefined, q = "Kako se sadi maslina?") => exactCacheText("poljoprivreda", ctx, q);
+    expect(k({ crop: "Maslina", municipality: "Bar" })).toBe(k({ municipality: "bar", crop: "maslina", extra: "x" }));
+    expect(k({ crop: "Maslina" })).not.toBe(k({ crop: "Jabuka" }));
+    expect(k({ crop: "Maslina", score: 72 })).toBeNull();
+    expect(k({ crop: "Maslina", factors: [{ name: "Nagib", value: "80%" }] })).toBeNull();
+    // a method question that leans on page details is not shared, the same question on a bare page is
+    expect(k({ crop: "Maslina", zone: "Z4" }, "Zašto je ovo mjesto dobilo ovu ocjenu?")).toBeNull();
+    expect(k({ crop: "Maslina" }, "Zašto je ovo mjesto dobilo ovu ocjenu?")).not.toBeNull();
+  });
+
+  it("serves a reworded repeat from the cache without a model call", async () => {
+    const d = deps(() => geminiSse("Maslina je osjetljiva na mraz [1]."));
+    d.cache = memCache();
+    const first = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
+    expect(await first.json()).toMatchObject({ kind: "answer" });
+    const again = await handleGeo(ask({ question: "maslina, koliko je osjetljiva na MRAZ", section: "poljoprivreda" }), env, {}, d);
+    expect(await again.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
+    expect(d.calls).toBe(1);
+  });
+
+  it("does not cache or serve answers that depend on the visible score", async () => {
+    const d = deps(() => geminiSse("Ocjena je dobra [1]."));
+    d.cache = memCache();
+    const q = { question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda", context: { crop: "Maslina", score: 72 } };
+    await handleGeo(ask(q), env, {}, d);
+    await handleGeo(ask(q), env, {}, d);
+    expect(d.calls).toBe(2);
   });
 });
