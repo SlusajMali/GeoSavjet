@@ -25,6 +25,7 @@ export interface TopPlaceText {
 const BEST: Record<string, string> = {
   elevation: "Najbolja", slope: "Najbolji", cold: "Najbolje", warmth: "Najbolja",
   precip: "Najbolje", humidity: "Najbolja", aspect: "Najbolja", ndvi: "Najbolje",
+  frost: "Najbolja", chill: "Najbolje", gdd: "Najbolja", soil: "Najbolja",
 };
 /** a factor counts as "best in the list" only with at least this lead over every other listed place */
 const MIN_LEAD = 0.02;

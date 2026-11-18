@@ -45,7 +45,7 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="formula">Formula ocjene</h2>
-        <p>Ocjena ima dva dijela. Prvi je težinski prosjek šest faktora, đe svaki faktor već ima vrijednost od 0 do 1, a težina kaže koliko nam je taj faktor važan. Drugi dio su ograničavajući faktori, i oni ne ulaze u prosjek, nego ga množe, pa najslabiji od njih određuje plafon.</p>
+        <p>Ocjena ima dva dijela. Prvi je težinski prosjek do deset faktora, đe svaki faktor već ima vrijednost od 0 do 1, a težina kaže koliko nam je taj faktor važan. Drugi dio su ograničavajući faktori, i oni ne ulaze u prosjek, nego ga množe, pa najslabiji od njih određuje plafon.</p>
         <p>Zato prestrma padina, previsok teren ili prehladna zima ne mogu da se "isprave" lijepim vrijednostima drugdje. Ako je jedan ograničavajući faktor 0, ocjena je 0, ma kako dobro izgledalo sve ostalo.</p>
         <p class="note">Visina i nagib su i u prosjeku i među ograničavajućim faktorima, kao u kodu. Ako neki faktor za ćeliju nema podatak, izostavlja se, a njegova težina se ne broji u nazivniku.</p>
       </div>
@@ -61,7 +61,7 @@
             <dt><var>P</var></dt><dd>težinski prosjek faktora, od 0 do 1</dd>
             <dt><var>M</var></dt><dd>najslabiji od četiri ograničavajuća faktora: visina, nagib, najhladniji mjesec i toplina sezone (pokrivač zemljišta tu više nije, vidi niže)</dd>
             <dt><var>f</var><sub>i</sub></dt><dd>vrijednost faktora <var>i</var>, od 0 (ne odgovara) do 1 (idealno)</dd>
-            <dt><var>w</var><sub>i</sub></dt><dd>težina faktora: visina 0,25, nagib 0,25, strana svijeta 0,15, padavine 0,15, NDVI 0,10, vlažnost vazduha 0,10</dd>
+            <dt><var>w</var><sub>i</sub></dt><dd>težina faktora: visina 0,21, nagib 0,21, strana svijeta 0,13, padavine 0,13, NDVI 0,09, vlažnost vazduha 0,08, kasni mraz 0,07, zimsko hlađenje 0,03, zemljište 0,03, toplotna suma 0,02</dd>
           </dl>
         </div>
         <p class="cap">Ćelija je pogodna od 60 naviše, manje pogodna od 40 do 59, a ispod 40 nije pogodna.</p>
@@ -113,9 +113,13 @@
         <h2 id="faktori">Faktori koji nemaju raspon</h2>
         <ul>
           <li><strong>NDVI</strong> (koliko je zemlja zelena ljeti): <span class="m" style="font-size:1em"><var>f</var> = (NDVI − 0,2) / 0,4</span>, ograničeno na 0 do 1, pa je sve ispod 0,2 nula, a sve iznad 0,6 puna jedinica.</li>
-          <li><strong>Strana svijeta</strong>, samo za vinovu lozu, maslinu i breskvu: <span class="m" style="font-size:1em"><var>f</var> = (1 − <var>n</var>) / 2</span>, đe je <var>n</var> sjevernost padine, od −1 (padina gleda na jug) do 1 (gleda na sjever). Na nagibu manjem od 2° strana svijeta ne znači ništa, pa je <var>f</var> = 0,5. Za voćke sa sjevera ovaj faktor ima težinu 0, pa je zbir težina 0,85.</li>
+          <li><strong>Strana svijeta</strong>, samo za vinovu lozu, maslinu i breskvu: <span class="m" style="font-size:1em"><var>f</var> = (1 − <var>n</var>) / 2</span>, đe je <var>n</var> sjevernost padine, od −1 (padina gleda na jug) do 1 (gleda na sjever). Na nagibu manjem od 2° strana svijeta ne znači ništa, pa je <var>f</var> = 0,5. Za voćke sa sjevera ovaj faktor se ne računa, pa se ni njegova težina ne broji u nazivniku.</li>
           <li><strong>Pokrivač zemljišta više nije faktor</strong> (odluka od 10. 11. 2026.). Do tada je drveće vrijedilo 0,35 i obaralo cijelu ocjenu, a provjera na maslinjacima iz OpenStreetMap-a je pokazala da satelit 92 % njihovih ćelija vidi kao drveće. Sa satelita se zasad drveća ne razlikuje od šume, pa pokrivač više ne obara ocjenu, nego ga samo označimo: kad je bar 30 % zone pod drvećem po ESA WorldCover-u, na zoni piše "Provjeri na terenu: satelit ovdje vidi drveće (šumu ili postojeći zasad)", a kad zona dira voćnjak, maslinjak ili vinograd ucrtan u OpenStreetMap, piše "Postojeći zasad (OSM, stvarni podaci)". Nijedna od te dvije oznake ne mijenja broj.</li>
-          <li><strong>Temperatura</strong> dolazi iz mreže od 1 km, pa je spuštamo na visinu same ćelije: <span class="m" style="font-size:1em"><var>T</var> = <var>T</var><sub>1 km</sub> − 0,0065 · (<var>h</var> − <var>h̄</var><sub>1 km</sub>)</span>, to jest 6,5 °C manje na svakih 1000 m iznad prosječne visine okolnog kvadrata.</li>
+          <li><strong>Temperatura</strong> dolazi iz ERA5-Land mreže od oko 11 km, pa je spuštamo na visinu same ćelije: <span class="m" style="font-size:1em"><var>T</var> = <var>T</var><sub>ERA5</sub> − 0,0065 · (<var>h</var> − <var>h̄</var><sub>ERA5</sub>)</span>, to jest 6,5 °C manje na svakih 1000 m iznad prosječne visine okolnog kvadrata. Kiša iz te mreže je previše razmazana preko planina, pa padavine uzimamo iz WorldClim mreže od 1 km i množimo ih promjenom koju ERA5-Land pokazuje od 1961. do 1990. prema 1991. do 2020., u prosjeku oko 2 % manje. Mraz, hlađenje i toplotnu sumu ne možemo samo pomjeriti, pa ih računamo za 13 visina, od 1500 m niže do 1500 m više od kvadrata, i ćelija uzme vrijednost svoje visine.</li>
+          <li><strong>Kasni mraz</strong>: udio godina od 1991. do 2020. u kojima je noću bilo −2 °C ili hladnije poslije 15. aprila (za šljivu i breskvu, koje cvjetaju ranije, poslije 1. aprila), do kraja juna. Idealno je najviše 1 godina od 10, a faktor pada do nule na 5 godina od 10. U udolinama đe se noću skuplja hladan vazduh čitamo mraz do 3 °C hladnije, jer mreža od 11 km te udoline ne vidi. Maslina ovaj faktor nema.</li>
+          <li><strong>Zimsko hlađenje</strong>: koliko hladnih sati drvo dobije od 1. novembra do kraja februara, u jedinicama Chill Portions po Dynamic modelu, i to u 9 od 10 zima. Donje granice imaju samo kulture za koje smo našli izvor: jabuka idealno od 50, kruška od 44, šljiva od 55 (procjena, jedna sorta), sve prihvatljivo od 30, i breskva idealno od 40, prihvatljivo od 8, jer sorte breskve traže od 8 do 75. Dunja, vinova loza i maslina ovaj faktor nemaju.</li>
+          <li><strong>Toplotna suma</strong>, samo za vinovu lozu: zbir stepeni iznad 10 °C od aprila do oktobra (Winklerov indeks), idealno 1111 do 2222, prihvatljivo 850 do 2700.</li>
+          <li><strong>Zemljište</strong> je procjena globalnog modela SoilGrids (kiselost, glina, pijesak, organska materija i kamenitost do 30 cm), na kršu slaba. Ocjenu mijenja samo kiselost (pH): za breskvu je idealno 6,0 do 7,5, a za jabuku, krušku, šljivu i vinovu lozu 5,5 do 7,0, što je opšte pravilo za voće, a ne mjerenje za svaku vrstu. Prihvatljivo je za jedan pH šire. Dunja i maslina nemaju raspon, jer ga nismo našli u izvoru.</li>
         </ul>
       </div>
       <div class="rc-txt">
@@ -157,28 +161,32 @@
         <h2 id="primjer">Primjer: jedna ćelija u Podgorici</h2>
         <p>Vinova loza, ćelija na 42,39053° N i 19,21007° E, opština Podgorica. Ravnica na 19 m, padina od 12° okrenuta više ka jugu nego ka sjeveru, cijela ćelija je njiva po ESA WorldCover-u. Vrijednosti su pročitane iz istih slojeva iz kojih je napravljena karta, a rezultat se poklapa sa objavljenim fajlom.</p>
         <div class="calc">
-          <div class="m"><var>P</var> = 0,858 / 1,00 = 0,858</div>
-          <div class="m"><var>M</var> = min(1; 1; 1; 0,904) = 0,904</div>
-          <div class="m"><var>O</var> = 100 · 0,858 · 0,904 = <span class="res">77,5</span></div>
+          <div class="m"><var>P</var> = 0,853 / 0,97 = 0,879</div>
+          <div class="m"><var>M</var> = min(1; 1; 1; 0,766) = 0,766</div>
+          <div class="m"><var>O</var> = 100 · 0,879 · 0,766 = <span class="res">67,3</span></div>
         </div>
-        <p style="margin-top:18px">U karti stoji 78. Najviše je koštaju padavine, jer ova ćelija po klimatskim normalama ima 1628 mm kiše godišnje, što je iznad idealnog raspona za lozu, i toplina sezone, koja je za nijansu iznad 21 °C.</p>
+        <p style="margin-top:18px">U karti stoji 67. Najviše je koštaju toplina sezone od 21,7 °C, malo iznad idealnog raspona za lozu, i padavine od 1554 mm godišnje. Zimsko hlađenje za lozu nema raspon, pa se njegova težina ne broji (zato 0,97 u nazivniku). Do 18. 11. 2026., sa normalama 1960. do 1990., ista ćelija je imala 78.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Faktori ćelije iz primjera">
         <table class="rt">
           <caption>Faktori ćelije iz primjera, vinova loza. Oznaka u <var>M</var> znači da faktor ulazi samo u ograničenje.</caption>
           <thead><tr><th scope="col">Faktor</th><th scope="col" class="n">Vrijednost</th><th scope="col" class="n"><var>f</var></th><th scope="col" class="n"><var>w</var></th><th scope="col" class="n"><var>w</var> · <var>f</var></th></tr></thead>
           <tbody>
-            <tr><th scope="row">Visina</th><td class="n">19 m</td><td class="n">1,00</td><td class="n">0,25</td><td class="n">0,250</td></tr>
-            <tr><th scope="row">Nagib</th><td class="n">12,0°</td><td class="n">1,00</td><td class="n">0,25</td><td class="n">0,250</td></tr>
-            <tr><th scope="row">Strana svijeta</th><td class="n"><var>n</var> = −0,60</td><td class="n">0,80</td><td class="n">0,15</td><td class="n">0,120</td></tr>
-            <tr><th scope="row">NDVI, ljeto 2026.</th><td class="n">0,471</td><td class="n">0,68</td><td class="n">0,10</td><td class="n">0,068</td></tr>
-            <tr class="hi"><th scope="row">Padavine</th><td class="n">1628 mm</td><td class="n">0,46</td><td class="n">0,15</td><td class="n">0,070</td></tr>
-            <tr><th scope="row">Vlažnost vazduha</th><td class="n">63,4 %</td><td class="n">1,00</td><td class="n">0,10</td><td class="n">0,100</td></tr>
+            <tr><th scope="row">Visina</th><td class="n">19 m</td><td class="n">1,00</td><td class="n">0,21</td><td class="n">0,210</td></tr>
+            <tr><th scope="row">Nagib</th><td class="n">12,0°</td><td class="n">1,00</td><td class="n">0,21</td><td class="n">0,210</td></tr>
+            <tr><th scope="row">Strana svijeta</th><td class="n"><var>n</var> = −0,60</td><td class="n">0,80</td><td class="n">0,13</td><td class="n">0,104</td></tr>
+            <tr><th scope="row">NDVI, ljeto 2026.</th><td class="n">0,471</td><td class="n">0,68</td><td class="n">0,09</td><td class="n">0,061</td></tr>
+            <tr class="hi"><th scope="row">Padavine</th><td class="n">1554 mm</td><td class="n">0,56</td><td class="n">0,13</td><td class="n">0,072</td></tr>
+            <tr><th scope="row">Vlažnost vazduha</th><td class="n">63,8 %</td><td class="n">1,00</td><td class="n">0,08</td><td class="n">0,080</td></tr>
+            <tr><th scope="row">Kasni mraz</th><td class="n">0 od 30 godina</td><td class="n">1,00</td><td class="n">0,07</td><td class="n">0,070</td></tr>
+            <tr><th scope="row">Toplotna suma</th><td class="n">2341</td><td class="n">0,75</td><td class="n">0,02</td><td class="n">0,015</td></tr>
+            <tr><th scope="row">Zimsko hlađenje</th><td class="n">73 CP</td><td class="n">nema raspona</td><td class="n">ne broji se</td><td class="n"></td></tr>
+            <tr><th scope="row">Zemljište, pH (procjena)</th><td class="n">6,8</td><td class="n">1,00</td><td class="n">0,03</td><td class="n">0,030</td></tr>
             <tr><th scope="row">Pokrivač zemljišta</th><td class="n">100 % njiva</td><td class="n">nije faktor</td><td class="n">samo maska</td><td class="n"></td></tr>
-            <tr><th scope="row">Najhladniji mjesec</th><td class="n">1,5 °C</td><td class="n">1,00</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
-            <tr class="hi"><th scope="row">Toplina sezone</th><td class="n">21,3 °C</td><td class="n">0,90</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
+            <tr><th scope="row">Najhladniji mjesec</th><td class="n">1,2 °C</td><td class="n">1,00</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
+            <tr class="hi"><th scope="row">Toplina sezone</th><td class="n">21,7 °C</td><td class="n">0,77</td><td class="n">u <var>M</var></td><td class="n"></td></tr>
           </tbody>
-          <tfoot><tr><th scope="row">Zbir</th><td></td><td></td><td class="n">1,00</td><td class="n">0,858</td></tr></tfoot>
+          <tfoot><tr><th scope="row">Zbir</th><td></td><td></td><td class="n">0,97</td><td class="n">0,853</td></tr></tfoot>
         </table>
       </div>
     </div>
@@ -195,8 +203,9 @@
             <tr><th scope="row">Copernicus DEM GLO-30</th><td data-label="Šta daje">visina, nagib, strana svijeta</td><td data-label="Vrijeme">snimano 2011. do 2015.</td><td data-label="Rezolucija">30 m, preračunato na 20 m</td><td data-label="Navođenje">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA</td></tr>
             <tr><th scope="row">ESA WorldCover</th><td data-label="Šta daje">udio njive, drveća, izgrađenog i vode u ćeliji</td><td data-label="Vrijeme">2021.</td><td data-label="Rezolucija">10 m</td><td data-label="Navođenje">© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0</td></tr>
             <tr><th scope="row">Sentinel-2, Google Earth Engine</th><td data-label="Šta daje">NDVI, medijan ljetnih snimaka, oblaci maskirani sa Cloud Score+</td><td data-label="Vrijeme">1. jun do 31. avgust 2026. (ljeto 2025. je izvezeno, ali ga ocjena sada ne koristi)</td><td data-label="Rezolucija">10 m, prosjek na 20 m</td><td data-label="Navođenje">Contains modified Copernicus Sentinel data (2025, 2026)</td></tr>
-            <tr><th scope="row">WorldClim v1</th><td data-label="Šta daje">najhladniji mjesec, prosjek april do septembar, godišnje padavine</td><td data-label="Vrijeme">normale 1960. do 1990.</td><td data-label="Rezolucija">oko 1 km</td><td data-label="Navođenje">WorldClim, Hijmans i saradnici 2005, besplatno za akademsku upotrebu</td></tr>
-            <tr><th scope="row">ERA5-Land</th><td data-label="Šta daje">relativna vlažnost april do septembar</td><td data-label="Vrijeme">2001. do 2020.</td><td data-label="Rezolucija">oko 11 km</td><td data-label="Navođenje">Copernicus Climate Change Service, ECMWF</td></tr>
+            <tr><th scope="row">ERA5-Land</th><td data-label="Šta daje">najhladniji mjesec, prosjek april do septembar, vlažnost, kasni mraz, zimsko hlađenje, toplotna suma, promjena padavina</td><td data-label="Vrijeme">1991. do 2020., dnevno i po satu</td><td data-label="Rezolucija">oko 11 km, spušteno na visinu ćelije</td><td data-label="Navođenje">Sadrži izmijenjene podatke Copernicus Climate Change Service, ECMWF</td></tr>
+            <tr><th scope="row">WorldClim v1</th><td data-label="Šta daje">raspored godišnjih padavina</td><td data-label="Vrijeme">normale 1960. do 1990., pomnožene promjenom iz ERA5-Land</td><td data-label="Rezolucija">oko 1 km</td><td data-label="Navođenje">WorldClim, Hijmans i saradnici 2005, besplatno za akademsku upotrebu</td></tr>
+            <tr><th scope="row">SoilGrids 2.0</th><td data-label="Šta daje">kiselost, glina, pijesak, organski ugljenik i kamenitost zemljišta do 30 cm, procjena</td><td data-label="Vrijeme">model iz 2020.</td><td data-label="Rezolucija">250 m, preračunato na 100 m</td><td data-label="Navođenje">ISRIC, Poggio i saradnici 2021, CC BY 4.0</td></tr>
             <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">izgrađena područja i zgrade</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
             <tr><th scope="row">OpenStreetMap, granice</th><td data-label="Šta daje">granice 25 opština, uključujući Tuzi i Zetu</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor, administrativni nivo 6</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
           </tbody>
@@ -211,8 +220,8 @@
       <div>
         <ul>
           <li>Težine i rasponi su privremeni, čeka potvrdu agronoma. Postavili smo ih sami i provjerili na nekoliko poznatih mjesta, a na terenu ih još niko nije potvrdio.</li>
-          <li>Klima su prosjeci od 1960. do 1990. i vlažnost od 2001. do 2020., a ne današnje vrijeme, pa ni ovogodišnji mraz ni sušno ljeto ne ulaze u broj.</li>
-          <li>Satelit ne vidi tlo ni njegovu kiselost, ne zna ima li vode za navodnjavanje, kome parcela pripada, ni kako se hladan vazduh skuplja u maloj uvali koju mreža od 20 m ne razlikuje.</li>
+          <li>Klima su prosjeci od 1991. do 2020. iz mreže od oko 11 km, a ne današnje vrijeme, pa ni ovogodišnji mraz ni sušno ljeto ne ulaze u broj. Raspored padavina je i dalje iz normala 1960. do 1990., samo pomjeren za promjenu od tada.</li>
+          <li>Zemljište je samo procjena globalnog modela, niske pouzdanosti, posebno na kršu, pa ga treba provjeriti uzorkovanjem tla. Ocjena ne zna ima li vode za navodnjavanje ni kome parcela pripada, a hladan vazduh u udolinama samo približno uračunava, iz oblika terena.</li>
         </ul>
         <p class="last">Ocjena je polazna tačka, a detalje treba provjeriti na samoj parceli, najbolje uz savjetodavnu službu ili agronoma.</p>
       </div>
@@ -221,14 +230,14 @@
   </section>
 
   <!-- Poslovna lokacija. Mirrors data-prep/config/business_types.json (round 9, 2026-11-18: types, reach_m, min_demand,
-       zone_weights, completeness, rules), web/src/analysis/location.ts (prep/measure E2SFCA and density, percentiles,
+       zone_weights, completeness, rules), web/src/analysis/location.ts (prep/measure E2SFCA and presence, percentiles,
        confidenceOf, leaveOneOut with the population baseline), web/public/data/location/supply.json (built by
-       data-prep/scripts/25_build_location_supply.py) and validation.json (data-prep/scripts/20_validate_location.ts,
+       data-prep/scripts/25_build_location_supply.py), streets_r9/ (26_build_location_streets.py), presence.json and validation.json (data-prep/scripts/20_validate_location.ts,
        docs/reports/poslovna-validation-2026-11.md). Change the text here whenever one of those changes. -->
   <section class="rc-s" id="s-poslovna" data-seg="poslovna" aria-labelledby="h-poslovna">
     <div class="rc-head" data-io>
       <h1 id="h-poslovna"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">poslovnu lokaciju</span></span></h1>
-      <p class="lead fade" style="--d:220ms">Alat ne pogađa koji će lokal uspjeti. Za apoteku, poštu i školu traži krajeve u kojima na jedno postojeće mjesto dolazi mnogo ljudi, a za kafić, restoran i market samo pokaže koliko je gužve po stanovniku. Bez vještačke inteligencije i bez težina koje bismo sami izmislili.</p>
+      <p class="lead fade" style="--d:220ms">Alat ne pogađa koji će lokal uspjeti. Za apoteku, poštu i školu traži krajeve u kojima na jedno postojeće mjesto dolazi mnogo ljudi, a za kafić, restoran i market traži mjesta koja liče na ona na kojima takvi lokali već rade. Bez vještačke inteligencije i bez težina koje bismo sami izmislili: težine su naučene na postojećim lokalima.</p>
     </div>
     <nav class="rc-toc" aria-label="Na ovoj stranici">
       <p>Na ovoj stranici</p>
@@ -283,9 +292,10 @@
 
     <div class="rc-blk">
       <div class="rc-txt">
-        <h2 id="pl-gustina">Kafić, restoran, market: samo gužva, demo</h2>
-        <p>Za ove poslove ne postoje slobodni podaci o potrošnji, prolaznicima, zakupninama ni zatvaranju lokala, pa ne možemo reći đe bi se zaradilo. Pokazujemo samo koliko stanovnika u krugu od 800 m dolazi na jedan postojeći lokal iz OpenStreetMap-a, što je medijan pješačkog putovanja iz istog istraživanja.</p>
-        <p class="note">Rang ide po broju stanovnika podijeljenom s brojem lokala plus jedan, jer bi i novi lokal dijelio iste ljude. Rezultat je uvijek označen kao demo.</p>
+        <h2 id="pl-gustina">Kafić, restoran, market: sličnost s mjestima koja već rade</h2>
+        <p>Za ove poslove ne postoje slobodni podaci o potrošnji, prolaznicima, zakupninama ni zatvaranju lokala, pa ne možemo reći đe bi se zaradilo. Zato gledamo đe takvi lokali već rade i tražimo šestouglove koji liče na ta mjesta. Rang 90 znači da šestougao liči na mjesta s lokalima više nego 90 % naseljenih šestouglova opštine, a ne da bi novi lokal tu zaradio.</p>
+        <p>Činioci su stvarni ucrtani objekti iz OpenStreetMap-a, a ne procijenjeni broj stanovnika: zgrade do 400 m i do 1,6 km, ulična mreža (koliko raskrsnica stigneš za 800 m hoda i koliko kratkih pješačkih puteva između naseljenih ćelija prolazi kroz najprometniju raskrsnicu u blizini, po radovima Porte i saradnika o centralnosti ulica, 2009. i 2012.), udaljenost od centra opštine, glavna ulica do 150 m, smještaj za turiste, autobuska stajališta, kancelarije i ustanove, škole i fakulteti, znamenitosti, drugi lokali i radnje, parkinzi, pijace i nagib.</p>
+        <p class="note">Koliko koji činilac vrijedi naučila je logistička regresija na šestouglovima svih opština: šestougao s bar jednim lokalom te vrste prema naseljenim šestouglovima bez njega. Lokali iste vrste nisu činilac, pa konkurencija ne obara rang (kafići se namjerno grupišu), a prazno mjesto pored puta ne dobija ništa samo zato što je prazno. Sezona na primorju mijenja cijelu opštinu podjednako, pa ne mijenja redosljed unutar nje; zato je na karti nema.</p>
       </div>
       <div class="rc-txt">
         <h2 id="pl-pravila">Šta mjesto isključuje</h2>
@@ -327,22 +337,22 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-provjera">Kako smo provjerili metod</h2>
-        <p>Svako postojeće mjesto smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Isto smo uradili s najprostijim mogućim pravilom, običnim brojanjem stanovnika u krugu od 1,6 km. Vrsta posla kod koje naš metod nije bolji od tog brojanja ostaje označena kao demo.</p>
-        <p>Karta nedostatka namjerno traži krajeve s malo mjesta po stanovniku, pa je očekivano da postojeća mjesta pogađa rjeđe od brojanja. Pošta i škola ga ipak pobjeđuju, pošta tijesno i ne u Podgorici, a apoteka ne. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
+        <p>Za apoteku, poštu i školu svako postojeće mjesto smo izbrisali iz podataka, izračunali njegovu ćeliju kao da je novo mjesto i gledali je li palo u najboljih 20 % ćelija svoje opštine. Za kafić, restoran i market model smo učili na 24 opštine i provjeravali ga na izostavljenoj, jednu po jednu, da ne bi pogađao lokale koje je već vidio. Isto smo uradili s dva najprostija pravila: brojanjem stanovnika u krugu od 1,6 km i brojanjem ucrtanih zgrada (bolje od 800 m i 1,6 km).</p>
+        <p>Kafić, restoran i market su procjena samo ako jasno pobijede oba brojanja: bar 5 poena više pogodaka od boljeg, viši prosječan rang i ne slabiji rezultat u bar dvije od tri grupe (Podgorica, primorje, ostalo). Sva tri su to prošla. I kad izbacimo sve okolne sadržaje i ostavimo samo zgrade i ulice, model i dalje pobjeđuje oba brojanja. Karta nedostatka (apoteka, pošta, škola) namjerno traži krajeve s malo mjesta po stanovniku, pa je očekivano da postojeća mjesta pogađa rjeđe; pošta i škola ipak pobjeđuju brojanje stanovnika, apoteka ne. Mjesta u isključenoj ćeliji se računaju kao promašaj.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Provjera na postojećim mjestima">
         <table class="rt">
-          <caption>Provjera izostavljanjem jednog po jednog mjesta, 18. 11. 2026.</caption>
-          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">Naš metod</th><th scope="col" class="n">Brojanje stanovnika</th><th scope="col">Na stranici</th></tr></thead>
+          <caption>Udio postojećih mjesta u najboljih 20 % ćelija svoje opštine, 18. 11. 2026.</caption>
+          <thead><tr><th scope="col">Vrsta</th><th scope="col" class="n">Mjesta</th><th scope="col" class="n">Naš metod</th><th scope="col" class="n">Brojanje stanovnika</th><th scope="col" class="n">Brojanje zgrada</th><th scope="col">Na stranici</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">49,5 %</td><td class="n">47,4 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Škola</th><td class="n">157</td><td class="n">26,1 %</td><td class="n">21,0 %</td><td>procjena</td></tr>
-            <tr><th scope="row">Apoteka</th><td class="n">213</td><td class="n">44,6 %</td><td class="n">69,5 %</td><td>demo</td></tr>
-            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">15,5 %</td><td class="n">47,8 %</td><td>demo</td></tr>
-            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">4,0 %</td><td class="n">43,0 %</td><td>demo</td></tr>
-            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">4,6 %</td><td class="n">57,4 %</td><td>demo</td></tr>
+            <tr><th scope="row">Kafić</th><td class="n">1.142</td><td class="n">67,1 %</td><td class="n">57,4 %</td><td class="n">43,6 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Restoran</th><td class="n">1.437</td><td class="n">56,2 %</td><td class="n">43,0 %</td><td class="n">34,2 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Market</th><td class="n">1.126</td><td class="n">65,1 %</td><td class="n">47,8 %</td><td class="n">47,7 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Pošta</th><td class="n">97</td><td class="n">49,5 %</td><td class="n">47,4 %</td><td class="n">39,2 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Škola</th><td class="n">157</td><td class="n">26,1 %</td><td class="n">21,0 %</td><td class="n">21,0 %</td><td>procjena</td></tr>
+            <tr><th scope="row">Apoteka</th><td class="n">213</td><td class="n">44,6 %</td><td class="n">69,5 %</td><td class="n">56,8 %</td><td>demo</td></tr>
           </tbody>
-          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">20 %</td><td></td></tr></tfoot>
+          <tfoot><tr><th scope="row">Slučajan izbor</th><td></td><td class="n">20 %</td><td class="n">20 %</td><td class="n">20 %</td><td></td></tr></tfoot>
         </table>
       </div>
     </div>
@@ -356,7 +366,7 @@
         <table class="rt sources">
           <thead><tr><th scope="col">Izvor</th><th scope="col">Šta daje</th><th scope="col">Vrijeme</th><th scope="col">Rezolucija</th><th scope="col">Navođenje</th></tr></thead>
           <tbody>
-            <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">lokali, apoteke, pošte, škole, zgrade, ulice, granice 25 opština</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
+            <tr><th scope="row">OpenStreetMap</th><td data-label="Šta daje">lokali, apoteke, pošte, škole, zgrade, ulice i pješačke staze, smještaj, stajališta, parkinzi, pijace, granice 25 opština</td><td data-label="Vrijeme">izvod od 29. 10. 2026.</td><td data-label="Rezolucija">vektor</td><td data-label="Navođenje">© OpenStreetMap contributors, ODbL 1.0</td></tr>
             <tr><th scope="row">Montefarm</th><td data-label="Šta daje">55 državnih apoteka s koordinatama</td><td data-label="Vrijeme">9. 5. 2025.</td><td data-label="Rezolucija">tačka</td><td data-label="Navođenje">data.gov.me, CC BY</td></tr>
             <tr><th scope="row">Pošta Crne Gore</th><td data-label="Šta daje">165 poslovnica, samo broj po opštini za provjeru, ništa se ne objavljuje dalje</td><td data-label="Vrijeme">pročitano 18. 11. 2026.</td><td data-label="Rezolucija">opština</td><td data-label="Navođenje">postacg.me, licenca nije navedena</td></tr>
             <tr><th scope="row">Ministarstvo prosvjete</th><td data-label="Šta daje">jedinice osnovnih škola s učenicima, samo broj po opštini</td><td data-label="Vrijeme">školska 2025/26</td><td data-label="Rezolucija">opština</td><td data-label="Navođenje">data.gov.me, CC BY</td></tr>
