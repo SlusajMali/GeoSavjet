@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BATHING_CLASS, beachHistory, centroidOfWkt, classWord, compactSeries, fmtLab, hydroSummary, labSitesFor, localNowMs, newSince, normaliseBeach,
+  BATHING_CLASS, beachHistory, beachSummary, centroidOfWkt, classWord, compactSeries, fmtLab, hydroSummary, labSitesFor, localNowMs, newSince, normaliseBeach,
   normaliseCalendar, normaliseRound, parseZhmsSeries, seasonState, tally, zhmsTime, type LabFile, type Links,
 } from "./waterlive";
 
@@ -86,6 +86,14 @@ describe("tally and history", () => {
     const years = { "2025": { rounds: [], season: {}, r: { "1": { "62": ["2025-06-03", "08:00", 2] as [string, string, number] } } }, "2026": { rounds: [], season: {}, r: { "10": { "62": ["2026-09-29", "10:56", 1] as [string, string, number] } } } };
     expect(beachHistory({ years }, 62).map((h) => h.cls)).toEqual([2, 1]);
     expect(beachHistory({ years }, 99)).toEqual([]);
+  });
+  it("summarises one beach: newest result, its age in days and the last seasons", () => {
+    const years = { "2025": { rounds: [], season: { "62": 2 }, r: { "1": { "62": ["2025-06-03", "08:00", 2] as [string, string, number] } } }, "2026": { rounds: [], season: {}, r: { "10": { "62": ["2026-09-29", "10:56", 1] as [string, string, number] } } } };
+    const s = beachSummary({ years }, 62, "2026-11-18");
+    expect(s.latest).toMatchObject({ year: 2026, date: "2026-09-29", cls: 1 });
+    expect(s.ageDays).toBe(50);
+    expect(s.seasons.map((x) => [x.year, x.cls, x.results.length])).toEqual([[2025, 2, 1], [2026, null, 1]]);
+    expect(beachSummary({ years }, 99, "2026-11-18")).toEqual({ latest: null, ageDays: null, seasons: [] });
   });
 });
 
