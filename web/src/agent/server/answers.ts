@@ -7,8 +7,15 @@ import type { Final } from "./handler";
 import type { D1Like } from "./limits";
 
 export const ANSWER_TTL_DAYS = 30;
-/** a lock older than this belongs to a request that died */
-export const LOCK_STALE_MS = 20_000;
+/**
+ * a lock older than this belongs to a request that died. It must stay above the longest honest model call: two models, 10 s
+ * to the first token each (provider.ts FIRST_TOKEN_MS) plus about 15 s of streaming, and above WAIT_MAX_MS.
+ */
+export const LOCK_STALE_MS = 45_000;
+/** how long a second request waits for the lock holder's answer (the model's first token alone takes about 11 s) */
+export const WAIT_MAX_MS = 40_000;
+/** answers of an older source version stay reachable for rollbacks and parallel deploys for this long before purge removes them */
+export const OLD_VERSION_KEEP_DAYS = 2;
 
 export interface StoredAnswer {
   sourceVersion: string;
@@ -57,7 +64,7 @@ export function answerStore(db: D1Like, now: () => number = Date.now): AnswerSto
         return (await db.prepare("INSERT OR IGNORE INTO locks (key, started) VALUES (?, ?)").bind(key, now()).run()).meta.changes === 1;
       }),
     release: (key) => quiet(undefined, async () => { await db.prepare("DELETE FROM locks WHERE key = ?").bind(key).run(); }),
-    async wait(key, interval = 400, max = 8000) {
+    async wait(key, interval = 400, max = WAIT_MAX_MS) {
       for (let waited = 0; waited <= max; waited += interval) {
         const hit = await get(key);
         if (hit) return hit;
@@ -70,7 +77,7 @@ export function answerStore(db: D1Like, now: () => number = Date.now): AnswerSto
     purge: (sourceVersion) =>
       quiet(undefined, async () => {
         const t = sec(now());
-        await db.prepare("DELETE FROM answers WHERE expires <= ? OR source_version <> ?").bind(t, sourceVersion).run();
+        await db.prepare("DELETE FROM answers WHERE expires <= ? OR (source_version <> ? AND created <= ?)").bind(t, sourceVersion, t - OLD_VERSION_KEEP_DAYS * 86_400).run();
         await db.prepare("DELETE FROM locks WHERE started < ?").bind(now() - LOCK_STALE_MS).run();
         await db.prepare("DELETE FROM counters WHERE expires <= ?").bind(t).run();
         await db.prepare("DELETE FROM semantic_log WHERE at < ?").bind(t - ANSWER_TTL_DAYS * 86_400).run();

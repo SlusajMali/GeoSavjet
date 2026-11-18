@@ -287,10 +287,11 @@ describe("exact answer cache key", () => {
     } as unknown as Cache;
   }
 
-  it("cacheText folds case, punctuation, diacritics, stop words and word order", () => {
-    const same = ["Kako se sadi maslina?", "kako sadi maslina", "MASLINA, kako se sadi!!", "Maslina - kako da se sadi?"];
+  it("cacheText folds case, punctuation, diacritics, and stop words, but keeps word order", () => {
+    const same = ["Kako se sadi maslina?", "kako sadi maslina", "KAKO se sadi, maslina!!", "Kako da se sadi maslina?"];
     expect(new Set(same.map(cacheText)).size).toBe(1);
-    expect(cacheText(same[0])).toBe("kako maslina sadi");
+    expect(cacheText(same[0])).toBe("kako sadi maslina");
+    expect(cacheText("prskanje jabuka poslije kruška")).not.toBe(cacheText("prskanje kruška poslije jabuka"));
   });
 
   it("treats c/c/s/z/dj variants as one", () => {
@@ -324,7 +325,7 @@ describe("exact answer cache key", () => {
     const firstBody = await first.json();
     expect(firstBody).toMatchObject({ kind: "answer" });
     expect(firstBody).not.toHaveProperty("fromCache");
-    const again = await handleGeo(ask({ question: "maslina, koliko je osjetljiva na MRAZ", section: "poljoprivreda" }), env, {}, d);
+    const again = await handleGeo(ask({ question: "koliko je MASLINA osjetljiva na mraz!!", section: "poljoprivreda" }), env, {}, d);
     expect(await again.json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1].", fromCache: true });
     expect(d.calls).toBe(1);
   });
@@ -355,7 +356,7 @@ describe("coalescing identical in-flight questions", () => {
   it("two concurrent identical asks cause exactly one model call and share the answer", async () => {
     const { d, release } = gated("Maslina je osjetljiva na mraz [1].");
     const a = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
-    const b = handleGeo(ask({ question: "maslina, koliko je osjetljiva na mraz", section: "poljoprivreda" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
+    const b = handleGeo(ask({ question: "koliko je MASLINA osjetljiva na mraz?", section: "poljoprivreda" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
     await settle();
     release();
     const [ra, rb] = await Promise.all([a, b]);
@@ -390,21 +391,30 @@ describe("coalescing identical in-flight questions", () => {
     expect(d.calls).toBe(2);
   });
 
-  it("shares a model failure too, then lets the next ask try again", async () => {
-    let fail = true;
-    const d = deps(() => new Response("oops", { status: 500 }));
+  it("a follower of a leader that failed with 'down' asks the model itself", async () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => { release = r; });
-    d.fetch = (async () => { d.calls++; await gate; return fail ? new Response("oops", { status: 500 }) : geminiSse("Da [1]."); }) as unknown as typeof fetch;
-    const a = handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, d);
-    const b = handleGeo(ask({ question: "Maslina i mraz?" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
+    const d = deps(() => geminiSse("x"));
+    d.fetch = (async () => { const n = ++d.calls; if (n === 1) { await gate; return new Response("boom", { status: 500 }); } return geminiSse("Maslina je osjetljiva na mraz [1]."); }) as unknown as typeof fetch;
+    const a = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }), env, {}, d);
+    const b = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
     await settle();
     release();
-    expect((await (await a).json()).kind).toBe("down");
-    expect((await (await b).json()).kind).toBe("down");
+    const [ra, rb] = await Promise.all([a, b]);
+    expect(await ra.json()).toMatchObject({ kind: "down" });
+    expect(await rb.json()).toMatchObject({ kind: "answer" });
+    expect(d.calls).toBe(2);
+  });
+
+  it("a leader that closes the stream does not break the answer its follower is waiting for", async () => {
+    const { d, release } = gated("Maslina je osjetljiva na mraz [1].");
+    const a = await handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda", stream: true }), env, {}, d);
+    const b = handleGeo(ask({ question: "Koliko je maslina osjetljiva na mraz?", section: "poljoprivreda" }, { "cf-connecting-ip": "8.8.8.8" }), env, {}, d);
+    await settle();
+    await a.body!.cancel(); // visitor leaves
+    release();
+    expect(await (await b).json()).toMatchObject({ kind: "answer", answer: "Maslina je osjetljiva na mraz [1]." });
     expect(d.calls).toBe(1);
-    fail = false;
-    expect((await (await handleGeo(ask({ question: "Maslina i mraz?" }), env, {}, d)).json()).kind).toBe("answer");
   });
 });
 

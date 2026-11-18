@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { d1Shim } from "./__fixtures__/d1-shim";
-import { answerStore } from "./answers";
+import { LOCK_STALE_MS, WAIT_MAX_MS, answerStore } from "./answers";
 import { handleGeo, type Deps, type Env } from "./handler";
 import { d1Counter, limitConfig, memoryCounter, resetBurst, takeQuota } from "./limits";
 import { GeoIndex } from "./retrieval";
@@ -78,7 +78,7 @@ describe("D1 answer archive", () => {
     await sleep(80);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(1);
     expect(t.rows("SELECT key FROM locks")).toHaveLength(0);
-    const again = await t.run({ question: "maslina, koliko je osjetljiva na mraz", section: "poljoprivreda" });
+    const again = await t.run({ question: "koliko je MASLINA osjetljiva na mraz?", section: "poljoprivreda" });
     expect(again).toMatchObject({ kind: "answer", fromCache: true, answer: "Maslina je osjetljiva na mraz [1]." });
     expect(t.st.calls).toBe(1);
   });
@@ -133,11 +133,13 @@ describe("D1 answer archive", () => {
     expect(t.st.calls).toBe(calls + 1);
   });
 
-  it("a stale lock (older than 20 s) is ignored", async () => {
+  it("a stale lock (older than LOCK_STALE_MS) is ignored", async () => {
     const t = setup();
     expect(await answerStore(t.db, () => t.st.now).claim("k")).toBe(true);
     expect(await answerStore(t.db, () => t.st.now).claim("k")).toBe(false);
-    expect(await answerStore(t.db, () => t.st.now + 21_000).claim("k")).toBe(true);
+    expect(await answerStore(t.db, () => t.st.now + LOCK_STALE_MS + 1000).claim("k")).toBe(true);
+    expect(LOCK_STALE_MS).toBeGreaterThan(WAIT_MAX_MS);
+    expect(WAIT_MAX_MS).toBeGreaterThanOrEqual(25_000);
   });
 
   it("a new source version or the 30-day TTL makes an archived answer unreachable", async () => {
@@ -161,7 +163,10 @@ describe("D1 answer archive", () => {
     await t.run();
     await sleep(80);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(2);
-    await answerStore(t.db, () => t.st.now).purge((t.rows("SELECT source_version FROM answers ORDER BY created DESC, rowid DESC")[0].source_version) as string);
+    const newest = (t.rows("SELECT source_version FROM answers ORDER BY created DESC, rowid DESC")[0].source_version) as string;
+    await answerStore(t.db, () => t.st.now).purge(newest);
+    expect(t.rows("SELECT key FROM answers")).toHaveLength(2); // the older version is kept for 2 days
+    await answerStore(t.db, () => t.st.now + 3 * 86_400_000).purge(newest);
     expect(t.rows("SELECT key FROM answers")).toHaveLength(1);
   });
 
@@ -245,5 +250,17 @@ describe("semantic cache (log-only)", () => {
     await u.run();
     await sleep(80);
     expect(u.rows("SELECT emb FROM answers")[0].emb).toBeNull();
+  });
+});
+
+describe("takeQuota under concurrency", () => {
+  const T0 = Date.UTC(2026, 10, 9, 12);
+  it("ten simultaneous asks with a cap of 3 let exactly 3 through", async () => {
+    const c = memoryCounter(() => T0);
+    const cfg = { perIpPerHour: 3, dailyCap: 1000, perMinute: 100 };
+    const r = await Promise.all(Array.from({ length: 10 }, () => takeQuota(c, "same", T0, cfg)));
+    expect(r.filter((x) => x === "ok")).toHaveLength(3);
+    const day = await Promise.all(Array.from({ length: 6 }, (_, i) => takeQuota(c, `v${i}`, T0, { perIpPerHour: 9, dailyCap: 4, perMinute: 100 })));
+    expect(day.filter((x) => x === "ok").length).toBeLessThanOrEqual(4);
   });
 });

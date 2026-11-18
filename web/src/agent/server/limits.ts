@@ -146,9 +146,10 @@ export async function takeQuota(counter: Counter, visitor: string, now: number, 
   try {
     if ((await counter.get(dayKey)) >= cfg.dailyCap) return "daily";
     if (burstLimited(visitor, now, cfg.perMinute)) return "limit";
-    if ((await counter.get(ipKey)) >= cfg.perIpPerHour) return "limit";
-    await counter.add(ipKey, 3700);
-    await counter.add(dayKey, 90_000);
+    // the reads above are only a cheap early answer; the real check is the number add() returns, so two requests that
+    // arrive together cannot both pass the last free slot (read-then-add race, review 2026-11-18)
+    if ((await counter.add(ipKey, 3700)) > cfg.perIpPerHour) return "limit";
+    if ((await counter.add(dayKey, 90_000)) > cfg.dailyCap) return "daily";
   } catch {
     // a counter that cannot be read must not take GEO down, nor lift the caps: count in memory instead
     if (retry) return takeQuota((fallback ??= memoryCounter()), visitor, now, cfg, false);

@@ -98,7 +98,7 @@ Gemini stays the default. To switch GEO to Claude, set these on the Pages projec
 | `GEO_PER_IP_PER_MIN` | 6 | short burst brake per visitor (memory of one isolate) |
 | `GEO_DAILY_CAP` | 300 | model calls for the whole site per UTC day, then "GEO je za danas iskoristio dnevni limit, pokušajte sutra." |
 
-Only questions that really reach Gemini count (fixed off-topic answers and cache hits do not). Visitors are counted by a hash of IP + day,
+Only questions that really reach Gemini count (fixed off-topic answers and cache hits do not). The counters are incremented first and the number `add()` returns is compared with the cap, so simultaneous requests cannot both take the last free slot. In the same spirit the exact-cache key keeps word order ("jabuka poslije kruške" is not "kruška poslije jabuke"); the page context is cut to `crop`, `municipality`, `score`, `factors` before it reaches the prompt or a shared cache. Visitors are counted by a hash of IP + day,
 never by the IP itself. Gemini's own 429 maps to the same daily state (per-day quota) or "zauzet" (per-minute rate).
 
 Where the counters live, best first:
@@ -122,10 +122,10 @@ Without the binding nothing changes. With it (`src/agent/server/answers.ts`, `li
   If D1 fails, `takeQuota` counts in the memory of the isolate instead; a D1 outage never lifts a cap.
 - **Answer archive** (exact L2 cache behind the Cache API): key = SHA-256 of `CACHE_VERSION | SOURCE_VERSION | section | crop | municipality | normalised question`;
   `SOURCE_VERSION` = the `built` date of `index.bin` plus a hash of the system prompts, so a new index or prompt makes every older row unreachable
-  (purged lazily, about 2% of misses). Only answers that passed `finish()` (`answer`, `general`) are stored, with a 30-day TTL. Fixed lines and
+  (purged lazily, about 2% of misses; rows of an older version are removed only once they are 2 days old, so a rollback or a parallel deploy keeps its archive). Only answers that passed `finish()` (`answer`, `general`) are stored, with a 30-day TTL. Fixed lines and
   `limit`/`down`/`busy` are never stored. Stored: the masked question, section, the answer. Never an IP, a visitor hash or the page context.
 - **Lock**: the request that misses both caches does `INSERT OR IGNORE INTO locks`; if it wins it calls the model, otherwise it polls the archive every
-  400 ms for at most 8 s and replays the answer (no model call, no quota). A lock older than 20 s is ignored; if the holder ends without an answer
+  400 ms for at most 40 s (`WAIT_MAX_MS`; the model alone needs about 11 s to the first token) and replays the answer (no model call, no quota). A lock older than 45 s (`LOCK_STALE_MS`, always above the wait) is ignored; if the holder ends without an answer
   (error, limit) the waiting request calls the model itself. Hits are labelled `fromCache` ("odgovor iz arhive").
 - **Semantic cache, log-only**: with the `AI` binding, each missed question's bge-m3 vector (the same 128-dimension projection as retrieval, int8, 128 bytes)
   is stored with its answer, and the closest archived question of the same section is compared (cosine scan of at most 2,000 rows). Anything at 0.80 or above goes to the
