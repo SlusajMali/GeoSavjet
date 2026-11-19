@@ -1,9 +1,11 @@
 import type { Zone } from "../data/suitability";
-import { CANNOT_SEE, confidenceText, factorRows, formatArea, formatDay, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
+import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, ECOCROP_NOTE, factorRows, formatArea, formatDay, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
 import { h } from "./dom";
+import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
+import { fetchData } from "../data/fetchData";
 
 export interface ZoneCardInput {
   weather?: Promise<Outlook | null>;
@@ -22,6 +24,10 @@ const head = (onClose: () => void, chip: HTMLElement) => {
 };
 
 const chip = (kind: "real" | "est" | "demo" | "plain", text: string) => h("span", { class: `chip ${kind}`, text });
+
+/** global ECOCROP ranges, no Montenegrin plantations to check them: said on every card of such a crop */
+const ecocropNote = (cropLabel: string) =>
+  ECOCROP_LABELS.has(cropLabel) ? [h("div", { class: "zl" }, chip("est", "FAO ECOCROP · NIJE VALIDIRANO"), h("p", { class: "fine", text: ECOCROP_NOTE }))] : [];
 
 const cannotSee = () => [
   h("h4", { text: "Šta satelit ne vidi" }),
@@ -45,6 +51,42 @@ export function weatherBlock(outlook: Promise<Outlook | null>): HTMLElement {
   return box;
 }
 
+let varietiesP: Promise<VarietyTable | null> | undefined;
+const loadVarieties = () =>
+  (varietiesP ??= fetchData(import.meta.env.BASE_URL + "data/varieties.json")
+    .then((r) => (r.ok ? (r.json() as Promise<VarietyTable>) : null))
+    .catch(() => null));
+
+const sourceLine = (t: VarietyTable, id: string, lead: string) => {
+  const s = t.sources[id];
+  const p = h("p", { class: "fine", text: `${lead}Izvor: ` });
+  p.append(s?.url ? h("a", { text: citation(s), attrs: { href: s.url, target: "_blank", rel: "noopener" } }) : citation(s));
+  return p;
+};
+
+/** "Sorte": sourced varieties for the crop; a chill verdict only where a source gives the need. Fills in when the table arrives. */
+export function varietyBlock(cropLabel: string, zone: Zone): HTMLElement {
+  // hidden until filled, so an empty heading never shows and a crop without varieties leaves no trace
+  const box = h("section", { class: "var", attrs: { hidden: "" } }, h("h4", { text: "Sorte" }));
+  void loadVarieties().then((t) => {
+    const crop = t && cropIdByLabel(t, cropLabel);
+    if (!t || !crop) return box.remove();
+    const cp = zone.values?.chill_cp_p10 ?? null;
+    const n = varietyNotes(t, crop, cp);
+    if (!n.chill.length && !n.recorded.length) return box.remove();
+    for (const l of n.chill) {
+      box.append(h("div", { class: "zl" }, chip("est", "PREPORUKA IZ IZVORA"), h("p", { class: "zl-t", text: chillText(l, cp!) }), sourceLine(t, l.source, "")));
+    }
+    for (const g of n.recorded) {
+      box.append(h("div", { class: "zl zl-osm" }, chip("real", "ZABILJEŽENO U CRNOJ GORI"), h("p", { class: "zl-t", text: g.names.join(", ") }),
+        sourceLine(t, g.source, `Gdje: ${g.where}. `)));
+    }
+    box.append(h("p", { class: "fine", text: VARIETY_NOTE }));
+    box.hidden = false;
+  });
+  return box;
+}
+
 /** The side card for a clicked zone: factor breakdown, confidence, what the satellite cannot see. */
 export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   const root = h("div", { class: "card-in" },
@@ -56,6 +98,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     root.append(h("p", { class: "fine", text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${i.pointScore}. Ocjena ${Math.round(i.meanScore)} je prosjek označenog područja, a područje nikad nije veće od 400 × 400 m.` }));
   }
 
+  root.append(...ecocropNote(i.cropLabel));
   if (i.zone) {
     const rows = h("div", { class: "fac" });
     for (const row of factorRows(i.zone.factor_means)) {
@@ -82,6 +125,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   } else {
     root.append(h("p", { text: "Ovo područje je premalo ili je daleko niže na listi, pa za njega nemamo detaljan raspis po faktorima." }));
   }
+  if (i.zone) root.append(varietyBlock(i.cropLabel, i.zone));
   if (i.weather) root.append(weatherBlock(i.weather));
   root.append(...cannotSee());
   return root;
@@ -102,6 +146,7 @@ export function pointCard(cropLabel: string, score: number | null, onClose: () =
     h("h3", { text: `${cropLabel}: ocjena ${score} od 100` }),
     h("p", { text: good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." }),
     h("p", { class: "fine", text: "Procjena iz satelitskih snimaka i digitalnog modela terena. Provjerite na terenu." }),
+    ...ecocropNote(cropLabel),
     ...(weather ? [weatherBlock(weather)] : []),
     ...cannotSee(),
   );

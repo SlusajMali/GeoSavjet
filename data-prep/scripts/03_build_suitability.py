@@ -79,7 +79,8 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
             score, factors = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
             score[~mask] = np.nan
             zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
-                               min_area_m2=cfg["min_zone_m2"], flags=flags, block_cells=block_cells)
+                               min_area_m2=cfg["min_zone_m2"], flags=flags, block_cells=block_cells,
+                               values={"chill_cp_p10": stack["chill_portions_p10"]})  # variety check in the popup
             outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha,
                                        zone_block_cells=block_cells)
             scores.append(score)

@@ -44,14 +44,17 @@ def label_blocks(good: np.ndarray, block_cells: int = 0) -> tuple[np.ndarray, in
 
 def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
                threshold: float = GOOD_THRESHOLD, cell_m: int = 20, min_area_m2: int = 0,
-               flags: dict[str, np.ndarray] | None = None, block_cells: int = 0) -> list[dict]:
+               flags: dict[str, np.ndarray] | None = None, block_cells: int = 0,
+               values: dict[str, np.ndarray] | None = None) -> list[dict]:
     """Connected cells (4-neighbour) inside `mask` with score >= threshold, best first.
 
     A cell is good when its score ROUNDED to a whole number (as written to the .bin file) reaches the threshold, so
     the browser finds exactly the same zones from the file. block_cells > 0 splits zones at block edges (label_blocks).
     Zones smaller than `min_area_m2` are left out (ids and ranks count only the zones that stay).
     `flags` (name -> boolean grid) adds, per zone, the share 0..1 of its cells where the flag is set, under that
-    name (e.g. tree_share: WorldCover tree cover; osm_plantation_share: inside an OSM orchard or vineyard)."""
+    name (e.g. tree_share: WorldCover tree cover; osm_plantation_share: inside an OSM orchard or vineyard).
+    `values` (name -> raw layer) adds the zone mean of each layer under "values", NaN cells left out (e.g. chill_cp_p10
+    for the variety check in the popup, web/src/explain/varieties.ts)."""
     good = mask & ~np.isnan(score) & (np.rint(np.nan_to_num(score, nan=-1.0)) >= threshold)
     labels, n = label_blocks(good, block_cells)
     if n == 0:
@@ -69,13 +72,18 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
     lon, lat = _TO_LONLAT.transform(xs, ys)
     boxes = ndimage.find_objects(labels)
 
-    fmeans = {}
-    for name, f in factors.items():
-        valid = (~np.isnan(f)).astype(float)
-        total = ndimage.sum(np.nan_to_num(f), labels, idx)
-        count = ndimage.sum(valid, labels, idx)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            fmeans[name] = np.where(count > 0, total / count, np.nan)
+    def means(grids: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+        out = {}
+        for name, f in grids.items():
+            valid = (~np.isnan(f)).astype(float)
+            total = ndimage.sum(np.nan_to_num(f), labels, idx)
+            count = ndimage.sum(valid, labels, idx)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                out[name] = np.where(count > 0, total / count, np.nan)
+        return out
+
+    fmeans = means(factors)
+    vmeans = means(values or {})
     fshares = {name: ndimage.sum(np.asarray(f, dtype=float), labels, idx) / cells for name, f in (flags or {}).items()}
 
     zones = []
@@ -99,6 +107,8 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
             "mean_n_clear": round(float(mean_clear[i]), 1),
             "factor_means": {k: (None if math.isnan(v[i]) else round(float(v[i]), 3)) for k, v in fmeans.items()},
             **{k: round(float(v[i]), 2) for k, v in fshares.items()},
+            **({"values": {k: (None if math.isnan(v[i]) else round(float(v[i]), 1)) for k, v in vmeans.items()}}
+               if values else {}),
         })
     zones.sort(key=lambda z: z["mean_score"] * z["area_m2"], reverse=True)
     for rank, z in enumerate(zones, 1):

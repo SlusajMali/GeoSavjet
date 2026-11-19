@@ -178,6 +178,9 @@
 .bar{display:block;height:5px;margin-top:6px;background:rgba(232,238,243,.16)}
 .bar i{display:block;height:100%}
 .wx{margin-top:6px}
+/* Sorte: appears when the small varieties table arrives; opacity only, so nothing moves */
+.var{transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
+@starting-style{.var{opacity:0}}
 .wx .wx-body{margin-top:10px}
 .wx .wx-body p+p{margin-top:5px}
 
