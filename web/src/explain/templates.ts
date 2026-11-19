@@ -69,8 +69,10 @@ export interface NoZonesInput {
   cropId: string;
   municipality: string;
   nearest: string | null;
-  /** km from this municipality's border to the closest suitable zone (nearest_zone_km), when the data has it */
+  /** km from this municipality's border to the centre of the closest suitable zone (nearest_zone_km) */
   nearestKm?: number | null;
+  /** true only when the data says no opština has a zone of this crop (no_zones_anywhere) */
+  noneAnywhere?: boolean;
 }
 
 function kmPhrase(km: number): string {
@@ -80,11 +82,12 @@ function kmPhrase(km: number): string {
 
 export function noZonesLine(i: NoZonesInput): string {
   const head = `U opštini ${i.municipality} nema područja pogodnih za ${cropAfterZa(i.cropId)}`;
-  if (!i.nearest) return `${head}, a nijedna opština nema pogodnih područja za ovu kulturu.`;
+  if (!i.nearest && i.noneAnywhere) return `${head}, a nijedna opština nema pogodnih područja za ovu kulturu.`;
+  if (!i.nearest) return `${head}. Najbližu opštinu sa pogodnim područjima nismo uspjeli odrediti.`;
   if (i.nearestKm == null) return `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`;
   return (
     `${head}. Najbliže pogodno područje je u opštini ${i.nearest}, ${kmPhrase(i.nearestKm)} od granice opštine ` +
-    `${i.municipality} (vazdušna udaljenost, ne po putu).`
+    `${i.municipality} do središta tog područja (vazdušna udaljenost, ne po putu).`
   );
 }
 
@@ -118,13 +121,18 @@ export interface FactorRow {
 }
 
 /** Point card text where the late-frost cap lowered the score (pct = late frost after 1 April, % of years 1991-2020). */
-export function frostCapText(pct: number, maxScore: number): string {
-  return `Kasni mraz poslije 1. aprila pogađa ovo mjesto u ${pct} % godina (prosjek 1991. do 2020.), pa je ocjena ograničena na ${maxScore}: u takvim godinama mraz može oštetiti cvijet.`;
+/** "1. aprila" or "15. aprila" for the configured late-frost window (late_frost_0401 / late_frost_0415). */
+export function frostDate(key: string): string {
+  return key === "late_frost_0415" ? "15. aprila" : "1. aprila";
+}
+
+export function frostCapText(pct: number, maxScore: number, key: string): string {
+  return `Kasni mraz poslije ${frostDate(key)} pogađa ovo mjesto u ${pct} % godina (prosjek 1991. do 2020.), pa je ocjena ograničena na ${maxScore}: u takvim godinama mraz može oštetiti cvijet.`;
 }
 
 /** Zone card line for a crop with a late-frost cap (pct = zone mean of late frost after 1 April, % of years). */
-export function frostZoneText(pct: number, minShare: number, maxScore: number): string {
-  return `Kasni mraz poslije 1. aprila: u oko ${Math.round(pct)} % godina. Gdje pogađa u ${Math.round(minShare * 100)} % godina ili više, ocjena je ograničena na ${maxScore}.`;
+export function frostZoneText(pct: number, minShare: number, maxScore: number, key: string): string {
+  return `Kasni mraz poslije ${frostDate(key)}: u oko ${Math.round(pct)} % godina. Gdje pogađa u ${Math.round(minShare * 100)} % godina ili više, ocjena je ograničena na ${maxScore}.`;
 }
 
 /** ECOCROP crops have no sourced slope limit; they reuse the provisional 0-15 / 0-25 degree range of the northern fruit. */

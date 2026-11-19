@@ -122,7 +122,7 @@ describe("noZonesLine", () => {
   it("gives the straight-line distance from the border to the nearest zone when the data has it", () => {
     expect(noZonesLine({ cropId: "breskva", municipality: "Bijelo Polje", nearest: "Kolašin", nearestKm: 23.4 })).toBe(
       "U opštini Bijelo Polje nema područja pogodnih za breskvu. Najbliže pogodno područje je u opštini Kolašin, " +
-        "oko 23 km od granice opštine Bijelo Polje (vazdušna udaljenost, ne po putu).",
+        "oko 23 km od granice opštine Bijelo Polje do središta tog područja (vazdušna udaljenost, ne po putu).",
     );
     expect(noZonesLine({ cropId: "maslina", municipality: "Cetinje", nearest: "Bar", nearestKm: 2.46 })).toContain(
       "oko 2,5 km od granice",
@@ -133,8 +133,14 @@ describe("noZonesLine", () => {
   });
 
   it("says no municipality has zones when there is no nearest", () => {
-    expect(noZonesLine({ cropId: "maslina", municipality: "Žabljak", nearest: null })).toBe(
+    expect(noZonesLine({ cropId: "maslina", municipality: "Žabljak", nearest: null, noneAnywhere: true })).toBe(
       "U opštini Žabljak nema područja pogodnih za maslinu, a nijedna opština nema pogodnih područja za ovu kulturu.",
+    );
+  });
+
+  it("does not claim that no opština has zones when the nearest one is only unknown", () => {
+    expect(noZonesLine({ cropId: "maslina", municipality: "Žabljak", nearest: null })).toBe(
+      "U opštini Žabljak nema područja pogodnih za maslinu. Najbližu opštinu sa pogodnim područjima nismo uspjeli odrediti.",
     );
   });
 });
@@ -152,11 +158,13 @@ describe("ECOCROP_LABELS", () => {
 
 describe("late-frost cap texts", () => {
   it("says why a point scores 50 and how often late frost hits", () => {
-    expect(frostCapText(62, 50)).toBe(
+    expect(frostCapText(62, 50, "late_frost_0401")).toBe(
       "Kasni mraz poslije 1. aprila pogađa ovo mjesto u 62 % godina (prosjek 1991. do 2020.), pa je ocjena ograničena na 50: u takvim godinama mraz može oštetiti cvijet.",
     );
-    expect(frostZoneText(23.4, 0.5, 50)).toBe(
+    expect(frostZoneText(23.4, 0.5, 50, "late_frost_0401")).toBe(
       "Kasni mraz poslije 1. aprila: u oko 23 % godina. Gdje pogađa u 50 % godina ili više, ocjena je ograničena na 50.",
     );
+    expect(frostCapText(55, 50, "late_frost_0415")).toContain("poslije 15. aprila pogađa ovo mjesto u 55 %");
+    expect(frostZoneText(40, 0.5, 50, "late_frost_0415")).toContain("poslije 15. aprila: u oko 40 %");
   });
 });

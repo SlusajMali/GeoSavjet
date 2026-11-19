@@ -49,6 +49,8 @@ export interface MunicipalityResult extends GridInfo {
   nearest_with_zones: string | null;
   /** km from the border of this municipality to the closest zone of at least 1 ha (straight line); null with zones */
   nearest_zone_km?: number | null;
+  /** true only when no opština has a zone of this crop (written with nearest_with_zones) */
+  no_zones_anywhere?: boolean;
   /** zones never cross the edge of a block of this many cells (0 or missing: no blocks, older files) */
   zone_block_cells?: number;
   zones: Zone[]; // best first, at most 1500

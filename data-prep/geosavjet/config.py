@@ -110,6 +110,8 @@ def load_config(path: Path | None = None) -> dict:
                                 or not 0 < cap.get("min_share", -1) <= 1 or not 0 <= cap.get("max_score", -1) < 100):
             raise ValueError(f"{crop_id}: late_frost_cap needs key late_frost_0401/0415, 0 < min_share <= 1, "
                              "0 <= max_score < 100")
+        if cap is not None and cap["key"] not in crop:
+            raise ValueError(f"{crop_id}: late_frost_cap key {cap['key']} must be the crop's own late-frost window")
     return cfg
 
 

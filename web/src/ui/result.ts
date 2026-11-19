@@ -72,7 +72,7 @@ export function createResultView(deps: Deps) {
 
   let result: MunicipalityResult | null = null;
   // late-frost cap of the crop (breskva since 2026-11-19) and where it lowered the score (% of years, 0 = not capped)
-  let frostCap: { min_share: number; max_score: number } | null = null;
+  let frostCap: { key: string; min_share: number; max_score: number } | null = null;
   let frostGrid: Uint8Array | null = null;
   let labels: Int32Array = new Int32Array(0);
   let stats: ZoneStats[] = [];
@@ -325,7 +325,7 @@ export function createResultView(deps: Deps) {
       selectedZone = null;
       const frostPct = cell && frostGrid && frostCap ? frostGrid[cell.row * result.width + cell.col] : 0;
       showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, weather,
-        frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score } : undefined));
+        frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined));
       void paint(0);
       flyToCard(e.lngLat);
     }
@@ -500,7 +500,7 @@ export function createResultView(deps: Deps) {
     } else if (best) {
       summary.textContent = summaryLine({ cropId, municipality, count: big.length, bestAreaM2: best.area_m2, bestScore: best.meanScore });
     } else {
-      summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null, nearestKm: result?.nearest_zone_km });
+      summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null, nearestKm: result?.nearest_zone_km, noneAnywhere: result?.no_zones_anywhere === true });
       if (nearestSlug) {
         nearestBtn.hidden = false;
         nearestBtn.textContent = `Pogledaj opštinu ${name(nearestSlug)}`;

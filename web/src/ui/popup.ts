@@ -16,7 +16,7 @@ export interface ZoneCardInput {
   /** score of the exact clicked cell (20 m), shown next to the area's mean; absent for a place picked from the list */
   pointScore?: number | null;
   /** the crop's late-frost cap, when it has one (breskva since 2026-11-19) */
-  frostCap?: { min_share: number; max_score: number };
+  frostCap?: { key: string; min_share: number; max_score: number };
 }
 
 const head = (onClose: () => void, chip: HTMLElement) => {
@@ -113,8 +113,8 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
       ));
     }
     root.append(rows);
-    const frostPct = i.zone.values?.late_frost_0401_pct;
-    if (i.frostCap && frostPct != null) root.append(h("p", { class: "fine", text: frostZoneText(frostPct, i.frostCap.min_share, i.frostCap.max_score) }));
+    const frostPct = i.frostCap ? i.zone.values?.[`${i.frostCap.key}_pct`] : null;
+    if (i.frostCap && frostPct != null) root.append(h("p", { class: "fine", text: frostZoneText(frostPct, i.frostCap.min_share, i.frostCap.max_score, i.frostCap.key) }));
     for (const label of zoneLabels(i.zone)) {
       root.append(h("div", { class: `zl zl-${label.kind}` },
         chip(label.kind === "osm" ? "real" : "est", label.kind === "osm" ? "OSM · STVARNI PODACI" : "PROVJERI NA TERENU"),
@@ -137,7 +137,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
 
 /** The side card for a point outside every zone (below the threshold, too small, sea, lake or outside the municipality). */
 export function pointCard(cropLabel: string, score: number | null, onClose: () => void, weather?: Promise<Outlook | null>,
-  frostCap?: { pct: number; max_score: number }): HTMLElement {
+  frostCap?: { pct: number; max_score: number; key: string }): HTMLElement {
   if (score === null) {
     return h("div", { class: "card-in" },
       head(onClose, chip("plain", "NEMA PROCJENE")),
@@ -150,7 +150,7 @@ export function pointCard(cropLabel: string, score: number | null, onClose: () =
     head(onClose, chip("est", good ? "OCJENA · PROCJENA" : "NIJE POGODNO · PROCJENA")),
     h("h3", { text: `${cropLabel}: ocjena ${score} od 100` }),
     h("p", { text: good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." }),
-    ...(frostCap ? [h("div", { class: "zl" }, chip("est", "KASNI MRAZ · OCJENA OGRANIČENA"), h("p", { class: "fine", text: frostCapText(frostCap.pct, frostCap.max_score) }))] : []),
+    ...(frostCap ? [h("div", { class: "zl" }, chip("est", "KASNI MRAZ · OCJENA OGRANIČENA"), h("p", { class: "fine", text: frostCapText(frostCap.pct, frostCap.max_score, frostCap.key) }))] : []),
     h("p", { class: "fine", text: "Procjena iz satelitskih snimaka i digitalnog modela terena. Provjerite na terenu." }),
     ...ecocropNote(cropLabel),
     ...(weather ? [weatherBlock(weather)] : []),

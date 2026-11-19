@@ -223,6 +223,19 @@ def test_late_frost_cap_is_not_applied_to_sljiva():
     assert s > 50
 
 
+def test_late_frost_cap_uses_the_crops_own_window(tmp_path):
+    import json
+    for cid, crop in CFG["crops"].items():
+        if "late_frost_cap" in crop:
+            assert crop["late_frost_cap"]["key"] in crop, cid
+    cfg = json.loads(open("data-prep/config/crops.json", encoding="utf-8").read())
+    cfg["crops"]["breskva"]["late_frost_cap"]["key"] = "late_frost_0415"
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError, match="own late-frost window"):
+        load_config(p)
+
+
 def test_hidden_crops_are_not_built():
     from geosavjet.config import visible_crops
     vis = visible_crops(CFG)
