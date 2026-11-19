@@ -33,3 +33,4 @@ Crop tile photos replaced 2026-11-19 (web/public/img/crop_*_plod.jpg, full list 
 |---|---|---|---|---|
 | crop_nar_plod.jpg | Pomegranate cut in half | Susan Slater | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pomegranate_cut_in_half.jpg |
 | crop_lijeska_plod.jpg | Hazelnuts (from France) | Vincent van Zeijst | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hazelnuts_(from_France).jpg |
+| crop_orah_plod.jpg | 4 walnut kernels | Andrei Suslov | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:4_walnut_kernels.jpg |
