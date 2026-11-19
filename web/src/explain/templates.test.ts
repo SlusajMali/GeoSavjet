@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   CANNOT_SEE,
+  scoreBand,
   confidenceText,
   ECOCROP_LABELS,
   frostCapText,
@@ -89,7 +90,7 @@ describe("summaryLine", () => {
 
   it("writes the line the user approved, for 3 zones", () => {
     expect(summaryLine({ ...base, count: 3 })).toBe(
-      "3 područja pogodna za vinovu lozu u opštini Bar. Najbolje: 12 ha, ocjena 84",
+      "3 područja pogodna za vinovu lozu u opštini Bar. Najbolje: 12 ha, dobro (70 do 85)",
     );
   });
 
@@ -166,5 +167,12 @@ describe("late-frost cap texts", () => {
     );
     expect(frostCapText(55, 50, "late_frost_0415")).toContain("poslije 15. aprila pogađa ovo mjesto u 55 %");
     expect(frostZoneText(40, 0.5, 50, "late_frost_0415")).toContain("poslije 15. aprila: u oko 40 %");
+  });
+});
+
+describe("scoreBand", () => {
+  it("maps scores to bands at the edges", () => {
+    expect([100, 85, 84.6, 70, 55, 54].map(scoreBand)).toEqual([
+      "vrlo dobro (85 do 100)", "vrlo dobro (85 do 100)", "vrlo dobro (85 do 100)", "dobro (70 do 85)", "srednje (55 do 70)", "slabo (ispod 55)"]);
   });
 });

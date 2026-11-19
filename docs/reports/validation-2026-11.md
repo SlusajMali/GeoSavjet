@@ -447,3 +447,20 @@ Reading:
 - Applied: breskva scores at most 50 where late frost after 1 April hits in at least 50 % of the years (`late_frost_cap` in `crops.json`; kajsija and trešnja carry the same cap for when they return). Not šljiva. In the rebuilt grids the cap lowered 407 ha of breskva cells (Kolašin 346 ha, Danilovgrad 61 ha, Podgorica 0.1 ha); Kolašin keeps 159 breskva zones, whose late frost is below 50 % (best zone 44.5 %). The browser shows the reason on a capped point ("KASNI MRAZ · OCJENA OGRANIČENA", from `breskva/<opština>.frost.bin.gz`) and the zone's late-frost share in the zone card.
 - AUC change from the cap: none at three decimals. Voće jug (526 polygons, full model) stays 0.715 [0.697, 0.731], area-weighted 0.725; vineyards, olive groves and northern orchards are untouched (no cap). The AUC did not move, so the capped cells hold no or almost no OSM orchard cells; this validation therefore cannot tell whether the cap is right, it only shows the cap does not cost accuracy. Published-grid check after the rebuild: 0 difference in all 22 opštine with plantations.
 - Hidden: trešnja, kajsija, orah, lijeska, smokva, nar and mandarina have `"status": "uskoro"`. Their profiles, sources and photos stay, but no data is built and the crop grid shows them as "uskoro". Reason: on global ECOCROP ranges alone lijeska came out good on 727 384 ha and kajsija on 563 544 ha (about half of the country), which is not credible. The late-frost table above was made while they were built and is kept as evidence.
+
+## Da li bendovi razdvajaju
+
+The app shows score bands, not exact scores. For each active crop group: share of OSM plantation cells (cells inside mapped plantation polygons) vs share of all candidate cells (background) per band, published model (`bands` in `crops.json`, from `20_validate_crops.py`). A band separates when plantation share is clearly above background share.
+
+| Group | Plantation polygons / cells | vrlo dobro (85+) plant / bg | dobro (70-85) | srednje (55-70) | slabo (<55) |
+|---|---|---|---|---|---|
+| Vinova loza | 34 / 51 339 | 1.7 % / 11.3 % | 47.4 % / 9.9 % | 48.8 % / 12.2 % | 2.2 % / 66.6 % |
+| Maslina | 63 / 8 567 | 73.9 % / 32.2 % | 6.0 % / 7.6 % | 1.8 % / 1.9 % | 18.3 % / 58.3 % |
+| Voće sjever | 313 / 2 169 | 67.5 % / 9.7 % | 8.3 % / 2.5 % | 6.0 % / 2.9 % | 18.3 % / 84.9 % |
+| Voće jug | 587 / 16 788 | 77.3 % / 30.2 % | 13.9 % / 8.1 % | 1.1 % / 2.5 % | 7.7 % / 59.2 % |
+| Jabuka | 1 / 3 | no evidence | | | |
+
+- Vinova loza: "slabo" separates well (2 % of vineyards vs 67 % of background), but "vrlo dobro" does not: real vineyards sit in "dobro" and "srednje", and the top band holds fewer vineyards than background. The app legend says so. Reason is probably that existing vineyards are on terrain the model scores lower, or that the model rewards sites where nobody has planted; not resolved.
+- Maslina, voće sjever, voće jug: "vrlo dobro" separates clearly (2.3x, 7x, 2.6x background); "slabo" holds few plantations. "dobro" and "srednje" are thin and do not separate much, so read them as "not the best, not bad".
+- Jabuka: one OSM polygon (3 cells), no validation possible.
+- Limits: OSM plantations are incomplete and exist where people already planted, so this is a plausibility check, not proof of yield.

@@ -61,7 +61,7 @@ export interface SummaryInput {
 export function summaryLine(i: SummaryInput): string {
   return (
     `${zonesPhrase(i.count)} za ${cropAfterZa(i.cropId)} u opštini ${i.municipality}. ` +
-    `Najbolje: ${formatArea(i.bestAreaM2)}, ocjena ${Math.round(i.bestScore)}`
+    `Najbolje: ${formatArea(i.bestAreaM2)}, ${scoreBand(i.bestScore)}`
   );
 }
 
@@ -110,6 +110,15 @@ const FACTORS: [key: string, label: string][] = [
   ["aspect", "Izloženost suncu"],
   ["ndvi", "Stanje vegetacije (satelit)"],
 ];
+
+/** Score band shown instead of an exact number: validation only separates bands, not single points. */
+export function scoreBand(score: number): string {
+  const s = Math.round(score);
+  return s >= 85 ? "vrlo dobro (85 do 100)" : s >= 70 ? "dobro (70 do 85)" : s >= 55 ? "srednje (55 do 70)" : "slabo (ispod 55)";
+}
+
+/** A factor at the top of its range reads "u rasponu"; only limiting factors keep a percentage. */
+export const IN_RANGE = 0.995;
 
 export type FactorLevel = "dobro" | "uslovno" | "slabo";
 

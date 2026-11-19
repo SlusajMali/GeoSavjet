@@ -958,6 +958,28 @@
      }
     }
    },
+   "bands": {
+    "n_plant_cells": 51339,
+    "n_polygons": 34,
+    "bands": {
+     "vrlo dobro": {
+      "plant_share": 0.017,
+      "bg_share": 0.113
+     },
+     "dobro": {
+      "plant_share": 0.474,
+      "bg_share": 0.099
+     },
+     "srednje": {
+      "plant_share": 0.488,
+      "bg_share": 0.122
+     },
+     "slabo": {
+      "plant_share": 0.022,
+      "bg_share": 0.666
+     }
+    }
+   },
    "cells_outside_domain": {
     "canyon": 0,
     "excluded": 716,
@@ -1594,6 +1616,28 @@
      }
     }
    },
+   "bands": {
+    "n_plant_cells": 8567,
+    "n_polygons": 63,
+    "bands": {
+     "vrlo dobro": {
+      "plant_share": 0.739,
+      "bg_share": 0.322
+     },
+     "dobro": {
+      "plant_share": 0.06,
+      "bg_share": 0.076
+     },
+     "srednje": {
+      "plant_share": 0.018,
+      "bg_share": 0.019
+     },
+     "slabo": {
+      "plant_share": 0.183,
+      "bg_share": 0.583
+     }
+    }
+   },
    "cells_outside_domain": {
     "canyon": 0,
     "excluded": 529,
@@ -2176,6 +2220,28 @@
         ]
        }
       }
+     }
+    }
+   },
+   "bands": {
+    "n_plant_cells": 2169,
+    "n_polygons": 313,
+    "bands": {
+     "vrlo dobro": {
+      "plant_share": 0.675,
+      "bg_share": 0.097
+     },
+     "dobro": {
+      "plant_share": 0.083,
+      "bg_share": 0.025
+     },
+     "srednje": {
+      "plant_share": 0.06,
+      "bg_share": 0.029
+     },
+     "slabo": {
+      "plant_share": 0.183,
+      "bg_share": 0.849
      }
     }
    },
@@ -3080,6 +3146,28 @@
      }
     }
    },
+   "bands": {
+    "n_plant_cells": 16788,
+    "n_polygons": 587,
+    "bands": {
+     "vrlo dobro": {
+      "plant_share": 0.773,
+      "bg_share": 0.302
+     },
+     "dobro": {
+      "plant_share": 0.139,
+      "bg_share": 0.081
+     },
+     "srednje": {
+      "plant_share": 0.011,
+      "bg_share": 0.025
+     },
+     "slabo": {
+      "plant_share": 0.077,
+      "bg_share": 0.592
+     }
+    }
+   },
    "cells_outside_domain": {
     "canyon": 8,
     "excluded": 795,
@@ -3619,6 +3707,28 @@
      }
     }
    },
+   "bands": {
+    "n_plant_cells": 3,
+    "n_polygons": 1,
+    "bands": {
+     "vrlo dobro": {
+      "plant_share": 0.0,
+      "bg_share": 0.051
+     },
+     "dobro": {
+      "plant_share": 0.0,
+      "bg_share": 0.005
+     },
+     "srednje": {
+      "plant_share": 0.0,
+      "bg_share": 0.006
+     },
+     "slabo": {
+      "plant_share": 1.0,
+      "bg_share": 0.938
+     }
+    }
+   },
    "cells_outside_domain": {
     "canyon": 0,
     "excluded": 0,
@@ -3823,7 +3933,7 @@
     "share_within_1": 1.0
    }
   },
-  "seconds": 832
+  "seconds": 937
  },
  "negative_check_over_1500m": {
   "maslina": {
