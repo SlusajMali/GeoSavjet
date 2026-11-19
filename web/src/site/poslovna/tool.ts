@@ -740,21 +740,6 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
   const collator = new Intl.Collator("bs");
   const munis = [...b.features].sort((x, y) => collator.compare(x.properties.name, y.properties.name));
   return `
-    <div class="pl-pan pl-intro" data-shape="intro">
-      <div class="pl-in">
-        <h1><span>A đe otvoriti</span> <span class="bl">svoj posao?</span></h1>
-        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokaže koja mjesta tamo najbolje odgovaraju.</p>
-        <fieldset class="pl-types"><legend class="sr">Vrsta posla</legend>
-          ${typeKeys.map((k) => `<label class="opt"><input type="radio" name="pl-type" value="${k}"><span>${cfg.business_types[k].label}</span></label>`).join("")}
-        </fieldset>
-        <div class="pl-pick">
-          <label class="sr" for="pl-muni">Opština</label>
-          <select id="pl-muni"><option value="">Cijela Crna Gora</option>${munis.map((f) => `<option value="${f.properties.slug}">${f.properties.name}</option>`).join("")}</select>
-          <button class="btn" id="pl-go" type="button">Izračunaj</button>
-        </div>
-      </div>
-    </div>
-
     <div class="pl-pan pl-mapp" data-shape="map" data-lenis-prevent>
       <div id="pl-map" class="pl-map" role="application" aria-label="Karta Crne Gore, kliknite da analizirate tačku"></div>
       <div class="pl-mtool">
@@ -774,12 +759,29 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
       <p id="pl-credit" class="pl-credit mono"></p>
     </div>
 
+    <div class="pl-col">
+    <div class="pl-pan pl-intro" data-shape="intro">
+      <div class="pl-in">
+        <h1><span>A đe otvoriti</span> <span class="bl">svoj posao?</span></h1>
+        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokaže koja mjesta tamo najbolje odgovaraju.</p>
+        <fieldset class="pl-types"><legend class="sr">Vrsta posla</legend>
+          ${typeKeys.map((k) => `<label class="opt"><input type="radio" name="pl-type" value="${k}"><span>${cfg.business_types[k].label}</span></label>`).join("")}
+        </fieldset>
+        <div class="pl-pick">
+          <label class="sr" for="pl-muni">Opština</label>
+          <select id="pl-muni"><option value="">Cijela Crna Gora</option>${munis.map((f) => `<option value="${f.properties.slug}">${f.properties.name}</option>`).join("")}</select>
+          <button class="btn" id="pl-go" type="button">Izračunaj</button>
+        </div>
+      </div>
+    </div>
+
     <div class="pl-pan pl-res" data-shape="results">
       <div class="pl-rl" data-lenis-prevent>
         <div class="pl-rh"><h2>Tri najbolja mjesta</h2><p id="pl-sum" class="pl-sum mono" role="status"></p></div>
         <div id="pl-top"></div>
         <a class="pl-more" href="#pl-tools">Slojevi, metod i pouzdanost ispod karte</a>
       </div>
+    </div>
     </div>`;
 }
 
