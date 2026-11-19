@@ -59,11 +59,13 @@ const rankIn = (arr: number[], v: number) => {
   return arr.length ? (bound(true) + bound(false)) / 2 / arr.length : 0;
 };
 const BLOCK = (name: string) => (["Podgorica", "Tuzi", "Zeta"].includes(name) ? "Podgorica+Tuzi+Zeta" : name);
-/** seeded generator, so the bootstrap interval is the same on every run */
-let seed = 20261119;
-const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-/** 95 % cluster-bootstrap interval of the pooled hit-rate difference a - b, resampling whole blocks (2000 draws) */
-function bootstrap(hits: Hit[], a: (h: Hit) => number, b: (h: Hit) => number): [number, number] {
+/** 95 % cluster-bootstrap interval of the pooled hit-rate difference a - b, resampling whole blocks (2000 draws).
+ *  Seeded from `label` (type and baseline), so an interval never depends on which types ran before it. */
+function bootstrap(hits: Hit[], a: (h: Hit) => number, b: (h: Hit) => number, label: string): [number, number] {
+  let seed = 20261119;
+  for (const ch of label) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+  if (seed <= 0) seed += 2147483646;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const blocks = new Map<string, [number, number, number]>();
   for (const h of hits) {
     const k = BLOCK(h.muni), r = blocks.get(k) ?? [0, 0, 0];
@@ -184,7 +186,7 @@ for (const [key, t] of Object.entries(cfg.business_types)) {
   const hit = rate((h) => h.model), res = rate((h) => h.res), bh = rate(bld), e2h = rate((h) => h.e2);
   const auc = mean((h) => h.model), resAuc = mean((h) => h.res), bAuc = mean(bld), e2Auc = mean((h) => h.e2);
   const bestBase = Math.max(res, bh);
-  const ciRes = bootstrap(hits, (h) => h.model, (h) => h.res), ciBld = bootstrap(hits, (h) => h.model, bld);
+  const ciRes = bootstrap(hits, (h) => h.model, (h) => h.res, `${key}|residents`), ciBld = bootstrap(hits, (h) => h.model, bld, `${key}|buildings`);
   const byGroup = Object.fromEntries(GROUPS.map((g) => {
     const sel = hits.filter((h) => groupOf(h.muni) === g);
     return [g, { n: sel.length, hit_rate_top20: round(rate((h) => h.model, sel)), baseline_hit_rate_top20: round(rate((h) => h.res, sel)), building_hit_rate_top20: round(rate(bld, sel)), ...(presence ? { e2sfca_hit_rate_top20: round(rate((h) => h.e2, sel)) } : {}) }];
@@ -226,7 +228,7 @@ for (const [key, t] of Object.entries(cfg.business_types)) {
 
 const built = new Date().toISOString().slice(0, 10);
 const method = "res-9 cells of all 25 opštine; hit = the cell of a real place (OpenStreetMap plus Montefarm) is in the top 20 % of the eligible cells of its opština (chance 20 %); baselines = the same cells ranked by residents within 1.6 km (modelled) and by mapped OSM buildings (better of 800 m and 1.6 km), and for presence types also by E2SFCA with the same competitors (residents minus competitors, leave-one-out); škola on res 8; mean percentile = AUC against a random eligible cell; E2SFCA and density types by leave-one-out, presence types (kafić, restoran, market) by leave-one-block-out (Podgorica, Tuzi and Zeta one block); mid-rank percentiles; 95 % intervals by cluster bootstrap over blocks (2000 draws); the completeness gate is off here";
-writeFileSync(new URL("validation.json", dir), JSON.stringify({ built, method, types }, null, 1));
+writeFileSync(new URL("validation.json", dir), JSON.stringify({ built, method, blocks: [...new Set(sets.map((x) => BLOCK(x.name)))].map((b) => sets.filter((x) => BLOCK(x.name) === b).map((x) => x.name)), types }, null, 1));
 writeFileSync(new URL("presence.json", dir), JSON.stringify({ built, features: PRESENCE_FEATURES, types: fits }, (_, v) => (typeof v === "number" ? round(v, 5) : v)));
 
 const report = `# Poslovna lokacija: validation against two baselines (${built})

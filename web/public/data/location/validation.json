@@ -1,6 +1,79 @@
 {
  "built": "2026-11-19",
  "method": "res-9 cells of all 25 opštine; hit = the cell of a real place (OpenStreetMap plus Montefarm) is in the top 20 % of the eligible cells of its opština (chance 20 %); baselines = the same cells ranked by residents within 1.6 km (modelled) and by mapped OSM buildings (better of 800 m and 1.6 km), and for presence types also by E2SFCA with the same competitors (residents minus competitors, leave-one-out); škola on res 8; mean percentile = AUC against a random eligible cell; E2SFCA and density types by leave-one-out, presence types (kafić, restoran, market) by leave-one-block-out (Podgorica, Tuzi and Zeta one block); mid-rank percentiles; 95 % intervals by cluster bootstrap over blocks (2000 draws); the completeness gate is off here",
+ "blocks": [
+  [
+   "Andrijevica"
+  ],
+  [
+   "Bar"
+  ],
+  [
+   "Berane"
+  ],
+  [
+   "Bijelo Polje"
+  ],
+  [
+   "Budva"
+  ],
+  [
+   "Cetinje"
+  ],
+  [
+   "Danilovgrad"
+  ],
+  [
+   "Gusinje"
+  ],
+  [
+   "Herceg Novi"
+  ],
+  [
+   "Kolašin"
+  ],
+  [
+   "Kotor"
+  ],
+  [
+   "Mojkovac"
+  ],
+  [
+   "Nikšić"
+  ],
+  [
+   "Petnjica"
+  ],
+  [
+   "Plav"
+  ],
+  [
+   "Pljevlja"
+  ],
+  [
+   "Plužine"
+  ],
+  [
+   "Podgorica",
+   "Tuzi",
+   "Zeta"
+  ],
+  [
+   "Rožaje"
+  ],
+  [
+   "Tivat"
+  ],
+  [
+   "Ulcinj"
+  ],
+  [
+   "Šavnik"
+  ],
+  [
+   "Žabljak"
+  ]
+ ],
  "types": {
   "kafic": {
    "label": "Kafić",
@@ -23,12 +96,12 @@
     "no_other_places_no_buildings": 0.66
    },
    "ci95_vs_residents": [
-    0.056,
+    0.055,
     0.133
    ],
    "ci95_vs_buildings": [
-    0.082,
-    0.395
+    0.084,
+    0.394
    ],
    "beats_baseline": true,
    "beats_building_baseline": true,
@@ -231,12 +304,12 @@
     "no_other_places_no_buildings": 0.55
    },
    "ci95_vs_residents": [
-    0.081,
-    0.191
+    0.079,
+    0.189
    ],
    "ci95_vs_buildings": [
-    0.086,
-    0.362
+    0.09,
+    0.357
    ],
    "beats_baseline": true,
    "beats_building_baseline": true,
@@ -433,12 +506,12 @@
    "baseline_mean_percentile_auc": 0.824,
    "building_mean_percentile_auc": 0.762,
    "ci95_vs_residents": [
-    -0.445,
-    0.048
+    -0.44,
+    0.051
    ],
    "ci95_vs_buildings": [
-    -0.29,
-    0.048
+    -0.291,
+    0.045
    ],
    "beats_baseline": false,
    "beats_building_baseline": false,
@@ -639,11 +712,11 @@
    },
    "ci95_vs_residents": [
     0.126,
-    0.224
+    0.229
    ],
    "ci95_vs_buildings": [
-    0.082,
-    0.241
+    0.081,
+    0.24
    ],
    "beats_baseline": true,
    "beats_building_baseline": true,
@@ -840,15 +913,15 @@
    "baseline_mean_percentile_auc": 0.649,
    "building_mean_percentile_auc": 0.622,
    "ci95_vs_residents": [
-    -0.079,
-    0.173
+    -0.083,
+    0.176
    ],
    "ci95_vs_buildings": [
-    0.009,
+    0,
     0.167
    ],
    "beats_baseline": false,
-   "beats_building_baseline": true,
+   "beats_building_baseline": false,
    "groups_won": 2,
    "status": "demo",
    "by_group": {
@@ -1040,11 +1113,11 @@
    "building_mean_percentile_auc": 0.363,
    "ci95_vs_residents": [
     -0.007,
-    0.05
+    0.051
    ],
    "ci95_vs_buildings": [
     0.009,
-    0.116
+    0.111
    ],
    "beats_baseline": false,
    "beats_building_baseline": true,

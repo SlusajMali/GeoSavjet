@@ -33,7 +33,8 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return p;
 }
 
-export interface Validation { built: string; types: Record<string, Record<string, unknown>> }
+/** `blocks`: opštine held out together in the presence cross-validation (validation.json) */
+export interface Validation { built: string; blocks?: string[][]; types: Record<string, Record<string, unknown>> }
 
 /** Official supply lists (supply.json); the page still works without them, with OSM only and the ranking gate off. */
 export const loadSupply = () => once("supply", () => getJson<Supply>("supply.json").catch(() => null));
