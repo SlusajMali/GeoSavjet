@@ -12,6 +12,8 @@
 <meta name="description" content="Kako GeoSavjet računa: ocjena pogodnosti za kulture, poslovna lokacija, solarni potencijal, satelitsko praćenje vode i izvori za ekološku priču, uz granice svake procjene.">
 <meta property="og:title" content="Način računanja, GeoSavjet"><meta property="og:type" content="website"><meta property="og:description" content="Kako GeoSavjet računa: ocjena pogodnosti za kulture, poslovna lokacija, solarni potencijal, satelitsko praćenje vode i izvori za ekološku priču, uz granice svake procjene.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- type roles stated in the page itself (same values as src/site/racun.css), so the size steps hold before the script's CSS arrives -->
+<style>.rc h1{font-size:clamp(40px,5.2vw,84px)}.rc h2{font-size:clamp(30px,3.3vw,48px)}.rc h3{font-size:22px}.rc p,.rc li,.rc dd{font-size:17px}</style>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 </head>
 <body class="racun">
@@ -90,7 +92,7 @@
           </dl>
         </div>
         <p>Za svaku kulturu imamo dva raspona: idealni, u kojem faktor dobija punih 1, i prihvatljivi, širi od njega. Između granice idealnog i granice prihvatljivog ocjena pada pravolinijski do nule, a izvan prihvatljivog je 0. Na grafikonu to izgleda kao trapez.</p>
-        <div class="rc-pan" style="margin-top:22px" role="group" aria-label="Funkcija trapeza">
+        <div class="rc-pan gap-top" role="group" aria-label="Funkcija trapeza">
           <div class="m pw">
             <span><var>f</var>(<var>x</var>)<span class="op">=</span></span><span class="br" aria-hidden="true"></span>
             <table>
@@ -100,7 +102,7 @@
               <tr><td>0</td><td>u svim ostalim slučajevima</td></tr>
             </table>
           </div>
-          <p class="note" style="margin-top:16px">[<var>a</var>, <var>b</var>] je idealni raspon, [<var>a</var><sub>0</sub>, <var>b</var><sub>0</sub>] prihvatljivi.</p>
+          <p class="note pan-note">[<var>a</var>, <var>b</var>] je idealni raspon, [<var>a</var><sub>0</sub>, <var>b</var><sub>0</sub>] prihvatljivi.</p>
         </div>
       </div>
       <div>
@@ -156,9 +158,9 @@
     </div>
 
     <div class="rc-blk wide">
-      <div class="rc-txt" style="max-width:none">
+      <div class="rc-txt full">
         <h2 id="rasponi">Težine i rasponi po kulturi</h2>
-        <p style="max-width:62ch;margin-top:18px">U svakoj ćeliji tabele gornji broj je idealni raspon, a donji, sivi, prihvatljivi. Ovo su privremene težine, čeka potvrdu agronoma, i sve stoje u jednom fajlu koji agronom može da ispravi.</p>
+        <p class="intro">U svakoj ćeliji tabele gornji broj je idealni raspon, a donji, sivi, prihvatljivi. Ovo su privremene težine, čeka potvrdu agronoma, i sve stoje u jednom fajlu koji agronom može da ispravi.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Rasponi po kulturi, tabela se pomjera vodoravno">
         <table class="rt ranges">
@@ -186,7 +188,7 @@
           <div class="m"><var>M</var> = min(1; 1; 1; 0,766) = 0,766</div>
           <div class="m"><var>O</var> = 100 · 0,879 · 0,766 = <span class="res">67,3</span></div>
         </div>
-        <p style="margin-top:18px">U karti stoji 67. Najviše je koštaju toplina sezone od 21,7 °C, malo iznad idealnog raspona za lozu, i padavine od 1554 mm godišnje. Zimsko hlađenje za lozu nema raspon, pa se njegova težina ne broji (zato 0,97 u nazivniku). Do 18. 11. 2026., sa normalama 1960. do 1990., ista ćelija je imala 78.</p>
+        <p class="after">U karti stoji 67. Najviše je koštaju toplina sezone od 21,7 °C, malo iznad idealnog raspona za lozu, i padavine od 1554 mm godišnje. Zimsko hlađenje za lozu nema raspon, pa se njegova težina ne broji (zato 0,97 u nazivniku). Do 18. 11. 2026., sa normalama 1960. do 1990., ista ćelija je imala 78.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Faktori ćelije iz primjera">
         <table class="rt">
@@ -213,9 +215,9 @@
     </div>
 
     <div class="rc-blk wide">
-      <div class="rc-txt" style="max-width:none">
+      <div class="rc-txt full">
         <h2 id="izvori">Odakle su podaci</h2>
-        <p style="max-width:62ch;margin-top:18px">Sve je obrađeno unaprijed, Python skriptama na mreži od 20 m u projekciji EPSG:32634, a sajt samo čita gotove fajlove. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
+        <p class="intro">Sve je obrađeno unaprijed, Python skriptama na mreži od 20 m u projekciji EPSG:32634, a sajt samo čita gotove fajlove. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Izvori podataka, tabela se pomjera vodoravno">
         <table class="rt sources">
@@ -366,7 +368,7 @@
         <div class="calc">
           <div class="m">rang = udio naseljenih ćelija opštine s nižim <var>N</var> · 100</div>
         </div>
-        <p class="note" style="margin-top:18px">Pojasevi na karti: 90 i više je 10 % najboljih, od 60 do 89 sljedećih 30 %, ispod 60 ostalo.</p>
+        <p class="note after">Pojasevi na karti: 90 i više je 10 % najboljih, od 60 do 89 sljedećih 30 %, ispod 60 ostalo.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Potpunost OpenStreetMap-a">
         <table class="rt">
@@ -406,9 +408,9 @@
     </div>
 
     <div class="rc-blk wide">
-      <div class="rc-txt" style="max-width:none">
+      <div class="rc-txt full">
         <h2 id="pl-izvori">Odakle su podaci</h2>
-        <p style="max-width:62ch;margin-top:18px">Sve je pripremljeno unaprijed, a računanje za izabranu opštinu radi sam pregledač nad gotovim fajlovima. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
+        <p class="intro">Sve je pripremljeno unaprijed, a računanje za izabranu opštinu radi sam pregledač nad gotovim fajlovima. Spisak licenci je i na stranici <a href="/uslovi.html">Uslovi</a>.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Izvori podataka, tabela se pomjera vodoravno">
         <table class="rt sources">
@@ -585,9 +587,9 @@
     </div>
 
     <div class="rc-blk wide">
-      <div class="rc-txt" style="max-width:none">
+      <div class="rc-txt full">
         <h2 id="sp-izvori">Odakle su podaci</h2>
-        <p style="max-width:62ch;margin-top:18px">Proizvodnja je izračunata unaprijed, Python skriptama, a sajt čita gotove fajlove. Za kliknutu tačku stranica pita i PVGIS uživo, da možete uporediti. Spisak licenci je na stranici <a href="/uslovi.html">Uslovi</a>.</p>
+        <p class="intro">Proizvodnja je izračunata unaprijed, Python skriptama, a sajt čita gotove fajlove. Za kliknutu tačku stranica pita i PVGIS uživo, da možete uporediti. Spisak licenci je na stranici <a href="/uslovi.html">Uslovi</a>.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Izvori podataka, tabela se pomjera vodoravno">
         <table class="rt sources">
@@ -687,7 +689,7 @@
         <div class="calc">
           <div class="m"><var>z</var> = (<var>x</var> − medijan) / (1,4826 · MAD)</div>
         </div>
-        <p style="margin-top:18px">Od 1 je više ili manje nego obično, od 2 je znatno. Razlika mora biti i dovoljno velika da ne bude šum satelita, bar 5 % medijana za površinu, 0,03 za NDCI i 0,005 za crvenu refleksiju. Trend kroz godine računa se Mann-Kendall testom, tek uz bar 4 godine podataka.</p>
+        <p class="after">Od 1 je više ili manje nego obično, od 2 je znatno. Razlika mora biti i dovoljno velika da ne bude šum satelita, bar 5 % medijana za površinu, 0,03 za NDCI i 0,005 za crvenu refleksiju. Trend kroz godine računa se Mann-Kendall testom, tek uz bar 4 godine podataka.</p>
         <p class="note">MAD je medijan apsolutnih odstupanja od medijana. Za površinu voda manjih od 1 km² alat ne javlja odstupanja.</p>
       </div>
     </div>
@@ -712,9 +714,9 @@
     </div>
 
     <div class="rc-blk wide">
-      <div class="rc-txt" style="max-width:none">
+      <div class="rc-txt full">
         <h2 id="vd-blokovi">Tri odvojena bloka za svaku vodu</h2>
-        <p style="max-width:62ch;margin-top:18px">Svaki blok ima svoj datum, izvor i link, službene ocjene se prepisuju doslovno, a voda za koju nismo našli laboratorijska mjerenja to i kaže. Podatke Morskog dobra i ZHMS prikazujemo uz njihovu saglasnost.</p>
+        <p class="intro">Svaki blok ima svoj datum, izvor i link, službene ocjene se prepisuju doslovno, a voda za koju nismo našli laboratorijska mjerenja to i kaže. Podatke Morskog dobra i ZHMS prikazujemo uz njihovu saglasnost.</p>
       </div>
       <div class="tw" tabindex="0" role="region" aria-label="Tri bloka podataka, tabela se pomjera vodoravno">
         <table class="rt sources">
@@ -761,7 +763,7 @@
           <li>Zatim evropske agencije, kao Evropska agencija za životnu sredinu i njen pregled Europe's environment 2025 za Crnu Goru.</li>
           <li>Na kraju naši izračuni iz otvorenih podataka, na primjer udio njiva od oko 1,3 % koji satelit nalazi na ESA WorldCover karti ili vrijednosti Skadarskog jezera iz modula za vodu od oktobra 2023., uvijek označeni kao naši, s opisom kako su dobijeni.</li>
         </ol>
-        <p style="margin-top:18px">Za svaki izvor zapišemo datum kad smo ga pročitali, a rečenica koju ne možemo potkrijepiti brojkom piše se kao naše zapažanje, bez brojke.</p>
+        <p class="after">Za svaki izvor zapišemo datum kad smo ga pročitali, a rečenica koju ne možemo potkrijepiti brojkom piše se kao naše zapažanje, bez brojke.</p>
       </div>
       <div class="rc-txt">
         <h2 id="ek-oznake">Tri oznake uz brojke</h2>
