@@ -390,3 +390,5 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .limits .chip.sm,.annual .chip.sm,.ann-lab .chip{white-space:normal}
 /* short desktop windows: the fixed "Pitaj GEO" launcher (bottom left) would sit over the legend and the imagery credit, so both start right of it */
 @media (min-width:1001px) and (max-height:760px){.legend,.attr{left:150px}}
+/* solid night behind map and status panel, so the animated fluid never shows through the slanted gap between them (desktop only) */
+@media (min-width:1001px){.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sh) - var(--g));background:#02070A}}
