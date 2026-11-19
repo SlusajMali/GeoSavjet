@@ -109,14 +109,14 @@ p,li,dd{text-wrap:pretty}
 @media (width <= 900px){
   .top .r1{padding:0 16px}.top .opts{padding:0 2px;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}.top .opts::-webkit-scrollbar{display:none}.opts a{font-size:15px}.cue{right:16px}
 }
-.lr{display:grid;gap:clamp(32px,6vh,64px)}
-.lr>.lr-b{width:min(100%,64ch);opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
-.lr>.lr-b:nth-child(odd){justify-self:start}
-.lr>.lr-b:nth-child(even){justify-self:end}
-.lr>.lr-b.in{opacity:1;transform:none}
-.lr>.lr-w{width:100%}
-@media (width <= 900px){.lr>.lr-b{width:auto;justify-self:stretch}}
-@media (prefers-reduced-motion:reduce){.lr>.lr-b{opacity:1;transform:none;transition:none}}
+.walk{display:grid;gap:clamp(32px,6vh,64px)}
+.walk>.walk-b{width:min(100%,64ch);opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.walk>.walk-b:nth-child(odd){justify-self:start}
+.walk>.walk-b:nth-child(even){justify-self:end}
+.walk>.walk-b.in{opacity:1;transform:none}
+.walk>.walk-w{width:100%}
+@media (width <= 900px){.walk>.walk-b{width:auto;justify-self:stretch}}
+@media (prefers-reduced-motion:reduce){.walk>.walk-b{opacity:1;transform:none;transition:none}}
 @media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}.cue svg{animation:none}}
 
 /* section changes: the band and the sky stay put, only the content crossfades (Chromium; other browsers just load the page) */
