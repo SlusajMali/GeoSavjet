@@ -35,7 +35,7 @@
   <section class="rc-s" id="s-poljoprivreda" data-seg="poljoprivreda" aria-labelledby="h-poljoprivreda">
   <div class="rc-head" data-io>
     <h1 id="h-poljoprivreda"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">ocjenu pogodnosti</span></span></h1>
-    <p class="lead fade" style="--d:220ms">Svaka ćelija od 20 puta 20 metara u Crnoj Gori dobije ocjenu od 0 do 100 za svaku kulturu, i ta ocjena je obična formula nad stvarnim podacima, bez vještačke inteligencije i bez skrivenih koraka, pa je ovdje cijela, sa težinama, granicama i jednim primjerom izračunatim do kraja.</p>
+    <p class="lead fade" style="--d:220ms">Iza svake ocjene na karti stoji račun koji možete ponoviti sami. Svaki komad zemlje od 20 puta 20 metara u Crnoj Gori dobije broj od 0 do 100 za svaku kulturu, iz obične formule nad stvarnim podacima, bez vještačke inteligencije, pa je ovdje cijela, prvo običnim riječima, a onda sa svakom težinom, granicom i jednim primjerom izračunatim do kraja.</p>
   </div>
   <nav class="rc-toc" aria-label="Na ovoj stranici">
     <p>Na ovoj stranici</p>
@@ -45,6 +45,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="formula">Formula ocjene</h2>
+        <div class="rc-plain">
+          <p class="say">Ocjena odgovara na dva pitanja: koliko ovo mjesto liči na ono što kultura voli, i ima li ovdje nešto što je sasvim sprečava.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Do deset osobina mjesta, od visine i nagiba do kiše, mraza i zemljišta, svaka već pretvorena u broj od 0 do 1.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Jedan broj od 0 do 100. Od 60 naviše mjesto je pogodno.</dd></div>
+            <div><dt>Poređenje</dt><dd>Prosjek i lanac zajedno. Prosjek kaže koliko je mjesto dobro u cjelini, a lanac drži onoliko koliko njegova najslabija karika, pa ni odličan prosjek ne spašava maslinu kojoj je zima prehladna.</dd></div>
+            <div><dt>Primjer</dt><dd>Njiva kod Podgorice, vinova loza: prosjek osobina je 0,879, a najslabija karika 0,766, jer je ljeto malo pretoplo za lozu.<span class="ar">100 · 0,879 · 0,766 = 67, pogodno</span></dd></div>
+          </dl>
+        </div>
         <p>Ocjena ima dva dijela. Prvi je težinski prosjek do deset faktora, đe svaki faktor već ima vrijednost od 0 do 1, a težina kaže koliko nam je taj faktor važan. Drugi dio su ograničavajući faktori, i oni ne ulaze u prosjek, nego ga množe, pa najslabiji od njih određuje plafon.</p>
         <p>Zato prestrma padina, previsok teren ili prehladna zima ne mogu da se "isprave" lijepim vrijednostima drugdje. Ako je jedan ograničavajući faktor 0, ocjena je 0, ma kako dobro izgledalo sve ostalo.</p>
         <p class="note">Visina i nagib su i u prosjeku i među ograničavajućim faktorima, kao u kodu. Ako neki faktor za ćeliju nema podatak, izostavlja se, a njegova težina se ne broji u nazivniku.</p>
@@ -71,6 +80,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="trapez">Kako vrijednost postaje broj od 0 do 1</h2>
+        <div class="rc-plain">
+          <p class="say">Svaka osobina mjesta ima svoju zonu udobnosti za kulturu. Unutar nje dobija punu ocjenu, a što je dalje izvan nje, to manje, dok ne padne na nulu.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Jedna izmjerena vrijednost, na primjer godišnja kiša u milimetrima, i dva raspona za tu kulturu: idealni i prihvatljivi.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Broj od 0 do 1 za tu osobinu.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao voda za kupanje: od 22 do 26 °C je taman, na 20 °C se još ulazi, a na 15 °C rijetko ko. Između „taman” i „ne ulazim” ocjena pada ravnomjerno, bez skokova.</dd></div>
+            <div><dt>Primjer</dt><dd>Vinova loza voli 400 do 1200 mm kiše godišnje, a podnosi do 2000 mm. Ćelija iz primjera ima 1554 mm, pa je od 800 mm prostora između 1200 i 2000 potrošila 354.<span class="ar">(2000 − 1554) / (2000 − 1200) = 0,56</span></dd></div>
+          </dl>
+        </div>
         <p>Za svaku kulturu imamo dva raspona: idealni, u kojem faktor dobija punih 1, i prihvatljivi, širi od njega. Između granice idealnog i granice prihvatljivog ocjena pada pravolinijski do nule, a izvan prihvatljivog je 0. Na grafikonu to izgleda kao trapez.</p>
         <div class="rc-pan" style="margin-top:22px" role="group" aria-label="Funkcija trapeza">
           <div class="m pw">
@@ -88,7 +106,7 @@
       <div>
         <svg class="trap" viewBox="0 0 360 200" role="img" aria-labelledby="trap-t trap-d">
           <title id="trap-t">Godišnje padavine za vinovu lozu, vrijednost faktora</title>
-          <desc id="trap-d">Faktor je 1 između 400 i 1200 mm, pada do 0 na 300 i na 2000 mm. Ćelija iz primjera ima 1628 mm i dobija 0,46.</desc>
+          <desc id="trap-d">Faktor je 1 između 400 i 1200 mm, pada do 0 na 300 i na 2000 mm. Ćelija iz primjera ima 1554 mm i dobija 0,56.</desc>
           <rect x="94" y="34" width="100" height="130" fill="#0297DE" fill-opacity=".16"/>
           <line x1="44" y1="164" x2="344" y2="164" stroke="#B9C6CF" stroke-opacity=".5" stroke-width="1"/>
           <line x1="44" y1="34" x2="344" y2="34" stroke="#B9C6CF" stroke-opacity=".18" stroke-width="1"/>
@@ -96,15 +114,15 @@
           <text x="36" y="168" text-anchor="end">0</text>
           <text x="144" y="24" text-anchor="middle" class="lbl">idealno</text>
           <polyline points="44,164 81.5,164 94,34 194,34 294,164 344,164" fill="none" stroke="#0297DE" stroke-width="2.5" stroke-linejoin="round"/>
-          <line x1="247.5" y1="103.6" x2="247.5" y2="164" stroke="#FC734D" stroke-width="1.5" stroke-dasharray="3 4"/>
-          <circle cx="247.5" cy="103.6" r="6" fill="#FC734D" stroke="#02070A" stroke-width="2"><title>1628 mm, f = 0,46</title></circle>
-          <text x="238" y="132" text-anchor="end" class="lbl">1628 mm, f = 0,46</text>
+          <line x1="238.3" y1="91.5" x2="238.3" y2="164" stroke="#FC734D" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <circle cx="238.3" cy="91.5" r="6" fill="#FC734D" stroke="#02070A" stroke-width="2"><title>1554 mm, f = 0,56</title></circle>
+          <text x="229" y="132" text-anchor="end" class="lbl">1554 mm, f = 0,56</text>
           <text x="94" y="184" text-anchor="middle">400</text>
           <text x="194" y="184" text-anchor="middle">1200</text>
           <text x="294" y="184" text-anchor="middle">2000</text>
           <text x="344" y="184" text-anchor="end">mm</text>
         </svg>
-        <p class="cap">Godišnje padavine i vinova loza: idealno 400 do 1200 mm, prihvatljivo 300 do 2000 mm. Ćelija iz primjera ispod ima 1628 mm, pa je faktor (2000 − 1628) / (2000 − 1200) = 0,46.</p>
+        <p class="cap">Godišnje padavine i vinova loza: idealno 400 do 1200 mm, prihvatljivo 300 do 2000 mm. Ćelija iz primjera ispod ima 1554 mm, pa je faktor (2000 − 1554) / (2000 − 1200) = 0,56.</p>
       </div>
     </div>
 
@@ -112,10 +130,10 @@
       <div class="rc-txt">
         <h2 id="faktori">Faktori koji nemaju raspon</h2>
         <ul>
-          <li><strong>NDVI</strong> (koliko je zemlja zelena ljeti): <span class="m" style="font-size:1em"><var>f</var> = (NDVI − 0,2) / 0,4</span>, ograničeno na 0 do 1, pa je sve ispod 0,2 nula, a sve iznad 0,6 puna jedinica.</li>
-          <li><strong>Strana svijeta</strong>, samo za vinovu lozu, maslinu i breskvu: <span class="m" style="font-size:1em"><var>f</var> = (1 − <var>n</var>) / 2</span>, đe je <var>n</var> sjevernost padine, od −1 (padina gleda na jug) do 1 (gleda na sjever). Na nagibu manjem od 2° strana svijeta ne znači ništa, pa je <var>f</var> = 0,5. Za voćke sa sjevera ovaj faktor se ne računa, pa se ni njegova težina ne broji u nazivniku.</li>
+          <li><strong>NDVI</strong> (koliko je zemlja zelena ljeti), jednostavno rečeno: što zelenije, to bolje, jer tu biljke već rastu. <span class="m" style="font-size:1em"><var>f</var> = (NDVI − 0,2) / 0,4</span>, ograničeno na 0 do 1, pa je sve ispod 0,2 nula, a sve iznad 0,6 puna jedinica. Ćelija iz primjera ima NDVI 0,471:<span class="ar">(0,471 − 0,2) / 0,4 = 0,68</span></li>
+          <li><strong>Strana svijeta</strong>, samo za vinovu lozu, maslinu i breskvu, jer padina okrenuta jugu dobije najviše sunca: <span class="m" style="font-size:1em"><var>f</var> = (1 − <var>n</var>) / 2</span>, đe je <var>n</var> sjevernost padine, od −1 (padina gleda na jug) do 1 (gleda na sjever). Na nagibu manjem od 2° strana svijeta ne znači ništa, pa je <var>f</var> = 0,5. Za voćke sa sjevera ovaj faktor se ne računa, pa se ni njegova težina ne broji u nazivniku. Ćelija iz primjera ima <var>n</var> = −0,60, padinu više okrenutu jugu:<span class="ar">(1 + 0,60) / 2 = 0,80</span></li>
           <li><strong>Pokrivač zemljišta više nije faktor</strong> (odluka od 10. 11. 2026.). Do tada je drveće vrijedilo 0,35 i obaralo cijelu ocjenu, a provjera na maslinjacima iz OpenStreetMap-a je pokazala da satelit 92 % njihovih ćelija vidi kao drveće. Sa satelita se zasad drveća ne razlikuje od šume, pa pokrivač više ne obara ocjenu, nego ga samo označimo: kad je bar 30 % zone pod drvećem po ESA WorldCover-u, na zoni piše "Provjeri na terenu: satelit ovdje vidi drveće (šumu ili postojeći zasad)", a kad zona dira voćnjak, maslinjak ili vinograd ucrtan u OpenStreetMap, piše "Postojeći zasad (OSM, stvarni podaci)". Nijedna od te dvije oznake ne mijenja broj.</li>
-          <li><strong>Temperatura</strong> dolazi iz ERA5-Land mreže od oko 11 km, pa je spuštamo na visinu same ćelije: <span class="m" style="font-size:1em"><var>T</var> = <var>T</var><sub>ERA5</sub> − 0,0065 · (<var>h</var> − <var>h̄</var><sub>ERA5</sub>)</span>, to jest 6,5 °C manje na svakih 1000 m iznad prosječne visine okolnog kvadrata. Kiša iz te mreže je previše razmazana preko planina, pa padavine uzimamo iz WorldClim mreže od 1 km i množimo ih promjenom koju ERA5-Land pokazuje od 1961. do 1990. prema 1991. do 2020., u prosjeku oko 2 % manje. Mraz, hlađenje i toplotnu sumu ne možemo samo pomjeriti, pa ih računamo za 13 visina, od 1500 m niže do 1500 m više od kvadrata, i ćelija uzme vrijednost svoje visine.</li>
+          <li><strong>Temperatura</strong>: što više, to hladnije, oko 0,65 °C na svakih 100 m, i to svako zna ko je ljeti iz Podgorice krenuo ka Žabljaku. Podaci dolaze iz ERA5-Land mreže od oko 11 km, pa ih spuštamo na visinu same ćelije: <span class="m" style="font-size:1em"><var>T</var> = <var>T</var><sub>ERA5</sub> − 0,0065 · (<var>h</var> − <var>h̄</var><sub>ERA5</sub>)</span>, to jest 6,5 °C manje na svakih 1000 m iznad prosječne visine okolnog kvadrata. Kiša iz te mreže je previše razmazana preko planina, pa padavine uzimamo iz WorldClim mreže od 1 km i množimo ih promjenom koju ERA5-Land pokazuje od 1961. do 1990. prema 1991. do 2020., u prosjeku oko 2 % manje. Mraz, hlađenje i toplotnu sumu ne možemo samo pomjeriti, pa ih računamo za 13 visina, od 1500 m niže do 1500 m više od kvadrata, i ćelija uzme vrijednost svoje visine.</li>
           <li><strong>Kasni mraz</strong>: udio godina od 1991. do 2020. u kojima je noću bilo −2 °C ili hladnije poslije 15. aprila (za šljivu i breskvu, koje cvjetaju ranije, poslije 1. aprila), do kraja juna. Idealno je najviše 1 godina od 10, a faktor pada do nule na 5 godina od 10. U udolinama đe se noću skuplja hladan vazduh čitamo mraz do 3 °C hladnije, jer mreža od 11 km te udoline ne vidi. Maslina ovaj faktor nema.</li>
           <li><strong>Zimsko hlađenje</strong>: koliko hladnih sati drvo dobije od 1. novembra do kraja februara, u jedinicama Chill Portions po Dynamic modelu, i to u 9 od 10 zima. Donje granice imaju samo kulture za koje smo našli izvor: jabuka idealno od 50, kruška od 44, šljiva od 55 (procjena, jedna sorta), sve prihvatljivo od 30, i breskva idealno od 40, prihvatljivo od 8, jer sorte breskve traže od 8 do 75. Dunja, vinova loza i maslina ovaj faktor nemaju.</li>
           <li><strong>Toplotna suma</strong>, samo za vinovu lozu: zbir stepeni iznad 10 °C od aprila do oktobra (Winklerov indeks), idealno 1111 do 2222, prihvatljivo 850 do 2700.</li>
@@ -161,6 +179,7 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="primjer">Primjer: jedna ćelija u Podgorici</h2>
+        <p class="say">Evo cijelog računa za jedno stvarno mjesto, od podataka do broja na karti, da vidite da između njih nema nijednog skrivenog koraka.</p>
         <p>Vinova loza, ćelija na 42,39053° N i 19,21007° E, opština Podgorica. Ravnica na 19 m, padina od 12° okrenuta više ka jugu nego ka sjeveru, cijela ćelija je njiva po ESA WorldCover-u. Vrijednosti su pročitane iz istih slojeva iz kojih je napravljena karta, a rezultat se poklapa sa objavljenim fajlom.</p>
         <div class="calc">
           <div class="m"><var>P</var> = 0,853 / 0,97 = 0,879</div>
@@ -239,7 +258,7 @@
   <section class="rc-s" id="s-poslovna" data-seg="poslovna" aria-labelledby="h-poslovna">
     <div class="rc-head" data-io>
       <h1 id="h-poslovna"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">poslovnu lokaciju</span></span></h1>
-      <p class="lead fade" style="--d:220ms">Alat ne pogađa koji će lokal uspjeti. Za apoteku, poštu i školu traži krajeve u kojima na jedno postojeće mjesto dolazi mnogo ljudi, a za kafić, restoran i market traži mjesta koja liče na ona na kojima takvi lokali već rade. Bez vještačke inteligencije i bez težina koje bismo sami izmislili: težine su naučene na postojećim lokalima.</p>
+      <p class="lead fade" style="--d:220ms">Koji će lokal uspjeti, to unaprijed ne zna niko, pa ni ovaj alat, i zato on radi ono što pošteno može. Za apoteku, poštu i školu traži krajeve u kojima na jedno postojeće mjesto dolazi mnogo ljudi, a za kafić, restoran i market traži mjesta koja liče na ona na kojima takvi lokali već rade. Bez vještačke inteligencije i bez težina koje bismo sami izmislili: težine su naučene na postojećim lokalima.</p>
     </div>
     <nav class="rc-toc" aria-label="Na ovoj stranici">
       <p>Na ovoj stranici</p>
@@ -269,6 +288,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-e2sfca">Apoteka, pošta, škola: đe usluge nedostaje</h2>
+        <div class="rc-plain">
+          <p class="say">Pitamo koliko ljudi dijeli jedno mjesto. Đe na jednu apoteku dolazi mnogo ljudi, tu nova apoteka najviše nedostaje.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Đe ljudi žive, po popisu 2023, đe postojeća mjesta već rade i koliko je ko od koga daleko.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Za svaku ćeliju broj ljudi na jedno mjesto kad bi se tu otvorilo novo, i po tom broju rang u opštini.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao red ispred šaltera. Isti šalter u gradskoj ulici i u selu ne znači isto, jer u gradu iza vas čeka mnogo više ljudi, pa mi za svako mjesto brojimo taj red, a bliže ljude brojimo više od daljih.</dd></div>
+            <div><dt>Primjer</dt><dd>Po popisu 2023. Crna Gora ima 623.633 stanovnika, a službeni spiskovi 289 apoteka. Alat isti račun radi za svaki kvart posebno, u krugu od 1,6 km.<span class="ar">623.633 / 289 ≈ 2.158 ljudi na jednu apoteku</span></dd></div>
+          </dl>
+        </div>
         <p>Koristimo metod E2SFCA (Luo i Qi, 2009), koji se u zdravstvu koristi da se nađu krajevi bez dovoljno ljekara. U prvom koraku svako postojeće mjesto se podijeli na sve ljude oko sebe, pa apoteka okružena s 5.000 ljudi vrijedi manje po čovjeku od apoteke okružene s 1.000. U drugom koraku za svaku ćeliju saberemo koliko joj tih dijelova pripada, a obrnuta vrijednost je broj ljudi na jedno mjesto.</p>
         <p>Bliži ljudi i bliža mjesta se broje više, u tri jednake zone dosega. Doseg je 1,6 km za apoteku i poštu, jer je prema američkom istraživanju pješačkih putovanja (Yang i Diez-Roux, 2012) oko 18 % putovanja duže od 1,6 km, i 4 km za školu, a za školu brojimo samo djecu od 6 do 14 godina.</p>
         <p class="note">Za novo mjesto u ćeliji gledamo koliko bi ljudi ono dijelilo s mjestima koja tu već rade: što je taj broj veći, to je rang viši. Težine zona su iz rada Luo i Qi, a doseg je naša pretpostavka, nije kalibrisan na Crnu Goru.</p>
@@ -295,6 +323,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-gustina">Kafić, restoran, market: sličnost s mjestima koja već rade</h2>
+        <div class="rc-plain">
+          <p class="say">Gledamo đe takvi lokali već rade, šta ta mjesta imaju zajedničko, i tražimo druga mjesta koja liče na njih.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Ucrtani objekti oko svakog šestougla: zgrade, ulice, stajališta, smještaj, kancelarije, pijace i drugi lokali.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Rang od 0 do 100 unutar opštine: koliko šestougao liči na mjesta na kojima lokali već rade.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao kad tražite đe da pecate: gledate đe drugi već pecaju, kakva je tamo voda, i tražite istu takvu vodu malo dalje.</dd></div>
+            <div><dt>Primjer</dt><dd>Kad smo sakrili postojeće kafiće i pustili model da ih traži, 67,2 % od 1.142 kafića palo je u najboljih 20 % ćelija svoje opštine. Samo brojanje stanovnika pogodi 58,1 %, a slučajan izbor 20 %.</dd></div>
+          </dl>
+        </div>
         <p>Za ove poslove ne postoje slobodni podaci o potrošnji, prolaznicima, zakupninama ni zatvaranju lokala, pa ne možemo reći đe bi se zaradilo. Zato gledamo đe takvi lokali već rade i tražimo šestouglove koji liče na ta mjesta. Rang 90 znači da šestougao liči na mjesta s lokalima više nego 90 % naseljenih šestouglova opštine, a ne da bi novi lokal tu zaradio.</p>
         <p>Činioci su stvarni ucrtani objekti iz OpenStreetMap-a, a ne procijenjeni broj stanovnika: zgrade do 400 m i do 1,6 km, ulična mreža (koliko raskrsnica stigneš za 800 m hoda i koliko kratkih pješačkih puteva između naseljenih ćelija prolazi kroz najprometniju raskrsnicu u blizini, po radovima Porte i saradnika o centralnosti ulica, 2009. i 2012.), udaljenost od centra opštine, glavna ulica do 150 m, smještaj za turiste, autobuska stajališta, kancelarije i ustanove, škole i fakulteti, znamenitosti, drugi lokali i radnje, parkinzi, pijace i nagib.</p>
         <p class="note">Koliko koji činilac vrijedi naučila je logistička regresija na šestouglovima svih opština: šestougao s bar jednim lokalom te vrste prema naseljenim šestouglovima bez njega. Lokali iste vrste nisu činilac, pa konkurencija ne obara rang (kafići se namjerno grupišu), a prazno mjesto pored puta ne dobija ništa samo zato što je prazno. Sezona na primorju mijenja cijelu opštinu podjednako, pa ne mijenja redosljed unutar nje; zato je na karti nema.</p>
@@ -315,6 +352,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="pl-ocjena">Rang u opštini i pouzdanost</h2>
+        <div class="rc-plain">
+          <p class="say">Rang kaže đe je mjesto na listi svoje opštine, kao procenat na prijemnom ispitu.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Broj iz metoda iznad za svaku naseljenu ćeliju opštine.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Rang od 0 do 100. Rang 90 znači da je ćelija bolja od 90 % naseljenih ćelija iste opštine.</dd></div>
+            <div><dt>Poređenje</dt><dd>Na prijemnom 90 znači da ste bolji od 90 % kandidata, ma koliko bodova to bilo, pa se Podgorica i Žabljak porede svako sa sobom.</dd></div>
+            <div><dt>Primjer</dt><dd>Zamislite opštinu sa 1.000 naseljenih ćelija, u kojoj je vaša bolja od njih 900:<span class="ar">900 / 1.000 · 100 = 90</span></dd></div>
+          </dl>
+        </div>
         <p>Umjesto ocjene od 0 do 100 prema prosjeku Crne Gore, svaka ćelija dobija rang unutar svoje opštine: rang 90 znači da je bolja od 90 % naseljenih ćelija iste opštine. Tako najviši rang ima samo jedno mjesto, a stara ocjena je davala 100 trećini Podgorice. Tri najbolja mjesta su ćelije s najvišim rangom koje su međusobno dovoljno razmaknute.</p>
         <p>Pouzdanost zavisi od toga koliko službenog spiska OpenStreetMap ima u toj opštini: 80 % i više je srednja, od 50 do 80 % niska, a ispod 50 % rangiranje isključujemo i to piše na karti. Za kafić, restoran i market službenog spiska nema, pa je pouzdanost uvijek niska.</p>
         <div class="calc">
@@ -403,7 +449,7 @@
   <section class="rc-s" id="s-solarni" data-seg="solarni" aria-labelledby="h-solarni">
     <div class="rc-head" data-io>
       <h1 id="h-solarni"><span class="ln"><span>Kako računamo</span></span><span class="ln"><span style="--d:110ms">solarni potencijal</span></span></h1>
-      <p class="lead fade" style="--d:220ms">Računanje ide u dva koraka. Prvo fizički model izračuna koliko bi struje dao jedan kilovat panela na svakom hektaru zemlje, a onda se mjesta za elektranu ocijene od 0 do 100 po sedam faktora, od sunca do udaljenosti od dalekovoda, s težinama koje su ovdje napisane do kraja.</p>
+      <p class="lead fade" style="--d:220ms">Elektrana stoji na jednom mjestu decenijama, pa vrijedi znati zašto baš tu. Računanje ide u dva koraka. Prvo fizički model izračuna koliko bi struje dao jedan kilovat panela na svakom hektaru zemlje, a onda se mjesta za elektranu ocijene od 0 do 100 po sedam faktora, od sunca do udaljenosti od dalekovoda, s težinama koje su ovdje napisane do kraja.</p>
     </div>
     <nav class="rc-toc" aria-label="Na ovoj stranici">
       <p>Na ovoj stranici</p>
@@ -413,6 +459,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="sp-model">Koliko struje daje jedan kilovat panela</h2>
+        <div class="rc-plain">
+          <p class="say">Prvo računamo koliko bi struje za godinu dana dao jedan kilovat panela na tom mjestu.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Put sunca kroz godinu, oblaci, nadmorska visina i sjena okolnih brda.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Kilovat-sati godišnje po kilovatu panela, kWh/kWp.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao kad procjenjujete koliko će se veš brzo osušiti na balkonu: zavisi od sunca, od oblaka i od toga zaklanja li ga brdo ili zgrada preko puta.</dd></div>
+            <div><dt>Primjer</dt><dd>Za Podgoricu model daje 1380 kWh po kilovatu, a evropski PVGIS 1402,6, razlika 1,6 %. Sistem od 10 kWp tu bi dao oko:<span class="ar">10 · 1380 = 13.800 kWh godišnje</span></dd></div>
+          </dl>
+        </div>
         <p>Proizvodnja se računa unaprijed za svaku ćeliju od 100 puta 100 m, za fiksne panele nagnute 30° i okrenute ka jugu, sa 14 % gubitaka sistema. Rezultat je godišnja energija u kilovat-satima po kilovatu instalisane snage, kWh/kWp.</p>
         <p>Model je lanac poznatih koraka iz udžbenika, pa se svaki korak može provjeriti. Jedino oblaci imaju parametre podešene prema PVGIS-u, i to na 46 slučajnih tačaka, dvije u svakoj od tadašnje 23 opštine, a nikad na mjestima na kojima se model kasnije provjerava.</p>
       </div>
@@ -467,6 +522,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="sp-ocjena">Ocjena mjesta od 0 do 100</h2>
+        <div class="rc-plain">
+          <p class="say">Ocjena sabira sedam razloga zašto bi elektrana tu bila dobra, a svaki razlog vrijedi onoliko kolika mu je težina.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Sedam faktora iz tabele, svaki od 0 do 1, i visina mjesta.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Broj od 0 do 100.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao kad birate stan: najviše vrijedi koliko je sunčan, ali brojite i put do njega, struju i komšiluk.</dd></div>
+            <div><dt>Primjer</dt><dd>Prvo mjesto na listi za Podgoricu, kod naselja Grbavci, na 14 m: proizvodnja 1395 kWh/kWp daje 0,88, ravan teren 1, put uz samu ćeliju 1, dalekovod na 400 m 0,96, golo tlo, livada i njiva 0,91, naselje na 758 m 0,94, a 32 ha pogodnog 1. Na 14 m visina ništa ne umanjuje.<span class="ar">0,35·0,88 + 0,15·1 + 0,15·1 + 0,15·0,96 + 0,10·0,91 + 0,05·0,94 + 0,05·1 ≈ 0,94</span><span class="ar">100 · 0,94 · (1 − 0) = 94</span></dd></div>
+          </dl>
+        </div>
         <p>Ocjena je težinski zbir sedam faktora, a na visini od 1200 do 1800 m se smanjuje do 20 %, zbog snijega i težeg pristupa. Težine su privremene i čekaju potvrdu stručnjaka za solarnu energiju.</p>
         <p class="note">Snaga elektrane se procjenjuje okvirno, 600 kWp po hektaru pogodnog zemljišta.</p>
       </div>
@@ -561,7 +625,7 @@
   <section class="rc-s" id="s-voda" data-seg="voda" aria-labelledby="h-voda">
     <div class="rc-head" data-io>
       <h1 id="h-voda"><span class="ln"><span>Kako čitamo</span></span><span class="ln"><span style="--d:110ms">kvalitet vode</span></span></h1>
-      <p class="lead fade" style="--d:220ms">Satelit ne mjeri kvalitet vode, nego boju i površinu vode s visine, pa alat svaki mjesec poredi samo s istom vodom u isto doba ranijih godina i kaže je li uobičajeno, više ili manje nego obično. Uz to stoje stvarna mjerenja institucija, svako u svom bloku, i nikad se ne miješaju u jednu ocjenu.</p>
+      <p class="lead fade" style="--d:220ms">Satelit s visine vidi boju i površinu vode, a ono što je u njoj ostaje skriveno, i to govorimo otvoreno od prve rečenice. Zato alat svaki mjesec poredi samo s istom vodom u isto doba ranijih godina i kaže je li uobičajeno, više ili manje nego obično. Uz to stoje stvarna mjerenja institucija, svako u svom bloku, i nikad se ne miješaju u jednu ocjenu.</p>
     </div>
     <nav class="rc-toc" aria-label="Na ovoj stranici">
       <p>Na ovoj stranici</p>
@@ -571,6 +635,15 @@
     <div class="rc-blk">
       <div class="rc-txt">
         <h2 id="vd-indeksi">Šta satelit gleda</h2>
+        <div class="rc-plain">
+          <p class="say">Iz boje vode računamo tri stvari: koliko vode ima, koliko je zelena od algi i koliko je mutna.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Svjetlost koju voda odbija u nekoliko boja, zelenoj, crvenoj, jednoj na rubu crvene i infracrvenoj, sa snimaka satelita Sentinel-2.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Za svaki mjesec površina vode u km², indeks algi (NDCI) i crvena refleksija kao znak mutnoće.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao kad s obale gledate jezero: zelenkasta voda govori o algama, a smeđa o mulju. Satelit gleda istim okom svaki put i zapiše broj.</dd></div>
+            <div><dt>Primjer</dt><dd>Voda upija infracrvenu svjetlost, a kopno je odbija, pa je piksel voda kad mu je MNDWI veći od 0. Tako je Skadarsko jezero u septembru 2026. imalo 212,8 km² vode na crnogorskoj strani.</dd></div>
+          </dl>
+        </div>
         <p>Alat prati 26 voda u Crnoj Gori, 13 jezera i akumulacija, 7 dionica rijeka i 6 pojaseva mora, na Sentinel-2 snimcima s pikselom od 10 ili 20 m, mjesec po mjesec od januara 2019. Za svaku vodu i mjesec računa tri satelitska indeksa.</p>
         <p class="note">Indeks hlorofila nije kalibrisan na stvarne koncentracije, pa se brojevi ne mogu porediti s dozvoljenim granicama, i zato alat nikad ne kaže da je voda sigurna ili nesigurna.</p>
       </div>
@@ -601,6 +674,15 @@
       </div>
       <div class="rc-txt">
         <h2 id="vd-poredjenje">Uobičajeno, više ili manje nego obično</h2>
+        <div class="rc-plain">
+          <p class="say">Svaki mjesec poredimo samo sa istom vodom u isto doba ranijih godina, i pitamo koliko je daleko od uobičajenog.</p>
+          <dl class="io">
+            <div><dt>Šta ulazi</dt><dd>Vrijednost ovog mjeseca i vrijednosti iste vode za isti mjesec, mjesec prije i mjesec poslije, iz ranijih godina.</dd></div>
+            <div><dt>Šta izlazi</dt><dd>Broj <var>z</var>: koliko je ova vrijednost uobičajenih kolebanja daleko od sredine. Od 1 je više ili manje nego obično, od 2 znatno.</dd></div>
+            <div><dt>Poređenje</dt><dd>Kao crte na dovratku đe se dijete mjeri svake godine: poredite ga s njegovim ranijim crtama, pa odmah vidite je li ove godine poraslo više nego inače.</dd></div>
+            <div><dt>Primjer</dt><dd>Skadarsko jezero, septembar 2026: 212,841 km². Medijan 21 ranije vrijednosti iz istog doba godine je 213,863 km², a uobičajeno kolebanje (MAD) 0,634 km².<span class="ar">(212,841 − 213,863) / (1,4826 · 0,634) = −1,09</span>Po <var>z</var> bi to bilo malo manje nego obično, ali je razlika samo oko 1 km², ispod praga od 5 % medijana, oko 10,7 km², pa alat kaže: uobičajeno.</dd></div>
+          </dl>
+        </div>
         <p>Vrijednost se poredi samo s istom vodom u istom mjesecu, plus-minus jedan mjesec, u ranijim godinama, i to tek kad ima bar 6 takvih vrijednosti. Odstupanje se mjeri robusnim z-skorom, koji ne nasjeda na jedan čudan mjesec u istoriji.</p>
         <div class="calc">
           <div class="m"><var>z</var> = (<var>x</var> − medijan) / (1,4826 · MAD)</div>

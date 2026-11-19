@@ -102,9 +102,24 @@
 .sources{min-width:760px}
 .sources td:last-child{font-size:14px;color:var(--muted);max-width:40ch}
 
-/* the worked example: arithmetic lines */
+/* plain words first (2026-11-19, owner's request): before each formula one larger sentence that says what it does, then four
+   short labelled lines (what goes in, what comes out, an everyday comparison, one real example). No card, no rule: the blue
+   labels and the space carry the structure, so the reader can stop here and still understand the tool. */
+.rc-plain{margin-top:22px}
+.rc .say{font-size:clamp(19px,1.6vw,23px);line-height:1.5;font-weight:600;max-width:46ch}
+.io{margin-top:24px;display:grid;gap:18px}
+.io>div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 20px;align-items:baseline}
+.io dt{font-size:15px;font-weight:700;color:#5BB8EE}
+.rc .io dd{font-size:17px;line-height:1.6}
+/* arithmetic in a sentence: the site's mono face, on its own line, so the numbers read as a calculation */
+.ar{display:block;margin:8px 0;font-family:var(--mono);font-weight:500;font-size:.9em;line-height:1.55;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* where the plain block ends and the exact description begins */
+.rc-plain+p,.rc-plain+ul{margin-top:36px}
+
+/* the worked example: arithmetic lines in the mono face */
 .calc{margin-top:22px;display:grid;gap:12px}
-.calc .m{font-size:clamp(18px,1.7vw,24px)}
+.calc .m{font-family:var(--mono);font-weight:500;font-size:clamp(16px,1.5vw,21px)}
+.calc .m var{font-style:normal;font-weight:500}
 .res{display:inline-block;background:var(--melon);color:var(--night);font-weight:700;padding:.05em .4em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
 
 /* limits: a whole field in the blue, the one place the section changes colour */
@@ -138,4 +153,7 @@
   .rt th,.rt td{padding-right:8px;font-size:14.5px}
   .rt thead th{font-size:13px}
   .rc-lim p,.rc-lim li{font-size:16.5px}
+  .io{gap:16px}
+  .io>div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .rc .io dd{font-size:16px}
 }
