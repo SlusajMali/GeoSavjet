@@ -101,6 +101,13 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-11-19 (morning): handoff tasks done and committed on feature/v2 (not pushed): agri rebuild on
+  ERA5-Land 1991-2020 + frost/chill/soil (vine AUC 0.820, CIs overlap old), variety section "Sorte" in the popup,
+  late-frost cap 50 for bloom-sensitive crops, 7 ECOCROP crops hidden as "uskoro" (too permissive; data in
+  C:\geosavjet-data\derived\suitability-uskoro-2026-11-19), unpushed history rewritten (.git 338 MB); Poslovna
+  presence model (kafić/restoran/market procjena by bootstrap gate, pošta/škola/apoteka demo); Moja parcela (NDVI +
+  frost/heat alerts); Voda "Jezera i rijeke" (ZHMS 2025); nav slide 640 ms; contrast and privacy fixes; review
+  2026-11-19 fixed. Open: his browser check and the decisions in docs/morning-review.md, push + deploy when he says.
 - STATUS 2026-11-18 (session reset): resume from `.omc/handoffs/2026-11-18-resume.md` (four unfinished agents with
   uncommitted files: agri data, retail model, Poslovna fixes, parcel monitor; next-task list; heartbeat and HTTPS
   preview restart commands). Done today: nav slide-up + blur band + neon demo badge, sharper planet over Europe,

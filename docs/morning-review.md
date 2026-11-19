@@ -38,6 +38,22 @@ Things to decide, check or answer. Updated by the heartbeat as agents finish.
 - GEO: flash-lite first, Wikipedia lookup labelled "izvor s weba", confident tone for agri and solar.
 - Choice screen "Imam svoju parcelu / Pronađi mi najbolja područja" restyled.
 
+## Done 2026-11-18 evening
+- Agri data rebuild (c0e25ac, e93fbdb, edc015d): 1991-2020 climate, frost, chill, soil. Validation AUC old to new: vine 0.784 to 0.820 (95 % CI 0.779-0.858), olive 0.885 to 0.871 (slightly worse), north fruit 0.868 to 0.869, south fruit 0.710 to 0.715 (weakest, treat as procjena). Most of the gain comes from the newer climate normals, not from soil/frost/chill.
+- Moja parcela (3730557, f2d50e4): NDVI 12 months + 7-day frost/heat alert.
+- Voda text no longer clipped (0a3b9ea); header slide-up 640 ms (774dd60). Check both in the browser.
+
+- Moja parcela finished with stress test (58c4776, 9892fb1). Voda: "Jezera i rijeke" with ZHMS 2025 yearly lab values (b4903b3, 6eb460e), phone overflow fixed (2c46958). Privacy page lists every outside service (1f7e9fa). Nav fits at 320 px (11f4acc). Contrast: landing "Kako radi" on phone and Ekološka slide 2 note (0596a30).
+- Poslovna: pharmacy completeness now per opština (6b623bd); ranking off in Berane, Tuzi, Zeta. New kafić/restoran/market model (b37225e) beats residents, buildings and E2SFCA baselines (kafić 66.9 % vs 57.4 %), pending a leakage check before it is shown as procjena.
+- Decide: new crops (trešnja, kajsija, orah, lijeska, smokva, nar, mandarina) only have global FAO ECOCROP ranges, labelled "nije validirano u CG". OK to show them?
+- Poslovna final (4adab13): procjena only when the 95 % bootstrap interval of the gain over the residents baseline is above 0. kafić 67.2 vs 58.1 %, restoran 56.5 vs 43.4 %, market 65.1 vs 48.2 % are procjena; pošta, škola and apoteka are demo (gain within noise). Whole-country view (no opština chosen) is demo for all types. The score means "slično mjestima gdje ovakvi lokali već rade", not profit.
+- DONE 2026-11-19 08:40 (95148c9, 7d17415, 3107013): new crops shown as "uskoro" (data moved to C:\geosavjet-data\derived\suitability-uskoro-2026-11-19, not deleted); frost cap cut 407 ha of breskva to 50 (Kolašin 346, Danilovgrad 61), AUC unchanged (voće jug 0.715); .git 594 to 338 MB, crop data 357 to 149 MB. Check in the browser: a breskva zone in Kolašin shows the cap line in its popup.
+- DECIDED 2026-11-19 03:58: 7 ECOCROP crops hidden ("uskoro") because they rate half the country as good; late-frost cap 50 for bloom-sensitive crops (not šljiva); the 211 MB of new-crop data removed from unpushed git history.
+- (superseded) Decide (crop weights): breskva scores 73-84 in 86 Morača-valley zones in Kolašin although late frost after 1 April hits there in 57 % of years (late frost weight 0.07, no cap). Recommended: a hard cap (e.g. max 50) when late frost hits a bloom-sensitive crop in at least half the years. Evidence per crop will be in docs/reports/validation-2026-11.md "otvoreno pitanje". Yes / no / other threshold?
+- FAO ECOCROP licence: free for non-commercial use with acknowledgement; commercial use needs FAO permission. Fine for the class project; matters only if GeoSavjet ever earns money.
+- Variety section "Sorte" in the zone popup (14c55a9): only Gala and Golden Delicious have a sourced chill value, so other varieties show "zabilježeno u CG" only.
+- Note: the optional Claude provider for GEO (GEO_PROVIDER=anthropic) is not in the privacy page; add a line if you ever switch it on.
+
 ## In progress (paused at the usage limit, resume after reset)
 - Agriculture data (soil, frost, chill, 1991-2020 climate, rebuild, re-validation)
 - Retail model for kafić, restoran, market (footfall, streets, tourism)
