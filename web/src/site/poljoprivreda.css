@@ -30,8 +30,6 @@
 /* 1. crops: same glass tiles as the landing page */
 .crops{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
 .crops .tile{min-height:clamp(150px,24vh,230px);text-align:left}
-/* 14 crops: two rows of seven on a wide screen, so the grid still fits one screen */
-@media (min-width:1200px){.crops{grid-template-columns:repeat(7,1fr)}.crops .tile{min-height:clamp(150px,22vh,210px)}}
 .crops .tile i{color:var(--ink)}
 .crops .tile:disabled{opacity:.7}
 /* clearer photo and a soft scrim only where the text sits; on hover the card lifts, the sharp twin (.ph2) and a lighter scrim fade in.

@@ -91,8 +91,6 @@
 .opt h2{font-size:clamp(40px,5vw,72px);margin-bottom:34px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .opt .tile{min-height:clamp(150px,24vh,230px)}
-/* 14 crops: two rows of seven on a wide screen (same rule as .crops in poljoprivreda.css) */
-@media (min-width:1200px){.grid{grid-template-columns:repeat(7,1fr)}.opt .tile{min-height:clamp(150px,22vh,210px)}}
 .credit{margin-top:28px;font-size:12.5px;color:var(--muted);max-width:60ch}
 
 @media (max-width:900px){
