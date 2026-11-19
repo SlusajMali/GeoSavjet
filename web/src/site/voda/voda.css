@@ -285,7 +285,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 /* ---------------------------------------------------------------- explanation block below */
 .limits{padding-top:56px;padding-bottom:90px}
 .limits h2{margin-bottom:34px}
-.lim-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px)}
 .limits .lead{margin-top:0}
 .limits .lead.small{font-size:15px;color:var(--muted);margin-top:18px}
 .plainlist{list-style:none;display:grid;gap:12px;margin-top:22px;max-width:62ch}
@@ -316,7 +315,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
   .mctl>button,.lay summary{min-width:44px;height:44px;line-height:42px}
   .seg-b,.mini{min-height:44px}
   .mini{min-width:44px}
-  .lim-grid{grid-template-columns:minmax(0,1fr)}
 }
 /* wide screens: the shared "Pitaj GEO" launcher sits over the start of the tile strip, so the first tile starts after it */
 @media (width > 1000px){.tiles::before{content:"";flex:none;width:150px;scroll-snap-align:start}}
