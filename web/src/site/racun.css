@@ -157,3 +157,11 @@
   .io>div{grid-template-columns:minmax(0,1fr);gap:2px}
   .rc .io dd{font-size:16px}
 }
+
+/* spacing that used to sit inline in racun.html (2026-11-19): intro under a full-width heading, a paragraph after a figure,
+   the trapezoid panel under its text, the note inside it */
+.rc-txt.full{max-width:none}
+.rc .intro{max-width:56ch;margin-top:16px}
+.rc .after{margin-top:24px}
+.rc-pan.gap-top{margin-top:28px}
+.rc .pan-note{margin-top:14px}
