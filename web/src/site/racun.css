@@ -180,7 +180,7 @@
 .sc-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"steps pan";gap:clamp(40px,6vw,96px);margin-top:clamp(40px,5vw,64px)}
 .sc[aria-busy="true"] .sc-pan,.sc[aria-busy="true"] .sc-steps{opacity:.5}
 .sc-steps{grid-area:steps;list-style:none;padding:0 0 30vh}
-.sc-steps li{min-height:78vh;padding-top:10vh;opacity:.55;transition:opacity .4s ease}
+.sc-steps li{min-height:70vh;display:flex;flex-direction:column;justify-content:center;opacity:.55;transition:opacity .4s ease}
 .sc-steps li:first-child{padding-top:0}
 .sc-steps li.on{opacity:1}
 .sc-steps h3{font-size:24px;font-weight:700;color:#5BB8EE;margin-bottom:12px}
@@ -223,7 +223,7 @@
   .sc-l{font-size:13px}.sc-n{font-size:13px}.sc-track{height:7px}
   .sc-total{margin-top:12px;padding-top:10px}
   .sc-tn{font-size:30px!important}
-  .sc-steps li{min-height:62vh;padding-top:4vh}
+  .sc-steps li{min-height:62vh}
 }
 /* reduced motion: bars jump, numbers do not fly; the opacity hand-over between steps stays, it carries which step is active */
 @media (prefers-reduced-motion:reduce){.sc-bar{transition:none}}
