@@ -143,7 +143,7 @@ export class HexMap {
       bounds: MNE_BOUNDS,
       fitBoundsOptions: { padding: 24 },
       // on a phone the page must still scroll past the map, on a desktop the wheel zooms it
-      cooperativeGestures: matchMedia("(max-width: 900px)").matches,
+      cooperativeGestures: matchMedia("(width <= 900px)").matches,
       locale: MAP_TEXT,
       dragRotate: false,
       pitchWithRotate: false,

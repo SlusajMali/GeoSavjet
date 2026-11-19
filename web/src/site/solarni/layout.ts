@@ -11,7 +11,7 @@ export interface Layout {
   stacked(): boolean;
 }
 
-const STACK_QUERY = "(max-width: 1000px)";
+const STACK_QUERY = "(width <= 1000px)";
 export const isStacked = (): boolean => matchMedia(STACK_QUERY).matches;
 
 const mirror = (poly: Pt[], W: number): Pt[] => poly.map(([x, y]) => [W - x, y] as Pt).reverse();

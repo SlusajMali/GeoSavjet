@@ -10,7 +10,7 @@ export interface Layout {
   stacked(): boolean;
 }
 
-const STACK_QUERY = "(max-width: 900px)";
+const STACK_QUERY = "(width <= 900px)";
 export const isStacked = (): boolean => matchMedia(STACK_QUERY).matches;
 
 function paintEdge(el: HTMLElement, rel: Pt[], stroke: boolean[] = rel.map(() => true)) {

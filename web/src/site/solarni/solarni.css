@@ -314,7 +314,7 @@ svg .bar.pk{fill:var(--sun)}
 .wts li>span{grid-column:1}
 
 /* ---------- narrow: the panels stack, each keeps the cut corners (layout.ts stacks at 1000px) ---------- */
-@media (max-width:1000px){
+@media (width <= 1000px){
   .comp{height:auto;display:flex;flex-direction:column;gap:10px;padding:10px 12px 0}
   .pl{opacity:1;transform:none}
   .pl-col{display:contents}
@@ -381,14 +381,14 @@ svg .bar.pk{fill:var(--sun)}
 #q-res button b{overflow-wrap:break-word}
 .datadate{max-width:62ch}
 .datadate b{display:block;margin-bottom:6px;color:var(--ink);font-weight:600}
-@media (min-width:1001px) and (max-width:1400px){
+@media (width > 1000px) and (width <= 1400px){
   .ring{width:64px;height:64px}
   .pv-top{flex-direction:column;align-items:flex-start;gap:6px}
   .pl-res .col-pv .col-h{font-size:14px;white-space:nowrap}
   .pl-n b{font-size:13.5px}
   .pl-v small{font-size:12px}
 }
-@media (min-width:1401px) and (max-width:1680px){
+@media (width > 1400px) and (max-width:1680px){
   .pv-top{flex-direction:column;align-items:flex-start;gap:6px}
   .ring{width:72px;height:72px}
 }
@@ -398,7 +398,7 @@ svg .bar.pk{fill:var(--sun)}
 .sol .btn:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
 .pl-row:focus-visible,.site-h:focus-visible,#q-res button:focus-visible{outline-offset:-3px}
 /* the sun-path card stays in view next to the long list of factors on wide screens */
-@media (min-width:1001px){.sunpath{position:sticky;top:calc(var(--band-h,90px) + 16px)}}
+@media (width > 1000px){.sunpath{position:sticky;top:calc(var(--band-h,90px) + 16px)}}
 
 /* roof view: number and text inputs share the select look, the mode switch sits above the heading */
 .sol input[type=number],.sol input[type=text]{color-scheme:dark;width:100%;padding:9px 11px;background:var(--night);border:1px solid var(--edge);border-radius:2px;font-size:15px;color:var(--ink)}
@@ -416,7 +416,7 @@ svg .bar.pk{fill:var(--sun)}
 
 /* ---------- 2026-11-18 layout: map dominant, one flush column on the right (title and controls over results), no gaps, no GEO block ----------
    Colours are the existing ones. Panels touch and share one hairline, nothing is clipped or mirrored any more. */
-@media (min-width:1001px){
+@media (width > 1000px){
   .sol{--H:max(620px,calc(100svh - var(--band-h)));--g:8px;--s:clamp(40px,4.6vw,84px);--mr:calc(var(--s)*.6 + 12px)} /* Voda seam: gap g, slant s */
   .comp{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,29vw,430px);grid-template-rows:minmax(0,1fr);height:var(--H);background:var(--night)}
   .pl-map{grid-column:1;grid-row:1;min-height:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
@@ -442,4 +442,4 @@ svg .bar.pk{fill:var(--sun)}
 }
 .pl-title,.pl-res{overflow-anchor:none}
 /* the fixed "Pitaj GEO" launcher sits bottom left on desktop: the map legend starts right of it */
-@media (min-width:1001px){.mc-low{left:150px;width:min(290px,calc(100% - 220px))}}
+@media (width > 1000px){.mc-low{left:150px;width:min(290px,calc(100% - 220px))}}

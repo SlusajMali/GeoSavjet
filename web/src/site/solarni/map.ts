@@ -44,7 +44,7 @@ export interface Overlays {
 
 export const defaultOverlays = (): Overlays => ({ borders: true, protectedAreas: false, grid: false, slope: false, hexes: false, yield: true, lit: true, cover: false, buildings: false });
 
-const wide = () => matchMedia("(min-width: 1001px)").matches;
+const wide = () => matchMedia("(width > 1000px)").matches;
 const COUNTRY: Bounds = [18.43, 41.85, 20.36, 43.56];
 const NIGHT = "#02070A";
 const BLUE = "#0297DE";
