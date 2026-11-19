@@ -3,7 +3,7 @@
 // this browser only (localStorage); nothing goes to our server.
 import { parcelAlerts } from "../analysis/frost";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
-import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, ndviLines, STALE_PARCEL } from "../explain/parcel";
+import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, NDVI_WAIT, ndviLines, ndviServiceLine, STALE_PARCEL } from "../explain/parcel";
 import type { Outlook } from "../map/api";
 import { h } from "./dom";
 import "./parcel.css";
@@ -73,11 +73,11 @@ function chart(recent: NdviPoint[], before: NdviPoint[], now: Date, label: strin
   return root;
 }
 
-const chip = (text: string) => h("span", { class: "chip real", text });
+const chip = (kind: "real" | "est", text: string) => h("span", { class: `chip ${kind}`, text });
 const link = (href: string, text: string) => h("a", { text, attrs: { href, target: "_blank", rel: "noopener" } });
 
 /** A remembered parcel that can no longer be scored: say so and offer to forget it. */
-export function staleParcelBlock(): HTMLElement {
+export function staleParcelBlock(text = STALE_PARCEL): HTMLElement {
   const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const forget = h("button", { class: "btn ghost pc-save", attrs: { type: "button" }, text: "Zaboravi parcelu" });
   forget.addEventListener("click", () => {
@@ -86,10 +86,11 @@ export function staleParcelBlock(): HTMLElement {
     note.textContent = "Parcela je zaboravljena u ovom pregledaču.";
   });
   return h("section", { class: "pc", attrs: { "aria-labelledby": "h-pc" } },
-    h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }), h("p", { text: STALE_PARCEL }), forget, note);
+    h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }), h("p", { text }), forget, note);
 }
 
-export interface ParcelInput { cropId: string; slug: string; lon: number; lat: number; weather: Promise<Outlook | null> }
+/** signal: aborted when the card closes or another card opens, so the ~48 satellite reads stop */
+export interface ParcelInput { cropId: string; slug: string; lon: number; lat: number; weather: Promise<Outlook | null>; signal?: AbortSignal }
 
 export function parcelBlock(i: ParcelInput): HTMLElement {
   const now = new Date();
@@ -105,12 +106,14 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   });
 
   // vegetation history
-  const ndviBody = h("div", { class: "pc-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: "Učitavamo satelitske snimke, oko 10 sekundi..." }));
-  void fetchNdviHistory(i.lon, i.lat, now).then((hist) => {
+  const ndviBody = h("div", { class: "pc-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: NDVI_WAIT }));
+  void fetchNdviHistory(i.lon, i.lat, now, undefined, i.signal).then((hist) => {
+    if (i.signal?.aborted) return;
     if (!hist) { ndviBody.replaceChildren(h("p", { class: "fine", text: "Satelitski snimci trenutno nisu dostupni. Pokušajte kasnije." })); return; }
     if (!hist.checked) { ndviBody.replaceChildren(h("p", { class: "fine", text: NDVI_NO_SCENES })); return; }
     const split = splitYears(hist.points, now);
-    const lines = ndviLines(split);
+    const partial = hist.failed * 2 > hist.checked; // most reads unanswered: the gaps are the service, not the clouds
+    const lines = [...(partial ? [ndviServiceLine(hist.failed, hist.checked)] : []), ...(partial && !split.recent.length ? [] : ndviLines(split))];
     ndviBody.replaceChildren(
       ...(split.recent.length ? [chart(split.recent, split.before, now, lines.join(" "), ndviBody.clientWidth),
         h("p", { class: "pc-key mono" }, h("span", { class: "k-recent", text: "zadnjih 12 mjeseci" }), h("span", { class: "k-before", text: "godinu ranije" }))] : []),
@@ -143,9 +146,9 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   return h("section", { class: "pc", attrs: { "aria-labelledby": "h-pc" } },
     h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }),
     h("p", { class: "fine", text: "Vratite se kroz sezonu: upozorenja na mraz i vrućinu i zelenilo vaše parcele sa satelita." }),
-    h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), chip(ALERT_SOURCE), alertBody,
+    h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), chip("est", ALERT_SOURCE), alertBody,
     h("p", { class: "fine" }, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
-    h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), chip(NDVI_SOURCE), ndviBody,
+    h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), chip("real", NDVI_SOURCE), ndviBody,
     save, saveNote,
   );
 }

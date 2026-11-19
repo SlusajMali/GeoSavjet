@@ -68,9 +68,11 @@ export function splitYears(points: NdviPoint[], now: Date): YearSplit {
   return { recent, before, recentMean: mean(recent), beforeMean: mean(before) };
 }
 
-async function getJson(url: string, doFetch: Fetch, init: RequestInit = {}, ms = 12_000): Promise<unknown | null> {
+async function getJson(url: string, doFetch: Fetch, init: RequestInit = {}, ms = 12_000, outer?: AbortSignal): Promise<unknown | null> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
+  const stop = () => ctl.abort();
+  outer?.addEventListener("abort", stop);
   try {
     const res = await doFetch(url, { ...init, signal: ctl.signal });
     return res.ok ? await res.json() : null;
@@ -78,13 +80,15 @@ async function getJson(url: string, doFetch: Fetch, init: RequestInit = {}, ms =
     return null;
   } finally {
     clearTimeout(t);
+    outer?.removeEventListener("abort", stop);
   }
 }
 
-export interface NdviHistory { points: NdviPoint[]; checked: number }
+/** checked: scenes asked for; failed: point reads the service did not answer (timeouts, errors). */
+export interface NdviHistory { points: NdviPoint[]; checked: number; failed: number }
 
-/** NDVI history for a point over the last 24 months. null when the service does not answer. */
-export async function fetchNdviHistory(lon: number, lat: number, now = new Date(), doFetch: Fetch = (...a) => fetch(...a)): Promise<NdviHistory | null> {
+/** NDVI history for a point over the last 24 months. null when the service does not answer or the caller aborted (card closed). */
+export async function fetchNdviHistory(lon: number, lat: number, now = new Date(), doFetch: Fetch = (...a) => fetch(...a), signal?: AbortSignal): Promise<NdviHistory | null> {
   const from = new Date(now.getTime() - 730 * DAY).toISOString().slice(0, 10);
   const search = await getJson(PC_STAC_URL, doFetch, {
     method: "POST",
@@ -97,25 +101,25 @@ export async function fetchNdviHistory(lon: number, lat: number, now = new Date(
       limit: 500,
       fields: { include: ["id", "properties.datetime", "properties.eo:cloud_cover", "properties.s2:processing_baseline"], exclude: ["assets", "links", "geometry", "bbox"] },
     }),
-  });
-  if (search === null) return null;
+  }, 12_000, signal);
+  if (search === null || signal?.aborted) return null;
   const scenes = pickScenes(parseScenes(search));
   const points: NdviPoint[] = [];
   let failed = 0;
   // 4 reads at a time: polite to a free service and still about 10 s for two years
   let next = 0;
   const worker = async () => {
-    while (next < scenes.length) {
+    while (next < scenes.length && !signal?.aborted) {
       const s = scenes[next++];
       const q = new URLSearchParams([["collection", "sentinel-2-l2a"], ["item", s.id], ["assets", "B04"], ["assets", "B08"], ["assets", "SCL"]]);
-      const json = await getJson(`${PC_POINT_URL}/${lon.toFixed(6)},${lat.toFixed(6)}?${q}`, doFetch);
+      const json = await getJson(`${PC_POINT_URL}/${lon.toFixed(6)},${lat.toFixed(6)}?${q}`, doFetch, {}, 12_000, signal);
       if (json === null) { failed++; continue; }
       const ndvi = readPoint(json, s.baseline);
       if (ndvi !== null) points.push({ date: s.date, ndvi });
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
-  if (scenes.length && failed === scenes.length) return null;
+  if (signal?.aborted || (scenes.length && failed === scenes.length)) return null;
   points.sort((a, b) => a.date.localeCompare(b.date));
-  return { points, checked: scenes.length };
+  return { points, checked: scenes.length, failed };
 }

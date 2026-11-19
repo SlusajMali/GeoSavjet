@@ -4,20 +4,22 @@ import type { YearSplit } from "../analysis/ndvi";
 import { cropAfterZa } from "./templates";
 
 const num = (n: number, digits = 0) => n.toFixed(digits).replace(".", ",").replace("-", "−");
-const NOM = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
 const ACC = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak", "subotu"];
+const GEN = ["nedjelje", "ponedjeljka", "utorka", "srijede", "četvrtka", "petka", "subote"];
+/** "sa srijede na četvrtak", "s utorka na srijedu" */
+const night = (d: number) => { const from = GEN[(d + 6) % 7]; return `${/^[sšzž]/.test(from) ? "sa" : "s"} ${from} na ${ACC[d]}`; };
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const list = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} i ${a[a.length - 1]}`);
 
 export const ALERT_SOURCE = "Prognoza · Open-Meteo";
 export const NDVI_SOURCE = "Stvarni podaci (Sentinel-2), oblaci isključeni";
 
-/** "Mraz moguć u noći srijeda/četvrtak, −3 °C": the daily minimum falls in the early morning, so the night before it is named. */
+/** "Mraz moguć u noći sa srijede na četvrtak, −3 °C": the daily minimum falls in the early morning, so the night before it is named. */
 export function alertLine(a: WeatherAlert, cropId: string): string {
   if (a.kind === "heat") {
     return `Vrućina do ${num(a.extremeC)} °C u ${list(a.dates.map((d) => ACC[dow(d)]))}. Biljke tada trebaju više vode.`;
   }
-  const nights = a.dates.map((d) => `${NOM[(dow(d) + 6) % 7]}/${NOM[dow(d)]}`);
+  const nights = a.dates.map((d) => night(dow(d)));
   const head = `Mraz moguć ${nights.length === 1 ? "u noći" : "u noćima"} ${list(nights)}, ${num(a.extremeC)} °C.`;
   return a.sensitive
     ? `${head} To je osjetljiv period za ${cropAfterZa(cropId)} (pupoljci, cvijet ili mladi plod).`
@@ -49,5 +51,11 @@ export const NDVI_NO_SCENES = "Servis za ovu tačku nije vratio nijedan satelits
 
 /** A remembered parcel whose point has no score any more (data rebuilt, or the point is now water, built-up land or outside). */
 export const STALE_PARCEL = "Za zapamćenu tačku više nemamo procjenu: podaci su u međuvremenu osvježeni ili tačka sada pada na vodu, izgrađeno zemljište ili van opštine. Označite parcelu ponovo na karti ili je zaboravite.";
+
+/** More than half of the point reads got no answer: the gaps are the service, not the clouds. */
+export const ndviServiceLine = (failed: number, checked: number) =>
+  `Satelitski servis nije odgovorio na ${failed} od ${checked} upita, pa podaci nisu potpuni. Pokušajte kasnije.`;
+export const NDVI_WAIT = "Učitavamo satelitske snimke. Obično traje 10 do 30 sekundi, a može potrajati i do dva minuta.";
+export const SAVED_EMPTY = "Za zapamćenu parcelu ova opština više nema ocjenu za izabranu kulturu, pa parcelu ne možemo prikazati. Izaberite opštinu ponovo ili zaboravite parcelu.";
 
 export const NDVI_NOTE = "NDVI mjeri koliko je zelenila na snimku, od 0 (golo tlo) do oko 0,9 (gusta zelena biljka). Jedna tačka od 10 × 10 m na mjestu oznake, najviše jedan snimak u pola mjeseca. Trava i korov među redovima takođe su zeleni, pa nizak NDVI ljeti ne znači uvijek bolesnu biljku.";
