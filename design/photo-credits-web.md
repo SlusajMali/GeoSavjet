@@ -26,3 +26,10 @@ All photos from Wikimedia Commons, Montenegro. Attribution required for CC BY / 
 | ecology/ecology_04_biogradska-forest.jpg | Biogradska gora - National Park, the oldest protected natural resource in Montenegro 08 | Milica Buha | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Biogradska_gora_-_National_Park,_the_oldest_protected_natural_resource_in_Montenegro_08.jpg | 3840x2880 | sun-dappled beech virgin forest interior; deep green, forest/ecology background |
 | ecology/ecology_05_durmitor-pond-meadow.jpg | Durmitoras Otoka | Dirgela | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Durmitoras_Otoka.jpg | 3840x2880 | spring meadow pond with spruce forest and twin peaks of Durmitor; calm green/blue |
 | ecology/ecology_06_bobotov-kuk-folds.jpg | Bobotov Kuk, Djevojka i Šareni Pasovi - panoramio | Emil Joanović | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bobotov_Kuk,_Djevojka_i_Šareni_Pasovi_-_panoramio.jpg | 3840x2158 | folded limestone strata of Bobotov Kuk with alpine grass; textured grey-green, ecology accent |
+
+Crop tile photos replaced 2026-11-19 (web/public/img/crop_*_plod.jpg, full list in DATA.md):
+
+| File | Title | Author | Licence | URL |
+|---|---|---|---|---|
+| crop_nar_plod.jpg | Pomegranate cut in half | Susan Slater | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pomegranate_cut_in_half.jpg |
+| crop_lijeska_plod.jpg | Hazelnuts (from France) | Vincent van Zeijst | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hazelnuts_(from_France).jpg |
