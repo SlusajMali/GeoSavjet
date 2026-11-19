@@ -30,7 +30,7 @@
 }
 ===== end of palette blocks ===== */
 .voda-page .page{
-  --g:8px; --s:84px;                /* gap, slant of the long edges */
+  --g:8px; --s:clamp(40px,4.6vw,84px); /* gap, slant of the long edges; shrinks with the width so the status panel keeps its text room */
   --sh:174px;                       /* bottom strip height (2026-11-11: +16 px so the tile scrollbar sits below the level labels) */
   --mw:60%;                         /* map width at the top edge */
 }
@@ -101,8 +101,9 @@ textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .note{margin:10px 8px;font-size:13px;line-height:1.5;color:var(--v-soft,#C9D8E2)}
 
 /* B: controls, tabs, detail */
-.pb-ctl{flex:none;display:grid;grid-template-columns:auto minmax(150px,1fr) auto;gap:8px 16px;align-items:end;padding-top:10px;padding-bottom:10px;padding-right:20px;border-bottom:1px solid rgba(238,238,238,.12)}
-.pb .metrics{grid-auto-columns:auto}
+.pb-ctl{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end;padding-top:10px;padding-bottom:10px;padding-right:20px;border-bottom:1px solid rgba(238,238,238,.12)}
+.pb .metrics{grid-column:1/-1;grid-auto-columns:minmax(0,auto);justify-content:start;max-width:100%}
+.pb .mrow,.pb .steps{min-width:0}
 .mrow .gl{margin-bottom:2px;justify-content:flex-start;white-space:nowrap}
 input[type=range]{width:100%;height:28px;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--w-light)}
@@ -115,7 +116,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .bh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .bt{font-size:clamp(22px,1.9vw,28px);font-weight:600;letter-spacing:-.01em;line-height:1.12;overflow-wrap:anywhere}
 .bm{margin-top:5px;font-size:12px;line-height:1.6;color:var(--v-soft,#C9D8E2)}
-.stat{margin-top:10px;font-size:16.5px;font-weight:600;line-height:1.4;color:var(--v-stat)}
+.stat{margin-top:10px;font-size:clamp(14.5px,1.2vw,16.5px);font-weight:600;line-height:1.4;color:var(--v-stat)}
 .run{margin-top:4px;font-size:14.5px;line-height:1.45;color:var(--w-cyan)}
 .chart{margin-top:8px;width:100%}
 .chart-cap{margin-top:2px;min-height:1.4em;font-size:12.5px;color:var(--w-off)}
