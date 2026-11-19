@@ -13,6 +13,8 @@
 .bgp{position:absolute;inset:0;z-index:-1;overflow:hidden;background:transparent}
 .bgp i{position:absolute;inset:-24px;background-size:cover;background-position:center;opacity:0;transition:opacity .6s var(--ease-out);filter:blur(3px)}
 .bgp::after{content:"";position:absolute;inset:0;background:rgba(2,7,10,.66)}
+/* hover swaps the region photo many times a second: no full-screen blur to re-raster, own layer for the fade */
+#opstina .bgp i{filter:none;will-change:opacity}
 #opstina[data-region=primorski] .bgp i[data-r=primorski],
 #opstina[data-region=sredisnji] .bgp i[data-r=sredisnji],
 #opstina[data-region=sjeverni] .bgp i[data-r=sjeverni]{opacity:1}
@@ -30,6 +32,8 @@
 /* 1. crops: same glass tiles as the landing page */
 .crops{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
 .crops .tile{min-height:clamp(150px,24vh,230px);text-align:left}
+/* 14 crops: two rows of seven on a wide screen, so the grid still fits one screen */
+@media (min-width:1200px){.crops{grid-template-columns:repeat(7,1fr)}.crops .tile{min-height:clamp(150px,22vh,210px)}}
 .crops .tile i{color:var(--ink)}
 .crops .tile:disabled{opacity:.7}
 /* clearer photo and a soft scrim only where the text sits; on hover the card lifts, the sharp twin (.ph2) and a lighter scrim fade in.
@@ -50,7 +54,7 @@
 /* 2. municipality */
 .op-grid{display:grid;grid-template-columns:minmax(360px,.9fr) 1.3fr;gap:clamp(20px,3vw,48px);flex:1;min-height:0;margin-top:22px}
 .mlist{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
-.mlist button{display:block;width:100%;padding:12px 14px;font-size:15.5px;font-weight:600;background:rgba(2,7,10,.62);border:1px solid var(--edge);border-radius:2px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background-color .15s ease-out,border-color .15s ease-out}
+.mlist button{display:block;width:100%;padding:12px 14px;font-size:15.5px;font-weight:600;background:rgba(2,7,10,.62);border:1px solid var(--edge);border-radius:2px;transition:background-color .15s ease-out,border-color .15s ease-out}
 .mlist button:active{transform:scale(.98)}
 .mlist button[aria-pressed=true]{border-color:var(--melon);background:rgba(2,151,222,.28)}
 @media (hover:hover) and (pointer:fine){.mlist button:hover{background:rgba(2,151,222,.22)}}
