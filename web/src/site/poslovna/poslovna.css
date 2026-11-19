@@ -284,9 +284,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
 .pl-rl::-webkit-scrollbar-thumb,.pl-tp::-webkit-scrollbar-thumb,#pl-hits::-webkit-scrollbar-thumb{background:var(--blue)}
 
 /* explanation block under the composition */
-.pl-expl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,80px);padding-top:clamp(72px,12vh,160px);padding-bottom:140px}
-.pl-ec{display:grid;gap:34px;max-width:70ch}
-.pl-asof{font-size:13px;margin-bottom:22px}
+.pl-expl{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vh,56px);padding-top:clamp(72px,12vh,160px);padding-bottom:140px}
+.pl-ec{max-width:none}
+.pl-asof{font-size:13px}
 .pl-wd{opacity:.2;transition:opacity .3s var(--ease-out)}
 .pl-wd.on{opacity:1}
 .pl-rv{opacity:.15;transform:translateY(10px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out)}
