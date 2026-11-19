@@ -119,7 +119,7 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
   const w = wordsOf(type);
   const lines: PlaceExplanation["lines"] = [];
   const lead = type.model === "presence"
-    ? `Po zgradama, ulicama i sadržajima okolo, ovo mjesto liči na mjesta na kojima ${presenceWho(type)} već rade. To nije procjena zarade.`
+    ? `Ovo mjesto je slično mjestima gdje ${presenceWho(type)} već rade, po zgradama, ulicama i sadržajima okolo. To nije procjena zarade, niti znak da ovdje ima prostora za još jedan lokal.`
     : `${perPlaceText(type, place.perPlace, place.people)} ${typicalText(type, typical, municipality)}`;
   for (const d of b.drivers ?? []) lines.push({ text: `Diže rang: ${DRIVER_LABEL[d.feature]?.(d.value) ?? d.feature} (OpenStreetMap)`, label: "stvarni podaci" });
   lines.push({ text: `${b.demand === "kids" ? "Djeca od 6 do 14 godina" : "Stanovnici"} u krugu od ${kmText(b.reachM)}: ${peopleText(place.people, b.demand)} (procjena, usklađena s popisom 2023)`, label: "procjena" });
@@ -129,6 +129,7 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
   else {
     const names = c.names.length ? `, među njima ${c.names.slice(0, 3).join(", ")}` : "";
     lines.push({ text: `Postojeće: ${numText(c.count, 0)} ${plural(c.count, w[0], w[1], w[2])} u krugu od ${kmText(c.withinM)}, najbliža ${distText(c.nearestM)} (vazdušna udaljenost, ne po putu; ${src})${names}`, label: "stvarni podaci" });
+    if (type.model === "presence") lines.push({ text: `Rang raste i kad okolo već radi mnogo lokala, jer se ${presenceWho(type)} rado grupišu. Da li ovdje ima mjesta za još jedan, iz ovih podataka ne možemo procijeniti.`, label: "procjena" });
   }
   if (typeKey === "skola") lines.push({ text: `Slobodnog ravnog zemljišta u šestouglu: oko ${numText(f.openHa, 1)} ha (ESA WorldCover)`, label: "stvarni podaci" });
   for (const i of b.info) lines.push({ text: `${INFO_LABEL[i.category] ?? i.category} do ${i.withinM} m: ${numText(i.count, 0)} (OpenStreetMap)`, label: "stvarni podaci", info: true });

@@ -45,7 +45,8 @@ describe("explainPlace", () => {
     const k: BusinessType = { ...kafic, model: "presence" };
     const drivers = [{ feature: "other400", effect: 1.2, value: 14 }, { feature: "btw1200", effect: 0.5, value: 230 }];
     const e = explainPlace(place({ confidence: "niska", share: null, breakdown: { ...place().breakdown, model: "presence", drivers } }), "kafic", k, "Kotor", 1, 300);
-    expect(e.lead).toContain("liči na mjesta na kojima kafići i barovi već rade");
+    expect(e.lead).toContain("slično mjestima gdje kafići i barovi već rade");
+    expect(e.lead).toContain("niti znak da ovdje ima prostora za još jedan lokal");
     expect(e.lead).toContain("nije procjena zarade");
     expect(e.lines[0].text).toBe("Diže rang: drugi lokali i radnje do 400 m, 14 (OpenStreetMap)");
     expect(e.lines.some((l) => l.text.includes("ulica kroz koju prolazi"))).toBe(true);
