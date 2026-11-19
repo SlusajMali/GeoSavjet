@@ -59,6 +59,8 @@ import os  # noqa: E402
 # rebuild of 2026-11-10 (set GEOSAVJET_CHECK_PUBLISHED=0 after it, when the published grids use the new model)
 CHECK_PUBLISHED = os.environ.get("GEOSAVJET_CHECK_PUBLISHED", "1") != "0"
 GOOD, WEAK = 60.0, 40.0
+# score bands shown in the app (web/src/explain/templates.ts scoreBand), lower edges
+BANDS = [("vrlo dobro", 85.0, 101.0), ("dobro", 70.0, 85.0), ("srednje", 55.0, 70.0), ("slabo", 0.0, 55.0)]
 BG_PER_MUNI = 40_000
 N_BOOT = 2000
 MIN_POLYGONS_FOR_CI = 5  # a bootstrap over fewer polygons only resamples the same few values (jabuka has 1)
@@ -381,6 +383,18 @@ def main() -> None:
                 st["vs_farmland"] = {k: st_farm[k] for k in ("auc_poly", "auc_area", "bg_good_area", "lift_area", "ci95")} \
                     if st_farm else None
                 entry["models"].setdefault(model, {})[scope] = st
+        # share of plantation cells vs all candidate cells (background) per app score band, published model
+        pl, bgs = [], []
+        for slug in sorted(gp.slug.unique()):
+            res = per_slug[slug]
+            sel = np.isin(res["plant"]["poly"], list(gp[gp.slug == slug].index)) & res["plant"]["domain"]
+            pl.append(gscore(res, "full", crops, "plant")[sel])
+            bgs.append(gscore(res, "full", crops, "bg"))
+        pl, bgs = np.concatenate(pl), np.concatenate(bgs)
+        pl, bgs = pl[~np.isnan(pl)], bgs[~np.isnan(bgs)]
+        entry["bands"] = {"n_plant_cells": int(pl.size), "n_polygons": int(len(gp)), "bands": {
+            name: {"plant_share": round(float(((pl >= lo) & (pl < hi)).mean()), 3),
+                   "bg_share": round(float(((bgs >= lo) & (bgs < hi)).mean()), 3)} for name, lo, hi in BANDS}}
         # cells lost to the evaluation mask (built-up / water / canyon), same for both models
         lost = {"canyon": 0, "excluded": 0, "total": 0}
         for slug in gp.slug.unique():
@@ -458,6 +472,8 @@ def main() -> None:
             if a:
                 print(f"{gid:12s} {model:8s} n={a['n_polygons']:4d} AUCpoly={a['auc_poly']} {a['ci95']['auc_poly']} "
                       f"AUCarea={a['auc_area']} good={a['good_area']} bg={a['bg_good_area']} lift={a['lift_area']}")
+    for gid, e in results["groups"].items():
+        print(gid, "bands", e["bands"]["n_polygons"], "polys", e["bands"]["n_plant_cells"], "cells", e["bands"]["bands"])
     print("negative check", neg)
 
 

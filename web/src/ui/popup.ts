@@ -1,5 +1,5 @@
 import type { Zone } from "../data/suitability";
-import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, ECOCROP_NOTE, factorRows, formatArea, formatDay, frostCapText, frostZoneText, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
+import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, ECOCROP_NOTE, factorRows, formatArea, IN_RANGE, scoreBand, formatDay, frostCapText, frostZoneText, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
@@ -93,22 +93,23 @@ export function varietyBlock(cropLabel: string, zone: Zone): HTMLElement {
 export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   const root = h("div", { class: "card-in" },
     head(onClose, chip("est", "OCJENA · PROCJENA")),
-    h("h3", { text: `${i.cropLabel}: područje ${formatArea(i.areaM2)}, ocjena ${Math.round(i.meanScore)}` }),
+    h("h3", { text: `${i.cropLabel}: područje ${formatArea(i.areaM2)}, ${scoreBand(i.meanScore)}` }),
   );
   // the area is at most 400 x 400 m (one block); the clicked spot itself can be better or worse than its average
   if (i.pointScore != null) {
-    root.append(h("p", { class: "fine", text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${i.pointScore}. Ocjena ${Math.round(i.meanScore)} je prosjek označenog područja, a područje nikad nije veće od 400 × 400 m.` }));
+    root.append(h("p", { class: "fine", text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${scoreBand(i.pointScore)}. Prosjek označenog područja je ${scoreBand(i.meanScore)}, a područje nikad nije veće od 400 × 400 m.` }));
   }
 
   root.append(...ecocropNote(i.cropLabel));
   if (i.zone) {
     const rows = h("div", { class: "fac" });
-    for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel))) {
+    for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel)).sort((a, b) => a.value - b.value)) {
+      const full = row.value >= IN_RANGE;
       const bar = h("i");
       bar.style.width = `${Math.round(row.value * 100)}%`;
       bar.style.background = rampCss(row.value);
       rows.append(h("div", { class: "f", attrs: { "data-level": row.level } },
-        h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: `${Math.round(row.value * 100)}% · ${row.level}` })),
+        h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: full ? "u rasponu" : `${Math.round(row.value * 100)}% · ${row.level}` })),
         h("span", { class: "bar" }, bar),
       ));
     }
@@ -148,7 +149,7 @@ export function pointCard(cropLabel: string, score: number | null, onClose: () =
   const good = score >= 60;
   return h("div", { class: "card-in" },
     head(onClose, chip("est", good ? "OCJENA · PROCJENA" : "NIJE POGODNO · PROCJENA")),
-    h("h3", { text: `${cropLabel}: ocjena ${score} od 100` }),
+    h("h3", { text: `${cropLabel}: ${scoreBand(score)}` }),
     h("p", { text: good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." }),
     ...(frostCap ? [h("div", { class: "zl" }, chip("est", "KASNI MRAZ · OCJENA OGRANIČENA"), h("p", { class: "fine", text: frostCapText(frostCap.pct, frostCap.max_score, frostCap.key) }))] : []),
     h("p", { class: "fine", text: "Procjena iz satelitskih snimaka i digitalnog modela terena. Provjerite na terenu." }),

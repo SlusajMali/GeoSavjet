@@ -2,7 +2,7 @@
 // put together from the zones' factor breakdowns and compared within the list. A later Claude + RAG call can
 // replace it behind the same functions.
 import type { Confidence } from "../data/suitability";
-import { factorRows, formatArea, type FactorRow } from "./templates";
+import { factorRows, formatArea, scoreBand, type FactorRow } from "./templates";
 
 export interface TopPlaceInput {
   areaM2: number;
@@ -47,7 +47,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 function metaLine(i: TopPlaceInput): string {
-  return [formatArea(i.areaM2), `ocjena ${Math.round(i.meanScore)}`, ...(i.confidence ? [`pouzdanost ${i.confidence}`] : [])].join(" · ");
+  return [formatArea(i.areaM2), scoreBand(i.meanScore), ...(i.confidence ? [`pouzdanost ${i.confidence}`] : [])].join(" · ");
 }
 
 /** strongest factors and the weakest one, in one sentence; "all good" when no factor falls below "dobro" */

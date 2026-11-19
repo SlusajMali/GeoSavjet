@@ -75,7 +75,7 @@ describe("topPlaceTexts", () => {
   const f = (o: Record<string, number | null>) => o;
   it("names the two strongest factors and the weakest one", () => {
     const [t] = topPlaceTexts([{ areaM2: 120_000, meanScore: 83.6, confidence: "visoka", factors: f({ slope: 0.95, aspect: 0.9, elevation: 0.85, precip: 0.6, ndvi: null }) }]);
-    expect(t.meta).toBe("12 ha · ocjena 84 · pouzdanost visoka");
+    expect(t.meta).toBe("12 ha · dobro (70 do 85) · pouzdanost visoka");
     expect(t.why).toBe("Ističu se nagib terena i izloženost suncu, slabija strana je godišnje padavine (uslovno).");
   });
 
@@ -109,7 +109,7 @@ describe("topPlaceTexts", () => {
 
   it("handles a place without a breakdown", () => {
     const [t] = topPlaceTexts([{ areaM2: 50_000, meanScore: 90, confidence: null, factors: null }]);
-    expect(t.meta).toBe("5 ha · ocjena 90");
+    expect(t.meta).toBe("5 ha · vrlo dobro (85 do 100)");
     expect(t.why).toContain("prvih 1500");
   });
 });
