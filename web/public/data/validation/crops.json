@@ -220,57 +220,28 @@
       "lift_poly": 19.763,
       "lift_area": 19.763,
       "ci95": {
-       "auc_poly": [
-        0.734,
-        0.734
-       ],
-       "auc_area": [
-        0.734,
-        0.734
-       ],
-       "good_area": [
-        0.045,
-        0.045
-       ],
-       "lift_poly": [
-        19.763,
-        19.763
-       ],
-       "lift_area": [
-        19.763,
-        19.763
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 88,
       "ha_scored": 3.5,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.746,
        "auc_area": 0.746,
        "bg_good_area": 0.009,
        "lift_area": 5.289,
        "ci95": {
-        "auc_poly": [
-         0.746,
-         0.746
-        ],
-        "auc_area": [
-         0.746,
-         0.746
-        ],
-        "good_area": [
-         0.045,
-         0.045
-        ],
-        "lift_poly": [
-         5.289,
-         5.289
-        ],
-        "lift_area": [
-         5.289,
-         5.289
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -486,57 +457,28 @@
       "lift_poly": 9.398,
       "lift_area": 9.398,
       "ci95": {
-       "auc_poly": [
-        0.734,
-        0.734
-       ],
-       "auc_area": [
-        0.734,
-        0.734
-       ],
-       "good_area": [
-        0.125,
-        0.125
-       ],
-       "lift_poly": [
-        9.398,
-        9.398
-       ],
-       "lift_area": [
-        9.398,
-        9.398
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 88,
       "ha_scored": 3.5,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.746,
        "auc_area": 0.746,
        "bg_good_area": 0.009,
        "lift_area": 14.388,
        "ci95": {
-        "auc_poly": [
-         0.746,
-         0.746
-        ],
-        "auc_area": [
-         0.746,
-         0.746
-        ],
-        "good_area": [
-         0.125,
-         0.125
-        ],
-        "lift_poly": [
-         14.388,
-         14.388
-        ],
-        "lift_area": [
-         14.388,
-         14.388
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -752,57 +694,28 @@
       "lift_poly": 8.792,
       "lift_area": 8.792,
       "ci95": {
-       "auc_poly": [
-        0.734,
-        0.734
-       ],
-       "auc_area": [
-        0.734,
-        0.734
-       ],
-       "good_area": [
-        0.114,
-        0.114
-       ],
-       "lift_poly": [
-        8.792,
-        8.792
-       ],
-       "lift_area": [
-        8.792,
-        8.792
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 88,
       "ha_scored": 3.5,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.746,
        "auc_area": 0.746,
        "bg_good_area": 0.009,
        "lift_area": 13.368,
        "ci95": {
-        "auc_poly": [
-         0.746,
-         0.746
-        ],
-        "auc_area": [
-         0.746,
-         0.746
-        ],
-        "good_area": [
-         0.114,
-         0.114
-        ],
-        "lift_poly": [
-         13.368,
-         13.368
-        ],
-        "lift_area": [
-         13.368,
-         13.368
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -1018,57 +931,28 @@
       "lift_poly": 8.724,
       "lift_area": 8.724,
       "ci95": {
-       "auc_poly": [
-        0.734,
-        0.734
-       ],
-       "auc_area": [
-        0.734,
-        0.734
-       ],
-       "good_area": [
-        0.114,
-        0.114
-       ],
-       "lift_poly": [
-        8.724,
-        8.724
-       ],
-       "lift_area": [
-        8.724,
-        8.724
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 88,
       "ha_scored": 3.5,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.746,
        "auc_area": 0.746,
        "bg_good_area": 0.009,
        "lift_area": 13.368,
        "ci95": {
-        "auc_poly": [
-         0.746,
-         0.746
-        ],
-        "auc_area": [
-         0.746,
-         0.746
-        ],
-        "good_area": [
-         0.114,
-         0.114
-        ],
-        "lift_poly": [
-         13.368,
-         13.368
-        ],
-        "lift_area": [
-         13.368,
-         13.368
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -2537,7 +2421,7 @@
       "bg_good_poly": 0.015,
       "bg_good_area": 0.036,
       "bg_weak_area": 0.007,
-      "lift_poly": 2.973,
+      "lift_poly": 2.974,
       "lift_area": 3.0,
       "ci95": {
        "auc_poly": [
@@ -2554,7 +2438,7 @@
        ],
        "lift_poly": [
         1.566,
-        5.192
+        5.195
        ],
        "lift_area": [
         1.533,
@@ -2584,8 +2468,8 @@
          0.207
         ],
         "lift_poly": [
-         0.736,
-         2.033
+         0.737,
+         2.034
         ],
         "lift_area": [
          0.875,
@@ -2737,7 +2621,7 @@
       "bg_good_poly": 0.031,
       "bg_good_area": 0.068,
       "bg_weak_area": 0.009,
-      "lift_poly": 1.719,
+      "lift_poly": 1.72,
       "lift_area": 2.011,
       "ci95": {
        "auc_poly": [
@@ -2754,7 +2638,7 @@
        ],
        "lift_poly": [
         0.729,
-        2.791
+        2.793
        ],
        "lift_area": [
         0.751,
@@ -2768,7 +2652,7 @@
       "vs_farmland": {
        "auc_poly": 0.509,
        "auc_area": 0.537,
-       "bg_good_area": 0.073,
+       "bg_good_area": 0.072,
        "lift_area": 1.892,
        "ci95": {
         "auc_poly": [
@@ -2785,7 +2669,7 @@
         ],
         "lift_poly": [
          0.88,
-         2.731
+         2.732
         ],
         "lift_area": [
          0.873,
@@ -2934,11 +2818,11 @@
       "good_poly": 0.053,
       "good_area": 0.137,
       "weak_area": 0.0,
-      "bg_good_poly": 0.031,
+      "bg_good_poly": 0.03,
       "bg_good_area": 0.068,
       "bg_weak_area": 0.009,
-      "lift_poly": 1.725,
-      "lift_area": 2.011,
+      "lift_poly": 1.726,
+      "lift_area": 2.012,
       "ci95": {
        "auc_poly": [
         0.486,
@@ -2954,7 +2838,7 @@
        ],
        "lift_poly": [
         0.781,
-        2.822
+        2.823
        ],
        "lift_area": [
         0.831,
@@ -2985,7 +2869,7 @@
         ],
         "lift_poly": [
          0.85,
-         2.582
+         2.584
         ],
         "lift_area": [
          0.85,
@@ -3137,7 +3021,7 @@
       "bg_good_poly": 0.031,
       "bg_good_area": 0.068,
       "bg_weak_area": 0.009,
-      "lift_poly": 1.708,
+      "lift_poly": 1.709,
       "lift_area": 2.005,
       "ci95": {
        "auc_poly": [
@@ -3154,11 +3038,11 @@
        ],
        "lift_poly": [
         0.8,
-        2.758
+        2.759
        ],
        "lift_area": [
         0.845,
-        3.776
+        3.777
        ]
       },
       "n_polygons": 95,
@@ -3169,7 +3053,7 @@
        "auc_poly": 0.507,
        "auc_area": 0.527,
        "bg_good_area": 0.073,
-       "lift_area": 1.877,
+       "lift_area": 1.878,
        "ci95": {
         "auc_poly": [
          0.491,
@@ -3443,57 +3327,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.898,
-        0.898
-       ],
-       "auc_area": [
-        0.898,
-        0.898
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.144,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      },
@@ -3509,57 +3364,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.898,
-        0.898
-       ],
-       "auc_area": [
-        0.898,
-        0.898
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.144,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -3577,57 +3403,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.898,
-        0.898
-       ],
-       "auc_area": [
-        0.898,
-        0.898
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.144,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      },
@@ -3643,57 +3440,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.898,
-        0.898
-       ],
-       "auc_area": [
-        0.898,
-        0.898
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.144,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -3711,57 +3479,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.898,
-        0.898
-       ],
-       "auc_area": [
-        0.898,
-        0.898
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.144,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      },
@@ -3777,57 +3516,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.898,
-        0.898
-       ],
-       "auc_area": [
-        0.898,
-        0.898
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.144,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -3845,57 +3555,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.897,
-        0.897
-       ],
-       "auc_area": [
-        0.897,
-        0.897
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.145,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      },
@@ -3911,57 +3592,28 @@
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
-       "auc_poly": [
-        0.897,
-        0.897
-       ],
-       "auc_area": [
-        0.897,
-        0.897
-       ],
-       "good_area": [
-        0.0,
-        0.0
-       ],
-       "lift_poly": [
-        0.0,
-        0.0
-       ],
-       "lift_area": [
-        0.0,
-        0.0
-       ]
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
       },
       "n_polygons": 1,
       "n_cells": 3,
       "ha_scored": 0.1,
-      "p_auc_poly_le_05": 0.0,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
        "auc_poly": 0.819,
        "auc_area": 0.819,
        "bg_good_area": 0.145,
        "lift_area": 0.0,
        "ci95": {
-        "auc_poly": [
-         0.819,
-         0.819
-        ],
-        "auc_area": [
-         0.819,
-         0.819
-        ],
-        "good_area": [
-         0.0,
-         0.0
-        ],
-        "lift_poly": [
-         0.0,
-         0.0
-        ],
-        "lift_area": [
-         0.0,
-         0.0
-        ]
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
        }
       }
      }
@@ -4061,117 +3713,117 @@
   "climate": "ERA5-Land 1991-2020 (do 2026-11-18: WorldClim 1960-1990)",
   "published_grid_check": {
    "andrijevica": {
-    "cells": 1,
+    "cells": 525,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "bar": {
-    "cells": 1,
+    "cells": 75957,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "berane": {
-    "cells": 1,
+    "cells": 3003,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "bijelo_polje": {
-    "cells": 1,
+    "cells": 553,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "budva": {
-    "cells": 1,
+    "cells": 1232,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "danilovgrad": {
-    "cells": 1,
+    "cells": 322,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "gusinje": {
-    "cells": 1,
+    "cells": 280,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "herceg_novi": {
-    "cells": 1,
+    "cells": 1666,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "kolasin": {
-    "cells": 1,
+    "cells": 658,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "kotor": {
-    "cells": 1,
+    "cells": 16023,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "mojkovac": {
-    "cells": 1,
+    "cells": 84,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "niksic": {
-    "cells": 1,
+    "cells": 12012,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "petnjica": {
-    "cells": 1,
+    "cells": 217,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "plav": {
-    "cells": 1,
+    "cells": 294,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "pljevlja": {
-    "cells": 1,
+    "cells": 6538,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "pluzine": {
-    "cells": 1,
+    "cells": 3353,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "podgorica": {
-    "cells": 1,
+    "cells": 106400,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "rozaje": {
-    "cells": 1,
+    "cells": 420,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "tivat": {
-    "cells": 1,
+    "cells": 49,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "tuzi": {
-    "cells": 1,
+    "cells": 240156,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "ulcinj": {
-    "cells": 1,
+    "cells": 90384,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    },
    "zeta": {
-    "cells": 1,
+    "cells": 6321,
     "max_abs_diff": 0.0,
     "share_within_1": 1.0
    }
   },
-  "seconds": 1042
+  "seconds": 832
  },
  "negative_check_over_1500m": {
   "maslina": {
