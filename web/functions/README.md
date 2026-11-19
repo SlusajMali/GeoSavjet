@@ -138,8 +138,8 @@ Without the binding nothing changes. With it (`src/agent/server/answers.ts`, `li
 
 **Deploy (owner, needs `wrangler login`; nothing here has been run against the real account):**
 
-1. `cd web; npx wrangler d1 create geosavjet-geo` (free), note the database id.
-2. `npx wrangler d1 execute geosavjet-geo --remote --file=functions/geo/schema.sql` (safe to run again).
+1. DONE 2026-11-19: `geosavjet-geo` created (region EEUR, database_id 635a2919-f6db-421d-854d-182afcab4b42).
+2. DONE 2026-11-19: schema applied (4 tables). Re-run `npx wrangler d1 execute geosavjet-geo --remote --file=functions/geo/schema.sql` after schema changes (safe to run again).
 3. Pages project > Settings > Bindings > D1 database: variable name `GEO_DB`, database `geosavjet-geo` (production, and preview if wanted). Redeploy.
 4. Check: ask one question twice; the second answer says "odgovor iz arhive". Rows: `npx wrangler d1 execute geosavjet-geo --remote --command "SELECT question, created FROM answers"`.
 
