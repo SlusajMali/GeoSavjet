@@ -21,14 +21,14 @@
    heading at scroll 0 stays clear. It sits below the header items (z -1 inside .top) and slides away with the header. */
 .land .top::before{content:"";position:absolute;left:0;right:0;top:0;height:148px;pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(2,7,10,.82) 0,rgba(2,7,10,.5) 50%,rgba(2,7,10,0) 100%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%)}
 /* header hides while scrolling down over the planet (landing.ts): the whole group slides up out of view (transform only on .top, so the
-   blur band keeps a backdrop to read); the links fade with a soft blur on the way back. No opacity on .top itself: it would cut the backdrop. */
-.land .top{transition:transform .34s var(--ease-out),visibility 0s}
-.land .top .r1{transition:opacity .34s var(--ease-out),filter .34s var(--ease-out)}
-/* hide and show share one curve and duration (340 ms ease-out) so both directions feel the same; hide distance is the header height plus the 148 px blur band; visibility flips after the glide */
-.land .top.nav-hide{transform:translateY(calc(-100% - 150px));visibility:hidden;pointer-events:none;transition:transform .34s var(--ease-out),visibility 0s .34s}
-.land .top.nav-hide .r1{opacity:0;filter:blur(4px)}
-/* reduced motion: the header never hides, so its text is always in the final state */
-@media (prefers-reduced-motion:reduce){.land .top,.land .top .r1,.land .top.nav-hide{transition:none}.land .top.nav-hide{transform:none;visibility:visible;pointer-events:none}.land .top.nav-hide>*{pointer-events:auto}.land .top.nav-hide .r1{opacity:1;filter:none}}
+   blur band keeps a backdrop to read); the header items and band fade with it. No opacity on .top itself: it would cut the backdrop. */
+.land .top{transition:transform .65s var(--ease-out),visibility 0s}
+.land .top>*,.land .top::before{transition:opacity .65s var(--ease-out)}
+/* hide and show share one curve and duration (650 ms ease-out), mirrored: slide up and fade out, slide down and fade in; hide distance is the header height plus the 148 px blur band; visibility flips after the glide. Opacity sits on the children and the band, never on .top, so the backdrop blur keeps working. */
+.land .top.nav-hide{transform:translateY(calc(-100% - 150px));visibility:hidden;pointer-events:none;transition:transform .65s var(--ease-out),visibility 0s .65s}
+.land .top.nav-hide>*,.land .top.nav-hide::before{opacity:0}
+/* reduced motion: the header never hides, so it is always in the final state */
+@media (prefers-reduced-motion:reduce){.land .top,.land .top>*,.land .top::before,.land .top.nav-hide{transition:none}.land .top.nav-hide{transform:none;visibility:visible;pointer-events:none}.land .top.nav-hide>*{pointer-events:auto;opacity:1}.land .top.nav-hide::before{opacity:1}}
 .land h1{font-size:min(9.4vw,14.5vh,136px)}
 .land h2{font-size:clamp(44px,6vw,92px)}
 .land .lead{margin-top:22px}
