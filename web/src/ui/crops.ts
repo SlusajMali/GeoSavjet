@@ -30,10 +30,6 @@ export function renderCrops(grid: HTMLElement, crops: CropInfo[], onPick: (cropI
     ph.style.backgroundImage = `url(${cropPhoto(crop.id)})`;
     grid.append(h("button", { class: "tile", attrs: { type: "button", disabled: "", "data-soon": crop.id } }, ph, h("b", { text: crop.label }), h("i", { text: "USKORO" })));
   }
-  if (soon.length) return;
-  const more = h("span", { class: "ph" });
-  more.style.backgroundImage = `url(${cropPhoto("")})`;
-  grid.append(h("button", { class: "tile", attrs: { type: "button", disabled: "" } }, more, h("b", { text: "Još kultura" }), h("i", { text: "USKORO" })));
 }
 
 export function selectCropTile(grid: HTMLElement, cropId: string): void {

@@ -22,7 +22,7 @@ const CROP_AFTER_ZA: Record<string, string> = {
 /** Crops scored only on global FAO ECOCROP ranges (crops.json "basis": "ecocrop"); must match the shipped index.json (test). */
 export const ECOCROP_LABELS: ReadonlySet<string> = new Set(["Trešnja", "Kajsija", "Orah", "Lijeska", "Smokva", "Nar", "Mandarina"]);
 export const ECOCROP_NOTE =
-  "Ocjena se oslanja na opšte raspone FAO ECOCROP za cijeli svijet, uz hlađenje, mraz i otpornost na zimu iz drugih izvora. U Crnoj Gori nismo imali ucrtane zasade ove kulture na kojima bismo model provjerili, pa ocjena nije validirana.";
+  "Ocjena se oslanja na raspone FAO ECOCROP i na izvore iz regiona za hlađenje, kasni mraz i otpornost na zimu, a granice nadmorske visine i toplote su naša procjena. U Crnoj Gori nismo imali ucrtane zasade ove kulture na kojima bismo model provjerili, pa rezultat nije provjeren u Crnoj Gori.";
 
 export function cropAfterZa(cropId: string): string {
   return CROP_AFTER_ZA[cropId] ?? cropId;
@@ -130,9 +130,9 @@ export interface FactorRow {
 }
 
 /** Point card text where the late-frost cap lowered the score (pct = late frost after 1 April, % of years 1991-2020). */
-/** "1. aprila" or "15. aprila" for the configured late-frost window (late_frost_0401 / late_frost_0415). */
+/** "15. marta", "1. aprila" or "15. aprila" for the configured late-frost window (late_frost_0315 / 0401 / 0415). */
 export function frostDate(key: string): string {
-  return key === "late_frost_0415" ? "15. aprila" : "1. aprila";
+  return key === "late_frost_0415" ? "15. aprila" : key === "late_frost_0315" ? "15. marta" : "1. aprila";
 }
 
 export function frostCapText(pct: number, maxScore: number, key: string): string {
