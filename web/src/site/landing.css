@@ -22,11 +22,11 @@
 .land .top::before{content:"";position:absolute;left:0;right:0;top:0;height:148px;pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(2,7,10,.82) 0,rgba(2,7,10,.5) 50%,rgba(2,7,10,0) 100%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%)}
 /* header hides while scrolling down over the planet (landing.ts): the whole group slides up out of view (transform only on .top, so the
    blur band keeps a backdrop to read); the links fade with a soft blur on the way back. No opacity on .top itself: it would cut the backdrop. */
-.land .top{transition:transform .34s var(--ease-out),visibility 0s}
-.land .top .r1{transition:opacity .34s var(--ease-out),filter .34s var(--ease-out)}
-/* hide: a visible 640 ms glide up by the header height plus the 148 px blur band, so nothing is left on screen; scrolling back up retargets from the current position */
-.land .top.nav-hide{transform:translateY(calc(-100% - 150px));visibility:hidden;pointer-events:none;transition:transform .64s cubic-bezier(.22,1,.36,1),visibility 0s .64s}
-.land .top.nav-hide .r1{opacity:0;filter:blur(4px);transition:opacity .45s ease-out,filter .45s ease-out}
+.land .top{transition:transform .5s var(--ease-out),visibility 0s}
+.land .top .r1{transition:opacity .5s var(--ease-out),filter .5s var(--ease-out)}
+/* hide and show share one curve and duration (500 ms ease-out) so both directions feel the same; hide distance is the header height plus the 148 px blur band; visibility flips after the glide */
+.land .top.nav-hide{transform:translateY(calc(-100% - 150px));visibility:hidden;pointer-events:none;transition:transform .5s var(--ease-out),visibility 0s .5s}
+.land .top.nav-hide .r1{opacity:0;filter:blur(4px)}
 @media (prefers-reduced-motion:reduce){.land .top,.land .top .r1,.land .top.nav-hide{transition:none}}
 .land h1{font-size:min(9.4vw,14.5vh,136px)}
 .land h2{font-size:clamp(44px,6vw,92px)}
