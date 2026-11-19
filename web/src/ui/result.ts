@@ -12,6 +12,7 @@ import { fetchOutlook, searchPlaces, type Outlook, type Place } from "../map/api
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
+import { SAVED_EMPTY } from "../explain/parcel";
 import { parcelBlock, staleParcelBlock } from "./parcel";
 import { pointCard, weatherBlock, zoneCard } from "./popup";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
@@ -325,7 +326,8 @@ export function createResultView(deps: Deps) {
     }
     // "Moja parcela": alerts, satellite history and "Zapamti", only for the visitor's own parcel on land we score
     if (mode === "parcel" && weather) {
-      const block = parcelBlock({ cropId, slug, lon: ll.lng, lat: ll.lat, weather });
+      cardAbort = new AbortController();
+      const block = parcelBlock({ cropId, slug, lon: ll.lng, lat: ll.lat, weather, signal: cardAbort.signal });
       const wx = card.querySelector(".card-in > .wx");
       if (wx) wx.before(block);
       else card.querySelector(".card-in")?.append(block);
@@ -338,7 +340,12 @@ export function createResultView(deps: Deps) {
     map.easeTo({ center: [at.lng, at.lat], padding: { top: 0, bottom: 0, left: 0, right: card.offsetWidth }, duration: 450, essential: false });
   }
 
+  /** the open card's background work ("Moja parcela" satellite reads); stopped whenever the card changes or closes */
+  let cardAbort: AbortController | null = null;
+  const stopCardWork = () => { cardAbort?.abort(); cardAbort = null; };
+
   function showCard(content: HTMLElement) {
+    stopCardWork();
     const wasOpen = !card.hidden;
     card.replaceChildren(content);
     card.hidden = false;
@@ -356,6 +363,7 @@ export function createResultView(deps: Deps) {
   }
 
   function closeCard() {
+    stopCardWork();
     if (card.hidden) return;
     const done = () => { card.hidden = true; card.classList.remove("open"); card.replaceChildren(); };
     document.body.classList.remove("card-open");
@@ -574,6 +582,12 @@ export function createResultView(deps: Deps) {
 
   /** a remembered parcel (localStorage): pin, flight and card, as if the visitor had found it again */
   const openParcel = (lon: number, lat: number) => {
+    if (!result || empty) { // the opština has no scores for this crop any more: say so instead of an empty map
+      const close = h("button", { class: "x", text: "Zatvori", attrs: { type: "button" } });
+      close.addEventListener("click", closeCard);
+      showCard(h("div", { class: "card-in" }, h("div", { class: "card-head" }, h("span"), close), staleParcelBlock(SAVED_EMPTY)));
+      return;
+    }
     goToPlace({ name: "", detail: "", lon, lat });
     if (!card.querySelector(".pc")) card.querySelector(".card-in")?.append(staleParcelBlock());
   };

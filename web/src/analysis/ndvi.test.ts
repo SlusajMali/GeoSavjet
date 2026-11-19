@@ -60,12 +60,33 @@ describe("fetchNdviHistory (mock fetch)", () => {
       return json(url.includes("item=S1") ? { values: [1500, 4500, 4] } : { values: [9000, 9000, 9] });
     }) as typeof fetch;
     const h = await fetchNdviHistory(19.26, 42.44, new Date("2026-11-18T00:00:00Z"), doFetch);
-    expect(h).toEqual({ points: [{ date: "2026-06-03", ndvi: 0.75 }], checked: 2 });
+    expect(h).toEqual({ points: [{ date: "2026-06-03", ndvi: 0.75 }], checked: 2, failed: 0 });
     expect(calls.filter((u) => u.includes("/item/point/"))).toHaveLength(2);
     expect(calls.some((u) => u.includes("item=S2"))).toBe(false);
   });
   it("gives null when the service is down", async () => {
     const down = (() => Promise.reject(new Error("offline"))) as typeof fetch;
     expect(await fetchNdviHistory(19.26, 42.44, new Date(), down)).toBeNull();
+  });
+  const scenes = (n: number) => json({ features: Array.from({ length: n }, (_, k) => (
+    { id: `S${k}`, properties: { datetime: `2026-${String(1 + Math.floor(k / 2)).padStart(2, "0")}-${k % 2 ? "20" : "05"}T09:30:00Z`, "eo:cloud_cover": 5, "s2:processing_baseline": "05.11" } })) });
+  it("counts point reads the service did not answer", async () => {
+    const doFetch = ((url: string) => url.includes("/stac/") ? scenes(4)
+      : url.includes("item=S0") ? json({ values: [1500, 4500, 4] }) : json({}, false)) as typeof fetch;
+    const h = await fetchNdviHistory(19.26, 42.44, new Date("2026-11-18T00:00:00Z"), doFetch);
+    expect(h).toMatchObject({ checked: 4, failed: 3 });
+    expect(h!.points).toHaveLength(1);
+  });
+  it("stops reading and gives null when the card is closed (aborted)", async () => {
+    const ctl = new AbortController();
+    let reads = 0;
+    const doFetch = ((url: string, init?: RequestInit) => {
+      if (url.includes("/stac/")) return scenes(20);
+      reads++;
+      if (reads === 2) ctl.abort();
+      return init?.signal?.aborted ? Promise.reject(new Error("aborted")) : json({ values: [1500, 4500, 4] });
+    }) as typeof fetch;
+    expect(await fetchNdviHistory(19.26, 42.44, new Date("2026-11-18T00:00:00Z"), doFetch, ctl.signal)).toBeNull();
+    expect(reads).toBeLessThan(8); // 4 workers, each stops after its current read
   });
 });
