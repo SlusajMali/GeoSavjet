@@ -3,6 +3,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { agriNumbers, agriSteps, exampleZone, solarNumbers, solarSteps } from "./racun-examples";
 import { parseFeatures, siteScore } from "../analysis/solar";
+import { e2sfcaNumbers, presenceNumbers, presenceSteps, e2sfcaSteps, waterNumbers, waterSteps } from "./racun-examples";
+import { addStreets, addSupply, decodeFeatures, scoreMunicipality } from "../analysis/location";
+import { readingAt } from "../analysis/waterstatus";
 
 const zoneFile = (crop: string, slug: string) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/suitability/${crop}/${slug}.json`, import.meta.url)), "utf8"));
@@ -56,6 +59,37 @@ describe("racun live example, solar", () => {
     const k = solarNumbers(fs, cfg, fs.municipalities.indexOf("Podgorica"));
     expect(k.site.settlementName).toBe("Grbavci");
     expect(k.site.score).toBe(94);
+  });
+});
+
+describe("racun live example, poslovna and voda", () => {
+  const read = (f: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/${f}`, import.meta.url)), "utf8"));
+  const supply = read("location/supply.json");
+  const cfg = { ...read("location/config.json"), supply, presence: read("location/presence.json") };
+  const fs = addStreets(addSupply(decodeFeatures(read("location/features_r9/podgorica.json")), supply), read("location/streets_r9/podgorica.json"));
+  const muni = fs.municipalities.indexOf("Podgorica");
+
+  it("kafić: the parts add up to the value the ranking used", () => {
+    const k = presenceNumbers(fs, cfg, "kafic", muni);
+    const cell = scoreMunicipality(fs, cfg, "kafic", muni).find((s) => s.id === k.place.id)!;
+    expect(k.b0 + k.parts.reduce((a, b) => a + b, 0)).toBeCloseTo(cell.value, 9);
+    expect(presenceSteps(fs, cfg, "kafic", muni)).toHaveLength(4);
+  });
+
+  it("apoteka: D / (1 + E) is the value the ranking used", () => {
+    const k = e2sfcaNumbers(fs, cfg, "apoteka", muni);
+    expect(k.D / (1 + k.E)).toBeCloseTo(k.place.value, 9);
+    expect(Math.abs(k.zones.reduce((a, z) => a + z.people, 0) - k.place.people)).toBeLessThanOrEqual(1);
+    expect(e2sfcaSteps(fs, cfg, "apoteka", muni)).toHaveLength(5);
+  });
+
+  it("voda: Budva sea strip reads the same as the Voda page", () => {
+    const s = read("water/series/m_budva.json");
+    const k = waterNumbers(s);
+    const r = readingAt(s, k.month, "ndci");
+    expect(k.status.reading.standing).toBe(r.standing);
+    expect((r.value! - k.med) / (1.4826 * k.mad)).toBeCloseTo(r.z!, 9);
+    expect(waterSteps(s)).toHaveLength(5);
   });
 });
 

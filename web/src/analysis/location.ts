@@ -400,6 +400,24 @@ function measure(fs: FeatureSet, p: Prep, j: number, removeOne = false): Measure
   return { value: D / (1 + Math.max(0, E)), perPlace: places > 0 ? people / places : null, people, places };
 }
 
+/** The E2SFCA number of one cell split into its three distance zones, for the worked example on racun.html. */
+export function e2sfcaParts(fs: FeatureSet, cfg: LocationConfig, typeKey: string, id: string): { zones: { people: number; weight: number; places: number }[]; D: number; E: number; value: number } {
+  const p = prep(fs, cfg, typeKey);
+  const j = p.g.idx.get(id);
+  if (j === undefined || p.t.model !== "e2sfca") throw new Error(`No E2SFCA cell ${id}`);
+  const weights = p.t.zone_weights ?? cfg.zone_weights;
+  const zones = weights.map((weight) => ({ people: 0, weight, places: 0 }));
+  let D = 0, E = 0;
+  for (const [k, d] of within(fs, p.g, j, p.t.reach_m)) {
+    const z = zones[Math.min(weights.length - 1, Math.floor((d / p.t.reach_m) * weights.length))];
+    z.people += p.P[k];
+    z.places += p.S[k];
+    D += p.P[k] * p.w(d);
+    E += p.P[k] * p.w(d) * p.A[k];
+  }
+  return { zones, D, E, value: D / (1 + Math.max(0, E)) };
+}
+
 /** Residents within 1.6 km, nothing else: the baseline every model must beat in the validation. */
 export function baselineValue(fs: FeatureSet, id: string): number {
   const g = geoOf(fs);

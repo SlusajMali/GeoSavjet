@@ -6,7 +6,10 @@ import { initShell, type SectionId } from "../site/shell";
 import "../site/racun.css";
 import { pickSegment } from "../site/racun-seg";
 import { mountScrolly } from "../site/racun-scrolly";
-import { agriSteps, solarSteps } from "../site/racun-examples";
+import { agriSteps, e2sfcaSteps, presenceSteps, solarSteps, waterSteps } from "../site/racun-examples";
+import { loadConfig, loadFeatures } from "../site/poslovna/data";
+import { Scorer } from "../site/poslovna/scorer";
+import type { BodySeries } from "../analysis/waterstatus";
 import { parseFeatures, type RawSolarFeatures, type SolarConfig } from "../analysis/solar";
 import { fetchData } from "../data/fetchData";
 import { browserSource, loadIndex } from "../data/suitability";
@@ -67,6 +70,44 @@ if (solarHost && seg === "solarni") {
     build: async (name) => {
       const [cfg, fs] = await data;
       return solarSteps(fs, cfg, fs.municipalities.indexOf(name));
+    },
+  });
+}
+
+// live example of the business ranking: two types in Podgorica on the same res 9 file and model the Poslovna page uses
+const bizHost = document.getElementById("uzivo-poslovna");
+if (bizHost && seg === "poslovna") {
+  let scorer: Scorer | undefined;
+  mountScrolly(bizHost, {
+    title: "Račun na primjeru, korak po korak",
+    intro: "Izaberite vrstu lokala. Dok spuštate stranicu, brojevi najboljeg šestougla u Podgorici ulaze u račun jedan po jedan, a desno se vidi kako svaki pomjera rang.",
+    examples: [
+      { id: "kafic", label: "Kafić, Podgorica" },
+      { id: "apoteka", label: "Apoteka, Podgorica" },
+    ],
+    build: async (type) => {
+      const [cfg, fs] = await Promise.all([loadConfig(), loadFeatures(9, "podgorica")]);
+      const muni = fs.municipalities.indexOf("Podgorica");
+      // the full ranking runs in the Poslovna scoring worker (about a second of maths), only one cell is explained here
+      const r = await (scorer ??= new Scorer()).score("r9:podgorica", fs, type, cfg, muni);
+      if (!r?.top) throw new Error("zamijenjeno novijim izborom");
+      const pre = { scored: r.scored, top: r.top };
+      return type === "kafic" ? presenceSteps(fs, cfg, type, muni, pre) : e2sfcaSteps(fs, cfg, type, muni, pre);
+    },
+  });
+}
+
+// live example of the water reading: the Budva sea strip, latest month with a value, as the Voda page reads it
+const waterHost = document.getElementById("uzivo-voda");
+if (waterHost && seg === "voda") {
+  mountScrolly(waterHost, {
+    title: "Račun na primjeru, korak po korak",
+    intro: "Jedno more, jedan mjesec. Dok spuštate stranicu, satelitski broj se poredi sa istim dobom ranijih godina, korak po korak, do onoga što alat napiše.",
+    examples: [{ id: "m_budva", label: "More, Budva" }],
+    build: async (id) => {
+      const r = await fetchData(`/data/water/series/${id}.json`);
+      if (!r.ok) throw new Error(id);
+      return waterSteps((await r.json()) as BodySeries);
     },
   });
 }

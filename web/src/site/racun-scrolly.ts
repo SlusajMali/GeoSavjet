@@ -178,12 +178,18 @@ export function mountScrolly(host: HTMLElement, opts: { title: string; intro: st
     { root: document, rootMargin: matchMedia("(max-width:960px)").matches ? "-72% 0px -14% 0px" : "-50% 0px -40% 0px" },
   );
 
+  let seq = 0;
   async function pick(id: string, btn: HTMLButtonElement) {
     for (const b of chips.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === btn));
     host.setAttribute("aria-busy", "true");
+    // a slower earlier pick must not overwrite the newer one
+    const my = ++seq;
     try {
-      data = await opts.build(id);
+      const next = await opts.build(id);
+      if (my !== seq) return;
+      data = next;
     } catch {
+      if (my !== seq) return;
       host.removeAttribute("aria-busy");
       steps.replaceChildren(el("li", "sc-err", "Podaci za ovaj primjer se nijesu učitali. Osvježite stranicu ili izaberite drugi primjer."));
       return;

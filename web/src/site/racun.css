@@ -172,7 +172,8 @@
 .rc-blk:empty{display:none}
 .sc-head{max-width:72ch}
 .sc-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.sc-chips button{font:700 16px/1.2 var(--font);color:var(--ink);background:transparent;border:1px solid rgba(232,238,243,.34);padding:11px 16px;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.sc-chips button{font:700 16px/1.2 var(--font);color:var(--ink);background:transparent;border:1px solid rgba(232,238,243,.34);padding:11px 16px;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .16s var(--ease-out)}
+.sc-chips button:active{transform:scale(.97)}
 .sc-chips button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--night)}
 .sc-chips button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.sc-chips button:not([aria-pressed="true"]):hover{border-color:var(--melon)}}
@@ -206,7 +207,7 @@
 .sc-tag{font-size:12px;font-weight:700;line-height:1.2;color:#5BB8EE}
 .sc-tag[data-tag="stvarni podaci"]{color:var(--green)}
 .sc-tag[data-tag="demo"]{color:var(--melon)}
-.sc-total{margin-top:24px;padding-top:18px;border-top:1px solid rgba(232,238,243,.16);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2px 16px}
+.sc-total{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2px 16px}
 .sc-tl{grid-column:1/-1;font-size:15px!important;color:var(--muted)!important}
 .sc-tn{font:500 clamp(36px,3.6vw,56px)/1.05 var(--mono)!important;color:var(--melon)!important;font-variant-numeric:tabular-nums}
 .sc-total .sc-tag{padding-bottom:8px}
@@ -217,10 +218,12 @@
   .sc-rows{margin-top:12px;gap:5px}
   .sc-row{grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 4em;gap:2px 10px}
   .sc-row .sc-tag,.sc-raw{display:none}
+  .sc-row:nth-child(n+12){display:none}
   .sc-row[data-state="hot"] .sc-tag{display:block;grid-column:1/-1}
   .sc-l{font-size:13px}.sc-n{font-size:13px}.sc-track{height:7px}
   .sc-total{margin-top:12px;padding-top:10px}
   .sc-tn{font-size:30px!important}
   .sc-steps li{min-height:62vh;padding-top:4vh}
 }
-@media (prefers-reduced-motion:reduce){.sc-bar,.sc-row,.sc-steps li,.sc-pan{transition:none}}
+/* reduced motion: bars jump, numbers do not fly; the opacity hand-over between steps stays, it carries which step is active */
+@media (prefers-reduced-motion:reduce){.sc-bar{transition:none}}
