@@ -91,6 +91,7 @@ async function boot() {
     choice.cropId = id;
     selectCropTile(grid, id);
     hide("izbor", "rezultat");
+    result.closeCard(); // also stops the open card's satellite reads
     $("#op-crop").textContent = `Kultura: ${cropLabel(id)}`;
     paintRegion();
     section("opstina").hidden = false;
@@ -101,6 +102,7 @@ async function boot() {
   function pickMunicipality(slug: string, immediate = false) {
     choice.slug = slug;
     hide("rezultat");
+    result.closeCard();
     paintRegion();
     $("#iz-sel").textContent = `${cropLabel(choice.cropId!)}, ${picker.name(slug)}`;
     $("#iz-bg").style.setProperty("--photo", `url(${cropPhoto(choice.cropId!)})`);
@@ -176,7 +178,7 @@ async function boot() {
 
   document.querySelectorAll<HTMLButtonElement>(".choice").forEach((b) => b.addEventListener("click", () => void search(b.dataset.mode as Mode)));
   document.querySelectorAll<HTMLAnchorElement>("[data-back]").forEach((a) =>
-    a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.back!); if (a.dataset.back === "opstina") requestAnimationFrame(() => picker.mount()); }),
+    a.addEventListener("click", (e) => { e.preventDefault(); result.closeCard(); go(a.dataset.back!); if (a.dataset.back === "opstina") requestAnimationFrame(() => picker.mount()); }),
   );
 
   // "Moja parcela": a parcel remembered in this browser (localStorage) opens straight from the first step
