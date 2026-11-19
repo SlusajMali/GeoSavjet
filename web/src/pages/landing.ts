@@ -84,7 +84,7 @@ onScroll();
 {
   const top = shell.header;
   let lastY = scrollY, prevY = scrollY, tick = 0, dir = 0;
-  const HIDE_AFTER = 80, HIDE_DELTA = 14, SHOW_DELTA = 6;
+  const HIDE_AFTER = 0, HIDE_DELTA = 3, SHOW_DELTA = 3;
   const run = () => {
     tick = 0;
     const y = scrollY, step = y - prevY, nd = step > 0 ? 1 : step < 0 ? -1 : 0;
@@ -92,7 +92,7 @@ onScroll();
     if (nd && nd !== dir) { dir = nd; lastY = prevY; }
     prevY = y;
     const d = y - lastY;
-    if (top.classList.contains("locked") || y <= 24 || top.contains(document.activeElement)) { top.classList.remove("nav-hide"); lastY = y; }
+    if (top.classList.contains("locked") || y <= 0 || top.contains(document.activeElement)) { top.classList.remove("nav-hide"); lastY = y; }
     else if (d > HIDE_DELTA && y > HIDE_AFTER) { top.classList.add("nav-hide"); lastY = y; }
     else if (d < -SHOW_DELTA) { top.classList.remove("nav-hide"); lastY = y; }
   };
