@@ -106,7 +106,7 @@ p,li,dd{text-wrap:pretty}
 /* narrow phones: wordmark plus two links must fit one row (the last link was cut off at 390 and 320 px) */
 @media (max-width:460px){.top .r1{padding:0 12px;gap:8px}.top .mark{font-size:17px}.top .lk{gap:14px;font-size:14px}.top .lk a{white-space:nowrap}}
 @media (max-width:340px){.top .mark{font-size:15px}.top .lk{gap:10px;font-size:13px}}
-@media (max-width:900px){
+@media (width <= 900px){
   .top .r1{padding:0 16px}.top .opts{padding:0 2px;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}.top .opts::-webkit-scrollbar{display:none}.opts a{font-size:15px}.cue{right:16px}
 }
 @media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}.cue svg{animation:none}}
@@ -132,7 +132,7 @@ p,li,dd{text-wrap:pretty}
 html{-webkit-tap-highlight-color:transparent}
 button,a,summary,label,[role=tab]{touch-action:manipulation}
 @media (pointer:coarse){input:not([type=range]):not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px!important}}
-@media (max-width:900px){
+@media (width <= 900px){
   .top .lk a,.top .mark{padding:12px 0;margin:-12px 0}
 }
 

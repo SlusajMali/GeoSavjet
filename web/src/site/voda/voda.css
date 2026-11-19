@@ -295,7 +295,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .u{text-decoration:underline;text-underline-offset:3px;color:var(--w-light)}
 
 
-@media (max-width:1000px){
+@media (width <= 1000px){
   .tool{padding:8px 10px 12px}
   .stage{height:auto;min-height:0;display:flex;flex-direction:column;gap:var(--g)}
   .pa,.pb,.strip,.stage .map{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;height:auto}
@@ -319,7 +319,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
   .lim-grid{grid-template-columns:minmax(0,1fr)}
 }
 /* wide screens: the shared "Pitaj GEO" launcher sits over the start of the tile strip, so the first tile starts after it */
-@media (min-width:1001px){.tiles::before{content:"";flex:none;width:150px;scroll-snap-align:start}}
+@media (width > 1000px){.tiles::before{content:"";flex:none;width:150px;scroll-snap-align:start}}
 @media (max-width:520px){.pa h1{font-size:30px}.two-f{grid-template-columns:1fr}.tile{width:200px}}
 @media (prefers-reduced-motion:reduce){.mlab{transition:none}}
 [hidden]{display:none!important}
@@ -389,8 +389,8 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .limits .plainlist li,.limits .lead,.annual .lead,.ev-src,.row b,.beach b,.bt,.bm,.stat{overflow-wrap:anywhere}
 .limits .chip.sm,.annual .chip.sm,.ann-lab .chip{white-space:normal}
 /* short desktop windows: the fixed "Pitaj GEO" launcher (bottom left) would sit over the legend and the imagery credit, so both start right of it */
-@media (min-width:1001px) and (max-height:760px){.legend,.attr{left:150px}}
+@media (width > 1000px) and (max-height:760px){.legend,.attr{left:150px}}
 /* solid night behind map and status panel, so the animated fluid never shows through the slanted gap between them (desktop only) */
-@media (min-width:1001px){.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sh) - var(--g));background:#060E12}}
+@media (width > 1000px){.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sh) - var(--g));background:#060E12}}
 
 html:has(body.voda-page){--night:#060E12}
