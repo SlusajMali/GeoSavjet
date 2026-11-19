@@ -126,7 +126,7 @@ export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
   },
   {
     h: "Kafić, restoran, market",
-    p: "Za ove poslove nema slobodnih podataka o potrošnji, prolaznicima ni zakupninama, pa ne možemo reći gdje bi se zaradilo. Zato tražimo krajeve koji liče na mjesta na kojima takvi lokali već rade: gusto ucrtane zgrade, ulice kroz koje prolazi mnogo pješačkih puteva, blizina centra i glavne ulice, smještaj za turiste, stajališta, kancelarije, škole, drugi lokali i radnje, parking. Koliko koji od tih činilaca vrijedi naučili smo na postojećim lokalima u drugim opštinama. Konkurencija ne obara rang, jer se kafići i restorani namjerno grupišu, a prazno mjesto pored puta nije dobro samo zato što je prazno.",
+    p: "Za ove poslove nema slobodnih podataka o potrošnji, prolaznicima ni zakupninama, pa ne možemo reći gdje bi se zaradilo. Zato tražimo krajeve koji liče na mjesta na kojima takvi lokali već rade: gusto ucrtane zgrade, ulice kroz koje prolazi mnogo pješačkih puteva, blizina centra i glavne ulice, smještaj za turiste, stajališta, kancelarije, škole, drugi lokali i radnje, parking. Koliko koji od tih činilaca vrijedi naučili smo na postojećim lokalima u drugim opštinama. Konkurencija ne obara rang, jer se kafići i restorani namjerno grupišu, a prazno mjesto pored puta nije dobro samo zato što je prazno. Zato visok rang znači mjesto slično onima gdje ovakvi lokali već rade, a ne priliku, jer ne znamo da li je kraj već zasićen.",
   },
   {
     h: "Koliko smo sigurni",
