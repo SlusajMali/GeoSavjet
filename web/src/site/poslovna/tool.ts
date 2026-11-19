@@ -9,7 +9,7 @@ import {
 import { SPOT_RADII, analyseSpot, countInRing, nearestOf, type PointsData, type SpotRadius, type SpotResult } from "../../analysis/spot";
 import {
   BAND_TEXT, CANNOT_SEE_GENERAL, EXPLAIN_BLOCK, LAYER_LABEL, SOURCES, SPOT, VIEW_LABEL, VIEW_NOTE,
-  cellsText, confidenceText, excludedText, explainCell, methodText, noGoodText, numText, typicalText, valueText, valueUnit, type ViewKey,
+  cellsText, confidenceText, excludedText, explainCell, methodText, nearbyText, noGoodText, numText, typicalText, valueText, valueUnit, type ViewKey,
 } from "../../explain/location-tool";
 import type { Boundaries } from "../../data/extras";
 import { COSTING_LABEL, SOURCES as API, google, isochrone, livePoints, routeTo, searchPlaces, type Costing } from "./api";
@@ -638,7 +638,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       const near = nearName(p.id);
       info.append(
         el("b", "", near ? `U blizini: ${near}` : `${cur!.muniName}, mjesto ${letter(i + 1)}`),
-        el("span", "", valueText(t, p.perPlace)),
+        el("span", "", t.model === "presence" ? nearbyText(t, p.breakdown.competitors.count) : valueText(t, p.perPlace)),
       );
       const bars = el("span", "pl-mini");
       const d = el("i", "d"); d.style.setProperty("--w", String(Math.max(0.03, Math.min(1, p.score / 100))));
@@ -738,7 +738,7 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
     <div class="pl-pan pl-intro" data-shape="intro">
       <div class="pl-in">
         <h1><span>A đe otvoriti</span> <span class="bl">svoj posao?</span></h1>
-        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokaže gdje ga najviše nedostaje.</p>
+        <p class="pl-lead">Izaberite vrstu posla i opštinu, a karta pokaže koja mjesta tamo najbolje odgovaraju.</p>
         <fieldset class="pl-types"><legend class="sr">Vrsta posla</legend>
           ${typeKeys.map((k) => `<label class="opt"><input type="radio" name="pl-type" value="${k}"><span>${cfg.business_types[k].label}</span></label>`).join("")}
         </fieldset>

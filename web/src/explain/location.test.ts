@@ -23,7 +23,7 @@ describe("explainPlace", () => {
   it("one message: people per place here and what is typical in the opština, with the band and the letter", () => {
     const e = explainPlace(place(), "apoteka", apoteka, "Nikšić", 1, 1500);
     expect(e.headline).toBe("Apoteka, Nikšić: mjesto A, među 10 % najboljih mjesta u opštini");
-    expect(e.lead).toBe("Ovdje na jednu apoteku dolazi oko 2.130 stanovnika. U opštini Nikšić je tipično oko 1.500 stanovnika.");
+    expect(e.lead).toBe("Ovdje na jednu apoteku dolazi oko 2.130 stanovnika. U opštini Nikšić je tipično oko 1.500 stanovnika na jednu apoteku.");
     expect(e.headline).not.toMatch(/od 100|medijan/);
   });
 

@@ -95,8 +95,9 @@ export function perPlaceText(t: BusinessType, perPlace: number | null, people: n
 }
 
 export function typicalText(t: BusinessType, typical: number | null, municipality: string): string {
+  if (t.model === "presence") return `Tri mjesta u opštini ${municipality} najsličnija onima gdje ${presenceWho(t)} već rade. To nije procjena zarade.`;
   if (typical === null) return `U opštini ${municipality} nijedno naseljeno mjesto nema ${wordsOf(t)[4].replace(/^nijedn\w+ /, "")} u krugu od ${kmText(t.reach_m)}.`;
-  return `U opštini ${municipality} je tipično ${peopleText(typical, t.demand ?? "pop")}.`;
+  return `U opštini ${municipality} je tipično ${peopleText(typical, t.demand ?? "pop")} ${wordsOf(t)[3]}.`;
 }
 
 export function confidenceText(t: BusinessType, level: Confidence, share: number | null): string {
@@ -128,7 +129,7 @@ export function explainPlace(place: Place, typeKey: string, type: BusinessType, 
   if (c.count === 0) lines.push({ text: `Postojeće u krugu od ${kmText(c.withinM)}: nema upisanih (${src})`, label: "stvarni podaci" });
   else {
     const names = c.names.length ? `, među njima ${c.names.slice(0, 3).join(", ")}` : "";
-    lines.push({ text: `Postojeće: ${numText(c.count, 0)} ${plural(c.count, w[0], w[1], w[2])} u krugu od ${kmText(c.withinM)}, najbliža ${distText(c.nearestM)} (vazdušna udaljenost, ne po putu; ${src})${names}`, label: "stvarni podaci" });
+    lines.push({ text: `Postojeće: ${numText(c.count, 0)} ${plural(c.count, w[0], w[1], w[2])} u krugu od ${kmText(c.withinM)}, ${c.nearestM !== null && c.nearestM < 50 ? "jedno već u ovom šestouglu" : `najbliže na ${distText(c.nearestM)}`} (vazdušna udaljenost, ne po putu; ${src})${names}`, label: "stvarni podaci" });
     if (type.model === "presence") lines.push({ text: `Rang raste i kad okolo već radi mnogo lokala, jer se ${presenceWho(type)} rado grupišu. Da li ovdje ima mjesta za još jedan, iz ovih podataka ne možemo procijeniti.`, label: "procjena" });
   }
   if (typeKey === "skola") lines.push({ text: `Slobodnog ravnog zemljišta u šestouglu: oko ${numText(f.openHa, 1)} ha (ESA WorldCover)`, label: "stvarni podaci" });

@@ -68,6 +68,12 @@ export function valueText(t: BusinessType, perPlace: number | null): string {
   return `oko ${numText(r, 0)} ${valueUnit(t)}`;
 }
 
+/** Presence types: how many places of the type already stand within reach, "14 kafića i barova u krugu od 800 m". */
+export function nearbyText(t: BusinessType, count: number): string {
+  const w = wordsOf(t);
+  return count === 0 ? `nema ${w[4]} u krugu od ${kmText(t.reach_m)}` : `${numText(count, 0)} ${plural(count, w[0], w[1], w[2])} u krugu od ${kmText(t.reach_m)}`;
+}
+
 /** "Isključeno: ..." with the reason of every failed rule. */
 export function excludedText(ids: string[], rules: Record<string, Rule>, pharmacyReason?: string): string {
   const reasons = ids.map((id) => (id === "pharmacy_min_distance" ? pharmacyReason ?? "" : rules[id]?.reason ?? id)).filter(Boolean);
@@ -118,7 +124,7 @@ export const SOURCES: Array<{ what: string; source: string; label: "stvarni poda
 export const EXPLAIN_BLOCK: Array<{ h: string; p: string }> = [
   {
     h: "Tri koraka",
-    p: "Prvo pravila izbace mjesta koja ne mogu da rade: šestougao koji je više od pola more, u kom nema nijedne zgrade, ili, za školu, strm teren bez slobodnog zemljišta, kao i mjesta oko kojih živi premalo ljudi. Onda za svako preostalo mjesto izračunamo koliko ljudi dolazi na jedno postojeće mjesto iste vrste. Na kraju mjesta rangiramo unutar opštine, pa rang 90 znači da je šestougao bolji od 90 % naseljenih šestouglova te opštine.",
+    p: "Prvo pravila izbace mjesta koja ne mogu da rade: šestougao koji je više od pola more, u kom nema nijedne zgrade, ili, za školu, strm teren bez slobodnog zemljišta, kao i mjesta oko kojih živi premalo ljudi. Onda za apoteku, poštu i školu izračunamo koliko ljudi dolazi na jedno postojeće mjesto iste vrste, a za kafić, restoran i market koliko mjesto liči na mjesta gdje takvi lokali već rade. Na kraju mjesta rangiramo unutar opštine, pa rang 90 znači da je šestougao bolji od 90 % naseljenih šestouglova te opštine.",
   },
   {
     h: "Apoteka, pošta, škola",
