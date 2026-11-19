@@ -20,11 +20,13 @@ def test_every_crop_has_climate_ranges():
             assert key in crop, f"{crop_id} lacks {key}"
 
 
-def test_ecocrop_crops_are_marked_and_invent_no_elevation_or_humidity():
+def test_ecocrop_crops_are_marked_and_invent_no_humidity():
+    # elevation ranges came in 2026-11-19 (procjena, docs/research/2026-11-19-new-crops-thresholds.md)
     for crop_id, crop in load_config()["crops"].items():
         assert (crop.get("basis") == "ecocrop") == (crop_id in ECOCROP), crop_id
         if crop_id in ECOCROP:
-            assert not {"elevation", "rh_growing", "tmin_coldest"} & set(crop), crop_id
+            assert not {"rh_growing", "tmin_coldest"} & set(crop), crop_id
+            assert "elevation" in crop, crop_id
 
 
 def test_weights_sum_to_one():

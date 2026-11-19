@@ -20,7 +20,7 @@ HARD_MASK_CLASSES = (70, 90, 95)
 # ---- old model, kept only for the validation comparison (20_validate_crops.py, landcover_cap=True) ----
 # land cover factor of tree cover in the old cap (until 2026-11-10)
 TREE_SCORE = 0.35
-FROST_KEYS = ("late_frost_0401", "late_frost_0415")  # a crop names the late-frost window that fits its bloom
+FROST_KEYS = ("late_frost_0315", "late_frost_0401", "late_frost_0415")  # a crop names the late-frost window that fits its bloom
 FLAT_DEG = 2.0  # below this slope the sun direction means nothing
 # score of the land that is neither tree nor crop, by the cell's dominant class
 OTHER_LAND = {30: 0.9, 20: 0.7, 60: 0.4}

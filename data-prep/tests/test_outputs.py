@@ -155,14 +155,14 @@ def test_frost_cap_file_holds_the_share_only_where_the_cap_lowered_the_score(tmp
     assert back.tolist() == [[62, 0], [0, 0]]
 
 
-def test_index_lists_7_visible_crops_7_coming_soon_25_municipalities(tmp_path):
+def test_index_lists_14_crops_none_coming_soon_25_municipalities(tmp_path):
     outputs.write_index(tmp_path, load_config())
     idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
-    assert len(idx["crops"]) == 7 and len(idx["municipalities"]) == 25
-    # the 7 FAO ECOCROP crops are hidden (owner decision 2026-11-19): only listed as "uskoro" in the crop grid
-    assert len(idx["coming_soon"]) == 7 and all(c.get("basis") == "ecocrop" for c in idx["coming_soon"])
-    assert not any(c.get("basis") == "ecocrop" for c in idx["crops"])
-    assert [c["id"] for c in idx["crops"] if "late_frost_cap" in c] == ["breskva"]
+    assert len(idx["crops"]) == 14 and len(idx["municipalities"]) == 25
+    # the 7 FAO ECOCROP crops are selectable again (owner decision 2026-11-19 evening), still marked by basis
+    assert idx["coming_soon"] == []
+    assert sum(c.get("basis") == "ecocrop" for c in idx["crops"]) == 7
+    assert [c["id"] for c in idx["crops"] if "late_frost_cap" in c] == ["breskva", "tresnja", "kajsija", "orah"]
     assert {"slug": "zeta", "name": "Zeta"} in idx["municipalities"]
     assert idx["crops"][0].keys() >= {"id", "label", "region"}
     assert idx["status"] == "privremene težine, čeka potvrdu agronoma"
