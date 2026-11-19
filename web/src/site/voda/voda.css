@@ -13,7 +13,7 @@
   --v-pa-title:#04121F;          /* first title line */
   --v-pa-muted:#04121F;
   --v-pa-line:rgba(4,18,31,.45); /* borders of the options on the sky field */
-  --v-head2:#FDFDFE;             /* second title line: cloud white */
+  --v-head2:#051D36;             /* second title line: deep navy, 4.6:1 on the sky field (white was 3.6:1) */
   --v-pa-on-bg:#050D10; --v-pa-on-ink:#FDFDFE; /* selected option on the sky field: black fill, red edge */
   --v-on-bg:rgba(0,153,255,.24); /* pressed tab or metric in the status panel */
   --v-tile-on:rgba(0,120,215,.58); --v-tile-hover:rgba(0,120,215,.36);
