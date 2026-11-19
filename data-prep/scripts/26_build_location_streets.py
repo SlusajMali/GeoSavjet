@@ -10,8 +10,8 @@ Fields (all point values at the cell centre, so they mean the same at res 8 and 
              2012, Urban Studies 49(7), 1471-1488, where local closeness at 800 to 2400 m correlates with shops and services)
   btw1200    local betweenness: how many shortest walks of up to 1200 m between built-up cells (cells with at least one
              mapped building) pass through the busiest junction within 150 m of the centre (through-movement, Porta 2009)
-  parking    OSM amenity=parking objects within 400 m (straight line)
-  market     OSM amenity=marketplace objects within 400 m (straight line)
+  parking    OSM amenity=parking objects within 400 m (straight line): nodes, ways and multipolygon relations
+  market     OSM amenity=marketplace objects within 400 m (straight line): nodes, ways and multipolygon relations
 Walking network = every OSM highway way except motorways, tracks and unbuilt roads; one-way tags ignored (people walk both ways).
 Cells further than 150 m from any street get 0 for reach800 and btw1200.
 Run: C:/geosavjet-venv/Scripts/python.exe data-prep/scripts/26_build_location_streets.py  (about 5 to 15 minutes)
@@ -47,9 +47,16 @@ FIELDS = ["reach800", "btw1200", "parking", "market"]
 def read_osm():
     ways, count, pois = [], defaultdict(int), {"parking": [], "market": []}
     kind = {"parking": "parking", "marketplace": "market"}
-    fp = osmium.FileProcessor(str(PBF), osmium.osm.NODE | osmium.osm.WAY).with_locations()
+    fp = osmium.FileProcessor(str(PBF), osmium.osm.NODE | osmium.osm.WAY | osmium.osm.AREA).with_locations().with_areas()
     for o in fp:
         a = o.tags.get("amenity")
+        if o.is_area():
+            # multipolygon relations only (closed ways are read below as ways): mean of the outer ring nodes
+            if a in kind and not o.from_way():
+                pts = [(n.lon, n.lat) for ring in o.outer_rings() for n in ring if n.location.valid()]
+                if pts:
+                    pois[kind[a]].append((float(np.mean([q[0] for q in pts])), float(np.mean([q[1] for q in pts]))))
+            continue
         if o.is_node():
             if a in kind:
                 pois[kind[a]].append((o.location.lon, o.location.lat))
@@ -74,6 +81,8 @@ def read_osm():
             xy.append((lon, lat))
         return idx[ref]
 
+    # Closed ways (roundabouts) start and end on the same node, which is counted as an end twice, so the ring is split there
+    # and at every junction. Two arcs between the same pair of junctions keep only the shorter one: exact for shortest walks.
     for nodes in ways:
         u, acc = node(*nodes[0]), 0.0
         for (_, lo0, la0), (r1, lo1, la1) in zip(nodes, nodes[1:]):
@@ -160,10 +169,15 @@ def main():
 
     row = {cid: [round(float(v), 1) if j == 1 else int(v) for j, v in enumerate(vals[i])] for i, cid in enumerate(all_ids)}
     meta = {"fields": FIELDS, "source": "OpenStreetMap extract 2026-10-29 (ODbL), built by data-prep/scripts/26_build_location_streets.py"}
-    (OUT / "streets_r8.json").write_text(json.dumps({**meta, "cells": {c: row[c] for c in r8_ids}}, separators=(",", ":")), encoding="utf-8")
+    def write(f, obj):  # temp file + rename, so a crash never leaves half a JSON file for the site
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(obj, separators=(",", ":")), encoding="utf-8")
+        os.replace(tmp, f)
+
+    write(OUT / "streets_r8.json", {**meta, "cells": {c: row[c] for c in r8_ids}})
     (OUT / "streets_r9").mkdir(exist_ok=True)
     for s, ids in per_slug.items():
-        (OUT / "streets_r9" / f"{s}.json").write_text(json.dumps({**meta, "cells": {c: row[c] for c in ids}}, separators=(",", ":")), encoding="utf-8")
+        write(OUT / "streets_r9" / f"{s}.json", {**meta, "cells": {c: row[c] for c in ids}})
     # self-check: the busiest junctions must sit in towns, not on empty land
     top = np.argsort(-btw)[:5]
     print("  busiest junctions (lat, lon):", [tuple(np.round(TO_UTM.transform(*nxy[j], direction="INVERSE")[::-1], 4)) for j in top])

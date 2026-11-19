@@ -313,10 +313,19 @@ describe("presence model", () => {
     expect(Number.isNaN(cellValue(fs, fs.cells[1], "reach800"))).toBe(true);
     expect(presenceVector(fs, { label: "K", model: "presence", reach_m: 800, min_demand: 0, competitors: { cafe: 1 }, rules: [] }, 1)[2]).toBe(0);
   });
+
+  it("same-type places never change the presence features (no target leakage), other places do", () => {
+    const k: BusinessType = { label: "K", model: "presence", reach_m: 800, min_demand: 0, competitors: { cafe: 1 }, rules: [] };
+    const near = gridDisk(home, 1)[1];
+    const vec = (counts: Record<string, number>) => presenceVector(features([{ id: home, pop: 10 }, { id: near, pop: 10, counts }]), k, 0);
+    expect(vec({ cafe: 25 })).toEqual(vec({}));
+    expect(vec({ workplace: 5 })).not.toEqual(vec({}));
+  });
 });
 
 const hasData = existsSync(dataDir + "features_r9/podgorica.json") && existsSync(dataDir + "supply.json");
-describe.skipIf(!hasData)("shipped data", () => {
+// the shipped-data tests read 1 to 2 MB files and score a whole opština: 30 s, so a busy machine does not fail them
+describe.skipIf(!hasData)("shipped data", { timeout: 30_000 }, () => {
   it("every category used by a business type exists, and every rule id is defined", async () => {
     const real = JSON.parse(await readFile(dataDir + "config.json", "utf-8")) as LocationConfig;
     const known = new Set(Object.keys(real.categories));
