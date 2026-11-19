@@ -9,7 +9,7 @@ import {
 import { SPOT_RADII, analyseSpot, countInRing, nearestOf, type PointsData, type SpotRadius, type SpotResult } from "../../analysis/spot";
 import {
   BAND_TEXT, CANNOT_SEE_GENERAL, EXPLAIN_BLOCK, LAYER_LABEL, SOURCES, SPOT, VIEW_LABEL, VIEW_NOTE,
-  cellsText, confidenceText, excludedText, explainCell, methodText, nearbyText, noGoodText, numText, typicalText, valueText, valueUnit, type ViewKey,
+  cellsText, confidenceText, excludedText, explainCell, methodText, nearbyText, noGoodText, numText, plural, typicalText, valueText, valueUnit, type ViewKey,
 } from "../../explain/location-tool";
 import type { Boundaries } from "../../data/extras";
 import { COSTING_LABEL, SOURCES as API, google, isochrone, livePoints, routeTo, searchPlaces, type Costing } from "./api";
@@ -233,7 +233,11 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       const hit = Math.round(Number(vt.hit_rate_top20) * 100), base = Math.round(Number(vt.baseline_hit_rate_top20) * 100);
       const p = el("p");
       const bld = Math.round(Number(vt.building_hit_rate_top20) * 100), e2 = Math.round(Number(vt.e2sfca_hit_rate_top20) * 100);
-      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ostalim 24 opštinama i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, a brojanje ucrtanih zgrada u ${bld} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od oba brojanja, pa rezultat zovemo procjenom" : "Model nije pouzdano bolji od oba brojanja, pa je rezultat demo"}${effectiveRes() === 8 ? ", ali na krupnoj mreži cijele zemlje model nismo provjerili, pa je tu demo. " : ". "}Za poređenje, stanovnici umanjeni za konkurenciju pogađaju u ${e2} %, jer to pravilo namjerno traži mjesta bez lokala. `), chip(statusOf(state.type)));
+      // opštine the model learned from while this one was held out: all of them minus its block (Podgorica, Tuzi and Zeta go together)
+      const blocks = validation?.blocks ?? [];
+      const own = blocks.find((b) => b.includes(cur?.muniName ?? ""));
+      const learned = own ? `${blocks.flat().length - own.length} ${plural(blocks.flat().length - own.length, "opštini", "opštine", "opština")}` : "ostalim opštinama";
+      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ${learned} i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, a brojanje ucrtanih zgrada u ${bld} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od oba brojanja, pa rezultat zovemo procjenom" : "Model nije pouzdano bolji od oba brojanja, pa je rezultat demo"}${effectiveRes() === 8 ? ", ali na krupnoj mreži cijele zemlje model nismo provjerili, pa je tu demo. " : ". "}Za poređenje, stanovnici umanjeni za konkurenciju pogađaju u ${e2} %, jer to pravilo namjerno traži mjesta bez lokala. `), chip(statusOf(state.type)));
       else p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije pouzdano bolji od brojanja, pa je rezultat demo. "}`), chip(statusOf(state.type)));
       mv.append(p);
       mv.append(el("p", "pl-hint", t.model === "e2sfca"

@@ -19,12 +19,12 @@ ablations (hit rate without other places nearby / without other places and witho
 
 | Type | Model - residents | Model - buildings | Ablations |
 |---|---|---|---|
-| Kafić | 5.6 to 13.3 | 8.2 to 39.5 | 65.9 % / 66.0 % |
-| Restoran | 8.1 to 19.1 | 8.6 to 36.2 | 56.5 % / 55.0 % |
-| Apoteka | -44.5 to 4.8 | -29.0 to 4.8 | - |
-| Market | 12.6 to 22.4 | 8.2 to 24.1 | 65.2 % / 63.6 % |
-| Pošta | -7.9 to 17.3 | 0.9 to 16.7 | - |
-| Škola | -0.7 to 5.0 | 0.9 to 11.6 | - |
+| Kafić | 5.5 to 13.3 | 8.4 to 39.4 | 65.9 % / 66.0 % |
+| Restoran | 7.9 to 18.9 | 9.0 to 35.7 | 56.5 % / 55.0 % |
+| Apoteka | -44.0 to 5.1 | -29.1 to 4.5 | - |
+| Market | 12.6 to 22.9 | 8.1 to 24.0 | 65.2 % / 63.6 % |
+| Pošta | -8.3 to 17.6 | 0.0 to 16.7 | - |
+| Škola | -0.7 to 5.1 | 0.9 to 11.1 | - |
 
 By town type, model / residents / buildings (/ E2SFCA) hit rate (places):
 
