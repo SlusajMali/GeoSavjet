@@ -1,5 +1,5 @@
 import type { Zone } from "../data/suitability";
-import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, ECOCROP_NOTE, factorRows, formatArea, formatDay, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
+import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, ECOCROP_NOTE, factorRows, formatArea, formatDay, frostCapText, frostZoneText, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
@@ -15,6 +15,8 @@ export interface ZoneCardInput {
   zone: Zone | null; // null when the Python build did not list this zone (only the 1500 best are listed)
   /** score of the exact clicked cell (20 m), shown next to the area's mean; absent for a place picked from the list */
   pointScore?: number | null;
+  /** the crop's late-frost cap, when it has one (breskva since 2026-11-19) */
+  frostCap?: { min_share: number; max_score: number };
 }
 
 const head = (onClose: () => void, chip: HTMLElement) => {
@@ -101,7 +103,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   root.append(...ecocropNote(i.cropLabel));
   if (i.zone) {
     const rows = h("div", { class: "fac" });
-    for (const row of factorRows(i.zone.factor_means)) {
+    for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel))) {
       const bar = h("i");
       bar.style.width = `${Math.round(row.value * 100)}%`;
       bar.style.background = rampCss(row.value);
@@ -111,6 +113,8 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
       ));
     }
     root.append(rows);
+    const frostPct = i.zone.values?.late_frost_0401_pct;
+    if (i.frostCap && frostPct != null) root.append(h("p", { class: "fine", text: frostZoneText(frostPct, i.frostCap.min_share, i.frostCap.max_score) }));
     for (const label of zoneLabels(i.zone)) {
       root.append(h("div", { class: `zl zl-${label.kind}` },
         chip(label.kind === "osm" ? "real" : "est", label.kind === "osm" ? "OSM · STVARNI PODACI" : "PROVJERI NA TERENU"),
@@ -132,7 +136,8 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
 }
 
 /** The side card for a point outside every zone (below the threshold, too small, sea, lake or outside the municipality). */
-export function pointCard(cropLabel: string, score: number | null, onClose: () => void, weather?: Promise<Outlook | null>): HTMLElement {
+export function pointCard(cropLabel: string, score: number | null, onClose: () => void, weather?: Promise<Outlook | null>,
+  frostCap?: { pct: number; max_score: number }): HTMLElement {
   if (score === null) {
     return h("div", { class: "card-in" },
       head(onClose, chip("plain", "NEMA PROCJENE")),
@@ -145,6 +150,7 @@ export function pointCard(cropLabel: string, score: number | null, onClose: () =
     head(onClose, chip("est", good ? "OCJENA · PROCJENA" : "NIJE POGODNO · PROCJENA")),
     h("h3", { text: `${cropLabel}: ocjena ${score} od 100` }),
     h("p", { text: good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." }),
+    ...(frostCap ? [h("div", { class: "zl" }, chip("est", "KASNI MRAZ · OCJENA OGRANIČENA"), h("p", { class: "fine", text: frostCapText(frostCap.pct, frostCap.max_score) }))] : []),
     h("p", { class: "fine", text: "Procjena iz satelitskih snimaka i digitalnog modela terena. Provjerite na terenu." }),
     ...ecocropNote(cropLabel),
     ...(weather ? [weatherBlock(weather)] : []),

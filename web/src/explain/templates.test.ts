@@ -1,7 +1,12 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   CANNOT_SEE,
   confidenceText,
+  ECOCROP_LABELS,
+  frostCapText,
+  frostZoneText,
   factorRows,
   formatArea,
   formatDay,
@@ -39,6 +44,11 @@ describe("popup texts", () => {
 describe("land cover labels (owner decision 2026-11-10)", () => {
   it("no longer lists land cover as a factor, even in old data", () => {
     expect(factorRows({ elevation: 1, landcover: 0.35 }).map((r) => r.key)).toEqual(["elevation"]);
+  });
+
+  it("marks the slope of ECOCROP crops as a provisional limit without a source", () => {
+    expect(factorRows({ slope: 0.9 }, true)[0].label).toBe("Nagib terena (privremena granica, nije iz izvora)");
+    expect(factorRows({ slope: 0.9 })[0].label).toBe("Nagib terena");
   });
 
   it("flags trees from 30 % of the zone and says the threshold and the share", () => {
@@ -109,9 +119,44 @@ describe("noZonesLine", () => {
     );
   });
 
+  it("gives the straight-line distance from the border to the nearest zone when the data has it", () => {
+    expect(noZonesLine({ cropId: "breskva", municipality: "Bijelo Polje", nearest: "Kolašin", nearestKm: 23.4 })).toBe(
+      "U opštini Bijelo Polje nema područja pogodnih za breskvu. Najbliže pogodno područje je u opštini Kolašin, " +
+        "oko 23 km od granice opštine Bijelo Polje (vazdušna udaljenost, ne po putu).",
+    );
+    expect(noZonesLine({ cropId: "maslina", municipality: "Cetinje", nearest: "Bar", nearestKm: 2.46 })).toContain(
+      "oko 2,5 km od granice",
+    );
+    expect(noZonesLine({ cropId: "maslina", municipality: "Cetinje", nearest: "Bar", nearestKm: 0.4 })).toContain(
+      "manje od 1 km od granice",
+    );
+  });
+
   it("says no municipality has zones when there is no nearest", () => {
     expect(noZonesLine({ cropId: "maslina", municipality: "Žabljak", nearest: null })).toBe(
       "U opštini Žabljak nema područja pogodnih za maslinu, a nijedna opština nema pogodnih područja za ovu kulturu.",
+    );
+  });
+});
+
+describe("ECOCROP_LABELS", () => {
+  it("lists exactly the ECOCROP crops of the shipped index (hidden as uskoro since 2026-11-19)", () => {
+    const index = JSON.parse(
+      readFileSync(fileURLToPath(new URL("../../public/data/suitability/index.json", import.meta.url)), "utf-8"),
+    ) as { crops: { label: string; basis?: string }[]; coming_soon: { label: string; basis?: string }[] };
+    const all = [...index.crops, ...index.coming_soon].filter((c) => c.basis === "ecocrop").map((c) => c.label).sort();
+    expect([...ECOCROP_LABELS].sort()).toEqual(all);
+    expect(index.crops.some((c) => c.basis === "ecocrop")).toBe(false);
+  });
+});
+
+describe("late-frost cap texts", () => {
+  it("says why a point scores 50 and how often late frost hits", () => {
+    expect(frostCapText(62, 50)).toBe(
+      "Kasni mraz poslije 1. aprila pogađa ovo mjesto u 62 % godina (prosjek 1991. do 2020.), pa je ocjena ograničena na 50: u takvim godinama mraz može oštetiti cvijet.",
+    );
+    expect(frostZoneText(23.4, 0.5, 50)).toBe(
+      "Kasni mraz poslije 1. aprila: u oko 23 % godina. Gdje pogađa u 50 % godina ili više, ocjena je ograničena na 50.",
     );
   });
 });

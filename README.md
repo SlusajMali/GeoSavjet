@@ -130,6 +130,7 @@ Podaci i podloge ispod imaju svoje licence, koje važe nezavisno od koda.
 | WorldClim | klimatske normale (temperatura, padavine) | besplatno za nekomercijalnu i akademsku upotrebu (provjeriti verziju i licencu) |
 | ERA5-Land (Copernicus Climate Change Service) | relativna vlažnost; od 2026-11-18 i klimatske normale 1991-2020, kasni mraz, zimsko hlađenje i toplotna suma za poljoprivredu | Copernicus licenca, uz navođenje "Contains modified Copernicus Climate Change Service information" |
 | SoilGrids 2.0 (ISRIC) | pH, glina, pijesak, organski ugljenik i skelet zemljišta 0-30 cm (procjena globalnog modela) | CC BY 4.0, navesti Poggio i saradnici 2021, SOIL 7: 217-240 |
+| FAO ECOCROP | opšti rasponi temperature, padavina i pH za trešnju, kajsiju, orah, lijesku, smokvu, nar i mandarinu (globalni, nije validirano u CG) | FAO uslovi: nekomercijalna upotreba uz navođenje "FAO, ECOCROP"; komercijalna traži dozvolu |
 | MONSTAT, Popis stanovništva 2023 (konačni rezultati, saopštenje 133/2024, Tabela 1 i 4, preko data.gov.me) | broj stanovnika i djece od 6 do 14 godina po opštini (poslovna lokacija) | CC BY (portal otvorenih podataka data.gov.me), uz navođenje izvora |
 | ZHMS (Zavod za hidrometeorologiju i seizmologiju) | godišnji izvještaj o kvalitetu voda 2025, automatske hidrološke stanice | prikaz uz saglasnost (vlasnik projekta, 2026-11-10), uz navođenje izvora |
 | JP Morsko dobro | ocjene kvaliteta vode za kupanje | prikaz uz saglasnost (vlasnik projekta, 2026-11-10), uz navođenje izvora |

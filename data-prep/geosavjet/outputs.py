@@ -83,15 +83,27 @@ def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[d
             "canyon_area_ha": None if canyon_area_ha is None else round(canyon_area_ha, 2),
         },
         "nearest_with_zones": None,
+        "nearest_zone_km": None,
         "zones": zones[:MAX_ZONES_IN_JSON],
     })
 
 
-def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, str | None]) -> None:
-    for slug, other in nearest.items():
+def write_frost_cap(crop_id: str, slug: str, share: np.ndarray, capped: np.ndarray, out_dir: Path) -> None:
+    """<crop>/<slug>.frost.bin.gz (uint8, same grid as the scores): late-frost share in % of years where the
+    late-frost cap lowered the score, 0 elsewhere, so the browser can say why a point scores 50."""
+    pct = np.where(capped, np.clip(np.rint(np.nan_to_num(share) * 100), 1, 100), 0).astype("uint8")
+    path = out_dir / crop_id / f"{slug}.frost.bin.gz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(pct.tobytes(), compresslevel=9, mtime=0))
+
+
+def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, tuple[str | None, float | None]]) -> None:
+    """nearest: slug -> (municipality with the closest zone, km from this municipality's border to that zone)."""
+    for slug, (other, km) in nearest.items():
         path = out_dir / crop_id / f"{slug}.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         data["nearest_with_zones"] = other
+        data["nearest_zone_km"] = km
         _dump(path, data)
 
 
@@ -99,6 +111,12 @@ def write_index(out_dir: Path, config: dict) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     _dump(out_dir / "index.json", {
         "status": config["status"],
-        "crops": [{"id": k, "label": v["label"], "region": v["region"]} for k, v in config["crops"].items()],
+        # basis "ecocrop": global FAO ECOCROP ranges, not validated in Montenegro (the page says so)
+        "crops": [{"id": k, "label": v["label"], "region": v["region"], **({"basis": v["basis"]} if "basis" in v else {}),
+                   **({"late_frost_cap": v["late_frost_cap"]} if "late_frost_cap" in v else {})}
+                  for k, v in config["crops"].items() if v.get("status") != "uskoro"],
+        # shown in the crop grid as "uskoro"; no data is built for them (owner decision 2026-11-19)
+        "coming_soon": [{"id": k, "label": v["label"], **({"basis": v["basis"]} if "basis" in v else {})}
+                        for k, v in config["crops"].items() if v.get("status") == "uskoro"],
         "municipalities": [{"slug": s, "name": n} for s, n in sorted(layers.municipality_slugs().items())],
     })

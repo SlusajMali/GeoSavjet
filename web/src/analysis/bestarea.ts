@@ -128,6 +128,13 @@ const CROP_ACC: Record<string, string> = {
   kruska: "krušku",
   dunja: "dunju",
   breskva: "breskvu",
+  tresnja: "trešnju",
+  kajsija: "kajsiju",
+  orah: "orah",
+  lijeska: "lijesku",
+  smokva: "smokvu",
+  nar: "nar",
+  mandarina: "mandarinu",
 };
 
 /** "where": municipality names in the locative with their preposition ("u Pljevljima", "na Cetinju"). */

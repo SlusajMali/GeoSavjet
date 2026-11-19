@@ -175,3 +175,56 @@ def test_new_factors_lower_the_score_only_when_the_layer_and_the_range_exist():
 def test_late_frost_window_is_the_one_the_crop_names():
     _, f = score("breskva", late_frost_0401=0.8, late_frost_0415=0.0)
     assert f["frost"][0] == 0.0
+
+
+ECO = {  # an ECOCROP-style crop: no elevation, humidity or coldest-month range, hardiness on the yearly minimum
+    "label": "Test", "region": "all", "sun": "neutral",
+    "slope": {"ideal": [0, 15], "ok": [0, 25]},
+    "tmean_growing": {"ideal": [16, 26], "ok": [4, 38]},
+    "precip_annual": {"ideal": [700, 1500], "ok": [300, 2700]},
+    "abs_min": {"ideal": [-9.4, 99], "ok": [-12, 99]},
+}
+
+
+def test_crop_without_elevation_humidity_or_coldest_month_leaves_them_out():
+    s, f = score_cells(layers(elevation=3000.0, rh_growing=99.0, abs_min=-5.0), ECO, CFG["weights"])
+    assert np.isnan(f["elevation"][0]) and np.isnan(f["humidity"][0])
+    assert s[0] == pytest.approx(100.0)
+
+
+def test_yearly_minimum_caps_the_score_when_the_crop_gives_hardiness():
+    s, f = score_cells(layers(abs_min=-10.7), ECO, CFG["weights"])
+    assert f["cold"][0] == pytest.approx(0.5)
+    assert s[0] == pytest.approx(50.0)
+    s, _ = score_cells(layers(abs_min=-13.0), ECO, CFG["weights"])
+    assert s[0] == 0.0
+
+
+def test_config_rejects_two_cold_ranges(tmp_path):
+    import json
+    cfg = json.loads(open("data-prep/config/crops.json", encoding="utf-8").read())
+    crop = dict(ECO, tmin_coldest={"ideal": [-3, 99], "ok": [-7, 99]})
+    cfg["crops"]["test"] = crop
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError, match="one cold range"):
+        load_config(p)
+
+
+def test_late_frost_cap_limits_breskva_to_50_from_half_of_the_years():
+    good, _ = score("breskva", late_frost_0401=0.49)
+    capped, _ = score("breskva", late_frost_0401=0.5)
+    assert good > 50 and capped == pytest.approx(50.0)
+
+
+def test_late_frost_cap_is_not_applied_to_sljiva():
+    assert "late_frost_cap" not in CFG["crops"]["sljiva"]
+    s, _ = score("sljiva", late_frost_0401=0.9)
+    assert s > 50
+
+
+def test_hidden_crops_are_not_built():
+    from geosavjet.config import visible_crops
+    vis = visible_crops(CFG)
+    assert vis == ["vinova_loza", "maslina", "jabuka", "sljiva", "kruska", "dunja", "breskva"]
+    assert all(CFG["crops"][c].get("status") == "uskoro" for c in CFG["crops"] if c not in vis)

@@ -6,9 +6,13 @@ from pathlib import Path
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "crops.json"
 # land cover, elevation, slope, cold and warmth also cap the score (see scoring.py)
 WEIGHT_KEYS = {"elevation", "slope", "aspect", "ndvi", "precip", "humidity", "frost", "chill", "gdd", "soil"}
-RANGE_KEYS = ("elevation", "slope", "tmin_coldest", "tmean_growing", "precip_annual", "rh_growing")
-# optional per crop (2026-11-18): late frost (one of the two windows), safe winter chill, warmth sum, soil pH
-OPTIONAL_RANGE_KEYS = ("late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10", "ph_h2o")
+RANGE_KEYS = ("slope", "tmean_growing", "precip_annual")
+# optional per crop (2026-11-18): late frost (one of the two windows), safe winter chill, warmth sum, soil pH;
+# elevation, humidity and cold became optional for the FAO ECOCROP crops, which give no source for them; cold is
+# either the coldest-month mean minimum (tmin_coldest) or the yearly absolute minimum against a sourced hardiness
+# (abs_min), never both
+OPTIONAL_RANGE_KEYS = ("elevation", "tmin_coldest", "abs_min", "rh_growing",
+                       "late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10", "ph_h2o")
 REGIONS = {"north", "south", "all"}
 SUN = {"south", "neutral"}
 CELL_M2 = 20 * 20  # one 20 m x 20 m cell; a zone cannot be smaller than this
@@ -97,4 +101,18 @@ def load_config(path: Path | None = None) -> dict:
                 _check_range(crop_id, key, crop[key])
         if "late_frost_0401" in crop and "late_frost_0415" in crop:
             raise ValueError(f"{crop_id}: give one late-frost window, not both")
+        if "tmin_coldest" in crop and "abs_min" in crop:
+            raise ValueError(f"{crop_id}: give one cold range (tmin_coldest or abs_min), not both")
+        if crop.get("status", "aktivno") not in ("aktivno", "uskoro"):
+            raise ValueError(f"{crop_id}: status must be 'aktivno' or 'uskoro'")
+        cap = crop.get("late_frost_cap")
+        if cap is not None and (cap.get("key") not in ("late_frost_0401", "late_frost_0415")
+                                or not 0 < cap.get("min_share", -1) <= 1 or not 0 <= cap.get("max_score", -1) < 100):
+            raise ValueError(f"{crop_id}: late_frost_cap needs key late_frost_0401/0415, 0 < min_share <= 1, "
+                             "0 <= max_score < 100")
     return cfg
+
+
+def visible_crops(cfg: dict) -> list[str]:
+    """Crops that are built and shown; "status": "uskoro" keeps a profile in the config without data on the site."""
+    return [k for k, v in cfg["crops"].items() if v.get("status") != "uskoro"]

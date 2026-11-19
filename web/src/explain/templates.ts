@@ -69,13 +69,23 @@ export interface NoZonesInput {
   cropId: string;
   municipality: string;
   nearest: string | null;
+  /** km from this municipality's border to the closest suitable zone (nearest_zone_km), when the data has it */
+  nearestKm?: number | null;
+}
+
+function kmPhrase(km: number): string {
+  if (km < 1) return "manje od 1 km";
+  return `oko ${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
 }
 
 export function noZonesLine(i: NoZonesInput): string {
   const head = `U opštini ${i.municipality} nema područja pogodnih za ${cropAfterZa(i.cropId)}`;
-  return i.nearest
-    ? `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`
-    : `${head}, a nijedna opština nema pogodnih područja za ovu kulturu.`;
+  if (!i.nearest) return `${head}, a nijedna opština nema pogodnih područja za ovu kulturu.`;
+  if (i.nearestKm == null) return `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`;
+  return (
+    `${head}. Najbliže pogodno područje je u opštini ${i.nearest}, ${kmPhrase(i.nearestKm)} od granice opštine ` +
+    `${i.municipality} (vazdušna udaljenost, ne po putu).`
+  );
 }
 
 // ---- popup texts -------------------------------------------------------------------------------
@@ -107,11 +117,25 @@ export interface FactorRow {
   level: FactorLevel;
 }
 
-export function factorRows(means: Record<string, number | null>): FactorRow[] {
+/** Point card text where the late-frost cap lowered the score (pct = late frost after 1 April, % of years 1991-2020). */
+export function frostCapText(pct: number, maxScore: number): string {
+  return `Kasni mraz poslije 1. aprila pogađa ovo mjesto u ${pct} % godina (prosjek 1991. do 2020.), pa je ocjena ograničena na ${maxScore}: u takvim godinama mraz može oštetiti cvijet.`;
+}
+
+/** Zone card line for a crop with a late-frost cap (pct = zone mean of late frost after 1 April, % of years). */
+export function frostZoneText(pct: number, minShare: number, maxScore: number): string {
+  return `Kasni mraz poslije 1. aprila: u oko ${Math.round(pct)} % godina. Gdje pogađa u ${Math.round(minShare * 100)} % godina ili više, ocjena je ograničena na ${maxScore}.`;
+}
+
+/** ECOCROP crops have no sourced slope limit; they reuse the provisional 0-15 / 0-25 degree range of the northern fruit. */
+export const ECOCROP_SLOPE_LABEL = "Nagib terena (privremena granica, nije iz izvora)";
+
+export function factorRows(means: Record<string, number | null>, ecocrop = false): FactorRow[] {
   const rows: FactorRow[] = [];
-  for (const [key, label] of FACTORS) {
+  for (const [key, name] of FACTORS) {
     const value = means[key];
     if (value === null || value === undefined) continue;
+    const label = ecocrop && key === "slope" ? ECOCROP_SLOPE_LABEL : name;
     rows.push({ key, label, value, level: value >= 0.8 ? "dobro" : value >= 0.5 ? "uslovno" : "slabo" });
   }
   return rows;

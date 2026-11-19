@@ -137,11 +137,12 @@ def test_water_is_removed_before_small_patches_are_dropped():
 
 def ideal_cell(crop: dict, **over) -> dict[str, np.ndarray]:
     """One cropland cell where every crop factor is ideal for `crop`."""
-    mid = lambda key: sum(crop[key]["ideal"]) / 2  # noqa: E731
+    # optional ranges (the FAO ECOCROP crops have no elevation, coldest-month or humidity range) get any value
+    mid = lambda key, other=0.0: sum(crop[key]["ideal"]) / 2 if key in crop else other  # noqa: E731
     base = dict(
-        elevation=mid("elevation"), slope=3.0, northness=-1.0, ndvi=0.7, cls=40.0,
-        tmin_coldest=crop["tmin_coldest"]["ideal"][0] + 1.0, tmean_growing=mid("tmean_growing"),
-        precip_annual=mid("precip_annual"), rh_growing=mid("rh_growing"),
+        elevation=mid("elevation", 300.0), slope=3.0, northness=-1.0, ndvi=0.7, cls=40.0,
+        tmin_coldest=crop["tmin_coldest"]["ideal"][0] + 1.0 if "tmin_coldest" in crop else 5.0,
+        tmean_growing=mid("tmean_growing"), precip_annual=mid("precip_annual"), rh_growing=mid("rh_growing", 60.0),
         share_tree=0.0, share_crop=1.0, share_built=0.0, share_water=0.0,
     )
     base.update(over)

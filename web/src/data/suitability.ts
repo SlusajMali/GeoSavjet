@@ -30,11 +30,15 @@ export interface CropInfo {
   region: "north" | "south" | "all";
   /** "ecocrop": scored only on global FAO ECOCROP ranges, not validated in Montenegro */
   basis?: "ecocrop";
+  /** score at most max_score where late frost hits in at least min_share of the years (since 2026-11-19) */
+  late_frost_cap?: { key: string; min_share: number; max_score: number };
 }
 
 export interface SuitabilityIndex {
   status: string;
   crops: CropInfo[];
+  /** crops with a profile but no data yet (owner decision 2026-11-19): shown in the crop grid as "uskoro" */
+  coming_soon?: { id: string; label: string; basis?: "ecocrop" }[];
   municipalities: { slug: string; name: string }[];
 }
 
@@ -43,6 +47,8 @@ export interface MunicipalityResult extends GridInfo {
   municipality: string;
   summary: { zone_count: number; best_area_ha: number | null; best_score: number | null };
   nearest_with_zones: string | null;
+  /** km from the border of this municipality to the closest zone of at least 1 ha (straight line); null with zones */
+  nearest_zone_km?: number | null;
   /** zones never cross the edge of a block of this many cells (0 or missing: no blocks, older files) */
   zone_block_cells?: number;
   zones: Zone[]; // best first, at most 1500
@@ -81,4 +87,9 @@ export async function loadMunicipality(source: Source, crop: string, slug: strin
     throw new Error(`Veličina mreže ne odgovara za ${crop}/${slug}`);
   }
   return { ...meta, scores };
+}
+
+/** <crop>/<slug>.frost.bin.gz: late frost in % of years where the late-frost cap lowered the score, 0 elsewhere. */
+export async function loadFrostCap(source: Source, crop: string, slug: string): Promise<Uint8Array> {
+  return gunzip(await source.bytes(`${crop}/${slug}.frost.bin.gz`));
 }
