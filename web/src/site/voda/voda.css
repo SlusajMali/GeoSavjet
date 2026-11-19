@@ -5,25 +5,25 @@
    selected state and the slider. Map colours (map.ts) are untouched, so the colour-blind safe classes stay as they were.
    The title field is #0A8AE0, one step deeper than #0099FF, so the white second title line passes contrast (3.6:1, large text). */
 .voda-page .page{
-  --melon:#FF2A1D; --w-black:#050D10; --w-light:#0099FF; --w-teal:#0A6BB5; --w-cyan:#66C2FF; --w-off:#FDFDFE;
-  --pbg:rgba(10,46,82,.88);      /* status panel and tiles: deep sea blue, one step lighter (2026-11-10, was rgba(6,34,63,.86)) */
-  --pline:rgba(0,153,255,.5);
-  --v-pa-bg:#0A8AE0;             /* title block: sky field */
-  --v-pa-ink:#04121F;            /* text on the sky field, 5.2:1 */
-  --v-pa-title:#04121F;          /* first title line */
-  --v-pa-muted:#04121F;
-  --v-pa-line:rgba(4,18,31,.45); /* borders of the options on the sky field */
-  --v-head2:#FDFDFE;             /* second title line: cloud white */
-  --v-pa-on-bg:#050D10; --v-pa-on-ink:#FDFDFE; /* selected option on the sky field: black fill, red edge */
-  --v-on-bg:rgba(0,153,255,.24); /* pressed tab or metric in the status panel */
-  --v-tile-on:rgba(0,120,215,.58); --v-tile-hover:rgba(0,120,215,.36);
-  --v-stat:#FDFDFE;              /* the key sentence in the status panel */
-  --v-soft:#C9D8E2;              /* secondary text on the panels, 9:1 on --pbg (was #B9C6CF) */
+  --melon:#FF2A1D; --w-black:#060E12; --w-light:#60BED3; --w-teal:#478A8E; --w-cyan:#72D9DA; --w-off:#EEEEEE;
+  --pbg:#132527;                 /* panels and tiles: #478A8E at 20% over the base #060E12 (Pencil "Voda v5b", 2026-11-19) */
+  --pline:rgba(114,217,218,.5);
+  --v-pa-bg:#132527;             /* title tile: dark, never #478A8E (fails contrast) */
+  --v-pa-ink:#EEEEEE;
+  --v-pa-title:#EEEEEE;          /* first title line */
+  --v-pa-muted:#EEEEEE;
+  --v-pa-line:rgba(238,238,238,.4);
+  --v-head2:#72D9DA;             /* second title line */
+  --v-pa-on-bg:#060E12; --v-pa-on-ink:#EEEEEE; /* selected option on the title tile: base fill, red edge */
+  --v-on-bg:rgba(114,217,218,.2); /* pressed tab or metric in the status panel */
+  --v-tile-on:rgba(96,190,211,.3); --v-tile-hover:rgba(96,190,211,.16);
+  --v-stat:#EEEEEE;              /* the key sentence in the status panel */
+  --v-soft:#C9D8E2;              /* secondary text on the panels */
 }
 /* ===== palette v1 (before 2026-11-09): to revert, replace the v2 block above with this one =====
 .voda-page .page{
   --melon:#FF2A1D; --w-black:#050D10; --w-light:#0099FF; --w-teal:#0A6BB5; --w-cyan:#66C2FF; --w-off:#FDFDFE;
-  --pbg:rgba(5,16,21,.8); --pline:rgba(0,153,255,.5);
+  --pbg:rgba(5,16,21,.8); --pline:rgba(96,190,211,.5);
   --v-pa-bg:rgba(5,13,16,.84); --v-pa-ink:var(--w-off); --v-pa-title:var(--ink); --v-pa-muted:var(--muted); --v-pa-line:var(--edge);
   --v-head2:var(--blue); --v-pa-on-bg:rgba(255,42,29,.12); --v-pa-on-ink:var(--w-off);
   --v-on-bg:transparent; --v-tile-on:rgba(30,60,68,.95); --v-tile-hover:rgba(35,70,80,.92); --v-stat:var(--ink);
@@ -94,8 +94,8 @@ textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .row b{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
 .row i{grid-column:2;font-style:normal;font-size:12.5px;line-height:1.4;color:var(--v-soft,#C9D8E2)}
 .row[aria-current=true]{background:rgba(255,42,29,.12);box-shadow:inset 2px 0 0 var(--melon)}
-.row:active{background:rgba(0,153,255,.14)}
-@media (hover:hover) and (pointer:fine){.row:hover{background:rgba(0,153,255,.1)}}
+.row:active{background:rgba(96,190,211,.14)}
+@media (hover:hover) and (pointer:fine){.row:hover{background:rgba(96,190,211,.1)}}
 .row.osm .lg-box{border-style:dotted}
 .place{margin:6px 6px 0;padding:9px 10px;border:1px solid var(--pline);font-size:13px;line-height:1.45}
 .note{margin:10px 8px;font-size:13px;line-height:1.5;color:var(--v-soft,#C9D8E2)}
@@ -182,8 +182,8 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .beach b{grid-area:n;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
 .beach .bc{grid-area:c;font-size:12.5px;color:var(--v-soft,#C9D8E2);text-align:right}
 .beach .strip-d{grid-area:d;display:flex;flex-wrap:wrap;gap:2px}
-.beach[aria-expanded=true]{background:rgba(0,153,255,.12)}
-@media (hover:hover) and (pointer:fine){.beach:hover{background:rgba(0,153,255,.08)}}
+.beach[aria-expanded=true]{background:rgba(96,190,211,.12)}
+@media (hover:hover) and (pointer:fine){.beach:hover{background:rgba(96,190,211,.08)}}
 .bd{display:inline-block;width:8px;height:8px;border:1px solid rgba(253,253,254,.7);vertical-align:middle;margin-right:5px}
 .strip-d .bd{margin:0}
 .bd.none{border-style:dashed;background:transparent}
@@ -210,7 +210,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .tile::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:transparent}
 .tile[aria-current=true]{background:var(--v-tile-on)}
 .tile[aria-current=true]::after{background:var(--melon)}
-.tile:active{background:rgba(0,153,255,.2)}
+.tile:active{background:rgba(96,190,211,.2)}
 @media (hover:hover) and (pointer:fine){.tile:hover{background:var(--v-tile-hover)}}
 .spark{fill:none;stroke:var(--w-cyan);stroke-width:1.5;stroke-linejoin:round}
 .spark-band{fill:rgba(70,139,144,.45)}
@@ -270,7 +270,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .key.pick{border-top:0;border-left:2px solid var(--melon);width:2px;height:12px}
 
 /* map labels (DOM markers, so no glyph server is needed) */
-.mlab{pointer-events:none;white-space:nowrap;font-family:var(--font);color:var(--w-off);text-shadow:0 1px 2px #02070A,0 0 3px #02070A,0 0 3px #02070A}
+.mlab{pointer-events:none;white-space:nowrap;font-family:var(--font);color:var(--w-off);text-shadow:0 1px 2px #060E12,0 0 3px #060E12,0 0 3px #060E12}
 .mlab.muni{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8FC8D3}
 .mlab.muni.sel{color:var(--w-off);font-size:13px}
 .mlab.muni.dim{color:rgba(143,200,211,.32);text-shadow:none}
@@ -391,4 +391,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 /* short desktop windows: the fixed "Pitaj GEO" launcher (bottom left) would sit over the legend and the imagery credit, so both start right of it */
 @media (min-width:1001px) and (max-height:760px){.legend,.attr{left:150px}}
 /* solid night behind map and status panel, so the animated fluid never shows through the slanted gap between them (desktop only) */
-@media (min-width:1001px){.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sh) - var(--g));background:#02070A}}
+@media (min-width:1001px){.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sh) - var(--g));background:#060E12}}
+
+html:has(body.voda-page){--night:#060E12}
