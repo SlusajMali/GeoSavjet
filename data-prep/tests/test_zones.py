@@ -108,3 +108,13 @@ def test_rounded_score_counts_as_good():
     # 59.6 is written to the file as 60, so the browser calls it good: the build must agree
     zones = run(grid([(2, 5, 2, 5)], value=59.6))
     assert len(zones) == 1 and zones[0]["cells"] == 9
+
+
+def test_zone_values_are_raw_means_without_gaps():
+    score = grid([(1, 3, 1, 3)])  # 4 cells
+    chill = np.full(score.shape, 50.0, dtype="float32")
+    chill[1, 1] = 40.0
+    chill[2, 2] = np.nan  # a cell without the layer does not pull the mean
+    z = run(score, values={"chill_cp_p10": chill})[0]
+    assert z["values"] == {"chill_cp_p10": round((40 + 50 + 50) / 3, 1)}
+    assert "values" not in run(score)[0]

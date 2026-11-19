@@ -20,12 +20,16 @@ export interface Zone {
   tree_share?: number;
   /** share 0..1 of the zone's cells inside an OSM orchard or vineyard (label only) */
   osm_plantation_share?: number;
+  /** raw zone means for the variety check (since 2026-11-18): chill_cp_p10 = Chill Portions reached in 9 of 10 winters */
+  values?: Record<string, number | null>;
 }
 
 export interface CropInfo {
   id: string;
   label: string;
   region: "north" | "south" | "all";
+  /** "ecocrop": scored only on global FAO ECOCROP ranges, not validated in Montenegro */
+  basis?: "ecocrop";
 }
 
 export interface SuitabilityIndex {
