@@ -89,7 +89,7 @@ export function agriSteps(cropId: string, cropLabel: string, muniName: string, r
     total: { label: "Težinski prosjek P", value: k.P, digits: 3, tag: "procjena" },
   };
   const s3: Panel = {
-    eq: `<var>M</var><span class="op">=</span>min(${capList.map((c) => (c === k.minKey ? v(n(z.factor_means[c]!, 2), c) : n(z.factor_means[c]!, 2))).join(";&nbsp;")})<span class="op">=</span>${v(n(k.M, 3))}`,
+    eq: `<var>M</var><span class="op">=</span>min(${capList.map((c) => (c === k.minKey ? v(n(z.factor_means[c]!, 3), c) : n(z.factor_means[c]!, 3))).join(";&nbsp;")})<span class="op">=</span>${v(n(k.M, 3))}`,
     bars: fBars(k.minKey, capList),
     total: { label: "Najslabija karika M", value: k.M, digits: 3, tag: "stvarni podaci" },
   };

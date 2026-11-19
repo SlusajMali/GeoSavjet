@@ -11,8 +11,9 @@ export default defineConfig(({ command }) => ({
   define: { __DATA_VERSION__: JSON.stringify(dataVersion(resolve(import.meta.dirname, "public/data"), command === "build")) },
   // /geo, /hidro and /kupalista run locally too (Cloudflare Pages Functions in production), secrets from web/.dev.vars
   plugins: [bootHtml(), devFunctions()],
+  // racun.html imports the crop weights straight from data-prep/config/crops.json, so dev may serve that one file
   // PVGIS sends no CORS header, so dev and preview forward /pvgis to it (production needs a small proxy, see design/site-brief.md round 2b)
-  server: { port: 5173, host: "127.0.0.1", proxy: { "/pvgis": { target: "https://re.jrc.ec.europa.eu", changeOrigin: true, rewrite: (p) => p.replace(/^\/pvgis/, "/api/v5_2") } } },
+  server: { port: 5173, host: "127.0.0.1", fs: { allow: [".", "../data-prep/config/crops.json"] }, proxy: { "/pvgis": { target: "https://re.jrc.ec.europa.eu", changeOrigin: true, rewrite: (p) => p.replace(/^\/pvgis/, "/api/v5_2") } } },
   preview: { proxy: { "/pvgis": { target: "https://re.jrc.ec.europa.eu", changeOrigin: true, rewrite: (p) => p.replace(/^\/pvgis/, "/api/v5_2") } } },
   build: {
     rollupOptions: {
