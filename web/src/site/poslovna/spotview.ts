@@ -1,7 +1,7 @@
 // DOM for the "Izabrano mjesto" panel. Pure rendering of a SpotResult and its explanation: no map, no fetch. Every number carries its label.
 import type { BusinessType } from "../../analysis/location";
 import { SPOT_RADII, type SpotRadius, type SpotResult } from "../../analysis/spot";
-import type { PlaceExplanation } from "../../explain/location";
+import { presenceWho, type PlaceExplanation } from "../../explain/location";
 import { BAND_TEXT, LAYER_LABEL, SPOT, competitorsText, nearText, numText, valueText } from "../../explain/location-tool";
 import { bandOf } from "../../analysis/location";
 
@@ -156,7 +156,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     const big = el("div", "pl-big");
     big.append(el("b", "", String(r.score)), el("small", "", "rang"));
     const side = el("div", "pl-sside");
-    side.append(el("span", "", valueText(v.type, r.perPlace)), chip(v.status));
+    side.append(el("span", "", v.type.model === "presence" ? `Sličnost s mjestima gdje ${presenceWho(v.type)} već rade` : valueText(v.type, r.perPlace)), chip(v.status));
     side.append(el("span", "dim", `Šestougao je ${BAND_TEXT[bandOf(r.score)]}.`));
     sc.append(big, side);
   }
