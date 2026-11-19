@@ -115,7 +115,7 @@ p,li,dd{text-wrap:pretty}
 .walk>.walk-b:nth-child(even){justify-self:end}
 .walk>.walk-b.in{opacity:1;transform:none}
 .walk>.walk-w{width:100%}
-@media (width <= 900px){.walk>.walk-b{width:auto;justify-self:stretch}}
+@media (width <= 900px){.walk>.walk-b,.walk>.walk-b:nth-child(n){width:auto;justify-self:stretch}}
 @media (prefers-reduced-motion:reduce){.walk>.walk-b{opacity:1;transform:none;transition:none}}
 @media (prefers-reduced-motion:reduce){.fade,.ln>span{opacity:1!important;transform:none!important;transition:none!important}.cue svg{animation:none}}
 
