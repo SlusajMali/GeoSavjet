@@ -137,5 +137,5 @@ def nearest_zone_from_border(zone_points: dict[str, list[tuple[float, float]]],
             d = float(np.min(shapely.distance(borders[slug], shapely.points(pts))))
             if d < best[1]:
                 best = (other, d)
-        out[slug] = (best[0], round(best[1] / 1000, 1))
+        out[slug] = (best[0], round(best[1] / 1000, 1))  # km to the zone centre, not its edge
     return out

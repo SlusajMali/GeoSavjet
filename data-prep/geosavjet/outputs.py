@@ -104,6 +104,8 @@ def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, tuple[str | N
         data = json.loads(path.read_text(encoding="utf-8"))
         data["nearest_with_zones"] = other
         data["nearest_zone_km"] = km
+        # true only when no opština has a zone of this crop (then "nijedna opština" may be said)
+        data["no_zones_anywhere"] = all(o is None for o, _ in nearest.values()) and not data["zones"]
         _dump(path, data)
 
 

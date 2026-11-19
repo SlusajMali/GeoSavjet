@@ -141,6 +141,10 @@ def test_update_nearest_rewrites_field(tmp_path):
     data = json.loads((tmp_path / "maslina" / "zabljak.json").read_text(encoding="utf-8"))
     assert data["nearest_with_zones"] == "bar"
     assert data["nearest_zone_km"] == 41.3
+    assert data["no_zones_anywhere"] is False
+    outputs.update_nearest(tmp_path, "maslina", {"zabljak": (None, None)})
+    data = json.loads((tmp_path / "maslina" / "zabljak.json").read_text(encoding="utf-8"))
+    assert data["no_zones_anywhere"] is True
 
 
 def test_frost_cap_file_holds_the_share_only_where_the_cap_lowered_the_score(tmp_path):
