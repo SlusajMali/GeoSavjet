@@ -107,7 +107,7 @@ def load_climate(transform: Affine, elevation: np.ndarray) -> dict[str, np.ndarr
 
 ERA5_TIF = DATA_DIR / "raw" / "climate" / "era5_agroclimate.tif"  # scripts/23_export_era5_land.py
 # levelled indices the crop model reads (geosavjet/agroclimate.py has them all)
-ERA5_LEVELLED = ("late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10")
+ERA5_LEVELLED = ("late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10")
 ERA5_DIRECT = ("rh_growing",)
 # Cold-air pooling (owner task 2026-11-18, privremeno, čeka potvrdu agronoma): on clear spring nights cold air
 # collects in hollows and valley floors, a few degrees below the open slope (Geiger, The Climate near the

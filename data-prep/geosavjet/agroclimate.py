@@ -8,7 +8,7 @@ the two nearest levels, clamped at the ends). Normals and the absolute winter mi
 are stored once and shifted directly.
 
 Bands (build): tmin_coldest, tmean_growing, tmean_annual, abs_min (deg C), precip_annual (mm), rh_growing (%),
-and per level i: frost_days_l<i>, late_frost_0401_l<i>, late_frost_0415_l<i> (share of years 0..1),
+and per level i: frost_days_l<i>, late_frost_0315_l<i>, late_frost_0401_l<i>, late_frost_0415_l<i> (share of years 0..1),
 chill_portions_l<i>, chill_portions_p10_l<i>, chill_hours_l<i>, chill_hours_p10_l<i>, gdd10_l<i>,
 heat_days_l<i>.
 """
@@ -20,7 +20,7 @@ LEVELS_M = tuple(range(-1500, 1501, 250))  # elevation offsets from the ERA5 cel
 LATE_FROST_C = -2.0  # spring frost that damages open blossoms (lead's spec; WSU critical temperatures)
 LATE_FROST_END = (6, 30)  # the window ends on 30 June
 LINEAR = ("tmin_coldest", "tmean_growing", "tmean_annual", "abs_min")  # shifted by LAPSE * offset
-LEVELLED = ("frost_days", "late_frost_0401", "late_frost_0415", "chill_portions", "chill_portions_p10",
+LEVELLED = ("frost_days", "late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions", "chill_portions_p10",
             "chill_hours", "chill_hours_p10", "gdd10", "heat_days")
 
 
@@ -72,7 +72,7 @@ def build(daily: dict[str, np.ndarray], dates: np.ndarray, winters: np.ndarray) 
         shift = LAPSE * offset
         tmin, tmax, tmean = daily["tmin"] + shift, daily["tmax"] + shift, daily["tmean"] + shift
         out[f"frost_days_l{i}"] = (tmin < 0.0).sum(axis=0) / n_years
-        for name, start in (("late_frost_0401", 401), ("late_frost_0415", 415)):
+        for name, start in (("late_frost_0315", 315), ("late_frost_0401", 401), ("late_frost_0415", 415)):
             window = (doy_md >= start) & (doy_md <= end)
             hit = [((tmin[window & (years == y)]) <= LATE_FROST_C).any(axis=0) for y in np.unique(years)]
             out[f"{name}_l{i}"] = np.mean(hit, axis=0)

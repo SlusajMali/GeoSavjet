@@ -236,8 +236,23 @@ def test_late_frost_cap_uses_the_crops_own_window(tmp_path):
         load_config(p)
 
 
-def test_hidden_crops_are_not_built():
+def test_all_14_crops_are_built():
     from geosavjet.config import visible_crops
-    vis = visible_crops(CFG)
-    assert vis == ["vinova_loza", "maslina", "jabuka", "sljiva", "kruska", "dunja", "breskva"]
-    assert all(CFG["crops"][c].get("status") == "uskoro" for c in CFG["crops"] if c not in vis)
+    assert visible_crops(CFG) == list(CFG["crops"])  # no "uskoro" crop since 2026-11-19 evening
+
+
+@pytest.mark.parametrize("crop_id, lethal", [("smokva", -12.5), ("nar", -14.5), ("mandarina", -5.5)])
+def test_tender_crops_score_0_beyond_their_winter_hardiness(crop_id, lethal):
+    s, _ = score(crop_id, elevation=50, tmean_growing=23, abs_min=lethal)
+    assert s == 0.0
+
+
+def test_walnut_is_not_held_down_by_a_northern_valley_winter():
+    _, f = score("orah", elevation=600, tmean_growing=17, abs_min=-19)
+    assert f["cold"][0] == 1.0  # -10 C "ideal" (Persian cultivars) is gone; -20 C now
+
+
+def test_kajsija_frost_cap_reads_the_15_march_window_from_three_years_in_ten():
+    good, _ = score("kajsija", elevation=300, tmean_growing=19, late_frost_0315=0.29)
+    capped, _ = score("kajsija", elevation=300, tmean_growing=19, late_frost_0315=0.3)
+    assert capped == pytest.approx(50.0) and good > 50

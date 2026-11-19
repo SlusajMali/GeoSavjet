@@ -85,6 +85,7 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
             zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
                                min_area_m2=cfg["min_zone_m2"], flags=flags, block_cells=block_cells,
                                values={"chill_cp_p10": stack["chill_portions_p10"],  # variety check in the popup
+                                       "late_frost_0315_pct": stack["late_frost_0315"] * 100,
                                        "late_frost_0401_pct": stack["late_frost_0401"] * 100,  # frost line in the popup
                                        "late_frost_0415_pct": stack["late_frost_0415"] * 100})
             outputs.write_municipality(crop_id, slug, score, zones, transform, out, canyon_area_ha=canyon_ha,
