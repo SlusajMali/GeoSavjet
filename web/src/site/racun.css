@@ -165,3 +165,62 @@
 .rc .after{margin-top:24px}
 .rc-pan.gap-top{margin-top:28px}
 .rc .pan-note{margin-top:14px}
+
+/* live example (racun-scrolly.ts, 2026-11-19): a sticky panel with the formula, one bar per input and the running result,
+   beside short steps; the step in the reading zone sets the panel. Bars move by scaleX, numbers fly by transform, the
+   rest is opacity, so nothing re-lays the page while scrolling. Phone: the panel sticks on top, the steps pass below it. */
+.rc-blk:empty{display:none}
+.sc-head{max-width:72ch}
+.sc-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.sc-chips button{font:700 16px/1.2 var(--font);color:var(--ink);background:transparent;border:1px solid rgba(232,238,243,.34);padding:11px 16px;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.sc-chips button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--night)}
+.sc-chips button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.sc-chips button:not([aria-pressed="true"]):hover{border-color:var(--melon)}}
+.sc-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"steps pan";gap:clamp(40px,6vw,96px);margin-top:clamp(40px,5vw,64px)}
+.sc[aria-busy="true"] .sc-pan,.sc[aria-busy="true"] .sc-steps{opacity:.5}
+.sc-steps{grid-area:steps;list-style:none;padding:0 0 30vh}
+.sc-steps li{min-height:78vh;padding-top:10vh;opacity:.55;transition:opacity .4s ease}
+.sc-steps li:first-child{padding-top:0}
+.sc-steps li.on{opacity:1}
+.sc-steps h3{font-size:24px;font-weight:700;color:#5BB8EE;margin-bottom:12px}
+.sc-steps p{max-width:46ch}
+.sc-err{opacity:1!important;min-height:0!important}
+.sc-pan{grid-area:pan;position:sticky;top:calc(var(--band-h) + 24px);align-self:start;background:var(--night2);clip-path:polygon(0 28px,28px 0,100% 0,100% 100%,0 100%);padding:clamp(22px,2.6vw,36px);transition:opacity .3s ease}
+.sc-eq{min-height:2.2em;display:flex;flex-wrap:wrap;align-items:center;row-gap:6px}
+.sc-eq .nv,.sc-fly{font-family:var(--mono);font-weight:500;font-size:.86em;color:var(--melon)}
+.sc-fly{position:absolute;pointer-events:none;white-space:nowrap;line-height:1.5}
+.sc-rows{margin-top:22px;display:grid;gap:9px}
+.sc-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(70px,1fr) 4.6em 6.8em;align-items:center;gap:4px 14px;transition:opacity .4s ease}
+.sc-row[data-state="dim"]{opacity:.5}
+.sc-l{display:flex;flex-direction:column;min-width:0;font-size:15px;line-height:1.3;color:var(--ink)}
+.sc-l>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-raw{font:500 12px/1.4 var(--mono);color:var(--muted)}
+.sc-raw:empty{display:none}
+.sc-track{position:relative;height:10px;background:rgba(232,238,243,.1)}
+.sc-bar{position:absolute;inset:0;background:var(--blue);transform-origin:left center;transition:transform .7s var(--ease-out)}
+.sc-row[data-state="hot"] .sc-bar{background:var(--melon)}
+.sc-row[data-state="hot"] .sc-l>span:first-child{color:var(--melon)}
+.has-mark .sc-track::after{content:"";position:absolute;top:-4px;bottom:-4px;left:calc(var(--mark) * 100%);border-left:2px solid var(--ink)}
+.sc-rows.has-mark::after{content:attr(data-mark);font-size:13px;color:var(--muted);margin-top:2px}
+.sc-n{font:500 15px/1 var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sc-tag{font-size:12px;font-weight:700;line-height:1.2;color:#5BB8EE}
+.sc-tag[data-tag="stvarni podaci"]{color:var(--green)}
+.sc-tag[data-tag="demo"]{color:var(--melon)}
+.sc-total{margin-top:24px;padding-top:18px;border-top:1px solid rgba(232,238,243,.16);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2px 16px}
+.sc-tl{grid-column:1/-1;font-size:15px!important;color:var(--muted)!important}
+.sc-tn{font:500 clamp(36px,3.6vw,56px)/1.05 var(--mono)!important;color:var(--melon)!important;font-variant-numeric:tabular-nums}
+.sc-total .sc-tag{padding-bottom:8px}
+@media (max-width:960px){
+  .sc-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"pan" "steps";gap:24px}
+  .sc-pan{top:var(--band-h);z-index:2;padding:16px 16px 14px;clip-path:none}
+  .sc-eq{font-size:18px;min-height:1.8em}
+  .sc-rows{margin-top:12px;gap:5px}
+  .sc-row{grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 4em;gap:2px 10px}
+  .sc-row .sc-tag,.sc-raw{display:none}
+  .sc-row[data-state="hot"] .sc-tag{display:block;grid-column:1/-1}
+  .sc-l{font-size:13px}.sc-n{font-size:13px}.sc-track{height:7px}
+  .sc-total{margin-top:12px;padding-top:10px}
+  .sc-tn{font-size:30px!important}
+  .sc-steps li{min-height:62vh;padding-top:4vh}
+}
+@media (prefers-reduced-motion:reduce){.sc-bar,.sc-row,.sc-steps li,.sc-pan{transition:none}}
