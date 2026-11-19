@@ -137,15 +137,28 @@ def test_build_help_has_no_force_flag_and_explains_relative_out():
 
 def test_update_nearest_rewrites_field(tmp_path):
     outputs.write_municipality("maslina", "zabljak", np.zeros((2, 2), "float32"), [], T, tmp_path)
-    outputs.update_nearest(tmp_path, "maslina", {"zabljak": "bar"})
+    outputs.update_nearest(tmp_path, "maslina", {"zabljak": ("bar", 41.3)})
     data = json.loads((tmp_path / "maslina" / "zabljak.json").read_text(encoding="utf-8"))
     assert data["nearest_with_zones"] == "bar"
+    assert data["nearest_zone_km"] == 41.3
 
 
-def test_index_lists_seven_crops_25_municipalities(tmp_path):
+def test_frost_cap_file_holds_the_share_only_where_the_cap_lowered_the_score(tmp_path):
+    share = np.array([[0.62, 0.62], [0.2, np.nan]], dtype="float32")
+    capped = np.array([[True, False], [False, False]])
+    outputs.write_frost_cap("breskva", "kolasin", share, capped, tmp_path)
+    back = outputs.read_bin(tmp_path / "breskva" / "kolasin.frost.bin.gz", width=2, height=2)
+    assert back.tolist() == [[62, 0], [0, 0]]
+
+
+def test_index_lists_7_visible_crops_7_coming_soon_25_municipalities(tmp_path):
     outputs.write_index(tmp_path, load_config())
     idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert len(idx["crops"]) == 7 and len(idx["municipalities"]) == 25
+    # the 7 FAO ECOCROP crops are hidden (owner decision 2026-11-19): only listed as "uskoro" in the crop grid
+    assert len(idx["coming_soon"]) == 7 and all(c.get("basis") == "ecocrop" for c in idx["coming_soon"])
+    assert not any(c.get("basis") == "ecocrop" for c in idx["crops"])
+    assert [c["id"] for c in idx["crops"] if "late_frost_cap" in c] == ["breskva"]
     assert {"slug": "zeta", "name": "Zeta"} in idx["municipalities"]
     assert idx["crops"][0].keys() >= {"id", "label", "region"}
     assert idx["status"] == "privremene težine, čeka potvrdu agronoma"

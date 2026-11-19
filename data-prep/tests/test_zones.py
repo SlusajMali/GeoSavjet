@@ -1,7 +1,8 @@
 import numpy as np
+from shapely.geometry import box
 from rasterio.transform import from_origin
 
-from geosavjet.zones import find_zones, nearest_municipality_with_zones
+from geosavjet.zones import find_zones, nearest_zone_from_border
 
 T = from_origin(365000.0, 4750000.0, 20, 20)
 
@@ -82,14 +83,17 @@ def test_no_flags_no_flag_fields():
     assert "tree_share" not in z
 
 
-def test_nearest_municipality_skips_empty():
-    counts = {"a": 0, "b": 0, "c": 3}
-    cents = {"a": (0.0, 0.0), "b": (1.0, 0.0), "c": (10.0, 0.0)}
-    assert nearest_municipality_with_zones(counts, cents) == {"a": "c", "b": "c", "c": None}
+def test_nearest_zone_is_measured_from_the_border_not_centre_to_centre():
+    # "a" is 0..10 km wide. "far" has its centre 20 km away but a zone 1 km past a's eastern border;
+    # "near" has its centre 15 km away and its only zone 8 km past the western border.
+    borders = {"a": box(0, 0, 10_000, 10_000), "far": box(10_000, 0, 40_000, 10_000),
+               "near": box(-25_000, 0, 0, 10_000)}
+    points = {"a": [], "far": [(11_000, 5_000)], "near": [(-8_000, 5_000)]}
+    assert nearest_zone_from_border(points, borders) == {"a": ("far", 1.0), "far": (None, None), "near": (None, None)}
 
 
 def test_nearest_none_when_no_zones_anywhere():
-    assert nearest_municipality_with_zones({"a": 0}, {"a": (0.0, 0.0)}) == {"a": None}
+    assert nearest_zone_from_border({"a": []}, {"a": box(0, 0, 1, 1)}) == {"a": (None, None)}
 
 
 def test_block_cells_split_one_large_area():

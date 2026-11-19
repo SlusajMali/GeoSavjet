@@ -10,6 +10,7 @@ LEVELS = ["visoka", "srednja", "niska"]
 GOOD_THRESHOLD = 60.0  # a cell with at least this score is "good"
 WEAK_THRESHOLD = 40.0  # 40 to 59.9: "manje pogodno" (second tier, drawn paler, never listed as a zone)
 _TO_LONLAT = Transformer.from_crs("EPSG:32634", "EPSG:4326", always_xy=True)
+TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32634", always_xy=True)
 
 
 def _confidence(cells: int, mean_n_clear: float) -> str:
@@ -116,14 +117,25 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
     return zones
 
 
-def nearest_municipality_with_zones(counts: dict[str, int], centroids: dict[str, tuple]) -> dict[str, str | None]:
-    """For each municipality without zones, the closest one that has some; None otherwise."""
-    with_zones = [k for k, v in counts.items() if v > 0]
-    out: dict[str, str | None] = {}
-    for k in counts:
-        if counts[k] > 0 or not with_zones:
-            out[k] = None
+def nearest_zone_from_border(zone_points: dict[str, list[tuple[float, float]]],
+                             borders: dict) -> dict[str, tuple[str | None, float | None]]:
+    """For each municipality without zones: the municipality that holds the zone closest to its border, and that
+    distance in km (straight line, from the border to the zone centre; 0 never happens, a zone lies in its own
+    municipality). zone_points: slug -> zone centres (EPSG:32634 metres) of the zones that count (1 ha rule);
+    borders: slug -> shapely geometry in the same CRS. (None, None) for a municipality with zones, and for every
+    municipality when no one has zones."""
+    import shapely  # local import: only the build needs it
+
+    with_zones = {k: np.asarray(v, dtype=float) for k, v in zone_points.items() if len(v)}
+    out: dict[str, tuple[str | None, float | None]] = {}
+    for slug in zone_points:
+        if slug in with_zones or not with_zones:
+            out[slug] = (None, None)
             continue
-        cx, cy = centroids[k]
-        out[k] = min(with_zones, key=lambda o: math.hypot(centroids[o][0] - cx, centroids[o][1] - cy))
+        best: tuple[str | None, float] = (None, math.inf)
+        for other, pts in with_zones.items():
+            d = float(np.min(shapely.distance(borders[slug], shapely.points(pts))))
+            if d < best[1]:
+                best = (other, d)
+        out[slug] = (best[0], round(best[1] / 1000, 1))
     return out

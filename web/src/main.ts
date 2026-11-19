@@ -57,7 +57,7 @@ async function boot() {
 
   // ---- step 1: crops
   const grid = $("#crop-grid");
-  renderCrops(grid, index.crops, (id) => pickCrop(id));
+  renderCrops(grid, index.crops, (id) => pickCrop(id), index.coming_soon);
 
   // ---- step 2: municipality, with the region photo behind it
   const opstina = section("opstina");

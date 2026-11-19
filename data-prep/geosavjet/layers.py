@@ -364,6 +364,12 @@ def municipality_slugs() -> dict[str, str]:
     return dict(zip(gdf["slug"], gdf["name"]))
 
 
+def municipality_geometries() -> dict:
+    """slug -> shapely geometry in the raster CRS (EPSG:32634)."""
+    gdf = _borders()
+    return dict(zip(gdf["slug"], gdf.geometry))
+
+
 def municipality_masks(shape: tuple[int, int], transform: Affine) -> dict[str, np.ndarray]:
     """Boolean mask per municipality on a whole grid (use for the 100 m grid)."""
     gdf = _borders()

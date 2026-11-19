@@ -33,10 +33,16 @@ export const EMPTY_PHOTO = `${base}img/agri_nema.jpg`;
 export const CROP_PHOTO: Record<string, string> = {
   vinova_loza: "crop_vinova_grozd.jpg", maslina: "crop_maslina_plod.jpg", jabuka: "crop_jabuka.jpg", sljiva: "crop_sljiva.jpg",
   kruska: "crop_kruska_plod.jpg", dunja: "crop_dunja_plod.jpg", breskva: "crop_breskva.jpg",
+  // 2026-11-18, the FAO ECOCROP crops: CC0 or public-domain Commons photos, sources in DATA.md
+  tresnja: "crop_tresnja_plod.jpg", kajsija: "crop_kajsija_plod.jpg", orah: "crop_orah_plod.jpg", lijeska: "crop_lijeska_plod.jpg",
+  smokva: "crop_smokva_plod.jpg", nar: "crop_nar_plod.jpg", mandarina: "crop_mandarina_plod.jpg",
 };
 export const cropPhoto = (id: string) => `${base}img/${CROP_PHOTO[id] ?? "crop_jos.jpg"}`;
 
 /** Small line under a crop name, as on the landing page. */
 export const CROP_REGION_NOTE: Record<string, string> = {
   vinova_loza: "cijela Crna Gora", maslina: "primorje", jabuka: "sjever", sljiva: "sjever", kruska: "sjever", dunja: "sjever", breskva: "primorje",
+  // global FAO ECOCROP ranges, no Montenegrin plantations to check them against
+  tresnja: "nije validirano", kajsija: "nije validirano", orah: "nije validirano", lijeska: "nije validirano",
+  smokva: "nije validirano", nar: "nije validirano", mandarina: "nije validirano",
 };

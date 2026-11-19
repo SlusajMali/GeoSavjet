@@ -79,23 +79,27 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict, landco
     landcover_cap=True gives the OLD model (until 2026-11-10: land cover factor in the cap, only built-up and
     water masked); it exists only so 20_validate_crops.py can compare old and new."""
     shares = {k: layers[k] for k in ("share_tree", "share_crop", "share_built", "share_water")}
+    missing = np.full(np.shape(layers["elevation"]), np.nan)
+
+    def opt(key: str) -> np.ndarray:
+        """the factor of an optional range; NaN (left out of the mean and the cap) without the range or the layer"""
+        return trapezoid(layers[key], crop[key]["ideal"], crop[key]["ok"]) if key in crop and key in layers else missing
+
+    cold_key = "abs_min" if "abs_min" in crop else "tmin_coldest"
     factors = {
-        "elevation": trapezoid(layers["elevation"], crop["elevation"]["ideal"], crop["elevation"]["ok"]),
+        "elevation": opt("elevation"),
         "slope": trapezoid(layers["slope"], crop["slope"]["ideal"], crop["slope"]["ok"]),
         "ndvi": np.clip((layers["ndvi"] - 0.2) / 0.4, 0.0, 1.0),
-        "cold": trapezoid(layers["tmin_coldest"], crop["tmin_coldest"]["ideal"], crop["tmin_coldest"]["ok"]),
+        "cold": opt(cold_key),
         "warmth": trapezoid(layers["tmean_growing"], crop["tmean_growing"]["ideal"], crop["tmean_growing"]["ok"]),
         "precip": trapezoid(layers["precip_annual"], crop["precip_annual"]["ideal"], crop["precip_annual"]["ok"]),
-        "humidity": trapezoid(layers["rh_growing"], crop["rh_growing"]["ideal"], crop["rh_growing"]["ok"]),
+        "humidity": opt("rh_growing"),
     }
     # added 2026-11-18 (ERA5-Land 1991-2020 and SoilGrids, layers.load_era5 / load_soil): weighted only, never in
     # the cap. A crop without a range for one of them, or a cell without the layer, leaves that factor out.
     frost_key = next((k for k in FROST_KEYS if k in crop), None)
     for name, key in (("frost", frost_key), ("chill", "chill_portions_p10"), ("gdd", "gdd10"), ("soil", "ph_h2o")):
-        if key in crop and key in layers:
-            factors[name] = trapezoid(layers[key], crop[key]["ideal"], crop[key]["ok"])
-        else:
-            factors[name] = np.full(np.shape(layers["elevation"]), np.nan)
+        factors[name] = opt(key) if key else missing
     if crop["sun"] == "south":
         sun = (-layers["northness"] + 1.0) / 2.0
         factors["aspect"] = np.where(layers["slope"] < FLAT_DEG, 0.5, sun)
@@ -120,8 +124,14 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict, landco
     if landcover_cap:
         factors["landcover"] = landcover_score(shares, layers["class"], layers.get("urban"))
         caps.append("landcover")
-    limiting = np.fmin.reduce([factors[k] for k in caps])
+    limiting = np.fmin.reduce([factors[k] for k in caps])  # fmin skips a cap the crop has no range for
     score = score * limiting
+    # late-frost cap (owner decision 2026-11-19): a bloom-sensitive crop scores at most max_score where late frost
+    # hits in at least min_share of the years; the weighted frost factor alone let such valleys score 70 to 84
+    cap = crop.get("late_frost_cap")
+    if cap is not None and cap["key"] in layers:
+        with np.errstate(invalid="ignore"):
+            score = np.where(layers[cap["key"]] >= cap["min_share"], np.fmin(score, cap["max_score"]), score)
     masked = _excluded(shares, layers.get("urban")) if landcover_cap else hard_mask(layers)
     score = np.where(masked, 0.0, score)
     if "canyon" in layers:

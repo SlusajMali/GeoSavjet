@@ -5,16 +5,26 @@ import pytest
 from geosavjet.config import load_config
 
 CROPS = {"vinova_loza", "maslina", "jabuka", "sljiva", "kruska", "dunja", "breskva"}
+# added 2026-11-18 from FAO ECOCROP global ranges; not validated in Montenegro (no OSM plantations of them)
+ECOCROP = {"tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"}
 
 
-def test_loads_seven_crops():
-    assert set(load_config()["crops"]) == CROPS
+def test_loads_seven_crops_plus_the_seven_ecocrop_crops():
+    assert set(load_config()["crops"]) == CROPS | ECOCROP
 
 
 def test_every_crop_has_climate_ranges():
     for crop_id, crop in load_config()["crops"].items():
-        for key in ("tmin_coldest", "tmean_growing", "precip_annual", "rh_growing"):
+        keys = ("tmin_coldest", "tmean_growing", "precip_annual", "rh_growing") if crop_id in CROPS else ("tmean_growing", "precip_annual")
+        for key in keys:
             assert key in crop, f"{crop_id} lacks {key}"
+
+
+def test_ecocrop_crops_are_marked_and_invent_no_elevation_or_humidity():
+    for crop_id, crop in load_config()["crops"].items():
+        assert (crop.get("basis") == "ecocrop") == (crop_id in ECOCROP), crop_id
+        if crop_id in ECOCROP:
+            assert not {"elevation", "rh_growing", "tmin_coldest"} & set(crop), crop_id
 
 
 def test_weights_sum_to_one():

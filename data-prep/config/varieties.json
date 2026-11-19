@@ -344,6 +344,53 @@
     "quote": "Cherry | 30-70",
     "confidence": "izvor",
     "note": "California cultivars."
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       18,
+       28
+      ],
+      "absolute": [
+       6,
+       40
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       500,
+       900
+      ],
+      "absolute": [
+       300,
+       1500
+      ]
+     },
+     "ph": {
+      "optimal": [
+       5.5,
+       6.5
+      ],
+      "absolute": [
+       4.5,
+       7
+      ]
+     },
+     "killing_temp_rest_c": "-3"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_8965",
+    "quote": "Temperat. requir. 18 28 6 40 | Rainfall (annual) 500 900 300 1500 | Soil PH 5.5 6.5 4.5 7 | Killing temp. during rest -3",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
+   },
+   "ecocrop_killing_note": {
+    "value": "Fruits may not tolerate -2.5°C, flowers not -3.0 to -4°C and the buds just before opening not -5.5°C.",
+    "unit": "text (ECOCROP crop view, KILLING T)",
+    "source_id": "ecocrop_8965",
+    "quote": "Fruits may not tolerate -2.5°C, flowers not -3.0 to -4°C and the buds just before opening not -5.5°C.",
+    "confidence": "izvor"
    }
   },
   {
@@ -359,6 +406,53 @@
     "quote": "The chilling requirements ranged between 52 CP and 72 CP",
     "confidence": "izvor",
     "note": "13 cultivars, Aragon (Spain)."
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       14,
+       35
+      ],
+      "absolute": [
+       7,
+       40
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       900,
+       1300
+      ],
+      "absolute": [
+       800,
+       1470
+      ]
+     },
+     "ph": {
+      "optimal": [
+       6.5,
+       7
+      ],
+      "absolute": [
+       5,
+       8
+      ]
+     },
+     "killing_temp_rest_c": "-5"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_2398",
+    "quote": "Temperat. requir. 14 35 7 40 | Rainfall (annual) 900 1300 800 1470 | Soil PH 6.5 7 5 8 | Killing temp. during rest -5",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
+   },
+   "ecocrop_killing_note": {
+    "value": "Blossoms and young fruit may not tolerate -1.5°C, while the dormant fruit buds may survive -33°C.",
+    "unit": "text (ECOCROP crop view, KILLING T)",
+    "source_id": "ecocrop_2398",
+    "quote": "Blossoms and young fruit may not tolerate -1.5°C, while the dormant fruit buds may survive -33°C.",
+    "confidence": "izvor"
    }
   },
   {
@@ -374,6 +468,53 @@
     "quote": "Walnut | 38-72",
     "confidence": "izvor",
     "note": "California cultivars."
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       15,
+       30
+      ],
+      "absolute": [
+       7,
+       40
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       800,
+       1700
+      ],
+      "absolute": [
+       400,
+       2200
+      ]
+     },
+     "ph": {
+      "optimal": [
+       5.5,
+       6.5
+      ],
+      "absolute": [
+       4.5,
+       8.3
+      ]
+     },
+     "killing_temp_rest_c": "-24"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_2315",
+    "quote": "Temperat. requir. 15 30 7 40 | Rainfall (annual) 800 1700 400 2200 | Soil PH 5.5 6.5 4.5 8.3 | Killing temp. during rest -24",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
+   },
+   "ecocrop_killing_note": {
+    "value": "Open buds, flowers and leaves will not tolerate frost. Dormant trees of Persian cultivars may survive -10°C and dormant trees of Carpathian cultivars may survive temperatures down to -40°C.",
+    "unit": "text (ECOCROP crop view, KILLING T)",
+    "source_id": "ecocrop_2315",
+    "quote": "Open buds, flowers and leaves will not tolerate frost. Dormant trees of Persian cultivars may survive -10°C and dormant trees of Carpathian cultivars may survive temperatures down to -40°C.",
+    "confidence": "izvor"
    }
   },
   {
@@ -396,6 +537,53 @@
     "source_id": "uc_citrus",
     "quote": "General cold hardiness for mature trees: kumquat (18°) > Satsuma mandarin (20°)",
     "confidence": "izvor"
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       23,
+       34
+      ],
+      "absolute": [
+       12,
+       38
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       1200,
+       1800
+      ],
+      "absolute": [
+       300,
+       4000
+      ]
+     },
+     "ph": {
+      "optimal": [
+       6,
+       6.8
+      ],
+      "absolute": [
+       5.5,
+       8.3
+      ]
+     },
+     "killing_temp_rest_c": "no input"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_718",
+    "quote": "Temperat. requir. 23 34 12 38 | Rainfall (annual) 1200 1800 300 4000 | Soil PH 6 6.8 5.5 8.3 | Killing temp. during rest no input",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
+   },
+   "ecocrop_killing_note": {
+    "value": "Flowers and fruit will not tolerate frost and trees not -10 C to -12 C. More cold hardy than other citrus fruit species.",
+    "unit": "text (ECOCROP crop view, KILLING T)",
+    "source_id": "ecocrop_718",
+    "quote": "Flowers and fruit will not tolerate frost and trees not -10 C to -12 C. More cold hardy than other citrus fruit species.",
+    "confidence": "izvor"
    }
   },
   {
@@ -411,6 +599,46 @@
     "quote": "soil pH between 6-7",
     "confidence": "izvor",
     "note": "British Columbia guide; chill and winter-minimum not sourced (a nursery site gave 800-1200 chill hours, not opened)."
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       10,
+       24
+      ],
+      "absolute": [
+       5,
+       35
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       900,
+       1100
+      ],
+      "absolute": [
+       600,
+       1400
+      ]
+     },
+     "ph": {
+      "optimal": [
+       6,
+       6.5
+      ],
+      "absolute": [
+       5.5,
+       7.5
+      ]
+     },
+     "killing_temp_rest_c": "-10"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_2246",
+    "quote": "Temperat. requir. 10 24 5 35 | Rainfall (annual) 900 1100 600 1400 | Soil PH 6 6.5 5.5 7.5 | Killing temp. during rest -10",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
    }
   },
   {
@@ -431,6 +659,53 @@
     "unit": "pH",
     "source_id": "rutgers_fig",
     "quote": "pH of 6-7.5",
+    "confidence": "izvor"
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       16,
+       26
+      ],
+      "absolute": [
+       4,
+       38
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       700,
+       1500
+      ],
+      "absolute": [
+       300,
+       2700
+      ]
+     },
+     "ph": {
+      "optimal": [
+       6,
+       7
+      ],
+      "absolute": [
+       4.3,
+       8.6
+      ]
+     },
+     "killing_temp_rest_c": "-12"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_1071",
+    "quote": "Temperat. requir. 16 26 4 38 | Rainfall (annual) 700 1500 300 2700 | Soil PH 6 7 4.3 8.6 | Killing temp. during rest -12",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
+   },
+   "ecocrop_killing_note": {
+    "value": "Dormant mature trees may tolerate -12°C.",
+    "unit": "text (ECOCROP crop view, KILLING T)",
+    "source_id": "ecocrop_1071",
+    "quote": "Dormant mature trees may tolerate -12°C.",
     "confidence": "izvor"
    }
   },
@@ -456,6 +731,46 @@
     "source_id": "uga_pom",
     "quote": "grow best in a soil pH range of 5.5 to 7.2",
     "confidence": "izvor"
+   },
+   "ecocrop": {
+    "value": {
+     "temp_c": {
+      "optimal": [
+       23,
+       32
+      ],
+      "absolute": [
+       8,
+       40
+      ]
+     },
+     "rain_mm": {
+      "optimal": [
+       900,
+       1200
+      ],
+      "absolute": [
+       400,
+       4200
+      ]
+     },
+     "ph": {
+      "optimal": [
+       6.5,
+       7.5
+      ],
+      "absolute": [
+       5.8,
+       8.5
+      ]
+     },
+     "killing_temp_rest_c": "-10"
+    },
+    "unit": "temp_c: mean temperature over the growing period (C); rain_mm: annual rainfall; ph: soil pH; optimal and absolute min/max as in the ECOCROP data sheet; killing temp. during rest (C)",
+    "source_id": "ecocrop_1829",
+    "quote": "Temperat. requir. 23 32 8 40 | Rainfall (annual) 900 1200 400 4200 | Soil PH 6.5 7.5 5.8 8.5 | Killing temp. during rest -10",
+    "confidence": "izvor",
+    "note": "FAO ECOCROP, global ranges for the species, not specific to Montenegro."
    }
   },
   {
@@ -4639,6 +4954,62 @@
    "year": 2023,
    "url": "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/agriservicebc/production-guides/hazelnuts/hazelnut_reference_guide_may_2023.pdf",
    "licence": null
+  },
+  {
+   "id": "ecocrop_8965",
+   "title": "ECOCROP data sheet: Prunus avium (code 8965)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=8965",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
+  },
+  {
+   "id": "ecocrop_2398",
+   "title": "ECOCROP data sheet: Prunus armeniaca (code 2398)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2398",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
+  },
+  {
+   "id": "ecocrop_2315",
+   "title": "ECOCROP data sheet: Juglans regia (code 2315)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2315",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
+  },
+  {
+   "id": "ecocrop_2246",
+   "title": "ECOCROP data sheet: Corylus avellana (code 2246)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2246",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
+  },
+  {
+   "id": "ecocrop_1071",
+   "title": "ECOCROP data sheet: Ficus carica (code 1071)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1071",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
+  },
+  {
+   "id": "ecocrop_1829",
+   "title": "ECOCROP data sheet: Punica granatum (code 1829)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1829",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
+  },
+  {
+   "id": "ecocrop_718",
+   "title": "ECOCROP data sheet: Citrus reticulata (code 718)",
+   "publisher": "FAO, ECOCROP database",
+   "year": null,
+   "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=718",
+   "licence": "FAO Terms and Conditions (https://www.fao.org/contact-us/terms/en/): content may be copied and downloaded for private study, research and teaching, and for use in non-commercial products or services, with acknowledgement of FAO as the source and copyright holder; commercial use needs permission (copyright-permission@fao.org)"
   }
  ]
 }

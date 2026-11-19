@@ -61,6 +61,7 @@ CHECK_PUBLISHED = os.environ.get("GEOSAVJET_CHECK_PUBLISHED", "1") != "0"
 GOOD, WEAK = 60.0, 40.0
 BG_PER_MUNI = 40_000
 N_BOOT = 2000
+MIN_POLYGONS_FOR_CI = 5  # a bootstrap over fewer polygons only resamples the same few values (jabuka has 1)
 SEED = 20261110
 
 COAST = {"bar", "budva", "herceg_novi", "kotor", "tivat", "ulcinj"}
@@ -161,8 +162,10 @@ def published_canyon(slug: str, shape) -> np.ndarray:
 
 
 def published_all(slug: str, shape) -> np.ndarray:
+    """Published scores of the validated CROPS, in CROPS order (all.bin.gz also holds the FAO ECOCROP crops)."""
+    order = json.loads((PUBLISHED / slug / "all.json").read_text(encoding="utf-8"))["crops"]
     raw = np.frombuffer(gzip.decompress((PUBLISHED / slug / "all.bin.gz").read_bytes()), dtype="uint8")
-    return raw.reshape(*shape, len(CROPS))
+    return raw.reshape(*shape, len(order))[..., [order.index(c) for c in CROPS]]
 
 
 def terrain_stack(stack: dict) -> dict:
@@ -214,15 +217,11 @@ def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, 
     pub = published_all(slug, shape) if CHECK_PUBLISHED else None
     diffs = []
     for ci, crop in enumerate(CROPS):
-        # old model (land cover in the cap, until 2026-11-10); the published grids were built with it
+        # old model (land cover in the cap, until 2026-11-10)
         s, f_old = score_cells(stack, cfg["crops"][crop], cfg["weights"], landcover_cap=True)
         s[~mask] = np.nan
         s[canyon] = np.nan
         out["old"][crop] = (s[plant_idx], s[bg_idx])
-        if pub is not None:
-            pv = pub[..., ci][plant_idx].astype("float32")
-            ok = pv != 255
-            diffs.append(np.abs(np.rint(s[plant_idx][ok]) - pv[ok]))
         lc_old = f_old["landcover"][plant_idx].astype("float32")
         del s, f_old
         # new model (decision 2026-11-10): land cover out of the cap, hard mask only
@@ -230,6 +229,10 @@ def score_muni(slug: str, polys: gpd.GeoDataFrame, all_plant: gpd.GeoDataFrame, 
         s[~mask] = np.nan
         s[canyon] = np.nan
         out["full"][crop] = (s[plant_idx], s[bg_idx])
+        if pub is not None:  # the published grids are built with this model since 2026-11-10
+            pv = pub[..., ci][plant_idx].astype("float32")
+            ok = pv != 255
+            diffs.append(np.abs(np.rint(s[plant_idx][ok]) - pv[ok]))
         out["factors"][crop] = {k: f[k][plant_idx].astype("float32") for k in
                                 ("elevation", "slope", "cold", "warmth", "ndvi", "precip", "humidity",
                                  "frost", "chill", "gdd", "soil")}
@@ -308,13 +311,17 @@ def group_stats(cells: dict, polys: gpd.GeoDataFrame, model: str, rng, farm_only
         boots["lift_area"].append(s["good_area"] / s["bg_good_area"] if s["bg_good_area"] > 0 else np.nan)
     ci = {k: [round(float(np.nanpercentile(v, 2.5)), 3), round(float(np.nanpercentile(v, 97.5)), 3)]
           for k, v in boots.items()}
+    if len(a) < MIN_POLYGONS_FOR_CI:
+        ci = {k: None for k in boots}
     r = {k: (round(float(v), 3) if v is not None else None) for k, v in base.items()}
     r["ci95"] = ci
     r["n_polygons"] = len(a)
     r["n_cells"] = int(n.sum())
     r["ha_scored"] = round(float(n.sum()) * 0.04, 1)
     # one-sided bootstrap p-value that AUC (per polygon) is not above chance
-    r["p_auc_poly_le_05"] = round(float(np.mean(np.array(boots["auc_poly"]) <= 0.5)), 4)
+    r["p_auc_poly_le_05"] = round(float(np.mean(np.array(boots["auc_poly"]) <= 0.5)), 4)         if len(a) >= MIN_POLYGONS_FOR_CI else None
+    if len(a) < MIN_POLYGONS_FOR_CI:
+        r["ci_note"] = f"{len(a)} poligon(a), premalo za interval (najmanje {MIN_POLYGONS_FOR_CI})"
     return r
 
 

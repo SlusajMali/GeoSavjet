@@ -5,7 +5,7 @@ import { pickTopZones, type TopZone } from "../analysis/topzones";
 import { matchListedZone, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
-import { loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
+import { loadFrostCap, loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { cropAfterZa, factorRows, noZonesLine, summaryLine } from "../explain/templates";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Outlook, type Place } from "../map/api";
@@ -71,6 +71,9 @@ export function createResultView(deps: Deps) {
   let marker: Marker | null = null;
 
   let result: MunicipalityResult | null = null;
+  // late-frost cap of the crop (breskva since 2026-11-19) and where it lowered the score (% of years, 0 = not capped)
+  let frostCap: { min_share: number; max_score: number } | null = null;
+  let frostGrid: Uint8Array | null = null;
   let labels: Int32Array = new Int32Array(0);
   let stats: ZoneStats[] = [];
   let cropLabel = "";
@@ -208,7 +211,7 @@ export function createResultView(deps: Deps) {
     const zone = matchListedZone(stat, result.zones);
     selectedZone = { stat, zone };
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
-    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore, weather: weather ?? fetchOutlook(at0.lng, at0.lat) }, closeCard));
+    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore, weather: weather ?? fetchOutlook(at0.lng, at0.lat), frostCap: frostCap ?? undefined }, closeCard));
     void paint(label);
     markTop(top.find((t) => t.stat.label === label)?.rank ?? 0);
     if (fit) flyToZone(fit);
@@ -320,7 +323,9 @@ export function createResultView(deps: Deps) {
       selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw, weather);
     } else {
       selectedZone = null;
-      showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, weather));
+      const frostPct = cell && frostGrid && frostCap ? frostGrid[cell.row * result.width + cell.col] : 0;
+      showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, weather,
+        frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score } : undefined));
       void paint(0);
       flyToCard(e.lngLat);
     }
@@ -401,9 +406,16 @@ export function createResultView(deps: Deps) {
     const my = ++gen; // a timed-out older search must not overwrite a newer one
     closeCard();
     clearTopMarkers();
-    const [data] = await Promise.all([loadMunicipality(deps.source, cropIn, slugIn), ensureMap()]);
+    const cap = deps.index.crops.find((c) => c.id === cropIn)?.late_frost_cap ?? null;
+    const [data, grid] = await Promise.all([
+      loadMunicipality(deps.source, cropIn, slugIn),
+      cap ? loadFrostCap(deps.source, cropIn, slugIn).catch(() => null) : Promise.resolve(null),
+      ensureMap(),
+    ]);
     if (hooks.cancelled() || my !== gen) return false;
     result = data;
+    frostCap = cap;
+    frostGrid = grid && grid.length === data.width * data.height ? grid : null;
     slug = slugIn;
     mode = modeIn;
     cropLabel = deps.index.crops.find((c) => c.id === cropIn)?.label ?? cropIn;
@@ -488,7 +500,7 @@ export function createResultView(deps: Deps) {
     } else if (best) {
       summary.textContent = summaryLine({ cropId, municipality, count: big.length, bestAreaM2: best.area_m2, bestScore: best.meanScore });
     } else {
-      summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null });
+      summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null, nearestKm: result?.nearest_zone_km });
       if (nearestSlug) {
         nearestBtn.hidden = false;
         nearestBtn.textContent = `Pogledaj opštinu ${name(nearestSlug)}`;

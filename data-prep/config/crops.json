@@ -36,6 +36,9 @@
   "slope_note": "2026-11-05, privremeno, čeka potvrdu agronoma: slope limits of the northern fruit trees widened (jabuka, kruška, dunja ideal 0-15 ok 0-25 degrees; šljiva ideal 0-18 ok 0-30) because hillside orchards on 15-25 degrees are normal in Berane, Bijelo Polje and Rožaje and the old limits (ideal 12, ok 20) hid them. Tree cover scores 0.35 (scoring.TREE_SCORE), built-up share limit 0.15, OSM urban areas are removed (layers.load_urban)",
   "rules": "land cover, elevation, slope, cold and warmth CAP the score (the most limiting one multiplies it); the weights above only mix the rest",
   "climate_source": "ERA5-Land 1991-2020 (about 11 km, scripts/23_export_era5_land.py); temperatures and the frost, chill and warmth indices are adjusted to local elevation with 6.5 C per 1000 m (geosavjet/agroclimate.py), late frost also for cold-air hollows (layers.POOL_DROP_C). Precipitation is the 1 km WorldClim 1960-1990 pattern times the ERA5-Land change 1961-1990 to 1991-2020 (ERA5-Land rain is too smooth: about 1950 mm in Podgorica against a station normal of about 1650 mm). Until 2026-11-18: WorldClim v1 1960-1990",
+  "hidden_note": "2026-11-19, owner decision: crops with \"status\": \"uskoro\" (the 7 FAO ECOCROP crops) keep their profile but are not built; the crop grid shows them as \"uskoro\". Reason: on global ranges alone lijeska came out good on 727 384 ha and kajsija on 563 544 ha, which is not credible.",
+  "late_frost_cap_note": "2026-11-19, owner decision: bloom-sensitive crops (breskva; kajsija and trešnja when they return) score at most max_score where late frost (Tmin <= -2 C after 1 April, ERA5-Land 1991-2020, elevation-levelled, cold-air pooling) hits in at least min_share of the years. Not šljiva: a cap there would empty 13 northern opštine (docs/reports/validation-2026-11.md, otvoreno pitanje).",
+  "ecocrop_note": "2026-11-18, procjena, FAO ECOCROP (globalni rasponi), nije validirano u CG: trešnja, kajsija, orah, lijeska, smokva, nar and mandarina have no OSM plantations to check against. Ranges come only from sources recorded in data-prep/config/varieties.json: tmean_growing, precip_annual and ph_h2o are the ECOCROP data sheet's optimal (ideal) and absolute (ok) min/max (temperature = mean over the growing period, read against the April-September mean). abs_min is the yearly absolute minimum (ERA5-Land 1991-2020 mean of the yearly lowest daily Tmin) against a sourced hardiness: smokva ideal -9.4 (Rutgers) ok -12 (ECOCROP text), nar ideal -11.1 ok -13.9 (UGA), mandarina ideal -6.7 (UC, Satsuma) ok -10 (ECOCROP text), orah ideal -10 (ECOCROP text, Persian cultivars) ok -24 (ECOCROP killing temp. during rest). The ECOCROP killing temperatures of trešnja (-3), kajsija (-5) and lijeska (-10) are NOT used: the first two contradict ECOCROP's own text (cherry buds -5.5 just before opening, apricot dormant buds -33), and none is a winter hardiness, so these crops have no cold range. chill: the low and high end of the cited cultivar range as ok and ideal (trešnja 30-70, kajsija 52-72, orah 38-72 CP, varieties.json). late frost: same rule and ranges as the older crops, window 15 April for trešnja (bud kill -2.2 C, WSU) and orah (open buds do not tolerate frost, ECOCROP), 1 April for kajsija (blossoms -1.5 C, ECOCROP). No source gives elevation, humidity or sun-side ranges, so those factors are left out (temperature already follows altitude). slope is NOT from a source: the same provisional orchard limits as jabuka, kruška and dunja (ideal 0-15, ok 0-25 degrees), privremeno, čeka potvrdu agronoma.",
   "crops": {
     "vinova_loza": {
       "label": "Vinova loza", "region": "all", "sun": "south",
@@ -114,7 +117,69 @@
       "rh_growing": {"ideal": [40, 70], "ok": [30, 82]},
       "late_frost_0401": {"ideal": [0, 0.1], "ok": [0, 0.5]},
       "chill_portions_p10": {"ideal": [40, 999], "ok": [8, 999]},
-      "ph_h2o": {"ideal": [6.0, 7.5], "ok": [5.0, 8.5]}
+      "ph_h2o": {"ideal": [6.0, 7.5], "ok": [5.0, 8.5]},
+      "late_frost_cap": {"key": "late_frost_0401", "min_share": 0.5, "max_score": 50}
+    },
+    "tresnja": {
+      "label": "Trešnja", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [18, 28], "ok": [6, 40]},
+      "precip_annual": {"ideal": [500, 900], "ok": [300, 1500]},
+      "ph_h2o": {"ideal": [5.5, 6.5], "ok": [4.5, 7]},
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [70, 999], "ok": [30, 999]},
+      "late_frost_cap": {"key": "late_frost_0401", "min_share": 0.5, "max_score": 50}
+    },
+    "kajsija": {
+      "label": "Kajsija", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [14, 35], "ok": [7, 40]},
+      "precip_annual": {"ideal": [900, 1300], "ok": [800, 1470]},
+      "ph_h2o": {"ideal": [6.5, 7], "ok": [5, 8]},
+      "late_frost_0401": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [72, 999], "ok": [52, 999]},
+      "late_frost_cap": {"key": "late_frost_0401", "min_share": 0.5, "max_score": 50}
+    },
+    "orah": {
+      "label": "Orah", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [15, 30], "ok": [7, 40]},
+      "precip_annual": {"ideal": [800, 1700], "ok": [400, 2200]},
+      "ph_h2o": {"ideal": [5.5, 6.5], "ok": [4.5, 8.3]},
+      "abs_min": {"ideal": [-10, 99], "ok": [-24, 99]},
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "chill_portions_p10": {"ideal": [72, 999], "ok": [38, 999]}
+    },
+    "lijeska": {
+      "label": "Lijeska", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [10, 24], "ok": [5, 35]},
+      "precip_annual": {"ideal": [900, 1100], "ok": [600, 1400]},
+      "ph_h2o": {"ideal": [6, 6.5], "ok": [5.5, 7.5]}
+    },
+    "smokva": {
+      "label": "Smokva", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [16, 26], "ok": [4, 38]},
+      "precip_annual": {"ideal": [700, 1500], "ok": [300, 2700]},
+      "ph_h2o": {"ideal": [6, 7], "ok": [4.3, 8.6]},
+      "abs_min": {"ideal": [-9.4, 99], "ok": [-12, 99]}
+    },
+    "nar": {
+      "label": "Nar", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [23, 32], "ok": [8, 40]},
+      "precip_annual": {"ideal": [900, 1200], "ok": [400, 4200]},
+      "ph_h2o": {"ideal": [6.5, 7.5], "ok": [5.8, 8.5]},
+      "abs_min": {"ideal": [-11.1, 99], "ok": [-13.9, 99]}
+    },
+    "mandarina": {
+      "label": "Mandarina", "status": "uskoro", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "slope": {"ideal": [0, 15], "ok": [0, 25]},
+      "tmean_growing": {"ideal": [23, 34], "ok": [12, 38]},
+      "precip_annual": {"ideal": [1200, 1800], "ok": [300, 4000]},
+      "ph_h2o": {"ideal": [6, 6.8], "ok": [5.5, 8.3]},
+      "abs_min": {"ideal": [-6.7, 99], "ok": [-10, 99]}
     }
   }
 }

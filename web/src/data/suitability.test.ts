@@ -28,9 +28,10 @@ describe("gunzip", () => {
 });
 
 describe("real build output", () => {
-  it("lists 7 crops and 25 municipalities, Tuzi and Zeta included", async () => {
+  it("lists the 7 validated crops (7 ECOCROP crops only as coming_soon) and 25 municipalities, Tuzi and Zeta included", async () => {
     const index = await loadIndex(disk);
     expect(index.crops).toHaveLength(7);
+    expect(index.coming_soon).toHaveLength(7);
     expect(index.municipalities).toHaveLength(25);
     expect(index.municipalities.map((m) => m.slug)).toEqual(expect.arrayContaining(["tuzi", "zeta"]));
     expect(index.status).toContain("privremene");
@@ -41,11 +42,18 @@ describe("real build output", () => {
     let empty = 0;
     for (const crop of index.crops) {
       for (const m of index.municipalities) {
-        const r = (await disk.json(`${crop.id}/${m.slug}.json`)) as { summary: { zone_count: number }; nearest_with_zones: string | null };
+        const r = (await disk.json(`${crop.id}/${m.slug}.json`)) as {
+          summary: { zone_count: number };
+          nearest_with_zones: string | null;
+          nearest_zone_km?: number | null;
+        };
         if (r.summary.zone_count === 0) {
           empty++;
           expect(r.nearest_with_zones, `${crop.id}/${m.slug}`).not.toBeNull();
           expect(index.municipalities.map((x) => x.slug)).toContain(r.nearest_with_zones);
+          // border of this opština to the nearest zone of at least 1 ha, straight line; Montenegro is under 200 km across
+          expect(r.nearest_zone_km, `${crop.id}/${m.slug}`).toBeGreaterThan(0);
+          expect(r.nearest_zone_km, `${crop.id}/${m.slug}`).toBeLessThan(200);
         }
       }
     }
