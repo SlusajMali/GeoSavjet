@@ -885,12 +885,12 @@ function checkText(v: Validation | null): string {
 function renderExplain(root: HTMLElement, validationP: Promise<Validation | null>) {
   root.innerHTML = `
     <div class="pl-eh" data-io><h2><span class="ln"><span>Šta stoji</span></span><span class="ln"><span class="bl" style="--d:110ms">iza ranga.</span></span></h2></div>
-    <div class="pl-ec">
-      <p class="pl-asof mono dim" id="pl-asof">Podaci od: OpenStreetMap preuzet 29. oktobra 2026, popis 2023 (MONSTAT), GHSL 2020.</p>
-      ${EXPLAIN_BLOCK.map((b) => `<div><h3>${b.h}</h3><p>${b.p}</p></div>`).join("")}
-      <div><h3>Kako smo provjerili</h3><p id="pl-check">Učitavamo provjeru...</p></div>
-      <div><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
-      <div><h3>Izvori</h3>
+    <div class="pl-ec lr">
+      <p class="pl-asof mono dim lr-b" data-io id="pl-asof">Podaci od: OpenStreetMap preuzet 29. oktobra 2026, popis 2023 (MONSTAT), GHSL 2020.</p>
+      ${EXPLAIN_BLOCK.map((b) => `<div class="lr-b" data-io><h3>${b.h}</h3><p>${b.p}</p></div>`).join("")}
+      <div class="lr-b" data-io><h3>Kako smo provjerili</h3><p id="pl-check">Učitavamo provjeru...</p></div>
+      <div class="lr-b" data-io><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
+      <div class="lr-b lr-w" data-io><h3>Izvori</h3>
         <table class="pl-src"><tbody>${SOURCES.map((s) => `<tr><td>${s.what}</td><td class="mono dim">${s.source}</td><td><span class="chip ${s.label === "stvarni podaci" ? "real" : s.label === "procjena" ? "est" : "demo"}">${s.label}</span></td></tr>`).join("")}</tbody></table>
       </div>
     </div>`;
