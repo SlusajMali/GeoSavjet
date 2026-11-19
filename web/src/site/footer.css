@@ -37,7 +37,7 @@
 .gs-foot .gf-up{margin-left:auto;font-size:14px;line-height:20px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 
 .gs-foot .gf-low{margin-top:48px}
-.gs-foot .gf-src,.gs-foot .gf-copy{max-width:96ch;font:500 12px/16px var(--mono);color:var(--muted)}
+.gs-foot .gf-src,.gs-foot .gf-copy{max-width:72ch;font:500 12px/16px var(--mono);color:var(--muted)}
 .gs-foot .gf-src span{color:var(--ink)}
 .gs-foot .gf-copy{margin-top:8px}
 
