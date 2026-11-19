@@ -28,10 +28,10 @@ describe("gunzip", () => {
 });
 
 describe("real build output", () => {
-  it("lists the 7 validated crops (7 ECOCROP crops only as coming_soon) and 25 municipalities, Tuzi and Zeta included", async () => {
+  it("lists all 14 crops (the 7 ECOCROP crops selectable again since 2026-11-19) and 25 municipalities, Tuzi and Zeta included", async () => {
     const index = await loadIndex(disk);
-    expect(index.crops).toHaveLength(7);
-    expect(index.coming_soon).toHaveLength(7);
+    expect(index.crops).toHaveLength(14);
+    expect(index.coming_soon ?? []).toHaveLength(0);
     expect(index.municipalities).toHaveLength(25);
     expect(index.municipalities.map((m) => m.slug)).toEqual(expect.arrayContaining(["tuzi", "zeta"]));
     expect(index.status).toContain("privremene");

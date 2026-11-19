@@ -147,13 +147,13 @@ describe("noZonesLine", () => {
 });
 
 describe("ECOCROP_LABELS", () => {
-  it("lists exactly the ECOCROP crops of the shipped index (hidden as uskoro since 2026-11-19)", () => {
+  it("lists exactly the ECOCROP crops of the shipped index (selectable again since 2026-11-19 evening)", () => {
     const index = JSON.parse(
       readFileSync(fileURLToPath(new URL("../../public/data/suitability/index.json", import.meta.url)), "utf-8"),
-    ) as { crops: { label: string; basis?: string }[]; coming_soon: { label: string; basis?: string }[] };
-    const all = [...index.crops, ...index.coming_soon].filter((c) => c.basis === "ecocrop").map((c) => c.label).sort();
+    ) as { crops: { label: string; basis?: string }[]; coming_soon?: { label: string; basis?: string }[] };
+    const all = index.crops.filter((c) => c.basis === "ecocrop").map((c) => c.label).sort();
     expect([...ECOCROP_LABELS].sort()).toEqual(all);
-    expect(index.crops.some((c) => c.basis === "ecocrop")).toBe(false);
+    expect(index.coming_soon ?? []).toHaveLength(0);
   });
 });
 
@@ -167,6 +167,7 @@ describe("late-frost cap texts", () => {
     );
     expect(frostCapText(55, 50, "late_frost_0415")).toContain("poslije 15. aprila pogađa ovo mjesto u 55 %");
     expect(frostZoneText(40, 0.5, 50, "late_frost_0415")).toContain("poslije 15. aprila: u oko 40 %");
+    expect(frostZoneText(40, 0.3, 50, "late_frost_0315")).toContain("poslije 15. marta: u oko 40 %");
   });
 });
 

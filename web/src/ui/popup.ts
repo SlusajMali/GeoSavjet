@@ -29,7 +29,7 @@ const chip = (kind: "real" | "est" | "demo" | "plain", text: string) => h("span"
 
 /** global ECOCROP ranges, no Montenegrin plantations to check them: said on every card of such a crop */
 const ecocropNote = (cropLabel: string) =>
-  ECOCROP_LABELS.has(cropLabel) ? [h("div", { class: "zl" }, chip("est", "FAO ECOCROP · NIJE VALIDIRANO"), h("p", { class: "fine", text: ECOCROP_NOTE }))] : [];
+  ECOCROP_LABELS.has(cropLabel) ? [h("div", { class: "zl" }, chip("est", "PROCJENA · NIJE PROVJERENO U CRNOJ GORI"), h("p", { class: "fine", text: ECOCROP_NOTE }))] : [];
 
 const cannotSee = () => [
   h("h4", { text: "Šta satelit ne vidi" }),
