@@ -4,6 +4,10 @@ import { weights as CROP_WEIGHTS, crops as CROPS } from "../../../data-prep/conf
 import { factorRows } from "../explain/templates";
 import type { MunicipalityResult, Zone } from "../data/suitability";
 import { fmt, type Bar, type Panel, type Step } from "./racun-scrolly";
+import { bandOf, e2sfcaParts, presenceParts, presenceVector, PRESENCE_FEATURES, scoreMunicipality, topPlaces, typeOf, type FeatureSet, type LocationConfig, type Place, type ScoredCell, type TopResult } from "../analysis/location";
+import { presenceWho } from "../explain/location";
+import { median, minEffect, MIN_BASELINE, seasonalBaseline, type Standing } from "../analysis/water";
+import { statusAt, type BodySeries, type Status } from "../analysis/waterstatus";
 import { aspectName, KWP_PER_HA, ramp, summarizeMunicipality, topSites, type SolarConfig, type SolarFactors, type SolarFeatureSet, type SolarSite } from "../analysis/solar";
 
 const n = fmt;
@@ -288,6 +292,344 @@ export function solarSteps(fs: SolarFeatureSet, cfg: SolarConfig, muni: number):
           state: i === 0 ? ("hot" as const) : undefined,
         })),
         total: { label: `Pogodne zemlje u opštini ${muniName}`, value: mu.eligibleHa, digits: 0, unit: "ha", tag: "procjena" },
+      },
+    },
+  ];
+}
+
+// ---- Poslovna lokacija ----
+
+const FEATURE_LABEL: Record<string, string> = {
+  bld400: "Zgrade do 400 m",
+  bld1600: "Zgrade do 1,6 km",
+  reach800: "Raskrsnice do 800 m",
+  btw1200: "Prometna raskrsnica",
+  centre_m: "Do centra opštine",
+  main_street: "Glavna ulica do 150 m",
+  lodging800: "Smještaj do 800 m",
+  transit400: "Stajališta do 400 m",
+  work400: "Kancelarije do 400 m",
+  edu800: "Škole i fakulteti do 800 m",
+  attraction800: "Znamenitosti do 800 m",
+  other400: "Drugi lokali do 400 m",
+  parking: "Parkinzi",
+  marketplace: "Pijace",
+  slope: "Nagib",
+};
+// features stored as log(1 + x) in the model (same list as LOGGED in analysis/location.ts)
+const LOGGED_F = new Set(["bld400", "bld1600", "reach800", "btw1200", "centre_m", "lodging800", "transit400", "work400", "edu800", "attraction800", "other400", "parking", "marketplace"]);
+
+interface Ranked { scored: ScoredCell[]; top: TopResult; ranked: ScoredCell[]; place: Place; bands: Record<"top" | "mid" | "low", number> }
+
+/** Scores of the opština; the page passes them in from the scoring worker so the main thread never runs the full ranking. */
+export interface PreScored { scored: ScoredCell[]; top: TopResult }
+
+function rankIn(fs: FeatureSet, cfg: LocationConfig, typeKey: string, muni: number, pre?: PreScored): Ranked {
+  const scored = pre?.scored ?? scoreMunicipality(fs, cfg, typeKey, muni);
+  const top = pre?.top ?? topPlaces(scored, fs, cfg, typeKey, 3);
+  const place = top.places[0];
+  if (!place) throw new Error(`Nema rangiranih ćelija za ${typeKey}`);
+  const ranked = scored.filter((s) => !s.excluded.length);
+  const bands = { top: 0, mid: 0, low: 0 };
+  for (const s of ranked) bands[bandOf(s.score)]++;
+  return { scored, top, ranked, place, bands };
+}
+
+export interface PresenceNumbers extends Ranked {
+  x: number[];
+  parts: number[];
+  value: number;
+  b0: number;
+  /** plain values (counts, metres, degrees) of x */
+  plain: number[];
+}
+
+export function presenceNumbers(fs: FeatureSet, cfg: LocationConfig, typeKey: string, muni: number, pre?: PreScored): PresenceNumbers {
+  const r = rankIn(fs, cfg, typeKey, muni, pre);
+  const fit = cfg.presence?.types[typeKey];
+  if (!fit) throw new Error(`Nema modela za ${typeKey}`);
+  const j = fs.cells.findIndex((c) => c.id === r.place.id);
+  const x = presenceVector(fs, typeOf(cfg, typeKey), j);
+  const { value, parts } = presenceParts(fit, x);
+  const plain = x.map((v, i) => (LOGGED_F.has(PRESENCE_FEATURES[i]) ? Math.expm1(v) : v));
+  return { ...r, x, parts, value, b0: fit.b0, plain };
+}
+
+const rankRows = (r: Ranked, tag: Bar["tag"]): Bar[] => {
+  const max = Math.max(r.bands.top, r.bands.mid, r.bands.low, 1);
+  return [
+    { key: "btop", label: "Rang 90 i više", raw: "10 % najboljih", value: r.bands.top / max, num: n(r.bands.top, 0), tag, state: bandOf(r.place.score) === "top" ? "hot" : undefined },
+    { key: "bmid", label: "Rang od 60 do 89", raw: "sljedećih 30 %", value: r.bands.mid / max, num: n(r.bands.mid, 0), tag, state: bandOf(r.place.score) === "mid" ? "hot" : undefined },
+    { key: "blow", label: "Rang ispod 60", raw: "ostalo", value: r.bands.low / max, num: n(r.bands.low, 0), tag },
+  ];
+};
+
+const topRows = (r: Ranked, tag: Bar["tag"], raw: (p: Place) => string): Bar[] =>
+  r.top.places.map((p, i) => ({ key: `p${p.id}`, label: i === 0 ? "1. mjesto, naše" : `${i + 1}. mjesto`, raw: raw(p), value: p.score / 100, num: n(p.score, 0), tag, state: i === 0 ? ("hot" as const) : undefined }));
+
+function excludedCount(r: Ranked): number {
+  return r.scored.length - r.ranked.length;
+}
+
+export function presenceSteps(fs: FeatureSet, cfg: LocationConfig, typeKey: string, muni: number, pre?: PreScored): Step[] {
+  const k = presenceNumbers(fs, cfg, typeKey, muni, pre);
+  const t = typeOf(cfg, typeKey);
+  const fit = cfg.presence!.types[typeKey];
+  const muniName = fs.municipalities[muni];
+  const who = t.label.toLowerCase();
+  const fmtPlain = (f: string, v: number) => (f === "centre_m" ? (v >= 1000 ? `${n(v / 1000, 1)} km` : `${n(v, 0)} m`) : f === "main_street" ? (v ? "da" : "ne") : f === "slope" ? `${n(v, 0)}°` : n(v, 0));
+  const zs = k.x.map((v, i) => (fit.sd[i] > 0 ? (v - fit.mean[i]) / fit.sd[i] : 0));
+  const maxAbs = Math.max(...k.parts.map(Math.abs), 0.01);
+  const byPart = PRESENCE_FEATURES.map((_, i) => i).sort((a, b) => k.parts[b] - k.parts[a]);
+  const best = byPart[0];
+  const worst = byPart[byPart.length - 1];
+  // strongest effect first, either sign: a phone shows only the first 11 rows (racun.css)
+  const order = PRESENCE_FEATURES.map((_, i) => i).sort((a, b) => Math.abs(k.parts[b]) - Math.abs(k.parts[a]));
+  const sign = (v: number) => (v < 0 ? `−${n(-v, 2)}` : `+${n(v, 2)}`);
+  const lower = k.ranked.filter((s) => s.value < k.value).length;
+
+  return [
+    {
+      title: "Jedan šestougao od 10 ha",
+      html: `<p>${t.label}, opština ${muniName}: šestougao koji je u alatu prvi na listi. Desno su činioci koje model gleda, svi iz OpenStreetMap-a, prebrojani oko tog mjesta.</p><p>Crta na sredini je prosjek naseljenih šestouglova svih opština. Traka desno od nje znači više nego obično, lijevo manje.</p>`,
+      panel: {
+        eq: `rang<span class="op">=</span>udio<span class="op">·</span>100`,
+        bars: order.map((i) => ({ key: PRESENCE_FEATURES[i], label: FEATURE_LABEL[PRESENCE_FEATURES[i]], value: Math.max(0.02, Math.min(1, 0.5 + zs[i] / 6)), num: fmtPlain(PRESENCE_FEATURES[i], k.plain[i]), tag: "stvarni podaci" as const })),
+        mark: { at: 0.5, label: "crta: prosjek naseljenih šestouglova" },
+        total: { label: "Činilaca u računu", value: PRESENCE_FEATURES.length, digits: 0, tag: "stvarni podaci" },
+      },
+    },
+    {
+      title: "Težine su naučene, ne izmišljene",
+      html: `<p>Koliko koji činilac vrijedi, naučila je logistička regresija na mjestima đe ${presenceWho(t)} već rade. Svaki činilac se pomnoži svojom težinom, pa se sve sabere.</p><p>Ovdje najviše diže „${FEATURE_LABEL[PRESENCE_FEATURES[best]].toLowerCase()}”, ${sign(k.parts[best])}, a najviše spušta „${FEATURE_LABEL[PRESENCE_FEATURES[worst]].toLowerCase()}”, ${sign(k.parts[worst])}. Zbir je <strong>${sign(k.value)}</strong>, i taj broj sam za sebe ništa ne znači, služi samo za redosljed.</p>`,
+      panel: {
+        eq: `zbir<span class="op">=</span>${n(k.b0, 2)}<span class="op">+</span>Σ<span class="op">=</span>${v(sign(k.value), PRESENCE_FEATURES[best])}`,
+        bars: order.map((i) => ({ key: PRESENCE_FEATURES[i], label: FEATURE_LABEL[PRESENCE_FEATURES[i]], value: Math.abs(k.parts[i]) / maxAbs, num: sign(k.parts[i]), tag: "procjena" as const, state: i === best ? ("hot" as const) : undefined })),
+        total: { label: "Zbir modela", value: k.value, digits: 2, tag: "procjena" },
+      },
+    },
+    {
+      title: "Rang u opštini",
+      html: `<p>Isti zbir dobije svaki naseljeni šestougao opštine koji prođe pravila, njih ${n(k.ranked.length, 0)}. Ovaj ima veći zbir od ${n(lower, 0)} njih, pa mu je rang <strong>${n(k.place.score, 0)}</strong>.</p><p>Rang ${n(k.place.score, 0)} znači da mjesto liči na ona s lokalima više od ostalih, a ne da bi novi ${who} tu zaradio. Pouzdanost je niska, jer službenog spiska ovih lokala nema.</p>`,
+      panel: {
+        eq: `rang<span class="op">=</span><span class="frac"><span>${v(n(lower, 0))}</span><span>${n(k.ranked.length, 0)}</span></span><span class="op">·</span>100<span class="op">≈</span>${v(n(k.place.score, 0))}`,
+        bars: rankRows(k, "procjena"),
+        total: { label: "Rang mjesta", value: k.place.score, digits: 0, tag: "procjena" },
+      },
+    },
+    {
+      title: "Od šestougla do opštine",
+      html: `<p>U opštini ${muniName} je ${n(k.scored.length, 0)} šestouglova. Pravila, kopno, zgrada, ulica do 100 m i bar 200 stanovnika u blizini, isključe ${n(excludedCount(k), 0)}, a ostali dobiju rang.</p><p>Na listu idu tri najbolja koja su bar dvije ćelije razmaknuta. Mjesta s lokalima su bila u najboljih 20 % ćelija svoje opštine češće nego kad brojimo samo stanovnike, i zato je ova karta procjena.</p>`,
+      panel: {
+        eq: `${v(n(k.ranked.length, 0))}&nbsp;s rangom<span class="op">·</span>${v(n(excludedCount(k), 0))}&nbsp;isključeno`,
+        bars: topRows(k, "procjena", (p) => `${n(p.breakdown.facts.buildings, 0)} zgrada u ćeliji`),
+        total: { label: `Šestouglova s rangom, ${muniName}`, value: k.ranked.length, digits: 0, tag: "procjena" },
+      },
+    },
+  ];
+}
+
+export interface E2sfcaNumbers extends Ranked {
+  zones: { people: number; weight: number; places: number }[];
+  D: number;
+  E: number;
+  value: number;
+}
+
+export function e2sfcaNumbers(fs: FeatureSet, cfg: LocationConfig, typeKey: string, muni: number, pre?: PreScored): E2sfcaNumbers {
+  const r = rankIn(fs, cfg, typeKey, muni, pre);
+  return { ...r, ...e2sfcaParts(fs, cfg, typeKey, r.place.id) };
+}
+
+export function e2sfcaSteps(fs: FeatureSet, cfg: LocationConfig, typeKey: string, muni: number, pre?: PreScored): Step[] {
+  const k = e2sfcaNumbers(fs, cfg, typeKey, muni, pre);
+  const t = typeOf(cfg, typeKey);
+  const muniName = fs.municipalities[muni];
+  const R = t.reach_m;
+  const edge = (i: number) => `${n((R * i) / 3 / 1000, 1)} km`;
+  const zoneLabel = ["Bliža zona", "Srednja zona", "Dalja zona"];
+  const maxP = Math.max(...k.zones.map((z) => z.people), 1);
+  const people = k.zones.reduce((a, z) => a + z.people, 0);
+  const places = k.zones.reduce((a, z) => a + z.places, 0);
+  const lower = k.ranked.filter((s) => s.value < k.value).length;
+  const maxN = Math.max(k.D, 1 + k.E, k.value);
+  const word = t.label.toLowerCase();
+
+  return [
+    {
+      title: "Jedan šestougao od 10 ha",
+      html: `<p>${t.label}, opština ${muniName}: šestougao koji je u alatu prvi na listi. U krugu od ${n(R / 1000, 1)} km oko njega živi oko ${n(Math.round(people / 10) * 10, 0)} ljudi, a ucrtanih mjesta te vrste ima ${n(places, 0)}.</p><p>Krug je podijeljen u tri jednake zone. Broj ljudi je procjena usklađena s popisom 2023, a mjesta su iz OpenStreetMap-a i službenih spiskova.</p>`,
+      panel: {
+        eq: `<var>N</var><span class="op">=</span><span class="frac"><span><var>D</var></span><span>1<span class="op">+</span><var>E</var></span></span>`,
+        bars: k.zones.map((z, i) => ({ key: `z${i}`, label: zoneLabel[i], raw: `${edge(i)} do ${edge(i + 1)}, mjesta: ${n(z.places, 0)}`, value: z.people / maxP, num: n(Math.round(z.people), 0), tag: "procjena" as const })),
+        total: { label: `Ljudi u krugu od ${n(R / 1000, 1)} km`, value: people, digits: 0, tag: "procjena" },
+      },
+    },
+    {
+      title: "Bliži ljudi se broje više",
+      html: `<p>Ljudi iz svake zone se pomnože težinom zone, ${k.zones.map((z) => n(z.weight, 2)).join(", ")}, jer do bliže apoteke ljudi i idu češće. Zbir je <strong>${n(Math.round(k.D), 0)}</strong>, to je potražnja <var>D</var>.</p><p>Težine zona su iz rada Luo i Qi, a doseg je naša pretpostavka, nije kalibrisan na Crnu Goru.</p>`,
+      panel: {
+        eq: `<var>D</var><span class="op">=</span>${k.zones.map((z, i) => `${n(z.weight, 2)}·${v(n(Math.round(z.people), 0), `z${i}`)}`).join('<span class="op">+</span>')}<span class="op">=</span>${v(n(Math.round(k.D), 0))}`,
+        bars: k.zones.map((z, i) => ({ key: `z${i}`, label: zoneLabel[i], raw: `${n(z.weight, 2)} · ${n(Math.round(z.people), 0)}`, value: (z.people * z.weight) / maxP, num: n(Math.round(z.people * z.weight), 0), tag: "procjena" as const, state: i === 0 ? ("hot" as const) : undefined })),
+        total: { label: "Potražnja D", value: k.D, digits: 0, tag: "procjena" },
+      },
+    },
+    {
+      title: "Koliko već služe postojeća mjesta",
+      html: `<p>Postojeća mjesta se prvo podijele na sve ljude oko sebe, pa se za ljude ovog kruga sabere koliko im tih mjesta već pripada. To je <var>E</var>, ovdje ${n(k.E, 2)}.</p><p>Novo mjesto bi dijelilo potražnju sa onima koja već rade: ${n(Math.round(k.D), 0)} podijeljeno sa ${n(1 + k.E, 2)} daje <strong>${n(Math.round(k.value), 0)}</strong> ljudi na jedno mjesto.</p>`,
+      panel: {
+        eq: `<var>N</var><span class="op">=</span><span class="frac"><span>${v(n(Math.round(k.D), 0), "D")}</span><span>1<span class="op">+</span>${v(n(k.E, 2), "E")}</span></span><span class="op">=</span>${v(n(Math.round(k.value), 0))}`,
+        bars: [
+          { key: "D", label: "Potražnja D", value: k.D / maxN, num: n(Math.round(k.D), 0), tag: "procjena" },
+          { key: "E", label: "Postojeća mjesta, 1 + E", value: (1 + k.E) / maxN, num: n(1 + k.E, 2), tag: "demo" },
+          { key: "N", label: "Ljudi na novo mjesto N", value: k.value / maxN, num: n(Math.round(k.value), 0), tag: "demo", state: "hot" },
+        ],
+        total: { label: "Ljudi na jedno mjesto", value: k.value, digits: 0, tag: "demo" },
+      },
+    },
+    {
+      title: "Rang u opštini",
+      html: `<p>Isti broj dobije svaki naseljeni šestougao koji prođe pravila, njih ${n(k.ranked.length, 0)}. Ovaj ima veći broj od ${n(lower, 0)} njih, pa mu je rang <strong>${n(k.place.score, 0)}</strong>: tu bi ${word} dijelila najviše ljudi s postojećim mjestima.</p><p>Provjera nije pokazala da je ovo pouzdano bolje od prostog brojanja stanovnika, pa je ${word} na karti demo.</p>`,
+      panel: {
+        eq: `rang<span class="op">=</span><span class="frac"><span>${v(n(lower, 0))}</span><span>${n(k.ranked.length, 0)}</span></span><span class="op">·</span>100<span class="op">≈</span>${v(n(k.place.score, 0))}`,
+        bars: rankRows(k, "demo"),
+        total: { label: "Rang mjesta", value: k.place.score, digits: 0, tag: "demo" },
+      },
+    },
+    {
+      title: "Od šestougla do opštine",
+      html: `<p>U opštini ${muniName} je ${n(k.scored.length, 0)} šestouglova. Pravila, kopno, zgrada, naselje i bar 200 stanovnika u dosegu, isključe ${n(excludedCount(k), 0)}, a ostali dobiju rang.</p><p>Na listu idu tri najbolja koja su bar dvije ćelije razmaknuta${k.top.typical !== null ? `. Tipično mjesto u opštini ima oko ${n(Math.round(k.top.typical / 10) * 10, 0)} ljudi u dosegu po jednom mjestu` : ""}.</p>`,
+      panel: {
+        eq: `${v(n(k.ranked.length, 0))}&nbsp;s rangom<span class="op">·</span>${v(n(excludedCount(k), 0))}&nbsp;isključeno`,
+        bars: topRows(k, "demo", (p) => `${n(Math.round(p.people / 10) * 10, 0)} ljudi u dosegu`),
+        total: { label: `Šestouglova s rangom, ${muniName}`, value: k.ranked.length, digits: 0, tag: "demo" },
+      },
+    },
+  ];
+}
+
+// ---- Voda ----
+
+const MONTHS = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"];
+const monthName = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}.`;
+const STANDING: Record<Standing, string> = {
+  znatno_nize: "znatno manje nego obično",
+  nize: "manje nego obično",
+  uobicajeno: "uobičajeno",
+  vise: "više nego obično",
+  znatno_vise: "znatno više nego obično",
+  nema_poredenja: "nema poređenja",
+};
+const CONF: Record<string, string> = { dobra: "dobra", ogranicena: "ograničena", slaba: "slaba", nema: "nema" };
+
+export interface WaterNumbers {
+  month: string;
+  status: Status;
+  base: number[];
+  med: number;
+  mad: number;
+  z: number;
+  gate: number;
+  points: { obs: number; hist: number; cov: number };
+}
+
+/** Latest month with an NDCI value of one body, read the way the Voda page reads it (statusAt). */
+export function waterNumbers(series: BodySeries): WaterNumbers {
+  const rec = [...series.months].reverse().find((r) => r.ndci !== null);
+  if (!rec) throw new Error(`Nema vrijednosti za ${series.label}`);
+  const status = statusAt(series, rec.m, "ndci");
+  const base = seasonalBaseline(series.months, rec.m, "ndci");
+  const med = median(base);
+  const mad = median(base.map((b) => Math.abs(b - med)));
+  const z = status.reading.z ?? 0;
+  const c = status.cov === null ? 1 : status.cov;
+  return {
+    month: rec.m,
+    status,
+    base,
+    med,
+    mad,
+    z,
+    gate: minEffect("ndci", med),
+    points: { obs: status.obs >= 3 ? 2 : status.obs === 2 ? 1 : 0, hist: base.length >= 12 ? 2 : base.length >= MIN_BASELINE ? 1 : 0, cov: c >= 0.5 ? 2 : c >= 0.25 ? 1 : 0 },
+  };
+}
+
+export function waterSteps(series: BodySeries): Step[] {
+  const k = waterNumbers(series);
+  const x = k.status.reading.value!;
+  const last = series.months.filter((r) => r.ndci !== null && r.m <= k.month).slice(-6);
+  const lo = Math.min(...k.base, ...last.map((r) => r.ndci!), x);
+  const hi = Math.max(...k.base, ...last.map((r) => r.ndci!), x);
+  const pos = (val: number) => Math.max(0.03, (val - lo) / (hi - lo || 1));
+  const d3 = (val: number) => n(val, 3);
+  // a subtracted negative number is written in brackets: x − (−0,012)
+  const sub = (val: number) => (val < 0 ? `(${d3(val)})` : d3(val));
+  const sorted = [...k.base].sort((a, b) => a - b);
+  const diff = Math.abs(x - k.med);
+  const pts = k.points.obs + k.points.hist + k.points.cov;
+  const standing = STANDING[k.status.reading.standing];
+
+  return [
+    {
+      title: "Jedan mjesec, jedno more",
+      html: `<p>${series.label}, ${monthName(k.month)} Satelit Sentinel-2 je taj mjesec imao ${n(k.status.obs, 0)} dovoljno čistih dana, a medijan indeksa algi NDCI preko čistih piksela mora je <strong>${d3(x)}</strong>.</p><p>Desno su posljednji mjeseci iste vode. Broj je indeks boje vode, a ne laboratorijsko mjerenje, pa sam za sebe ne kaže je li more čisto.</p>`,
+      panel: {
+        eq: `NDCI<span class="op">=</span><span class="frac"><span>B5 − B4</span><span>B5 + B4</span></span><span class="op">=</span>${v(d3(x), `m${k.month}`)}`,
+        bars: last.map((r) => ({ key: `m${r.m}`, label: monthName(r.m), raw: `${n(r.sceneNdci, 0)} čistih dana`, value: pos(r.ndci!), num: d3(r.ndci!), tag: "procjena" as const, state: r.m === k.month ? ("hot" as const) : undefined })),
+        total: { label: `NDCI, ${monthName(k.month)}`, value: x, digits: 3, tag: "procjena" },
+      },
+    },
+    {
+      title: "Isto doba ranijih godina",
+      html: `<p>Mjesec se poredi samo s istim morem u isto doba godine, plus-minus jedan mjesec, u ranijim godinama. Takvih vrijednosti ima ${n(k.base.length, 0)}, a srednja među njima, medijan, je <strong>${d3(k.med)}</strong>.</p><p>Ljeto i zima se tako nikad ne porede međusobno.</p>`,
+      panel: {
+        eq: `medijan<span class="op">=</span>${v(d3(k.med), "med")}`,
+        bars: [
+          { key: "min", label: "Najniža ranija", value: pos(sorted[0]), num: d3(sorted[0]), tag: "procjena" },
+          { key: "med", label: `Medijan od ${n(k.base.length, 0)}`, value: pos(k.med), num: d3(k.med), tag: "procjena", state: "hot" },
+          { key: "max", label: "Najviša ranija", value: pos(sorted[sorted.length - 1]), num: d3(sorted[sorted.length - 1]), tag: "procjena" },
+          { key: `m${k.month}`, label: "Ovaj mjesec", value: pos(x), num: d3(x), tag: "procjena" },
+        ],
+        total: { label: "Medijan ranijih godina", value: k.med, digits: 3, tag: "procjena" },
+      },
+    },
+    {
+      title: "Koliko je daleko od uobičajenog",
+      html: `<p>Uobičajeno kolebanje mjerimo medijanom odstupanja od medijana, MAD, ovdje ${d3(k.mad)}. Razlika ovog mjeseca od medijana podijeli se sa 1,4826 puta MAD.</p><p>Tako dobijemo <var>z</var> = <strong>${n(k.z, 2)}</strong>. Od 1 naviše bi bilo više ili manje nego obično, od 2 znatno.</p>`,
+      panel: {
+        eq: `<var>z</var><span class="op">=</span><span class="frac"><span>${d3(x)} − ${v(sub(k.med), "med")}</span><span>1,4826 · ${d3(k.mad)}</span></span><span class="op">=</span>${v(n(k.z, 2))}`,
+        bars: [
+          { key: "zabs", label: "Udaljenost z", raw: k.z < 0 ? "ispod medijana" : "iznad medijana", value: Math.min(1, Math.abs(k.z) / 3), num: n(Math.abs(k.z), 2), tag: "procjena", state: "hot" },
+        ],
+        mark: { at: 1 / 3, label: "crta: prag 1, traka do kraja je 3" },
+        total: { label: "Robusni z", value: k.z, digits: 2, tag: "procjena" },
+      },
+    },
+    {
+      title: "Je li razlika veća od šuma",
+      html: `<p>Razlika mora biti i dovoljno velika da ne bude šum satelita, za NDCI bar ${n(k.gate, 2)}. Ovdje je razlika od medijana ${d3(diff)}${diff >= k.gate ? ", što je iznad praga, pa vrijedi ono što kaže z" : ", ispod praga, pa je mjesec uobičajen bez obzira na z"}.</p><p>Alat za ovaj mjesec kaže: <strong>${standing}</strong>. Nikad ne kaže da je more sigurno ili nesigurno.</p>`,
+      panel: {
+        eq: `|${d3(x)} − ${sub(k.med)}|<span class="op">=</span>${v(d3(diff))}<span class="op">${diff >= k.gate ? "≥" : "&lt;"}</span>${n(k.gate, 2)}`,
+        bars: [
+          { key: "diff", label: "Razlika od medijana", value: Math.min(1, diff / (2 * k.gate)), num: d3(diff), tag: "procjena", state: "hot" },
+          { key: "gate", label: "Prag šuma za NDCI", value: 0.5, num: n(k.gate, 3), tag: "procjena" },
+        ],
+        mark: { at: 0.5, label: "crta: prag šuma" },
+        total: { label: `Ocjena: ${standing}`, value: k.z, digits: 2, tag: "procjena" },
+      },
+    },
+    {
+      title: "Koliko je pouzdan ovaj mjesec",
+      html: `<p>Bodovi se saberu: čisti dani, dužina istorije i pokrivenost čistim pikselima, najviše po 2. Ovdje je to ${n(pts, 0)} od 6, pa je pouzdanost <strong>${CONF[k.status.confidence]}</strong>.</p><p>Satelit ne vidi bakterije ni zagađenje. Za kupanje važe samo laboratorijske ocjene Morskog dobra, koje stoje u svom bloku pored, i nikad se ne miješaju s ovim brojem.</p>`,
+      panel: {
+        eq: `bodovi<span class="op">=</span>${v(n(k.points.obs, 0), "obs")}<span class="op">+</span>${v(n(k.points.hist, 0), "hist")}<span class="op">+</span>${v(n(k.points.cov, 0), "cov")}<span class="op">=</span>${v(n(pts, 0))}`,
+        bars: [
+          { key: "obs", label: "Čisti dani", raw: `${n(k.status.obs, 0)} dana`, value: k.points.obs / 2, num: `${n(k.points.obs, 0)} / 2`, tag: "stvarni podaci" },
+          { key: "hist", label: "Dužina istorije", raw: `${n(k.base.length, 0)} ranijih vrijednosti`, value: k.points.hist / 2, num: `${n(k.points.hist, 0)} / 2`, tag: "stvarni podaci" },
+          { key: "cov", label: "Pokrivenost", raw: k.status.cov === null ? "nije zapisana" : `${n(100 * k.status.cov, 0)} %`, value: k.points.cov / 2, num: `${n(k.points.cov, 0)} / 2`, tag: "stvarni podaci" },
+        ],
+        total: { label: `Pouzdanost: ${CONF[k.status.confidence]}`, value: pts, digits: 0, unit: "od 6", tag: "procjena" },
       },
     },
   ];
