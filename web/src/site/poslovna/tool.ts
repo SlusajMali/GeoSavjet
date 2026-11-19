@@ -89,7 +89,8 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   const [cfg, boundaries, validation] = await Promise.all([loadConfig(), loadMunicipalities(), loadValidation().catch(() => null)]);
   const validationP: Promise<Validation | null> = Promise.resolve(validation);
   /** procjena only when the type beat the population-only baseline in the validation (validation.json), else demo */
-  const statusOf = (k: string): Label => (validation?.types[k]?.status === "procjena" ? "procjena" : "demo");
+  // the presence model is validated per opština at res 9 only; on the whole-country res 8 grid it stays demo
+  const statusOf = (k: string): Label => (validation?.types[k]?.status === "procjena" && !(cfg.business_types[k]?.model === "presence" && effectiveRes() === 8) ? "procjena" : "demo");
   const typeKeys = Object.keys(cfg.business_types);
   const q = new URLSearchParams(location.search);
   const slugs = boundaries.features.map((f) => f.properties.slug);
@@ -171,7 +172,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       i.checked = Number(i.value) === effectiveRes();
     });
     const note = tools.querySelector("#pl-resnote");
-    if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : !canFine ? "Za školu računamo samo krupnu mrežu: doseg od 4 km traži podatke i iz susjednih opština, a krupna mreža pokriva cijelu zemlju." : "Fina mreža se računa samo za jednu opštinu.";
+    if (note) note.textContent = !state.slug ? "Fina mreža traži izbor opštine." : !canFine ? `${baseType().label}: računamo samo krupnu mrežu, jer doseg od ${numText(baseType().reach_m / 1000, 0)} km traži podatke i iz susjednih opština, a krupna mreža pokriva cijelu zemlju.` : "Fina mreža se računa samo za jednu opštinu.";
     tools.querySelectorAll<HTMLInputElement>('input[name="pl-view"]').forEach((i) => (i.checked = i.value === state.view));
     ui.howT.textContent = methodText(baseType());
     const url = new URL(location.href);
@@ -232,8 +233,8 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       const hit = Math.round(Number(vt.hit_rate_top20) * 100), base = Math.round(Number(vt.baseline_hit_rate_top20) * 100);
       const p = el("p");
       const bld = Math.round(Number(vt.building_hit_rate_top20) * 100), e2 = Math.round(Number(vt.e2sfca_hit_rate_top20) * 100);
-      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ostalim 24 opštinama i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, brojanje ucrtanih zgrada u ${bld} %, a stanovnici umanjeni za konkurenciju u ${e2} %. ${vt.status === "procjena" ? "Model je jasno bolji od sva tri pravila, pa rezultat zovemo procjenom. " : "Model nije jasno bolji od sva tri pravila, pa je rezultat demo. "}`), chip(statusOf(state.type)));
-      else p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije bolji od brojanja ili za ovu vrstu nema službenog spiska, pa je rezultat demo. "}`), chip(statusOf(state.type)));
+      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ostalim 24 opštinama i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, a brojanje ucrtanih zgrada u ${bld} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od oba brojanja, pa rezultat zovemo procjenom" : "Model nije pouzdano bolji od oba brojanja, pa je rezultat demo"}${effectiveRes() === 8 ? ", ali na krupnoj mreži cijele zemlje model nismo provjerili, pa je tu demo. " : ". "}Za poređenje, stanovnici umanjeni za konkurenciju pogađaju u ${e2} %, jer to pravilo namjerno traži mjesta bez lokala. `), chip(statusOf(state.type)));
+      else p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije pouzdano bolji od brojanja, pa je rezultat demo. "}`), chip(statusOf(state.type)));
       mv.append(p);
       mv.append(el("p", "pl-hint", t.model === "e2sfca"
         ? "Karta nedostatka namjerno traži krajeve s malo mjesta po stanovniku, pa ne mora pogađati gdje postojeća mjesta već stoje. Mjesta u šestouglu koji pravila isključuju računaju se kao promašaj."
@@ -872,7 +873,7 @@ function checkText(v: Validation | null): string {
     const t = v.types[k];
     if (t) parts.push(`${label} ${Math.round(Number(t.hit_rate_top20) * 100)} % prema ${Math.round(Number(t.baseline_hit_rate_top20) * 100)} %`);
   }
-  return `Za apoteku, poštu i školu svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo; za kafić, restoran i market model smo učili na ostalim opštinama i provjeravali ga na izostavljenoj. Gledali smo da li mjesto pada u najboljih 20 % svoje opštine. Model prema običnom brojanju stanovnika u krugu od 1,6 km: ${parts.join(", ")}. Kafić, restoran i market moraju jasno pobijediti brojanje stanovnika, brojanje ucrtanih zgrada i stanovnike umanjene za konkurenciju, inače ostaju demo.`;
+  return `Za apoteku, poštu i školu svako postojeće mjesto smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo; za kafić, restoran i market model smo učili na ostalim opštinama i provjeravali ga na izostavljenoj. Gledali smo da li mjesto pada u najboljih 20 % svoje opštine. Model prema običnom brojanju stanovnika u krugu od 1,6 km: ${parts.join(", ")}. Kafić, restoran i market moraju pouzdano pobijediti i brojanje stanovnika i brojanje ucrtanih zgrada, inače ostaju demo.`;
 }
 
 function renderExplain(root: HTMLElement, validationP: Promise<Validation | null>) {

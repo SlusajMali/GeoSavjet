@@ -1,6 +1,6 @@
 {
- "built": "2026-11-18",
- "method": "res-9 cells of all 25 opštine; hit = the cell of a real place (OpenStreetMap plus Montefarm) is in the top 20 % of the eligible cells of its opština (chance 20 %); baselines = the same cells ranked by residents within 1.6 km (modelled) and by mapped OSM buildings (better of 800 m and 1.6 km), and for presence types also by E2SFCA with the same competitors (residents minus competitors, leave-one-out); škola on res 8; mean percentile = AUC against a random eligible cell; E2SFCA and density types by leave-one-out, presence types (kafić, restoran, market) by leave-one-opština-out; the completeness gate is off here",
+ "built": "2026-11-19",
+ "method": "res-9 cells of all 25 opštine; hit = the cell of a real place (OpenStreetMap plus Montefarm) is in the top 20 % of the eligible cells of its opština (chance 20 %); baselines = the same cells ranked by residents within 1.6 km (modelled) and by mapped OSM buildings (better of 800 m and 1.6 km), and for presence types also by E2SFCA with the same competitors (residents minus competitors, leave-one-out); škola on res 8; mean percentile = AUC against a random eligible cell; E2SFCA and density types by leave-one-out, presence types (kafić, restoran, market) by leave-one-block-out (Podgorica, Tuzi and Zeta one block); mid-rank percentiles; 95 % intervals by cluster bootstrap over blocks (2000 draws); the completeness gate is off here",
  "types": {
   "kafic": {
    "label": "Kafić",
@@ -8,17 +8,28 @@
    "validation": "leave-one-opstina-out",
    "places": 1142,
    "excluded_cells": 279,
-   "hit_rate_top20": 0.669,
-   "baseline_hit_rate_top20": 0.574,
+   "hit_rate_top20": 0.672,
+   "baseline_hit_rate_top20": 0.581,
    "building_hit_rate_top20": 0.436,
-   "building_radius_m": 800,
+   "building_radius_m": 1600,
    "chance": 0.2,
-   "mean_percentile_auc": 0.695,
-   "baseline_mean_percentile_auc": 0.634,
-   "building_mean_percentile_auc": 0.574,
+   "mean_percentile_auc": 0.697,
+   "baseline_mean_percentile_auc": 0.637,
+   "building_mean_percentile_auc": 0.593,
    "e2sfca_hit_rate_top20": 0.099,
    "e2sfca_mean_percentile_auc": 0.36,
-   "beats_e2sfca_baseline": true,
+   "ablation_hit_rate_top20": {
+    "no_other_places": 0.659,
+    "no_other_places_no_buildings": 0.66
+   },
+   "ci95_vs_residents": [
+    0.056,
+    0.133
+   ],
+   "ci95_vs_buildings": [
+    0.082,
+    0.395
+   ],
    "beats_baseline": true,
    "beats_building_baseline": true,
    "groups_won": 3,
@@ -28,21 +39,21 @@
      "n": 206,
      "hit_rate_top20": 0.956,
      "baseline_hit_rate_top20": 0.951,
-     "building_hit_rate_top20": 0.194,
+     "building_hit_rate_top20": 0.286,
      "e2sfca_hit_rate_top20": 0.015
     },
     "primorje": {
      "n": 583,
-     "hit_rate_top20": 0.571,
+     "hit_rate_top20": 0.576,
      "baseline_hit_rate_top20": 0.468,
-     "building_hit_rate_top20": 0.398,
+     "building_hit_rate_top20": 0.415,
      "e2sfca_hit_rate_top20": 0.087
     },
     "ostalo": {
      "n": 353,
      "hit_rate_top20": 0.663,
-     "baseline_hit_rate_top20": 0.53,
-     "building_hit_rate_top20": 0.64,
+     "baseline_hit_rate_top20": 0.55,
+     "building_hit_rate_top20": 0.558,
      "e2sfca_hit_rate_top20": 0.167
     }
    },
@@ -51,13 +62,13 @@
      "n": 19,
      "hits": 10,
      "baseHits": 6,
-     "buildingHits": 7
+     "buildingHits": 6
     },
     "Bar": {
      "n": 117,
      "hits": 86,
      "baseHits": 66,
-     "buildingHits": 27
+     "buildingHits": 39
     },
     "Berane": {
      "n": 40,
@@ -73,9 +84,9 @@
     },
     "Budva": {
      "n": 138,
-     "hits": 72,
+     "hits": 75,
      "baseHits": 66,
-     "buildingHits": 68
+     "buildingHits": 65
     },
     "Cetinje": {
      "n": 45,
@@ -92,14 +103,14 @@
     "Gusinje": {
      "n": 15,
      "hits": 14,
-     "baseHits": 7,
-     "buildingHits": 14
+     "baseHits": 13,
+     "buildingHits": 13
     },
     "Herceg Novi": {
      "n": 151,
      "hits": 90,
      "baseHits": 69,
-     "buildingHits": 72
+     "buildingHits": 70
     },
     "Kolašin": {
      "n": 21,
@@ -111,61 +122,61 @@
      "n": 78,
      "hits": 42,
      "baseHits": 36,
-     "buildingHits": 39
+     "buildingHits": 36
     },
     "Mojkovac": {
      "n": 14,
      "hits": 11,
      "baseHits": 6,
-     "buildingHits": 11
+     "buildingHits": 6
     },
     "Nikšić": {
      "n": 67,
-     "hits": 45,
+     "hits": 44,
      "baseHits": 43,
-     "buildingHits": 43
+     "buildingHits": 42
     },
     "Petnjica": {
      "n": 1,
      "hits": 1,
      "baseHits": 1,
-     "buildingHits": 0
+     "buildingHits": 1
     },
     "Plav": {
      "n": 24,
-     "hits": 19,
-     "baseHits": 9,
-     "buildingHits": 19
+     "hits": 20,
+     "baseHits": 10,
+     "buildingHits": 6
     },
     "Pljevlja": {
      "n": 30,
      "hits": 19,
      "baseHits": 14,
-     "buildingHits": 23
+     "buildingHits": 14
     },
     "Plužine": {
      "n": 7,
      "hits": 0,
      "baseHits": 0,
-     "buildingHits": 0
+     "buildingHits": 3
     },
     "Podgorica": {
      "n": 206,
      "hits": 197,
      "baseHits": 196,
-     "buildingHits": 40
+     "buildingHits": 59
     },
     "Rožaje": {
      "n": 10,
      "hits": 9,
      "baseHits": 9,
-     "buildingHits": 9
+     "buildingHits": 6
     },
     "Tivat": {
      "n": 43,
      "hits": 29,
      "baseHits": 25,
-     "buildingHits": 15
+     "buildingHits": 21
     },
     "Tuzi": {
      "n": 3,
@@ -205,17 +216,28 @@
    "validation": "leave-one-opstina-out",
    "places": 1437,
    "excluded_cells": 410,
-   "hit_rate_top20": 0.56,
-   "baseline_hit_rate_top20": 0.43,
-   "building_hit_rate_top20": 0.342,
+   "hit_rate_top20": 0.565,
+   "baseline_hit_rate_top20": 0.434,
+   "building_hit_rate_top20": 0.345,
    "building_radius_m": 800,
    "chance": 0.2,
-   "mean_percentile_auc": 0.623,
-   "baseline_mean_percentile_auc": 0.533,
-   "building_mean_percentile_auc": 0.506,
+   "mean_percentile_auc": 0.626,
+   "baseline_mean_percentile_auc": 0.536,
+   "building_mean_percentile_auc": 0.509,
    "e2sfca_hit_rate_top20": 0.1,
    "e2sfca_mean_percentile_auc": 0.337,
-   "beats_e2sfca_baseline": true,
+   "ablation_hit_rate_top20": {
+    "no_other_places": 0.565,
+    "no_other_places_no_buildings": 0.55
+   },
+   "ci95_vs_residents": [
+    0.081,
+    0.191
+   ],
+   "ci95_vs_buildings": [
+    0.086,
+    0.362
+   ],
    "beats_baseline": true,
    "beats_building_baseline": true,
    "groups_won": 3,
@@ -230,16 +252,16 @@
     },
     "primorje": {
      "n": 880,
-     "hit_rate_top20": 0.547,
-     "baseline_hit_rate_top20": 0.388,
+     "hit_rate_top20": 0.549,
+     "baseline_hit_rate_top20": 0.389,
      "building_hit_rate_top20": 0.356,
      "e2sfca_hit_rate_top20": 0.076
     },
     "ostalo": {
      "n": 361,
-     "hit_rate_top20": 0.427,
-     "baseline_hit_rate_top20": 0.319,
-     "building_hit_rate_top20": 0.374,
+     "hit_rate_top20": 0.44,
+     "baseline_hit_rate_top20": 0.332,
+     "building_hit_rate_top20": 0.385,
      "e2sfca_hit_rate_top20": 0.141
     }
    },
@@ -252,7 +274,7 @@
     },
     "Bar": {
      "n": 166,
-     "hits": 108,
+     "hits": 109,
      "baseHits": 59,
      "buildingHits": 28
     },
@@ -270,13 +292,13 @@
     },
     "Budva": {
      "n": 250,
-     "hits": 127,
-     "baseHits": 99,
+     "hits": 128,
+     "baseHits": 100,
      "buildingHits": 101
     },
     "Cetinje": {
      "n": 51,
-     "hits": 22,
+     "hits": 24,
      "baseHits": 20,
      "buildingHits": 20
     },
@@ -288,8 +310,8 @@
     },
     "Gusinje": {
      "n": 14,
-     "hits": 5,
-     "baseHits": 3,
+     "hits": 7,
+     "baseHits": 5,
      "buildingHits": 5
     },
     "Herceg Novi": {
@@ -318,7 +340,7 @@
     },
     "Nikšić": {
      "n": 49,
-     "hits": 27,
+     "hits": 28,
      "baseHits": 26,
      "buildingHits": 26
     },
@@ -343,7 +365,7 @@
     "Plužine": {
      "n": 20,
      "hits": 1,
-     "baseHits": 0,
+     "baseHits": 3,
      "buildingHits": 2
     },
     "Podgorica": {
@@ -392,7 +414,7 @@
      "n": 36,
      "hits": 16,
      "baseHits": 1,
-     "buildingHits": 8
+     "buildingHits": 12
     }
    }
   },
@@ -403,13 +425,21 @@
    "places": 213,
    "excluded_cells": 8,
    "hit_rate_top20": 0.446,
-   "baseline_hit_rate_top20": 0.695,
-   "building_hit_rate_top20": 0.568,
+   "baseline_hit_rate_top20": 0.704,
+   "building_hit_rate_top20": 0.573,
    "building_radius_m": 800,
    "chance": 0.2,
    "mean_percentile_auc": 0.7,
-   "baseline_mean_percentile_auc": 0.819,
-   "building_mean_percentile_auc": 0.759,
+   "baseline_mean_percentile_auc": 0.824,
+   "building_mean_percentile_auc": 0.762,
+   "ci95_vs_residents": [
+    -0.445,
+    0.048
+   ],
+   "ci95_vs_buildings": [
+    -0.29,
+    0.048
+   ],
    "beats_baseline": false,
    "beats_building_baseline": false,
    "groups_won": 0,
@@ -430,15 +460,15 @@
     "ostalo": {
      "n": 61,
      "hit_rate_top20": 0.557,
-     "baseline_hit_rate_top20": 0.754,
-     "building_hit_rate_top20": 0.836
+     "baseline_hit_rate_top20": 0.787,
+     "building_hit_rate_top20": 0.852
     }
    },
    "per_opstina": {
     "Andrijevica": {
      "n": 2,
      "hits": 0,
-     "baseHits": 1,
+     "baseHits": 2,
      "buildingHits": 2
     },
     "Bar": {
@@ -534,7 +564,7 @@
     "Plužine": {
      "n": 2,
      "hits": 2,
-     "baseHits": 0,
+     "baseHits": 1,
      "buildingHits": 1
     },
     "Podgorica": {
@@ -583,7 +613,7 @@
      "n": 2,
      "hits": 2,
      "baseHits": 1,
-     "buildingHits": 1
+     "buildingHits": 2
     }
    }
   },
@@ -593,17 +623,28 @@
    "validation": "leave-one-opstina-out",
    "places": 1126,
    "excluded_cells": 97,
-   "hit_rate_top20": 0.65,
-   "baseline_hit_rate_top20": 0.478,
-   "building_hit_rate_top20": 0.477,
+   "hit_rate_top20": 0.651,
+   "baseline_hit_rate_top20": 0.482,
+   "building_hit_rate_top20": 0.483,
    "building_radius_m": 800,
    "chance": 0.2,
-   "mean_percentile_auc": 0.768,
-   "baseline_mean_percentile_auc": 0.67,
-   "building_mean_percentile_auc": 0.672,
+   "mean_percentile_auc": 0.772,
+   "baseline_mean_percentile_auc": 0.675,
+   "building_mean_percentile_auc": 0.676,
    "e2sfca_hit_rate_top20": 0.278,
    "e2sfca_mean_percentile_auc": 0.604,
-   "beats_e2sfca_baseline": true,
+   "ablation_hit_rate_top20": {
+    "no_other_places": 0.652,
+    "no_other_places_no_buildings": 0.636
+   },
+   "ci95_vs_residents": [
+    0.126,
+    0.224
+   ],
+   "ci95_vs_buildings": [
+    0.082,
+    0.241
+   ],
    "beats_baseline": true,
    "beats_building_baseline": true,
    "groups_won": 3,
@@ -611,23 +652,23 @@
    "by_group": {
     "podgorica": {
      "n": 224,
-     "hit_rate_top20": 0.652,
+     "hit_rate_top20": 0.638,
      "baseline_hit_rate_top20": 0.567,
      "building_hit_rate_top20": 0.277,
      "e2sfca_hit_rate_top20": 0.196
     },
     "primorje": {
      "n": 507,
-     "hit_rate_top20": 0.649,
+     "hit_rate_top20": 0.655,
      "baseline_hit_rate_top20": 0.448,
-     "building_hit_rate_top20": 0.479,
+     "building_hit_rate_top20": 0.485,
      "e2sfca_hit_rate_top20": 0.292
     },
     "ostalo": {
      "n": 395,
-     "hit_rate_top20": 0.651,
-     "baseline_hit_rate_top20": 0.466,
-     "building_hit_rate_top20": 0.587,
+     "hit_rate_top20": 0.653,
+     "baseline_hit_rate_top20": 0.478,
+     "building_hit_rate_top20": 0.597,
      "e2sfca_hit_rate_top20": 0.306
     }
    },
@@ -665,8 +706,8 @@
     "Cetinje": {
      "n": 31,
      "hits": 22,
-     "baseHits": 20,
-     "buildingHits": 20
+     "baseHits": 21,
+     "buildingHits": 22
     },
     "Danilovgrad": {
      "n": 11,
@@ -682,9 +723,9 @@
     },
     "Herceg Novi": {
      "n": 96,
-     "hits": 57,
+     "hits": 59,
      "baseHits": 36,
-     "buildingHits": 41
+     "buildingHits": 44
     },
     "Kolašin": {
      "n": 14,
@@ -706,7 +747,7 @@
     },
     "Nikšić": {
      "n": 67,
-     "hits": 42,
+     "hits": 43,
      "baseHits": 35,
      "buildingHits": 36
     },
@@ -720,7 +761,7 @@
      "n": 23,
      "hits": 15,
      "baseHits": 6,
-     "buildingHits": 12
+     "buildingHits": 14
     },
     "Pljevlja": {
      "n": 42,
@@ -731,12 +772,12 @@
     "Plužine": {
      "n": 7,
      "hits": 0,
-     "baseHits": 0,
+     "baseHits": 4,
      "buildingHits": 1
     },
     "Podgorica": {
      "n": 224,
-     "hits": 146,
+     "hits": 143,
      "baseHits": 127,
      "buildingHits": 62
     },
@@ -748,7 +789,7 @@
     },
     "Tivat": {
      "n": 46,
-     "hits": 30,
+     "hits": 31,
      "baseHits": 19,
      "buildingHits": 23
     },
@@ -791,17 +832,25 @@
    "places": 97,
    "excluded_cells": 15,
    "hit_rate_top20": 0.495,
-   "baseline_hit_rate_top20": 0.474,
-   "building_hit_rate_top20": 0.392,
+   "baseline_hit_rate_top20": 0.485,
+   "building_hit_rate_top20": 0.402,
    "building_radius_m": 800,
    "chance": 0.2,
    "mean_percentile_auc": 0.669,
-   "baseline_mean_percentile_auc": 0.646,
-   "building_mean_percentile_auc": 0.619,
-   "beats_baseline": true,
+   "baseline_mean_percentile_auc": 0.649,
+   "building_mean_percentile_auc": 0.622,
+   "ci95_vs_residents": [
+    -0.079,
+    0.173
+   ],
+   "ci95_vs_buildings": [
+    0.009,
+    0.167
+   ],
+   "beats_baseline": false,
    "beats_building_baseline": true,
    "groups_won": 2,
-   "status": "procjena",
+   "status": "demo",
    "by_group": {
     "podgorica": {
      "n": 25,
@@ -818,8 +867,8 @@
     "ostalo": {
      "n": 24,
      "hit_rate_top20": 0.625,
-     "baseline_hit_rate_top20": 0.458,
-     "building_hit_rate_top20": 0.583
+     "baseline_hit_rate_top20": 0.5,
+     "building_hit_rate_top20": 0.625
     }
    },
    "per_opstina": {
@@ -922,7 +971,7 @@
     "Plužine": {
      "n": 1,
      "hits": 1,
-     "baseHits": 0,
+     "baseHits": 1,
      "buildingHits": 0
     },
     "Podgorica": {
@@ -971,7 +1020,7 @@
      "n": 1,
      "hits": 1,
      "baseHits": 0,
-     "buildingHits": 0
+     "buildingHits": 1
     }
    }
   },
@@ -982,22 +1031,30 @@
    "places": 157,
    "excluded_cells": 89,
    "hit_rate_top20": 0.363,
-   "baseline_hit_rate_top20": 0.325,
-   "building_hit_rate_top20": 0.287,
+   "baseline_hit_rate_top20": 0.344,
+   "building_hit_rate_top20": 0.299,
    "building_radius_m": 1600,
    "chance": 0.2,
    "mean_percentile_auc": 0.386,
-   "baseline_mean_percentile_auc": 0.367,
-   "building_mean_percentile_auc": 0.357,
-   "beats_baseline": true,
+   "baseline_mean_percentile_auc": 0.373,
+   "building_mean_percentile_auc": 0.363,
+   "ci95_vs_residents": [
+    -0.007,
+    0.05
+   ],
+   "ci95_vs_buildings": [
+    0.009,
+    0.116
+   ],
+   "beats_baseline": false,
    "beats_building_baseline": true,
    "groups_won": 3,
-   "status": "procjena",
+   "status": "demo",
    "by_group": {
     "podgorica": {
      "n": 20,
      "hit_rate_top20": 0.75,
-     "baseline_hit_rate_top20": 0.7,
+     "baseline_hit_rate_top20": 0.75,
      "building_hit_rate_top20": 0.55
     },
     "primorje": {
@@ -1009,16 +1066,16 @@
     "ostalo": {
      "n": 96,
      "hit_rate_top20": 0.333,
-     "baseline_hit_rate_top20": 0.302,
-     "building_hit_rate_top20": 0.271
+     "baseline_hit_rate_top20": 0.323,
+     "building_hit_rate_top20": 0.292
     }
    },
    "per_opstina": {
     "Andrijevica": {
      "n": 7,
      "hits": 0,
-     "baseHits": 0,
-     "buildingHits": 0
+     "baseHits": 1,
+     "buildingHits": 1
     },
     "Bar": {
      "n": 13,
@@ -1101,8 +1158,8 @@
     "Plav": {
      "n": 2,
      "hits": 1,
-     "baseHits": 0,
-     "buildingHits": 0
+     "baseHits": 1,
+     "buildingHits": 1
     },
     "Pljevlja": {
      "n": 11,
@@ -1119,7 +1176,7 @@
     "Podgorica": {
      "n": 20,
      "hits": 15,
-     "baseHits": 14,
+     "baseHits": 15,
      "buildingHits": 11
     },
     "Rožaje": {

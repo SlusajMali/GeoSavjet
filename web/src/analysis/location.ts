@@ -695,10 +695,14 @@ export function leaveOneOut(fs: FeatureSet, cfg: LocationConfig, typeKey: string
   const sortedOf = (a: number[]) => a.sort((x, y) => x - y);
   const values = sortedOf(ok.map((s) => s.value));
   const base = sortedOf(ok.map((s) => baselineValue(fs, s.id)));
+  // mid-rank: values equal to v count half, so ties favour neither the model nor the baseline
   const rank = (arr: number[], v: number) => {
-    let lo = 0, hi = arr.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] < v) lo = mid + 1; else hi = mid; }
-    return arr.length ? lo / arr.length : 0;
+    const bound = (strict: boolean) => {
+      let lo = 0, hi = arr.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (strict ? arr[mid] < v : arr[mid] <= v) lo = mid + 1; else hi = mid; }
+      return lo;
+    };
+    return arr.length ? (bound(true) + bound(false)) / 2 / arr.length : 0;
   };
   const places: LooPlace[] = [];
   for (const s of scored) {

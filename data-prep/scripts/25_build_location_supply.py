@@ -230,7 +230,8 @@ def main():
             o, k = osm_count[cat].get(n, 0), off.get(n, 0)
             comp[cat][n] = {"osm": o, "official": k, "share": round(min(1.0, o / k), 3) if k else None, "basis": "OSM count / official count"}
 
-    OUT.joinpath("supply.json").write_text(json.dumps({
+    tmp = OUT / "supply.json.tmp"  # temp file + rename, so a crash never leaves half a JSON file for the site
+    tmp.write_text(json.dumps({
         "built": "2026-11-18",
         "note": "Official lists for Poslovna lokacija. extra = supply points added to OSM on the site; completeness = how much of the official list OSM holds, per opština (share 0..1, null = no official count). Built by data-prep/scripts/25_build_location_supply.py.",
         "sources": SOURCES,
@@ -240,6 +241,7 @@ def main():
                    "post_offices_assigned": sum(posts.values()), "post_offices_osm": sum(osm_count["post_office"].values()),
                    "school_units_official": sum(units.values()), "primary_schools_osm": sum(osm_count["primary_school"].values())},
     }, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, OUT / "supply.json")
     print(f"Montefarm {len(mf)}: {sum(matched.values())} in OSM within {MATCH_M} m, {len(extra)} added; private 2015: {sum(private.values())}")
     print(f"Pošta CG {post_total}: {sum(posts.values())} assigned, unmatched: {post_missing}")
     print(f"School units {sum(units.values())}, opštine not in our 25: {unknown_munis}")
