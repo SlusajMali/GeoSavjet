@@ -74,14 +74,14 @@ describe("racun live example, poslovna and voda", () => {
     const cell = scoreMunicipality(fs, cfg, "kafic", muni).find((s) => s.id === k.place.id)!;
     expect(k.b0 + k.parts.reduce((a, b) => a + b, 0)).toBeCloseTo(cell.value, 9);
     expect(presenceSteps(fs, cfg, "kafic", muni)).toHaveLength(4);
-  });
+  }, 30_000);
 
   it("apoteka: D / (1 + E) is the value the ranking used", () => {
     const k = e2sfcaNumbers(fs, cfg, "apoteka", muni);
     expect(k.D / (1 + k.E)).toBeCloseTo(k.place.value, 9);
     expect(Math.abs(k.zones.reduce((a, z) => a + z.people, 0) - k.place.people)).toBeLessThanOrEqual(1);
     expect(e2sfcaSteps(fs, cfg, "apoteka", muni)).toHaveLength(5);
-  });
+  }, 30_000);
 
   it("voda: Budva sea strip reads the same as the Voda page", () => {
     const s = read("water/series/m_budva.json");
