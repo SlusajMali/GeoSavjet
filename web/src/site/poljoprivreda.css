@@ -297,3 +297,9 @@
 .tops .m>span{white-space:nowrap}
 /* the fixed "Pitaj GEO" launcher sits bottom left on desktop: the map legend starts right of it */
 @media (min-width:1001px){.legend{left:150px}}
+/* popup open: the legend moves to the map's visible left edge and narrows to the strip the card leaves free
+   (grid width minus the 400 px list column, the gap and the 540 px / 42% card) */
+@media (min-width:901px){
+  .res-grid{container-type:inline-size}
+  .res-grid:has(.card.open) .legend{left:16px;width:min(300px,calc(100cqw - 420px - min(540px,42cqw) - 32px))}
+}
