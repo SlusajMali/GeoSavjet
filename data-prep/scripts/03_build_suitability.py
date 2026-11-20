@@ -47,6 +47,8 @@ def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
     for crop_id in crops:
         score, _ = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
         score[~inside | canyon] = np.nan
+        for slug in cfg["crops"][crop_id].get("exclude_municipalities", []):
+            score[masks[slug] & ~canyon] = 0.0  # same rule as the 20 m build
         outputs.write_bin(out / "overview" / f"{crop_id}.bin.gz", score)
         print(f"overview {crop_id}")
     outputs._dump(out / "overview" / "meta.json", {
