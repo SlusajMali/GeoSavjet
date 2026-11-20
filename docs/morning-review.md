@@ -11,6 +11,8 @@ Things to decide, check or answer. Updated by the heartbeat as agents finish.
 8. Delete `web/src/site/solarni/layout.ts`? Unused after the solar layout rework. Say yes or no.
 7. Daily water-level job: with manual wrangler deploys its daily commit only reaches the live site at your next deploy, and a bot pushing to main makes your own pushes fail until you pull. Options: (a) connect Cloudflare Pages to GitHub so every commit deploys itself, (b) the job opens a pull request instead of pushing, (c) keep it as is. Recommended: (a) at deploy time.
 6. Poslovna result (validation, top-20 % hit rate vs residents-only baseline): pošta 49.5 vs 47.4 and škola 26.1 vs 21.0 beat it (shown as procjena); apoteka 44.6 vs 69.5, market, restoran, kafić lose (shown as demo). Accept this, or do you want apoteka to show the plain resident count instead of the model?
+9. README note "O izradi" (draft in `docs/readme-claude-note-draft.md`): confirm the sentence "autor ih je pregledao i provjerio" is true before it goes public.
+10. Header accessibility: the hidden (slid-up) header is still read by screen readers, and the scroll threshold is 3 px. The header is frozen (you approved it), so say if you want either changed.
 
 ## Check in a real browser (`cd web; npm run dev`, or HTTPS: `npm run build` then `npx wrangler pages dev dist --local-protocol=https`)
 1. Landing: dark fade behind the header items. Hides scrolling text, should not look like a grey bar over the planet.
@@ -29,6 +31,14 @@ Things to decide, check or answer. Updated by the heartbeat as agents finish.
 - Live ZHMS levels fail on Cloudflare (broken certificate chain at ZHMS); the daily GitHub job is the workaround.
 - Build is red (tsc in location.ts, 2 agri data tests) until the four unfinished agents below commit.
 - Other lakes and rivers: no water-quality data is published more often than yearly, so nothing to scrape; plan is to show the 2025 lab values labelled with the year.
+
+## Done 2026-11-20 night
+- Header slides from the first scroll pixel, 450 ms (aabf5a2). You approved it, it is frozen.
+- Hover blur restored (29b0db4). Hover photo no longer fades out and in between neighbouring buttons, 180 ms leave delay (9db02a0). Please test on a real screen.
+- 14 crops selectable, grid stays 4 columns on desktop (be4b42f, 4ee5678); data in 0b569c8, 07363ce.
+- Trešnja gets no zones in Žabljak, Šavnik, Plužine (564e298). Mandarina gets none in Cetinje (5eb383e).
+- Grape variety research: white (d0cd8a6), dark (18f4ef7). Varieties show in the "Sorte" popup (79e2a05) and replace the old vineyard-survey list for vinova loza.
+- Copy fixes (ff48e77, 9692aad). Flaky test timeouts raised (e041584).
 
 ## Done 2026-11-18 (check in the browser)
 - Header slides up on scroll, blur band under it, neon orange demo tag.
