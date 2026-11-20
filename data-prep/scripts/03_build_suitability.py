@@ -75,6 +75,8 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
         for crop_id in crops:
             score, factors = score_cells(stack, cfg["crops"][crop_id], cfg["weights"])
             score[~mask] = np.nan
+            if slug in cfg["crops"][crop_id].get("exclude_municipalities", []):
+                score[mask] = 0.0  # research 2026-11-19: not growable here
             cap = cfg["crops"][crop_id].get("late_frost_cap")
             if cap:  # where the cap lowered the score, for the reason in the point card
                 plain = {k: v for k, v in cfg["crops"][crop_id].items() if k != "late_frost_cap"}
