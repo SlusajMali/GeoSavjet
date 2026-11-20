@@ -10,11 +10,11 @@ describe("grape varieties", () => {
     }
   });
 
-  it("labels every value and never prints a missing one", () => {
+  it("prints no per-value label and never a missing value", () => {
     const krstac = GRAPE_GROUPS[0].grapes.find((v) => v.name === "Krstač")!;
     expect(grapeText(krstac)).toContain("Površina: 85,34 ha");
     const merlot = GRAPE_GROUPS[1].grapes.find((v) => v.name === "Merlot")!;
     expect(grapeText(merlot)).not.toMatch(/Površina|Zrenje|nema izvora/);
-    expect(grapeText(merlot).match(/stvarni podatak/g)).toHaveLength(1);
+    expect(grapeText(krstac)).not.toMatch(/stvarni podatak|godina nije/);
   });
 });

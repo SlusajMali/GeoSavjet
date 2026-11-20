@@ -13,7 +13,7 @@ export const RAMP: [score: number, rgb: [number, number, number]][] = [
 /** Second tier, scores 40 to 59: "manje pogodno". A pale sand outside the blue-to-peach ramp, so it never reads as a lower step of it. */
 export const WEAK_MIN = 40;
 export const WEAK_RGBA: Rgba = [232, 217, 160, 150]; // #E8D9A0
-const HIGHLIGHT_RGBA: Rgba = [255, 255, 255, 255];
+const HIGHLIGHT_RGBA: Rgba = [255, 255, 255, 90]; // light tint, so the map under the selected zone stays readable
 const DIM_FACTOR = 0.5; // other zones fade a little while one is selected
 
 /** Colour of one score cell. Under 40 and no-data stay transparent. */
