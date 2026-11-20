@@ -15,7 +15,7 @@ export const GRAPE_GROUPS: GrapeGroup[] = [
   {
     title: "Bijele sorte",
     grapes: [
-      { name: "Krstač", where: "Ćemovsko polje kod Podgorice, a ranije Doljani i Beri", ha: "85,34 ha (godina nije navedena)",
+      { name: "Krstač", where: "Ćemovsko polje kod Podgorice, a ranije Doljani i Beri", ha: "85,34 ha",
         ripening: "šarak 27. jula, puna zrelost 15. avgusta (jedna sezona, 2017)", source: "Madžgalj, doktorska disertacija, 2022", url: MADZGALJ },
       { name: "Žižak", where: "Ćemovsko polje, a manje parcele u Piperima, Crmnici i Zagaraču", ha: "10,98 ha na Ćemovskom polju",
         ripening: "šarak 28. jula, puna zrelost 15. septembra (jedna sezona, 2017)", source: "Madžgalj, doktorska disertacija, 2022", url: MADZGALJ },
@@ -51,12 +51,10 @@ export const GRAPE_GROUPS: GrapeGroup[] = [
   },
 ];
 
-const STVARNI = "stvarni podatak";
-
-/** One variety as plain text, each value keeping its label. */
+/** One variety as plain text. The chip above each variety already says "stvarni podatak", so values carry no label. */
 export function grapeText(g: Grape): string {
-  const parts = [`Gdje: ${g.where} (${STVARNI})`];
-  if (g.ha) parts.push(`Površina: ${g.ha} (${STVARNI})`);
-  if (g.ripening) parts.push(`Zrenje: ${g.ripening} (${STVARNI})`);
+  const parts = [`Gdje: ${g.where}`];
+  if (g.ha) parts.push(`Površina: ${g.ha}`);
+  if (g.ripening) parts.push(`Zrenje: ${g.ripening}`);
   return parts.join(". ") + ".";
 }
