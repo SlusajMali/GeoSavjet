@@ -5,6 +5,7 @@ import { rampCss } from "../map/overlay";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
 import { h } from "./dom";
 import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
+import { GRAPE_GROUPS, grapeText } from "../explain/grapes";
 import { fetchData } from "../data/fetchData";
 
 export interface ZoneCardInput {
@@ -73,6 +74,18 @@ export function varietyBlock(cropLabel: string, zone: Zone): HTMLElement {
   void loadVarieties().then((t) => {
     const crop = t && cropIdByLabel(t, cropLabel);
     if (!t || !crop) return box.remove();
+    if (crop === "vinova_loza") {
+      for (const g of GRAPE_GROUPS) {
+        box.append(h("h5", { text: g.title }));
+        for (const v of g.grapes) {
+          box.append(h("div", { class: "zl zl-osm" }, chip("real", "STVARNI PODATAK"), h("p", { class: "zl-t", text: v.name }),
+            h("p", { class: "fine", text: grapeText(v) + " Izvor: " }, h("a", { text: v.source, attrs: { href: v.url, target: "_blank", rel: "noopener" } }))));
+        }
+      }
+      box.append(h("p", { class: "fine", text: VARIETY_NOTE }));
+      box.hidden = false;
+      return;
+    }
     const cp = zone.values?.chill_cp_p10 ?? null;
     const n = varietyNotes(t, crop, cp);
     if (!n.chill.length && !n.recorded.length) return box.remove();
