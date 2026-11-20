@@ -129,7 +129,6 @@ export interface FactorRow {
   level: FactorLevel;
 }
 
-/** Point card text where the late-frost cap lowered the score (pct = late frost after 1 April, % of years 1991-2020). */
 /** "15. marta", "1. aprila" or "15. aprila" for the configured late-frost window (late_frost_0315 / 0401 / 0415). */
 export function frostDate(key: string): string {
   return key === "late_frost_0415" ? "15. aprila" : key === "late_frost_0315" ? "15. marta" : "1. aprila";

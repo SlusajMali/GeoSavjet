@@ -75,7 +75,7 @@ async function boot() {
     regionTag.textContent = slug ? `${picker.name(slug).toUpperCase()} · ${REGION_NAME[regionOf(slug)].toUpperCase()}` : "";
   };
   const picker = initMunicipalityPicker(boundaries, $("#muni-list"), $("#muni-map"), {
-    onPick: (slug) => pickMunicipality(slug),
+    onPick: (slug) => { clearTimeout(leaveTimer); hovered = null; pickMunicipality(slug); },
     // leaving fires between neighbouring buttons and map shapes; wait a beat so the photo does not fade out and back
     onHover: (slug) => {
       clearTimeout(leaveTimer);
