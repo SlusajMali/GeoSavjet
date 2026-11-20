@@ -183,6 +183,7 @@
     },
     "mandarina": {
       "label": "Mandarina", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "exclude_municipalities": ["cetinje"],
       "elevation": {"ideal": [-10, 150], "ok": [-10, 300]},
       "slope": {"ideal": [0, 15], "ok": [0, 25]},
       "tmean_growing": {"ideal": [20, 26], "ok": [18, 28]},
