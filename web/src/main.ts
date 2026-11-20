@@ -66,14 +66,22 @@ async function boot() {
   });
   let hovered: string | null = null;
   const regionTag = $("#region-tag");
+  let leaveTimer = 0;
   const paintRegion = () => {
     const slug = hovered ?? choice.slug;
-    opstina.dataset.region = slug ? regionOf(slug) : "";
+    const region = slug ? regionOf(slug) : "";
+    // same region: no write, so the photo crossfade (and 25 backdrop blurs over it) never restarts
+    if (opstina.dataset.region !== region) opstina.dataset.region = region;
     regionTag.textContent = slug ? `${picker.name(slug).toUpperCase()} · ${REGION_NAME[regionOf(slug)].toUpperCase()}` : "";
   };
   const picker = initMunicipalityPicker(boundaries, $("#muni-list"), $("#muni-map"), {
     onPick: (slug) => pickMunicipality(slug),
-    onHover: (slug) => { hovered = slug; paintRegion(); },
+    // leaving fires between neighbouring buttons and map shapes; wait a beat so the photo does not fade out and back
+    onHover: (slug) => {
+      clearTimeout(leaveTimer);
+      if (slug) { hovered = slug; paintRegion(); }
+      else leaveTimer = window.setTimeout(() => { hovered = null; paintRegion(); }, 180);
+    },
   });
 
   // ---- search transition and result
