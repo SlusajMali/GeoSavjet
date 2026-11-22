@@ -118,10 +118,12 @@ export async function fetchOutlook(lon: number, lat: number, doFetch: Fetch = (.
 // ---- Moja parcela: agro forecast, ensemble, season archive, elevation ----
 const OM_HOST = "https://api.open-meteo.com/v1";
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const pointKey = (lon: number, lat: number, elevationM: number | null) => `${lat.toFixed(2)},${lon.toFixed(2)},${elevationM ?? "-"}`;
+// about 10 m: a parcel-level key, so a 30-day elevation never comes from a point 1 km away
+const pointKey = (lon: number, lat: number, elevationM: number | null) => `${lat.toFixed(4)},${lon.toFixed(4)},${elevationM ?? "-"}`;
 
 export interface Hour { time: string; tC: number | null; rh: number | null; rainMm: number | null; vpdKpa: number | null; soil0C: number | null; soil6C: number | null; soilM0_1: number | null; soilM1_3: number | null }
-export interface AgroDay { date: string; minC: number; maxC: number; rainMm: number; et0Mm: number | null; sunshineS: number | null; radiationMJ: number | null; past: boolean }
+/** rainMm null = unknown, never 0. */
+export interface AgroDay { date: string; minC: number; maxC: number; rainMm: number | null; et0Mm: number | null; sunshineS: number | null; radiationMJ: number | null; past: boolean }
 export interface AgroForecast { source: "Open-Meteo"; elevationM: number | null; today: string; hours: Hour[]; days: AgroDay[] }
 export interface EnsembleTmin { model: "ecmwf_ifs025"; times: string[]; members: (number | null)[][] }
 export interface SeasonDay { date: string; minC: number | null; maxC: number | null; rainMm: number | null; et0Mm: number | null }
@@ -150,7 +152,7 @@ export function parseAgroForecast(json: unknown, today: string): AgroForecast | 
         date,
         minC,
         maxC,
-        rainMm: col(d, "precipitation_sum", i) ?? 0,
+        rainMm: col(d, "precipitation_sum", i),
         et0Mm: col(d, "et0_fao_evapotranspiration", i),
         sunshineS: col(d, "sunshine_duration", i),
         radiationMJ: col(d, "shortwave_radiation_sum", i),
@@ -228,6 +230,7 @@ export async function fetchEnsembleTmin(lon: number, lat: number, elevationM: nu
   if (hit) return hit;
   const q = pointQuery(lon, lat, elevationM);
   q.set("models", "ecmwf_ifs025");
+  q.set("forecast_days", "16");
   q.set("hourly", "temperature_2m");
   const out = parseEnsemble(await getJson(`https://ensemble-api.open-meteo.com/v1/ensemble?${q}`, doFetch, 15_000));
   if (out) remember(key, out);
