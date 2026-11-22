@@ -8,6 +8,8 @@ Owner decision 2026-11-10: land cover is no longer a factor and no longer caps t
 forest (92 % of OSM olive-grove cells are WorldCover tree cover), so the old tree-cover factor 0.35
 held them down. Land cover now only removes cells where no crop can grow (hard_mask); tree cover
 is shown as a label on the zone ("provjeri na terenu"), see zones.find_zones (tree_share).
+Owner decision 2026-11-20: a dominant tree-cover cell scores at most forest_cap.max_score, only for the crops
+that carry forest_cap in crops.json (the 7 new crops, which have no mapped plantations in Montenegro).
 """
 import numpy as np
 
@@ -132,6 +134,11 @@ def score_cells(layers: dict[str, np.ndarray], crop: dict, weights: dict, landco
     if cap is not None and cap["key"] in layers:
         with np.errstate(invalid="ignore"):
             score = np.where(layers[cap["key"]] >= cap["min_share"], np.fmin(score, cap["max_score"]), score)
+    # forest cap (owner decision 2026-11-20): dominant tree cover needs clearing first, so at most "manje pogodno";
+    # only crops with forest_cap in crops.json; not in the old model (landcover_cap), which held tree cover down with its own factor
+    forest = crop.get("forest_cap")
+    if forest is not None and not landcover_cap:
+        score = np.where(layers["class"] == forest["class"], np.fmin(score, forest["max_score"]), score)
     masked = _excluded(shares, layers.get("urban")) if landcover_cap else hard_mask(layers)
     score = np.where(masked, 0.0, score)
     if "canyon" in layers:

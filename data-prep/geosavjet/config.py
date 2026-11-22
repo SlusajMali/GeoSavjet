@@ -113,6 +113,9 @@ def load_config(path: Path | None = None) -> dict:
                              "0 <= max_score < 100")
         if cap is not None and cap["key"] not in crop:
             raise ValueError(f"{crop_id}: late_frost_cap key {cap['key']} must be the crop's own late-frost window")
+        forest = crop.get("forest_cap")
+        if forest is not None and not 0 <= forest.get("max_score", -1) < 100:
+            raise ValueError(f"{crop_id}: forest_cap needs 0 <= max_score < 100")
     return cfg
 
 
