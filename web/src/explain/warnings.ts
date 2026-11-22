@@ -27,11 +27,12 @@ function dateList(dates: string[]): string {
 
 const LEVEL_WORD: Record<WarningLevel, string> = { nisko: "nizak", umjereno: "umjeren", visoko: "visok" };
 const SCAB_WORD: Record<WarningLevel, string> = { nisko: "slaboj", umjereno: "umjerenoj", visoko: "jakoj" };
-const hoursWord = (n: number) => {
+const plural = (n: number, one: string, few: string, many: string) => {
   const t = n % 100;
   const o = n % 10;
-  return o === 1 && t !== 11 ? "sat" : o >= 2 && o <= 4 && (t < 12 || t > 14) ? "sata" : "sati";
+  return o === 1 && t !== 11 ? one : o >= 2 && o <= 4 && (t < 12 || t > 14) ? few : many;
 };
+const hoursWord = (n: number) => plural(n, "sat", "sata", "sati");
 
 export function warningLine(w: ParcelWarning, cropId: string): string {
   if (w.kind === "frost" || w.kind === "heat") {
@@ -49,7 +50,7 @@ export function warningLine(w: ParcelWarning, cropId: string): string {
 }
 
 export function irrigationLine(s: IrrigationStatus): string {
-  const amount = (mm: number) => `oko ${mm} mm, to jest ${mm} litara po kvadratnom metru`;
+  const amount = (mm: number) => `oko ${mm} mm, to jest ${mm} ${plural(mm, "litar", "litra", "litara")} po kvadratnom metru`;
   switch (s.kind) {
     case "now": return `Procjena: zalijte sada, ${amount(s.amountMm)}.`;
     case "soon": return `Procjena: zalijte ${s.inDays === 1 ? "sutra" : span(s.inDays)}, ${amount(s.amountMm)}.`;

@@ -34,13 +34,17 @@ describe("warningLine", () => {
 describe("irrigationLine", () => {
   it.each<[IrrigationStatus, string]>([
     [{ kind: "soon", inDays: 3, amountMm: 25 }, "Procjena: zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru."],
-    [{ kind: "soon", inDays: 1, amountMm: 22 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litara po kvadratnom metru."],
+    [{ kind: "soon", inDays: 1, amountMm: 22 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litra po kvadratnom metru."],
     [{ kind: "soon", inDays: 6, amountMm: 12 }, "Procjena: zalijte u narednih 6 dana, oko 12 mm, to jest 12 litara po kvadratnom metru."],
     [{ kind: "now", amountMm: 30 }, "Procjena: zalijte sada, oko 30 mm, to jest 30 litara po kvadratnom metru."],
     [{ kind: "none" }, "Procjena: navodnjavanje nije potrebno u narednih 7 dana."],
     [{ kind: "offseason" }, "Van sezone navodnjavanja (april do septembar)."],
     [{ kind: "uskoro" }, "Savjet za navodnjavanje ove kulture: uskoro."],
   ])("%j", (s, line) => expect(irrigationLine(s)).toBe(line));
+
+  it.each([[1, "litar"], [2, "litra"], [11, "litara"], [21, "litar"], [22, "litra"], [24, "litra"], [25, "litara"]])("%i mm -> %s", (mm, word) => {
+    expect(irrigationLine({ kind: "now", amountMm: mm })).toContain(`to jest ${mm} ${word} po`);
+  });
 });
 
 describe("constants and forbidden words", () => {
@@ -56,8 +60,8 @@ describe("constants and forbidden words", () => {
     const lines = [NO_RULES, DISABLED_LINE, ADVISOR_NOTE, IRRIGATION_LIMITS];
     const kinds: WarningKind[] = ["frost", "heat", "plamenjaca", "pepelnica", "krastavost"];
     const levels: WarningLevel[] = ["nisko", "umjereno", "visoko"];
-    for (const kind of kinds) for (const level of levels) {
-      lines.push(warningLine(w({ kind, level, dates: ["2027-05-14"], extremeC: -3, index: 60, wetHours: 14, meanC: 12 }), "jabuka"));
+    for (const crop of ["jabuka", "vinova_loza", "maslina", "orah"]) for (const kind of kinds) for (const level of levels) {
+      lines.push(warningLine(w({ kind, level, dates: ["2027-05-14"], extremeC: -3, index: 60, wetHours: 14, meanC: 12 }), crop));
     }
     const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5 }, { kind: "soon", inDays: 2, amountMm: 5 }, { kind: "none" }, { kind: "offseason" }, { kind: "uskoro" }];
     st.forEach((s) => lines.push(irrigationLine(s)));

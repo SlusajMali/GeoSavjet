@@ -39,7 +39,7 @@ describe("buildWarnings", () => {
     expect(buildWarnings("vinova_loza", f).warnings).toEqual([]);
   });
 
-  it("orah has noRules and no disease kinds; vine with nothing has noRules false", () => {
+  it("orah has noRules and no disease kinds; vine has noRules false", () => {
     const f = fc("2027-04-10", { rain: { "2027-04-11": 0.5 } });
     const o = buildWarnings("orah", f);
     expect(o.noRules).toBe(true);
@@ -47,9 +47,13 @@ describe("buildWarnings", () => {
     expect(buildWarnings("vinova_loza", fc("2027-04-10")).noRules).toBe(false);
   });
 
-  it("orah still gets frost", () => {
+  it("maslina with an empty list has rules", () => {
+    expect(buildWarnings("maslina", fc("2027-04-10")).noRules).toBe(false);
+  });
+
+  it("orah still gets frost and keeps noRules", () => {
     const o = buildWarnings("orah", fc("2027-04-10", { min: { "2027-04-12": -3 } }));
-    expect(o.noRules).toBe(false);
+    expect(o.noRules).toBe(true);
     expect(o.warnings[0].kind).toBe("frost");
   });
 
