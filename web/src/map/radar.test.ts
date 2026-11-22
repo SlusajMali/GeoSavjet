@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import fixture from "../analysis/__fixtures__/rainviewer-maps.json";
-import { parseRadar, radarTileUrl, radarPoller, RADAR_MIN_REFRESH_MS, type RadarFrames } from "./radar";
+import { parseRadar, radarTileUrl, radarPoller, fetchRadarFrames, RADAR_MIN_REFRESH_MS, type RadarFrames } from "./radar";
 
 describe("parseRadar", () => {
   it("keeps past frames only, ascending", () => {
@@ -71,5 +71,52 @@ describe("radarPoller", () => {
     s.p.start(); await flush();
     s.p.stop();
     expect(s.timers.length).toBe(0);
+  });
+});
+
+describe("radarPoller robustness", () => {
+  const mk = (generated: number): RadarFrames => ({ generated, host: "h", frames: [] });
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  function rig(fetchFn: () => Promise<RadarFrames | null>, onFrames: (f: RadarFrames) => void) {
+    const timers: { fn: () => void; id: number }[] = [];
+    let id = 0;
+    const p = radarPoller({
+      fetch: fetchFn, onFrames, isVisible: () => true,
+      setTimer: (fn) => { timers.push({ fn, id: ++id }); return id; },
+      clearTimer: (h) => { const i = timers.findIndex((t) => t.id === h); if (i >= 0) timers.splice(i, 1); },
+    });
+    return { p, timers };
+  }
+
+  it("rejecting fetch still reschedules", async () => {
+    const r = rig(async () => { throw new Error("x"); }, () => {});
+    r.p.start(); await flush();
+    expect(r.timers.length).toBe(1);
+  });
+  it("throwing onFrames still reschedules", async () => {
+    const r = rig(async () => mk(1), () => { throw new Error("x"); });
+    r.p.start(); await flush();
+    expect(r.timers.length).toBe(1);
+  });
+  it("stop then start during in-flight fetch leaves one chain", async () => {
+    let resolve!: (v: RadarFrames | null) => void;
+    let calls = 0;
+    const r = rig(() => (++calls === 1 ? new Promise((res) => { resolve = res; }) : Promise.resolve(mk(2))), () => {});
+    r.p.start();
+    r.p.stop();
+    r.p.start(); await flush();
+    resolve(mk(1)); await flush();
+    expect(r.timers.length).toBe(1);
+  });
+});
+
+describe("fetchRadarFrames", () => {
+  it("parses ok response", async () => {
+    const f = (async () => ({ ok: true, json: async () => fixture })) as unknown as typeof fetch;
+    expect((await fetchRadarFrames(f))?.frames.length).toBe(13);
+  });
+  it("null on not-ok and on throw", async () => {
+    expect(await fetchRadarFrames((async () => ({ ok: false })) as unknown as typeof fetch)).toBeNull();
+    expect(await fetchRadarFrames((async () => { throw new Error("x"); }) as unknown as typeof fetch)).toBeNull();
   });
 });
