@@ -4,14 +4,18 @@ import { BALANCE_START, CROP_WATER, EFFECTIVE_RAIN_ET0_SHARE, IRRIGATION_MONTHS,
 import type { AgroDay, SeasonDay } from "../map/api";
 
 export interface BalanceDay { date: string; kc: number; etcMm: number; peMm: number; drMm: number }
+/** skippedDays: days from BALANCE_START to the horizon end without both rain and ET0. */
 export type IrrigationStatus =
-  | { kind: "now"; amountMm: number }
-  | { kind: "soon"; inDays: number; amountMm: number }
-  | { kind: "none" }
+  | { kind: "now"; amountMm: number; skippedDays: number }
+  | { kind: "soon"; inDays: number; amountMm: number; skippedDays: number }
+  | { kind: "none"; skippedDays: number }
+  | { kind: "unknown"; skippedDays: number }
   | { kind: "offseason" }
   | { kind: "uskoro" };
 
 const HORIZON_DAYS = 7;
+const MAX_LATE_START_DAYS = 3; // first usable day more than this after BALANCE_START: the start state is unknown
+const MAX_SKIPPED_DAYS = 5;
 const dayNum = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
   return Date.UTC(y, m - 1, d) / 86_400_000;
@@ -50,18 +54,26 @@ export function irrigationAdvice(cropId: string, today: string, season: SeasonDa
   if (!w) return { kind: "uskoro" };
   if (!IRRIGATION_MONTHS.includes(Number(today.slice(5, 7)))) return { kind: "offseason" };
   const byDate = new Map<string, { date: string; rainMm: number | null; et0Mm: number | null }>();
-  for (const d of [...season, ...forecast]) byDate.set(d.date, d); // forecast last, so it wins
+  const usable = (d: { rainMm: number | null; et0Mm: number | null }) => d.rainMm !== null && d.et0Mm !== null;
+  // forecast last, so it wins, but only with both values: a forecast hole never erases an archive day
+  for (const d of [...season, ...forecast]) if (usable(d) || !byDate.has(d.date)) byDate.set(d.date, d);
   const start = `${today.slice(0, 4)}-${BALANCE_START}`;
+  const end = addDays(today, HORIZON_DAYS);
   // A day with missing ET0 or rain is skipped, never invented.
   const days = [...byDate.values()]
-    .filter((d) => d.date >= start && d.date <= addDays(today, HORIZON_DAYS) && d.et0Mm !== null && d.rainMm !== null)
+    .filter((d) => d.date >= start && d.date <= end && usable(d))
     .sort((a, b) => (a.date < b.date ? -1 : 1))
     .map((d) => ({ date: d.date, rainMm: d.rainMm as number, et0Mm: d.et0Mm as number }));
+  const skippedDays = dayNum(end) - dayNum(start) + 1 - days.length;
+  if (!days.length || dayNum(days[0].date) - dayNum(start) > MAX_LATE_START_DAYS || skippedDays > MAX_SKIPPED_DAYS) return { kind: "unknown", skippedDays };
   const balance = new Map(runBalance(days, w).map((b) => [b.date, b]));
   const raw = rawMm(w);
   for (let d = 0; d <= HORIZON_DAYS; d++) {
     const b = balance.get(addDays(today, d));
-    if (b && b.drMm > raw) return d === 0 ? { kind: "now", amountMm: Math.round(b.drMm) } : { kind: "soon", inDays: d, amountMm: Math.round(b.drMm) };
+    if (b && b.drMm > raw + 1e-9) {
+      const amountMm = Math.round(b.drMm);
+      return d === 0 ? { kind: "now", amountMm, skippedDays } : { kind: "soon", inDays: d, amountMm, skippedDays };
+    }
   }
-  return { kind: "none" };
+  return { kind: "none", skippedDays };
 }

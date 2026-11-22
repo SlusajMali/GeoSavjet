@@ -11,11 +11,11 @@ const mean = (a: number[]) => (a.length ? a.reduce((s, v) => s + v, 0) / a.lengt
 
 export interface FrostNight { date: string; members: number; below: number; share: number; soilFrost: boolean; sensitive: boolean }
 
-/** Night of D = local D-1 18:00 to D 08:00. Members with no value in the window are left out; nights with none are omitted. */
-export function frostProbability(e: EnsembleTmin, hours: Hour[], cropId: string, today?: string): FrostNight[] {
+/** Night of D = local D-1 18:00 to D 08:00, only nights after today. Members with no value in the window are left out; nights with none are omitted. */
+export function frostProbability(e: EnsembleTmin, hours: Hour[], cropId: string, today: string): FrostNight[] {
   const out: FrostNight[] = [];
   for (const date of [...new Set(e.times.map(day))]) {
-    if (today !== undefined && date <= today) continue;
+    if (date <= today) continue;
     const from = `${prevDate(date)}T18:00`;
     const to = `${date}T08:00`;
     const idx = e.times.flatMap((t, i) => (t >= from && t <= to ? [i] : []));
@@ -40,7 +40,9 @@ export function frostProbability(e: EnsembleTmin, hours: Hour[], cropId: string,
 
 export interface GddResult { base: number; season: number; next16: number; inSeason: boolean; seasonYear: number }
 
-/** Daily max(0, (min(Tmax, cap) + Tmin) / 2 - base); the cap applies to the vine only. Season = 1 April to 31 October. */
+/** Daily max(0, (min(Tmax, cap) + Tmin) / 2 - base); the cap applies to the vine only. Season = 1 April to 31 October.
+ *  Archive days before today, then forecast days after the last complete archive day; today and later go to next16.
+ *  null for a crop without a base, or in season when the archive came back empty (unknown, never 0). */
 export function gdd(season: SeasonDay[], forecast: AgroDay[], cropId: string, today: string): GddResult | null {
   const base = GDD_BASE_C[cropId];
   if (base === undefined) return null;
@@ -52,22 +54,24 @@ export function gdd(season: SeasonDay[], forecast: AgroDay[], cropId: string, to
   const seasonYear = m < 4 ? year - 1 : year;
   const a = `${seasonYear}-04-01`;
   const z = `${seasonYear}-10-31`;
-  const arch = season.filter((d) => d.date >= a && d.date <= z && d.date <= (inSeason ? today : z));
-  const lastArch = arch.length ? arch[arch.length - 1].date : "";
+  if (inSeason && !season.length) return null;
+  const arch = season.filter((d) => d.date >= a && d.date <= z && (!inSeason || d.date < today));
+  const lastArch = arch.filter((d) => d.minC !== null && d.maxC !== null).at(-1)?.date ?? "";
   let total = arch.reduce((s, d) => s + one(d.minC, d.maxC), 0);
   let next16 = 0;
   if (inSeason) {
-    total += forecast.filter((d) => d.past && d.date > lastArch && d.date >= a && d.date <= today).reduce((s, d) => s + one(d.minC, d.maxC), 0);
-    next16 = forecast.filter((d) => d.date > today && d.date <= z).reduce((s, d) => s + one(d.minC, d.maxC), 0);
+    total += forecast.filter((d) => d.date > lastArch && d.date >= a && d.date < today).reduce((s, d) => s + one(d.minC, d.maxC), 0);
+    next16 = forecast.filter((d) => d.date >= today && d.date <= z).reduce((s, d) => s + one(d.minC, d.maxC), 0);
   }
   return { base, season: round(total), next16: round(next16), inSeason, seasonYear };
 }
 
 export interface HeatDay { date: string; maxC: number; dryAir: boolean }
 
+/** Forecast days only (today and later), the same horizon as the parcel alerts. */
 export function heatDays(days: AgroDay[], hours: Hour[]): HeatDay[] {
   const dry = new Set(hours.filter((h) => h.vpdKpa !== null && h.vpdKpa >= DRY_AIR_VPD_KPA).map((h) => day(h.time)));
-  return days.filter((d) => d.maxC >= HEAT_C).map((d) => ({ date: d.date, maxC: d.maxC, dryAir: dry.has(d.date) }));
+  return days.filter((d) => !d.past && d.maxC >= HEAT_C).map((d) => ({ date: d.date, maxC: d.maxC, dryAir: dry.has(d.date) }));
 }
 
 /** Daily light integral in mol/m2/d from shortwave MJ/m2/d. */

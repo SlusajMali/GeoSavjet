@@ -26,6 +26,7 @@ describe("buildWarnings", () => {
     expect(warnings.map((w) => w.kind)).toEqual(["frost", "heat", "plamenjaca"]);
     expect(warnings.map((w) => w.level)).toEqual(["visoko", "visoko", "umjereno"]);
     expect(warnings[0].extremeC).toBe(-3);
+    expect(warnings[2].forecast).toBe(true);
   });
 
   it("frost outside sensitive months is umjereno and sorts by date", () => {
@@ -80,11 +81,52 @@ describe("buildWarnings", () => {
     expect(k[0].meanC).toBeCloseTo(12);
   });
 
-  it("pepelnica uses the last index and maps it to a band", () => {
+  it("pepelnica reports today's index, not the forecast end, and maps it to a band", () => {
     const f = fc("2027-07-10");
-    f.hours.forEach((h) => (h.tC = h.time.slice(11, 13) < "12" ? 15 : 25)); // 12 h run in 21.1-29.4 each day
+    // 12 h run in 21.1-29.4 on every day up to today, cool forecast after it
+    f.hours.forEach((h) => (h.tC = h.time.slice(0, 10) <= "2027-07-10" && h.time.slice(11, 13) >= "12" ? 25 : 15));
     const p = buildWarnings("vinova_loza", f).warnings.find((w) => w.kind === "pepelnica");
+    expect(p?.dates).toEqual(["2027-07-10"]);
     expect(p?.index).toBe(100);
     expect(p?.level).toBe("visoko");
+  });
+
+  it("no pepelnica when today is outside its months", () => {
+    const f = fc("2027-10-03");
+    f.hours.forEach((h) => (h.tC = h.time.slice(11, 13) >= "12" ? 25 : 15));
+    expect(buildWarnings("vinova_loza", f).warnings.some((w) => w.kind === "pepelnica")).toBe(false);
+  });
+
+  it("plamenjaca splits past and forecast dates", () => {
+    const f = fc("2027-05-10", { rain: { "2027-05-08": 0.5, "2027-05-13": 0.5 } });
+    const p = buildWarnings("vinova_loza", f).warnings.filter((w) => w.kind === "plamenjaca");
+    expect(p.map((w) => [w.dates, w.forecast])).toEqual([[["2027-05-08", "2027-05-09"], false], [["2027-05-13", "2027-05-14"], true]]); // a 24 h window ending next day still holds the rain
+  });
+
+  it("scab infections group into one warning per past and forecast", () => {
+    const f = fc("2027-04-10");
+    f.hours.forEach((h) => {
+      const d = h.time.slice(0, 10);
+      if (d === "2027-04-12" || d === "2027-04-14") h.rainMm = 0.2;
+    });
+    const k = buildWarnings("jabuka", f).warnings.filter((w) => w.kind === "krastavost");
+    expect(k).toHaveLength(1);
+    expect(k[0]).toMatchObject({ dates: ["2027-04-12", "2027-04-14"], forecast: true, wetHours: 24 });
+  });
+
+  it("diseaseRules only where a disease rule ran", () => {
+    for (const c of ["vinova_loza", "jabuka"]) expect(buildWarnings(c, fc("2027-05-10")).diseaseRules).toBe(true);
+    for (const c of ["maslina", "kruska", "sljiva", "dunja", "breskva", "orah"]) {
+      const s = buildWarnings(c, fc("2027-05-10"));
+      expect(s.diseaseRules).toBe(false);
+      expect(s.noRules).toBe(c === "orah");
+    }
+    const was = SCAB_MILLS.enabled;
+    SCAB_MILLS.enabled = false;
+    try {
+      expect(buildWarnings("jabuka", fc("2027-05-10")).diseaseRules).toBe(false);
+    } finally {
+      SCAB_MILLS.enabled = was;
+    }
   });
 });

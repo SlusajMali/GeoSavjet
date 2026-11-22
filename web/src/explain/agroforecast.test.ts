@@ -20,8 +20,9 @@ describe("explain agroforecast", () => {
     expect(ensembleNote(0)).toBe("");
   });
   it("gdd line", () => {
-    expect(gddLine({ base: 4.5, season: 812.3, next16: 90, inSeason: true, seasonYear: 2027 })).toBe("Toplotni dani (baza 4,5 °C): 812,3 od 1. aprila, još oko 90 u narednih 16 dana.");
-    expect(gddLine({ base: 10, season: 1500, next16: 0, inSeason: false, seasonYear: 2026 })).toBe("Prošla sezona (2026., 1. april do 31. oktobar): 1500 toplotnih dana (baza 10 °C).");
+    expect(gddLine({ base: 4.5, season: 812.3, next16: 90, inSeason: true, seasonYear: 2027 })).toBe("Toplotni dani (GDD, baza 4,5 °C): 812,3 od 1. aprila, još oko 90 u narednih 16 dana.");
+    expect(gddLine({ base: 10, season: 1500, next16: 0, inSeason: false, seasonYear: 2026 })).toBe("Prošla sezona (2026., od 1. aprila do 31. oktobra): 1500 toplotnih dana (GDD, baza 10 °C).");
+    expect(gddLine(null)).toBeNull();
   });
   it("heat, light, et0, soil", () => {
     expect(heatLine([])).toBeNull();

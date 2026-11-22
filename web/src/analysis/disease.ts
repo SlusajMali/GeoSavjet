@@ -9,10 +9,10 @@ export function isWet(h: Hour): boolean {
   return (h.rainMm ?? 0) > 0 || (h.rh ?? 0) >= WET_RH;
 }
 
-export interface WetEvent { start: string; end: string; wetHours: number; meanC: number }
+export interface WetEvent { start: string; end: string; wetHours: number; meanC: number | null }
 
 /** Wet runs; a dry break of WET_BREAK_JOIN_H hours or less joins neighbours. wetHours counts wet hours only.
- *  Hourly data is assumed contiguous. meanC covers every hour from start to end, joined dry hours included.
+ *  Hourly data is assumed contiguous. meanC covers every hour from start to end, joined dry hours included; null without any temperature.
  *  An hour with both rain and rh missing is unknown: it ends the event instead of joining it. */
 export function wetEvents(hours: Hour[]): WetEvent[] {
   const out: WetEvent[] = [];
@@ -22,7 +22,7 @@ export function wetEvents(hours: Hour[]): WetEvent[] {
   const close = () => {
     if (first < 0) return;
     const ts = hours.slice(first, last + 1).flatMap((h) => (h.tC == null ? [] : [h.tC]));
-    out.push({ start: hours[first].time, end: hours[last].time, wetHours: wet, meanC: ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length : NaN });
+    out.push({ start: hours[first].time, end: hours[last].time, wetHours: wet, meanC: ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length : null });
     first = -1;
     wet = 0;
   };
@@ -46,8 +46,9 @@ export function downyPrimary310(hours: Hour[]): string[] {
     const d = h.time.slice(0, 10);
     if (dates.has(d) || !DOWNY_310.months.includes(month(d))) return;
     const w = hours.slice(Math.max(0, i - span + 1), i + 1);
-    if (w.some((x) => x.rainMm == null)) return; // missing rain is unknown, the window can claim neither met nor not met
-    const rain = w.reduce((s, x) => s + x.rainMm!, 0);
+    // missing rain can only add rain: the window meets if the known rain already reaches the limit, otherwise it is unknown
+    const rain = w.reduce((s, x) => s + (x.rainMm ?? 0), 0);
+    if (rain < DOWNY_310.rainMm && w.some((x) => x.rainMm == null)) return;
     const ts = w.flatMap((x) => (x.tC == null ? [] : [x.tC]));
     if (ts.length && rain >= DOWNY_310.rainMm && ts.reduce((a, b) => a + b, 0) / ts.length >= DOWNY_310.tMeanC) dates.add(d);
   });
@@ -69,9 +70,16 @@ export function powderyIndex(hours: Hour[]): PowderyDay[] {
   const out: PowderyDay[] = [];
   let streak = 0;
   let index: number | null = null;
+  let year = "";
   for (const [date, hs] of byDate) {
-    // a day with no temperature at all is unknown: it neither changes the index nor resets the start streak
-    if (!P.months.includes(month(date)) || hs.every((h) => h.tC == null)) continue;
+    // out of season, or a new year (the gap had no hours), resets the index; a day with no temperature changes nothing
+    if (!P.months.includes(month(date)) || date.slice(0, 4) !== year) {
+      streak = 0;
+      index = null;
+      year = date.slice(0, 4);
+      if (!P.months.includes(month(date))) continue;
+    }
+    if (hs.every((h) => h.tC == null)) continue;
     let run = 0;
     let best = 0;
     for (const h of hs) {
@@ -106,6 +114,6 @@ export function appleScab(hours: Hour[]): ScabInfection[] {
     return b.tC === a.tC ? a.light : a.light + ((b.light - a.light) * (t - a.tC)) / (b.tC - a.tC);
   };
   return wetEvents(hours)
-    .filter((e) => SCAB_MILLS.months.includes(month(e.start)) && e.wetHours >= need(e.meanC))
+    .filter((e) => e.meanC !== null && SCAB_MILLS.months.includes(month(e.start)) && e.wetHours >= need(e.meanC))
     .map((event) => ({ event, severity: "slaba" as const }));
 }

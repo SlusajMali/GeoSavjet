@@ -9,7 +9,10 @@ const TEST = { x: flat() }; // RAW = 0.5 * 1000 * 0.14 * 1.0 = 70 mm
 const pad = (n: number) => String(n).padStart(2, "0");
 const june = (from: number, to: number, rainMm = 0) =>
   Array.from({ length: to - from + 1 }, (_, i) => ({ date: `2026-06-${pad(from + i)}`, rainMm, et0Mm: 5 }));
-const season = (from: number, to: number, rainMm = 0): SeasonDay[] => june(from, to, rainMm).map((d) => ({ ...d, minC: 10, maxC: 20 }));
+const addD = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** 1 March to 31 May, wet enough that Dr stays 0, so the June tests start at field capacity as before. */
+const spring: SeasonDay[] = Array.from({ length: 92 }, (_, i) => ({ date: addD("2026-03-01", i), minC: 10, maxC: 20, rainMm: 50, et0Mm: 5 }));
+const season = (from: number, to: number, rainMm = 0): SeasonDay[] => [...spring, ...june(from, to, rainMm).map((d) => ({ ...d, minC: 10, maxC: 20 }))];
 const fc = (from: number, to: number, rainMm = 0): AgroDay[] =>
   june(from, to, rainMm).map((d) => ({ ...d, minC: 10, maxC: 20, sunshineS: null, radiationMJ: null, past: false }));
 
@@ -22,6 +25,10 @@ describe("runBalance", () => {
     const out = runBalance([{ date: "2026-06-02", rainMm: 50, et0Mm: 5 }], flat());
     expect(out[0].drMm).toBe(0);
   });
+  it("Dr never above TAW", () => {
+    const out = runBalance(Array.from({ length: 40 }, (_, i) => ({ date: addD("2026-06-01", i), rainMm: 0, et0Mm: 5 })), flat());
+    expect(Math.max(...out.map((d) => d.drMm))).toBeCloseTo(140); // TAW = 1000 x 0.14 x 1.0
+  });
   it("accumulates ETc from Dr 0", () => {
     expect(runBalance(june(1, 3), flat()).map((d) => d.drMm)).toEqual([5, 10, 15]);
   });
@@ -30,17 +37,38 @@ describe("runBalance", () => {
 describe("irrigationAdvice", () => {
   it("crossing on day 3", () => {
     // 11 archive days + today + 3 = 15 dry days x 5 mm = 75 > RAW 70; day before = 70, not above
-    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 3, amountMm: 75 });
+    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 3, amountMm: 75, skippedDays: 0 });
   });
   it("today already past RAW", () => {
-    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST)).toEqual({ kind: "now", amountMm: 100 });
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST)).toEqual({ kind: "now", amountMm: 100, skippedDays: 0 });
   });
   it("no crossing in a wet week", () => {
-    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19, 6), TEST)).toEqual({ kind: "none" });
+    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19, 6), TEST)).toEqual({ kind: "none", skippedDays: 0 });
   });
   it("forecast wins on overlap and null ET0 days are dropped", () => {
     const s = [...season(1, 11), { date: "2026-06-12", minC: 0, maxC: 0, rainMm: 0, et0Mm: null }];
-    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 3, amountMm: 75 });
+    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 3, amountMm: 75, skippedDays: 0 });
+  });
+  it("a forecast day with null rain does not overwrite the archive day", () => {
+    const f = fc(12, 19);
+    const s = season(1, 12);
+    s[s.length - 1].rainMm = 60; // archive: a wet 12 June resets Dr
+    f[0] = { ...f[0], rainMm: null };
+    // without the overwrite: Dr 0 on 12 June, then 5 mm a day, 35 mm on 19 June: no crossing
+    expect(irrigationAdvice("x", "2026-06-12", s, f, TEST)).toEqual({ kind: "none", skippedDays: 0 });
+  });
+  it("a mid-series gap is skipped and counted, Dr carries over it", () => {
+    const s = season(1, 11).filter((d) => d.date !== "2026-06-05" && d.date !== "2026-06-06");
+    // 9 usable dry June days before today, so 50 mm on 12 June, 70 on 16 June (not above RAW), 75 on 17 June
+    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 5, amountMm: 75, skippedDays: 2 });
+  });
+  it("unknown when the archive is missing, starts late or has too many holes", () => {
+    expect(irrigationAdvice("x", "2026-06-12", [], fc(12, 19), TEST)).toMatchObject({ kind: "unknown" });
+    const late = season(1, 11).filter((d) => d.date >= "2026-03-05");
+    expect(irrigationAdvice("x", "2026-06-12", late, fc(12, 19), TEST).kind).toBe("unknown");
+    expect(irrigationAdvice("x", "2026-06-12", season(1, 11).filter((d) => d.date >= "2026-03-04"), fc(12, 19), TEST).kind).not.toBe("unknown");
+    const holey = season(1, 11).filter((d) => !["2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06"].includes(d.date));
+    expect(irrigationAdvice("x", "2026-06-12", holey, fc(12, 19), TEST)).toEqual({ kind: "unknown", skippedDays: 6 });
   });
   it("off-season edges", () => {
     for (const t of ["2026-03-15", "2026-10-01", "2026-03-01", "2026-10-31", "2026-11-01"]) {

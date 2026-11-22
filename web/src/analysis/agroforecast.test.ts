@@ -4,6 +4,7 @@ import { parseAgroForecast, parseEnsemble, type AgroDay, type Hour, type SeasonD
 import forecast from "./__fixtures__/om-forecast.json";
 import ensemble from "./__fixtures__/om-ensemble.json";
 
+const OLD = "2000-01-01"; // a today before every night, so all nights count
 const hr = (time: string, o: Partial<Hour> = {}): Hour => ({ time, tC: null, rh: null, rainMm: null, vpdKpa: null, soil0C: null, soil6C: null, soilM0_1: null, soilM1_3: null, ...o });
 const times = (date: string, prev: string) => {
   const t: string[] = [];
@@ -17,41 +18,41 @@ describe("frostProbability", () => {
   const t = times("2027-04-20", "2027-04-19");
   it("counts members at or below 2 C", () => {
     const vals = [...Array(26).fill(2.0), ...Array(25).fill(2.1)];
-    const [n] = frostProbability(ens(t, vals), [], "vinova_loza");
+    const [n] = frostProbability(ens(t, vals), [], "vinova_loza", OLD);
     expect(n).toMatchObject({ date: "2027-04-20", members: 51, below: 26, sensitive: true, soilFrost: false });
     expect(n.share).toBeCloseTo(26 / 51);
   });
   it("window ends at 08:00 inclusive", () => {
     const e = ens(t, [10]);
     e.members[0][t.indexOf("2027-04-20T08:00")] = 2;
-    expect(frostProbability(e, [], "jabuka")[0].below).toBe(1);
+    expect(frostProbability(e, [], "jabuka", OLD)[0].below).toBe(1);
     const e2 = ens(t, [10]);
     e2.members[0][t.indexOf("2027-04-20T09:00")] = 2;
-    expect(frostProbability(e2, [], "jabuka")[0].below).toBe(0);
+    expect(frostProbability(e2, [], "jabuka", OLD)[0].below).toBe(0);
   });
   it("50 members, null members dropped, all-null night omitted", () => {
-    expect(frostProbability(ens(t, Array(50).fill(5)), [], "jabuka")[0].members).toBe(50);
+    expect(frostProbability(ens(t, Array(50).fill(5)), [], "jabuka", OLD)[0].members).toBe(50);
     const mixed = ens(t, [1, 1]);
     mixed.members[0] = t.map(() => null as unknown as number);
-    expect(frostProbability(mixed, [], "jabuka")[0].members).toBe(1);
+    expect(frostProbability(mixed, [], "jabuka", OLD)[0].members).toBe(1);
     const allNull = { model: "ecmwf_ifs025" as const, times: t, members: [t.map(() => null)] };
-    expect(frostProbability(allNull, [], "jabuka")).toEqual([]);
+    expect(frostProbability(allNull, [], "jabuka", OLD)).toEqual([]);
   });
   it("today filters to future nights", () => {
     expect(frostProbability(ens(t, [1]), [], "jabuka", "2027-04-20")).toEqual([]);
     expect(frostProbability(ens(t, [1]), [], "jabuka", "2027-04-19")).toHaveLength(1);
   });
   it("soil frost from hours", () => {
-    const [n] = frostProbability(ens(t, [5]), [hr("2027-04-20T04:00", { soil0C: -0.5 })], "jabuka");
+    const [n] = frostProbability(ens(t, [5]), [hr("2027-04-20T04:00", { soil0C: -0.5 })], "jabuka", OLD);
     expect(n.soilFrost).toBe(true);
   });
   it("DST day 2027-03-28", () => {
     const t2 = times("2027-03-28", "2027-03-27").filter((x) => x !== "2027-03-28T02:00");
-    expect(frostProbability(ens(t2, [1]), [], "jabuka").filter((n) => n.date === "2027-03-28")).toHaveLength(1);
+    expect(frostProbability(ens(t2, [1]), [], "jabuka", OLD).filter((n) => n.date === "2027-03-28")).toHaveLength(1);
   });
   it("fixture smoke", () => {
     const e = parseEnsemble(ensemble)!;
-    const nights = frostProbability(e, parseAgroForecast(forecast, "2026-11-22")!.hours, "vinova_loza");
+    const nights = frostProbability(e, parseAgroForecast(forecast, "2026-11-22")!.hours, "vinova_loza", OLD);
     expect(nights.length).toBeGreaterThan(0);
     for (const n of nights) expect(Number.isNaN(n.share)).toBe(false);
   });
@@ -68,11 +69,18 @@ describe("gdd", () => {
   });
   it("season split and next16", () => {
     const g = gdd([arch("2026-06-01", 10, 30)], [day("2026-06-01", 10, 30, true), day("2026-06-02", 10, 30, true), day("2026-06-03", 10, 30), day("2026-06-04", 10, 30)], "jabuka", "2026-06-03")!;
-    expect(g).toMatchObject({ base: 4.5, inSeason: true, seasonYear: 2026, season: 31, next16: 15.5 });
+    // archive 06-01 + forecast 06-02 before today; today 06-03 and 06-04 ahead
+    expect(g).toMatchObject({ base: 4.5, inSeason: true, seasonYear: 2026, season: 31, next16: 31 });
+  });
+  it("trailing null archive days are filled from the forecast", () => {
+    const nullDay: SeasonDay = { date: "2026-06-02", minC: null, maxC: null, rainMm: null, et0Mm: null };
+    const g = gdd([arch("2026-06-01", 10, 30), nullDay], [day("2026-06-02", 10, 30, true)], "jabuka", "2026-06-03")!;
+    expect(g.season).toBe(31);
   });
   it("season boundaries", () => {
     expect(gdd([arch("2026-06-01", 10, 30)], [], "jabuka", "2026-11-01")).toMatchObject({ inSeason: false, seasonYear: 2026, next16: 0, season: 15.5 });
-    expect(gdd([], [], "jabuka", "2026-04-01")).toMatchObject({ inSeason: true });
+    expect(gdd([arch("2026-03-31", 10, 30)], [], "jabuka", "2026-04-01")).toMatchObject({ inSeason: true, season: 0 });
+    expect(gdd([], [], "jabuka", "2026-04-01")).toBeNull(); // archive missing in season is unknown, never 0
     expect(gdd([], [], "jabuka", "2027-02-01")).toMatchObject({ inSeason: false, seasonYear: 2026 });
   });
 });
@@ -82,6 +90,7 @@ describe("heat, light, soil", () => {
   it("heatDays threshold and dry air", () => {
     const r = heatDays([d("2026-07-01", 35), d("2026-07-02", 34.9)], [hr("2026-07-01T15:00", { vpdKpa: 3 })]);
     expect(r).toEqual([{ date: "2026-07-01", maxC: 35, dryAir: true }]);
+    expect(heatDays([{ ...d("2026-06-30", 38), past: true }], [])).toEqual([]);
   });
   it("dli", () => expect(dli(5.79)).toBe(12.7));
   it("soilSummary skips nulls", () => {

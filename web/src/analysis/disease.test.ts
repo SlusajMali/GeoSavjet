@@ -59,9 +59,10 @@ describe("downyPrimary310", () => {
     const hs = [...day("2027-05-09", (h) => ({ rainMm: h === 8 ? 6 : 0 })), ...day("2027-05-10", (h) => ({ rainMm: h === 12 ? 4 : 0 }))];
     expect(downyPrimary310(hs)).toEqual([]);
   });
-  it("a window with missing rain is skipped", () => {
-    const hs = [...day("2027-05-09"), ...day("2027-05-10", (h) => ({ rainMm: h === 12 ? 10 : h === 11 ? null : 0 }))];
-    expect(downyPrimary310(hs)).toEqual([]);
+  it("a window with missing rain is skipped unless the known rain already meets", () => {
+    const hs = (mm: number) => [...day("2027-05-09"), ...day("2027-05-10", (h) => ({ rainMm: h === 12 ? mm : h === 11 ? null : 0 }))];
+    expect(downyPrimary310(hs(9))).toEqual([]);
+    expect(downyPrimary310(hs(10))).toEqual(["2027-05-10"]);
   });
   it("same weather in July gives []", () => {
     expect(downyPrimary310(two(10, 12, "2027-07-10", "2027-07-09"))).toEqual([]);
@@ -103,6 +104,12 @@ describe("powderyIndex", () => {
     const r = powderyIndex([...q("2027-06-01"), ...q("2027-06-02"), ...day("2027-06-03", () => ({ tC: null })), ...q("2027-06-04")]);
     expect(r).toEqual([{ date: "2027-06-04", index: 60 }]);
   });
+  it("an out-of-season gap resets the index and the start streak", () => {
+    const r = powderyIndex([...q("2027-09-28"), ...q("2027-09-29"), ...q("2027-09-30"), ...q("2027-10-01"), ...q("2028-04-01"), ...q("2028-04-02"), ...q("2028-04-03")]);
+    expect(r).toEqual([{ date: "2027-09-30", index: 60 }, { date: "2028-04-03", index: 60 }]);
+    const s = powderyIndex([...q("2027-09-29"), ...q("2027-09-30"), ...q("2028-04-01")]);
+    expect(s).toEqual([]);
+  });
   it("a 23-hour DST day counts once", () => {
     const r = powderyIndex([...q("2027-06-01"), ...q("2027-06-02"), ...q("2027-06-03", () => ({}), 23)]);
     expect(r).toEqual([{ date: "2027-06-03", index: 60 }]);
@@ -125,6 +132,11 @@ describe("appleScab", () => {
   it("outside the table range there is no infection", () => {
     expect(appleScab(wetHours(3, 24))).toEqual([]);
     expect(appleScab(wetHours(27, 24))).toEqual([]);
+  });
+  it("an event without any temperature has meanC null and is not judged", () => {
+    const hs = day("2027-04-10", () => ({ tC: null, rh: 95 }));
+    expect(wetEvents(hs)[0].meanC).toBeNull();
+    expect(appleScab(hs)).toEqual([]);
   });
   it("is empty when disabled", () => {
     const was = SCAB_MILLS.enabled;
