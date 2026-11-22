@@ -19,6 +19,10 @@ describe("isWet and wetEvents", () => {
     expect(isWet(hour({ rh: 89 }))).toBe(false);
     expect(isWet(hour({ rh: 50, rainMm: 0.1 }))).toBe(true);
   });
+  it("an hour with rain and rh both missing ends the event", () => {
+    const seq = [{ rh: 95 }, { rh: null, rainMm: null }, { rh: 95 }];
+    expect(wetEvents(day("2027-05-10", (h) => seq[h] ?? { rh: 50 }, 3))).toHaveLength(2);
+  });
   const withBreak = (gap: number) => {
     const wet = (n: number) => Array.from({ length: n }, () => ({ rh: 95 }));
     const dry = Array.from({ length: gap }, () => ({ rh: 50 }));
@@ -50,6 +54,14 @@ describe("downyPrimary310", () => {
   it("6 mm late on D-1 plus 4 mm early on D meets on D", () => {
     const hs = [...day("2027-05-09", (h) => ({ rainMm: h === 23 ? 6 : 0 })), ...day("2027-05-10", (h) => ({ rainMm: h === 0 ? 4 : 0 }))];
     expect(downyPrimary310(hs)).toContain("2027-05-10");
+  });
+  it("6 mm at D-1 08:00 plus 4 mm at D 12:00 does not meet (28 h apart)", () => {
+    const hs = [...day("2027-05-09", (h) => ({ rainMm: h === 8 ? 6 : 0 })), ...day("2027-05-10", (h) => ({ rainMm: h === 12 ? 4 : 0 }))];
+    expect(downyPrimary310(hs)).toEqual([]);
+  });
+  it("a window with missing rain is skipped", () => {
+    const hs = [...day("2027-05-09"), ...day("2027-05-10", (h) => ({ rainMm: h === 12 ? 10 : h === 11 ? null : 0 }))];
+    expect(downyPrimary310(hs)).toEqual([]);
   });
   it("same weather in July gives []", () => {
     expect(downyPrimary310(two(10, 12, "2027-07-10", "2027-07-09"))).toEqual([]);
@@ -86,6 +98,10 @@ describe("powderyIndex", () => {
     const at = (t: number) => ["01", "02", "03"].flatMap((x) => day(`2027-06-${x}`, (h) => (h >= 10 && h < 16 ? { tC: t } : {})));
     expect(powderyIndex(at(POWDERY_UCD.highC))).toHaveLength(1);
     expect(powderyIndex(at(POWDERY_UCD.highC + 0.1))).toEqual([]);
+  });
+  it("a day without temperatures is skipped and does not reset the streak", () => {
+    const r = powderyIndex([...q("2027-06-01"), ...q("2027-06-02"), ...day("2027-06-03", () => ({ tC: null })), ...q("2027-06-04")]);
+    expect(r).toEqual([{ date: "2027-06-04", index: 60 }]);
   });
   it("a 23-hour DST day counts once", () => {
     const r = powderyIndex([...q("2027-06-01"), ...q("2027-06-02"), ...q("2027-06-03", () => ({}), 23)]);
