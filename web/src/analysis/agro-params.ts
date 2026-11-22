@@ -35,10 +35,11 @@
 //  p. 309: "Our system does not distinguish between light, moderate, and heavy infection periods", so the paper gives
 //  no moderate or severe column: only `light` is filled (DIFF: spec expected three levels).
 //  p. 309 also cites Jones et al. for counting hours of RH >= 90 % as wet.
-// Rain-based downy mildew rule (3-10): read in International Wine Challenge Canopy article citing Perez Exposito 2017,
-//  "shoots at least 10cm long, above 10 C, 10mm of continuous rain over a 24-48hr period", and in AWRI "Downy mildew
-//  characteristics": "10:10:24 ... temperature remains 10 C or more and there is at least 10 mm of precipitation over a
-//  24 hour period". Baldacci 1947 and Rossi et al. 2008 could not be read: attribution unverified.
+// Downy mildew 3-10 rule: FAO 2020, "Integrated pest management of major pests and diseases of grapevine, pepper and
+//  tomato in North Macedonia" (TCP/RER/3705), https://doi.org/10.4060/cb0814en, pp. 7-8: "the 3-10 rule (10:10:10) ...
+//  three conditions that have to be met during the 24 hours: at least 10 cm of shoot growth, 10 mm rainfall and
+//  temperatures of 10"; p. 7 "rainfall of at least 10 mm in a 24-hour period". Window = 24 h (DIFF: spec had 24-48 h,
+//  which only a trade article states). Baldacci 1947 and Rossi et al. 2008 not read; the FAO page does not name them.
 // Sentelhas P.C. et al. 2008, Agric. For. Meteorol. 148: 392-400: abstract read, it tests a "constant RH threshold
 //  (RH >= 90%)" for leaf wetness; full text not read.
 
@@ -51,28 +52,43 @@ export interface Sourced<T> {
 /** Sources for the plain constants below. verified = false means the original was not read in this task. */
 export const PARAM_SOURCES: Record<string, { source: string; verified: boolean }> = {
   GDD_BASE_C: {
-    source: "Spec 2026-11-20 (Winkler et al. 1974 for vine base 10 C; 40 F = 4.5 C common in fruit phenology), original not read",
+    source: "Spec 2026-11-20 (Winkler et al. 1974 for vine base 10 C; 40 F = 4.5 C common in fruit phenology), original not read; privremeno, čeka potvrdu agronoma",
     verified: false,
   },
-  GDD_VINE_TMAX_CAP_C: { source: "Winkler et al. 1974 as cited by spec 2026-11-20, original not read", verified: false },
-  PAR: { source: "McCree 1972 as cited by spec 2026-11-20 (PAR share 0.48, 4.57 umol/J), original not read", verified: false },
+  GDD_VINE_TMAX_CAP_C: {
+    source: "Winkler et al. 1974 as cited by spec 2026-11-20, original not read; privremeno, čeka potvrdu agronoma",
+    verified: false,
+  },
+  PAR: {
+    source: "McCree 1972 as cited by spec 2026-11-20 (PAR share 0.48, 4.57 umol/J), original not read; privremeno, čeka potvrdu agronoma",
+    verified: false,
+  },
   ENSEMBLE_FROST_C: {
-    source: "FAO 2005 Frost protection (Snyder, de Melo-Abreu) as cited by spec 2026-11-20, original not read",
+    source: "FAO 2005 Frost protection (Snyder, de Melo-Abreu) as cited by spec 2026-11-20, original not read; privremeno, čeka potvrdu agronoma",
     verified: false,
   },
-  DRY_AIR_VPD_KPA: { source: "Project threshold from spec 2026-11-20, no published source", verified: false },
+  DRY_AIR_VPD_KPA: { source: "Project threshold from spec 2026-11-20, no published source; privremeno, čeka potvrdu agronoma", verified: false },
   WET_RH: {
     source:
-      "Sentelhas et al. 2008, Agric. For. Meteorol. 148: 392-400, abstract read (constant RH >= 90% threshold); MacHardy & Gadoury 1989 p. 309 citing Jones et al.",
-    verified: true,
-  },
-  WET_BREAK_JOIN_H: {
-    source: "Project choice 2026-11-20 (dry break of 8 h or less joins wet events), no published source",
+      "Sentelhas et al. 2008, Agric. For. Meteorol. 148: 392-400, abstract only (constant RH >= 90% threshold), full text not read; privremeno, čeka potvrdu agronoma",
     verified: false,
   },
-  SOIL_ROOT: { source: "FAO-56 1998, Table 19 (loam FC-WP 0.13-0.18) and Table 22 (Zr 1.0-2.0 m low end)", verified: true },
-  EFFECTIVE_RAIN: { source: "FAO-56 1998, ch. 8 water balance text, rain below about 0.2 ETo ignored", verified: true },
-  IRRIGATION_SEASON: { source: "Spec 2026-11-20, season Apr-Sep, balance reset 1 March, project choice", verified: false },
+  WET_BREAK_JOIN_H: {
+    source: "Project choice 2026-11-20 (dry break of 8 h or less joins wet events), no published source; privremeno, čeka potvrdu agronoma",
+    verified: false,
+  },
+  SOIL_ROOT: {
+    source: "FAO-56 1998, Table 19 (loam FC-WP 0.13-0.18) and Table 22 (Zr 1.0-2.0 m low end), https://www.fao.org/4/x0490e/x0490e00.htm",
+    verified: true,
+  },
+  EFFECTIVE_RAIN: {
+    source: "FAO-56 1998, ch. 8 water balance text (rain below about 0.2 ETo ignored), https://www.fao.org/4/x0490e/x0490e0e.htm",
+    verified: true,
+  },
+  IRRIGATION_SEASON: {
+    source: "Spec 2026-11-20, season Apr-Sep, balance reset 1 March, project choice; privremeno, čeka potvrdu agronoma",
+    verified: false,
+  },
 };
 
 // Growing degree days (daily max(0, (Tmax + Tmin)/2 - base)). Provisional.
@@ -101,9 +117,9 @@ export const DOWNY_310 = {
   months: [4, 5, 6],
   tMeanC: 10,
   rainMm: 10,
-  windowDays: 2,
+  windowDays: 1, // 24 h window, FAO 2020 p. 8
   source:
-    "3-10 rule: shoot >= 10 cm, mean T >= 10 C, rain >= 10 mm in 24-48 h; IWC Canopy article citing Perez Exposito 2017 and AWRI downy mildew characteristics (10:10:24). Baldacci 1947 and Rossi et al. 2008 not read.",
+    "3-10 rule (10:10:10): shoot >= 10 cm, mean T >= 10 C, rain >= 10 mm during 24 h; FAO 2020, Integrated pest management ... North Macedonia, pp. 7-8, https://doi.org/10.4060/cb0814en. Baldacci 1947 and Rossi et al. 2008 not read. Privremeno, čeka potvrdu agronoma.",
   enabled: true,
 };
 

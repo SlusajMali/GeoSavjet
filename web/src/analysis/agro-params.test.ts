@@ -21,6 +21,25 @@ describe("agro-params", () => {
     for (const s of sources) expect(s).toMatch(/\d{4}/);
   });
 
+  it("every verified source names a URL, a Table or a page", () => {
+    const verified = [
+      DOWNY_310.source,
+      POWDERY_UCD.source,
+      SCAB_MILLS.source,
+      ...Object.values(CROP_WATER).map((c) => c.source),
+      ...Object.values(PARAM_SOURCES).filter((s) => s.verified).map((s) => s.source),
+    ];
+    for (const s of verified) expect(s).toMatch(/https?:\/\/|Table \d|\bpp?\. \d/);
+  });
+
+  it("lists exactly the unverified plain constants, each marked as pending agronomist", () => {
+    const unverified = Object.entries(PARAM_SOURCES).filter(([, s]) => !s.verified);
+    expect(unverified.map(([k]) => k).sort()).toEqual(
+      ["DRY_AIR_VPD_KPA", "ENSEMBLE_FROST_C", "GDD_BASE_C", "GDD_VINE_TMAX_CAP_C", "IRRIGATION_SEASON", "PAR", "WET_BREAK_JOIN_H", "WET_RH"],
+    );
+    for (const [, s] of unverified) expect(s.source).toContain("privremeno, čeka potvrdu agronoma");
+  });
+
   it("CROP_WATER covers exactly the 7 older crops", () => {
     expect(Object.keys(CROP_WATER).sort()).toEqual(
       ["breskva", "dunja", "jabuka", "kruska", "maslina", "sljiva", "vinova_loza"],
