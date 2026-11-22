@@ -37,6 +37,10 @@ describe("frostProbability", () => {
     const allNull = { model: "ecmwf_ifs025" as const, times: t, members: [t.map(() => null)] };
     expect(frostProbability(allNull, [], "jabuka")).toEqual([]);
   });
+  it("today filters to future nights", () => {
+    expect(frostProbability(ens(t, [1]), [], "jabuka", "2027-04-20")).toEqual([]);
+    expect(frostProbability(ens(t, [1]), [], "jabuka", "2027-04-19")).toHaveLength(1);
+  });
   it("soil frost from hours", () => {
     const [n] = frostProbability(ens(t, [5]), [hr("2027-04-20T04:00", { soil0C: -0.5 })], "jabuka");
     expect(n.soilFrost).toBe(true);
