@@ -13,6 +13,8 @@ export interface WarningSet { warnings: ParcelWarning[]; noRules: boolean; disab
 const KINDS: WarningKind[] = ["frost", "heat", "plamenjaca", "pepelnica", "krastavost"];
 const LEVELS: WarningLevel[] = ["visoko", "umjereno", "nisko"];
 const SCAB_LEVEL = { slaba: "nisko", umjerena: "umjereno", jaka: "visoko" } as const;
+/** Newer crops without disease or other rules; frost and heat still apply to them. */
+export const NEWER_7 = new Set(["tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"]);
 const FORECAST_WINDOW_DAYS = 7;
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
@@ -53,6 +55,5 @@ export function buildWarnings(cropId: string, f: AgroForecast): WarningSet {
       (a.dates[0] < b.dates[0] ? -1 : a.dates[0] > b.dates[0] ? 1 : 0) ||
       KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind),
   );
-  const hasDiseaseRule = vine || cropId === "jabuka";
-  return { warnings: out, noRules: !hasDiseaseRule && !out.length, disabled };
+  return { warnings: out, noRules: NEWER_7.has(cropId), disabled };
 }
