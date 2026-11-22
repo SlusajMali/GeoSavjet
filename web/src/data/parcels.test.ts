@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KeyValue } from "../agent/history";
-import { LEGACY_KEY, MAX_PARCELS, PARCELS_KEY, parcelStore } from "./parcels";
+import { LEGACY_ID, LEGACY_KEY, MAX_PARCELS, PARCELS_KEY, parcelStore } from "./parcels";
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -19,7 +19,7 @@ describe("parcelStore", () => {
     m.set(LEGACY_KEY, JSON.stringify({ cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.44 }));
     const list = make(s).list();
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ id: "u1", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.44 });
+    expect(list[0]).toMatchObject({ id: LEGACY_ID, cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.44 });
     expect(list[0].name).toBeUndefined();
     expect(m.has(LEGACY_KEY)).toBe(true);
     expect(make(s).list()).toHaveLength(1);
@@ -47,20 +47,49 @@ describe("parcelStore", () => {
   it("refuses past MAX_PARCELS", () => {
     const st = make(mem().s);
     for (let i = 0; i < MAX_PARCELS; i++) expect(st.save(P(19 + i / 1000))).not.toBeNull();
-    expect(st.save(P(25))).toBeNull();
+    expect(st.save(P(19.9))).toBeNull();
   });
 
   it("survives corrupt storage", () => {
     const { m, s } = mem();
     m.set(PARCELS_KEY, "{oops");
     expect(make(s).list()).toEqual([]);
-    const ok = { id: "a", cropId: "c", slug: "s", lon: 1, lat: 2, createdAt: "t" };
+    const ok = { id: "a", cropId: "maslina", slug: "s", lon: 19, lat: 42, createdAt: "t" };
     m.set(PARCELS_KEY, JSON.stringify([ok, { ...ok, id: "b", lon: null }, { ...ok, id: "c", cropId: undefined }]));
     expect(make(s).list().map((p) => p.id)).toEqual(["a"]);
     const none = make(null);
     expect(none.list()).toEqual([]);
     expect(none.save(P(19))).toBeNull();
     expect(none.active()).toBeNull();
+  });
+
+  it("rejects out-of-country points, long ids and odd crop ids", () => {
+    const { m, s } = mem();
+    const ok = { id: "a", cropId: "maslina", slug: "s", lon: 19, lat: 42, createdAt: "t" };
+    m.set(PARCELS_KEY, JSON.stringify([
+      ok, { ...ok, id: "b", lon: 18.3 }, { ...ok, id: "c", lat: 43.7 }, { ...ok, id: "x".repeat(65) },
+      { ...ok, id: "d", cropId: "<img>" }, { ...ok, id: "e", cropId: "x" }, { ...ok, id: "y".repeat(64), lon: 20.4, lat: 41.8 },
+    ]));
+    expect(make(s).list().map((p) => p.id)).toEqual(["a", "y".repeat(64)]);
+  });
+
+  it("never throws when getItem throws", () => {
+    const { s } = mem();
+    s.getItem = () => { throw new Error("blocked"); };
+    const st = make(s);
+    expect(st.list()).toEqual([]);
+    expect(st.active()).toBeNull();
+  });
+
+  it("a legacy migration that cannot be written keeps the same id", () => {
+    const { m, s } = mem();
+    m.set(LEGACY_KEY, JSON.stringify({ cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.44 }));
+    s.setItem = () => { throw new Error("quota"); };
+    const st = make(s);
+    expect(st.list()[0].id).toBe(LEGACY_ID);
+    expect(st.list()[0].id).toBe(LEGACY_ID);
+    expect(st.get(LEGACY_ID)).not.toBeNull();
+    expect(m.has(PARCELS_KEY)).toBe(false);
   });
 
   it("returns null when storage is full", () => {

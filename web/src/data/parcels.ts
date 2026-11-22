@@ -8,6 +8,11 @@ export const LEGACY_KEY = "gs:parcela"; // old single record, read once, left in
 export const MAX_PARCELS = 50;
 export const MAX_NAME = 60;
 const MAX_IMPORT_CHARS = 1_000_000;
+const MAX_ID = 64;
+export const LEGACY_ID = "legacy"; // fixed, so a migration that cannot be written still gives the same id on every read
+// Montenegro with a margin; storage and import files are untrusted
+const LON = [18.4, 20.4], LAT = [41.8, 43.6];
+const CROP_ID = /^[a-z_]{2,30}$/; // no crop id list in web/src to check against
 
 export interface ParcelExport { schema: 1; exportedAt: string; parcels: SavedParcel[] }
 
@@ -17,13 +22,13 @@ const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().slice(0, MAX
 function clean(x: unknown, fill?: () => { id: string; createdAt: string }): SavedParcel | null {
   if (!x || typeof x !== "object") return null;
   const r = x as Record<string, unknown>;
-  if (typeof r.cropId !== "string" || !r.cropId || typeof r.slug !== "string" || !r.slug) return null;
-  if (typeof r.lon !== "number" || !Number.isFinite(r.lon) || typeof r.lat !== "number" || !Number.isFinite(r.lat)) return null;
+  if (typeof r.cropId !== "string" || !CROP_ID.test(r.cropId) || typeof r.slug !== "string" || !r.slug) return null;
+  if (typeof r.lon !== "number" || !(r.lon >= LON[0] && r.lon <= LON[1]) || typeof r.lat !== "number" || !(r.lat >= LAT[0] && r.lat <= LAT[1])) return null;
   const hasId = typeof r.id === "string" && r.id, hasAt = typeof r.createdAt === "string" && r.createdAt;
   const f = hasId && hasAt ? undefined : fill?.();
   const id = hasId ? (r.id as string) : f?.id;
   const createdAt = hasAt ? (r.createdAt as string) : f?.createdAt;
-  if (!id || !createdAt) return null;
+  if (!id || id.length > MAX_ID || !createdAt) return null;
   const name = cleanName(r.name);
   return { id, ...(name ? { name } : {}), cropId: r.cropId, slug: r.slug, lon: r.lon, lat: r.lat, createdAt };
 }
@@ -50,7 +55,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
   function list(): SavedParcel[] {
     const raw = read(PARCELS_KEY);
     if (raw === undefined) {
-      const old = clean(read(LEGACY_KEY), () => ({ id: uuid(), createdAt: now().toISOString() }));
+      const old = clean(read(LEGACY_KEY), () => ({ id: LEGACY_ID, createdAt: now().toISOString() }));
       if (!old) return [];
       write([old]);
       return [old];
