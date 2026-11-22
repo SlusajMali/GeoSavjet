@@ -35,7 +35,6 @@ export async function fetchRadarFrames(doFetch: Fetch = fetch): Promise<RadarFra
 export function radarPoller(opts: {
   fetch: () => Promise<RadarFrames | null>;
   onFrames: (f: RadarFrames) => void;
-  now?: () => number;
   isVisible?: () => boolean;
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (h: unknown) => void;
@@ -44,23 +43,28 @@ export function radarPoller(opts: {
   const setTimer = opts.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
   const clearTimer = opts.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>));
   let handle: unknown = null;
+  let gen = 0;
   let running = false;
   let last: number | null = null;
 
-  async function tick() {
-    if (!running) return;
-    if (isVisible()) {
-      const f = await opts.fetch();
-      if (running && f && f.generated !== last) {
-        last = f.generated;
-        opts.onFrames(f);
+  async function tick(g: number) {
+    try {
+      if (isVisible()) {
+        const f = await opts.fetch();
+        if (g === gen && f && f.generated !== last) {
+          last = f.generated;
+          opts.onFrames(f);
+        }
       }
+    } catch {
+      // a failing fetch or callback must not stop the poll
+    } finally {
+      if (g === gen) handle = setTimer(() => void tick(g), RADAR_MIN_REFRESH_MS);
     }
-    if (running) handle = setTimer(tick, RADAR_MIN_REFRESH_MS);
   }
 
   return {
-    start() { if (running) return; running = true; void tick(); },
-    stop() { running = false; if (handle !== null) clearTimer(handle); handle = null; },
+    start() { if (running) return; running = true; void tick(++gen); },
+    stop() { running = false; gen++; if (handle !== null) clearTimer(handle); handle = null; },
   };
 }
