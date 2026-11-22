@@ -65,9 +65,9 @@ const link = (href: string, text: string) => h("a", { text, attrs: { href, targe
 export function staleParcelBlock(text = STALE_PARCEL): HTMLElement {
   const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const forget = h("button", { class: "btn ghost pc-save", attrs: { type: "button" }, text: "Zaboravi parcelu" });
+  const target = parcels().active()?.id;
   forget.addEventListener("click", () => {
-    const a = parcels().active();
-    if (a && !parcels().remove(a.id)) { note.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci)."; return; }
+    if (target && !parcels().remove(target)) { note.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci)."; return; }
     forget.remove();
     note.textContent = "Parcela je zaboravljena u ovom pregledaču.";
   });

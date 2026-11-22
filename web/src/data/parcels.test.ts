@@ -99,6 +99,32 @@ describe("parcelStore", () => {
     expect(JSON.stringify([...m])).toBe(before);
   });
 
+  it("never throws when uuid throws and nothing needs an id", () => {
+    const boom = () => { throw new TypeError("no crypto"); };
+    expect(parcelStore(mem().s, () => new Date(), boom).list()).toEqual([]);
+  });
+
+  it("save works with the default uuid when crypto.randomUUID is missing", () => {
+    const orig = globalThis.crypto.randomUUID;
+    Object.defineProperty(globalThis.crypto, "randomUUID", { value: undefined, configurable: true });
+    try {
+      const p = parcelStore(mem().s).save(P(19.1));
+      expect(p?.id).toBeTruthy();
+    } finally {
+      Object.defineProperty(globalThis.crypto, "randomUUID", { value: orig, configurable: true });
+    }
+  });
+
+  it("import checks schema before parcels and rejects all-invalid files untouched", () => {
+    const { m, s } = mem();
+    const st = make(s);
+    st.save(P(19.1));
+    const before = JSON.stringify([...m]);
+    expect(st.importJson(JSON.stringify({ schema: 2 }))).toEqual({ error: "schema" });
+    expect(st.importJson(JSON.stringify({ schema: 1, parcels: [{ junk: 1 }] }))).toEqual({ error: "schema" });
+    expect(JSON.stringify([...m])).toBe(before);
+  });
+
   it("find matches crop and coordinates", () => {
     const st = make(mem().s);
     const a = st.save(P(19.1))!;
