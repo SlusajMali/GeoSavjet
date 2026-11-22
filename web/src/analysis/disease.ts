@@ -11,7 +11,9 @@ export function isWet(h: Hour): boolean {
 
 export interface WetEvent { start: string; end: string; wetHours: number; meanC: number }
 
-/** Wet runs; a dry break of WET_BREAK_JOIN_H hours or less joins neighbours. wetHours counts wet hours only. */
+/** Wet runs; a dry break of WET_BREAK_JOIN_H hours or less joins neighbours. wetHours counts wet hours only.
+ *  Hourly data is assumed contiguous. meanC covers every hour from start to end, joined dry hours included.
+ *  An hour with both rain and rh missing is unknown: it ends the event instead of joining it. */
 export function wetEvents(hours: Hour[]): WetEvent[] {
   const out: WetEvent[] = [];
   let first = -1;
@@ -25,6 +27,7 @@ export function wetEvents(hours: Hour[]): WetEvent[] {
     wet = 0;
   };
   hours.forEach((h, i) => {
+    if (h.rainMm == null && h.rh == null) return close();
     if (!isWet(h)) return;
     if (first >= 0 && i - last - 1 > WET_BREAK_JOIN_H) close();
     if (first < 0) first = i;
@@ -43,7 +46,8 @@ export function downyPrimary310(hours: Hour[]): string[] {
     const d = h.time.slice(0, 10);
     if (dates.has(d) || !DOWNY_310.months.includes(month(d))) return;
     const w = hours.slice(Math.max(0, i - span + 1), i + 1);
-    const rain = w.reduce((s, x) => s + (x.rainMm ?? 0), 0);
+    if (w.some((x) => x.rainMm == null)) return; // missing rain is unknown, the window can claim neither met nor not met
+    const rain = w.reduce((s, x) => s + x.rainMm!, 0);
     const ts = w.flatMap((x) => (x.tC == null ? [] : [x.tC]));
     if (ts.length && rain >= DOWNY_310.rainMm && ts.reduce((a, b) => a + b, 0) / ts.length >= DOWNY_310.tMeanC) dates.add(d);
   });
@@ -57,13 +61,16 @@ export function powderyIndex(hours: Hour[]): PowderyDay[] {
   const byDate = new Map<string, Hour[]>();
   for (const h of hours) {
     const d = h.time.slice(0, 10);
-    byDate.set(d, [...(byDate.get(d) ?? []), h]);
+    const day = byDate.get(d);
+    if (day) day.push(h);
+    else byDate.set(d, [h]);
   }
   const P = POWDERY_UCD;
   const out: PowderyDay[] = [];
   let streak = 0;
   let index: number | null = null;
   for (const [date, hs] of byDate) {
+    // a day with no temperature at all is unknown: it neither changes the index nor resets the start streak
     if (!P.months.includes(month(date)) || hs.every((h) => h.tC == null)) continue;
     let run = 0;
     let best = 0;
