@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { fetchOutlook, parseOutlook, parsePlaces, searchPlaces } from "./api";
+import { fetchAgroForecast, fetchOutlook, parseAgroForecast, parseElevation, parseEnsemble, parseOutlook, parsePlaces, parseSeasonDaily, searchPlaces } from "./api";
+import omForecast from "../analysis/__fixtures__/om-forecast.json";
+import omEnsemble from "../analysis/__fixtures__/om-ensemble.json";
+import omArchive from "../analysis/__fixtures__/om-archive.json";
+import omElevation from "../analysis/__fixtures__/om-elevation.json";
 
 const om = {
   elevation: 42.4,
@@ -63,5 +67,53 @@ describe("Photon places", () => {
       throw new TypeError("offline");
     }) as unknown as typeof fetch;
     expect(await searchPlaces("Golubovci", [18, 41, 20, 43], down)).toBeNull();
+  });
+});
+
+describe("Open-Meteo agro fixtures", () => {
+  it("parses elevation, null on empty", () => {
+    expect(Number.isFinite(parseElevation(omElevation))).toBe(true);
+    expect(parseElevation({})).toBeNull();
+  });
+
+  it("parses the agro forecast with past flags and null holes", () => {
+    const f = parseAgroForecast(omForecast, omForecast.daily.time[7])!;
+    expect(f.days).toHaveLength(22);
+    expect(f.days.filter((d) => d.past)).toHaveLength(7);
+    expect(f.hours).toHaveLength(f.days.length * 24);
+    const last = f.hours[f.hours.length - 1];
+    expect(last.soilM1_3).toBeNull();
+    expect(f.hours.some((h) => Object.values(h).some((v) => Number.isNaN(v)))).toBe(false);
+  });
+
+  it("drops days without min or max and rejects empty input", () => {
+    const j = structuredClone(omForecast) as unknown as { daily: { temperature_2m_min: (number | null)[] } };
+    j.daily.temperature_2m_min[0] = null;
+    expect(parseAgroForecast(j, "2026-11-22")!.days).toHaveLength(21);
+    expect(parseAgroForecast({}, "2026-11-22")).toBeNull();
+  });
+
+  it("parses the ensemble: 51 members, 50 without member50", () => {
+    const e = parseEnsemble(omEnsemble)!;
+    expect(e.members).toHaveLength(51);
+    expect(e.members.every((m) => m.length === e.times.length)).toBe(true);
+    const j = structuredClone(omEnsemble) as { hourly: Record<string, unknown> };
+    delete j.hourly.temperature_2m_member50;
+    expect(parseEnsemble(j)!.members).toHaveLength(50);
+  });
+
+  it("parses season daily", () => {
+    expect(parseSeasonDaily(omArchive)![0].date).toBe("2026-03-01");
+  });
+
+  it("fetchAgroForecast builds the URL and never throws", async () => {
+    let url = "";
+    const ok = (async (u: string) => ((url = u), { ok: true, json: async () => omForecast })) as unknown as typeof fetch;
+    expect(await fetchAgroForecast(19.2636, 42.4411, 49, ok)).not.toBeNull();
+    expect(url).toContain("past_days=7");
+    expect(url).toContain("forecast_days=16");
+    expect(url).toContain("elevation=49");
+    const bad = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+    expect(await fetchAgroForecast(18.1, 43.2, 12, bad)).toBeNull();
   });
 });
