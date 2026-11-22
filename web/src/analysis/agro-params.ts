@@ -85,6 +85,10 @@ export const PARAM_SOURCES: Record<string, { source: string; verified: boolean }
     source: "FAO-56 1998, ch. 8 water balance text (rain below about 0.2 ETo ignored), https://www.fao.org/4/x0490e/x0490e0e.htm",
     verified: true,
   },
+  DISEASE_MONTHS: {
+    source: "Project choice 2026-11-20 for the months each disease rule runs (3-10 April-June, UC Davis April-September, Mills March-June), no published source read; privremeno, čeka potvrdu agronoma",
+    verified: false,
+  },
   IRRIGATION_SEASON: {
     source: "Spec 2026-11-20, season Apr-Sep, balance reset 1 March, project choice; privremeno, čeka potvrdu agronoma",
     verified: false,

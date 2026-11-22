@@ -7,9 +7,12 @@ import type { IrrigationStatus } from "../analysis/waterbalance";
 const w = (p: Partial<ParcelWarning> & { kind: WarningKind }): ParcelWarning => ({ level: "umjereno", dates: [], source: "x", ...p });
 
 describe("warningLine", () => {
-  it("plamenjaca", () => {
+  it("plamenjaca past and forecast", () => {
     expect(warningLine(w({ kind: "plamenjaca", dates: ["2027-05-14", "2027-05-15"] }), "vinova_loza")).toBe(
-      "Procjena: uslovi za prvu zarazu plamenjačom bili su ispunjeni 14. i 15. maja, palo je više od 10 mm kiše pri temperaturi iznad 10 °C. To je rizik po pravilu 3-10, ne nalaz bolesti.",
+      "Procjena: uslovi za prvu zarazu plamenjačom bili su ispunjeni 14. i 15. maja, palo je 10 mm kiše ili više pri temperaturi 10 °C ili više. To je rizik po pravilu 3-10, ne nalaz bolesti.",
+    );
+    expect(warningLine(w({ kind: "plamenjaca", dates: ["2027-05-25"], forecast: true }), "vinova_loza")).toBe(
+      "Procjena: prognoza kiše 25. maja ispunjava uslove za prvu zarazu plamenjačom, 10 mm kiše ili više pri temperaturi 10 °C ili više. To je rizik po pravilu 3-10, ne nalaz bolesti.",
     );
   });
   it("pepelnica adds the second sentence only at visoko", () => {
@@ -18,9 +21,15 @@ describe("warningLine", () => {
     );
     expect(warningLine(w({ kind: "pepelnica", level: "umjereno", index: 40 }), "vinova_loza")).toBe("Procjena: indeks rizika od pepelnice je 40 od 100, umjeren.");
   });
-  it("krastavost", () => {
-    expect(warningLine(w({ kind: "krastavost", level: "nisko", wetHours: 14, meanC: 12 }), "jabuka")).toBe(
-      "Procjena: lišće je bilo vlažno oko 14 sati pri prosječnih 12 °C, što po Millsovoj tablici odgovara slaboj zarazi krastavosti.",
+  it("krastavost past, forecast, several dates, no temperature", () => {
+    expect(warningLine(w({ kind: "krastavost", level: "nisko", dates: ["2027-04-12"], wetHours: 14, meanC: 12 }), "jabuka")).toBe(
+      "Procjena: lišće je bilo vlažno 12. aprila, oko 14 sati pri prosječnih 12 °C, što po Millsovoj tablici odgovara slaboj zarazi krastavosti.",
+    );
+    expect(warningLine(w({ kind: "krastavost", level: "nisko", dates: ["2027-04-25", "2027-04-27"], forecast: true, wetHours: 21, meanC: 9.6 }), "jabuka")).toBe(
+      "Procjena, prognoza: lišće bi moglo biti vlažno 25. i 27. aprila, najduže oko 21 sat pri prosječnih 10 °C, što po Millsovoj tablici odgovara slaboj zarazi krastavosti.",
+    );
+    expect(warningLine(w({ kind: "krastavost", level: "nisko", dates: ["2027-04-12"], wetHours: 14 }), "jabuka")).toBe(
+      "Procjena: lišće je bilo vlažno 12. aprila, oko 14 sati, što po Millsovoj tablici odgovara slaboj zarazi krastavosti.",
     );
   });
   it("frost and heat reuse alertLine", () => {
@@ -33,17 +42,18 @@ describe("warningLine", () => {
 
 describe("irrigationLine", () => {
   it.each<[IrrigationStatus, string]>([
-    [{ kind: "soon", inDays: 3, amountMm: 25 }, "Procjena: zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru."],
-    [{ kind: "soon", inDays: 1, amountMm: 22 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litra po kvadratnom metru."],
-    [{ kind: "soon", inDays: 6, amountMm: 12 }, "Procjena: zalijte u narednih 6 dana, oko 12 mm, to jest 12 litara po kvadratnom metru."],
-    [{ kind: "now", amountMm: 30 }, "Procjena: zalijte sada, oko 30 mm, to jest 30 litara po kvadratnom metru."],
-    [{ kind: "none" }, "Procjena: navodnjavanje nije potrebno u narednih 7 dana."],
+    [{ kind: "soon", inDays: 3, amountMm: 25, skippedDays: 0 }, "Procjena: zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru."],
+    [{ kind: "soon", inDays: 1, amountMm: 22, skippedDays: 0 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litra po kvadratnom metru."],
+    [{ kind: "soon", inDays: 6, amountMm: 12, skippedDays: 0 }, "Procjena: zalijte u narednih 6 dana, oko 12 mm, to jest 12 litara po kvadratnom metru."],
+    [{ kind: "now", amountMm: 30, skippedDays: 0 }, "Procjena: zalijte sada, oko 30 mm, to jest 30 litara po kvadratnom metru."],
+    [{ kind: "none", skippedDays: 0 }, "Procjena: navodnjavanje nije potrebno u narednih 7 dana."],
+    [{ kind: "unknown", skippedDays: 9 }, "Procjena: nema dovoljno podataka o kiši i isparavanju za račun navodnjavanja."],
     [{ kind: "offseason" }, "Van sezone navodnjavanja (april do septembar)."],
     [{ kind: "uskoro" }, "Savjet za navodnjavanje ove kulture: uskoro."],
   ])("%j", (s, line) => expect(irrigationLine(s)).toBe(line));
 
   it.each([[1, "litar"], [2, "litra"], [11, "litara"], [21, "litar"], [22, "litra"], [24, "litra"], [25, "litara"]])("%i mm -> %s", (mm, word) => {
-    expect(irrigationLine({ kind: "now", amountMm: mm })).toContain(`to jest ${mm} ${word} po`);
+    expect(irrigationLine({ kind: "now", amountMm: mm, skippedDays: 0 })).toContain(`to jest ${mm} ${word} po`);
   });
 });
 
@@ -61,9 +71,9 @@ describe("constants and forbidden words", () => {
     const kinds: WarningKind[] = ["frost", "heat", "plamenjaca", "pepelnica", "krastavost"];
     const levels: WarningLevel[] = ["nisko", "umjereno", "visoko"];
     for (const crop of ["jabuka", "vinova_loza", "maslina", "orah"]) for (const kind of kinds) for (const level of levels) {
-      lines.push(warningLine(w({ kind, level, dates: ["2027-05-14"], extremeC: -3, index: 60, wetHours: 14, meanC: 12 }), crop));
+      for (const forecast of [false, true]) lines.push(warningLine(w({ kind, level, dates: ["2027-05-14"], forecast, extremeC: -3, index: 60, wetHours: 14, meanC: 12 }), crop));
     }
-    const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5 }, { kind: "soon", inDays: 2, amountMm: 5 }, { kind: "none" }, { kind: "offseason" }, { kind: "uskoro" }];
+    const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5, skippedDays: 0 }, { kind: "soon", inDays: 2, amountMm: 5, skippedDays: 0 }, { kind: "none", skippedDays: 0 }, { kind: "unknown", skippedDays: 9 }, { kind: "offseason" }, { kind: "uskoro" }];
     st.forEach((s) => lines.push(irrigationLine(s)));
     for (const l of lines.map((x) => x.toLowerCase())) {
       expect(l).not.toMatch(/fungicid|doza|\bml\b|kg\/ha|—/);

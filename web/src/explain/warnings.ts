@@ -39,14 +39,19 @@ export function warningLine(w: ParcelWarning, cropId: string): string {
     return alertLine({ kind: w.kind, dates: w.dates, extremeC: w.extremeC ?? 0, sensitive: w.level === "visoko" }, cropId);
   }
   if (w.kind === "plamenjaca") {
-    return `Procjena: uslovi za prvu zarazu plamenjačom bili su ispunjeni ${dateList(w.dates)}, palo je više od 10 mm kiše pri temperaturi iznad 10 °C. To je rizik po pravilu 3-10, ne nalaz bolesti.`;
+    const rule = "10 mm kiše ili više pri temperaturi 10 °C ili više. To je rizik po pravilu 3-10, ne nalaz bolesti.";
+    return w.forecast
+      ? `Procjena: prognoza kiše ${dateList(w.dates)} ispunjava uslove za prvu zarazu plamenjačom, ${rule}`
+      : `Procjena: uslovi za prvu zarazu plamenjačom bili su ispunjeni ${dateList(w.dates)}, palo je ${rule}`;
   }
   if (w.kind === "pepelnica") {
     const head = `Procjena: indeks rizika od pepelnice je ${w.index ?? 0} od 100, ${LEVEL_WORD[w.level]}.`;
     return w.level === "visoko" ? `${head} Pri ovakvom vremenu gljiva se može razmnožiti otprilike svakih pet dana.` : head;
   }
   const h = Math.round(w.wetHours ?? 0);
-  return `Procjena: lišće je bilo vlažno oko ${h} ${hoursWord(h)} pri prosječnih ${Math.round(w.meanC ?? 0)} °C, što po Millsovoj tablici odgovara ${SCAB_WORD[w.level]} zarazi krastavosti.`;
+  const t = w.meanC === undefined ? "" : ` pri prosječnih ${Math.round(w.meanC)} °C`;
+  const head = w.forecast ? "Procjena, prognoza: lišće bi moglo biti vlažno" : "Procjena: lišće je bilo vlažno";
+  return `${head} ${dateList(w.dates)}, ${w.dates.length > 1 ? "najduže " : ""}oko ${h} ${hoursWord(h)}${t}, što po Millsovoj tablici odgovara ${SCAB_WORD[w.level]} zarazi krastavosti.`;
 }
 
 export function irrigationLine(s: IrrigationStatus): string {
@@ -55,6 +60,7 @@ export function irrigationLine(s: IrrigationStatus): string {
     case "now": return `Procjena: zalijte sada, ${amount(s.amountMm)}.`;
     case "soon": return `Procjena: zalijte ${s.inDays === 1 ? "sutra" : span(s.inDays)}, ${amount(s.amountMm)}.`;
     case "none": return `Procjena: navodnjavanje nije potrebno ${span(7)}.`;
+    case "unknown": return "Procjena: nema dovoljno podataka o kiši i isparavanju za račun navodnjavanja.";
     case "offseason": return "Van sezone navodnjavanja (april do septembar).";
     case "uskoro": return "Savjet za navodnjavanje ove kulture: uskoro.";
   }

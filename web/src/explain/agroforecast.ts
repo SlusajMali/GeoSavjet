@@ -26,10 +26,12 @@ export function ensembleNote(members: number): string {
   return `${members} ${w} modela ECMWF, mreža oko 25 km, korigovano na visinu parcele`;
 }
 
-export function gddLine(g: GddResult): string {
+/** null (unknown) gives no line. */
+export function gddLine(g: GddResult | null): string | null {
+  if (!g) return null;
   return g.inSeason
-    ? `Toplotni dani (baza ${free(g.base)} °C): ${free(g.season)} od 1. aprila, još oko ${free(g.next16)} u narednih 16 dana.`
-    : `Prošla sezona (${g.seasonYear}., 1. april do 31. oktobar): ${free(g.season)} toplotnih dana (baza ${free(g.base)} °C).`;
+    ? `Toplotni dani (GDD, baza ${free(g.base)} °C): ${free(g.season)} od 1. aprila, još oko ${free(g.next16)} u narednih 16 dana.`
+    : `Prošla sezona (${g.seasonYear}., od 1. aprila do 31. oktobra): ${free(g.season)} toplotnih dana (GDD, baza ${free(g.base)} °C).`;
 }
 
 export function heatLine(h: HeatDay[]): string | null {
