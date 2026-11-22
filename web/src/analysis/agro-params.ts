@@ -36,7 +36,7 @@
 //  no moderate or severe column: only `light` is filled (DIFF: spec expected three levels).
 //  p. 309 also cites Jones et al. for counting hours of RH >= 90 % as wet.
 // Downy mildew 3-10 rule: FAO 2020, "Integrated pest management of major pests and diseases of grapevine, pepper and
-//  tomato in North Macedonia" (TCP/RER/3705), https://doi.org/10.4060/cb0814en, pp. 7-8: "the 3-10 rule (10:10:10) ...
+//  tomato in North Macedonia" (TCP/RER/3705), doi 10.4060/cb0814en, PDF read at https://openknowledge.fao.org/server/api/core/bitstreams/4dd86e85-2c17-49a8-a579-c25f6bcf0573/content, pp. 7-8: "the 3-10 rule (10:10:10) ...
 //  three conditions that have to be met during the 24 hours: at least 10 cm of shoot growth, 10 mm rainfall and
 //  temperatures of 10"; p. 7 "rainfall of at least 10 mm in a 24-hour period". Window = 24 h (DIFF: spec had 24-48 h,
 //  which only a trade article states). Baldacci 1947 and Rossi et al. 2008 not read; the FAO page does not name them.
@@ -119,7 +119,7 @@ export const DOWNY_310 = {
   rainMm: 10,
   windowDays: 1, // 24 h window, FAO 2020 p. 8
   source:
-    "3-10 rule (10:10:10): shoot >= 10 cm, mean T >= 10 C, rain >= 10 mm during 24 h; FAO 2020, Integrated pest management ... North Macedonia, pp. 7-8, https://doi.org/10.4060/cb0814en. Baldacci 1947 and Rossi et al. 2008 not read. Privremeno, čeka potvrdu agronoma.",
+    "3-10 rule (10:10:10): shoot >= 10 cm, mean T >= 10 C, rain >= 10 mm during 24 h; FAO 2020, Integrated pest management ... North Macedonia, pp. 7-8, PDF read at https://openknowledge.fao.org/server/api/core/bitstreams/4dd86e85-2c17-49a8-a579-c25f6bcf0573/content (doi 10.4060/cb0814en). Baldacci 1947 and Rossi et al. 2008 not read. Privremeno, čeka potvrdu agronoma.",
   enabled: true,
 };
 
