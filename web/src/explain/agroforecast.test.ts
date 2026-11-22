@@ -28,7 +28,10 @@ describe("explain agroforecast", () => {
     expect(heatLine([{ date: "2026-07-01", maxC: 36.4, dryAir: true }, { date: "2026-07-02", maxC: 37, dryAir: false }])).toBe("Toplotni stres, 35 °C i više: 1.7., 2.7., do 37 °C. Vrlo suh zrak.");
     expect(lightLine(day({}))).toBeNull();
     expect(lightLine(day({ radiationMJ: 5.79, sunshineS: 36000 }))).toBe("Korisna svjetlost oko 12,7 mol/m² dnevno, sunca 10 h.");
-    expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: 4 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm, u narednih 1 dan ukupno 4 mm.");
+    expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: 4 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm, u narednom danu ukupno 4 mm.");
+    const many = (k: number) => [day({ et0Mm: 1 }), ...Array.from({ length: k }, () => day({ et0Mm: 1 }))];
+    expect(et0Line(many(3))).toBe("Isparavanje (ET0) danas 1 mm, u naredna 3 dana ukupno 3 mm.");
+    expect(et0Line(many(16))).toBe("Isparavanje (ET0) danas 1 mm, u narednih 16 dana ukupno 16 mm.");
     expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm.");
     expect(et0Line([day({})])).toBeNull();
     expect(soilLine({ date: "x", t0C: 4.2, t6C: null, moisture: 0.31 })).toBe("Tlo: površina 4,2 °C, vlaga 0,31 m³/m³.");
