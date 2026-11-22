@@ -77,6 +77,16 @@ def test_tree_cover_cell_is_not_capped():  # owner decision 2026-11-10: olive gr
     assert trees == field == 100.0
 
 
+def test_forest_cap_only_on_the_7_new_crops():  # owner decision 2026-11-20: no mapped plantations, forest needs clearing
+    capped = {c for c, v in CFG["crops"].items() if "forest_cap" in v}
+    assert capped == {"tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"}
+    for crop_id in capped:
+        trees, _ = score(crop_id, cls=10.0, share_tree=1.0, share_crop=0.0)
+        field, _ = score(crop_id)
+        assert trees <= CFG["crops"][crop_id]["forest_cap"]["max_score"] < 60, crop_id
+        assert trees == min(field, 55.0), crop_id  # base cell scores 100 for trešnja, kajsija, orah, lijeska
+
+
 def test_old_land_cover_cap_still_available_for_the_validation_comparison():
     s, f = score_cells(layers(cls=10.0, share_tree=1.0, share_crop=0.0, elevation=100.0, slope=3.0),
                        CFG["crops"]["maslina"], CFG["weights"], landcover_cap=True)
