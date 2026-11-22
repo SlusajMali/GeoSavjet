@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchAgroForecast, fetchOutlook, parseAgroForecast, parseElevation, parseEnsemble, parseOutlook, parsePlaces, parseSeasonDaily, searchPlaces } from "./api";
+import { fetchAgroForecast, fetchElevation, fetchEnsembleTmin, fetchOutlook, fetchSeasonDaily, parseAgroForecast, parseElevation, parseEnsemble, parseOutlook, parsePlaces, parseSeasonDaily, searchPlaces } from "./api";
 import omForecast from "../analysis/__fixtures__/om-forecast.json";
 import omEnsemble from "../analysis/__fixtures__/om-ensemble.json";
 import omArchive from "../analysis/__fixtures__/om-archive.json";
@@ -115,5 +115,44 @@ describe("Open-Meteo agro fixtures", () => {
     expect(url).toContain("elevation=49");
     const bad = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
     expect(await fetchAgroForecast(18.1, 43.2, 12, bad)).toBeNull();
+  });
+
+  const okWith = (body: unknown, urls: string[]) => (async (u: string) => (urls.push(u), { ok: true, json: async () => body })) as unknown as typeof fetch;
+  const notOk = (async () => ({ ok: false, json: async () => ({}) })) as unknown as typeof fetch;
+  const thrown = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+
+  it("fetchEnsembleTmin asks for 16 days of the ECMWF ensemble, null on failure", async () => {
+    const urls: string[] = [];
+    expect((await fetchEnsembleTmin(19.1, 42.1, 30, okWith(omEnsemble, urls)))!.members).toHaveLength(51);
+    expect(urls[0]).toContain("forecast_days=16");
+    expect(urls[0]).toContain("models=ecmwf_ifs025");
+    expect(await fetchEnsembleTmin(19.2, 42.2, 30, notOk)).toBeNull();
+    expect(await fetchEnsembleTmin(19.3, 42.3, 30, thrown)).toBeNull();
+  });
+
+  it("fetchSeasonDaily asks the archive for the dates, null on failure", async () => {
+    const urls: string[] = [];
+    expect((await fetchSeasonDaily(19.1, 42.1, "2026-03-01", "2026-11-15", okWith(omArchive, urls)))![0].date).toBe("2026-03-01");
+    expect(urls[0]).toContain("start_date=2026-03-01");
+    expect(urls[0]).toContain("end_date=2026-11-15");
+    expect(await fetchSeasonDaily(19.2, 42.2, "2026-03-01", "2026-11-15", notOk)).toBeNull();
+    expect(await fetchSeasonDaily(19.3, 42.3, "2026-03-01", "2026-11-15", thrown)).toBeNull();
+  });
+
+  it("fetchElevation caches per parcel (4 decimals), null on failure", async () => {
+    const urls: string[] = [];
+    const f = okWith(omElevation, urls);
+    expect(Number.isFinite(await fetchElevation(19.4001, 42.4001, f))).toBe(true);
+    await fetchElevation(19.4001, 42.4001, f);
+    await fetchElevation(19.4011, 42.4001, f); // about 80 m away: its own request
+    expect(urls).toHaveLength(2);
+    expect(await fetchElevation(19.5, 42.5, notOk)).toBeNull();
+    expect(await fetchElevation(19.6, 42.6, thrown)).toBeNull();
+  });
+
+  it("missing daily rain stays null", () => {
+    const j = structuredClone(omForecast) as unknown as { daily: { precipitation_sum: (number | null)[] } };
+    j.daily.precipitation_sum[3] = null;
+    expect(parseAgroForecast(j, "2026-11-22")!.days[3].rainMm).toBeNull();
   });
 });

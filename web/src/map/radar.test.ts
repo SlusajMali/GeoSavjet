@@ -115,6 +115,11 @@ describe("fetchRadarFrames", () => {
     const f = (async () => ({ ok: true, json: async () => fixture })) as unknown as typeof fetch;
     expect((await fetchRadarFrames(f))?.frames.length).toBe(13);
   });
+  it("passes an abort signal for the timeout", async () => {
+    let signal: unknown;
+    await fetchRadarFrames((async (_u: string, init?: RequestInit) => ((signal = init?.signal), { ok: false })) as unknown as typeof fetch);
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
   it("null on not-ok and on throw", async () => {
     expect(await fetchRadarFrames((async () => ({ ok: false })) as unknown as typeof fetch)).toBeNull();
     expect(await fetchRadarFrames((async () => { throw new Error("x"); }) as unknown as typeof fetch)).toBeNull();

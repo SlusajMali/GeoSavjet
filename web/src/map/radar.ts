@@ -23,12 +23,16 @@ export function radarTileUrl(host: string, frame: RadarFrame): string {
 }
 
 export async function fetchRadarFrames(doFetch: Fetch = fetch): Promise<RadarFrames | null> {
+  const ctl = new AbortController(); // not AbortSignal.timeout: older Safari lacks it
+  const t = setTimeout(() => ctl.abort(), 6000);
   try {
-    const res = await doFetch(RAINVIEWER_URL, { signal: AbortSignal.timeout(6000) });
+    const res = await doFetch(RAINVIEWER_URL, { signal: ctl.signal });
     if (!res.ok) return null;
     return parseRadar(await res.json());
   } catch {
     return null;
+  } finally {
+    clearTimeout(t);
   }
 }
 
