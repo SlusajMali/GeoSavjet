@@ -13,20 +13,22 @@ export interface ParcelExport { schema: 1; exportedAt: string; parcels: SavedPar
 
 const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().slice(0, MAX_NAME) : "");
 
-/** A valid parcel or null. `fill` supplies id and createdAt for records that predate them. */
-function clean(x: unknown, fill?: { id: string; createdAt: string }): SavedParcel | null {
+/** A valid parcel or null. `fill` supplies id and createdAt for records that predate them, called only for a valid record. */
+function clean(x: unknown, fill?: () => { id: string; createdAt: string }): SavedParcel | null {
   if (!x || typeof x !== "object") return null;
   const r = x as Record<string, unknown>;
-  const id = typeof r.id === "string" && r.id ? r.id : fill?.id;
-  if (!id || typeof r.cropId !== "string" || !r.cropId || typeof r.slug !== "string" || !r.slug) return null;
+  if (typeof r.cropId !== "string" || !r.cropId || typeof r.slug !== "string" || !r.slug) return null;
   if (typeof r.lon !== "number" || !Number.isFinite(r.lon) || typeof r.lat !== "number" || !Number.isFinite(r.lat)) return null;
-  const createdAt = typeof r.createdAt === "string" && r.createdAt ? r.createdAt : fill?.createdAt;
-  if (!createdAt) return null;
+  const hasId = typeof r.id === "string" && r.id, hasAt = typeof r.createdAt === "string" && r.createdAt;
+  const f = hasId && hasAt ? undefined : fill?.();
+  const id = hasId ? (r.id as string) : f?.id;
+  const createdAt = hasAt ? (r.createdAt as string) : f?.createdAt;
+  if (!id || !createdAt) return null;
   const name = cleanName(r.name);
   return { id, ...(name ? { name } : {}), cropId: r.cropId, slug: r.slug, lon: r.lon, lat: r.lat, createdAt };
 }
 
-export function parcelStore(storage: KeyValue | null, now: () => Date = () => new Date(), uuid: () => string = () => crypto.randomUUID()) {
+export function parcelStore(storage: KeyValue | null, now: () => Date = () => new Date(), uuid: () => string = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`) {
   const read = (key: string): unknown => {
     try {
       const raw = storage?.getItem(key);
@@ -48,7 +50,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
   function list(): SavedParcel[] {
     const raw = read(PARCELS_KEY);
     if (raw === undefined) {
-      const old = clean(read(LEGACY_KEY), { id: uuid(), createdAt: now().toISOString() });
+      const old = clean(read(LEGACY_KEY), () => ({ id: uuid(), createdAt: now().toISOString() }));
       if (!old) return [];
       write([old]);
       return [old];
@@ -99,8 +101,9 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     if (text.length > MAX_IMPORT_CHARS) return { error: "size" };
     let doc: unknown;
     try { doc = JSON.parse(text); } catch { return { error: "format" }; }
-    if (!doc || typeof doc !== "object" || !Array.isArray((doc as ParcelExport).parcels)) return { error: "format" };
+    if (!doc || typeof doc !== "object") return { error: "format" };
     if ((doc as ParcelExport).schema !== 1) return { error: "schema" };
+    if (!Array.isArray((doc as ParcelExport).parcels)) return { error: "format" };
     const all = list();
     let added = 0, updated = 0;
     for (const x of (doc as ParcelExport).parcels) {
@@ -109,6 +112,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
       const at = all.findIndex((q) => q.id === p.id);
       if (at >= 0) { all[at] = p; updated++; } else { all.push(p); added++; }
     }
+    if ((doc as ParcelExport).parcels.length && !added && !updated) return { error: "schema" };
     if (all.length > MAX_PARCELS) return { error: "size" };
     return write(all) ? { added, updated } : { error: "storage" };
   }
