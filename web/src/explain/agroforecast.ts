@@ -43,7 +43,7 @@ export function lightLine(d: AgroDay): string | null {
   return `Korisna svjetlost oko ${free(dli(d.radiationMJ))} mol/m² dnevno, sunca ${free(d.sunshineS / 3600)} h.`;
 }
 
-const span = (k: number) => (k === 1 ? "u narednom danu" : k <= 4 ? `u naredna ${k} dana` : `u narednih ${k} dana`);
+export const span = (k: number) => (k === 1 ? "u narednom danu" : k <= 4 ? `u naredna ${k} dana` : `u narednih ${k} dana`);
 
 /** Today = first non-past day; the sum covers the days after it. */
 export function et0Line(days: AgroDay[]): string | null {

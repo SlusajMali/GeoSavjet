@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { ADVISOR_NOTE, DISABLED_LINE, IRRIGATION_LIMITS, NO_RULES, irrigationLine, warningLine } from "./warnings";
+import { alertLine } from "./parcel";
+import type { ParcelWarning, WarningKind, WarningLevel } from "../analysis/warnings";
+import type { IrrigationStatus } from "../analysis/waterbalance";
+
+const w = (p: Partial<ParcelWarning> & { kind: WarningKind }): ParcelWarning => ({ level: "umjereno", dates: [], source: "x", ...p });
+
+describe("warningLine", () => {
+  it("plamenjaca", () => {
+    expect(warningLine(w({ kind: "plamenjaca", dates: ["2027-05-14", "2027-05-15"] }), "vinova_loza")).toBe(
+      "Procjena: uslovi za prvu zarazu plamenjačom bili su ispunjeni 14. i 15. maja, palo je više od 10 mm kiše pri temperaturi iznad 10 °C. To je rizik po pravilu 3-10, ne nalaz bolesti.",
+    );
+  });
+  it("pepelnica adds the second sentence only at visoko", () => {
+    expect(warningLine(w({ kind: "pepelnica", level: "visoko", index: 60 }), "vinova_loza")).toBe(
+      "Procjena: indeks rizika od pepelnice je 60 od 100, visok. Pri ovakvom vremenu gljiva se može razmnožiti otprilike svakih pet dana.",
+    );
+    expect(warningLine(w({ kind: "pepelnica", level: "umjereno", index: 40 }), "vinova_loza")).toBe("Procjena: indeks rizika od pepelnice je 40 od 100, umjeren.");
+  });
+  it("krastavost", () => {
+    expect(warningLine(w({ kind: "krastavost", level: "nisko", wetHours: 14, meanC: 12 }), "jabuka")).toBe(
+      "Procjena: lišće je bilo vlažno oko 14 sati pri prosječnih 12 °C, što po Millsovoj tablici odgovara slaboj zarazi krastavosti.",
+    );
+  });
+  it("frost and heat reuse alertLine", () => {
+    const f = w({ kind: "frost", level: "visoko", dates: ["2027-04-12"], extremeC: -3 });
+    expect(warningLine(f, "jabuka")).toBe(alertLine({ kind: "frost", dates: f.dates, extremeC: -3, sensitive: true }, "jabuka"));
+    const h = w({ kind: "heat", level: "visoko", dates: ["2027-07-12"], extremeC: 36 });
+    expect(warningLine(h, "jabuka")).toBe(alertLine({ kind: "heat", dates: h.dates, extremeC: 36, sensitive: true }, "jabuka"));
+  });
+});
+
+describe("irrigationLine", () => {
+  it.each<[IrrigationStatus, string]>([
+    [{ kind: "soon", inDays: 3, amountMm: 25 }, "Procjena: zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru."],
+    [{ kind: "soon", inDays: 1, amountMm: 22 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litara po kvadratnom metru."],
+    [{ kind: "soon", inDays: 6, amountMm: 12 }, "Procjena: zalijte u narednih 6 dana, oko 12 mm, to jest 12 litara po kvadratnom metru."],
+    [{ kind: "now", amountMm: 30 }, "Procjena: zalijte sada, oko 30 mm, to jest 30 litara po kvadratnom metru."],
+    [{ kind: "none" }, "Procjena: navodnjavanje nije potrebno u narednih 7 dana."],
+    [{ kind: "offseason" }, "Van sezone navodnjavanja (april do septembar)."],
+    [{ kind: "uskoro" }, "Savjet za navodnjavanje ove kulture: uskoro."],
+  ])("%j", (s, line) => expect(irrigationLine(s)).toBe(line));
+});
+
+describe("constants and forbidden words", () => {
+  it("copy", () => {
+    expect(NO_RULES).toBe("Za ovu kulturu još nemamo pravilo.");
+    expect(DISABLED_LINE).toBe("Krastavost jabuke: pravilo uskoro, čekamo izvornu tablicu.");
+    expect(ADVISOR_NOTE).toBe("O zaštiti odlučite sa savjetodavcem ili agronomom, mi ne preporučujemo sredstva ni doze.");
+    expect(IRRIGATION_LIMITS).toBe(
+      "Račun pretpostavlja ilovasto tlo, korijen do jednog metra i punu zemlju početkom marta. Ne zna vaše tlo, nagib, travu među redovima ni koliko ste već zalili, a prognoza važi za ćeliju od 1 do 11 km. Mnogi vinogradi i maslinjaci se namjerno ne zalijevaju, pa za njih ovo čitajte kao podatak o suši.",
+    );
+  });
+  it("no line contains a forbidden word", () => {
+    const lines = [NO_RULES, DISABLED_LINE, ADVISOR_NOTE, IRRIGATION_LIMITS];
+    const kinds: WarningKind[] = ["frost", "heat", "plamenjaca", "pepelnica", "krastavost"];
+    const levels: WarningLevel[] = ["nisko", "umjereno", "visoko"];
+    for (const kind of kinds) for (const level of levels) {
+      lines.push(warningLine(w({ kind, level, dates: ["2027-05-14"], extremeC: -3, index: 60, wetHours: 14, meanC: 12 }), "jabuka"));
+    }
+    const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5 }, { kind: "soon", inDays: 2, amountMm: 5 }, { kind: "none" }, { kind: "offseason" }, { kind: "uskoro" }];
+    st.forEach((s) => lines.push(irrigationLine(s)));
+    for (const l of lines.map((x) => x.toLowerCase())) {
+      expect(l).not.toMatch(/fungicid|doza|\bml\b|kg\/ha|—/);
+    }
+  });
+});
