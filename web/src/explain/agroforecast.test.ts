@@ -15,6 +15,10 @@ describe("explain agroforecast", () => {
     expect(ensembleNote(51)).toBe("51 varijanta modela ECMWF, mreža oko 25 km, korigovano na visinu parcele");
     expect(ensembleNote(50)).toContain("50 varijanti");
   });
+  it("plural and empty note", () => {
+    for (const [n, w] of [[11, "varijanti"], [41, "varijanta"], [42, "varijante"], [49, "varijanti"], [51, "varijanta"]] as const) expect(ensembleNote(n)).toContain(`${n} ${w} modela`);
+    expect(ensembleNote(0)).toBe("");
+  });
   it("gdd line", () => {
     expect(gddLine({ base: 4.5, season: 812.3, next16: 90, inSeason: true, seasonYear: 2027 })).toBe("Toplotni dani (baza 4,5 °C): 812,3 od 1. aprila, još oko 90 u narednih 16 dana.");
     expect(gddLine({ base: 10, season: 1500, next16: 0, inSeason: false, seasonYear: 2026 })).toBe("Prošla sezona (2026., 1. april do 31. oktobar): 1500 toplotnih dana (baza 10 °C).");
@@ -24,7 +28,8 @@ describe("explain agroforecast", () => {
     expect(heatLine([{ date: "2026-07-01", maxC: 36.4, dryAir: true }, { date: "2026-07-02", maxC: 37, dryAir: false }])).toBe("Toplotni stres, 35 °C i više: 1.7., 2.7., do 37 °C. Vrlo suh zrak.");
     expect(lightLine(day({}))).toBeNull();
     expect(lightLine(day({ radiationMJ: 5.79, sunshineS: 36000 }))).toBe("Korisna svjetlost oko 12,7 mol/m² dnevno, sunca 10 h.");
-    expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: 4 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm, u narednih 16 dana ukupno 4 mm.");
+    expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: 4 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm, u narednih 1 dan ukupno 4 mm.");
+    expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm.");
     expect(et0Line([day({})])).toBeNull();
     expect(soilLine({ date: "x", t0C: 4.2, t6C: null, moisture: 0.31 })).toBe("Tlo: površina 4,2 °C, vlaga 0,31 m³/m³.");
     expect(soilLine({ date: "x", t0C: null, t6C: null, moisture: null })).toBeNull();

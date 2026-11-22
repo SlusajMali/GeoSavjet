@@ -18,8 +18,13 @@ export function frostNightLine(n: FrostNight): string | null {
   return `${DAYS[dow(n.date)]} ${dm(n.date)} mraz pri tlu oko ${pct} %${n.soilFrost ? ", površina tla ispod 0 °C" : ""}`;
 }
 
-export const ensembleNote = (members: number): string =>
-  `${members} ${members % 10 === 1 ? "varijanta" : "varijanti"} modela ECMWF, mreža oko 25 km, korigovano na visinu parcele`;
+export function ensembleNote(members: number): string {
+  if (members <= 0) return "";
+  const t = members % 100;
+  const o = members % 10;
+  const w = t >= 11 && t <= 14 ? "varijanti" : o === 1 ? "varijanta" : o >= 2 && o <= 4 ? "varijante" : "varijanti";
+  return `${members} ${w} modela ECMWF, mreža oko 25 km, korigovano na visinu parcele`;
+}
 
 export function gddLine(g: GddResult): string {
   return g.inSeason
@@ -42,8 +47,11 @@ export function lightLine(d: AgroDay): string | null {
 export function et0Line(days: AgroDay[]): string | null {
   const [today, ...rest] = days.filter((d) => !d.past);
   if (!today || today.et0Mm === null) return null;
-  const sum = rest.reduce((s, d) => s + (d.et0Mm ?? 0), 0);
-  return `Isparavanje (ET0) danas ${free(today.et0Mm)} mm, u narednih 16 dana ukupno ${free(sum)} mm.`;
+  const known = rest.filter((d) => d.et0Mm !== null);
+  const head = `Isparavanje (ET0) danas ${free(today.et0Mm)} mm`;
+  if (!known.length) return `${head}.`;
+  const sum = known.reduce((s, d) => s + (d.et0Mm as number), 0);
+  return `${head}, u narednih ${known.length} ${known.length === 1 ? "dan" : "dana"} ukupno ${free(sum)} mm.`;
 }
 
 export function soilLine(s: SoilDay): string | null {

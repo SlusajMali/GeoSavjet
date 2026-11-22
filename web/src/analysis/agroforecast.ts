@@ -12,9 +12,10 @@ const mean = (a: number[]) => (a.length ? a.reduce((s, v) => s + v, 0) / a.lengt
 export interface FrostNight { date: string; members: number; below: number; share: number; soilFrost: boolean; sensitive: boolean }
 
 /** Night of D = local D-1 18:00 to D 08:00. Members with no value in the window are left out; nights with none are omitted. */
-export function frostProbability(e: EnsembleTmin, hours: Hour[], cropId: string): FrostNight[] {
+export function frostProbability(e: EnsembleTmin, hours: Hour[], cropId: string, today?: string): FrostNight[] {
   const out: FrostNight[] = [];
   for (const date of [...new Set(e.times.map(day))]) {
+    if (today !== undefined && date <= today) continue;
     const from = `${prevDate(date)}T18:00`;
     const to = `${date}T08:00`;
     const idx = e.times.flatMap((t, i) => (t >= from && t <= to ? [i] : []));
