@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { ensembleNote, et0Line, FORECAST_LABEL, frostNightLine, gddLine, heatLine, lightLine, soilLine } from "./agroforecast";
+import type { AgroDay } from "../map/api";
+
+const night = { date: "2026-11-24", members: 51, below: 26, share: 26 / 51, soilFrost: false, sensitive: true };
+const day = (o: Partial<AgroDay>): AgroDay => ({ date: "2026-07-01", minC: 10, maxC: 20, rainMm: 0, et0Mm: null, sunshineS: null, radiationMJ: null, past: false, ...o });
+
+describe("explain agroforecast", () => {
+  it("frost line", () => {
+    expect(frostNightLine(night)).toBe("Uto 24.11. mraz pri tlu oko 50 %");
+    expect(frostNightLine({ ...night, soilFrost: true })).toBe("Uto 24.11. mraz pri tlu oko 50 %, površina tla ispod 0 °C");
+    expect(frostNightLine({ ...night, below: 1, share: 0.04 })).toBeNull();
+  });
+  it("ensemble note", () => {
+    expect(ensembleNote(51)).toBe("51 varijanta modela ECMWF, mreža oko 25 km, korigovano na visinu parcele");
+    expect(ensembleNote(50)).toContain("50 varijanti");
+  });
+  it("gdd line", () => {
+    expect(gddLine({ base: 4.5, season: 812.3, next16: 90, inSeason: true, seasonYear: 2027 })).toBe("Toplotni dani (baza 4,5 °C): 812,3 od 1. aprila, još oko 90 u narednih 16 dana.");
+    expect(gddLine({ base: 10, season: 1500, next16: 0, inSeason: false, seasonYear: 2026 })).toBe("Prošla sezona (2026., 1. april do 31. oktobar): 1500 toplotnih dana (baza 10 °C).");
+  });
+  it("heat, light, et0, soil", () => {
+    expect(heatLine([])).toBeNull();
+    expect(heatLine([{ date: "2026-07-01", maxC: 36.4, dryAir: true }, { date: "2026-07-02", maxC: 37, dryAir: false }])).toBe("Toplotni stres, 35 °C i više: 1.7., 2.7., do 37 °C. Vrlo suh zrak.");
+    expect(lightLine(day({}))).toBeNull();
+    expect(lightLine(day({ radiationMJ: 5.79, sunshineS: 36000 }))).toBe("Korisna svjetlost oko 12,7 mol/m² dnevno, sunca 10 h.");
+    expect(et0Line([day({ et0Mm: 3.2 }), day({ et0Mm: 4 }), day({ et0Mm: null })])).toBe("Isparavanje (ET0) danas 3,2 mm, u narednih 16 dana ukupno 4 mm.");
+    expect(et0Line([day({})])).toBeNull();
+    expect(soilLine({ date: "x", t0C: 4.2, t6C: null, moisture: 0.31 })).toBe("Tlo: površina 4,2 °C, vlaga 0,31 m³/m³.");
+    expect(soilLine({ date: "x", t0C: null, t6C: null, moisture: null })).toBeNull();
+  });
+  it("no em dash", () => {
+    expect(FORECAST_LABEL).toBe("model, ne mjerenje na parceli");
+    for (const s of [frostNightLine(night), ensembleNote(51), FORECAST_LABEL]) expect(s).not.toContain("—");
+  });
+});
