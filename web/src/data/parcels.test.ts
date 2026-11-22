@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import type { KeyValue } from "../agent/history";
+import { LEGACY_KEY, MAX_PARCELS, PARCELS_KEY, parcelStore } from "./parcels";
+
+const mem = () => {
+  const m = new Map<string, string>();
+  const s: KeyValue = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
+  return { m, s };
+};
+const make = (s: KeyValue | null) => {
+  let n = 0;
+  return parcelStore(s, () => new Date("2026-11-22T10:00:00Z"), () => `u${++n}`);
+};
+const P = (lon: number, extra = {}) => ({ cropId: "vinova_loza", slug: "podgorica", lon, lat: 42.44, ...extra });
+
+describe("parcelStore", () => {
+  it("migrates the legacy record once", () => {
+    const { m, s } = mem();
+    m.set(LEGACY_KEY, JSON.stringify({ cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.44 }));
+    const list = make(s).list();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ id: "u1", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.44 });
+    expect(list[0].name).toBeUndefined();
+    expect(m.has(LEGACY_KEY)).toBe(true);
+    expect(make(s).list()).toHaveLength(1);
+  });
+
+  it("keeps several parcels and the active one", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!, b = st.save(P(19.2))!;
+    expect(st.list().map((p) => p.id)).toEqual([a.id, b.id]);
+    st.setActive(a.id);
+    expect(st.active()!.id).toBe(a.id);
+    st.remove(a.id);
+    expect(st.active()!.id).toBe(b.id);
+  });
+
+  it("save with an existing id updates in place, name trimmed and cut to 60", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    const u = st.save({ ...P(19.1), id: a.id, name: `  ${"x".repeat(80)}  ` })!;
+    expect(u.id).toBe(a.id);
+    expect(u.name).toBe("x".repeat(60));
+    expect(st.list()).toHaveLength(1);
+  });
+
+  it("refuses past MAX_PARCELS", () => {
+    const st = make(mem().s);
+    for (let i = 0; i < MAX_PARCELS; i++) expect(st.save(P(19 + i / 1000))).not.toBeNull();
+    expect(st.save(P(25))).toBeNull();
+  });
+
+  it("survives corrupt storage", () => {
+    const { m, s } = mem();
+    m.set(PARCELS_KEY, "{oops");
+    expect(make(s).list()).toEqual([]);
+    const ok = { id: "a", cropId: "c", slug: "s", lon: 1, lat: 2, createdAt: "t" };
+    m.set(PARCELS_KEY, JSON.stringify([ok, { ...ok, id: "b", lon: null }, { ...ok, id: "c", cropId: undefined }]));
+    expect(make(s).list().map((p) => p.id)).toEqual(["a"]);
+    const none = make(null);
+    expect(none.list()).toEqual([]);
+    expect(none.save(P(19))).toBeNull();
+    expect(none.active()).toBeNull();
+  });
+
+  it("returns null when storage is full", () => {
+    const { s } = mem();
+    s.setItem = () => { throw new Error("quota"); };
+    expect(make(s).save(P(19))).toBeNull();
+  });
+
+  it("export then import round-trips", () => {
+    const st = make(mem().s);
+    st.save(P(19.1)); st.save(P(19.2));
+    const out = JSON.parse(st.exportJson());
+    expect(out).toMatchObject({ schema: 1, exportedAt: "2026-11-22T10:00:00.000Z" });
+    expect(out.parcels).toHaveLength(2);
+    expect(make(mem().s).importJson(st.exportJson())).toEqual({ added: 2, updated: 0 });
+  });
+
+  it("import merges by id, never deletes", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!, b = st.save(P(19.2))!;
+    const file = JSON.stringify({ schema: 1, exportedAt: "x", parcels: [{ ...b, name: "Nova" }, { ...a, id: "c", lon: 19.3 }] });
+    expect(st.importJson(file)).toEqual({ added: 1, updated: 1 });
+    expect(st.list()).toHaveLength(3);
+    expect(st.get(a.id)).not.toBeNull();
+    expect(st.get(b.id)!.name).toBe("Nova");
+  });
+
+  it("import rejects bad files unchanged", () => {
+    const { m, s } = mem();
+    const st = make(s);
+    st.save(P(19.1));
+    const before = JSON.stringify([...m]);
+    expect(st.importJson("not json")).toEqual({ error: "format" });
+    expect(st.importJson(JSON.stringify({ schema: 2, parcels: [] }))).toEqual({ error: "schema" });
+    expect(st.importJson("x".repeat(1_000_001))).toEqual({ error: "size" });
+    expect(JSON.stringify([...m])).toBe(before);
+  });
+
+  it("find matches crop and coordinates", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    expect(st.find("vinova_loza", 19.1, 42.44)!.id).toBe(a.id);
+    expect(st.find("maslina", 19.1, 42.44)).toBeNull();
+  });
+});

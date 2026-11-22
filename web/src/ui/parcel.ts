@@ -2,34 +2,19 @@
 // (Open-Meteo forecast) and the vegetation history of the marked point (Sentinel-2 NDVI). The parcel can be remembered in
 // this browser only (localStorage); nothing goes to our server.
 import { parcelAlerts } from "../analysis/frost";
+import { browserStorage } from "../agent/history";
+import { parcelStore, type SavedParcel } from "../data/parcels";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
 import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, NDVI_WAIT, ndviLines, ndviServiceLine, STALE_PARCEL } from "../explain/parcel";
 import type { Outlook } from "../map/api";
 import { h } from "./dom";
 import "./parcel.css";
 
-export interface SavedParcel { cropId: string; slug: string; lon: number; lat: number }
+export type { SavedParcel };
 
-const KEY = "gs:parcela";
+const parcels = () => parcelStore(browserStorage());
 
-export function loadSavedParcel(): SavedParcel | null {
-  try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as SavedParcel | null;
-    return p && typeof p.cropId === "string" && typeof p.slug === "string" && Number.isFinite(p.lon) && Number.isFinite(p.lat) ? p : null;
-  } catch {
-    return null;
-  }
-}
-
-function store(p: SavedParcel | null): boolean {
-  try {
-    if (p) localStorage.setItem(KEY, JSON.stringify(p));
-    else localStorage.removeItem(KEY);
-    return true;
-  } catch {
-    return false; // private window or blocked storage
-  }
-}
+export const loadSavedParcel = (): SavedParcel | null => parcels().active();
 
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (tag: string, attrs: Record<string, string | number>) => {
@@ -81,7 +66,8 @@ export function staleParcelBlock(text = STALE_PARCEL): HTMLElement {
   const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const forget = h("button", { class: "btn ghost pc-save", attrs: { type: "button" }, text: "Zaboravi parcelu" });
   forget.addEventListener("click", () => {
-    if (!store(null)) { note.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci)."; return; }
+    const a = parcels().active();
+    if (a && !parcels().remove(a.id)) { note.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci)."; return; }
     forget.remove();
     note.textContent = "Parcela je zaboravljena u ovom pregledaču.";
   });
@@ -125,7 +111,7 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   });
 
   // remember in this browser
-  const saved = () => { const s = loadSavedParcel(); return !!s && s.lon === i.lon && s.lat === i.lat && s.cropId === i.cropId; };
+  const saved = () => parcels().find(i.cropId, i.lon, i.lat);
   const save = h("button", { class: "btn ghost pc-save", attrs: { type: "button" } });
   const saveNote = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const paint = () => {
@@ -135,7 +121,9 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
       : "Pamti se samo u ovom pregledaču, ništa se ne šalje na naš server.";
   };
   save.addEventListener("click", () => {
-    if (!store(saved() ? null : { cropId: i.cropId, slug: i.slug, lon: i.lon, lat: i.lat })) {
+    const st = parcels(), cur = saved();
+    const made = cur ? null : st.save({ cropId: i.cropId, slug: i.slug, lon: i.lon, lat: i.lat });
+    if (cur ? !st.remove(cur.id) : !made || !st.setActive(made.id)) {
       saveNote.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci).";
       return;
     }
