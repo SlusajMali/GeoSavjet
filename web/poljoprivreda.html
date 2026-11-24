@@ -100,6 +100,33 @@
     </div>
   </section>
 
+  <!-- 5. Moja parcela: a parcel saved in this browser (steps filled by ui/mojaparcela.ts) -->
+  <section class="st mp" id="parcela" aria-labelledby="h-parcela" hidden>
+    <canvas class="mp-sky" aria-hidden="true"></canvas>
+    <div class="mp-head">
+      <div>
+        <h2 id="h-parcela" tabindex="-1">Moja parcela</h2>
+        <p class="mp-line" id="mp-line"></p>
+      </div>
+      <p class="mp-acts"><button class="mp-link" type="button" id="mp-switch" aria-expanded="false" aria-controls="mp-parcele">Promijeni parcelu</button></p>
+    </div>
+    <div class="mp-glass mp-parcele" id="mp-parcele" hidden></div>
+    <nav class="mp-nav" aria-label="Dijelovi Moje parcele">
+      <a href="#mp-danas" data-go aria-current="true">Danas</a>
+      <a href="#mp-7dana" data-go><span class="mp-long">Narednih </span>7 dana</a>
+      <a href="#mp-sezona" data-go>Sezona</a>
+      <p class="mp-date" id="mp-date"></p>
+    </nav>
+    <p class="mp-blocked" id="mp-blocked" role="alert" hidden>Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.</p>
+    <section class="mp-step" id="mp-danas" aria-labelledby="h-mp-danas"></section>
+    <section class="mp-step" id="mp-7dana" aria-labelledby="h-mp-7dana"></section>
+    <section class="mp-step mp-sezona" id="mp-sezona" aria-labelledby="h-mp-sezona">
+      <h3 class="mp-h" id="h-mp-sezona">Sezona</h3>
+      <p>Uskoro: zelenilo parcele sa satelita, toplotni dani i dnevnik radova.</p>
+    </section>
+    <p class="mp-foot" id="mp-foot"></p>
+  </section>
+
   <!-- shared footer after the last step: inside #page, so it turns inert with the rest of the page under the cloud curtain -->
   <footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/racun.html?s=poljoprivreda">Način računanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
 </main>

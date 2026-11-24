@@ -75,8 +75,8 @@ export function staleParcelBlock(text = STALE_PARCEL): HTMLElement {
     h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }), h("p", { text }), forget, note);
 }
 
-/** signal: aborted when the card closes or another card opens, so the ~48 satellite reads stop */
-export interface ParcelInput { cropId: string; slug: string; lon: number; lat: number; weather: Promise<Outlook | null>; signal?: AbortSignal }
+/** signal: aborted when the card closes or another card opens, so the ~48 satellite reads stop; onOpen opens the saved parcel in Moja parcela */
+export interface ParcelInput { cropId: string; slug: string; lon: number; lat: number; weather: Promise<Outlook | null>; signal?: AbortSignal; onOpen?: (id: string) => void }
 
 export function parcelBlock(i: ParcelInput): HTMLElement {
   const now = new Date();
@@ -114,7 +114,10 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   const saved = () => parcels().find(i.cropId, i.lon, i.lat);
   const save = h("button", { class: "btn ghost pc-save", attrs: { type: "button" } });
   const saveNote = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
+  const openBtn = h("button", { class: "pc-open", attrs: { type: "button" }, text: "Otvori Moju parcelu" });
+  openBtn.addEventListener("click", () => { const p = saved(); if (p) i.onOpen?.(p.id); });
   const paint = () => {
+    openBtn.hidden = !i.onOpen || !saved();
     save.textContent = saved() ? "Zaboravi parcelu" : "Zapamti parcelu";
     saveNote.textContent = saved()
       ? "Parcela je zapamćena samo u ovom pregledaču. Kad se vratite, otvara se odmah s novim snimcima i prognozom."
@@ -137,6 +140,6 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), chip("est", ALERT_SOURCE), alertBody,
     h("p", { class: "fine" }, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
     h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), chip("real", NDVI_SOURCE), ndviBody,
-    save, saveNote,
+    save, saveNote, openBtn,
   );
 }

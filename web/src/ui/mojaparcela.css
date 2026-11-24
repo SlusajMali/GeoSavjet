@@ -1,0 +1,71 @@
+/* Moja parcela: opaque night section, soft mesh tints, a still star canvas, glass panels (owner's 2026-11-24 decision, this section only). */
+.st.mp{
+  --mp-gut:clamp(20px,5vw,72px);
+  --mp-glass:rgba(12,30,43,.65); --mp-edge:rgba(207,230,245,.2); --mp-rule:rgba(207,230,245,.15);
+  display:block;overflow:clip;padding:calc(var(--band-h) + 56px) var(--mp-gut) 56px;
+  background:
+    linear-gradient(160deg,rgba(5,23,38,.9) 0%,rgba(5,23,38,0) 45%),
+    linear-gradient(200deg,rgba(4,26,34,0) 30%,rgba(4,26,34,.8) 70%,rgba(4,26,34,0) 100%),
+    linear-gradient(20deg,rgba(6,35,28,.7) 0%,rgba(6,35,28,0) 40%),
+    #02070A;
+}
+.mp-sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.mp > :not(.mp-sky){max-width:1296px;margin-left:auto;margin-right:auto}
+
+.mp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}
+.st.mp h2{font-size:52px;font-weight:600;line-height:1.1}
+.mp-line{margin-top:10px;font-size:20px;color:var(--blue);overflow-wrap:anywhere}
+.mp-acts{padding-bottom:4px}
+.mp-link{color:var(--blue);font-size:15px;text-underline-offset:3px}
+.mp-link:hover{text-decoration:underline}
+
+.mp-nav{position:sticky;top:var(--band-h);z-index:3;display:flex;align-items:center;gap:8px 40px;flex-wrap:wrap;margin-top:32px;padding-top:12px;transition:background-color .2s ease-out;border-bottom:1px solid var(--mp-rule)}
+.mp-nav a{padding:6px 0 12px;font-size:18px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease-out}
+.mp-nav a[aria-current]{font-weight:700;color:var(--ink);border-bottom-color:var(--melon)}
+.mp-nav.stuck{background:rgba(2,7,10,.94)}
+@media (hover:hover){.mp-nav a:hover{color:var(--ink)}}
+.mp-date{margin-left:auto;padding-bottom:6px;font-size:14px;color:var(--muted)}
+
+.mp-blocked{margin-top:40px;max-width:60ch;font-size:18px}
+.mp-glass{background:var(--mp-glass);border:1px solid var(--mp-edge);border-radius:4px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:40px 44px}
+.mp-step{display:grid;grid-template-columns:minmax(0,700fr) minmax(0,564fr);gap:32px;margin-top:56px;scroll-margin-top:calc(var(--band-h) + 72px)}
+.mp-step + .mp-step{margin-top:96px}
+#mp-danas > .mp-panel{min-height:768px}
+#mp-7dana > .mp-panel{min-height:688px}
+.mp-state{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.mp-h{font-size:22px;font-weight:700;color:var(--melon)}
+.mp-fine{font-size:15px;line-height:1.5;color:var(--muted)}
+.mp-sezona{display:block}
+.mp-sezona p{margin-top:12px;font-size:17px;max-width:60ch}
+
+.mp-parcele{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+.mp-sub{font-size:22px;font-weight:700}
+.mp-rows{list-style:none;display:flex;flex-direction:column;gap:2px}
+.mp-row{display:flex;align-items:center;gap:16px;padding:16px 18px;background:rgba(232,238,243,.05)}
+.mp-row-pick{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.mp-row-pick[aria-current]{font-weight:700}
+.mp-row.off .mp-row-pick{color:var(--muted);cursor:default}
+@media (hover:hover){.mp-row:not(.off) .mp-row-pick:not([aria-current]):hover{color:var(--blue)}}
+.mp-acts2{display:flex;flex-wrap:wrap;gap:8px 28px}
+
+.mp-foot{margin-top:96px;font-size:13px;line-height:1.5;color:var(--muted)}
+.mp-foot a{color:var(--blue)}
+
+@media (max-width:700px){
+  .st.mp{--mp-gut:16px;padding-top:calc(var(--band-h) + 28px)}
+  .st.mp h2{font-size:34px}
+  .mp-line{font-size:16px;margin-top:6px}
+  .mp-head{align-items:flex-start;flex-direction:column;gap:8px}
+  .mp-nav{gap:8px 28px;margin-top:20px}
+  .mp-nav a{font-size:16px}
+  .mp-long,.mp-date{display:none}
+  .mp-glass{padding:24px 20px}
+  .mp-step{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}
+  .mp-step + .mp-step{margin-top:40px}
+  #mp-danas > .mp-panel,#mp-7dana > .mp-panel{min-height:0}
+  .mp-row{flex-wrap:wrap;gap:8px}
+  .mp-foot{margin-top:48px}
+}
+
+/* entry on the parcel result card (ui/parcel.ts) */
+.pc .pc-open{margin-top:10px;color:var(--blue);font-size:15px;text-decoration:underline;text-underline-offset:3px}

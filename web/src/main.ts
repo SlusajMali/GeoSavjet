@@ -15,6 +15,9 @@ import { initMunicipalityPicker } from "./ui/municipality";
 import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
 import { loadSavedParcel } from "./ui/parcel";
 import { createResultView, type Mode } from "./ui/result";
+import { mountMojaParcela } from "./ui/mojaparcela";
+import { browserStorage, type KeyValue } from "./agent/history";
+import { parcelStore } from "./data/parcels";
 
 // the band slides down first, then the first section opens under it (same as the landing choice screen)
 const shell = initShell({ active: "poljoprivreda", locked: false });
@@ -23,7 +26,7 @@ document.getElementById("page")?.classList.add("opening");
 initGeo();
 
 const params = new URLSearchParams(location.search);
-// dev hooks for screenshots: ?kultura=vinova_loza&opstina=podgorica&korak=izbor|rezultat|nema|parcela|popup|geo|oblaci&napredak=2
+// dev hooks for screenshots: ?kultura=vinova_loza&opstina=podgorica&korak=izbor|rezultat|nema|parcela|popup|geo|oblaci&napredak=2, ?korak=mojaparcela
 const step = params.get("korak");
 
 const choice: { cropId: string | null; slug: string | null; mode: Mode } = { cropId: null, slug: null, mode: "areas" };
@@ -36,7 +39,7 @@ function go(id: string, immediate = false) {
   el.hidden = false;
   if (step && immediate) {
     // screenshot hook: headless captures start at the top of the page, so the steps above are taken out of the flow
-    for (const s of ["kultura", "opstina", "izbor", "rezultat"]) { if (s === id) break; section(s).hidden = true; }
+    for (const s of ["kultura", "opstina", "izbor", "rezultat", "parcela"]) { if (s === id) break; section(s).hidden = true; }
     window.scrollTo(0, 0);
   } else if (immediate) {
     if (shell.lenis) shell.lenis.scrollTo(el, { immediate: true, force: true });
@@ -90,6 +93,17 @@ async function boot() {
   result = createResultView({
     source, index, boundaries, advisory,
     onChangeMunicipality: (slug) => { picker.select(slug); pickMunicipality(slug, true); void search(choice.mode); },
+    onOpenParcel: (id) => mp.open(id),
+  });
+
+  // "Moja parcela". The ?korak=mojaparcela hook keeps its demo parcel in memory, nothing is written to the visitor's storage.
+  const memory = new Map<string, string>();
+  const memoryKv: KeyValue = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => void memory.set(k, v), removeItem: (k) => void memory.delete(k) };
+  const known = (p: { cropId: string; slug: string }) => index.crops.some((c) => c.id === p.cropId) && index.municipalities.some((m) => m.slug === p.slug);
+  const mp = mountMojaParcela(section("parcela"), {
+    store: parcelStore(step === "mojaparcela" ? memoryKv : browserStorage()),
+    cropLabel, muniName: (slug) => picker.name(slug), known, shell,
+    go: (id) => go(id, step === "mojaparcela"),
   });
 
   // GEO (corner launcher on every page) sees the result the visitor is looking at, once there is one
@@ -99,6 +113,7 @@ async function boot() {
     choice.cropId = id;
     selectCropTile(grid, id);
     hide("izbor", "rezultat");
+    mp.close(); // hides #parcela and drops its pending forecast
     result.closeCard(); // also stops the open card's satellite reads
     $("#op-crop").textContent = `Kultura: ${cropLabel(id)}`;
     paintRegion();
@@ -110,6 +125,7 @@ async function boot() {
   function pickMunicipality(slug: string, immediate = false) {
     choice.slug = slug;
     hide("rezultat");
+    mp.close();
     result.closeCard();
     paintRegion();
     $("#iz-sel").textContent = `${cropLabel(choice.cropId!)}, ${picker.name(slug)}`;
@@ -191,18 +207,15 @@ async function boot() {
 
   // "Moja parcela": a parcel remembered in this browser (localStorage) opens straight from the first step
   const saved = loadSavedParcel();
-  if (saved && index.crops.some((c) => c.id === saved.cropId) && index.municipalities.some((m) => m.slug === saved.slug)) {
+  if (saved && known(saved)) {
     const back = h("button", { class: "btn ghost", attrs: { type: "button" }, text: `Moja parcela: ${cropLabel(saved.cropId)}, ${picker.name(saved.slug)}` });
-    back.addEventListener("click", async () => {
-      pickCrop(saved.cropId, true);
-      picker.select(saved.slug);
-      pickMunicipality(saved.slug, true);
-      await search("parcel");
-      if (section("rezultat").hidden) return;
-      await wait(900); // let the arrival flight land first
-      result.openParcel(saved.lon, saved.lat);
-    });
+    back.addEventListener("click", () => mp.open(saved.id));
     $("#kultura .lead").after(h("p", { class: "pc-back" }, back));
+  }
+
+  if (step === "mojaparcela") {
+    const demo = parcelStore(memoryKv).save({ name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40 });
+    if (demo) mp.open(demo.id);
   }
 
   // arriving from the landing page with ?kultura=<id> starts at the municipality step
