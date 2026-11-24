@@ -52,17 +52,17 @@ describe("runBalance", () => {
 describe("irrigationAdvice", () => {
   it("crossing on day 3", () => {
     // 11 archive days + today + 3 = 15 dry days x 5 mm = 75 > RAW 70; day before = 70, not above
-    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 3, amountMm: 75, skippedDays: 0 });
+    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19), TEST)).toMatchObject({ kind: "soon", inDays: 3, amountMm: 75, skippedDays: 0 });
   });
   it("today already past RAW", () => {
-    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST)).toEqual({ kind: "now", amountMm: 100, skippedDays: 0 });
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST)).toMatchObject({ kind: "now", amountMm: 100, skippedDays: 0 });
   });
   it("no crossing in a wet week", () => {
-    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19, 6), TEST)).toEqual({ kind: "none", skippedDays: 0 });
+    expect(irrigationAdvice("x", "2026-06-12", season(1, 11), fc(12, 19, 6), TEST)).toMatchObject({ kind: "none", skippedDays: 0 });
   });
   it("forecast wins on overlap and null ET0 days are dropped", () => {
     const s = [...season(1, 11), { date: "2026-06-12", minC: 0, maxC: 0, rainMm: 0, et0Mm: null }];
-    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 3, amountMm: 75, skippedDays: 0 });
+    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toMatchObject({ kind: "soon", inDays: 3, amountMm: 75, skippedDays: 0 });
   });
   it("a forecast day with null rain does not overwrite the archive day", () => {
     const f = fc(12, 19);
@@ -70,12 +70,12 @@ describe("irrigationAdvice", () => {
     s[s.length - 1].rainMm = 60; // archive: a wet 12 June resets Dr
     f[0] = { ...f[0], rainMm: null };
     // without the overwrite: Dr 0 on 12 June, then 5 mm a day, 35 mm on 19 June: no crossing
-    expect(irrigationAdvice("x", "2026-06-12", s, f, TEST)).toEqual({ kind: "none", skippedDays: 0 });
+    expect(irrigationAdvice("x", "2026-06-12", s, f, TEST)).toMatchObject({ kind: "none", skippedDays: 0 });
   });
   it("a mid-series gap is skipped and counted, Dr carries over it", () => {
     const s = season(1, 11).filter((d) => d.date !== "2026-06-05" && d.date !== "2026-06-06");
     // 9 usable dry June days before today, so 50 mm on 12 June, 70 on 16 June (not above RAW), 75 on 17 June
-    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toEqual({ kind: "soon", inDays: 5, amountMm: 75, skippedDays: 2 });
+    expect(irrigationAdvice("x", "2026-06-12", s, fc(12, 19), TEST)).toMatchObject({ kind: "soon", inDays: 5, amountMm: 75, skippedDays: 2 });
   });
   it("unknown when the archive is missing, starts late or has too many holes", () => {
     expect(irrigationAdvice("x", "2026-06-12", [], fc(12, 19), TEST)).toMatchObject({ kind: "unknown" });
@@ -95,13 +95,13 @@ describe("irrigationAdvice", () => {
   });
   it("watering today resets the now crossing (FAO-56 eq. 85 I term)", () => {
     // Dr 105 mm after today's ETc; 100 mm applied leaves 5, then 5 mm a day, 40 mm at most
-    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-20", mm: 100 }])).toEqual({ kind: "none", skippedDays: 0 });
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-20", mm: 100 }])).toMatchObject({ kind: "none", skippedDays: 0 });
   });
   it("today with null ET0 still counts the tap", () => {
     const f = fc(20, 27);
     f[0] = { ...f[0], et0Mm: null };
     // today has no row, so the 20 June tap carries to the next usable row, 21 June: Dr 100 + 5 - 100 = 5, then 5 mm a day
-    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST, [{ date: "2026-06-20", mm: 100 }])).toEqual({ kind: "none", skippedDays: 1 });
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST, [{ date: "2026-06-20", mm: 100 }])).toMatchObject({ kind: "none", skippedDays: 1 });
     expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST)).toMatchObject({ kind: "soon", inDays: 1 });
   });
   it("irrigation on another date is applied on that date only", () => {
@@ -120,5 +120,11 @@ describe("kcOn", () => {
     expect(kcOn("2026-05-31", w)).toBeCloseTo((w.kcIni + w.kcMid) / 2); // day 60 = 30 ini + 30 of 60 dev
     expect(kcOn("2026-07-15", w)).toBeCloseTo(w.kcMid); // day 105
     expect(kcOn("2026-12-01", w)).toBeCloseTo(w.kcEnd);
+  });
+  it("soilWaterShare is 1 - Dr/TAW today and rises after a logged irrigation", () => {
+    const dry = irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST) as { soilWaterShare: number };
+    const wet = irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-20", mm: 40 }]) as { soilWaterShare: number };
+    expect(dry.soilWaterShare).toBe(0.29); // Dr 100 of TAW 140
+    expect(wet.soilWaterShare).toBe(0.57); // Dr 60 of TAW 140
   });
 });

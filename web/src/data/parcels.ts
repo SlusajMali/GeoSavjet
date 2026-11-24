@@ -120,6 +120,15 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     return write(all.map((p) => (p.id === id ? { ...p, irrigations } : p)));
   }
 
+  /** Undo of one tap: subtracts mm from the day's total, a total at or below 0 drops the day. False on unknown id or day, or blocked storage. */
+  function removeIrrigation(id: string, date: string, mm: number): boolean {
+    const all = list(), prev = all.find((p) => p.id === id);
+    const left = (prev?.irrigations ?? []).find((e) => e.date === date);
+    if (!prev || !left) return false;
+    const irrigations = (prev.irrigations ?? []).flatMap((e) => (e.date !== date ? [e] : e.mm - Math.round(mm) > 0 ? [{ date, mm: e.mm - Math.round(mm) }] : []));
+    return write(all.map((p) => (p.id === id ? { ...p, irrigations } : p)));
+  }
+
   const find = (cropId: string, lon: number, lat: number) =>
     list().find((p) => p.cropId === cropId && p.lon === lon && p.lat === lat) ?? null;
 
@@ -146,5 +155,5 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     return write(all) ? { added, updated } : { error: "storage" };
   }
 
-  return { list, get, active, setActive, save, remove, addIrrigation, find, exportJson, importJson };
+  return { list, get, active, setActive, save, remove, addIrrigation, removeIrrigation, find, exportJson, importJson };
 }
