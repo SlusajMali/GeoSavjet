@@ -35,7 +35,7 @@ describe("agro-params", () => {
   it("lists exactly the unverified plain constants, each marked as pending agronomist", () => {
     const unverified = Object.entries(PARAM_SOURCES).filter(([, s]) => !s.verified);
     expect(unverified.map(([k]) => k).sort()).toEqual(
-      ["DISEASE_MONTHS", "DRY_AIR_VPD_KPA", "ENSEMBLE_FROST_C", "GDD_BASE_C", "GDD_VINE_TMAX_CAP_C", "IRRIGATION_SEASON", "PAR", "WET_BREAK_JOIN_H", "WET_RH"],
+      ["DISEASE_MONTHS", "DRY_AIR_VPD_KPA", "ENSEMBLE_FROST_C", "FROST_NIGHT_SHARE", "GDD_BASE_C", "GDD_VINE_TMAX_CAP_C", "IRRIGATION_SEASON", "PAR", "WET_BREAK_JOIN_H", "WET_RH"],
     );
     for (const [, s] of unverified) expect(s.source).toContain("privremeno, čeka potvrdu agronoma");
   });

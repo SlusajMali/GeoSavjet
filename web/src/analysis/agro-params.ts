@@ -67,6 +67,7 @@ export const PARAM_SOURCES: Record<string, { source: string; verified: boolean }
     source: "FAO 2005 Frost protection (Snyder, de Melo-Abreu) as cited by spec 2026-11-20, original not read; privremeno, čeka potvrdu agronoma",
     verified: false,
   },
+  FROST_NIGHT_SHARE: { source: "Project cut-offs (owner's lead, 2026-11-24), no published source; privremeno, čeka potvrdu agronoma", verified: false },
   DRY_AIR_VPD_KPA: { source: "Project threshold from spec 2026-11-20, no published source; privremeno, čeka potvrdu agronoma", verified: false },
   WET_RH: {
     source:
@@ -113,6 +114,8 @@ export const PAR_MOL_PER_MJ = 4.57;
 
 export const ENSEMBLE_FROST_C = 2; // ensemble member counts as frost risk when its 2 m minimum is <= +2 C
 export const DRY_AIR_VPD_KPA = 3;
+/** Share of ensemble members with a frost night: from `umjereno` the night is UMJERENO, from `visoko` VISOKO, below NISKO. */
+export const FROST_NIGHT_SHARE = { umjereno: 0.2, visoko: 0.5 };
 
 export const WET_RH = 90;
 export const WET_BREAK_JOIN_H = 8; // a dry break of 8 h or less joins events
