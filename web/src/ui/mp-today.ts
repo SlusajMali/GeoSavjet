@@ -1,0 +1,181 @@
+// Moja parcela step 1 "Danas": template text for today (items, water bar, Zalio sam) and the parcel point on the satellite map.
+// Text comes from explain/parcelday, numbers from analysis/parcelday; this file only renders and keeps the Zalio sam state.
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { basemapStyle, MAP_TEXT } from "../map/basemap";
+import { todayInPodgorica } from "../map/parcel-feed";
+import { dayMore, dayVerdict, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
+import type { StepContext } from "./mojaparcela";
+import { h, prefersReducedMotion } from "./dom";
+
+export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
+export type ZalioAction = { type: "inc" | "dec" } | { type: "tapped"; ok: boolean } | { type: "undo" } | { type: "expire" };
+
+const STEP = 5, MIN = 5, MAX = 100, UNDO_MS = 5000, DAY_CAP = 200;
+
+/** Stepper and tap state. While "done" the stepper and a second tap do nothing, until undo or the 5 s expiry. */
+export function zalioReduce(s: ZalioState, a: ZalioAction): ZalioState {
+  if (a.type === "undo" || a.type === "expire") return { ...s, phase: "idle", lastMm: null };
+  if (s.phase === "done") return s;
+  if (a.type === "inc") return { ...s, mm: Math.min(MAX, s.mm + STEP) };
+  if (a.type === "dec") return { ...s, mm: Math.max(MIN, s.mm - STEP) };
+  return a.type === "tapped" && a.ok ? { ...s, phase: "done", lastMm: s.mm } : s;
+}
+
+const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.";
+const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
+
+/** Per host: the parcel map (kept across rerenders of the same parcel) and the running undo timer. */
+interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; timer: number }
+const hosts = new WeakMap<HTMLElement, HostState>();
+
+/** Removes the map and stops the timers; called by the shell's close() and before a different parcel is drawn. */
+export function disposeToday(host: HTMLElement): void {
+  const st = hosts.get(host);
+  if (!st) return;
+  clearTimeout(st.timer);
+  st.io.disconnect();
+  st.map?.remove();
+  hosts.delete(host);
+}
+
+function chip(text: string, short: string | null, kind: "tpl" | "real") {
+  const el = h("span", { class: `mp-chip ${kind}` });
+  if (short) el.append(h("span", { class: "mp-long", text }), short);
+  else el.textContent = text;
+  return el;
+}
+
+function itemRow(it: DayItem, share: number | null): HTMLElement {
+  const txt = h("div", { class: "mp-it-txt" },
+    h("h4", { class: "mp-it-title", text: it.title }),
+    h("p", { class: "mp-it-body", text: it.body }),
+    h("p", { class: "mp-src", text: it.source }));
+  if (share !== null) {
+    const pct = Math.round(share * 100);
+    const fill = h("span", { class: "mp-bar-fill" });
+    fill.style.transform = `scaleX(${Math.min(1, Math.max(0, share))})`;
+    txt.append(
+      h("span", { class: "mp-bar", attrs: { role: "img", "aria-label": `Voda u zoni korijena, procjena: oko ${pct} % od pune zemlje` } }, fill),
+      h("p", { class: "mp-src", text: "Voda u zoni korijena, procjena" }),
+    );
+  }
+  return h("li", { class: "mp-it" }, h("span", { class: `mp-tag ${it.tone}`, text: it.tag }), txt);
+}
+
+function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
+  const { parcel, day, store } = ctx;
+  let s: ZalioState = { mm: irrigationDefaultMm(day.irrigation), phase: "idle", lastMm: null };
+  let added = 0; // what the tap really added (a day total stops at 200), so undo removes exactly that
+  const lb = h("span", { class: "lb", text: "Zalio sam danas" });
+  const btn = h("button", { class: "btn mp-zalio-btn", attrs: { type: "button" } }, lb);
+  const value = h("span", { class: "mp-step-val", attrs: { "aria-live": "polite" }, text: `${s.mm} mm` });
+  const less = h("button", { class: "mp-step-btn", attrs: { type: "button", "aria-label": "Manje" }, text: "−" });
+  const more = h("button", { class: "mp-step-btn", attrs: { type: "button", "aria-label": "Više" }, text: "+" });
+  const fine = h("p", { class: "mp-fine mp-zalio-note", text: "Jedan dodir upisuje količinu, a vodni bilans je odmah uračunat." });
+  const msg = h("p", { class: "mp-zalio-msg", attrs: { "aria-live": "polite" } });
+  const undo = h("button", { class: "mp-link", attrs: { type: "button", hidden: "" }, text: "Poništi" });
+
+  const paint = () => {
+    value.textContent = `${s.mm} mm`;
+    less.disabled = s.phase === "done" || s.mm <= MIN;
+    more.disabled = s.phase === "done" || s.mm >= MAX;
+    btn.disabled = s.phase === "done";
+    undo.hidden = s.phase !== "done";
+  };
+  const swapLabel = (text: string) => {
+    if (prefersReducedMotion() || !lb.animate) { lb.textContent = text; return; }
+    const out = lb.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(2px)" }], { duration: 120, easing: "ease-out" });
+    out.onfinish = () => {
+      lb.textContent = text;
+      lb.animate([{ opacity: 0, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 160, easing: "cubic-bezier(.23,1,.32,1)" });
+    };
+  };
+  const st = () => hosts.get(host);
+
+  less.addEventListener("click", () => { s = zalioReduce(s, { type: "dec" }); paint(); });
+  more.addEventListener("click", () => { s = zalioReduce(s, { type: "inc" }); paint(); });
+  btn.addEventListener("click", () => {
+    if (s.phase === "done") return;
+    const before = store.get(parcel.id)?.irrigations?.find((e) => e.date === day.today)?.mm ?? 0;
+    // the date is the forecast's local day; the "not in the future" check uses Podgorica's date, never UTC
+    const ok = before < DAY_CAP && store.addIrrigation(parcel.id, day.today, s.mm, todayInPodgorica());
+    s = zalioReduce(s, { type: "tapped", ok });
+    if (!ok) { msg.textContent = before >= DAY_CAP ? `Za danas je već upisano ${DAY_CAP} mm.` : BLOCKED; paint(); return; }
+    added = Math.min(s.mm, DAY_CAP - before);
+    msg.textContent = "";
+    swapLabel(`Upisano: ${s.mm} mm`);
+    paint();
+    const h0 = st();
+    if (h0) {
+      clearTimeout(h0.timer);
+      h0.timer = window.setTimeout(() => { s = zalioReduce(s, { type: "expire" }); ctx.rerender(); }, UNDO_MS);
+    }
+  });
+  undo.addEventListener("click", () => {
+    const h0 = st();
+    if (h0) clearTimeout(h0.timer);
+    if (!store.removeIrrigation(parcel.id, day.today, added)) { msg.textContent = BLOCKED; return; }
+    s = zalioReduce(s, { type: "undo" });
+    ctx.rerender();
+  });
+  paint();
+  return h("div", { class: "mp-zalio" },
+    h("div", { class: "mp-zalio-row" }, btn, h("div", { class: "mp-stepper" }, less, value, more), fine),
+    h("p", { class: "mp-zalio-after" }, msg, undo));
+}
+
+function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
+  const box = h("div", { class: "mp-map-box" });
+  const panel = h("div", { class: "mp-glass mp-panel mp-map" },
+    h("div", { class: "mp-map-frame" }, box, chip("STVARNI PODACI · SATELITSKA PODLOGA", null, "real")),
+    h("p", { class: "mp-fine", text: "Zone zelenila na parceli dolaze kad ucrtate granice parcele (uskoro)." }));
+  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, timer: 0 };
+  const { lon, lat } = ctx.parcel;
+  st.io = new IntersectionObserver(async (entries) => {
+    if (!entries.some((e) => e.isIntersecting) || st.map) return;
+    st.io.disconnect();
+    const { Map, Marker } = await import("maplibre-gl");
+    if (hosts.get(host) !== st) return; // closed or another parcel opened while the library loaded
+    st.map = new Map({
+      container: box,
+      style: basemapStyle({ satellite: true }),
+      center: [lon, lat],
+      zoom: 15,
+      interactive: false,
+      locale: MAP_TEXT,
+      attributionControl: { compact: true },
+    });
+    const pin = h("div", { class: "mp-pin" }, h("span", { class: "mp-pin-dot" }), h("span", { class: "mp-pin-lb", text: "Vaša parcela" }));
+    new Marker({ element: pin, anchor: "left", offset: [-7, 0] }).setLngLat([lon, lat]).addTo(st.map);
+    new ResizeObserver(() => st.map?.resize()).observe(box);
+  }, { rootMargin: "200px" });
+  st.io.observe(panel);
+  return st;
+}
+
+export function renderToday(host: HTMLElement, ctx: StepContext): void {
+  const { day } = ctx;
+  let st = hosts.get(host);
+  if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
+  if (st) clearTimeout(st.timer);
+  else { st = mapPanel(host, ctx); hosts.set(host, st); }
+
+  const irr = day.irrigation;
+  const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
+  const items = todayItems(day).map((it) => itemRow(it, it.title === "Navodnjavanje" ? share : null));
+  const more = h("details", { class: "mp-more" },
+    h("summary", { class: "mp-link", text: "Više: šta izvještaj ne vidi i odakle su podaci" }),
+    ...dayMore(day).map((line) => h("p", { class: "mp-fine", text: line })));
+
+  const panel = h("div", { class: "mp-glass mp-panel mp-today" },
+    h("div", { class: "mp-panel-head" },
+      h("h3", { class: "mp-h", attrs: { id: "h-mp-danas" }, text: "Danas" }),
+      chip("ŠABLONSKI TEKST · ", "PROCJENA", "tpl")),
+    h("p", { class: "mp-verdict", text: dayVerdict(day) }),
+    h("ul", { class: "mp-items" }, ...items));
+  if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
+  panel.append(more);
+
+  host.removeAttribute("aria-busy");
+  host.replaceChildren(panel, st.mapPanel);
+}

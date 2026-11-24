@@ -7,6 +7,7 @@ import { parcelDay, type ParcelDay } from "../analysis/parcelday";
 import { loadParcelFeed, todayInPodgorica, type ParcelFeed } from "../map/parcel-feed";
 import { ADVISOR_NOTE } from "../explain/warnings";
 import { drawStars } from "./mp-stars";
+import { disposeToday, renderToday } from "./mp-today";
 import { h } from "./dom";
 import "./mojaparcela.css";
 
@@ -106,9 +107,12 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   function rerender() {
     const parcel = current ? store.get(current) : null;
     if (!parcel || !cached) return;
-    if (!parcelDay(cached, parcel.cropId, parcel.irrigations ?? [])) { paintState("error"); return; }
-    // the Danas and week renderers take a StepContext (Tasks 4 and 5); until they land each host holds its heading only
-    hosts.forEach((host, i) => { host.removeAttribute("aria-busy"); host.replaceChildren(h("div", { class: "mp-glass mp-state" }, heading(i))); });
+    const day = parcelDay(cached, parcel.cropId, parcel.irrigations ?? []);
+    if (!day) { paintState("error"); return; }
+    renderToday(hosts[0], { parcel, day, feed: cached, store, rerender });
+    // the week renderer takes a StepContext (Task 5); until it lands its host holds the heading only
+    hosts[1].removeAttribute("aria-busy");
+    hosts[1].replaceChildren(h("div", { class: "mp-glass mp-state" }, heading(1)));
   }
 
   async function load() {
@@ -218,6 +222,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     blocked.hidden = ok;
     root.querySelectorAll<HTMLElement>(".mp-step").forEach((step) => { step.hidden = !ok; });
     if (!ok || !parcel) { current = null; line.textContent = ""; date.textContent = ""; return; }
+    if (id !== current) disposeToday(hosts[0]);
     current = id;
     cached = null;
     line.textContent = headLine(parcel);
@@ -230,6 +235,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   function close() {
     current = null; // a feed still on its way is dropped by load()
     cached = null;
+    disposeToday(hosts[0]);
     setSwitcher(false);
     removeEventListener("scroll", markActive);
     root.hidden = true;
