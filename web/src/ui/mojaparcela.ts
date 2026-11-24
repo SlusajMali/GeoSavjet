@@ -58,13 +58,13 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     h("a", { text: "Weather data by Open-Meteo.com", attrs: { href: "https://open-meteo.com/", target: "_blank", rel: "noopener" } }), " (",
     h("a", { text: "CC BY 4.0", attrs: { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" } }), "), ECMWF IFS ensemble.");
 
-  // ---- stars: redrawn when the section's size settles (the steps grow once the forecast is in)
-  let skyTimer = 0, skyW = 0, skyH = 0;
-  new ResizeObserver(([e]) => {
-    const { width, height } = e.contentRect;
-    if (root.hidden || (width === skyW && height === skyH)) return;
+  // ---- stars: drawn on open, redrawn only when the width changes
+  let skyTimer = 0, skyW = 0;
+  new ResizeObserver(() => {
+    const width = root.getBoundingClientRect().width;
+    if (root.hidden || width === skyW) return;
     clearTimeout(skyTimer);
-    skyTimer = window.setTimeout(() => { skyW = width; skyH = height; drawStars(sky); }, 200);
+    skyTimer = window.setTimeout(() => { skyW = width; drawStars(sky); }, 200);
   }).observe(root);
 
   // ---- step nav: smooth scroll under the band and the sticky nav, active link follows the scroll
@@ -114,7 +114,13 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     const parcel = current ? store.get(current) : null;
     if (!parcel) return;
     paintState("loading");
-    const feed = await only((deps.feed ?? loadParcelFeed)(parcel));
+    let feed: ParcelFeed | typeof STALE;
+    try {
+      feed = await only((deps.feed ?? loadParcelFeed)(parcel));
+    } catch {
+      if (current === parcel.id) paintState("error"); // loadParcelFeed never throws, an injected feed might
+      return;
+    }
     if (feed === STALE || current !== parcel.id) return;
     cached = feed;
     date.textContent = longDate(feed.today);
@@ -123,7 +129,6 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   }
 
   // ---- header line and switcher
-  const parcelTitle = (p: SavedParcel) => p.name || `${cropLabel(p.cropId)}, ${muniName(p.slug)}`;
   const headLine = (p: SavedParcel) =>
     p.name ? `${p.name} · ${cropLabel(p.cropId).toLowerCase()}, ${muniName(p.slug)}` : `${cropLabel(p.cropId)}, ${muniName(p.slug)} · tačka na karti`;
 
@@ -157,7 +162,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     const rows = store.list().map((p) => {
       const ok = known(p);
       const isOpen = p.id === current;
-      const label = `${parcelTitle(p)} · ${cropLabel(p.cropId).toLowerCase()}, ${muniName(p.slug)} · tačka na karti${isOpen ? " (otvorena)" : ""}${ok ? "" : " · kultura ili opština više ne postoji"}`;
+      const label = `${p.name ? `${p.name} · ` : ""}${cropLabel(p.cropId).toLowerCase()}, ${muniName(p.slug)} · tačka na karti${isOpen ? " (otvorena)" : ""}${ok ? "" : " · kultura ili opština više ne postoji"}`;
       const pick = h("button", { class: "mp-row-pick", attrs: { type: "button" }, text: label });
       if (!ok) pick.disabled = true;
       if (isOpen) pick.setAttribute("aria-current", "true");
@@ -184,7 +189,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     imp.addEventListener("click", () => file.click());
     note.textContent = message;
     panel.replaceChildren(
-      h("h3", { class: "mp-sub", text: "Vaše parcele" }),
+      h("h3", { class: "mp-sub", attrs: { id: "mp-parcele-h", tabindex: "-1" }, text: "Vaše parcele" }),
       h("ul", { class: "mp-rows" }, ...rows),
       h("p", { class: "mp-acts2" }, add, exp, imp), file, note,
       h("p", { class: "mp-fine", text: "Parcele i zalivanja čuvaju se samo u ovom pregledaču." }),
@@ -192,11 +197,15 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   }
 
   function setSwitcher(on: boolean) {
+    const was = !panel.hidden;
     if (on) paintSwitcher();
     panel.hidden = !on;
     switchBtn.setAttribute("aria-expanded", String(on));
+    if (on && !was) panel.querySelector<HTMLElement>("#mp-parcele-h")?.focus({ preventScroll: true });
+    if (!on && was) switchBtn.focus({ preventScroll: true });
   }
   switchBtn.addEventListener("click", () => setSwitcher(switchBtn.getAttribute("aria-expanded") !== "true"));
+  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setSwitcher(false); });
 
   function open(id: string) {
     const parcel = store.get(id);
@@ -213,7 +222,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     line.textContent = headLine(parcel);
     date.textContent = longDate(todayInPodgorica());
     if (!panel.hidden) paintSwitcher();
-    requestAnimationFrame(() => drawStars(sky));
+    requestAnimationFrame(() => { skyW = root.getBoundingClientRect().width; drawStars(sky); });
     void load();
   }
 
