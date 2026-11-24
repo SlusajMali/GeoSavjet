@@ -36,14 +36,17 @@ export function kcOn(date: string, w: CropWater): number {
 const rawMm = (w: CropWater) => w.p * 1000 * SOIL_TAW_M3M3 * ROOT_DEPTH_M;
 const tawMm = () => 1000 * SOIL_TAW_M3M3 * ROOT_DEPTH_M;
 
-/** Dr starts at 0 on the first day (field capacity), is clamped to 0..TAW. Rain under 0.2 x ET0 is ignored (FAO-56 ch. 8). Irrigation I reduces Dr on its date (eq. 85). */
+/** Dr starts at 0 on the first day (field capacity), is clamped to 0..TAW. Rain under 0.2 x ET0 is ignored (FAO-56 ch. 8). Irrigation I reduces Dr on its date (eq. 85); gap-day taps carry forward. */
 export function runBalance(days: { date: string; rainMm: number; et0Mm: number }[], w: CropWater, irrigations: { date: string; mm: number }[] = []): BalanceDay[] {
-  let dr = 0;
-  return days.map(({ date, rainMm, et0Mm }) => {
+  let dr = 0, prev = "";
+  return days.map(({ date, rainMm, et0Mm }, i) => {
     const kc = kcOn(date, w);
     const etcMm = kc * et0Mm;
     const peMm = rainMm >= EFFECTIVE_RAIN_ET0_SHARE * et0Mm ? rainMm : 0;
-    const iMm = irrigations.reduce((t, e) => (e.date === date ? t + e.mm : t), 0);
+    // a tap on a day without a row (no ET0 or rain) carries to the next row; taps after the last row go to the last row
+    const last = i === days.length - 1;
+    const iMm = irrigations.reduce((t, e) => (e.date > prev && (e.date <= date || last) ? t + e.mm : t), 0);
+    prev = date;
     dr = Math.min(tawMm(), Math.max(0, dr + etcMm - peMm - iMm));
     return { date, kc, etcMm, peMm, drMm: dr };
   });
@@ -67,7 +70,7 @@ export function irrigationAdvice(cropId: string, today: string, season: SeasonDa
     .map((d) => ({ date: d.date, rainMm: d.rainMm as number, et0Mm: d.et0Mm as number }));
   const skippedDays = dayNum(end) - dayNum(start) + 1 - days.length;
   if (!days.length || dayNum(days[0].date) - dayNum(start) > MAX_LATE_START_DAYS || skippedDays > MAX_SKIPPED_DAYS) return { kind: "unknown", skippedDays };
-  const balance = new Map(runBalance(days, w, irrigations).map((b) => [b.date, b]));
+  const balance = new Map(runBalance(days, w, irrigations.filter((e) => e.date >= start && e.date <= today)).map((b) => [b.date, b]));
   const raw = rawMm(w);
   for (let d = 0; d <= HORIZON_DAYS; d++) {
     const b = balance.get(addDays(today, d));

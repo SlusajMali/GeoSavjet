@@ -170,6 +170,15 @@ describe("parcelStore", () => {
     expect(st.get(a.id)!.irrigations).toEqual([{ date: "2026-07-01", mm: 5 }, { date: "2026-07-02", mm: 25 }]);
   });
 
+  it("addIrrigation returns false when the day total is already 200", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    expect(st.addIrrigation(a.id, "2026-07-01", 150)).toBe(true);
+    expect(st.addIrrigation(a.id, "2026-07-01", 100)).toBe(true);
+    expect(st.addIrrigation(a.id, "2026-07-01", 5)).toBe(false);
+    expect(st.get(a.id)!.irrigations).toEqual([{ date: "2026-07-01", mm: 200 }]);
+  });
+
   it("addIrrigation rejects bad mm, date and unknown id", () => {
     const st = make(mem().s);
     const a = st.save(P(19.1))!;

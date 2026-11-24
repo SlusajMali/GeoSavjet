@@ -92,6 +92,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     }
   }
 
+  /** Omitting `irrigations` keeps the stored log; passing a list replaces it. */
   function save(p: Omit<SavedParcel, "id" | "createdAt"> & { id?: string }): SavedParcel | null {
     const all = list();
     const prev = p.id ? all.find((x) => x.id === p.id) : undefined;
@@ -113,6 +114,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     const all = list(), prev = all.find((p) => p.id === id);
     if (!prev || !DATE.test(date) || !Number.isFinite(mm) || Math.round(mm) < 1 || Math.round(mm) > 200) return false;
     const days = new Map((prev.irrigations ?? []).map((e) => [e.date, e.mm]));
+    if ((days.get(date) ?? 0) >= 200) return false; // day total already at the cap, tap would be dropped
     days.set(date, Math.min(200, (days.get(date) ?? 0) + Math.round(mm)));
     const irrigations = [...days].map(([date, mm]) => ({ date, mm })).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-MAX_IRRIGATIONS);
     return write(all.map((p) => (p.id === id ? { ...p, irrigations } : p)));
@@ -123,6 +125,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
 
   const exportJson = () => JSON.stringify({ schema: 1, exportedAt: now().toISOString(), parcels: list() } satisfies ParcelExport, null, 2);
 
+  /** An imported parcel replaces the stored one with the same id, including its irrigation log. */
   function importJson(text: string): { added: number; updated: number } | { error: "format" | "schema" | "size" | "storage" } {
     if (text.length > MAX_IMPORT_CHARS) return { error: "size" };
     let doc: unknown;

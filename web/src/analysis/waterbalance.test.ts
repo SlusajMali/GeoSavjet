@@ -33,6 +33,13 @@ describe("runBalance", () => {
     const irr = [{ date: "2026-06-02", mm: 7 }, { date: "2026-06-03", mm: 100 }];
     expect(runBalance(june(1, 3), flat(), irr).map((d) => d.drMm)).toEqual([5, 3, 0]);
   });
+  it("a tap on a gap day carries to the next usable day", () => {
+    const days = [{ date: "2026-06-01", rainMm: 0, et0Mm: 5 }, { date: "2026-06-03", rainMm: 0, et0Mm: 5 }];
+    expect(runBalance(days, flat(), [{ date: "2026-06-02", mm: 7 }]).map((d) => d.drMm)).toEqual([5, 3]);
+  });
+  it("a tap after the last row applies to the last row", () => {
+    expect(runBalance(june(1, 2), flat(), [{ date: "2026-06-05", mm: 4 }]).map((d) => d.drMm)).toEqual([5, 6]);
+  });
   it("accumulates ETc from Dr 0", () => {
     expect(runBalance(june(1, 3), flat()).map((d) => d.drMm)).toEqual([5, 10, 15]);
   });
@@ -85,6 +92,13 @@ describe("irrigationAdvice", () => {
   it("watering today resets the now crossing (FAO-56 eq. 85 I term)", () => {
     // Dr 105 mm after today's ETc; 100 mm applied leaves 5, then 5 mm a day, 40 mm at most
     expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-20", mm: 100 }])).toEqual({ kind: "none", skippedDays: 0 });
+  });
+  it("today with null ET0 still counts the tap", () => {
+    const f = fc(20, 27);
+    f[0] = { ...f[0], et0Mm: null };
+    // Dr 100 on 19 June, today has no row; tap of 100 lands on 19 June, then 5 mm a day
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST, [{ date: "2026-06-20", mm: 100 }])).toEqual({ kind: "none", skippedDays: 1 });
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST)).toMatchObject({ kind: "soon", inDays: 1 });
   });
   it("irrigation on another date is applied on that date only", () => {
     expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-30", mm: 100 }])).toMatchObject({ kind: "now" });
