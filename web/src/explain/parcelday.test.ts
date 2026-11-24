@@ -72,7 +72,11 @@ describe("Danas and week text", () => {
     const c = weekColumns(sample);
     expect(c.map((x) => x.label)).toEqual(["Danas", "Sri 20.", "Čet 21.", "Pet 22.", "Sub 23.", "Ned 24.", "Pon 25."]);
     expect(c[1]).toMatchObject({ rainShare: 0.7, highlight: true });
-    expect(c[0]).toMatchObject({ rainShare: 0, highlight: false });
+    expect(c[0]).toMatchObject({ rainShare: 0, capped: false, highlight: false });
+    expect(c[1].capped).toBe(false);
+    const wet = weekColumns({ ...sample, days7: sample.days7.map((x, i) => (i === 2 ? { ...x, rainMm: 99 } : i === 3 ? { ...x, rainMm: 20 } : x)) });
+    expect(wet[2]).toMatchObject({ rainShare: 1, capped: true });
+    expect(wet[3]).toMatchObject({ rainShare: 1, capped: true });
     expect(c[1].aria).toBe("srijeda 20. 5.: najviše 22 °C, najniže 15 °C, kiša 14 mm");
   });
   it("parcelDay with forecast only: irrigation unknown, frost source without ensemble", () => {

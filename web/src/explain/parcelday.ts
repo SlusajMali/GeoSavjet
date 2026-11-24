@@ -13,13 +13,15 @@ export type Tone = "melon" | "blue" | "plain";
 export type DayItemKind = WarningKind | "irrigation" | "frostheat" | "norules";
 export interface DayItem { kind: DayItemKind; tag: string; tone: Tone; title: string; body: string; source: string }
 export interface WeekLine { tag: string; tone: Tone; text: string }
-export interface WeekColumn { date: string; label: string; aria: string; maxC: number; minC: number; rainMm: number; rainShare: number; highlight: boolean }
+export interface WeekColumn { date: string; label: string; aria: string; maxC: number; minC: number; rainMm: number; rainShare: number; capped: boolean; highlight: boolean }
 
 const WEEKDAY = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
 const GENITIVE = ["nedjelje", "ponedjeljka", "utorka", "srijede", "četvrtka", "petka", "subote"];
 const SHORT = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
 const RAIN_DAY_MM = 2;
 const WET_MM = 10;
+const RAIN_CAP_MM = 20; // the bar scale stops here; a capped bar is marked and the note under the row says so
+export const RAIN_CAP_NOTE = "Pun stubić znači 20 mm ili više.";
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
@@ -162,7 +164,8 @@ export function weekColumns(d: ParcelDay): WeekColumn[] {
       maxC: x.maxC,
       minC: x.minC,
       rainMm: rain,
-      rainShare: Math.min(rain, 20) / 20,
+      rainShare: Math.min(rain, RAIN_CAP_MM) / RAIN_CAP_MM,
+      capped: rain >= RAIN_CAP_MM,
       highlight: warned.has(x.date) || rain >= WET_MM,
     };
   });
