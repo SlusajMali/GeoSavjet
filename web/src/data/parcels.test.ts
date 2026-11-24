@@ -184,8 +184,11 @@ describe("parcelStore", () => {
     const a = st.save(P(19.1))!;
     for (const mm of [0, 0.4, -3, 201, NaN, Infinity]) expect(st.addIrrigation(a.id, "2026-07-01", mm)).toBe(false);
     expect(st.addIrrigation(a.id, "01.07.2026", 10)).toBe(false);
+    expect(st.addIrrigation(a.id, "2026-11-23", 10)).toBe(false); // clock is 2026-11-22
+    expect(st.addIrrigation(a.id, "2026-11-23", 10, "2026-11-23")).toBe(true);
+    st.save({ ...P(19.1), id: a.id, irrigations: [] }); // reset
     expect(st.addIrrigation("nope", "2026-07-01", 10)).toBe(false);
-    expect(st.get(a.id)!.irrigations).toBeUndefined();
+    expect(st.get(a.id)!.irrigations).toEqual([]);
   });
 
   it("addIrrigation keeps at most 400 entries and returns false on blocked storage", () => {

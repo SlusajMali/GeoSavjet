@@ -37,6 +37,10 @@ describe("runBalance", () => {
     const days = [{ date: "2026-06-01", rainMm: 0, et0Mm: 5 }, { date: "2026-06-03", rainMm: 0, et0Mm: 5 }];
     expect(runBalance(days, flat(), [{ date: "2026-06-02", mm: 7 }]).map((d) => d.drMm)).toEqual([5, 3]);
   });
+  it("a tap lands on the next usable row, never an earlier one", () => {
+    const days = [{ date: "2026-06-19", rainMm: 0, et0Mm: 5 }, { date: "2026-06-21", rainMm: 0, et0Mm: 5 }];
+    expect(runBalance(days, flat(), [{ date: "2026-06-20", mm: 3 }]).map((d) => d.drMm)).toEqual([5, 7]);
+  });
   it("a tap after the last row applies to the last row", () => {
     expect(runBalance(june(1, 2), flat(), [{ date: "2026-06-05", mm: 4 }]).map((d) => d.drMm)).toEqual([5, 6]);
   });
@@ -96,7 +100,7 @@ describe("irrigationAdvice", () => {
   it("today with null ET0 still counts the tap", () => {
     const f = fc(20, 27);
     f[0] = { ...f[0], et0Mm: null };
-    // Dr 100 on 19 June, today has no row; tap of 100 lands on 19 June, then 5 mm a day
+    // today has no row, so the 20 June tap carries to the next usable row, 21 June: Dr 100 + 5 - 100 = 5, then 5 mm a day
     expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST, [{ date: "2026-06-20", mm: 100 }])).toEqual({ kind: "none", skippedDays: 1 });
     expect(irrigationAdvice("x", "2026-06-20", season(1, 19), f, TEST)).toMatchObject({ kind: "soon", inDays: 1 });
   });
