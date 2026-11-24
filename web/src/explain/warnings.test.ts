@@ -42,18 +42,18 @@ describe("warningLine", () => {
 
 describe("irrigationLine", () => {
   it.each<[IrrigationStatus, string]>([
-    [{ kind: "soon", inDays: 3, amountMm: 25, skippedDays: 0 }, "Procjena: zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru."],
-    [{ kind: "soon", inDays: 1, amountMm: 22, skippedDays: 0 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litra po kvadratnom metru."],
-    [{ kind: "soon", inDays: 6, amountMm: 12, skippedDays: 0 }, "Procjena: zalijte u narednih 6 dana, oko 12 mm, to jest 12 litara po kvadratnom metru."],
-    [{ kind: "now", amountMm: 30, skippedDays: 0 }, "Procjena: zalijte sada, oko 30 mm, to jest 30 litara po kvadratnom metru."],
-    [{ kind: "none", skippedDays: 0 }, "Procjena: navodnjavanje nije potrebno u narednih 7 dana."],
+    [{ kind: "soon", inDays: 3, amountMm: 25, skippedDays: 0, soilWaterShare: 0.5 }, "Procjena: zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru."],
+    [{ kind: "soon", inDays: 1, amountMm: 22, skippedDays: 0, soilWaterShare: 0.5 }, "Procjena: zalijte sutra, oko 22 mm, to jest 22 litra po kvadratnom metru."],
+    [{ kind: "soon", inDays: 6, amountMm: 12, skippedDays: 0, soilWaterShare: 0.5 }, "Procjena: zalijte u narednih 6 dana, oko 12 mm, to jest 12 litara po kvadratnom metru."],
+    [{ kind: "now", amountMm: 30, skippedDays: 0, soilWaterShare: 0.5 }, "Procjena: zalijte sada, oko 30 mm, to jest 30 litara po kvadratnom metru."],
+    [{ kind: "none", skippedDays: 0, soilWaterShare: 0.5 }, "Procjena: navodnjavanje nije potrebno u narednih 7 dana."],
     [{ kind: "unknown", skippedDays: 9 }, "Procjena: nema dovoljno podataka o kiši i isparavanju za račun navodnjavanja."],
     [{ kind: "offseason" }, "Van sezone navodnjavanja (april do septembar)."],
     [{ kind: "uskoro" }, "Savjet za navodnjavanje ove kulture: uskoro."],
   ])("%j", (s, line) => expect(irrigationLine(s)).toBe(line));
 
   it.each([[1, "litar"], [2, "litra"], [11, "litara"], [21, "litar"], [22, "litra"], [24, "litra"], [25, "litara"]])("%i mm -> %s", (mm, word) => {
-    expect(irrigationLine({ kind: "now", amountMm: mm, skippedDays: 0 })).toContain(`to jest ${mm} ${word} po`);
+    expect(irrigationLine({ kind: "now", amountMm: mm, skippedDays: 0, soilWaterShare: 0.5 })).toContain(`to jest ${mm} ${word} po`);
   });
 });
 
@@ -73,7 +73,7 @@ describe("constants and forbidden words", () => {
     for (const crop of ["jabuka", "vinova_loza", "maslina", "orah"]) for (const kind of kinds) for (const level of levels) {
       for (const forecast of [false, true]) lines.push(warningLine(w({ kind, level, dates: ["2027-05-14"], forecast, extremeC: -3, index: 60, wetHours: 14, meanC: 12 }), crop));
     }
-    const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5, skippedDays: 0 }, { kind: "soon", inDays: 2, amountMm: 5, skippedDays: 0 }, { kind: "none", skippedDays: 0 }, { kind: "unknown", skippedDays: 9 }, { kind: "offseason" }, { kind: "uskoro" }];
+    const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5, skippedDays: 0, soilWaterShare: 0.5 }, { kind: "soon", inDays: 2, amountMm: 5, skippedDays: 0, soilWaterShare: 0.5 }, { kind: "none", skippedDays: 0, soilWaterShare: 0.5 }, { kind: "unknown", skippedDays: 9 }, { kind: "offseason" }, { kind: "uskoro" }];
     st.forEach((s) => lines.push(irrigationLine(s)));
     for (const l of lines.map((x) => x.toLowerCase())) {
       expect(l).not.toMatch(/fungicid|doza|\bml\b|kg\/ha|—/);

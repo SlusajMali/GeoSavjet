@@ -232,4 +232,24 @@ describe("parcelStore", () => {
     expect(make(s).list()).toHaveLength(1);
     expect(make(s).get("o")!.irrigations).toBeUndefined();
   });
+
+  it("removeIrrigation subtracts one tap and keeps the rest of the day", () => {
+    const st = make(mem().s);
+    const p = st.save(P(19.26))!;
+    st.addIrrigation(p.id, "2026-05-19", 20, "2026-05-19");
+    st.addIrrigation(p.id, "2026-05-19", 25, "2026-05-19");
+    expect(st.removeIrrigation(p.id, "2026-05-19", 25)).toBe(true);
+    expect(st.get(p.id)!.irrigations).toEqual([{ date: "2026-05-19", mm: 20 }]);
+    expect(st.removeIrrigation(p.id, "2026-05-19", 20)).toBe(true);
+    expect(st.get(p.id)!.irrigations).toEqual([]);
+  });
+
+  it("removeIrrigation is false for an unknown day, a bad id or blocked storage", () => {
+    const st = make(mem().s);
+    const p = st.save(P(19.26))!;
+    st.addIrrigation(p.id, "2026-05-19", 20, "2026-05-19");
+    expect(st.removeIrrigation(p.id, "2026-05-18", 20)).toBe(false);
+    expect(st.removeIrrigation("nope", "2026-05-19", 20)).toBe(false);
+    expect(make(null).removeIrrigation("x", "2026-05-19", 20)).toBe(false);
+  });
 });
