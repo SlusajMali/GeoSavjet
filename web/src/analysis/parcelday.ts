@@ -17,8 +17,8 @@ export interface ParcelDay {
   frostNights: FrostNight[];
   ensembleMembers: number;
   gdd: GddResult | null;
-  /** Soil of the first forecast day, for the "Više" block; null when the hourly soil columns are empty. */
-  soil: SoilDay | null;
+  /** Soil of the first forecast day, for the "Više" block; absent when the hourly soil columns are empty. */
+  soil?: SoilDay;
 }
 
 /** null only without a forecast. Missing ensemble or season degrade to no frost nights, unknown irrigation and no GDD. */
@@ -37,6 +37,6 @@ export function parcelDay(feed: ParcelFeed, cropId: string, irrigations: Irrigat
     frostNights,
     ensembleMembers: feed.ensemble ? Math.max(0, ...frostNights.map((n) => n.members)) : 0,
     gdd: feed.season ? gdd(feed.season, f.days, cropId, f.today) : null,
-    soil: soilSummary(f.hours).find((s) => s.date === f.today) ?? null,
+    soil: soilSummary(f.hours).find((s) => s.date === f.today),
   };
 }

@@ -40,7 +40,9 @@ const firstDate = (w: ParcelWarning, today: string) => w.dates.find((x) => x >= 
 const tone = (w: ParcelWarning): Tone => (w.level === "nisko" ? "plain" : "melon");
 const isAlert = (w: ParcelWarning) => w.kind === "frost" || w.kind === "heat";
 /** Events that name a day in the verdicts; the powdery index is a level today, not an event. */
-const isEvent = (w: ParcelWarning) => w.kind !== "pepelnica" && w.level !== "nisko";
+const isEvent = (w: ParcelWarning) => w.level !== "nisko";
+/** inDays 7 would repeat today's weekday, so from 7 on the text counts days. */
+const waterWhen = (inDays: number, today: string) => (inDays === 1 ? "sutra" : inDays >= 7 ? `za ${inDays} dana` : `do ${GENITIVE[dow(addDays(today, inDays))]}`);
 
 const tomorrowOrSpan = (inDays: number) => (inDays === 1 ? "SUTRA" : `ZA ${inDays} DANA`);
 const strip = (s: string) => cap(s.replace(/^Procjena(, prognoza)?: /, ""));
@@ -81,7 +83,7 @@ export function todayItems(d: ParcelDay): DayItem[] {
   const items: DayItem[] = [];
   const alert = live(d).find(isAlert);
   const top = d.warnings.noRules ? undefined : live(d)[0];
-  if (d.warnings.noRules) items.push({ tag: "NEMA PRAVILA", tone: "plain", title: "Pravila za kulturu", body: NO_RULES, source: "Procjena · bez pravila" });
+  if (d.warnings.noRules) items.push({ tag: "NEMA PRAVILA", tone: "plain", title: "Pravila za kulturu", body: NO_RULES, source: "Nema pravila" });
   else if (top) items.push(warningItem(top, d));
   const irr = irrigationItem(d);
   if (irr) items.push(irr);
@@ -103,7 +105,8 @@ const clauseOf = (w: ParcelWarning, today: string): string => {
   const day = cap(dayWord(firstDate(w, today), today));
   if (w.kind === "plamenjaca") return `${day} kiša može otvoriti prvu zarazu plamenjačom`;
   if (w.kind === "frost") return `${day} se očekuje mraz pri tlu`;
-  if (w.kind === "heat") return `${day} se očekuje vrućina do ${n0(w.extremeC ?? 0)} °C`;
+  if (w.kind === "heat") return `${day} se očekuje vrućina${w.extremeC === undefined ? "" : ` do ${n0(w.extremeC)} °C`}`;
+  if (w.kind === "pepelnica") return `indeks pepelnice je ${w.level === "visoko" ? "visok" : "umjeren"}`;
   return `${day} lišće jabuke može ostati vlažno dovoljno dugo za krastavost`;
 };
 
@@ -119,13 +122,17 @@ export function dayVerdict(d: ParcelDay): string {
         : `Suh dan, od ${n0(t.minC)} do ${n0(t.maxC)} °C, dobar za radove na parceli.`;
   const w = live(d).find(isEvent);
   const s = d.irrigation;
-  const water = s.kind === "now" ? "zaliti treba danas" : s.kind === "soon" ? (s.inDays === 1 ? "zaliti treba sutra" : `zaliti treba do ${GENITIVE[dow(addDays(d.today, s.inDays))]}`) : "";
+  const water = s.kind === "now" ? "zaliti treba danas" : s.kind === "soon" ? `zaliti treba ${waterWhen(s.inDays, d.today)}` : "";
   const parts = [w && clauseOf(w, d.today), water].filter(Boolean) as string[];
-  const second = parts.length ? `${cap(parts.join(", a "))}.` : "Za narednih 7 dana nema upozorenja ni potrebe za zalivanjem.";
+  // the water half is only claimed when the balance really ran and the crop has rules
+  const sure = !d.warnings.noRules && (s.kind === "none" || s.kind === "offseason");
+  const calm = sure ? "Za narednih 7 dana nema upozorenja ni potrebe za zalivanjem." : "Za narednih 7 dana nema upozorenja po našim pravilima.";
+  const second = parts.length ? `${cap(parts.join(", a "))}.` : calm;
   return [weather, second].filter(Boolean).join(" ");
 }
 
 export function weekVerdict(d: ParcelDay): string {
+  if (!d.days7.length) return "";
   const mean = d.days7.reduce((s, x) => s + x.maxC, 0) / (d.days7.length || 1);
   const word = mean >= 22 ? "Topla" : mean <= 10 ? "Hladna" : "Blaga";
   const r = d.days7.filter((x) => rainOf(x) >= RAIN_DAY_MM).length;
@@ -151,24 +158,26 @@ export function weekColumns(d: ParcelDay): WeekColumn[] {
   });
 }
 
-function weekLine(w: ParcelWarning, d: ParcelDay): WeekLine {
+/** null when the number the line is about is missing: a line never prints a made-up 0. */
+function weekLine(w: ParcelWarning, d: ParcelDay): WeekLine | null {
   const dates = w.dates.filter((x) => x >= d.today);
   const when = `${wd(dates[0])}${extra(dates.length - 1)}`;
   const hours = Math.round(w.wetHours ?? 0);
   const text =
     w.kind === "plamenjaca" ? `Plamenjača, ${when}: oko ${n0(rainOf(d.days7.find((x) => x.date === dates[0])))} mm kiše, uslovi za prvu zarazu.`
-    : w.kind === "pepelnica" ? `Pepelnica: indeks ${w.index ?? 0} od 100.`
-    : w.kind === "krastavost" ? `Krastavost, ${when}: lišće vlažno oko ${hours} ${plural(hours, "sat", "sata", "sati")}.`
-    : w.kind === "frost" ? `Mraz pri tlu, ${when}: do ${n0(w.extremeC ?? 0)} °C.`
-    : `Vrućina, ${when}: do ${n0(w.extremeC ?? 0)} °C.`;
-  return { tag: w.level.toUpperCase(), tone: tone(w), text };
+    : w.kind === "pepelnica" ? (w.index === undefined ? null : `Pepelnica: indeks ${w.index} od 100.`)
+    : w.kind === "krastavost" ? (w.wetHours === undefined ? null : `Krastavost, ${when}: lišće vlažno oko ${hours} ${plural(hours, "sat", "sata", "sati")}.`)
+    : w.extremeC === undefined ? null
+    : w.kind === "frost" ? `Mraz pri tlu, ${when}: do ${n0(w.extremeC)} °C.`
+    : `Vrućina, ${when}: do ${n0(w.extremeC)} °C.`;
+  return text === null ? null : { tag: w.level.toUpperCase(), tone: tone(w), text };
 }
 
 export function weekLines(d: ParcelDay): WeekLine[] {
-  const out: WeekLine[] = live(d).map((w) => weekLine(w, d));
+  const out = live(d).map((w) => weekLine(w, d)).filter((l): l is WeekLine => l !== null);
   const s = d.irrigation;
   if (s.kind === "now") out.push({ tag: "DANAS", tone: "blue", text: `Navodnjavanje danas: oko ${s.amountMm} mm.` });
-  else if (s.kind === "soon") out.push({ tag: tomorrowOrSpan(s.inDays), tone: "blue", text: `Navodnjavanje ${s.inDays === 1 ? "sutra" : `do ${GENITIVE[dow(addDays(d.today, s.inDays))]}`}: oko ${s.amountMm} mm.` });
+  else if (s.kind === "soon") out.push({ tag: tomorrowOrSpan(s.inDays), tone: "blue", text: `Navodnjavanje ${waterWhen(s.inDays, d.today)}: oko ${s.amountMm} mm.` });
   else if (s.kind === "none") out.push({ tag: "NIJE POTREBNO", tone: "plain", text: "Navodnjavanje nije potrebno u narednih 7 dana." });
   if (!live(d).some(isAlert)) {
     const night = ensembleNight(d);
