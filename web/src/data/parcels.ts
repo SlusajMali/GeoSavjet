@@ -1,7 +1,9 @@
 // Saved parcels in this browser only (localStorage). Several parcels, one active, JSON export/import for backup.
 import type { KeyValue } from "../agent/history";
 
-export interface SavedParcel { id: string; name?: string; cropId: string; slug: string; lon: number; lat: number; createdAt: string }
+/** mm of water applied on a day (YYYY-MM-DD), feeds the FAO-56 water balance */
+export interface Irrigation { date: string; mm: number }
+export interface SavedParcel { id: string; name?: string; cropId: string; slug: string; lon: number; lat: number; createdAt: string; irrigations?: Irrigation[] }
 export const PARCELS_KEY = "gs:parcele:v1";
 export const ACTIVE_KEY = "gs:parcele:aktivna";
 export const LEGACY_KEY = "gs:parcela"; // old single record, read once, left in place
@@ -12,6 +14,8 @@ const MAX_ID = 64;
 export const LEGACY_ID = "legacy"; // fixed, so a migration that cannot be written still gives the same id on every read
 // Montenegro with a margin; storage and import files are untrusted
 const LON = [18.4, 20.4], LAT = [41.8, 43.6];
+export const MAX_IRRIGATIONS = 400;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CROP_ID = /^[a-z_]{2,30}$/; // no crop id list in web/src to check against
 
 export interface ParcelExport { schema: 1; exportedAt: string; parcels: SavedParcel[] }
@@ -29,8 +33,15 @@ function clean(x: unknown, fill?: () => { id: string; createdAt: string }): Save
   const id = hasId ? (r.id as string) : f?.id;
   const createdAt = hasAt ? (r.createdAt as string) : f?.createdAt;
   if (!id || id.length > MAX_ID || !createdAt) return null;
+  let irrigations: Irrigation[] | undefined;
+  if (r.irrigations !== undefined) {
+    const a = r.irrigations;
+    if (!Array.isArray(a) || a.length > MAX_IRRIGATIONS) return null;
+    for (const e of a) if (!e || typeof e.date !== "string" || !DATE.test(e.date) || !Number.isInteger(e.mm) || e.mm < 1 || e.mm > 200) return null;
+    irrigations = a.map((e) => ({ date: e.date, mm: e.mm }));
+  }
   const name = cleanName(r.name);
-  return { id, ...(name ? { name } : {}), cropId: r.cropId, slug: r.slug, lon: r.lon, lat: r.lat, createdAt };
+  return { id, ...(name ? { name } : {}), cropId: r.cropId, slug: r.slug, lon: r.lon, lat: r.lat, createdAt, ...(irrigations ? { irrigations } : {}) };
 }
 
 export function parcelStore(storage: KeyValue | null, now: () => Date = () => new Date(), uuid: () => string = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`) {
@@ -85,7 +96,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     const all = list();
     const prev = p.id ? all.find((x) => x.id === p.id) : undefined;
     if (!prev && all.length >= MAX_PARCELS) return null;
-    const next = clean({ ...p, id: prev?.id ?? p.id ?? uuid(), createdAt: prev?.createdAt ?? now().toISOString() });
+    const next = clean({ ...p, irrigations: p.irrigations ?? prev?.irrigations, id: prev?.id ?? p.id ?? uuid(), createdAt: prev?.createdAt ?? now().toISOString() });
     if (!next) return null;
     return write(prev ? all.map((x) => (x.id === next.id ? next : x)) : [...all, next]) ? next : null;
   }
@@ -95,6 +106,16 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     if (!all.some((p) => p.id === id) || !write(all.filter((p) => p.id !== id))) return false;
     if (read(ACTIVE_KEY) === id) { try { storage?.removeItem(ACTIVE_KEY); } catch { /* active() falls back to the newest */ } }
     return true;
+  }
+
+  /** Adds mm to the day's total (capped at 200), keeps the newest MAX_IRRIGATIONS days. False on bad input or blocked storage. */
+  function addIrrigation(id: string, date: string, mm: number): boolean {
+    const all = list(), prev = all.find((p) => p.id === id);
+    if (!prev || !DATE.test(date) || !Number.isFinite(mm) || Math.round(mm) < 1 || Math.round(mm) > 200) return false;
+    const days = new Map((prev.irrigations ?? []).map((e) => [e.date, e.mm]));
+    days.set(date, Math.min(200, (days.get(date) ?? 0) + Math.round(mm)));
+    const irrigations = [...days].map(([date, mm]) => ({ date, mm })).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-MAX_IRRIGATIONS);
+    return write(all.map((p) => (p.id === id ? { ...p, irrigations } : p)));
   }
 
   const find = (cropId: string, lon: number, lat: number) =>
@@ -122,5 +143,5 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     return write(all) ? { added, updated } : { error: "storage" };
   }
 
-  return { list, get, active, setActive, save, remove, find, exportJson, importJson };
+  return { list, get, active, setActive, save, remove, addIrrigation, find, exportJson, importJson };
 }

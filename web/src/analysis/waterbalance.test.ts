@@ -29,6 +29,10 @@ describe("runBalance", () => {
     const out = runBalance(Array.from({ length: 40 }, (_, i) => ({ date: addD("2026-06-01", i), rainMm: 0, et0Mm: 5 })), flat());
     expect(Math.max(...out.map((d) => d.drMm))).toBeCloseTo(140); // TAW = 1000 x 0.14 x 1.0
   });
+  it("irrigation reduces Dr on its date, never below 0", () => {
+    const irr = [{ date: "2026-06-02", mm: 7 }, { date: "2026-06-03", mm: 100 }];
+    expect(runBalance(june(1, 3), flat(), irr).map((d) => d.drMm)).toEqual([5, 3, 0]);
+  });
   it("accumulates ETc from Dr 0", () => {
     expect(runBalance(june(1, 3), flat()).map((d) => d.drMm)).toEqual([5, 10, 15]);
   });
@@ -77,6 +81,13 @@ describe("irrigationAdvice", () => {
     for (const t of ["2026-04-01", "2026-09-30"]) {
       expect(irrigationAdvice("x", t, [], [], TEST).kind).not.toBe("offseason");
     }
+  });
+  it("watering today resets the now crossing (FAO-56 eq. 85 I term)", () => {
+    // Dr 105 mm after today's ETc; 100 mm applied leaves 5, then 5 mm a day, 40 mm at most
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-20", mm: 100 }])).toEqual({ kind: "none", skippedDays: 0 });
+  });
+  it("irrigation on another date is applied on that date only", () => {
+    expect(irrigationAdvice("x", "2026-06-20", season(1, 19), fc(20, 27), TEST, [{ date: "2026-06-30", mm: 100 }])).toMatchObject({ kind: "now" });
   });
   it("uskoro for orah", () => {
     expect(irrigationAdvice("orah", "2026-06-12", [], [])).toEqual({ kind: "uskoro" });

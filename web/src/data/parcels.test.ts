@@ -160,4 +160,64 @@ describe("parcelStore", () => {
     expect(st.find("vinova_loza", 19.1, 42.44)!.id).toBe(a.id);
     expect(st.find("maslina", 19.1, 42.44)).toBeNull();
   });
+
+  it("addIrrigation: same date adds up, rounds, keeps entries sorted", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    expect(st.addIrrigation(a.id, "2026-07-02", 10.4)).toBe(true);
+    expect(st.addIrrigation(a.id, "2026-07-01", 5)).toBe(true);
+    expect(st.addIrrigation(a.id, "2026-07-02", 15)).toBe(true);
+    expect(st.get(a.id)!.irrigations).toEqual([{ date: "2026-07-01", mm: 5 }, { date: "2026-07-02", mm: 25 }]);
+  });
+
+  it("addIrrigation rejects bad mm, date and unknown id", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    for (const mm of [0, 0.4, -3, 201, NaN, Infinity]) expect(st.addIrrigation(a.id, "2026-07-01", mm)).toBe(false);
+    expect(st.addIrrigation(a.id, "01.07.2026", 10)).toBe(false);
+    expect(st.addIrrigation("nope", "2026-07-01", 10)).toBe(false);
+    expect(st.get(a.id)!.irrigations).toBeUndefined();
+  });
+
+  it("addIrrigation keeps at most 400 entries and returns false on blocked storage", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    for (let i = 0; i < 401; i++) st.addIrrigation(a.id, new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), 1);
+    const list = st.get(a.id)!.irrigations!;
+    expect(list).toHaveLength(400);
+    expect(list[0].date).toBe("2025-01-02");
+    const { m, s } = mem();
+    const st2 = make(s);
+    const b = st2.save(P(19.1))!;
+    s.setItem = () => { throw new Error("full"); };
+    expect(st2.addIrrigation(b.id, "2026-07-01", 5)).toBe(false);
+    expect(m.size).toBe(1);
+  });
+
+  it("save keeps irrigations, export and import round-trip them", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    st.addIrrigation(a.id, "2026-07-01", 12);
+    st.save({ ...P(19.1), id: a.id, name: "x" });
+    expect(st.get(a.id)!.irrigations).toEqual([{ date: "2026-07-01", mm: 12 }]);
+    const other = make(mem().s);
+    expect(other.importJson(st.exportJson())).toEqual({ added: 1, updated: 0 });
+    expect(other.get(a.id)!.irrigations).toEqual([{ date: "2026-07-01", mm: 12 }]);
+  });
+
+  it("import rejects records with bad irrigations", () => {
+    const st = make(mem().s);
+    const doc = (irrigations: unknown) => JSON.stringify({ schema: 1, exportedAt: "x", parcels: [{ id: "a", createdAt: "2026-01-01", ...P(19.1), irrigations }] });
+    for (const bad of [[{ date: "2026-07-01", mm: 500 }], [{ date: "bad", mm: 5 }], [{ date: "2026-07-01", mm: 2.5 }], "x", [null]]) {
+      expect(st.importJson(doc(bad))).toEqual({ error: "schema" });
+    }
+    expect(st.list()).toHaveLength(0);
+  });
+
+  it("an old record without irrigations still loads", () => {
+    const { m, s } = mem();
+    m.set(PARCELS_KEY, JSON.stringify([{ id: "o", createdAt: "2026-01-01", ...P(19.1) }]));
+    expect(make(s).list()).toHaveLength(1);
+    expect(make(s).get("o")!.irrigations).toBeUndefined();
+  });
 });
