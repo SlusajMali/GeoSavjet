@@ -39,7 +39,7 @@ const live = (d: ParcelDay) => d.warnings.warnings.filter((w) => (w.dates.at(-1)
 const firstDate = (w: ParcelWarning, today: string) => w.dates.find((x) => x >= today) as string;
 const tone = (w: ParcelWarning): Tone => (w.level === "nisko" ? "plain" : "melon");
 const isAlert = (w: ParcelWarning) => w.kind === "frost" || w.kind === "heat";
-/** Events that name a day in the verdicts; the powdery index is a level today, not an event. */
+/** Warnings that make the verdicts say something; nisko stays quiet. */
 const isEvent = (w: ParcelWarning) => w.level !== "nisko";
 /** inDays 7 would repeat today's weekday, so from 7 on the text counts days. */
 const waterWhen = (inDays: number, today: string) => (inDays === 1 ? "sutra" : inDays >= 7 ? `za ${inDays} dana` : `do ${GENITIVE[dow(addDays(today, inDays))]}`);
@@ -133,11 +133,12 @@ export function dayVerdict(d: ParcelDay): string {
 
 export function weekVerdict(d: ParcelDay): string {
   if (!d.days7.length) return "";
-  const mean = d.days7.reduce((s, x) => s + x.maxC, 0) / (d.days7.length || 1);
+  const mean = d.days7.reduce((s, x) => s + x.maxC, 0) / d.days7.length;
   const word = mean >= 22 ? "Topla" : mean <= 10 ? "Hladna" : "Blaga";
   const r = d.days7.filter((x) => rainOf(x) >= RAIN_DAY_MM).length;
   const rain = r === 0 ? "bez kiše" : r === 1 ? "sa jednim kišnim danom" : `sa ${r} ${r <= 4 ? "kišna dana" : "kišnih dana"}`;
-  const w = live(d).find(isEvent);
+  // the powdery index is not tied to one day, so it never names the risky day
+  const w = live(d).find((x) => isEvent(x) && x.kind !== "pepelnica");
   return `${word} sedmica ${rain}.${w ? ` ${cap(wd(firstDate(w, d.today)))} nosi glavni rizik.` : ""}`;
 }
 
@@ -158,6 +159,7 @@ export function weekColumns(d: ParcelDay): WeekColumn[] {
   });
 }
 
+const upTo = (c: number | undefined) => (c === undefined ? "" : `: do ${n0(c)} °C`);
 /** null when the number the line is about is missing: a line never prints a made-up 0. */
 function weekLine(w: ParcelWarning, d: ParcelDay): WeekLine | null {
   const dates = w.dates.filter((x) => x >= d.today);
@@ -167,9 +169,8 @@ function weekLine(w: ParcelWarning, d: ParcelDay): WeekLine | null {
     w.kind === "plamenjaca" ? `Plamenjača, ${when}: oko ${n0(rainOf(d.days7.find((x) => x.date === dates[0])))} mm kiše, uslovi za prvu zarazu.`
     : w.kind === "pepelnica" ? (w.index === undefined ? null : `Pepelnica: indeks ${w.index} od 100.`)
     : w.kind === "krastavost" ? (w.wetHours === undefined ? null : `Krastavost, ${when}: lišće vlažno oko ${hours} ${plural(hours, "sat", "sata", "sati")}.`)
-    : w.extremeC === undefined ? null
-    : w.kind === "frost" ? `Mraz pri tlu, ${when}: do ${n0(w.extremeC)} °C.`
-    : `Vrućina, ${when}: do ${n0(w.extremeC)} °C.`;
+    : w.kind === "frost" ? `Mraz pri tlu, ${when}${upTo(w.extremeC)}.`
+    : `Vrućina, ${when}${upTo(w.extremeC)}.`;
   return text === null ? null : { tag: w.level.toUpperCase(), tone: tone(w), text };
 }
 

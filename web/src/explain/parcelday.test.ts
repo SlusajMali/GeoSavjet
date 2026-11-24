@@ -82,6 +82,7 @@ describe("Danas and week text", () => {
   });
   it("newer crop in May: no-rules item first, irrigation uskoro", () => {
     expect(todayItems(parcelDay(feed, "tresnja", [])!).map((i) => i.tag)).toEqual(["NEMA PRAVILA", "USKORO", "NEMA"]);
+    expect(todayItems(parcelDay(feed, "tresnja", [])!)[0].source).toBe("Nema pravila");
   });
   it("vine in November: no irrigation item, calm verdict", () => {
     const d = parcelDay(novemberFeed, "vinova_loza", [])!;
@@ -131,12 +132,17 @@ describe("Danas and week text", () => {
   it("umjereno pepelnica is an event, nisko is not", () => {
     const w = (level: "nisko" | "umjereno") => ({ ...sample, irrigation: { kind: "offseason" as const }, warnings: { ...sample.warnings, warnings: [{ kind: "pepelnica" as const, level, dates: [TODAY], source: "x", index: 40 }] } });
     expect(dayVerdict(w("umjereno"))).toMatch(/Indeks pepelnice je umjeren\.$/);
-    expect(weekVerdict(w("umjereno"))).toMatch(/Utorak nosi glavni rizik\.$/);
+    expect(weekVerdict(w("umjereno"))).toBe("Topla sedmica sa 2 kišna dana.");
+    const both = { ...w("umjereno"), warnings: { ...sample.warnings, warnings: [...w("umjereno").warnings.warnings, ...sample.warnings.warnings] } };
+    expect(weekVerdict(both)).toMatch(/Srijeda nosi glavni rizik\.$/);
     expect(dayVerdict(w("nisko"))).toMatch(/nema upozorenja/);
   });
   it("missing numbers are skipped, never printed as 0", () => {
     const w = (kind: "frost" | "heat" | "pepelnica" | "krastavost") => ({ ...sample, warnings: { ...sample.warnings, warnings: [{ kind, level: "umjereno" as const, dates: ["2026-05-20"], source: "x" }] } });
-    for (const k of ["frost", "heat", "pepelnica", "krastavost"] as const) expect(weekLines(w(k)).some((l) => l.tone === "melon")).toBe(false);
+    for (const k of ["pepelnica", "krastavost"] as const) expect(weekLines(w(k)).some((l) => l.tone === "melon")).toBe(false);
+    expect(weekLines(w("frost"))[0].text).toBe("Mraz pri tlu, srijeda.");
+    expect(weekLines(w("heat"))[0].text).toBe("Vrućina, srijeda.");
+    expect(weekLines(w("frost")).some((l) => l.tag === "NEMA")).toBe(false);
     expect(dayVerdict(w("heat"))).toMatch(/Sutra se očekuje vrućina, a zaliti/);
   });
   it("empty days7 gives an empty week verdict; inDays 7 counts days", () => {
