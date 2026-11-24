@@ -106,6 +106,25 @@ describe("Danas and week text", () => {
     expect([item.tag, item.tone]).toEqual(["NISKO", "plain"]);
     expect(item.body).toMatch(/^Čet 21\.5\. mraz pri tlu oko 10 %\.$/);
   });
+  it("ensemble frost night level follows the share: 0.1 NISKO, 0.3 UMJERENO, 0.5 VISOKO, named in the verdict from umjereno", () => {
+    const night = (k: number) => {
+      const e = ens(TODAY, 10);
+      for (let m = 0; m < k; m++) e.members[m] = e.members[m].map((v, i) => (e.times[i].startsWith("2026-05-21") ? -2 : v));
+      return parcelDay({ ...feed, ensemble: e }, "maslina", [])!;
+    };
+    const tagOf = (d: ParcelDay) => todayItems(d).find((i) => i.kind === "frostheat")!;
+    expect([tagOf(night(1)).tag, tagOf(night(1)).tone]).toEqual(["NISKO", "plain"]);
+    expect([tagOf(night(3)).tag, tagOf(night(3)).tone]).toEqual(["UMJERENO", "melon"]);
+    expect([tagOf(night(5)).tag, tagOf(night(5)).tone]).toEqual(["VISOKO", "melon"]);
+    expect(weekLines(night(5)).find((l) => /mraz pri tlu oko 50/.test(l.text))?.tag).toBe("VISOKO");
+    expect(dayVerdict(night(1))).not.toMatch(/mraz/);
+    expect(dayVerdict(night(3))).toMatch(/Četvrtak je moguć mraz pri tlu, oko 30 % varijanti prognoze/);
+    expect(dayVerdict(night(5))).toMatch(/dobar za radove na parceli\. Četvrtak je moguć mraz pri tlu, oko 50 % varijanti prognoze/);
+  });
+  it("every item carries a kind; the irrigation item is found by kind", () => {
+    expect(todayItems(sample).map((i) => i.kind)).toEqual(["plamenjaca", "irrigation", "frostheat"]);
+    expect(todayItems(parcelDay(feed, "tresnja", [])!).map((i) => i.kind)).toEqual(["norules", "irrigation", "frostheat"]);
+  });
   it("dayMore carries the limits, advisor note and the new limits wording", () => {
     const lines = dayMore(sample);
     expect(lines).toContain(IRRIGATION_LIMITS);

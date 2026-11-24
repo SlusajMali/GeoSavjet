@@ -25,7 +25,7 @@ const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili bl
 const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
 
 /** Per host: the parcel map (kept across rerenders of the same parcel) and the running undo timer. */
-interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; timer: number }
+interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number }
 const hosts = new WeakMap<HTMLElement, HostState>();
 
 /** Removes the map and stops the timers; called by the shell's close() and before a different parcel is drawn. */
@@ -34,6 +34,7 @@ export function disposeToday(host: HTMLElement): void {
   if (!st) return;
   clearTimeout(st.timer);
   st.io.disconnect();
+  st.ro?.disconnect();
   st.map?.remove();
   hosts.delete(host);
 }
@@ -103,7 +104,7 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
     if (!ok) { msg.textContent = before >= DAY_CAP ? `Za danas je već upisano ${DAY_CAP} mm.` : BLOCKED; paint(); return; }
     added = Math.min(s.mm, DAY_CAP - before);
     msg.textContent = "";
-    swapLabel(`Upisano: ${s.mm} mm`);
+    swapLabel(`Upisano: ${added} mm`);
     paint();
     const h0 = st();
     if (h0) {
@@ -114,7 +115,7 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
   undo.addEventListener("click", () => {
     const h0 = st();
     if (h0) clearTimeout(h0.timer);
-    if (!store.removeIrrigation(parcel.id, day.today, added)) { msg.textContent = BLOCKED; return; }
+    if (!store.removeIrrigation(parcel.id, day.today, added)) { msg.textContent = "Poništavanje nije uspjelo, upis je ostao sačuvan."; return; }
     s = zalioReduce(s, { type: "undo" });
     ctx.rerender();
   });
@@ -129,7 +130,7 @@ function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
   const panel = h("div", { class: "mp-glass mp-panel mp-map" },
     h("div", { class: "mp-map-frame" }, box, chip("STVARNI PODACI · SATELITSKA PODLOGA", null, "real")),
     h("p", { class: "mp-fine", text: "Zone zelenila na parceli dolaze kad ucrtate granice parcele (uskoro)." }));
-  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, timer: 0 };
+  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0 };
   const { lon, lat } = ctx.parcel;
   st.io = new IntersectionObserver(async (entries) => {
     if (!entries.some((e) => e.isIntersecting) || st.map) return;
@@ -140,14 +141,15 @@ function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
       container: box,
       style: basemapStyle({ satellite: true }),
       center: [lon, lat],
-      zoom: 15,
+      zoom: 13, // the EOX imagery stops at z13 (basemap.ts); deeper zoom only blurs it
       interactive: false,
       locale: MAP_TEXT,
       attributionControl: { compact: true },
     });
     const pin = h("div", { class: "mp-pin" }, h("span", { class: "mp-pin-dot" }), h("span", { class: "mp-pin-lb", text: "Vaša parcela" }));
     new Marker({ element: pin, anchor: "left", offset: [-7, 0] }).setLngLat([lon, lat]).addTo(st.map);
-    new ResizeObserver(() => st.map?.resize()).observe(box);
+    st.ro = new ResizeObserver(() => st.map?.resize());
+    st.ro.observe(box);
   }, { rootMargin: "200px" });
   st.io.observe(panel);
   return st;
@@ -157,12 +159,12 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
   const { day } = ctx;
   let st = hosts.get(host);
   if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
-  if (st) clearTimeout(st.timer);
+  if (st) clearTimeout(st.timer); // a rerender rebuilds the Zalio row, so an open undo window ends here and the tap stays saved
   else { st = mapPanel(host, ctx); hosts.set(host, st); }
 
   const irr = day.irrigation;
   const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
-  const items = todayItems(day).map((it) => itemRow(it, it.title === "Navodnjavanje" ? share : null));
+  const items = todayItems(day).map((it) => itemRow(it, it.kind === "irrigation" ? share : null));
   const more = h("details", { class: "mp-more" },
     h("summary", { class: "mp-link", text: "Više: šta izvještaj ne vidi i odakle su podaci" }),
     ...dayMore(day).map((line) => h("p", { class: "mp-fine", text: line })));
