@@ -6,7 +6,7 @@ import type { ParcelDay } from "../analysis/parcelday";
 import type { FrostNight } from "../analysis/agroforecast";
 import type { ParcelWarning, WarningKind } from "../analysis/warnings";
 import type { AgroDay } from "../map/api";
-import { ensembleNote, et0Line, frostNightLine, gddLine, lightLine, soilLine } from "./agroforecast";
+import { ensembleNote, et0Line, frostPct, frostNightLine, gddLine, lightLine, soilLine } from "./agroforecast";
 import { ADVISOR_NOTE, DISABLED_LINE, IRRIGATION_LIMITS, NO_RULES, irrigationLine, plural, warningLine } from "./warnings";
 
 export type Tone = "melon" | "blue" | "plain";
@@ -131,7 +131,7 @@ export function dayVerdict(d: ParcelDay): string {
   const water = s.kind === "now" ? "zaliti treba danas" : s.kind === "soon" ? `zaliti treba ${waterWhen(s.inDays, d.today)}` : "";
   // an ensemble frost night of umjereno or more is named whenever no frost or heat warning already speaks
   const night = live(d).some(isAlert) ? undefined : ensembleNight(d);
-  const frost = night && nightLevel(night) !== "NISKO" ? `${dayWord(night.date, d.today)} je moguć mraz pri tlu, oko ${Math.round(night.share * 10) * 10} % varijanti prognoze` : "";
+  const frost = night && nightLevel(night) !== "NISKO" ? `${dayWord(night.date, d.today)} je moguć mraz pri tlu, oko ${frostPct(night.share)} % varijanti prognoze` : "";
   const parts = [w && clauseOf(w, d.today), frost, water].filter(Boolean) as string[];
   // the water half is only claimed when the balance really ran and the crop has rules
   const sure = !d.warnings.noRules && (s.kind === "none" || s.kind === "offseason");

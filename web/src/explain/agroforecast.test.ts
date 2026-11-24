@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { ensembleNote, et0Line, FORECAST_LABEL, frostNightLine, gddLine, heatLine, lightLine, soilLine } from "./agroforecast";
+import { ensembleNote, et0Line, FORECAST_LABEL, frostNightLine, frostPct, gddLine, heatLine, lightLine, soilLine } from "./agroforecast";
 import type { AgroDay } from "../map/api";
 
 const night = { date: "2026-11-24", members: 51, below: 26, share: 26 / 51, soilFrost: false, sensitive: true };
 const day = (o: Partial<AgroDay>): AgroDay => ({ date: "2026-07-01", minC: 10, maxC: 20, rainMm: 0, et0Mm: null, sunshineS: null, radiationMJ: null, past: false, ...o });
 
 describe("explain agroforecast", () => {
+  it("frost share shows in 5 % steps, rounded down so it never crosses a tag cut-off", () => {
+    expect([0.05, 0.1, 0.19, 0.2, 23 / 51, 0.45, 0.49, 0.5, 0.55, 1].map(frostPct)).toEqual([5, 10, 15, 20, 45, 45, 45, 50, 55, 100]);
+    expect(frostNightLine({ ...night, below: 23, share: 23 / 51 })).toBe("Uto 24.11. mraz pri tlu oko 45 %");
+  });
   it("frost line", () => {
     expect(frostNightLine(night)).toBe("Uto 24.11. mraz pri tlu oko 50 %");
     expect(frostNightLine({ ...night, soilFrost: true })).toBe("Uto 24.11. mraz pri tlu oko 50 %, površina tla ispod 0 °C");
