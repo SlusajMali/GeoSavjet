@@ -58,13 +58,14 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     h("a", { text: "Weather data by Open-Meteo.com", attrs: { href: "https://open-meteo.com/", target: "_blank", rel: "noopener" } }), " (",
     h("a", { text: "CC BY 4.0", attrs: { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" } }), "), ECMWF IFS ensemble.");
 
-  // ---- stars: drawn on open, redrawn only when the width changes
-  let skyTimer = 0, skyW = 0;
+  // ---- stars: drawn on open, redrawn when the width changes or the height moves more than 5 % (a stretched sky looks worse)
+  let skyTimer = 0, skyW = 0, skyH = 0;
+  const drawSky = () => { const r = root.getBoundingClientRect(); skyW = r.width; skyH = r.height; drawStars(sky); };
   new ResizeObserver(() => {
-    const width = root.getBoundingClientRect().width;
-    if (root.hidden || width === skyW) return;
+    const { width, height } = root.getBoundingClientRect();
+    if (root.hidden || (width === skyW && Math.abs(height - skyH) <= skyH * 0.05)) return;
     clearTimeout(skyTimer);
-    skyTimer = window.setTimeout(() => { skyW = width; drawStars(sky); }, 200);
+    skyTimer = window.setTimeout(drawSky, 200);
   }).observe(root);
 
   // ---- step nav: smooth scroll under the band and the sticky nav, active link follows the scroll
@@ -222,7 +223,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     line.textContent = headLine(parcel);
     date.textContent = longDate(todayInPodgorica());
     if (!panel.hidden) paintSwitcher();
-    requestAnimationFrame(() => { skyW = root.getBoundingClientRect().width; drawStars(sky); });
+    requestAnimationFrame(drawSky);
     void load();
   }
 
