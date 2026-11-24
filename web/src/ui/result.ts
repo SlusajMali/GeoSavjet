@@ -37,6 +37,8 @@ interface Deps {
   advisory: Advisory;
   /** "Pogledaj opštinu X" in the nema rezultata state */
   onChangeMunicipality: (slug: string) => void;
+  /** "Otvori Moju parcelu" on a saved parcel's card */
+  onOpenParcel?: (id: string) => void;
 }
 
 const idle = (m: MapLibreMap, ms: number) =>
@@ -332,7 +334,7 @@ export function createResultView(deps: Deps) {
     // "Moja parcela": alerts, satellite history and "Zapamti", only for the visitor's own parcel on land we score
     if (mode === "parcel" && weather) {
       cardAbort = new AbortController();
-      const block = parcelBlock({ cropId, slug, lon: ll.lng, lat: ll.lat, weather, signal: cardAbort.signal });
+      const block = parcelBlock({ cropId, slug, lon: ll.lng, lat: ll.lat, weather, signal: cardAbort.signal, onOpen: deps.onOpenParcel });
       const wx = card.querySelector(".card-in > .wx");
       if (wx) wx.before(block);
       else card.querySelector(".card-in")?.append(block);
