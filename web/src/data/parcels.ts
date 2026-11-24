@@ -109,10 +109,10 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     return true;
   }
 
-  /** Adds mm to the day's total (capped at 200), keeps the newest MAX_IRRIGATIONS days. False on bad input or blocked storage. */
-  function addIrrigation(id: string, date: string, mm: number): boolean {
+  /** Adds mm to the day's total (capped at 200), keeps the newest MAX_IRRIGATIONS days. False on bad input, a date after `today` or blocked storage. */
+  function addIrrigation(id: string, date: string, mm: number, today = now().toISOString().slice(0, 10)): boolean {
     const all = list(), prev = all.find((p) => p.id === id);
-    if (!prev || !DATE.test(date) || !Number.isFinite(mm) || Math.round(mm) < 1 || Math.round(mm) > 200) return false;
+    if (!prev || !DATE.test(date) || date > today || !Number.isFinite(mm) || Math.round(mm) < 1 || Math.round(mm) > 200) return false;
     const days = new Map((prev.irrigations ?? []).map((e) => [e.date, e.mm]));
     if ((days.get(date) ?? 0) >= 200) return false; // day total already at the cap, tap would be dropped
     days.set(date, Math.min(200, (days.get(date) ?? 0) + Math.round(mm)));
