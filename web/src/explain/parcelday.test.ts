@@ -122,6 +122,29 @@ describe("Danas and week text", () => {
     for (const s of [dayVerdict(sample), weekVerdict(sample), ...todayItems(sample).flatMap((i) => [i.title, i.body, i.source]), ...weekLines(sample).map((l) => l.text), ...dayMore(sample)])
       expect(s).not.toMatch(/—|fungicid|doza|ml\b|kg\/ha|\bAI\b/);
   });
+  it("calm verdict claims water only when the balance ran and the crop has rules", () => {
+    const calm = { ...sample, warnings: { ...sample.warnings, warnings: [] } };
+    expect(dayVerdict({ ...calm, irrigation: { kind: "none", skippedDays: 0, soilWaterShare: 0.9 } })).toMatch(/nema upozorenja ni potrebe za zalivanjem\.$/);
+    expect(dayVerdict({ ...calm, irrigation: { kind: "unknown", skippedDays: 9 } })).toMatch(/nema upozorenja po našim pravilima\.$/);
+    expect(dayVerdict(parcelDay(feed, "tresnja", [])!)).toMatch(/nema upozorenja po našim pravilima\.$/);
+  });
+  it("umjereno pepelnica is an event, nisko is not", () => {
+    const w = (level: "nisko" | "umjereno") => ({ ...sample, irrigation: { kind: "offseason" as const }, warnings: { ...sample.warnings, warnings: [{ kind: "pepelnica" as const, level, dates: [TODAY], source: "x", index: 40 }] } });
+    expect(dayVerdict(w("umjereno"))).toMatch(/Indeks pepelnice je umjeren\.$/);
+    expect(weekVerdict(w("umjereno"))).toMatch(/Utorak nosi glavni rizik\.$/);
+    expect(dayVerdict(w("nisko"))).toMatch(/nema upozorenja/);
+  });
+  it("missing numbers are skipped, never printed as 0", () => {
+    const w = (kind: "frost" | "heat" | "pepelnica" | "krastavost") => ({ ...sample, warnings: { ...sample.warnings, warnings: [{ kind, level: "umjereno" as const, dates: ["2026-05-20"], source: "x" }] } });
+    for (const k of ["frost", "heat", "pepelnica", "krastavost"] as const) expect(weekLines(w(k)).some((l) => l.tone === "melon")).toBe(false);
+    expect(dayVerdict(w("heat"))).toMatch(/Sutra se očekuje vrućina, a zaliti/);
+  });
+  it("empty days7 gives an empty week verdict; inDays 7 counts days", () => {
+    expect(weekVerdict({ ...sample, days7: [] })).toBe("");
+    const s = { ...sample, irrigation: { kind: "soon" as const, inDays: 7, amountMm: 25, soilWaterShare: 0.7, skippedDays: 0 } };
+    expect(dayVerdict(s)).toMatch(/zaliti treba za 7 dana\.$/);
+    expect(weekLines(s)).toContainEqual({ tag: "ZA 7 DANA", tone: "blue", text: "Navodnjavanje za 7 dana: oko 25 mm." });
+  });
   it("irrigationDefaultMm rounds to 5 and clamps", () => {
     expect(irrigationDefaultMm({ kind: "soon", inDays: 3, amountMm: 27, soilWaterShare: 0.7, skippedDays: 0 })).toBe(25);
     expect(irrigationDefaultMm({ kind: "now", amountMm: 140, soilWaterShare: 0.2, skippedDays: 0 })).toBe(100);
