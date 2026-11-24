@@ -22,7 +22,7 @@
 <p class="when">Posljednja izmjena: novembar 2026.</p>
 <p>GeoSavjet nema prijavu, naloge ni našu bazu korisnika. Od vas ne tražimo ime ni e-mail, lokaciju pitamo samo kad sami kliknete "Najbliže meni", i nikome ništa ne prodajemo.</p>
 <h2>Šta ostaje u vašem pregledaču</h2>
-<p>Stranica koristi samo <em>localStorage</em> i <em>sessionStorage</em> u vašem pregledaču, za sitnice poput zapamćenog izbora, privremeno sačuvanih odgovora javnih servisa dok je stranica otvorena i opažanja koje sami unesete preko dugmeta "Javi opažanje" i parcele koju sačuvate u "Moja parcela". To ostaje na vašem uređaju, a možete ga obrisati kad god hoćete u podešavanjima pregledača.</p>
+<p>Stranica koristi samo <em>localStorage</em> i <em>sessionStorage</em> u vašem pregledaču, za sitnice poput zapamćenog izbora, privremeno sačuvanih odgovora javnih servisa dok je stranica otvorena i opažanja koje sami unesete preko dugmeta "Javi opažanje" i parcele koju sačuvate u "Moja parcela" i količine koje upišete dugmetom "Zalio sam". To ostaje na vašem uređaju, a možete ga obrisati kad god hoćete u podešavanjima pregledača.</p>
 <h2>Koje treće strane se zovu dok radite</h2>
 <p>Da bi sve radilo, aplikacija šalje zahtjeve javnim servisima. Oni pri tome vide vašu IP adresu i ono što tražite, recimo koordinate dijela karte, isto kao kad otvorite bilo koji drugi sajt:</p>
 <ul>
@@ -31,8 +31,9 @@
 <li><strong>Photon (komoot)</strong>, pretraga adresa i mjesta.</li>
 <li><strong>Overpass API (OpenStreetMap)</strong>, objekti i konkurencija u blizini. Ako glavni server ne odgovori, pokušavamo i rezervni, overpass.kumi.systems.</li>
 <li><strong>Valhalla</strong>, vrijeme vožnje i dostupnost.</li>
-<li><strong>Open-Meteo</strong>, vrijeme, prognoza i podaci o padavinama i temperaturi iz prošlosti, za koordinate mjesta koje gledate.</li>
+<li><strong>Open-Meteo</strong>, vrijeme, prognoza i podaci o padavinama i temperaturi iz prošlosti, za koordinate mjesta koje gledate i za vašu sačuvanu parcelu (prognoza, ansambl ECMWF, arhiva od 1. marta i nadmorska visina).</li>
 <li><strong>Open-Meteo Marine</strong>, temperatura mora i visina talasa kod kupališta, za koordinate tog kupališta.</li>
+<li><strong>RainViewer</strong>, radarski snimci kiše. Pregledač preuzima pločice za dio karte koji gledate; koordinate parcele se ne šalju.</li>
 <li><strong>Microsoft Planetary Computer</strong>, Sentinel-2 satelitski snimci za zdravlje biljaka (NDVI) na vašoj parceli u "Moja parcela". Pitamo za koordinate parcele koju ste izabrali, a oni vide vašu IP adresu.</li>
 <li><strong>PVGIS (Evropska komisija, JRC)</strong>, solarno zračenje i proizvodnja. Zahtjev ide preko našeg posrednika.</li>
 <li><strong>JP Morsko dobro i ZHMS</strong>, ocjene kupališta, vodostaj i temperatura rijeka. Te zahtjeve ne šaljete im direktno, nego preko našeg posrednika (servera), koji pita njih umjesto vas, pa oni vide naš server, a ne vašu IP adresu.</li>

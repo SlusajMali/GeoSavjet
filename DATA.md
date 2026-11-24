@@ -17,8 +17,12 @@ Skripte nikad ne pišu preko postojećeg izlaza: ako izlazni fajl ili folder ve�
 |---|---|---|
 | Statično (u Git-u) | granice, pogodnost za kulture, poslovna lokacija, solarni potencijal, slojevi i serije za vodu, rezultati provjere tačnosti, indeks za GEO | samo kad se skripte ponovo pokrenu |
 | Živo (preko našeg servera, keš) | ocjene kupališta (Morsko dobro, `/kupalista`), vodostaj i temperatura vode ZHMS stanica (`/hidro`); kad ne rade, stranica pokazuje snimak i njegov datum | keš 30 min do 7 dana |
-| Živo (s interneta, u pregledniku) | podloga karte (OpenFreeMap, EOX), vrijeme i more (Open-Meteo, Open-Meteo Marine), PVGIS za kliknutu tačku (preko `/pvgis` proxyja), objekti iz Overpass API-ja, pretraga mjesta (Photon), vrijeme putovanja (Valhalla) | pri svakom otvaranju stranice |
+| Živo (s interneta, u pregledniku) | podloga karte (OpenFreeMap, EOX), vrijeme i more (Open-Meteo, Open-Meteo Marine), za Moju parcelu još Open-Meteo ansambl, arhiva i nadmorska visina, kišni radar (RainViewer), PVGIS za kliknutu tačku (preko `/pvgis` proxyja), objekti iz Overpass API-ja, pretraga mjesta (Photon), vrijeme putovanja (Valhalla) | pri svakom otvaranju stranice |
 | Živo (na serveru) | odgovori GEO Savjetnika (Gemini API, preko `/geo`) | pri svakom pitanju |
+
+### Moja parcela
+
+Prognoza, ansambl ECMWF (51 varijanta, za mraz), arhiva od 1. marta i nadmorska visina dolaze od Open-Meteo (CC BY 4.0, uz natpis "Weather data by Open-Meteo.com"). Besplatni nivo je samo za nekomercijalnu upotrebu: ako GeoSavjet postane komercijalan, treba plaćeni plan i poziv preko našeg servera (proxy), da ključ ne bude u pregledaču. Kišni radar je RainViewer (uslovi za ličnu i obrazovnu upotrebu, natpis "Weather data by RainViewer" s linkom na https://www.rainviewer.com/); za komercijalnu upotrebu radar se mora izbaciti ili licencirati. Upisi dugmeta "Zalio sam" ostaju u pregledaču (localStorage) i ne šalju se nikome.
 
 ## Skripte, redom
 

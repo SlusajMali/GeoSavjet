@@ -80,6 +80,45 @@
 .mp-pin-dot{width:14px;height:14px;border-radius:50%;background:var(--melon);border:2px solid var(--night)}
 .mp-pin-lb{padding:4px 8px;font-size:13px;font-weight:700;color:var(--ink);background:rgba(2,7,10,.82)}
 
+/* step 2 Narednih 7 dana (ui/mp-week.ts, ui/mp-radar.ts) */
+.mp-week .mp-verdict{font-size:26px}
+.mp-wk{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:28px}
+.mp-wk-col{background:rgba(232,238,243,.05)}
+.mp-wk-col.hot{background:rgba(2,151,222,.14)}
+.mp-wk-in{display:flex;flex-direction:column;align-items:center;padding:16px 4px 14px;text-align:center;font-variant-numeric:tabular-nums}
+.mp-wk-day{font-size:14px;font-weight:700;white-space:nowrap}
+.mp-wk-max{margin-top:8px;font-size:24px;font-weight:700;line-height:1.1}
+.mp-wk-min{margin-top:4px;font-size:16px;color:var(--muted)}
+.mp-wk-rain{display:flex;align-items:flex-end;justify-content:center;height:56px;margin-top:14px}
+.mp-wk-bar{display:block;width:12px;background:#0297DE}
+.mp-wk-dash{display:block;width:12px;height:2px;background:rgba(232,238,243,.35)}
+.mp-wk-mm{margin-top:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.mp-wk-mm.wet{font-weight:700;color:var(--ink)}
+.mp-wk-cap{display:none;margin-top:8px;font-size:13px}
+.mp-wk-lines{list-style:none;margin-top:28px;border-top:1px solid var(--mp-rule)}
+.mp-wk-lines li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--mp-rule);font-size:16px;line-height:1.45}
+.mp-wk-scroll{margin-top:16px;overflow-x:auto}
+.mp-wk-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mp-wk-table caption{text-align:left;padding-bottom:8px;font-size:13px;color:var(--muted)}
+.mp-wk-table th,.mp-wk-table td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--mp-rule);white-space:nowrap}
+.mp-wk-table th[scope=row],.mp-wk-table thead th:first-child{text-align:left}
+.mp-wk-table thead th{font-weight:700;font-size:13px;color:var(--muted)}
+.mp-radar{padding:20px;gap:14px}
+.mp-radar-h{font-size:18px;font-weight:700}
+.mp-radar-frame{position:relative;height:491px;background:#0B1822}
+.mp-radar-down{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:16px;color:var(--ink)}
+.mp-radar-down[hidden],.mp-radar-bar[hidden]{display:none}
+.mp-radar-bar{position:absolute;left:12px;bottom:44px;z-index:2;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:8px 12px;background:rgba(2,7,10,.84);width:fit-content;max-width:calc(100% - 24px)}
+.mp-radar-play{font:700 11px/1 var(--mono);letter-spacing:.6px;text-transform:uppercase;padding:9px 12px;border:1px solid var(--melon);color:var(--ink);cursor:pointer}
+.mp-radar-play[aria-pressed=true]{background:var(--melon);color:var(--night)}
+.mp-radar-play:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mp-radar-segs{display:flex;gap:2px}
+.mp-radar-segs span{width:8px;height:8px;background:rgba(232,238,243,.4)}
+.mp-radar-segs span.on{background:var(--melon)}
+.mp-radar-clock{font-size:13px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mp-radar > .mp-fine{font-size:13px}
+.mp-credit{font-size:13px;width:fit-content}
+
 .mp-parcele{margin-top:24px;display:flex;flex-direction:column;gap:16px}
 .mp-sub{font-size:22px;font-weight:700}
 .mp-rows{list-style:none;display:flex;flex-direction:column;gap:2px}
@@ -118,6 +157,18 @@
   .mp-step-val{min-width:56px}
   .mp-zalio-note{flex-basis:100%}
   .mp-map-frame{min-height:300px}
+  .mp-week .mp-verdict{font-size:22px}
+  .mp-wk{margin-top:20px}
+  .mp-wk-in{padding:12px 2px 10px}
+  .mp-wk-max{font-size:20px}
+  .mp-wk-min{font-size:14px}
+  .mp-wk-cap{display:block}
+  .mp-wk-lines{margin-top:20px}
+  .mp-wk-lines li{grid-template-columns:auto minmax(0,1fr);font-size:15px}
+  .mp-radar{padding:16px}
+  .mp-radar-frame{height:260px}
+  .mp-radar-bar{top:12px;bottom:auto}
+  .mp-radar-play{min-height:44px}
   .mp-foot{margin-top:48px}
 }
 
