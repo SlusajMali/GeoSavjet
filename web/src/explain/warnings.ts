@@ -8,7 +8,7 @@ export const NO_RULES = "Za ovu kulturu još nemamo pravilo.";
 export const DISABLED_LINE = "Krastavost jabuke: pravilo uskoro, čekamo izvornu tablicu.";
 export const ADVISOR_NOTE = "O zaštiti odlučite sa savjetodavcem ili agronomom, mi ne preporučujemo sredstva ni doze.";
 export const IRRIGATION_LIMITS =
-  "Račun pretpostavlja ilovasto tlo, korijen do jednog metra i punu zemlju početkom marta. Ne zna vaše tlo, nagib, travu među redovima ni koliko ste već zalili, a prognoza važi za ćeliju od 1 do 11 km. Mnogi vinogradi i maslinjaci se namjerno ne zalijevaju, pa za njih ovo čitajte kao podatak o suši.";
+  "Račun pretpostavlja ilovasto tlo, korijen do jednog metra i punu zemlju početkom marta. Ne zna vaše tlo, nagib, travu među redovima ni zalivanja koja niste upisali dugmetom Zalio sam, a prognoza važi za ćeliju od 1 do 11 km. Mnogi vinogradi i maslinjaci se namjerno ne zalijevaju, pa za njih ovo čitajte kao podatak o suši.";
 
 const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra"];
 const join = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} i ${a[a.length - 1]}`);
@@ -27,7 +27,7 @@ function dateList(dates: string[]): string {
 
 const LEVEL_WORD: Record<WarningLevel, string> = { nisko: "nizak", umjereno: "umjeren", visoko: "visok" };
 const SCAB_WORD: Record<WarningLevel, string> = { nisko: "slaboj", umjereno: "umjerenoj", visoko: "jakoj" };
-const plural = (n: number, one: string, few: string, many: string) => {
+export const plural = (n: number, one: string, few: string, many: string) => {
   const t = n % 100;
   const o = n % 10;
   return o === 1 && t !== 11 ? one : o >= 2 && o <= 4 && (t < 12 || t > 14) ? few : many;
