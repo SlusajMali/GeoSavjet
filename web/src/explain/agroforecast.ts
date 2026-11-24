@@ -12,9 +12,12 @@ const DAYS = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
 const dm = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.`;
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 
+/** Frost share in steps of 5 %, rounded down so the number never crosses a tag cut-off (0.49 reads 45, not 50). */
+export const frostPct = (share: number) => Math.floor(share * 20 + 1e-9) * 5;
+
 export function frostNightLine(n: FrostNight): string | null {
   if (n.share < 0.05) return null;
-  const pct = Math.round(n.share * 10) * 10;
+  const pct = frostPct(n.share);
   return `${DAYS[dow(n.date)]} ${dm(n.date)} mraz pri tlu oko ${pct} %${n.soilFrost ? ", površina tla ispod 0 °C" : ""}`;
 }
 
