@@ -71,3 +71,8 @@ Wave 1 about 3 to 4 days of agent work, wave 2 about 3, wave 3 about 2.
 
 ## Left to the builder
 Exact component split, chart details within the dataviz rules, caching and refresh timing (radar at most every 5 minutes, forecast hourly), test fixtures.
+
+## Owner decisions (2026-11-24)
+- Look, round 2 (after the first Pencil screens): background less one-toned, glassy, with a faint star field behind; text sits in panels over it; text animates in as the reader reaches it and out as it leaves. This replaces the "no glass panels" rule for Moja parcela only, at the owner's request.
+- Brevity: the whole segment must be usable in the fewest steps, presenting data and findings in about 3 steps.
+- Irrigation: add a "Zalio sam" button. One tap records the amount (mm) for that day and the water balance counts it; the wave 3 diary does the same later.
