@@ -1,7 +1,7 @@
 // Moja parcela step 2 "Narednih 7 dana": the 7-day row, the warning lines, the "Više" table, and the radar panel.
 // Text and columns come from explain/parcelday; this file only renders and keeps the radar alive across rerenders.
 import { RADAR_CREDIT } from "../map/radar";
-import { weekColumns, weekLines, weekMore, weekVerdict, type WeekColumn } from "../explain/parcelday";
+import { RAIN_CAP_NOTE, weekColumns, weekLines, weekMore, weekVerdict, type WeekColumn } from "../explain/parcelday";
 import type { StepContext } from "./mojaparcela";
 import { mountRadar } from "./mp-radar";
 import { h } from "./dom";
@@ -20,7 +20,7 @@ function disposeWeek(host: HTMLElement): void {
 function column(c: WeekColumn): HTMLElement {
   const mm = Math.round(c.rainMm);
   const [day, ...rest] = c.label.split(" ");
-  const rain = h("span", { class: mm > 0 ? "mp-wk-bar" : "mp-wk-dash" });
+  const rain = h("span", { class: mm > 0 ? `mp-wk-bar${c.capped ? " cap" : ""}` : "mp-wk-dash" });
   if (mm > 0) rain.style.height = `${Math.max(2, c.rainShare * BAR_PX)}px`;
   return h("li", { class: "mp-wk-col" + (c.highlight ? " hot" : ""), attrs: { "aria-label": c.aria } },
     h("div", { class: "mp-wk-in", attrs: { "aria-hidden": "true" } },
@@ -64,7 +64,7 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
       h("span", { class: "mp-chip tpl" }, "PROCJENA · MODEL", h("span", { class: "mp-long", text: ", NE MJERENJE NA PARCELI" }))),
     h("p", { class: "mp-verdict", text: weekVerdict(day) }),
     h("ol", { class: "mp-wk", attrs: { "aria-label": "Prognoza za 7 dana" } }, ...weekColumns(day).map(column)),
-    h("p", { class: "mp-fine mp-wk-cap", attrs: { "aria-hidden": "true" }, text: "Kiša u mm po danu" }),
+    h("p", { class: "mp-fine mp-wk-cap" }, h("span", { class: "mp-wk-unit", text: "Kiša u mm po danu. " }), RAIN_CAP_NOTE),
     h("ul", { class: "mp-wk-lines" }, ...weekLines(day).map((l) =>
       h("li", {}, h("span", { class: `mp-tag ${l.tone}`, text: l.tag }), h("span", { text: l.text })))),
     h("details", { class: "mp-more" },

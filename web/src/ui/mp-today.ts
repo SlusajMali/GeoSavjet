@@ -148,6 +148,9 @@ function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
     });
     const pin = h("div", { class: "mp-pin" }, h("span", { class: "mp-pin-dot" }), h("span", { class: "mp-pin-lb", text: "Vaša parcela" }));
     new Marker({ element: pin, anchor: "left", offset: [-7, 0] }).setLngLat([lon, lat]).addTo(st.map);
+    // compact attribution opens itself on load and covers the map bottom; start it closed, the "i" still opens it
+    const m = st.map;
+    m.once("idle", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     st.ro = new ResizeObserver(() => st.map?.resize());
     st.ro.observe(box);
   }, { rootMargin: "200px" });

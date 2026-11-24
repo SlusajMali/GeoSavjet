@@ -91,10 +91,12 @@
 .mp-wk-min{margin-top:4px;font-size:16px;color:var(--muted)}
 .mp-wk-rain{display:flex;align-items:flex-end;justify-content:center;height:56px;margin-top:14px}
 .mp-wk-bar{display:block;width:12px;background:#0297DE}
+.mp-wk-bar.cap{border-top:4px solid #8FD3F4}
 .mp-wk-dash{display:block;width:12px;height:2px;background:rgba(232,238,243,.35)}
 .mp-wk-mm{margin-top:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .mp-wk-mm.wet{font-weight:700;color:var(--ink)}
-.mp-wk-cap{display:none;margin-top:8px;font-size:13px}
+.mp-wk-cap{margin-top:8px;font-size:13px}
+.mp-wk-unit{display:none}
 .mp-wk-lines{list-style:none;margin-top:28px;border-top:1px solid var(--mp-rule)}
 .mp-wk-lines li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--mp-rule);font-size:16px;line-height:1.45}
 .mp-wk-scroll{margin-top:16px;overflow-x:auto}
@@ -108,7 +110,7 @@
 .mp-radar-frame{position:relative;height:491px;background:#0B1822}
 .mp-radar-down{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:16px;color:var(--ink)}
 .mp-radar-down[hidden],.mp-radar-bar[hidden]{display:none}
-.mp-radar-bar{position:absolute;left:12px;bottom:44px;z-index:2;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:8px 12px;background:rgba(2,7,10,.84);width:fit-content;max-width:calc(100% - 24px)}
+.mp-radar-bar{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:8px 12px;background:rgba(2,7,10,.84);width:fit-content;max-width:calc(100% - 64px)}
 .mp-radar-play{font:700 11px/1 var(--mono);letter-spacing:.6px;text-transform:uppercase;padding:9px 12px;border:1px solid var(--melon);color:var(--ink);cursor:pointer}
 .mp-radar-play[aria-pressed=true]{background:var(--melon);color:var(--night)}
 .mp-radar-play:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -162,7 +164,7 @@
   .mp-wk-in{padding:12px 2px 10px}
   .mp-wk-max{font-size:20px}
   .mp-wk-min{font-size:14px}
-  .mp-wk-cap{display:block}
+  .mp-wk-unit{display:inline}
   .mp-wk-lines{margin-top:20px}
   .mp-wk-lines li{grid-template-columns:auto minmax(0,1fr);font-size:15px}
   .mp-radar{padding:16px}
