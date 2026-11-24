@@ -63,7 +63,7 @@ describe("constants and forbidden words", () => {
     expect(DISABLED_LINE).toBe("Krastavost jabuke: pravilo uskoro, čekamo izvornu tablicu.");
     expect(ADVISOR_NOTE).toBe("O zaštiti odlučite sa savjetodavcem ili agronomom, mi ne preporučujemo sredstva ni doze.");
     expect(IRRIGATION_LIMITS).toBe(
-      "Račun pretpostavlja ilovasto tlo, korijen do jednog metra i punu zemlju početkom marta. Ne zna vaše tlo, nagib, travu među redovima ni koliko ste već zalili, a prognoza važi za ćeliju od 1 do 11 km. Mnogi vinogradi i maslinjaci se namjerno ne zalijevaju, pa za njih ovo čitajte kao podatak o suši.",
+      "Račun pretpostavlja ilovasto tlo, korijen do jednog metra i punu zemlju početkom marta. Ne zna vaše tlo, nagib, travu među redovima ni zalivanja koja niste upisali dugmetom Zalio sam, a prognoza važi za ćeliju od 1 do 11 km. Mnogi vinogradi i maslinjaci se namjerno ne zalijevaju, pa za njih ovo čitajte kao podatak o suši.",
     );
   });
   it("no line contains a forbidden word", () => {
