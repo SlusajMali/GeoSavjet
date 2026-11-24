@@ -15,10 +15,18 @@ function rng(seed: number) {
   };
 }
 
+const MAX_BACKING_PX = 16e6; // iOS Safari draws nothing on a canvas above about 16.7 M pixels
+
+/** Device pixel ratio for the backing store: at most 2, lowered (down to 1) until w * h * dpr² fits MAX_BACKING_PX. */
+export function backingDpr(w: number, h: number, deviceDpr: number): number {
+  const dpr = Math.min(2, deviceDpr || 1);
+  return Math.max(1, Math.min(dpr, Math.sqrt(MAX_BACKING_PX / Math.max(1, w * h))));
+}
+
 export function drawStars(canvas: HTMLCanvasElement, seed = 20261124): void {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
-  const dpr = Math.min(2, devicePixelRatio || 1);
+  const dpr = backingDpr(w, h, devicePixelRatio);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   const ctx = canvas.getContext("2d");
