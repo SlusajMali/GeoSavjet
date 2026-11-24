@@ -8,6 +8,7 @@ import { loadParcelFeed, todayInPodgorica, type ParcelFeed } from "../map/parcel
 import { ADVISOR_NOTE } from "../explain/warnings";
 import { drawStars } from "./mp-stars";
 import { disposeToday, renderToday } from "./mp-today";
+import { renderWeek } from "./mp-week";
 import { h } from "./dom";
 import "./mojaparcela.css";
 
@@ -54,6 +55,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   const only = latestOnly<ParcelFeed>();
   let current: string | null = null;
   let cached: ParcelFeed | null = null;
+  let disposeWeek = () => {}; // removes the radar map and stops its poller
 
   q("#mp-foot").append(`${ADVISOR_NOTE} `,
     h("a", { text: "Weather data by Open-Meteo.com", attrs: { href: "https://open-meteo.com/", target: "_blank", rel: "noopener" } }), " (",
@@ -110,9 +112,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     const day = parcelDay(cached, parcel.cropId, parcel.irrigations ?? []);
     if (!day) { paintState("error"); return; }
     renderToday(hosts[0], { parcel, day, feed: cached, store, rerender });
-    // the week renderer takes a StepContext (Task 5); until it lands its host holds the heading only
-    hosts[1].removeAttribute("aria-busy");
-    hosts[1].replaceChildren(h("div", { class: "mp-glass mp-state" }, heading(1)));
+    disposeWeek = renderWeek(hosts[1], { parcel, day, feed: cached, store, rerender });
   }
 
   async function load() {
@@ -222,7 +222,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     blocked.hidden = ok;
     root.querySelectorAll<HTMLElement>(".mp-step").forEach((step) => { step.hidden = !ok; });
     if (!ok || !parcel) { current = null; line.textContent = ""; date.textContent = ""; return; }
-    if (id !== current) disposeToday(hosts[0]);
+    if (id !== current) { disposeToday(hosts[0]); disposeWeek(); }
     current = id;
     cached = null;
     line.textContent = headLine(parcel);
@@ -236,6 +236,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     current = null; // a feed still on its way is dropped by load()
     cached = null;
     disposeToday(hosts[0]);
+    disposeWeek();
     setSwitcher(false);
     removeEventListener("scroll", markActive);
     root.hidden = true;
