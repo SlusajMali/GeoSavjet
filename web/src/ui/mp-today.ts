@@ -46,7 +46,10 @@ function chip(text: string, short: string | null, kind: "tpl" | "real") {
   return el;
 }
 
-function itemRow(it: DayItem, share: number | null): HTMLElement {
+/** Last water share drawn per parcel, so a rerender animates only a changed value and the first draw waits for its reveal. */
+const shown = new Map<string, number>();
+
+function itemRow(it: DayItem, share: number | null, prev: number | undefined): HTMLElement {
   const txt = h("div", { class: "mp-it-txt" },
     h("h4", { class: "mp-it-title", text: it.title }),
     h("p", { class: "mp-it-body", text: it.body }),
@@ -56,7 +59,9 @@ function itemRow(it: DayItem, share: number | null): HTMLElement {
     const fill = h("span", { class: "mp-bar-fill" });
     const to = `scaleX(${Math.min(1, Math.max(0, share))})`;
     fill.style.transform = to;
-    if (!prefersReducedMotion()) fill.animate?.([{ transform: "scaleX(0)" }, { transform: to }], { duration: 320, easing: "ease-out" });
+    const was = prev === undefined ? null : Math.min(1, Math.max(0, prev));
+    if (was === null) fill.dataset.first = "";
+    else if (was !== Math.min(1, Math.max(0, share)) && !prefersReducedMotion()) fill.animate?.([{ transform: `scaleX(${was})` }, { transform: to }], { duration: 320, easing: "ease-out" });
     txt.append(
       h("span", { class: "mp-bar", attrs: { role: "img", "aria-label": `Voda u zoni korijena, procjena: oko ${pct} % od pune zemlje` } }, fill),
       h("p", { class: "mp-src", text: "Voda u zoni korijena, procjena" }),
@@ -165,7 +170,8 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
 
   const irr = day.irrigation;
   const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
-  const items = todayItems(day).map((it) => itemRow(it, it.kind === "irrigation" ? share : null));
+  const items = todayItems(day).map((it) => itemRow(it, it.kind === "irrigation" ? share : null, shown.get(ctx.parcel.id)));
+  if (share !== null) shown.set(ctx.parcel.id, share);
   const more = h("details", { class: "mp-more" },
     h("summary", { class: "mp-link", text: "Više: šta izvještaj ne vidi i odakle su podaci" }),
     ...dayMore(day).map((line) => h("p", { class: "mp-fine", text: line })));
