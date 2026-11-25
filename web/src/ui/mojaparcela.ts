@@ -9,6 +9,7 @@ import { ADVISOR_NOTE } from "../explain/warnings";
 import { drawStars } from "./mp-stars";
 import { disposeToday, renderToday } from "./mp-today";
 import { renderWeek } from "./mp-week";
+import { bindStepNav, watchReveal } from "./mp-motion";
 import { h } from "./dom";
 import "./mojaparcela.css";
 
@@ -50,7 +51,6 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   const line = q("#mp-line"), date = q("#mp-date"), blocked = q("#mp-blocked");
   const switchBtn = q<HTMLButtonElement>("#mp-switch"), panel = q("#mp-parcele");
   const hosts = STEPS.map(([id]) => q(`#${id}`));
-  const links = Array.from(root.querySelectorAll<HTMLAnchorElement>(".mp-nav a"));
   const nav = q(".mp-nav");
   const only = latestOnly<ParcelFeed>();
   let current: string | null = null;
@@ -71,23 +71,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     skyTimer = window.setTimeout(drawSky, 200);
   }).observe(root);
 
-  // ---- step nav: smooth scroll under the band and the sticky nav, active link follows the scroll
-  const band = () => parseFloat(getComputedStyle(root).getPropertyValue("--band-h")) || 90;
-  const offset = () => -(nav.getBoundingClientRect().height + band() + 16);
-  links.forEach((a) => a.addEventListener("click", (e) => {
-    const el = root.querySelector<HTMLElement>(a.getAttribute("href")!);
-    if (!el) return;
-    e.preventDefault();
-    if (shell.lenis) shell.lenis.scrollTo(el, { offset: offset(), duration: 1.2 });
-    else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + offset(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }));
-  const markActive = () => {
-    const edge = -offset() + 40;
-    let on = 0;
-    links.forEach((a, i) => { const el = root.querySelector(a.getAttribute("href")!); if (el && el.getBoundingClientRect().top <= edge) on = i; });
-    links.forEach((a, i) => (i === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-    nav.classList.toggle("stuck", nav.getBoundingClientRect().top <= band() + 1); // backing only while it covers the steps
-  };
+  let stopReveal: (() => void) | null = null, stopNav: (() => void) | null = null;
 
   // ---- step hosts
   const heading = (i: number) => h("h3", { class: "mp-h", attrs: { id: `h-${STEPS[i][0]}` }, text: STEPS[i][1] });
@@ -216,8 +200,8 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     const parcel = store.get(id);
     root.hidden = false;
     deps.go("parcela");
-    addEventListener("scroll", markActive, { passive: true });
-    markActive();
+    stopReveal ??= watchReveal(root);
+    stopNav ??= bindStepNav(nav, Array.from(root.querySelectorAll<HTMLElement>(".mp-step")), shell);
     const ok = !!parcel && store.setActive(id);
     blocked.hidden = ok;
     root.querySelectorAll<HTMLElement>(".mp-step").forEach((step) => { step.hidden = !ok; });
@@ -238,7 +222,8 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     disposeToday(hosts[0]);
     disposeWeek();
     setSwitcher(false);
-    removeEventListener("scroll", markActive);
+    stopReveal?.(); stopNav?.();
+    stopReveal = stopNav = null;
     root.hidden = true;
   }
 
