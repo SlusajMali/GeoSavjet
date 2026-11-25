@@ -59,8 +59,8 @@ const NAV_EASE = bezier(0.77, 0, 0.175, 1);
 
 /**
  * Step nav: click scrolls (640 ms, the site nav curve), one melon underline slides to the active link, the active link follows the scroll.
- * Active step = the one under a thin line at 25 % of the viewport; the "stuck" backing comes from the nav clipping against the band.
- * shortcut: the band height is read once per bind, so a changed --band-h needs a reopen.
+ * Active step = the one under a thin line just below the band and the nav (24 px); the "stuck" backing comes from the nav clipping against the band.
+ * shortcut: the band height and viewport height are read once per bind, so a changed --band-h needs a reopen.
  */
 export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell): () => void {
   const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
@@ -89,13 +89,14 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
       if (!el) return;
       e.preventDefault();
       const offset = -(nav.getBoundingClientRect().height + band + 16);
-      if (shell.lenis) shell.lenis.scrollTo(el, { offset, duration: 0.64, easing: NAV_EASE });
+      if (shell.lenis) shell.lenis.scrollTo(el, prefersReducedMotion() ? { offset, immediate: true } : { offset, duration: 0.64, easing: NAV_EASE });
       else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + offset, behavior: "auto" }); // Lenis is absent only under reduced motion
     };
     a.addEventListener("click", fn);
     return fn;
   });
 
+  const line = Math.round(band + nav.getBoundingClientRect().height + 24);
   const seen = new Set<number>();
   const follow = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -103,7 +104,7 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
       if (e.isIntersecting) seen.add(i); else seen.delete(i);
     }
     if (seen.size) mark(Math.max(...seen));
-  }, { rootMargin: "-25% 0px -74% 0px" });
+  }, { rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 2)}px 0px` });
   steps.forEach((s) => follow.observe(s));
 
   const stuck = new IntersectionObserver(([e]) => nav.classList.toggle("stuck", e.intersectionRatio < 1), { rootMargin: `-${Math.round(band) + 1}px 0px 0px 0px`, threshold: [1] });
@@ -118,5 +119,6 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
     links.forEach((a, i) => a.removeEventListener("click", clicks[i]));
     follow.disconnect(); stuck.disconnect(); ro.disconnect();
     ul.remove();
+    nav.classList.remove("stuck");
   };
 }

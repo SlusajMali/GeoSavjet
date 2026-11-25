@@ -56,6 +56,9 @@
 .mp-src{margin-top:6px;font:400 11px/1.4 var(--mono);color:var(--muted)}
 .mp-bar{display:block;height:6px;margin-top:10px;background:rgba(232,238,243,.15);overflow:hidden}
 .mp-bar-fill{display:block;height:100%;background:var(--blue);transform-origin:0 50%}
+/* first reveal only: the bar waits at 0 until its panel is in, then grows (later rerenders animate from the old value in script) */
+.mp-bar-fill[data-first]{transition:transform .32s ease-out .24s}
+.mp.js-reveal .mp-step .mp-glass:not([data-rv=in]) .mp-bar-fill[data-first]{transform:scaleX(0)!important}
 .mp-zalio{margin-top:32px}
 .mp-zalio-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .mp-zalio .btn{clip-path:none;padding:15px 22px;white-space:nowrap}
@@ -140,8 +143,8 @@
 .mp.js-reveal .mp-step .mp-glass[data-rv=in]{--rv-o:1;--rv-y:0px;--rv-t:480ms;--rv-k:1}
 .mp.js-reveal .mp-step .mp-glass[data-rv=out]{--rv-y:-12px}
 .mp.js-reveal .mp-step .mp-glass > :not(.mp-map-frame,.mp-radar-frame){
-  --d:0ms;opacity:var(--rv-o);transform:translateY(var(--rv-y));
-  transition:opacity var(--rv-t) var(--ease-out),transform var(--rv-t) var(--ease-out);transition-delay:calc(var(--rv-k) * var(--d));
+  opacity:var(--rv-o);transform:translateY(var(--rv-y));
+  transition:opacity var(--rv-t) var(--ease-out),transform var(--rv-t) var(--ease-out);transition-delay:calc(var(--rv-k) * var(--d,0ms));
 }
 .mp.js-reveal .mp-step .mp-glass[data-rv=reset] > *{transition:none}
 .mp-glass > :nth-child(2){--d:70ms}.mp-glass > :nth-child(3){--d:140ms}.mp-glass > :nth-child(4){--d:210ms}
@@ -197,8 +200,10 @@
 /* reduced motion: text fades only, no movement, no exit (revealNext never sets "out"); nav underline and bars jump */
 @media (prefers-reduced-motion:reduce){
   .mp.js-reveal .mp-step .mp-glass{--rv-y:0px!important;--rv-t:200ms!important;--rv-k:0!important}
-  .mp-nav-ul,.mp-zalio .btn{transition:none}
+  .mp-nav-ul,.mp-zalio .btn,.mp-bar-fill[data-first]{transition:none}
 }
+
+@media print{.mp.js-reveal .mp-step .mp-glass{--rv-o:1!important;--rv-y:0px!important;--rv-t:0s!important;--rv-k:0!important}}
 
 /* entry on the parcel result card (ui/parcel.ts) */
 .pc .pc-open{margin-top:10px;color:var(--blue);font-size:15px;text-decoration:underline;text-underline-offset:3px}
