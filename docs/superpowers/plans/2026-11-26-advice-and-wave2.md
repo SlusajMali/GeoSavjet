@@ -89,7 +89,7 @@ Skills: `ponytail`, `tdd`.
   - `export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number; zone: Zone | null; crop: CropConfig }): { verdict: string; riskLine: string | null; watchLine: string | null }` (explain)
   - `export function weekAdvice(d: ParcelDay): string[]` (max 3 lines, order from spec)
 
-- [ ] **Step 1: Write failing tests** with fixtures: (a) frost cap met -> `pickMainRisk` returns `frost` regardless of lower factors; (b) lowest factor wins, tie order frost, chill, water, soil, slope, elevation, aspect; (c) all >= 0.8 -> `none`; (d) `zone: null` -> `none`, `riskLine` null; (e) `zoneAdvice` for breskva with `late_frost_0401_pct` 62 returns a riskLine containing "1. aprila" and "62 %"; (f) `weekAdvice` for a newer-7 crop has no irrigation or disease line; (g) every string from both modules matches no `—`, no `undefined`, no `NaN`, no "će " (forecast must not be certain).
+- [ ] **Step 1: Write failing tests** with fixtures: (a) frost cap met -> `pickMainRisk` returns `frost` regardless of lower factors; (b) lowest factor wins, tie order frost, chill, water, soil, slope, elevation, aspect; (c) all >= 0.8 -> `none`; (d) `zone: null` -> `none`, `riskLine` null; (e) `zoneAdvice` for breskva with `late_frost_0401_pct` 62 returns a riskLine containing "1. aprila" and "62 %"; (f) `weekAdvice` for a newer-7 crop has no irrigation or disease line; (g) every string from both modules matches no em dash character, no `undefined`, no `NaN`, no "će " (forecast must not be certain).
 - [ ] **Step 2: Run both files**, expect FAIL.
 - [ ] **Step 3: Implement `pickMainRisk` and `workDays`** in `analysis/advice.ts` (pure, no imports from `explain`).
 - [ ] **Step 4: Implement `zoneAdvice` and `weekAdvice`** in `explain/advice.ts` using the copy deck in the spec verbatim; `watchLine` only from `advice.json` or the late-frost date in `crops.json`, never anything else.
@@ -241,7 +241,7 @@ Skills: `code-review`, `verify`, `impeccable` audit.
 - No new product code beyond review fixes.
 
 - [ ] **Step 1: Fresh reviewer** over the whole diff `git diff <base>..HEAD` with the Review Focus list; fix every material finding in separate small commits.
-- [ ] **Step 2: Gates**: `npm test` and `npx tsc --noEmit` clean, `npm run build` clean, grep gates from Tasks 5 and 6, a repo-wide `grep -rn "—" web/src docs/superpowers/specs/2026-11-26* docs/superpowers/plans/2026-11-26*` returns nothing.
+- [ ] **Step 2: Gates**: `npm test` and `npx tsc --noEmit` clean, `npm run build` clean, grep gates from Tasks 5 and 6, a repo-wide `grep -rnP "x{2014}" web/src docs/superpowers/specs/2026-11-26* docs/superpowers/plans/2026-11-26*` returns nothing.
 - [ ] **Step 3: Update** `docs/morning-review.md` with what the owner should click (popup on a vineyard zone, a newer crop, a saved parcel with an outline) and the open "treba izvor" list; the lead relays it. Do not push or deploy.
 - [ ] **Step 4: Commit.**
 
