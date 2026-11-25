@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { zalioReduce, type ZalioState } from "./mp-today";
+import { dayIsStale, zalioReduce, type ZalioState } from "./mp-today";
 
 describe("zalioReduce", () => {
   it("zalioReduce: steps, bounds, one done state per tap, undo", () => {
@@ -21,5 +21,10 @@ describe("zalioReduce", () => {
     expect(zalioReduce(done, { type: "tapped", ok: true })).toBe(done);
     expect(zalioReduce(done, { type: "inc" })).toBe(done);
     expect(zalioReduce(done, { type: "expire" })).toEqual({ mm: 25, phase: "idle", lastMm: null });
+  });
+
+  it("dayIsStale: a forecast day that is not Podgorica's date today blocks the tap", () => {
+    expect(dayIsStale("2026-11-24", "2026-11-25")).toBe(true);
+    expect(dayIsStale("2026-11-25", "2026-11-25")).toBe(false);
   });
 });

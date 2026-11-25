@@ -21,11 +21,16 @@ export function zalioReduce(s: ZalioState, a: ZalioAction): ZalioState {
   return a.type === "tapped" && a.ok ? { ...s, phase: "done", lastMm: s.mm } : s;
 }
 
+const STALE_DAY = "Osvježavam prognozu za današnji dan.";
+
+/** A forecast cached or left open across midnight describes yesterday; a tap on it must not be filed under that day. */
+export const dayIsStale = (forecastToday: string, nowLocal: string) => forecastToday !== nowLocal;
+
 const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.";
 const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
 
-/** Per host: the parcel map (kept across rerenders of the same parcel) and the running undo timer. */
-interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number }
+/** Per host: the parcel map (kept across rerenders of the same parcel), the running undo timer and the open undo window (what the last tap added). */
+interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number; undo: { mm: number; added: number } | null }
 const hosts = new WeakMap<HTMLElement, HostState>();
 
 /** Removes the map and stops the timers; called by the shell's close() and before a different parcel is drawn. */
@@ -72,9 +77,11 @@ function itemRow(it: DayItem, share: number | null, prev: number | undefined): H
 
 function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
   const { parcel, day, store } = ctx;
-  let s: ZalioState = { mm: irrigationDefaultMm(day.irrigation), phase: "idle", lastMm: null };
-  let added = 0; // what the tap really added (a day total stops at 200), so undo removes exactly that
-  const lb = h("span", { class: "lb", text: "Zalio sam danas" });
+  const st = () => hosts.get(host);
+  const open = st()?.undo ?? null; // the tap rerenders the step; the row comes back inside its undo window
+  let s: ZalioState = open ? { mm: open.mm, phase: "done", lastMm: open.mm } : { mm: irrigationDefaultMm(day.irrigation), phase: "idle", lastMm: null };
+  let added = open?.added ?? 0; // what the tap really added (a day total stops at 200), so undo removes exactly that
+  const lb = h("span", { class: "lb", text: open ? `Upisano: ${added} mm` : "Zalio sam danas" });
   const btn = h("button", { class: "btn mp-zalio-btn", attrs: { type: "button" } }, lb);
   const value = h("span", { class: "mp-step-val", attrs: { "aria-live": "polite" }, text: `${s.mm} mm` });
   const less = h("button", { class: "mp-step-btn", attrs: { type: "button", "aria-label": "Manje" }, text: "−" });
@@ -90,36 +97,30 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
     btn.disabled = s.phase === "done";
     undo.hidden = s.phase !== "done";
   };
-  const swapLabel = (text: string) => {
-    lb.textContent = text;
-    lb.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
-  };
-  const st = () => hosts.get(host);
 
   less.addEventListener("click", () => { s = zalioReduce(s, { type: "dec" }); paint(); });
   more.addEventListener("click", () => { s = zalioReduce(s, { type: "inc" }); paint(); });
   btn.addEventListener("click", () => {
     if (s.phase === "done") return;
+    if (dayIsStale(day.today, todayInPodgorica())) { ctx.reload(STALE_DAY); return; }
     const before = store.get(parcel.id)?.irrigations?.find((e) => e.date === day.today)?.mm ?? 0;
     // the date is the forecast's local day; the "not in the future" check uses Podgorica's date, never UTC
     const ok = before < DAY_CAP && store.addIrrigation(parcel.id, day.today, s.mm, todayInPodgorica());
     s = zalioReduce(s, { type: "tapped", ok });
     if (!ok) { msg.textContent = before >= DAY_CAP ? `Za danas je već upisano ${DAY_CAP} mm.` : BLOCKED; paint(); return; }
     added = Math.min(s.mm, DAY_CAP - before);
-    msg.textContent = "";
-    swapLabel(`Upisano: ${added} mm`);
-    paint();
     const h0 = st();
     if (h0) {
+      h0.undo = { mm: s.mm, added };
       clearTimeout(h0.timer);
-      h0.timer = window.setTimeout(() => { s = zalioReduce(s, { type: "expire" }); ctx.rerender(); }, UNDO_MS);
+      h0.timer = window.setTimeout(() => { h0.undo = null; ctx.rerender(); }, UNDO_MS);
     }
+    ctx.rerender(); // items, bar and verdict count the tap at once; the Poništi window stays open
   });
   undo.addEventListener("click", () => {
+    if (!store.removeIrrigation(parcel.id, day.today, added)) { msg.textContent = "Poništavanje nije uspjelo, upis je ostao sačuvan."; return; } // the undo window keeps running
     const h0 = st();
-    if (h0) clearTimeout(h0.timer);
-    if (!store.removeIrrigation(parcel.id, day.today, added)) { msg.textContent = "Poništavanje nije uspjelo, upis je ostao sačuvan."; return; }
-    s = zalioReduce(s, { type: "undo" });
+    if (h0) { clearTimeout(h0.timer); h0.undo = null; }
     ctx.rerender();
   });
   paint();
@@ -133,7 +134,7 @@ function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
   const panel = h("div", { class: "mp-glass mp-panel mp-map" },
     h("div", { class: "mp-map-frame" }, box, chip("STVARNI PODACI · SATELITSKA PODLOGA", null, "real")),
     h("p", { class: "mp-fine", text: "Zone zelenila na parceli dolaze kad ucrtate granice parcele (uskoro)." }));
-  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0 };
+  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null };
   const { lon, lat } = ctx.parcel;
   st.io = new IntersectionObserver(async (entries) => {
     if (!entries.some((e) => e.isIntersecting) || st.map) return;
@@ -165,8 +166,7 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
   const { day } = ctx;
   let st = hosts.get(host);
   if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
-  if (st) clearTimeout(st.timer); // a rerender rebuilds the Zalio row, so an open undo window ends here and the tap stays saved
-  else { st = mapPanel(host, ctx); hosts.set(host, st); }
+  if (!st) { st = mapPanel(host, ctx); hosts.set(host, st); }
 
   const irr = day.irrigation;
   const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;

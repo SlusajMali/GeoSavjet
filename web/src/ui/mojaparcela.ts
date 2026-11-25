@@ -35,10 +35,11 @@ export interface MojaParcelaDeps {
   feed?: typeof loadParcelFeed;
 }
 
-export interface StepContext { parcel: SavedParcel; day: ParcelDay; feed: ParcelFeed; store: MojaParcelaDeps["store"]; rerender(): void }
+export interface StepContext { parcel: SavedParcel; day: ParcelDay; feed: ParcelFeed; store: MojaParcelaDeps["store"]; rerender(): void; reload(note?: string): void }
 
 const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.";
 const LOADING = "Učitavamo prognozu za vašu parcelu...";
+const GONE = "Ova parcela više nije sačuvana.";
 const NO_FORECAST = "Prognoza trenutno nije dostupna. Pokušajte ponovo za nekoliko minuta.";
 const WEEKDAY = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
 const longDate = (iso: string) => `${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]}, ${Number(iso.slice(8, 10))}. ${Number(iso.slice(5, 7))}. ${iso.slice(0, 4)}.`;
@@ -64,20 +65,21 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   // ---- stars: drawn on open, redrawn when the width changes or the height moves more than 5 % (a stretched sky looks worse)
   let skyTimer = 0, skyW = 0, skyH = 0;
   const drawSky = () => { const r = root.getBoundingClientRect(); skyW = r.width; skyH = r.height; drawStars(sky); };
-  new ResizeObserver(() => {
+  const skyRO = new ResizeObserver(() => {
     const { width, height } = root.getBoundingClientRect();
     if (root.hidden || (width === skyW && Math.abs(height - skyH) <= skyH * 0.05)) return;
     clearTimeout(skyTimer);
     skyTimer = window.setTimeout(drawSky, 200);
-  }).observe(root);
+  });
+  skyRO.observe(root);
 
   let stopReveal: (() => void) | null = null, stopNav: (() => void) | null = null;
 
   // ---- step hosts
   const heading = (i: number) => h("h3", { class: "mp-h", attrs: { id: `h-${STEPS[i][0]}` }, text: STEPS[i][1] });
-  function paintState(kind: "loading" | "error") {
+  function paintState(kind: "loading" | "error", note = LOADING) {
     hosts.forEach((host, i) => {
-      const body = h("div", { class: "mp-glass mp-state" }, heading(i), h("p", { class: "mp-fine", text: kind === "loading" ? LOADING : NO_FORECAST }));
+      const body = h("div", { class: "mp-glass mp-state" }, heading(i), h("p", { class: "mp-fine", text: kind === "loading" ? note : NO_FORECAST }));
       if (kind === "loading") host.setAttribute("aria-busy", "true");
       else host.removeAttribute("aria-busy");
       if (kind === "error" && i === 0) {
@@ -95,14 +97,15 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     if (!parcel || !cached) return;
     const day = parcelDay(cached, parcel.cropId, parcel.irrigations ?? []);
     if (!day) { paintState("error"); return; }
-    renderToday(hosts[0], { parcel, day, feed: cached, store, rerender });
-    disposeWeek = renderWeek(hosts[1], { parcel, day, feed: cached, store, rerender });
+    const ctx = { parcel, day, feed: cached, store, rerender, reload: (note?: string) => void load(note) };
+    renderToday(hosts[0], ctx);
+    disposeWeek = renderWeek(hosts[1], ctx);
   }
 
-  async function load() {
+  async function load(note = LOADING) {
     const parcel = current ? store.get(current) : null;
     if (!parcel) return;
-    paintState("loading");
+    paintState("loading", note);
     let feed: ParcelFeed | typeof STALE;
     try {
       feed = await only((deps.feed ?? loadParcelFeed)(parcel));
@@ -204,9 +207,11 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     stopNav ??= bindStepNav(nav, Array.from(root.querySelectorAll<HTMLElement>(".mp-step")), shell);
     const ok = !!parcel && store.setActive(id);
     blocked.hidden = ok;
+    blocked.textContent = parcel ? BLOCKED : GONE;
+    skyRO.observe(root); // close() disconnects it; observing twice is a no-op
     root.querySelectorAll<HTMLElement>(".mp-step").forEach((step) => { step.hidden = !ok; });
     if (!ok || !parcel) { current = null; line.textContent = ""; date.textContent = ""; return; }
-    if (id !== current) { disposeToday(hosts[0]); disposeWeek(); }
+    disposeToday(hosts[0]); disposeWeek(); // also on a reopen: the loading state detaches the live map and radar panel
     current = id;
     cached = null;
     line.textContent = headLine(parcel);
@@ -222,6 +227,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     disposeToday(hosts[0]);
     disposeWeek();
     setSwitcher(false);
+    skyRO.disconnect(); clearTimeout(skyTimer);
     stopReveal?.(); stopNav?.();
     stopReveal = stopNav = null;
     root.hidden = true;
