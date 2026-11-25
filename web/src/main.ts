@@ -214,8 +214,16 @@ async function boot() {
   }
 
   if (step === "mojaparcela") {
-    const demo = parcelStore(memoryKv).save({ name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40 });
+    const mem = parcelStore(memoryKv);
+    // dev-only worst case for break-ui: ?najgore=1 is 50 parcels and a 60-character name on a crop without rules,
+    // ?najgore=zapis is an olive parcel with storage that refuses writes once it is open
+    const worst = params.get("najgore");
+    if (worst) for (let i = 0; i < 49; i++) mem.save({ name: i % 3 ? undefined : `Parcela ${i + 1}`, cropId: index.crops[i % index.crops.length].id, slug: index.municipalities[i % index.municipalities.length].slug, lon: 19 + (i % 7) / 10, lat: 42 + (i % 5) / 10 });
+    const demo = mem.save(worst
+      ? { name: "Ljetnjikovacivinogradaikrajnjepoljeispodbrdom Šđčćž Županija".slice(0, 60), cropId: worst === "zapis" ? "maslina" : "tresnja", slug: "podgorica", lon: 19.26, lat: 42.4 }
+      : { name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40 });
     if (demo) mp.open(demo.id);
+    if (worst === "zapis") memoryKv.setItem = () => { throw new Error("blocked"); };
   }
 
   // arriving from the landing page with ?kultura=<id> starts at the municipality step

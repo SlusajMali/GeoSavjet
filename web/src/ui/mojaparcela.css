@@ -18,6 +18,7 @@
 .mp-acts{padding-bottom:4px}
 .mp-link{color:var(--blue);font-size:15px;text-underline-offset:3px}
 .mp-link:hover{text-decoration:underline}
+.mp summary:focus-visible,.mp-wk-scroll:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 .mp-nav{position:sticky;top:var(--band-h);z-index:3;display:flex;align-items:center;gap:8px 40px;flex-wrap:wrap;margin-top:32px;padding-top:12px;transition:background-color .2s ease-out;border-bottom:1px solid var(--mp-rule)}
 .mp-nav a{padding:6px 0 12px;font-size:18px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s ease-out}
@@ -58,7 +59,7 @@
 .mp-bar-fill{display:block;height:100%;background:var(--blue);transform-origin:0 50%}
 /* first reveal only: the bar waits at 0 until its panel is in, then grows (later rerenders animate from the old value in script) */
 .mp-bar-fill[data-first]{transition:transform .32s ease-out .24s}
-.mp.js-reveal .mp-step .mp-glass:not([data-rv=in]) .mp-bar-fill[data-first]{transform:scaleX(0)!important}
+@media screen{.mp.js-reveal .mp-step .mp-glass:not([data-rv=in]) .mp-bar-fill[data-first]{transform:scaleX(0)!important}}
 .mp-zalio{margin-top:32px}
 .mp-zalio-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .mp-zalio .btn{clip-path:none;padding:15px 22px;white-space:nowrap}
@@ -96,7 +97,7 @@
 .mp-wk-max{margin-top:8px;font-size:24px;font-weight:700;line-height:1.1}
 .mp-wk-min{margin-top:4px;font-size:16px;color:var(--muted)}
 .mp-wk-rain{display:flex;align-items:flex-end;justify-content:center;height:56px;margin-top:14px}
-.mp-wk-bar{display:block;width:12px;background:#0297DE}
+.mp-wk-bar{display:block;box-sizing:border-box;width:12px;background:#0297DE}
 .mp-wk-bar.cap{border-top:4px solid #8FD3F4}
 .mp-wk-dash{display:block;width:12px;height:2px;background:rgba(232,238,243,.35)}
 .mp-wk-mm{margin-top:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
@@ -165,7 +166,10 @@
   .mp-step{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}
   .mp-step + .mp-step{margin-top:40px}
   #mp-danas > .mp-panel,#mp-7dana > .mp-panel{min-height:0}
-  .mp-row{flex-wrap:wrap;gap:8px}
+  .mp-row{flex-wrap:wrap;gap:0 8px;padding:0 14px}
+  /* touch targets of at least 44 px (the map's own attribution "i" is MapLibre's) */
+  .mp-link,.mp-row-pick,.mp-nav a,.mp-radar-play{display:inline-flex;align-items:center;min-height:44px}
+  .mp-more summary{display:flex;width:auto}
   .mp-verdict{margin-top:20px;font-size:22px}
   .mp-items{margin-top:20px}
   .mp-it{grid-template-columns:auto minmax(0,1fr);padding:14px 14px}

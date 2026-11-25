@@ -50,6 +50,7 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
   if (st && st.parcelId !== ctx.parcel.id) { disposeWeek(host); st = undefined; }
   if (!st) { st = radarPanel(ctx); hosts.set(host, st); }
 
+  const cols = weekColumns(day);
   const more = weekMore(day, ctx.feed.forecast?.days ?? []);
   const table = h("table", { class: "mp-wk-table" },
     h("caption", { text: `Narednih ${more.rows.length} dana, procjena modela` }),
@@ -63,8 +64,8 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
       h("h3", { class: "mp-h", attrs: { id: "h-mp-7dana" }, text: "Narednih 7 dana" }),
       h("span", { class: "mp-chip tpl" }, "PROCJENA · MODEL", h("span", { class: "mp-long", text: ", NE MJERENJE NA PARCELI" }))),
     h("p", { class: "mp-verdict", text: weekVerdict(day) }),
-    h("ol", { class: "mp-wk", attrs: { "aria-label": "Prognoza za 7 dana" } }, ...weekColumns(day).map(column)),
-    h("p", { class: "mp-fine mp-wk-cap" }, h("span", { class: "mp-wk-unit", text: "Kiša u mm po danu. " }), RAIN_CAP_NOTE),
+    h("ol", { class: "mp-wk", attrs: { "aria-label": "Prognoza za 7 dana" } }, ...cols.map(column)),
+    h("p", { class: "mp-fine mp-wk-cap" }, h("span", { class: "mp-wk-unit", text: "Kiša u mm po danu. " }), cols.some((c) => c.capped) ? RAIN_CAP_NOTE : ""),
     h("ul", { class: "mp-wk-lines" }, ...weekLines(day).map((l) =>
       h("li", {}, h("span", { class: `mp-tag ${l.tone}`, text: l.tag }), h("span", { text: l.text })))),
     h("details", { class: "mp-more" },

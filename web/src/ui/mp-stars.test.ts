@@ -11,6 +11,12 @@ describe("backingDpr", () => {
     expect(d).toBeLessThan(2);
     expect(1440 * 4300 * d * d).toBeLessThanOrEqual(16e6 + 1e-6);
   });
+  it("keeps the rounded canvas size at or below 16 M px", () => {
+    for (const [w, h] of [[1440, 4300], [1439, 4301], [390, 9000]]) {
+      const d = backingDpr(w, h, 2);
+      expect(Math.floor(w * d) * Math.floor(h * d)).toBeLessThanOrEqual(16e6);
+    }
+  });
   it("never goes below 1", () => {
     expect(backingDpr(1440, 20_000, 2)).toBe(1);
   });

@@ -60,7 +60,7 @@ const NAV_EASE = bezier(0.77, 0, 0.175, 1);
 /**
  * Step nav: click scrolls (640 ms, the site nav curve), one melon underline slides to the active link, the active link follows the scroll.
  * Active step = the one under a thin line just below the band and the nav (24 px); the "stuck" backing comes from the nav clipping against the band.
- * shortcut: the band height and viewport height are read once per bind, so a changed --band-h needs a reopen.
+ * shortcut: the band height is read once per bind, so a changed --band-h needs a reopen.
  */
 export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell): () => void {
   const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
@@ -98,14 +98,24 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
 
   const line = Math.round(band + nav.getBoundingClientRect().height + 24);
   const seen = new Set<number>();
-  const follow = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const i = links.findIndex((a) => target(a) === e.target);
-      if (e.isIntersecting) seen.add(i); else seen.delete(i);
-    }
-    if (seen.size) mark(Math.max(...seen));
-  }, { rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 2)}px 0px` });
-  steps.forEach((s) => follow.observe(s));
+  let follow: IntersectionObserver;
+  // the rootMargin carries the viewport height, so the observer is rebuilt when the height changes
+  const watch = () => {
+    follow?.disconnect();
+    seen.clear();
+    follow = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const i = links.findIndex((a) => target(a) === e.target);
+        if (e.isIntersecting) seen.add(i); else seen.delete(i);
+      }
+      if (seen.size) mark(Math.max(...seen));
+    }, { rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 2)}px 0px` });
+    steps.forEach((s) => follow.observe(s));
+  };
+  let vh = innerHeight;
+  const onResize = () => { if (innerHeight !== vh) { vh = innerHeight; watch(); } };
+  window.addEventListener("resize", onResize);
+  watch();
 
   const stuck = new IntersectionObserver(([e]) => nav.classList.toggle("stuck", e.intersectionRatio < 1), { rootMargin: `-${Math.round(band) + 1}px 0px 0px 0px`, threshold: [1] });
   stuck.observe(nav);
@@ -117,6 +127,7 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
 
   return () => {
     links.forEach((a, i) => a.removeEventListener("click", clicks[i]));
+    window.removeEventListener("resize", onResize);
     follow.disconnect(); stuck.disconnect(); ro.disconnect();
     ul.remove();
     nav.classList.remove("stuck");

@@ -124,7 +124,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
   function removeIrrigation(id: string, date: string, mm: number): boolean {
     const all = list(), prev = all.find((p) => p.id === id);
     const left = (prev?.irrigations ?? []).find((e) => e.date === date);
-    if (!prev || !left) return false;
+    if (!prev || !left || !DATE.test(date) || !Number.isFinite(mm) || Math.round(mm) < 1) return false;
     const irrigations = (prev.irrigations ?? []).flatMap((e) => (e.date !== date ? [e] : e.mm - Math.round(mm) > 0 ? [{ date, mm: e.mm - Math.round(mm) }] : []));
     return write(all.map((p) => (p.id === id ? { ...p, irrigations } : p)));
   }

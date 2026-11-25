@@ -27,11 +27,12 @@ export function drawStars(canvas: HTMLCanvasElement, seed = 20261124): void {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   const dpr = backingDpr(w, h, devicePixelRatio);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
+  // floor, not round: a rounded-up size can pass the 16 M px limit
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const r = rng(seed);
   const count = Math.round((w * h) / AREA_PER_STAR);
