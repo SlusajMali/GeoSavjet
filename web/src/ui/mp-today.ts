@@ -54,7 +54,9 @@ function itemRow(it: DayItem, share: number | null): HTMLElement {
   if (share !== null) {
     const pct = Math.round(share * 100);
     const fill = h("span", { class: "mp-bar-fill" });
-    fill.style.transform = `scaleX(${Math.min(1, Math.max(0, share))})`;
+    const to = `scaleX(${Math.min(1, Math.max(0, share))})`;
+    fill.style.transform = to;
+    if (!prefersReducedMotion()) fill.animate?.([{ transform: "scaleX(0)" }, { transform: to }], { duration: 320, easing: "ease-out" });
     txt.append(
       h("span", { class: "mp-bar", attrs: { role: "img", "aria-label": `Voda u zoni korijena, procjena: oko ${pct} % od pune zemlje` } }, fill),
       h("p", { class: "mp-src", text: "Voda u zoni korijena, procjena" }),
@@ -84,12 +86,8 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
     undo.hidden = s.phase !== "done";
   };
   const swapLabel = (text: string) => {
-    if (prefersReducedMotion() || !lb.animate) { lb.textContent = text; return; }
-    const out = lb.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(2px)" }], { duration: 120, easing: "ease-out" });
-    out.onfinish = () => {
-      lb.textContent = text;
-      lb.animate([{ opacity: 0, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 160, easing: "cubic-bezier(.23,1,.32,1)" });
-    };
+    lb.textContent = text;
+    lb.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
   };
   const st = () => hosts.get(host);
 
