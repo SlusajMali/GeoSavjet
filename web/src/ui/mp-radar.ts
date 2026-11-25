@@ -113,9 +113,8 @@ export function mountRadar(box: HTMLElement, at: { lon: number; lat: number }): 
 
   const poller = radarPoller({
     fetch: async () => {
-      fetchedAt = Date.now();
       const f = await fetchRadarFrames();
-      if (f?.frames.length) return f;
+      if (f?.frames.length) { fetchedAt = Date.now(); return f; }
       if (!frames) { mapEl.hidden = true; bar.hidden = true; down.hidden = false; } // keep showing older frames if a refresh fails
       return null;
     },

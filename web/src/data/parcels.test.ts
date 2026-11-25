@@ -252,4 +252,13 @@ describe("parcelStore", () => {
     expect(st.removeIrrigation("nope", "2026-05-19", 20)).toBe(false);
     expect(make(null).removeIrrigation("x", "2026-05-19", 20)).toBe(false);
   });
+
+  it("removeIrrigation rejects a non-finite or sub-1 mm amount and a malformed date, and leaves the log alone", () => {
+    const st = make(mem().s);
+    const p = st.save(P(19.26))!;
+    st.addIrrigation(p.id, "2026-05-19", 20, "2026-05-19");
+    for (const mm of [NaN, Infinity, -Infinity, 0, 0.4, -5]) expect(st.removeIrrigation(p.id, "2026-05-19", mm)).toBe(false);
+    expect(st.removeIrrigation(p.id, "19.5.2026", 20)).toBe(false);
+    expect(st.get(p.id)!.irrigations).toEqual([{ date: "2026-05-19", mm: 20 }]);
+  });
 });
