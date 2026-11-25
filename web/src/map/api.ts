@@ -211,14 +211,14 @@ export async function fetchElevation(lon: number, lat: number, doFetch: Fetch = 
 
 export async function fetchAgroForecast(lon: number, lat: number, elevationM: number | null, doFetch: Fetch = defaultFetch): Promise<AgroForecast | null> {
   const key = `agro:${pointKey(lon, lat, elevationM)}`;
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Podgorica" });
   const hit = cached<AgroForecast>(key, 60 * 60_000);
-  if (hit) return hit;
+  if (hit && hit.today === today) return hit; // a forecast cached before midnight describes yesterday
   const q = pointQuery(lon, lat, elevationM);
   q.set("forecast_days", "16");
   q.set("past_days", "7");
   q.set("hourly", "temperature_2m,relative_humidity_2m,precipitation,dew_point_2m,vapour_pressure_deficit,et0_fao_evapotranspiration,shortwave_radiation,sunshine_duration,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm");
   q.set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,et0_fao_evapotranspiration,sunshine_duration,shortwave_radiation_sum");
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Podgorica" });
   const out = parseAgroForecast(await getJson(`${OPEN_METEO_URL}?${q}`, doFetch, 10_000), today);
   if (out) remember(key, out);
   return out;
