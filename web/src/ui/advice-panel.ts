@@ -1,8 +1,9 @@
 // Advice panel of the result screen (best-areas mode, left info panel): what to do, risk and water of the week, what limits the score,
 // what we cannot see. Wording lives in explain/resultadvice.ts; the forecast fills in when it arrives and never blocks the rest.
 import type { ParcelDay } from "../analysis/parcelday";
-import { CANT_SEE_LINE, FORECAST_CREDIT, FORECAST_DOWN, riskLine, waterLine } from "../explain/resultadvice";
+import { CANT_SEE_LINE, FORECAST_DOWN, riskLine, waterLine } from "../explain/resultadvice";
 import { STORAGE_BLOCKED } from "../explain/parcel";
+import { WEATHER_CREDIT } from "../explain/weather";
 import { loadSpotWeek } from "../map/spotweek";
 import { h } from "./dom";
 import { geoCard } from "./geo-card";
@@ -56,5 +57,5 @@ export function advicePanel(i: AdviceInput): { body: HTMLElement[]; foot: HTMLEl
     sec("blue", "Voda ove sedmice", water),
     sec("amber", "Šta ne vidimo", h("p", { text: CANT_SEE_LINE })),
   ];
-  return { body, foot: [saveBlock(i.onSave), kakoZnamo("agri-popup")], credit: h("p", { class: "fine adv-credit", text: FORECAST_CREDIT }) };
+  return { body, foot: [saveBlock(i.onSave), kakoZnamo("agri-popup")], credit: h("p", { class: "fine adv-credit", text: WEATHER_CREDIT }) };
 }

@@ -3,7 +3,7 @@ import type { Outlook } from "../map/api";
 
 const num = (n: number, digits = 0) => n.toFixed(digits).replace(".", ",").replace("-", "\u2212");
 
-export const WEATHER_CREDIT = "Izvor: Open-Meteo (open-meteo.com), prognoza modela, ne mjerenje na parceli.";
+export const WEATHER_CREDIT = "Prognoza: Open-Meteo.com (CC BY 4.0)";
 export const WEATHER_DOWN = "Vrijeme trenutno nije dostupno, ocjena iznad ne zavisi od njega.";
 
 /** Days with a frost minimum, in correct Bosnian number agreement. */

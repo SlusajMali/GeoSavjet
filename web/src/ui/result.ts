@@ -563,7 +563,7 @@ export function createResultView(deps: Deps) {
     wx.replaceChildren();
     if (!empty) {
       const [w, so, e, n] = target;
-      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2)), ...(first ? [] : [kakoZnamo("agri-popup")]));
+      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2), !first), ...(first ? [] : [kakoZnamo("agri-popup")]));
     }
     find.hidden = mode !== "parcel";
     findList.replaceChildren();

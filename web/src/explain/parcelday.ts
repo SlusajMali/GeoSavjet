@@ -126,7 +126,7 @@ export function dayVerdict(d: ParcelDay): string {
   const water = s.kind === "now" ? "zaliti treba danas" : s.kind === "soon" ? `zaliti treba ${waterWhen(s.inDays, d.today)}` : "";
   // an ensemble frost night of umjereno or more is named whenever no frost or heat warning already speaks
   const night = live(d).some(isAlert) ? undefined : ensembleNight(d);
-  const frost = night && nightLevel(night) !== "NISKO" ? `${dayWord(night.date, d.today)} je moguć mraz (vazduh na 2 m), oko ${frostPct(night.share)} % varijanti prognoze` : "";
+  const frost = night && nightLevel(night) !== "NISKO" ? `${dayWord(night.date, d.today)} ima hladnu noć blizu nule (do +2 °C na 2 m), mraz pri tlu je moguć, oko ${frostPct(night.share)} % varijanti prognoze` : "";
   const parts = [w && clauseOf(w, d.today), frost, water].filter(Boolean) as string[];
   // the water half is only claimed when the balance really ran and the crop has rules
   const sure = !d.warnings.noRules && (s.kind === "none" || s.kind === "offseason");
