@@ -87,10 +87,13 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   const now = new Date();
 
   // alerts
+  const alertHead = h("h5", { text: "Mraz i vrućina, narednih 7 dana" });
   const alertBody = h("div", { class: "pc-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: "Učitavamo prognozu..." }));
   void i.weather.then((o) => {
     if (!o) { alertBody.replaceChildren(h("p", { class: "fine", text: "Prognoza trenutno nije dostupna." })); return; }
     const alerts = parcelAlerts(o.days, i.cropId);
+    const frost = alerts.some((a) => a.kind === "frost"), heat = alerts.some((a) => a.kind === "heat");
+    alertHead.textContent = `${frost && heat ? "Mraz i vrućina" : frost ? "Mraz" : heat ? "Vrućina" : "Bez mraza i vrućine"}, narednih 7 dana`;
     alertBody.replaceChildren(...(alerts.length
       ? alerts.map((a) => h("p", { class: a.sensitive ? "pc-alert" : "", text: alertLine(a, i.cropId) }))
       : [h("p", { text: calmLine() })]), h("p", { class: "fine", text: ALERT_NOTE }));
@@ -142,7 +145,7 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   return h("section", { class: "pc", attrs: { "aria-labelledby": "h-pc" } },
     h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }),
     h("p", { class: "fine", text: "Vratite se kroz sezonu: upozorenja na mraz i vrućinu i zelenilo vaše parcele sa satelita." }),
-    h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), alertBody,
+    alertHead, alertBody,
     h("p", { class: "fine" }, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
     h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), ndviBody,
     save, saveNote, openBtn,

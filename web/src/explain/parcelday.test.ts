@@ -56,7 +56,7 @@ describe("Danas and week text", () => {
     expect(todayItems(sample).map((i) => [i.tag, i.tone, i.title])).toEqual([
       ["UMJERENO", "melon", "Plamenjača, sutra"],
       ["ZA 3 DANA", "blue", "Navodnjavanje"],
-      ["NEMA", "plain", "Mraz i vrućina"],
+      ["NEMA", "plain", "Bez mraza i vrućine"],
     ]);
     expect(todayItems(sample)[0].body).toBe("Oko 14 mm kiše pri više od 10 °C. To je rizik po pravilu 3-10, ne nalaz bolesti.");
     expect(todayItems(sample)[1].body).toBe("Zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru.");
@@ -97,14 +97,14 @@ describe("Danas and week text", () => {
     const wet = parcelDay({ ...feed, forecast: fc(TODAY, { rain: [5.4] }) }, "maslina", [])!;
     expect(dayVerdict(wet)).toMatch(/^Kišovit dan, oko 5 mm kiše, do 20 °C\./);
     const frost = parcelDay({ ...feed, forecast: fc(TODAY, { min: [12, 12, -3, -2] }) }, "maslina", [])!;
-    expect(weekLines(frost)[0].text).toBe("Mraz pri tlu, četvrtak i još 1 dan: do −3 °C.");
+    expect(weekLines(frost)[0].text).toBe("Mraz, četvrtak i još 1 dan: do −3 °C (zrak na 2 m, model).");
     expect(weekLines(frost).some((l) => l.tag === "NEMA")).toBe(false);
   });
   it("ensemble-only frost night shows NISKO", () => {
     const e = ens(TODAY, 10);
     e.members[0] = e.members[0].map((v, i) => (e.times[i].startsWith("2026-05-21") ? -2 : v));
     const d = parcelDay({ ...feed, ensemble: e }, "maslina", [])!;
-    const item = todayItems(d).find((i) => i.title === "Mraz i vrućina")!;
+    const item = todayItems(d).find((i) => i.title === "Mraz")!;
     expect([item.tag, item.tone]).toEqual(["NISKO", "plain"]);
     expect(item.body).toMatch(/^Čet 21\.5\. mraz pri tlu oko 10 %\.$/);
   });
@@ -167,7 +167,7 @@ describe("Danas and week text", () => {
   it("missing numbers are skipped, never printed as 0", () => {
     const w = (kind: "frost" | "heat" | "pepelnica" | "krastavost") => ({ ...sample, warnings: { ...sample.warnings, warnings: [{ kind, level: "umjereno" as const, dates: ["2026-05-20"], source: "x" }] } });
     for (const k of ["pepelnica", "krastavost"] as const) expect(weekLines(w(k)).some((l) => l.tone === "melon")).toBe(false);
-    expect(weekLines(w("frost"))[0].text).toBe("Mraz pri tlu, srijeda.");
+    expect(weekLines(w("frost"))[0].text).toBe("Mraz, srijeda.");
     expect(weekLines(w("heat"))[0].text).toBe("Vrućina, srijeda.");
     expect(weekLines(w("frost")).some((l) => l.tag === "NEMA")).toBe(false);
     expect(dayVerdict(w("heat"))).toMatch(/Sutra se očekuje vrućina, a zaliti/);
