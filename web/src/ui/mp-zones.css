@@ -32,3 +32,11 @@
   .mp-zonetext .mp-verdict,.mp-season .mp-verdict{font-size:22px}
 }
 
+
+/* plain state message (no mascot) */
+.mpz-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--mp-rule)}
+.mpz-note h4{font-size:17px;font-weight:700;line-height:1.35;color:var(--blue)}
+.mpz-note p{margin-top:6px;font-size:16px;line-height:1.5;color:var(--ink)}
+.mpz-note > p:first-child{margin-top:0}
+.mpz-note .btn{margin-top:12px;clip-path:none;border-radius:6px;padding:12px 18px}
+@media (max-width:700px){.mpz-note .btn{min-height:44px}}
