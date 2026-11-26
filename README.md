@@ -68,6 +68,7 @@ Jedini ključ je `GEMINI_API_KEY` (za GEO Savjetnika). Ključ se nikad ne upisuj
 - Lokalno: fajl `web/.dev.vars` sa jednim redom `GEMINI_API_KEY=...`. Fajl je u `.gitignore`.
 - Produkcija: `npx wrangler pages secret put GEMINI_API_KEY --project-name geosavjet` (komanda traži da se ključ zalijepi, ne piše se u komandnu liniju).
 - Novi ili promijenjen ključ važi tek od sljedećeg postavljanja (`npx wrangler pages deploy ...`).
+- MapTiler satelit za karte parcele (Moja parcela, uređivanje granica, "Imam svoju parcelu"): `VITE_MAPTILER_KEY=...` u `web/.env` (vidi `web/.env.example`). Ključ ide u stranicu pa ga u MapTiler nalogu ograničite na adresu sajta. Bez ključa te karte ostaju na EOX satelitu, a karta cijele države uvijek koristi EOX.
 - Neobavezna podešavanja GEO funkcije (`GEMINI_MODEL`, `GEO_RATE_MIN`, `GEO_RATE_DAY`) opisana su na vrhu `web/functions/geo/[[path]].ts`.
 
 ## Struktura projekta

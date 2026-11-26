@@ -14,7 +14,7 @@ import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Place } from "../map/api";
 import { nearestPlaceName } from "../map/placename";
-import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
+import { addMapTilerLogo, basemapStyle, MAP_TEXT, parcelMaxZoom, parcelStartZoom, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
 import { SAVED_EMPTY } from "../explain/parcel";
@@ -106,7 +106,7 @@ export function createResultView(deps: Deps) {
     if (loaded) return loaded;
     map = new MapLibreMap({
       container: "result-map",
-      style: basemapStyle({ satellite: true }),
+      style: basemapStyle({ satellite: true, parcel: true }), // MapTiler only shows in parcel mode (setSatellite)
       bounds: COUNTRY,
       cooperativeGestures: coarse,
       locale: MAP_TEXT,
@@ -115,6 +115,7 @@ export function createResultView(deps: Deps) {
       attributionControl: { compact: true, customAttribution: "Granice: OpenStreetMap (ODbL)" },
     });
     const m = map;
+    addMapTilerLogo(m, false);
     m.on("click", onMapClick);
     // phone layout (poljoprivreda.css, 900 px): MapLibre opens the compact credits at first, and three lines of them cover the
     // legend and the lower markers. Start them folded; the "i" button opens them, every source stays credited.
@@ -174,7 +175,8 @@ export function createResultView(deps: Deps) {
   function applyPrefs() {
     const m = map;
     if (!m || !m.getLayer("muni-line")) return;
-    setSatellite(m, prefs.sat);
+    setSatellite(m, prefs.sat, mode === "parcel");
+    m.setMaxZoom(mode === "parcel" ? parcelMaxZoom() : 22); // parcel maps stop where the imagery still looks clear
     if (m.getLayer("scores")) m.setLayoutProperty("scores", "visibility", prefs.zones && !empty ? "visible" : "none");
     for (const id of ["muni-line", "muni-sel-line", "muni-near-line"]) m.setLayoutProperty(id, "visibility", prefs.borders ? "visible" : "none");
   }
@@ -592,7 +594,7 @@ export function createResultView(deps: Deps) {
   function goToPlace(p: Place) {
     findList.replaceChildren();
     dropPin(p.lon, p.lat);
-    map!.flyTo({ center: [p.lon, p.lat], zoom: 14, duration: 1100, essential: false });
+    map!.flyTo({ center: [p.lon, p.lat], zoom: parcelStartZoom() + 1, duration: 1100, essential: false });
     inspect({ lng: p.lon, lat: p.lat });
   }
   let findSeq = 0; // only the newest parcel search may fill the list
