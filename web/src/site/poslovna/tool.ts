@@ -300,7 +300,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const list = el("ul");
     for (const [name, what, ok] of [[API.photon, "pretraga adrese i mjesta", true], [API.overpass, "mjesta oko tačke koju kliknete, i izvan naših fajlova", true], [API.valhalla, "put i izohrone, samo da potvrde izabrano mjesto", true], [API.google, "ključ nije podešen, doći će preko servera", false]] as const) {
       const li = el("li");
-      li.append(el("span", "", `${name}: ${what}`), ok ? "" : el("span", "chip demo", "uskoro"));
+      li.append(el("span", "", `${name}: ${what}`), ...(ok ? [] : [el("span", "chip demo", "uskoro")]));
       list.append(li);
     }
     sv.append(list);
