@@ -3,12 +3,13 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { basemapStyle, MAP_TEXT } from "../map/basemap";
 import { todayInPodgorica } from "../map/parcel-feed";
-import { dayVerdict, itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
+import { itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
 import type { StepContext } from "./mojaparcela";
 import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
 import { mountParcelEditor, showOutline } from "./parcel-draw";
+import { diaryPanel, reportPanel } from "./mp-report";
 import { captionText, legendEl, setZoneLayer, zoneView, type StatusState } from "./mp-zones";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
@@ -200,14 +201,13 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
   if (share !== null) shown.set(ctx.parcel.id, share);
 
   const panel = h("div", { class: "mp-glass mp-panel mp-today" },
-    h("h3", { class: "mp-h", attrs: { id: "h-mp-danas" }, text: "Danas" }),
-    h("p", { class: "mp-verdict", text: dayVerdict(day) }),
+    h("h3", { class: "mp-h", text: "Stanje i zalivanje" }),
     h("ul", { class: "mp-items" }, ...items));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
   panel.append(kakoZnamo("mp-danas"));
 
   host.removeAttribute("aria-busy");
-  host.replaceChildren(panel, st.mapPanel);
+  host.replaceChildren(reportPanel(ctx), st.mapPanel, panel, diaryPanel(ctx));
 }
 
 /** Swaps the Danas panel for the corner editor on the live map; the map becomes pannable while it is open. */

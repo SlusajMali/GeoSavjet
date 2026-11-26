@@ -36,7 +36,7 @@ export interface ParcelReport {
 }
 
 const WEEKDAY = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
-const dayName = (iso: string) => `${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]}, ${dateList([iso])}`;
+export const dayName = (iso: string) => `${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]}, ${dateList([iso])}`;
 const n0 = (x: number) => String(Math.round(x)).replace("-", "−");
 const dec = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 const amountText = (a: DiaryEntry["amount"]) => (a ? `, ${dec(a.value)} ${a.unit}` : "");
@@ -60,11 +60,13 @@ function todayLines(d: ParcelDay): string[] {
   return lines;
 }
 
+const balanceEnd = (net: number) => (Math.round(net) === 0 ? "pa će kiša i isparavanje biti izjednačeni." : net < 0 ? `pa će tlu faliti oko ${n0(-net)} mm.` : `pa tlu ostaje višak od oko ${n0(net)} mm.`);
+
 function waterLines(d: ParcelDay, diary: DiaryEntry[]): string[] {
   const b = waterBalance(d);
   const lines = [
     b
-      ? `${span(b.days).replace(/^./, (c) => c.toUpperCase())} pada oko ${n0(b.rainMm)} mm kiše, a isparavanje odnosi oko ${n0(b.et0Mm)} mm, razlika je ${n0(b.netMm)} mm.`
+      ? `${span(b.days).replace(/^u /, "").replace(/^./, (c) => c.toUpperCase())}: kiša oko ${n0(b.rainMm)} mm, isparavanje oko ${n0(b.et0Mm)} mm, ${balanceEnd(b.netMm)}`
       : "Za račun vode nemamo kišu i isparavanje, ovo ne vidimo.",
     irrigationLine(d.irrigation),
   ];
