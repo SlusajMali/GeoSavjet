@@ -158,9 +158,11 @@ function openMap(host: HTMLElement, st: HostState): Promise<MapLibreMap | null> 
     st.map = m;
     const pin = h("div", { class: "mp-pin" }, h("span", { class: "mp-pin-dot" }), h("span", { class: "mp-pin-lb", text: "Vaša parcela" }));
     new Marker({ element: pin, anchor: "left", offset: [-7, 0] }).setLngLat([p.lon, p.lat]).addTo(m);
+    // the shared basemap greys the imagery for dark pages; on this map the real colours help the eye
+    m.once("load", () => { if (m.getLayer("sat")) { m.setPaintProperty("sat", "raster-saturation", 0.35); m.setPaintProperty("sat", "raster-brightness-max", 1); m.setPaintProperty("sat", "raster-contrast", 0.2); } });
     showOutline(m, p.polygon);
     paintZones(st);
-    if (p.polygon) { const xs = p.polygon.map((c) => c[0]), ys = p.polygon.map((c) => c[1]); m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 40, left: 40, right: 40, bottom: 150 }, maxZoom: 17, duration: 0 }); } // bottom padding leaves room for the zone legend
+    if (p.polygon) { const xs = p.polygon.map((c) => c[0]), ys = p.polygon.map((c) => c[1]); m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 24, left: 24, right: 24, bottom: 96 }, maxZoom: 18, duration: 0 }); } // bottom padding leaves room for the one-row zone legend
     // compact attribution opens itself on load and covers the map bottom; start it closed, the "i" still opens it
     m.once("idle", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     st.ro = new ResizeObserver(() => st.map?.resize());

@@ -1,9 +1,9 @@
 /* Zone map, legend, Sezona chart and GEO state cards (ui/mp-zones.ts). Approved screen: design/pencil/exports/moja-parcela-wave2-zones-v2.png. */
 .mp-map-frame.mpz-on .mp-pin{display:none}
-.mpz-legend{position:absolute;left:12px;bottom:40px;z-index:2;padding:12px 16px;border:1px solid var(--mp-edge);border-radius:8px;background:rgba(2,7,10,.84)}
+.mpz-legend{position:absolute;left:12px;right:12px;bottom:36px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:10px 14px;border:1px solid var(--mp-edge);border-radius:8px;background:rgba(12,30,43,.9)}
 .mpz-legend[hidden]{display:none}
-.mpz-legend-h{margin-bottom:8px;font-size:14px;font-weight:700;line-height:1.3}
-.mpz-key{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.7}
+.mpz-legend-h{flex:1 0 100%;font-size:14px;font-weight:700;line-height:1.3}
+.mpz-key{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.6}
 .mpz-sw{flex:none;width:14px;height:14px;border-radius:2px}
 
 .mp-zonetext .mp-verdict{font-size:26px}
@@ -16,17 +16,17 @@
 .mpz-tick{fill:var(--muted);font:13px var(--font);font-variant-numeric:tabular-nums}
 .mpz-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .mpz-line.now{stroke:#4CC3FF}
-.mpz-line.before{stroke:rgba(232,238,243,.75);stroke-width:2;stroke-dasharray:6 5}
+.mpz-line.before{stroke:#9FD6F2;stroke-width:2;stroke-dasharray:6 5}
 .mpz-dot{fill:#4CC3FF}
-.mpz-dot.before{fill:rgba(232,238,243,.75)}
+.mpz-dot.before{fill:#9FD6F2}
 .mpz-last{fill:var(--ink);font:700 15px var(--font)}
 .mpz-keyrow{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px;font-size:14px}
 .mpz-k{display:inline-flex;align-items:center;gap:10px}
 .mpz-k::before{content:"";width:26px;height:0;border-top:2.5px solid #4CC3FF}
-.mpz-k.before::before{border-top:2px dashed rgba(232,238,243,.75)}
+.mpz-k.before::before{border-top:2px dashed #9FD6F2}
 
 @media (max-width:700px){
-  .mpz-legend{left:8px;bottom:36px;padding:10px 12px}
+  .mpz-legend{left:8px;right:8px;bottom:36px;padding:10px 12px}
   .mpz-geo{flex-direction:column;gap:12px}
   .mpz-geo-txt .btn{min-height:44px}
   .mp-zonetext .mp-verdict,.mp-season .mp-verdict{font-size:22px}

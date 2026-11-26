@@ -1,8 +1,8 @@
 /* GEO state card (ui/geo-card.ts). */
 .geo-card{display:flex;align-items:flex-start;gap:16px;margin-top:16px;padding:16px 18px;border:1px solid rgba(76,195,255,.4);border-radius:6px;background:rgba(76,195,255,.1)}
 .geo-card.err{border-color:rgba(246,176,74,.5);background:rgba(246,176,74,.1)}
-.geo-card.dim{border-color:rgba(232,238,243,.22);background:rgba(232,238,243,.05)}
-.geo-card.dim .geo-img{opacity:.5;filter:grayscale(.7)}
+.geo-card.dim{border-color:rgba(76,195,255,.3);background:rgba(11,24,34,.7)}
+.geo-card.dim .geo-img{opacity:.75}
 .geo-fig{position:relative;flex:none;width:72px}
 .geo-img{display:block;width:72px;height:auto}
 .geo-txt{min-width:0}
