@@ -798,6 +798,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       const b = r.getBoundingClientRect(), c = root.getBoundingClientRect();
       const x = Math.min(Math.max(b.left + b.width / 2 - c.left, tip.offsetWidth / 2), c.width - tip.offsetWidth / 2);
       tip.style.left = `${x}px`;
+      tip.style.top = `${Math.max(b.top - c.top - 22, tip.offsetHeight)}px`;
     };
     root.addEventListener("pointerover", show);
     root.addEventListener("pointerdown", show);

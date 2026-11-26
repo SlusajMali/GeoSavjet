@@ -463,3 +463,4 @@ svg .bar.pk{fill:var(--sun)}
 .mtip{position:absolute;top:0;transform:translate(-50%,-100%);z-index:3;padding:6px 10px;border-radius:6px;background:var(--night2,#06141d);color:var(--ink);border:1px solid var(--sol-accent);font-size:13px;line-height:1.35;white-space:nowrap;pointer-events:none}
 .mtip[hidden]{display:none}
 #saving .chip{margin-left:4px}
+.pl-res,.pl-res .col,#q-res,.dr-b{overscroll-behavior:contain}
