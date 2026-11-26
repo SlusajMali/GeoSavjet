@@ -28,6 +28,15 @@ export function initMunicipalityPicker(boundaries: Boundaries, list: HTMLElement
     hooks.onHover(slug);
   };
 
+  // While the page scrolls under a resting pointer (html.is-scrolling, site/shell.ts) buttons and map shapes slide past it. Each pass would
+  // repaint the map and the region photo, so pointer hover waits until the scroll rests, then the last one applies. Keyboard focus is direct.
+  let later = 0;
+  const pointerHover = (slug: string | null) => {
+    clearTimeout(later);
+    if (document.documentElement.classList.contains("is-scrolling")) later = window.setTimeout(() => pointerHover(slug), 160);
+    else hover(slug);
+  };
+
   function mark(slug: string) {
     if (map?.getSource("muni")) {
       if (selected && selected !== slug) map.setFeatureState({ source: "muni", id: selected }, { selected: false });
@@ -47,8 +56,8 @@ export function initMunicipalityPicker(boundaries: Boundaries, list: HTMLElement
     const slug = f.properties.slug;
     const button = h("button", { text: f.properties.name, attrs: { type: "button", "aria-pressed": "false", "data-slug": slug } });
     button.addEventListener("click", () => choose(slug));
-    button.addEventListener("pointerenter", () => hover(slug));
-    button.addEventListener("pointerleave", () => hover(null));
+    button.addEventListener("pointerenter", () => pointerHover(slug));
+    button.addEventListener("pointerleave", () => pointerHover(null));
     button.addEventListener("focus", () => hover(slug));
     button.addEventListener("blur", () => hover(null));
     buttons.set(slug, button);
@@ -101,9 +110,9 @@ export function initMunicipalityPicker(boundaries: Boundaries, list: HTMLElement
       });
       m.on("mousemove", "muni-fill", (e) => {
         const slug = e.features?.[0]?.properties?.slug as string | undefined;
-        hover(slug ?? null);
+        pointerHover(slug ?? null);
       });
-      m.on("mouseleave", "muni-fill", () => hover(null));
+      m.on("mouseleave", "muni-fill", () => pointerHover(null));
       if (selected) mark(selected);
     });
   }
