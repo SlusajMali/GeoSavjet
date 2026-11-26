@@ -391,3 +391,16 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 @media (width > 1000px) and (max-height:760px){.legend{left:150px}}
 /* solid night behind map and status panel, so the animated fluid never shows through the slanted gap between them (desktop only) */
 @media (width > 1000px){.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sh) - var(--g));background:#02070A}}
+
+/* ===== glass restyle (owner-approved 2026-11-26): surfaces only; colours and the ink backdrop stay ===== */
+.voda-page .page{--s:0px}
+.stage .map,.pa,.pb,.legend{clip-path:none;border-radius:8px}
+.stage .map{overflow:hidden}
+.pa{background:color-mix(in srgb,var(--v-pa-bg) 86%,transparent);border:1px solid var(--g-edge);box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.pb{overflow:hidden;background:color-mix(in srgb,var(--pbg) 66%,transparent);border:1px solid var(--g-edge);box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.legend,.mtip,.tool-status{background:color-mix(in srgb,var(--w-black) 62%,transparent);border:1px solid var(--g-edge);box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.mtip,.tool-status{border-radius:8px}
+.attr{border-radius:6px}
+.seg-b,.mini,select,input[type=search],textarea,input[type=month],.mctl>button,.lay summary,.btn{border-radius:6px}
+.btn{clip-path:none}
+.mctl>button,.lay summary{background:color-mix(in srgb,var(--w-black) 62%,transparent);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge)}

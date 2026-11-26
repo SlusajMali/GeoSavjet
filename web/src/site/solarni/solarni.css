@@ -442,3 +442,29 @@ svg .bar.pk{fill:var(--sun)}
 .pl-title,.pl-res{overflow-anchor:none}
 /* the fixed "Pitaj GEO" launcher sits bottom left on desktop: the map legend starts right of it */
 @media (width > 1000px){.mc-low{left:150px;width:min(290px,calc(100% - 220px))}}
+
+/* ===== glass restyle (owner-approved 2026-11-26): surfaces only; the plum, aubergine and sand tokens stay, just translucent.
+   Wide screens: the map runs under the column, the column is two floating glass panels (8 px corners, thin light edge). ===== */
+.pl-title,.pl-res{background:color-mix(in srgb,var(--pn-t) 60%,transparent)}
+.pl-res{background:color-mix(in srgb,var(--pn-r) 62%,transparent)}
+.pl-title,.pl-res{border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.solid{background:color-mix(in srgb,var(--night2) 62%,transparent);border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+@media (width > 1000px){
+  .sol{--pw:clamp(350px,29vw,430px);--mr:calc(var(--pw) + 24px)}
+  .comp{display:block;position:relative}
+  .pl-map{position:absolute;inset:0;clip-path:none}
+  .pl-col{position:absolute;top:12px;right:12px;bottom:12px;width:var(--pw);margin:0;gap:8px;clip-path:none;z-index:4}
+  .pl-title,.pl-res{clip-path:none}
+  .pl-title .pl-in{padding:16px 22px 18px}
+  .pl-res .pl-in{padding:16px 22px 20px}
+  .sol .maplibregl-ctrl-bottom-right{right:calc(var(--pw) + 24px)}
+}
+.mc-views,.seg-base{overflow:hidden}
+.mc-views .tg,.seg-base .tg{background:transparent}
+.mc-views .tg[aria-pressed=true],.seg-base .tg[aria-pressed=true]{background:var(--sol-press)}
+#layers-btn,.tg,select,input[type=search],.sol input[type=number],.sol input[type=text]{border-radius:6px}
+#layers-btn{background:color-mix(in srgb,var(--night2) 62%,transparent);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge)}
+.sol .maplibregl-ctrl-group{border-radius:8px;border-color:var(--g-edge);background:color-mix(in srgb,var(--night2) 62%,transparent);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.mk{border-radius:6px}
+.btn{clip-path:none;border-radius:6px}
+.pl-map{border-radius:8px;overflow:hidden}

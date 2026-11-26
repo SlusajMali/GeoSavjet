@@ -7,6 +7,10 @@ import { setupGeo } from "./geo-hook";
 
 export type SectionId = "poljoprivreda" | "poslovna" | "solarni" | "voda" | "ekoloska";
 
+/** the "Moja parcela" tab target; poljoprivreda page handles this hash */
+export const MY_PARCEL_HASH = "#moja-parcela";
+const MY_PARCEL_HREF = `/poljoprivreda.html${MY_PARCEL_HASH}`;
+
 const SECTIONS: { id: SectionId; label: string; href: string }[] = [
   { id: "poljoprivreda", label: "Pametna poljoprivreda", href: "/" },
   { id: "poslovna", label: "Poslovna lokacija", href: "/poslovna.html" },
@@ -67,7 +71,9 @@ export function initShell(opts: ShellOptions): Shell {
       (s) => {
         const demo = DEMO_SECTIONS.includes(s.id);
         const cls = [s.id === opts.active ? "on" : "", demo ? "has-demo" : ""].filter(Boolean).join(" ");
-        return `<a href="${s.href}"${cls ? ` class="${cls}"` : ""}${s.id === opts.active ? ' aria-current="page"' : ""}>${s.label}${demo ? demoTag() : ""}</a>`;
+        const link = `<a href="${s.href}"${cls ? ` class="${cls}"` : ""}${s.id === opts.active ? ' aria-current="page"' : ""}>${s.label}${demo ? demoTag() : ""}</a>`;
+        // "Moja parcela" is its own tab right after Pametna poljoprivreda; main.ts on /poljoprivreda.html opens it in place (saved parcel or the crop choice)
+        return s.id === "poljoprivreda" ? link + `<a class="mp-tab" href="${MY_PARCEL_HREF}">Moja parcela</a>` : link;
       },
     ).join("")}</nav>`;
   document.body.prepend(header);
@@ -153,7 +159,7 @@ export function initShell(opts: ShellOptions): Shell {
  */
 function initPill(nav: HTMLElement) {
   const pill = nav.querySelector<HTMLElement>(".pill")!;
-  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
+  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a:not(.mp-tab)")); // the Moja parcela tab never carries the pill
   const active = links.findIndex((a) => a.classList.contains("on"));
   if (active < 0) { pill.style.display = "none"; return; }
   const rect = (i: number) => ({ x: links[i].offsetLeft, w: links[i].offsetWidth });

@@ -115,7 +115,9 @@ export class SolarMap {
   }
 
   private pad() {
-    return wide() ? { top: 64, bottom: 70, left: 300, right: 70 } : { top: 60, bottom: 24, left: 16, right: 16 };
+    // the map runs under the glass column on wide screens, so the camera keeps clear of it
+    const col = document.querySelector<HTMLElement>(".pl-col")?.offsetWidth ?? 0;
+    return wide() ? { top: 64, bottom: 70, left: 300, right: 70 + col } : { top: 60, bottom: 24, left: 16, right: 16 };
   }
 
   private hex(id: string): Polygon {
