@@ -37,8 +37,6 @@
 .mp-state{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .mp-h,.mp-radar-h{align-self:flex-start;padding-bottom:4px;border-bottom:1px solid rgba(252,115,77,.6);font-size:20px;font-weight:600;color:var(--melon)}
 .mp-fine{font-size:15px;line-height:1.5;color:var(--muted)}
-.mp-sezona{display:block}
-.mp-sezona p{margin-top:12px;font-size:17px;max-width:60ch}
 
 /* step 1 Danas (ui/mp-today.ts) */
 .mp-panel{display:flex;flex-direction:column;min-width:0}
@@ -176,7 +174,7 @@
   .mp-step-btn{width:44px}
   .mp-step-val{min-width:56px}
   .mp-zalio-note{flex-basis:100%}
-  .mp-map-frame{min-height:300px}
+  .mp-map-frame{min-height:400px}
   .mp-week .mp-verdict{font-size:22px}
   .mp-wk{margin-top:20px}
   .mp-wk-in{padding:12px 2px 10px}

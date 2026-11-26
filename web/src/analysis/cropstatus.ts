@@ -103,3 +103,61 @@ export function pointInPolygon(lon: number, lat: number, p: [number, number][]):
   }
   return inside;
 }
+
+/** Zone classes kept only where the whole 20 m square lies inside the outline (all four corners in, no outline corner inside the square). Row 0 is the north edge. */
+export function fullCells(cls: Uint8Array, w: number, h: number, bbox: [number, number, number, number], poly: [number, number][]): Uint8Array {
+  const out = new Uint8Array(cls.length);
+  const dx = bbox[2] - bbox[0], dy = bbox[3] - bbox[1];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    if (!cls[r * w + c]) continue;
+    const x0 = bbox[0] + (c / w) * dx, x1 = bbox[0] + ((c + 1) / w) * dx, y1 = bbox[3] - (r / h) * dy, y0 = bbox[3] - ((r + 1) / h) * dy;
+    const corners = pointInPolygon(x0, y0, poly) && pointInPolygon(x1, y0, poly) && pointInPolygon(x0, y1, poly) && pointInPolygon(x1, y1, poly);
+    if (corners && !poly.some(([x, y]) => x > x0 && x < x1 && y > y0 && y < y1)) out[r * w + c] = cls[r * w + c];
+  }
+  return out;
+}
+
+export type Compass = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+const COMPASS: Compass[] = ["e", "ne", "n", "nw", "w", "sw", "s", "se"];
+
+/** Which side of the parcel each class sits on: centroid of the class against the centroid of all drawn cells; null when it is spread out or under 3 cells. */
+export function zoneSides(cls: Uint8Array, w: number, h: number): { weak: Compass | null; strong: Compass | null; nWeak: number; nStrong: number } {
+  let n = 0, sx = 0, sy = 0;
+  const per = [0, 1, 2, 3].map(() => ({ n: 0, x: 0, y: 0 }));
+  for (let i = 0; i < cls.length; i++) {
+    if (!cls[i]) continue;
+    const x = (i % w) + 0.5, y = h - (Math.floor(i / w) + 0.5); // y grows north
+    n++; sx += x; sy += y;
+    const p = per[cls[i]]; p.n++; p.x += x; p.y += y;
+  }
+  const side = (k: number): Compass | null => {
+    const p = per[k];
+    if (p.n < 3) return null;
+    const dx = p.x / p.n - sx / n, dy = p.y / p.n - sy / n;
+    if (Math.hypot(dx, dy) < 0.12 * Math.max(w, h)) return null;
+    return COMPASS[Math.round((Math.atan2(dy, dx) / (Math.PI / 4) + 8) % 8) % 8];
+  };
+  return { weak: side(1), strong: side(3), nWeak: per[1].n, nStrong: per[3].n };
+}
+
+/** NDVI medians as day offsets: `now` is the last 12 months, `before` the 12 months earlier shifted forward a year; x is days before `today`. */
+export function seriesYears(series: { date: string; ndvi: number | null }[], today: Date): { now: { x: number; v: number }[]; before: { x: number; v: number }[] } {
+  const out = { now: [] as { x: number; v: number }[], before: [] as { x: number; v: number }[] };
+  for (const s of series) {
+    if (s.ndvi === null) continue;
+    const age = Math.round((today.getTime() - Date.parse(s.date)) / 86_400_000);
+    if (age >= 0 && age <= 365) out.now.push({ x: age, v: s.ndvi });
+    else if (age > 365 && age <= 730) out.before.push({ x: age - 365, v: s.ndvi });
+  }
+  return out;
+}
+
+/** Newest NDVI median and the one closest to the same day a year earlier (within 15 days), or null for the second. */
+export function againstLastYear(series: { date: string; ndvi: number | null }[]): { date: string; now: number; before: number | null } | null {
+  const ok = series.filter((s) => s.ndvi !== null);
+  const last = ok[ok.length - 1];
+  if (!last) return null;
+  const target = Date.parse(last.date) - 365 * 86_400_000;
+  const near = ok.map((s) => ({ s, d: Math.abs(Date.parse(s.date) - target) })).filter((x) => x.d <= 15 * 86_400_000).sort((a, b) => a.d - b.d)[0];
+  return { date: last.date, now: last.ndvi as number, before: near ? (near.s.ndvi as number) : null };
+}

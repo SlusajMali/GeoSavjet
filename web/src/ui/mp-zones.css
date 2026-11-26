@@ -1,0 +1,46 @@
+/* Zone map, legend, Sezona chart and GEO state cards (ui/mp-zones.ts). Approved screen: design/pencil/exports/moja-parcela-wave2-zones-v2.png. */
+.mp-map-frame.mpz-on .mp-pin{display:none}
+.mpz-legend{position:absolute;left:12px;bottom:40px;z-index:2;padding:12px 16px;border:1px solid var(--mp-edge);border-radius:8px;background:rgba(2,7,10,.84)}
+.mpz-legend[hidden]{display:none}
+.mpz-legend-h{margin-bottom:8px;font-size:14px;font-weight:700;line-height:1.3}
+.mpz-key{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.7}
+.mpz-sw{flex:none;width:14px;height:14px;border-radius:2px}
+
+.mpz-geo{display:flex;align-items:flex-start;gap:16px;margin-top:20px;padding:16px 18px;border:1px solid rgba(76,195,255,.4);border-radius:6px;background:rgba(76,195,255,.1)}
+.mpz-geo.dim{border-color:rgba(232,238,243,.22);background:rgba(232,238,243,.05)}
+.mpz-geo.dim .mpz-geo-img{opacity:.5;filter:grayscale(.7)}
+.mpz-geo-fig{position:relative;flex:none;width:72px}
+.mpz-geo-img{display:block;width:72px;height:auto}
+.mpz-geo-txt{min-width:0}
+.mpz-geo-txt h4{font-size:17px;font-weight:700;line-height:1.35}
+.mpz-geo-txt p{margin-top:6px;font-size:15px;line-height:1.5;color:var(--ink)}
+.mpz-geo-txt .btn{margin-top:14px;clip-path:none;border-radius:6px;padding:12px 18px}
+.mpz-arcs{position:absolute;right:-18px;top:-16px;width:36px;height:36px}
+.mpz-arc{fill:none;stroke:var(--blue);stroke-width:1.4;stroke-linecap:round;opacity:.3;animation:mpz-ping 1.4s ease-out infinite}
+.mpz-arc:nth-child(2){animation-delay:.18s}.mpz-arc:nth-child(3){animation-delay:.36s}
+@keyframes mpz-ping{0%{opacity:.9}70%,100%{opacity:.2}}
+.mp-zonetext .mp-verdict{font-size:26px}
+.mp-zonetext .mp-it-body{margin-top:16px;max-width:52ch}
+.mp-season .mp-verdict{font-size:26px}
+.mp-season .mp-fine{margin-top:10px}
+
+.mpz-chart{display:block;width:100%;height:auto;margin-top:20px}
+.mpz-grid{stroke:rgba(207,230,245,.15);stroke-width:1}
+.mpz-tick{fill:var(--muted);font:13px var(--font);font-variant-numeric:tabular-nums}
+.mpz-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.mpz-line.now{stroke:#4CC3FF}
+.mpz-line.before{stroke:rgba(232,238,243,.75);stroke-width:2;stroke-dasharray:6 5}
+.mpz-dot{fill:#4CC3FF}
+.mpz-last{fill:var(--ink);font:700 15px var(--font)}
+.mpz-keyrow{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px;font-size:14px}
+.mpz-k{display:inline-flex;align-items:center;gap:10px}
+.mpz-k::before{content:"";width:26px;height:0;border-top:2.5px solid #4CC3FF}
+.mpz-k.before::before{border-top:2px dashed rgba(232,238,243,.75)}
+
+@media (max-width:700px){
+  .mpz-legend{left:8px;bottom:36px;padding:10px 12px}
+  .mpz-geo{flex-direction:column;gap:12px}
+  .mpz-geo-txt .btn{min-height:44px}
+  .mp-zonetext .mp-verdict,.mp-season .mp-verdict{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){.mpz-arc{animation:none;opacity:.6}}

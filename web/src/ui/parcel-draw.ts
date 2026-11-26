@@ -42,7 +42,8 @@ export interface EditorOpts {
 const OUTLINE_LAYERS = ["mp-outline-fill", "mp-outline-line"];
 const EDIT_LAYERS = ["mpe-fill", "mpe-close", "mpe-line", "mpe-hit", "mpe-dot"];
 
-export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy(): void } {
+/** `bar` is the phone copy of the counter and save button; the caller puts it as the last child of the step so it can stick to the screen bottom while the map is tapped. */
+export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy(): void; bar: HTMLElement } {
   const pts: Ring = opts.initial ? opts.initial.map((c) => [c[0], c[1]] as [number, number]) : [];
   let closed = false, active = pts.length - 1, drag = -1, keep = false, dead = false;
 
@@ -53,6 +54,11 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   const msg = h("p", { class: "mpo-msg", attrs: { role: "alert" } });
   const btn = (text: string, cls = "mpo-btn") => h("button", { class: cls, text, attrs: { type: "button" } });
   const save = btn("Sačuvaj granice", "mpo-save"), close = btn("Zatvori oblik"), undo = btn("Poništi zadnji ugao"), cancel = btn("Odustani");
+  const count2 = h("p", { class: "mpo-count", attrs: { "aria-live": "polite" } });
+  const segs2 = Array.from({ length: MAX_CORNERS }, () => h("span", { class: "mpo-seg" }));
+  const msg2 = h("p", { class: "mpo-msg", attrs: { role: "alert" } });
+  const save2 = btn("Sačuvaj granice", "mpo-save");
+  const bar = h("div", { class: "mpo-bar" }, count2, h("div", { class: "mpo-segs", attrs: { "aria-hidden": "true" } }, ...segs2), msg2, save2);
   const centre = h("div", { class: "mpo-centre", attrs: { "aria-hidden": "true" } });
   map.getContainer().append(centre); // shows where "Dodaj ugao u sredini karte" will drop the corner
   const mid = btn("Dodaj ugao u sredini karte", "mpo-link");
@@ -85,11 +91,11 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   };
   const paint = () => {
     const n = pts.length, bad = problem(), a = polygonAreaHa(pts);
-    count.textContent = `${n} od najviše ${MAX_CORNERS} uglova`;
-    segs.forEach((s, i) => s.classList.toggle("on", i < n));
+    count.textContent = count2.textContent = `${n} od najviše ${MAX_CORNERS} uglova`;
+    [...segs, ...segs2].forEach((s, i) => s.classList.toggle("on", i % MAX_CORNERS < n));
     area.textContent = n >= 3 && !bad ? `Površina oko ${ha(a)} ha${a >= ZONES_FROM_HA ? ", dovoljno za zone." : `, premalo za zone (od ${ha(ZONES_FROM_HA)} ha).`}` : "";
-    if (!keep) msg.textContent = bad;
-    save.disabled = n < MIN_CORNERS || !!bad;
+    if (!keep) msg.textContent = msg2.textContent = bad;
+    save.disabled = save2.disabled = n < MIN_CORNERS || !!bad;
     close.disabled = n < MIN_CORNERS || !!bad || closed;
     undo.disabled = n === 0;
     mid.disabled = closed || n >= MAX_CORNERS;
@@ -160,10 +166,12 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   map.on("mouseenter", "mpe-hit", enter); map.on("mouseleave", "mpe-hit", leave);
 
   // ---- buttons
-  save.addEventListener("click", () => {
+  const doSave = () => {
     if (problem() || pts.length < MIN_CORNERS) return;
-    if (opts.onSave(pts.map((c) => [c[0], c[1]] as [number, number])) === false) { keep = true; msg.textContent = "Granice nisu sačuvane. Pregledač ne dozvoljava pamćenje."; }
-  });
+    if (opts.onSave(pts.map((c) => [c[0], c[1]] as [number, number])) === false) { keep = true; msg.textContent = msg2.textContent = "Granice nisu sačuvane. Pregledač ne dozvoljava pamćenje."; }
+  };
+  save.addEventListener("click", doSave);
+  save2.addEventListener("click", doSave);
   close.addEventListener("click", () => { closed = true; paint(); save.focus(); });
   undo.addEventListener("click", () => { pts.pop(); closed = false; active = pts.length - 1; keep = false; paint(); });
   mid.addEventListener("click", () => { const c = map.getCenter(); add([c.lng, c.lat]); });
@@ -176,7 +184,9 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   paint();
 
   return {
+    bar,
     destroy() {
+      bar.remove();
       dead = true; up();
       for (const ev of ["pointerup", "pointercancel", "touchcancel"]) window.removeEventListener(ev, up);
       box.style.touchAction = oldTouch;
