@@ -89,7 +89,7 @@ describe("weekAdvice", () => {
   });
   it("names dry days and none", () => {
     const rainy = week({ days7: week().days7.map((d, i) => (i === 1 ? { ...d, rainMm: 8 } : d)) });
-    expect(weekAdvice(rainy)[0]).toBe("Suhi dani za rad: Pon, Sri, Čet, Pet, Sub, Ned.");
+    expect(weekAdvice(rainy)[0]).toBe("Suhi dani za rad: ponedjeljak, srijeda, četvrtak, petak, subota, nedjelja.");
     expect(weekAdvice(week({ days7: week().days7.map((d) => ({ ...d, rainMm: 9 })) }))[0]).toBe("Nema suhih dana za rad u narednih 7 dana.");
   });
   it("ensemble frost night", () => {
@@ -97,7 +97,7 @@ describe("weekAdvice", () => {
     const l = weekAdvice(night);
     const card = todayItems(night).find((x) => x.kind === "frostheat")!;
     expect(l[1]).toBe(card.body);
-    expect(l[1]).toContain("mraz (zrak na 2 m) oko 40 %");
+    expect(l[1]).toContain("mraz (vazduh na 2 m) oko 40 %");
   });
   it("newer crop has no irrigation or disease line", () => {
     const l = weekAdvice(week({ ensembleMembers: 50, cropId: "smokva", warnings: { warnings: [], noRules: true, diseaseRules: false, disabled: [] }, irrigation: { kind: "uskoro" } }));

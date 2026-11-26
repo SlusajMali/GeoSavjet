@@ -89,7 +89,7 @@ export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number
 
 // ---- week at the spot ---------------------------------------------------------------------------
 
-const SHORT = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
+const DAY_NAMES = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const DISEASE = new Set<string>(["plamenjaca", "pepelnica", "krastavost"]);
 
@@ -117,6 +117,6 @@ function irrigationLine(d: ParcelDay): string | null {
 /** At most 3 lines: work days, the first warning that matters, water. Forecast wording is "moguć", never certain. */
 export function weekAdvice(d: ParcelDay): string[] {
   const dry = workDays(d.days7, d.frostNights);
-  const work = dry.length === 0 ? "Nema suhih dana za rad u narednih 7 dana." : `Suhi dani za rad: ${dry.map((x) => SHORT[dow(x)]).join(", ")}.`;
+  const work = dry.length === 0 ? "Nema suhih dana za rad u narednih 7 dana." : `Suhi dani za rad: ${dry.map((x) => DAY_NAMES[dow(x)]).join(", ")}.`;
   return [work, warnLine(d), irrigationLine(d)].filter((x): x is string => x !== null);
 }

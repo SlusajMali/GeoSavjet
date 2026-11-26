@@ -8,7 +8,7 @@ export const FORECAST_LABEL = "model, ne mjerenje na parceli";
 const num = (n: number, digits = 0) => n.toFixed(digits).replace(".", ",").replace("-", "−");
 // Drop trailing zero decimals ("10" not "10,0").
 const free = (n: number, digits = 1) => num(Number(n.toFixed(digits)), Number.isInteger(Number(n.toFixed(digits))) ? 0 : digits);
-const DAYS = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
+const DAYS = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
 const dm = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.`;
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 
@@ -18,7 +18,7 @@ export const frostPct = (share: number) => Math.floor(share * 20 + 1e-9) * 5;
 export function frostNightLine(n: FrostNight): string | null {
   if (n.share < 0.05) return null;
   const pct = frostPct(n.share);
-  return `${DAYS[dow(n.date)]} ${dm(n.date)} mraz (zrak na 2 m) oko ${pct} %${n.soilFrost ? ", površina tla ispod 0 °C" : ""}`;
+  return `${DAYS[dow(n.date)]} ${dm(n.date)} mraz (vazduh na 2 m) oko ${pct} %${n.soilFrost ? ", površina tla ispod 0 °C" : ""}`;
 }
 
 export function ensembleNote(members: number): string {
@@ -40,7 +40,7 @@ export function gddLine(g: GddResult | null): string | null {
 export function heatLine(h: HeatDay[]): string | null {
   if (!h.length) return null;
   const max = Math.max(...h.map((d) => d.maxC));
-  return `Toplotni stres, ${HEAT_C} °C i više: ${h.map((d) => dm(d.date)).join(", ")}, do ${free(max)} °C.${h.some((d) => d.dryAir) ? " Vrlo suh zrak." : ""}`;
+  return `Toplotni stres, ${HEAT_C} °C i više: ${h.map((d) => dm(d.date)).join(", ")}, do ${free(max)} °C.${h.some((d) => d.dryAir) ? " Vrlo suh vazduh." : ""}`;
 }
 
 export function lightLine(d: AgroDay): string | null {
