@@ -7,10 +7,11 @@ import { parcelDay, type ParcelDay } from "../analysis/parcelday";
 import { loadParcelFeed, todayInPodgorica, type ParcelFeed } from "../map/parcel-feed";
 import { ADVISOR_NOTE } from "../explain/warnings";
 import { drawStars } from "./mp-stars";
-import { disposeToday, renderToday } from "./mp-today";
+import { disposeToday, editOutline, renderToday } from "./mp-today";
+import { polygonAreaHa } from "../analysis/polygon";
 import { renderWeek } from "./mp-week";
 import { bindStepNav, watchReveal } from "./mp-motion";
-import { h } from "./dom";
+import { h, prefersReducedMotion } from "./dom";
 import "./mojaparcela.css";
 
 export const STALE: unique symbol = Symbol("stale");
@@ -56,6 +57,15 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   const only = latestOnly<ParcelFeed>();
   let current: string | null = null;
   let cached: ParcelFeed | null = null;
+  let ctx: StepContext | null = null; // set once a feed is drawn; the outline editor needs it
+  const editBtn = h("button", { class: "mp-link mp-edit-btn", attrs: { type: "button" }, text: "Označi granice" });
+  editBtn.disabled = true;
+  q("#mp-switch").before(editBtn);
+  editBtn.addEventListener("click", () => {
+    if (!ctx) return;
+    hosts[0].scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    void editOutline(hosts[0], ctx);
+  });
   let disposeWeek = () => {}; // removes the radar map and stops its poller
 
   q("#mp-foot").append(`${ADVISOR_NOTE} `,
@@ -78,6 +88,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   // ---- step hosts
   const heading = (i: number) => h("h3", { class: "mp-h", attrs: { id: `h-${STEPS[i][0]}` }, text: STEPS[i][1] });
   function paintState(kind: "loading" | "error", note = LOADING) {
+    ctx = null; editBtn.disabled = true;
     hosts.forEach((host, i) => {
       const body = h("div", { class: "mp-glass mp-state" }, heading(i), h("p", { class: "mp-fine", text: kind === "loading" ? note : NO_FORECAST }));
       if (kind === "loading") host.setAttribute("aria-busy", "true");
@@ -97,7 +108,10 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     if (!parcel || !cached) return;
     const day = parcelDay(cached, parcel.cropId, parcel.irrigations ?? []);
     if (!day) { paintState("error"); return; }
-    const ctx = { parcel, day, feed: cached, store, rerender, reload: (note?: string) => void load(note) };
+    ctx = { parcel, day, feed: cached, store, rerender, reload: (note?: string) => void load(note) };
+    line.textContent = headLine(parcel);
+    editBtn.textContent = parcel.polygon ? "Uredi granice" : "Označi granice";
+    editBtn.disabled = false;
     renderToday(hosts[0], ctx);
     disposeWeek = renderWeek(hosts[1], ctx);
   }
@@ -121,8 +135,9 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   }
 
   // ---- header line and switcher
+  const where = (p: SavedParcel) => (p.polygon ? `${polygonAreaHa(p.polygon).toFixed(1).replace(".", ",")} ha` : "tačka na karti");
   const headLine = (p: SavedParcel) =>
-    p.name ? `${p.name} · ${cropLabel(p.cropId).toLowerCase()}, ${muniName(p.slug)}` : `${cropLabel(p.cropId)}, ${muniName(p.slug)} · tačka na karti`;
+    p.name ? `${p.name} · ${cropLabel(p.cropId).toLowerCase()}, ${muniName(p.slug)}${p.polygon ? ` · ${where(p)}` : ""}` : `${cropLabel(p.cropId)}, ${muniName(p.slug)} · ${where(p)}`;
 
   const note = h("p", { class: "mp-fine", attrs: { "aria-live": "polite" } });
   const file = h("input", { attrs: { type: "file", accept: ".json,application/json", hidden: "" } });
@@ -222,6 +237,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   }
 
   function close() {
+    ctx = null;
     current = null; // a feed still on its way is dropped by load()
     cached = null;
     disposeToday(hosts[0]);
