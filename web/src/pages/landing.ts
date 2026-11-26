@@ -4,7 +4,7 @@ import "../site/landing.css";
 import { createPlanet } from "../site/planet";
 import { initGeo } from "../site/geo";
 import { createGeoBuddy } from "../site/geo-buddy";
-import { bestAreaTip, factTip, type BestArea, type CropFact } from "../analysis/bestarea";
+import { bestAreaTip, factTip, soonTip, type BestArea, type CropFact } from "../analysis/bestarea";
 import { sparkle } from "../ui/sparkle";
 import { pressGo } from "../ui/press";
 import { prefersReducedMotion } from "../ui/dom";
@@ -21,42 +21,37 @@ initGeo();
 
 const opt = document.getElementById("opcije")!;
 const satEl = document.getElementById("sat")!;
-// GEO rides the orbit during the introduction; on the crop screen it leaves the orbit and parks in the heading row, on the side
-// away from the pointer (geo-buddy.ts "side" mode): pointer in the left half, GEO at the right end of the row at full size; pointer
-// in the right half, GEO glides to just after the heading text and shrinks a little. It is decorative, not focusable, never takes clicks.
+// GEO rides the orbit during the introduction; on the crop screen it leaves the orbit and parks in a strip reserved to the right of
+// the grid (landing.css), where it follows the scroll: its height glides to the crop under the pointer, so it keeps advising all the
+// way down to the last row (owner, 2026-11-26). On phones it sits in a small bar at the bottom and talks about the crop in the middle
+// of the screen. It is decorative, not focusable, never takes clicks.
 const narrow = () => innerWidth <= 900;
-const SIZE = narrow() ? 96 : 150;
-const SIDE_SCALE = 0.82;
-// The two spots, in viewport px for the settled crop screen (its top at the top of the window). Measured once per layout (resize,
-// fonts) and cached, because geo-buddy reads home() every frame.
-let spots: { x: number; y: number }[] | null = null;
-function measureSpots(): { x: number; y: number }[] {
-  const h2 = opt.querySelector("h2"), grid = opt.querySelector(".grid");
-  if (narrow() || !h2 || !grid) return [{ x: innerWidth - 56, y: Math.max(110, innerHeight * 0.13) }];
-  const top = opt.getBoundingClientRect().top;
-  const hr = h2.getBoundingClientRect(), gr = grid.getBoundingClientRect();
-  const range = document.createRange();
-  range.selectNodeContents(h2);
-  const textRight = range.getBoundingClientRect().right;
-  // vertical centre of the heading line, kept clear of the tiles below (GEO is about 0.69 of its width tall)
-  const half = SIZE * 0.69 * 0.5;
-  const y = Math.min((hr.top + hr.bottom) / 2, gr.top - half - 6) - top;
-  const right = { x: gr.right - SIZE / 2, y };
-  const left = { x: Math.min(textRight + 36 + (SIZE * SIDE_SCALE) / 2, innerWidth * 0.5), y };
-  return [right, left];
+const SIZE = narrow() ? 96 : innerWidth < 1200 ? 116 : 150;
+// x of GEO's spot in viewport px, measured once per layout (resize, fonts) and cached, because geo-buddy reads home() every frame
+let spotX: number | null = null;
+function measureX(): number {
+  const grid = opt.querySelector(".grid");
+  if (narrow() || !grid) return SIZE / 2 + 12;
+  return (grid.getBoundingClientRect().right + innerWidth) / 2;
 }
-const resetSpots = () => { spots = null; };
+// y comes from the hovered tile (document px, so scrolling carries GEO along); after the pointer leaves, GEO stays where it was
+let anchorDoc: number | null = null, anchorVp = innerHeight * 0.4;
+function yGoal(): number {
+  if (narrow()) return innerHeight - 52;
+  const want = anchorDoc !== null ? anchorDoc - scrollY : anchorVp;
+  return Math.min(Math.max(want, 120), Math.max(120, innerHeight - 250));
+}
+const resetSpots = () => { spotX = null; };
 addEventListener("resize", resetSpots);
 document.fonts?.ready.then(resetSpots);
 const buddy = createGeoBuddy({
   mode: "side",
   sec: "sec-agri",
   size: SIZE,
-  sideScale: SIDE_SCALE,
   // the bump is a small gag here (knock-back, squash, stars, see geo-buddy.ts "comic"); a pointer just drifting past does not count
   comic: true,
   bumpSpeed: 240,
-  home: () => (spots ??= measureSpots()),
+  home: () => [{ x: (spotX ??= measureX()), y: yGoal() }],
 });
 satEl.append(buddy.el);
 
@@ -64,11 +59,11 @@ satEl.append(buddy.el);
 document.querySelector(".hero")!.classList.add("in");
 
 // the black option band slides down when the choice screen is about half way up
-// The crop screen's edges are read here, once per scroll event, for GEO (it scrolls with the heading and leaves with the section)
-let optTop = 0, optBottom = innerHeight;
+// The crop screen's edges are read here, once per scroll event, for GEO (it stays in view and leaves with the section)
+let optBottom = innerHeight;
 const onScroll = () => {
   const r = opt.getBoundingClientRect();
-  optTop = r.top; optBottom = r.bottom;
+  optBottom = r.bottom;
   if (at === null) shell.setLocked(r.top < innerHeight * 0.55);
   // phones: "Kako radi" and "Funkcionalnosti" ran over the scrolling text of the planet screens (owner, 2026-11-10); they stay
   // out of the way until the crop screen arrives, together with the band (landing.css, 700 px and less)
@@ -198,17 +193,17 @@ function onSatellite(pose: { px: number; py: number; k: number; vis: number }, d
   if (goal && mix === 0) buddy.place(pose.px, pose.py); // leave from where the orbit had it
   mix = RM ? goal : Math.min(1, Math.max(0, mix + (goal ? dt : -dt) / FREE_S));
   const e = easeInOut(mix);
-  // gone once less than about 40 % of the window still shows the crop screen (the footer has taken the rest), or while leaving
-  const gone = document.body.classList.contains("leaving") || optBottom < innerHeight * 0.4;
+  // gone once the last row of tiles has scrolled up under the header (the footer has taken the rest), or while leaving
+  const gone = document.body.classList.contains("leaving") || optBottom < innerHeight * 0.2;
   away = Math.min(1, Math.max(0, away + (gone ? dt : -dt) / AWAY_S));
   const ea = easeOut(away);
   const free = e > 0.5;
   if (free !== wasFree) { wasFree = free; satEl.classList.toggle("free", free); if (!free) hideTip(); }
   if (tipOn && away > 0) hideTip();
-  // the pointer reaction is live only while GEO really sits at its spot (settled screen, not scrolled off, not leaving)
-  if (mix > 0) buddy.step(dt, e > 0.6 && away === 0 && Math.abs(Math.min(0, optTop)) < 40);
-  // scroll with the heading once the crop screen moves up past the top, then rise and fade (no rise under reduced motion)
-  const lift = (Math.min(0, optTop) - (RM ? 0 : AWAY_UP * ea)) * e;
+  // the pointer reaction is live only while GEO really sits at its spot (not scrolled off, not leaving)
+  if (mix > 0) buddy.step(dt, e > 0.6 && away === 0);
+  // GEO stays in view while the crop screen is on; at the end it rises and fades (no rise under reduced motion)
+  const lift = -(RM ? 0 : AWAY_UP * ea) * e;
   const x = pose.px + (buddy.x - pose.px) * e, y = pose.py + (buddy.y - pose.py) * e + lift;
   const k = pose.k + (buddy.scale - pose.k) * e, vis = (pose.vis + (1 - pose.vis) * e) * (1 - ea * e);
   // the comic squash blends in with the free pose (orbit GEO is never squashed)
@@ -217,11 +212,14 @@ function onSatellite(pose: { px: number; py: number; k: number; vis: number }, d
   satEl.style.opacity = vis < 0.004 ? "0" : vis.toFixed(3);
   buddy.look();
   if (tipOn) {
-    // the bubble sits on the screen-centre side of GEO; its own size never needs measuring (percent translate)
-    const side = x > innerWidth / 2 ? "l" : "r";
+    // desktop: the bubble hangs under GEO inside its strip; phone: beside GEO in the bottom bar, on the side with room.
+    // Its own size never needs measuring (percent translate)
+    const side = narrow() ? (x > innerWidth / 2 ? "l" : "r") : "b";
     if (side !== tipSide) { tipSide = side; tip.dataset.side = side; }
-    const off = (narrow() ? 96 : 150) * 0.42 * k; // .sat width from landing.css times GEO's current size, no layout read
-    tip.style.transform = `translate(${(side === "l" ? x - off : x + off).toFixed(1)}px,${(y - 10).toFixed(1)}px)`;
+    const off = SIZE * 0.42 * k; // .sat width from landing.css times GEO's current size, no layout read
+    tip.style.transform = side === "b"
+      ? `translate(${x.toFixed(1)}px,${(y + SIZE * 0.36 * k + 8).toFixed(1)}px)`
+      : `translate(${(side === "l" ? x - off : x + off).toFixed(1)}px,${(y - 10).toFixed(1)}px)`;
   }
 }
 
@@ -250,11 +248,17 @@ const loadBest = () =>
     .then((r) => (r.ok ? (r.json() as Promise<BestTable>) : null))
     .catch(() => null));
 let tipOn = false, tipFor: Element | null = null;
-function hideTip() { tipOn = false; tipFor = null; tip.classList.remove("on"); }
-async function showTip(a: HTMLAnchorElement) {
+function hideTip() {
+  if (anchorDoc !== null) { anchorVp = anchorDoc - scrollY; anchorDoc = null; }
+  tipOn = false; tipFor = null; tip.classList.remove("on");
+}
+const cropOf = (t: HTMLElement) => t.dataset.soon ?? new URL((t as HTMLAnchorElement).href).searchParams.get("kultura");
+async function showTip(a: HTMLElement) {
   if (!wasFree || away > 0) return;
   tipFor = a;
-  const crop = new URL(a.href).searchParams.get("kultura");
+  anchorDoc = a.getBoundingClientRect().top + scrollY + a.offsetHeight / 2;
+  const crop = cropOf(a);
+  if (crop && a.dataset.soon) { tipText.textContent = soonTip(crop); tipOn = true; tip.classList.add("on"); return; }
   const table = await loadBest();
   if (tipFor !== a || !crop || !wasFree || away > 0) return; // the pointer moved on while the table loaded
   if (!table) { hideTip(); return; } // no data, no claim
@@ -262,12 +266,19 @@ async function showTip(a: HTMLAnchorElement) {
   tipOn = true;
   tip.classList.add("on");
 }
-document.querySelectorAll<HTMLAnchorElement>(".opt a.tile[href]").forEach((a) => {
+document.querySelectorAll<HTMLElement>(".opt .tile").forEach((a) => {
   a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") void showTip(a); });
   a.addEventListener("pointerleave", () => { if (tipFor === a) hideTip(); });
   a.addEventListener("focus", () => void showTip(a));
   a.addEventListener("blur", () => { if (tipFor === a) hideTip(); });
 });
+
+// phones have no hover: GEO talks about the crop in the middle of the screen as the grid scrolls past
+addEventListener("scroll", () => {
+  if (!narrow() || !wasFree) return;
+  const t = document.elementFromPoint(innerWidth * 0.25, innerHeight * 0.45)?.closest<HTMLElement>(".opt .tile");
+  if (t && t !== tipFor) void showTip(t);
+}, { passive: true });
 
 createPlanet(document.getElementById("gl") as HTMLCanvasElement, {
   mode: "landing",
