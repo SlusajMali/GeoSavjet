@@ -55,4 +55,25 @@ describe("loadParcelStatus", () => {
     await expect(p).rejects.toThrow();
     expect(pending).toBe(0);
   });
+  it("rejects at once on an already aborted signal without a request", async () => {
+    const ctl = new AbortController();
+    ctl.abort();
+    let calls = 0;
+    const fetchFn = (() => { calls++; return json(stac); }) as unknown as typeof fetch;
+    await expect(loadParcelStatus(parcel, ctl.signal, { fetch: fetchFn, now })).rejects.toThrow();
+    expect(calls).toBe(0);
+  });
+  it("gives a drought answer only while the newest scene is at most 30 days old", async () => {
+    // scenes a year apart: NDMI of this pixel set is constant, so use the balance dep and a lower NDMI now via same npy: expect false, not null
+    const two = { features: ["2025-07-03", "2026-07-03"].map((d, i) => ({ id: `Y${i}`, properties: { datetime: `${d}T09:30:29Z`, "eo:cloud_cover": 5, "s2:processing_baseline": "05.11" } })) };
+    const fetchFn = ((url: string) => {
+      if (String(url).includes("/stac/")) return json(two);
+      return Promise.resolve(new Response(npy()));
+    }) as unknown as typeof fetch;
+    const rain = async () => -60;
+    const fresh = await loadParcelStatus(parcel, new AbortController().signal, { fetch: fetchFn, now, rainMinusEt0: rain });
+    expect(fresh.drought).toBe(false); // evaluated: NDMI unchanged year on year
+    const stale = await loadParcelStatus(parcel, new AbortController().signal, { fetch: fetchFn, now: () => new Date("2026-08-20T00:00:00Z"), rainMinusEt0: rain });
+    expect(stale.drought).toBeNull();
+  });
 });

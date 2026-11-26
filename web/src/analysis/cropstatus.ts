@@ -47,7 +47,7 @@ export function indices(dn: Uint16Array, shape: number[]): { ndvi: Float32Array;
   for (let i = 0; i < n; i++) {
     const at = (b: number) => dn[b * n + i];
     if (!CLEAR_SCL.has(at(SCL)) || at(MASK) === 0) continue;
-    if ([B04, B05, B08, B8A, B11].some((b) => at(b) === 0)) continue; // 0 is nodata
+    if ([B04, B05, B08, B8A, B11].some((b) => at(b) < off)) continue; // 0 is nodata, below the offset is not a valid reflectance
     const v = nd(at(B08) - off, at(B04) - off), re = nd(at(B8A) - off, at(B05) - off), mo = nd(at(B8A) - off, at(B11) - off);
     if (Number.isNaN(v) || Number.isNaN(re) || Number.isNaN(mo)) continue;
     ndvi[i] = v; ndre[i] = re; ndmi[i] = mo; clear[i] = 1;
