@@ -30,6 +30,10 @@ describe("indices", () => {
     ]);
     expect([...indices(dn, shape).clear]).toEqual([0, 0, 0, 0, 1]);
   });
+  it("treats DN below the 1000 offset as nodata", () => {
+    const { dn, shape } = scene([[900, 2000, 4500, 3500, 2500, 4, 255], [1500, 2000, 4500, 3500, 999, 4, 255]]);
+    expect([...indices(dn, shape).clear]).toEqual([0, 0]);
+  });
   it("reads the recorded fixture without NaN on clear pixels", () => {
     const b = readFileSync(new URL("./__fixtures__/s2-bbox-7x11x17.npy", import.meta.url));
     const { shape, data } = parseNpy(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);

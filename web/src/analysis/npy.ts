@@ -5,6 +5,7 @@ export function parseNpy(buf: ArrayBuffer): { shape: number[]; data: Uint16Array
   if (b.length < 10 || b[0] !== 0x93 || String.fromCharCode(...b.slice(1, 6)) !== "NUMPY") throw new Error("not an NPY file");
   const v = new DataView(buf);
   const major = b[6];
+  if (major < 1 || major > 3) throw new Error("unsupported NPY version");
   const headLen = major === 1 ? v.getUint16(8, true) : v.getUint32(8, true);
   const start = (major === 1 ? 10 : 12) + headLen;
   const head = new TextDecoder().decode(b.slice(major === 1 ? 10 : 12, start));

@@ -41,14 +41,21 @@ function grid(p: StatusParcel) {
   return { bbox, w, h, inside };
 }
 
-async function get(url: string, doFetch: Fetch, init: RequestInit, outer: AbortSignal, ms = 12_000): Promise<Response | null> {
+/** Thrown by loadParcelStatus: "search" when the scene search fails, "all-failed" when no scene could be read. The UI shows a plain line. */
+export class StatusError extends Error {
+  constructor(readonly code: "search" | "all-failed") { super(code); }
+}
+
+/** The signal stays attached until the body is read, so an abort also stops a slow body. null on any failure. */
+async function get<T>(url: string, doFetch: Fetch, init: RequestInit, outer: AbortSignal, read: (r: Response) => Promise<T>, ms = 12_000): Promise<T | null> {
+  if (outer.aborted) return null;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
   const stop = () => ctl.abort();
   outer.addEventListener("abort", stop);
   try {
     const res = await doFetch(url, { ...init, signal: ctl.signal });
-    return res.ok ? res : null;
+    return res.ok ? await read(res) : null;
   } catch {
     return null;
   } finally {
@@ -81,48 +88,48 @@ export async function loadParcelStatus(p: StatusParcel, signal: AbortSignal, dep
       limit: 500,
       fields: { include: ["id", "properties.datetime", "properties.eo:cloud_cover", "properties.s2:processing_baseline"], exclude: ["assets", "links", "geometry", "bbox"] },
     }),
-  }, signal);
+  }, signal, (r) => r.json());
   if (signal.aborted) throw abort();
-  if (!search) throw new Error("scene search failed");
-  const scenes = pickScenes(parseScenes(await search.json().catch(() => null)));
+  if (!search) throw new StatusError("search");
+  const scenes = pickScenes(parseScenes(search));
 
   const series: SeriesPoint[] = [];
-  let latest: LatestScene | null = null;
-  let latestIdx: ReturnType<typeof indices> | null = null;
-  let latestMed: Record<IndexKey, number | null> | null = null;
+  // object holder: TS does not track assignments made inside the worker closure
+  const best: { v: { scene: LatestScene; idx: ReturnType<typeof indices>; med: Record<IndexKey, number | null> } | null } = { v: null };
   let failed = 0;
   let next = 0;
   const worker = async () => {
     while (next < scenes.length && !signal.aborted) {
       const s = scenes[next++];
       const q = new URLSearchParams([["collection", "sentinel-2-l2a"], ["item", s.id], ["assets", "B04"], ["assets", "B05"], ["assets", "B08"], ["assets", "B8A"], ["assets", "B11"], ["assets", "SCL"], ["width", String(g.w)], ["height", String(g.h)], ["resampling", "nearest"]]);
-      const res = await get(`${PC_BBOX_URL}/${g.bbox.map((x) => x.toFixed(6)).join(",")}.npy?${q}`, doFetch, {}, signal);
-      let parsed: ReturnType<typeof parseNpy> | null = null;
-      try { parsed = res ? parseNpy(await res.arrayBuffer()) : null; } catch { parsed = null; }
+      const parsed = await get(`${PC_BBOX_URL}/${g.bbox.map((x) => x.toFixed(6)).join(",")}.npy?${q}`, doFetch, {}, signal, async (r) => parseNpy(await r.arrayBuffer()));
       if (!parsed || parsed.shape[0] !== 7 || parsed.shape[1] !== g.h || parsed.shape[2] !== g.w) { if (!signal.aborted) failed++; continue; }
       const idx = indices(parsed.data, parsed.shape);
       const med = { ndvi: parcelMedian(idx.ndvi, idx.clear, g.inside), ndre: parcelMedian(idx.ndre, idx.clear, g.inside), ndmi: parcelMedian(idx.ndmi, idx.clear, g.inside) };
       if (med.ndvi === null) continue; // under 80 % of the parcel clear: the scene does not count
       series.push({ date: s.date, ...med });
       const month = Number(s.date.slice(5, 7));
-      if (month >= 4 && month <= 10 && (!latest || s.date > latest.date)) { latest = { date: s.date, width: g.w, height: g.h, bbox: g.bbox, zones: { ndvi: null, ndre: null, ndmi: null } }; latestIdx = idx; latestMed = med; }
+      if (month >= 4 && month <= 10 && (!best.v || s.date > best.v.scene.date)) best.v = { scene: { date: s.date, width: g.w, height: g.h, bbox: g.bbox, zones: { ndvi: null, ndre: null, ndmi: null } }, idx, med };
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (signal.aborted) throw abort();
-  if (scenes.length && failed === scenes.length) throw new Error("no scene could be read");
+  if (scenes.length && failed === scenes.length) throw new StatusError("all-failed");
   series.sort((a, b) => a.date.localeCompare(b.date));
 
-  if (latest && latestIdx && latestMed) {
-    for (const k of INDEX_KEYS) { const m = latestMed[k]; if (m !== null) (latest as LatestScene).zones[k] = zoneClasses(latestIdx[k], g.inside, m); }
+  const latest = best.v?.scene ?? null;
+  if (best.v) {
+    for (const k of INDEX_KEYS) { const m = best.v.med[k]; if (m !== null) best.v.scene.zones[k] = zoneClasses(best.v.idx[k], g.inside, m); }
   }
 
   let drought: boolean | null = null;
-  const lastNdmi = series.length ? series[series.length - 1].ndmi : null;
-  if (lastNdmi !== null) {
-    const target = Date.parse(series[series.length - 1].date) - 365 * DAY;
+  const last = series[series.length - 1];
+  const lastNdmi = last?.ndmi ?? null;
+  // a stale scene says nothing about now: the newest scene must be at most 30 days old
+  if (lastNdmi !== null && now.getTime() - Date.parse(last.date) <= 30 * DAY) {
+    const target = Date.parse(last.date) - 365 * DAY;
     const before = series.filter((x) => x.ndmi !== null && Math.abs(Date.parse(x.date) - target) <= 15 * DAY).sort((a, b) => Math.abs(Date.parse(a.date) - target) - Math.abs(Date.parse(b.date) - target))[0];
-    const month = now.getUTCMonth() + 1;
+    const month = Number(last.date.slice(5, 7));
     if (before && month >= 4 && month <= 10) {
       const bal = await (deps.rainMinusEt0 ?? ((q, n) => defaultRainMinusEt0(q, n)))(p, now).catch(() => null);
       if (signal.aborted) throw abort();
