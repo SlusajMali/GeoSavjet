@@ -3,6 +3,7 @@
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, MapLayerTouchEvent } from "maplibre-gl";
 import { isSimplePolygon, MAX_AREA_HA, MAX_CORNERS, MIN_CORNERS, polygonAreaHa, type Ring } from "../analysis/polygon";
 import { h, prefersReducedMotion } from "./dom";
+import { parcelFitZoom } from "../map/basemap";
 import "./mp-outline.css";
 
 export { isSimplePolygon, polygonAreaHa };
@@ -149,7 +150,7 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   ready(map, setup);
   if (pts.length >= 2) {
     const xs = pts.map((c) => c[0]), ys = pts.map((c) => c[1]);
-    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 13, duration: prefersReducedMotion() ? 0 : 400 });
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: parcelFitZoom(), duration: prefersReducedMotion() ? 0 : 400 });
   }
 
   const box = map.getContainer(), oldTouch = box.style.touchAction;
