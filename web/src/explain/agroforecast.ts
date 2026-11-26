@@ -18,7 +18,7 @@ export const frostPct = (share: number) => Math.floor(share * 20 + 1e-9) * 5;
 export function frostNightLine(n: FrostNight): string | null {
   if (n.share < 0.05) return null;
   const pct = frostPct(n.share);
-  return `${DAYS[dow(n.date)]} ${dm(n.date)} mraz pri tlu oko ${pct} %${n.soilFrost ? ", površina tla ispod 0 °C" : ""}`;
+  return `${DAYS[dow(n.date)]} ${dm(n.date)} mraz (zrak na 2 m) oko ${pct} %${n.soilFrost ? ", površina tla ispod 0 °C" : ""}`;
 }
 
 export function ensembleNote(members: number): string {

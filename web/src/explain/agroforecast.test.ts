@@ -8,11 +8,11 @@ const day = (o: Partial<AgroDay>): AgroDay => ({ date: "2026-07-01", minC: 10, m
 describe("explain agroforecast", () => {
   it("frost share shows in 5 % steps, rounded down so it never crosses a tag cut-off", () => {
     expect([0.05, 0.1, 0.19, 0.2, 23 / 51, 0.45, 0.49, 0.5, 0.55, 1].map(frostPct)).toEqual([5, 10, 15, 20, 45, 45, 45, 50, 55, 100]);
-    expect(frostNightLine({ ...night, below: 23, share: 23 / 51 })).toBe("Uto 24.11. mraz pri tlu oko 45 %");
+    expect(frostNightLine({ ...night, below: 23, share: 23 / 51 })).toBe("Uto 24.11. mraz (zrak na 2 m) oko 45 %");
   });
   it("frost line", () => {
-    expect(frostNightLine(night)).toBe("Uto 24.11. mraz pri tlu oko 50 %");
-    expect(frostNightLine({ ...night, soilFrost: true })).toBe("Uto 24.11. mraz pri tlu oko 50 %, površina tla ispod 0 °C");
+    expect(frostNightLine(night)).toBe("Uto 24.11. mraz (zrak na 2 m) oko 50 %");
+    expect(frostNightLine({ ...night, soilFrost: true })).toBe("Uto 24.11. mraz (zrak na 2 m) oko 50 %, površina tla ispod 0 °C");
     expect(frostNightLine({ ...night, below: 1, share: 0.04 })).toBeNull();
   });
   it("ensemble note", () => {

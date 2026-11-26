@@ -84,7 +84,7 @@ describe("weekAdvice", () => {
   it("quiet week", () => {
     const l = weekAdvice(week({ ensembleMembers: 50 }));
     expect(l).toHaveLength(3);
-    expect(l[1]).toBe("Ni mraza pri tlu ni dana iznad 35 °C u narednih 7 dana.");
+    expect(l[1]).toBe("Ni mraza ni dana iznad 35 °C u narednih 7 dana.");
     expect(l[2]).toBe("Zalijevanje nije potrebno ove sedmice.");
   });
   it("names dry days and none", () => {
@@ -97,7 +97,7 @@ describe("weekAdvice", () => {
     const l = weekAdvice(night);
     const card = todayItems(night).find((x) => x.kind === "frostheat")!;
     expect(l[1]).toBe(card.body);
-    expect(l[1]).toContain("mraz pri tlu oko 40 %");
+    expect(l[1]).toContain("mraz (zrak na 2 m) oko 40 %");
   });
   it("newer crop has no irrigation or disease line", () => {
     const l = weekAdvice(week({ ensembleMembers: 50, cropId: "smokva", warnings: { warnings: [], noRules: true, diseaseRules: false, disabled: [] }, irrigation: { kind: "uskoro" } }));
