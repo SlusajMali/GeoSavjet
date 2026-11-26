@@ -57,7 +57,7 @@ describe("explainPlace", () => {
     const all = [explainPlace(place(), "apoteka", apoteka, "Bar", 1, 900), explainPlace(place({ confidence: "niska", share: null }), "kafic", kafic, "Bar", 1, 300)];
     for (const e of all) {
       const text = [e.headline, e.lead, e.confidence, ...e.lines.map((l) => l.text)].join(" ");
-      expect(text).not.toContain("—");
+      expect(text).not.toContain("\u2014");
       expect(text).not.toMatch(/zaradićete|isplati|profit|kupaca/i);
     }
   });

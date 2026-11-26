@@ -6,6 +6,7 @@ import { polygonAreaHa } from "../analysis/polygon";
 import { DROUGHT_LINE, SENTINEL_CREDIT, lastSceneLine, seasonHeadline, SEASON_NONE, SEASON_TITLE, SERIES_LEGEND, tooSmallState, ZONE_LABEL, ZONE_PANEL_TITLE, ZONE_STATES, ZONE_TITLE, zoneBody, zoneCaption, zoneHeadline } from "../explain/cropstatus";
 import type { LatestScene, ParcelStatus } from "../map/cropstatus-feed";
 import { h } from "./dom";
+import { geoCard } from "./geo-card";
 import { kakoZnamo } from "./kakoznamo";
 import "./mp-zones.css";
 
@@ -102,30 +103,10 @@ export function captionText(st: StatusState, view: ZoneView | null, polygon: Rin
   return view?.scene ? `${zoneCaption(view.scene.date, view.weak, view.strong)} ${SENTINEL_CREDIT(view.scene.date.slice(0, 4))}` : "";
 }
 
-// ---- GEO state card
-const geoImg = () => `${import.meta.env.BASE_URL}img/geo-sat.svg`;
-const NS = "http://www.w3.org/2000/svg";
-const arcs = () => {
-  const s = document.createElementNS(NS, "svg");
-  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "mpz-arcs"); s.setAttribute("aria-hidden", "true");
-  for (const r of [5, 9, 13]) {
-    const p = document.createElementNS(NS, "path");
-    p.setAttribute("d", `M ${12 - r} 12 A ${r} ${r} 0 0 1 12 ${12 - r}`);
-    p.setAttribute("class", "mpz-arc");
-    s.append(p);
-  }
-  return s;
-};
-export function geoCard(kind: "load" | "dim" | "info", title: string, body: string, ...actions: HTMLElement[]): HTMLElement {
-  const img = h("img", { class: "mpz-geo-img", attrs: { src: geoImg(), alt: "", width: "72", height: "49" } });
-  return h("div", { class: `mpz-geo ${kind}`, attrs: kind === "load" ? { "aria-busy": "true" } : {} },
-    h("div", { class: "mpz-geo-fig" }, img, ...(kind === "load" ? [arcs()] : [])),
-    h("div", { class: "mpz-geo-txt" }, h("h4", { text: title }), h("p", { text: body }), ...actions));
-}
-
 // ---- Sezona
 export interface SezonaActions { retry(): void; draw(): void }
 
+const NS = "http://www.w3.org/2000/svg";
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 const PAD = { l: 36, r: 40, t: 14, b: 28 };
 

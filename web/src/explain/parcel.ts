@@ -48,6 +48,9 @@ export function ndviLines(split: YearSplit): string[] {
 export const NDVI_NO_SCENES = "Servis za ovu tačku nije vratio nijedan satelitski snimak iz zadnje dvije godine. Pokušajte kasnije.";
 
 /** A remembered parcel whose point has no score any more (data rebuilt, or the point is now water, built-up land or outside). */
+/** One text for a browser that refuses to remember: the plain line, and the line for Moja parcela. */
+export const STORAGE_BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci).";
+export const STORAGE_BLOCKED_MP = `${STORAGE_BLOCKED.slice(0, -1)}, pa Moja parcela ne može raditi ovdje.`;
 export const STALE_PARCEL = "Za zapamćenu tačku više nemamo procjenu: podaci su u međuvremenu osvježeni ili tačka sada pada na vodu, izgrađeno zemljište ili van opštine. Označite parcelu ponovo na karti ili je zaboravite.";
 
 /** More than half of the point reads got no answer: the gaps are the service, not the clouds. */

@@ -14,7 +14,6 @@ const INDEX_KEYS = ["ndvi", "ndre", "ndmi"] as const;
 type IndexKey = (typeof INDEX_KEYS)[number];
 
 type Fetch = typeof fetch;
-export type StatusParcel = SavedParcel & { polygon?: [number, number][] };
 export interface StatusDeps { fetch: Fetch; now: () => Date; rainMinusEt0?: (p: { lon: number; lat: number }, now: Date) => Promise<number | null> }
 export interface SeriesPoint { date: string; ndvi: number | null; ndre: number | null; ndmi: number | null }
 export interface Zones { cls: Uint8Array; uniform: boolean; tooSmall: boolean }
@@ -22,7 +21,7 @@ export interface LatestScene { date: string; width: number; height: number; bbox
 /** drought: null when the rain balance or last year's NDMI is not available. */
 export interface ParcelStatus { checked: number; failed: number; series: SeriesPoint[]; latest: LatestScene | null; drought: boolean | null }
 
-function grid(p: StatusParcel) {
+function grid(p: SavedParcel) {
   const poly = p.polygon && p.polygon.length >= 3 ? p.polygon : null;
   const mLat = 111_320, mLon = 111_320 * Math.cos((p.lat * Math.PI) / 180);
   if (!poly) {
@@ -71,7 +70,7 @@ const defaultRainMinusEt0: NonNullable<StatusDeps["rainMinusEt0"]> = async (p, n
   return ok.length >= 25 ? ok.reduce((s, d) => s + (d.rainMm as number) - (d.et0Mm as number), 0) : null;
 };
 
-export async function loadParcelStatus(p: StatusParcel, signal: AbortSignal, deps: Partial<StatusDeps> = {}): Promise<ParcelStatus> {
+export async function loadParcelStatus(p: SavedParcel, signal: AbortSignal, deps: Partial<StatusDeps> = {}): Promise<ParcelStatus> {
   const doFetch: Fetch = deps.fetch ?? ((...a) => fetch(...a));
   const now = (deps.now ?? (() => new Date()))();
   const g = grid(p);

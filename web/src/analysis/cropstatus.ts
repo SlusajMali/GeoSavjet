@@ -18,22 +18,6 @@ export const STATUS_PARAMS = {
   DROUGHT_LAST_MONTH: 10,
 } as const;
 
-export const STATUS_SOURCES: Record<keyof typeof STATUS_PARAMS | "NDVI" | "NDRE" | "NDMI", string> = {
-  DN_OFFSET: "ESA Sentinel-2 L2A processing baseline 04.00 note; privremeno, čeka potvrdu agronoma",
-  MIN_CLEAR_SHARE: "Spec 2026-11-20 (80 % of parcel pixels clear); privremeno, čeka potvrdu agronoma",
-  ZONE_DELTA: "Spec 2026-11-20 (+-0.05 of the parcel's own median); privremeno, čeka potvrdu agronoma",
-  MIN_ZONE_PIXELS: "Spec 2026-11-20 (about 0.5 ha of 20 m pixels); privremeno, čeka potvrdu agronoma",
-  MIN_SIDE_SHARE: "Review 2026-11-26 (a side under 5 % of the drawn cells is noise); privremeno, čeka potvrdu agronoma",
-  MIN_SIDE_CELLS: "Review 2026-11-26 (a side under 6 cells is noise); privremeno, čeka potvrdu agronoma",
-  DROUGHT_NDMI_DROP: "Spec 2026-11-20; privremeno, čeka potvrdu agronoma",
-  DROUGHT_BALANCE_MM: "Spec 2026-11-20 (30-day rain minus ET0); privremeno, čeka potvrdu agronoma",
-  DROUGHT_FIRST_MONTH: "Spec 2026-11-20 (April to October only); privremeno, čeka potvrdu agronoma",
-  DROUGHT_LAST_MONTH: "Spec 2026-11-20 (April to October only); privremeno, čeka potvrdu agronoma",
-  NDVI: "Rouse et al. 1974, as cited by spec 2026-11-20, original not read",
-  NDRE: "Barnes et al. 2000, Clevers and Gitelson 2013, as cited by spec 2026-11-20, originals not read",
-  NDMI: "Gao 1996, Wilson and Sader 2002, as cited by spec 2026-11-20, originals not read",
-};
-
 // float32 noise must not push a pixel exactly at the threshold over it
 const EPS = 1e-6;
 // band order of the bbox request: B04, B05, B08, B8A, B11, SCL, mask

@@ -76,7 +76,7 @@ describe("constants and forbidden words", () => {
     const st: IrrigationStatus[] = [{ kind: "now", amountMm: 5, skippedDays: 0, soilWaterShare: 0.5 }, { kind: "soon", inDays: 2, amountMm: 5, skippedDays: 0, soilWaterShare: 0.5 }, { kind: "none", skippedDays: 0, soilWaterShare: 0.5 }, { kind: "unknown", skippedDays: 9 }, { kind: "offseason" }, { kind: "uskoro" }];
     st.forEach((s) => lines.push(irrigationLine(s)));
     for (const l of lines.map((x) => x.toLowerCase())) {
-      expect(l).not.toMatch(/fungicid|doza|\bml\b|kg\/ha|—/);
+      expect(l).not.toMatch(/fungicid|doza|\bml\b|kg\/ha|\u2014/);
     }
   });
 });

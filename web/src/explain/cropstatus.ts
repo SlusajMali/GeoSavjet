@@ -1,16 +1,9 @@
 // Bosnian lines for the satellite crop status. What the picture shows only: no fertiliser, no product, no dose.
 import type { Compass } from "../analysis/cropstatus";
+import { dmy } from "../analysis/waterlive";
 import { plural } from "./location-text";
 
-export const INDEX_NOTE = {
-  ndvi: "Zelenilo (NDVI) pokazuje koliko je lisne mase na parceli. Veća vrijednost znači gušće i zdravije zeleno.",
-  ndre: "Hlorofil (NDRE) pokazuje zelenilo listova iz crvenog ruba svjetlosti. Samo posredno govori o ishrani biljke.",
-  ndmi: "Voda u listu (NDMI) pokazuje koliko vlage je u lišću. Niža vrijednost od uobičajene može značiti sušu.",
-} as const;
-
 export const ZONE_LABEL = ["", "slabije od prosjeka parcele", "kao prosjek", "jače od prosjeka parcele"] as const;
-export const UNIFORM = "Parcela je ujednačena.";
-export const TOO_SMALL = "Parcela je premala za zone, prikazujemo samo prosjek.";
 export const NO_CLEAR_SCENE = "Za ovu parcelu nema snimka bez oblaka u zadnje vrijeme, pa nemamo stvarne podatke.";
 export const DROUGHT_LINE = "Znak sušnog stresa: voda u listu je niža nego prošle godine u isto doba, a posljednjih 30 dana je palo malo kiše. Ovo je procjena.";
 
@@ -20,7 +13,6 @@ export const ZONE_TITLE = "Zelenilo prema prosjeku parcele";
 const SIDE: Record<Compass, string> = { n: "sjeverni", ne: "sjeveroistočni", e: "istočni", se: "jugoistočni", s: "južni", sw: "jugozapadni", w: "zapadni", nw: "sjeverozapadni" };
 const ha = (n: number) => n.toFixed(1).replace(".", ",");
 const num = (n: number) => n.toFixed(2).replace(".", ",");
-const dmy = (iso: string) => `${Number(iso.slice(8, 10))}. ${Number(iso.slice(5, 7))}. ${iso.slice(0, 4)}.`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export const ZONE_PANEL_TITLE = "Zone unutar parcele";

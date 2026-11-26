@@ -10,7 +10,7 @@ import { ADVISOR_NOTE } from "./warnings";
 const zone = (means: Record<string, number | null>, values: Record<string, number | null> = {}): Zone => ({ factor_means: means, values }) as unknown as Zone;
 const OK = { frost: 0.9, chill: 0.9, precip: 0.9, humidity: 0.9, soil: 0.9, slope: 0.9, elevation: 0.9, aspect: 0.9 };
 const breskva: CropConfig = { region: "south", late_frost_cap: { key: "late_frost_0401", min_share: 0.5, max_score: 50 }, chill_portions_p10: { ideal: [40, 999] } };
-const BAD = /—|undefined|NaN|(^|\s)će\s/;
+const BAD = /\u2014|undefined|NaN|(^|\s)će\s/;
 const lines = (a: ReturnType<typeof zoneAdvice>) => [a.verdict, a.riskLine, a.watchLine].filter((x): x is string => x !== null);
 
 describe("zoneAdvice", () => {

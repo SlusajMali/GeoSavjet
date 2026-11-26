@@ -107,7 +107,7 @@ p,li,dd{text-wrap:pretty}
 .tile[aria-pressed=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
 .tile[disabled]{cursor:default}
 .chip{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:.03em;padding:8px 10px;border:1px solid rgba(2,151,222,.55);border-radius:2px;background:rgba(2,7,10,.78)}
-.chip.real{border-color:var(--green)}.chip.est{border-color:var(--melon)}.chip.demo{border-color:var(--muted)}
+.chip.demo{border-color:var(--muted)}
 
 /* scroll cue */
 .cue{position:fixed;right:34px;bottom:30px;z-index:45;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:.04em;color:rgba(232,238,243,.78);text-shadow:0 0 14px rgba(232,238,243,.35);pointer-events:none;transition:opacity .35s ease-out}

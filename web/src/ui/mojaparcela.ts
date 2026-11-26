@@ -13,6 +13,7 @@ import { loadParcelStatus, StatusError } from "../map/cropstatus-feed";
 import { polygonAreaHa } from "../analysis/polygon";
 import { renderWeek } from "./mp-week";
 import { bindStepNav, watchReveal } from "./mp-motion";
+import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
 import { latestOnly, STALE } from "./latest";
 import "./mojaparcela.css";
@@ -32,7 +33,6 @@ export interface MojaParcelaDeps {
 
 export interface StepContext { parcel: SavedParcel; day: ParcelDay; feed: ParcelFeed; store: MojaParcelaDeps["store"]; rerender(): void; reload(note?: string): void }
 
-const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.";
 const LOADING = "Učitavamo prognozu za vašu parcelu...";
 const GONE = "Ova parcela više nije sačuvana.";
 const NO_FORECAST = "Prognoza trenutno nije dostupna. Pokušajte ponovo za nekoliko minuta.";
@@ -167,7 +167,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     format: "Datoteka nije ispravan JSON.",
     schema: "Datoteka nije izvoz GeoSavjet parcela.",
     size: "Datoteka je prevelika ili bi bilo više od 50 parcela.",
-    storage: BLOCKED,
+    storage: STORAGE_BLOCKED_MP,
   } as const;
   file.addEventListener("change", async () => {
     const f = file.files?.[0];
@@ -179,7 +179,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   });
 
   function forget(id: string) {
-    if (!store.remove(id)) { paintSwitcher(BLOCKED); return; }
+    if (!store.remove(id)) { paintSwitcher(STORAGE_BLOCKED_MP); return; }
     deps.onChange?.();
     if (id !== current) { paintSwitcher(); return; }
     const next = store.list().find(known);
@@ -245,7 +245,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     stopNav ??= bindStepNav(nav, Array.from(root.querySelectorAll<HTMLElement>(".mp-step")), shell);
     const ok = !!parcel && store.setActive(id);
     blocked.hidden = ok;
-    blocked.textContent = parcel ? BLOCKED : GONE;
+    blocked.textContent = parcel ? STORAGE_BLOCKED_MP : GONE;
     skyRO.observe(root); // close() disconnects it; observing twice is a no-op
     root.querySelectorAll<HTMLElement>(".mp-step").forEach((step) => { step.hidden = !ok; });
     if (!ok || !parcel) { current = null; line.textContent = ""; date.textContent = ""; return; }

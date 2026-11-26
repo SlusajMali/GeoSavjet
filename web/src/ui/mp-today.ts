@@ -5,6 +5,7 @@ import { basemapStyle, MAP_TEXT } from "../map/basemap";
 import { todayInPodgorica } from "../map/parcel-feed";
 import { dayVerdict, itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
 import type { StepContext } from "./mojaparcela";
+import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
 import { mountParcelEditor, showOutline } from "./parcel-draw";
@@ -29,7 +30,6 @@ const STALE_DAY = "Osvježavam prognozu za današnji dan.";
 /** A forecast cached or left open across midnight describes yesterday; a tap on it must not be filed under that day. */
 export const dayIsStale = (forecastToday: string, nowLocal: string) => forecastToday !== nowLocal;
 
-const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.";
 const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
 
 /** Per host: the parcel map (kept across rerenders of the same parcel), the running undo timer and the open undo window (what the last tap added). */
@@ -118,7 +118,7 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
     // the date is the forecast's local day; the "not in the future" check uses Podgorica's date, never UTC
     const ok = before < DAY_CAP && store.addIrrigation(parcel.id, day.today, s.mm, todayInPodgorica());
     s = zalioReduce(s, { type: "tapped", ok });
-    if (!ok) { msg.textContent = before >= DAY_CAP ? `Za danas je već upisano ${DAY_CAP} mm.` : BLOCKED; paint(); return; }
+    if (!ok) { msg.textContent = before >= DAY_CAP ? `Za danas je već upisano ${DAY_CAP} mm.` : STORAGE_BLOCKED_MP; paint(); return; }
     added = Math.min(s.mm, DAY_CAP - before);
     const h0 = st();
     if (h0) {

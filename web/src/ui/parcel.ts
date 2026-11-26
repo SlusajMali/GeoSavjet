@@ -5,7 +5,7 @@ import { parcelAlerts } from "../analysis/frost";
 import { browserStorage } from "../agent/history";
 import { parcelStore, type SavedParcel } from "../data/parcels";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
-import { ALERT_NOTE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_WAIT, ndviLines, ndviServiceLine, STALE_PARCEL } from "../explain/parcel";
+import { ALERT_NOTE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_WAIT, ndviLines, ndviServiceLine, STALE_PARCEL, STORAGE_BLOCKED } from "../explain/parcel";
 import type { Outlook } from "../map/api";
 import { h } from "./dom";
 import "./parcel.css";
@@ -72,7 +72,7 @@ export function staleParcelBlock(text = STALE_PARCEL): HTMLElement {
   const forget = h("button", { class: "btn ghost pc-save", attrs: { type: "button" }, text: "Zaboravi parcelu" });
   const target = parcels().active()?.id;
   forget.addEventListener("click", () => {
-    if (target && !parcels().remove(target)) { note.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci)."; return; }
+    if (target && !parcels().remove(target)) { note.textContent = STORAGE_BLOCKED; return; }
     forget.remove();
     note.textContent = "Parcela je zaboravljena u ovom pregledaču.";
   });
@@ -132,7 +132,7 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     const st = parcels(), cur = saved();
     const made = cur ? null : st.save({ cropId: i.cropId, slug: i.slug, lon: i.lon, lat: i.lat });
     if (cur ? !st.remove(cur.id) : !made || !st.setActive(made.id)) {
-      saveNote.textContent = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci).";
+      saveNote.textContent = STORAGE_BLOCKED;
       return;
     }
     paint();
