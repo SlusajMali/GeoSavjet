@@ -29,4 +29,4 @@ Pročitani su samo relevantni odjeljci (čitanje oznaka "chapters"), ne cijeli d
 
 ## Šta `advice.json` sadrži
 
-16 stavki za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu. Sve su `procjena`: izvori daju fazu (mirovanje, do kretanja vegetacije), a mjeseci su naš zaključak. Tekstovi ne sadrže nazive mjeseci, doze ni proizvode. Ako UI ne smije pokazati mjesec bez izvora, koristiti samo tekst.
+15 stavki za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu. Sve su `procjena`: izvori daju fazu (mirovanje, do kretanja vegetacije), a mjeseci su naš zaključak. Tekstovi ne sadrže nazive mjeseci, doze ni proizvode. Ako UI ne smije pokazati mjesec bez izvora, koristiti samo tekst.
