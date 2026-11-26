@@ -53,6 +53,6 @@ describe("advice.json schema", () => {
   it("no em dash, no doses", () => {
     const s = JSON.stringify(advice);
     expect(s).not.toContain("\u2014");
-    for (const i of items) expect(`${i.text} ${i.quote}`).not.toMatch(/\d\s*(ml|kg|%|l\s*\/\s*ha|g\s*\/\s*l)/i);
+    for (const i of items) expect(`${i.text} ${i.quote}`).not.toMatch(/\d\s*(ml|dl|kg|g|l|t|%)(?![\p{L}])/iu);
   });
 });
