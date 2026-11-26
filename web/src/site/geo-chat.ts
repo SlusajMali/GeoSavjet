@@ -63,6 +63,7 @@ export function mountGeoChat(opts: GeoChatOptions): GeoChat {
   const copy = SECTION_COPY[opts.section] ?? SECTION_COPY.opste;
   const client = opts.client ?? createGeoClient();
   const store = new ChatStore(browserStorage());
+  store.clear(); // every page visit starts fresh (owner, 2026-11-26): closed panel, no old conversation
   let getContext = opts.getContext ?? (() => undefined);
   let state: PanelState = initialState();
   let chat: Chat = store.list()[0] ?? store.create(opts.section);
