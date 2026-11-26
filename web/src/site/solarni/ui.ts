@@ -770,8 +770,38 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const el = $("saving");
     if (!roof.per) { el.textContent = "Prvo odaberite mjesto na karti."; return; }
     if (roof.tariff.trim() === "") { el.textContent = "Bez cijene ne prikazujemo iznos u eurima."; return; }
-    const eur = roofSavingsEur(roofEnergy(roof.per, roofInput().kwp).yearKwh, parseTariff(roof.tariff));
-    el.innerHTML = eur === null ? "Upišite broj veći od nule, na primjer 0,12." : `Oko <b class="mono">${thou(eur)}</b> EUR godišnje, ako se sva energija računa po vašoj cijeni.`;
+    const yearKwh = roofEnergy(roof.per, roofInput().kwp).yearKwh;
+    const eur = roofSavingsEur(yearKwh, parseTariff(roof.tariff));
+    el.innerHTML = eur === null
+      ? "Upišite broj veći od nule, na primjer 0,12."
+      : `Uz cijenu od ${esc(roof.tariff.trim())} EUR po kWh, panel vam godišnje uštedi oko <b class="mono">${thou(eur)} €</b> <span class="chip demo">demo</span><br>Računamo ovako: krov godišnje daje oko ${thou(yearKwh)} kWh, a svaki kWh množimo vašom cijenom.`;
+  }
+  const MONTH_FULL = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"];
+  const MONTH_IN = ["januaru", "februaru", "martu", "aprilu", "maju", "junu", "julu", "avgustu", "septembru", "oktobru", "novembru", "decembru"];
+  function monthsNote(monthly: number[]): string {
+    const hi = monthly.indexOf(Math.max(...monthly)), lo = monthly.indexOf(Math.min(...monthly));
+    return `Najviše u ${MONTH_IN[hi]}, oko ${thou(monthly[hi])} kWh; najmanje u ${MONTH_IN[lo]}, oko ${thou(monthly[lo])} kWh.`;
+  }
+  function monthTip(i: number): string {
+    const kwh = roof.per ? roofEnergy(roof.per, roofInput().kwp).monthly[i] : 0;
+    const eur = roofSavingsEur(kwh, parseTariff(roof.tariff));
+    return `<b>${MONTH_FULL[i][0].toUpperCase()}${MONTH_FULL[i].slice(1)}</b>: oko ${thou(kwh)} kWh${eur === null ? "" : `, oko ${thou(eur)} € (demo)`}`;
+  }
+  function wireMonthTip(root: HTMLElement): void {
+    const tip = root.querySelector<HTMLElement>(".mtip");
+    if (!tip) return;
+    const show = (e: Event) => {
+      const r = (e.target as Element).closest<SVGRectElement>("rect[data-i]");
+      if (!r) { tip.hidden = true; return; }
+      tip.innerHTML = monthTip(Number(r.dataset.i));
+      tip.hidden = false;
+      const b = r.getBoundingClientRect(), c = root.getBoundingClientRect();
+      const x = Math.min(Math.max(b.left + b.width / 2 - c.left, tip.offsetWidth / 2), c.width - tip.offsetWidth / 2);
+      tip.style.left = `${x}px`;
+    };
+    root.addEventListener("pointerover", show);
+    root.addEventListener("pointerdown", show);
+    root.addEventListener("pointerleave", () => { tip.hidden = true; });
   }
   function renderRoof(): void {
     const el = $("roofres");
@@ -787,10 +817,14 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         : `<p class="meta">PVGIS ${esc(roof.per.db ?? "")}, godine ${roof.per.years ?? ""}, gubici ${Math.round(cfg.model.system_loss * 100)} %.</p>`;
       el.innerHTML = `${head}<p class="nm"><b class="mono">${dec(roof.pt.lat, 3)} N, ${dec(roof.pt.lon, 3)} E</b></p>
         <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje ${roof.per.near ? "(najbliže mjesto)" : ""}</p>
-        <div class="pp-chart">${monthsMiniSvg(e.monthly, "kWh")}</div>${capped}${src}
+        <p class="meta">Svaki stubac je jedan mjesec: što je viši, panel tog mjeseca proizvede više struje. Dodirnite ili pređite mišem preko stubca za iznos.</p>
+        <div class="pp-chart mchart">${monthsMiniSvg(e.monthly, "kWh")}<div class="mtip" role="status" hidden></div></div>
+        <p class="meta">${monthsNote(e.monthly)}</p>${capped}${src}
         <p class="meta">${roof.per.near ? "Ovo je procjena modela, a ne brojilo." : "Ovo je satelitski model EU JRC-a, a ne brojilo."}</p>`;
     }
     renderSaving();
+    const mc = el.querySelector<HTMLElement>(".mchart");
+    if (mc) wireMonthTip(mc);
   }
   let roofRun = 0; // only the newest PVGIS call may write its result
   async function runRoof(): Promise<void> {
