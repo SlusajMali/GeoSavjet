@@ -58,7 +58,7 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   const segs2 = Array.from({ length: MAX_CORNERS }, () => h("span", { class: "mpo-seg" }));
   const msg2 = h("p", { class: "mpo-msg", attrs: { role: "alert" } });
   const save2 = btn("Sačuvaj granice", "mpo-save");
-  const bar = h("div", { class: "mpo-bar" }, count2, h("div", { class: "mpo-segs", attrs: { "aria-hidden": "true" } }, ...segs2), msg2, save2);
+  const bar = h("div", { class: "mpo-bar" }, h("div", { class: "mpo-bar-l" }, count2, h("div", { class: "mpo-segs", attrs: { "aria-hidden": "true" } }, ...segs2), msg2), save2);
   const centre = h("div", { class: "mpo-centre", attrs: { "aria-hidden": "true" } });
   map.getContainer().append(centre); // shows where "Dodaj ugao u sredini karte" will drop the corner
   const mid = btn("Dodaj ugao u sredini karte", "mpo-link");
@@ -91,7 +91,8 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   };
   const paint = () => {
     const n = pts.length, bad = problem(), a = polygonAreaHa(pts);
-    count.textContent = count2.textContent = `${n} od najviše ${MAX_CORNERS} uglova`;
+    count.textContent = `${n} od najviše ${MAX_CORNERS} uglova`;
+    count2.textContent = `${n} od ${MAX_CORNERS} uglova`;
     [...segs, ...segs2].forEach((s, i) => s.classList.toggle("on", i % MAX_CORNERS < n));
     area.textContent = n >= 3 && !bad ? `Površina oko ${ha(a)} ha${a >= ZONES_FROM_HA ? ", dovoljno za zone." : `, premalo za zone (od ${ha(ZONES_FROM_HA)} ha).`}` : "";
     if (!keep) msg.textContent = msg2.textContent = bad;

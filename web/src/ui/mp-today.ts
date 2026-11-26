@@ -186,6 +186,7 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
   if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
   if (!st) { st = mapPanel(host, ctx); hosts.set(host, st); }
   st.edit?.destroy(); st.edit = null; // a rerender (save, reload) ends an open outline editor
+  paintZones(st); // and brings the zone squares back
   st.parcel = ctx.parcel;
   if (st.map) showOutline(st.map, ctx.parcel.polygon);
 
@@ -220,6 +221,8 @@ export async function editOutline(host: HTMLElement, ctx: StepContext): Promise<
     onSave: (p) => { if (!ctx.store.setPolygon(ctx.parcel.id, p)) return false; ctx.rerender(); refocus(); },
     onCancel: back,
   });
+  setZoneLayer(map, st.frame, null); // the editor draws its own corners on the bare map
+  st.legend.hidden = true;
   host.replaceChildren(slot.firstElementChild!, st.mapPanel, st.edit.bar);
   slot.firstElementChild!.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 }

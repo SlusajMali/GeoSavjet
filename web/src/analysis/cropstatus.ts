@@ -9,6 +9,9 @@ export const STATUS_PARAMS = {
   MIN_CLEAR_SHARE: 0.8,
   ZONE_DELTA: 0.05,
   MIN_ZONE_PIXELS: 12,
+  /** A weak or strong side counts only with at least this share of the drawn cells and at least MIN_SIDE_CELLS of them. */
+  MIN_SIDE_SHARE: 0.05,
+  MIN_SIDE_CELLS: 6,
   DROUGHT_NDMI_DROP: 0.1,
   DROUGHT_BALANCE_MM: -40,
   DROUGHT_FIRST_MONTH: 4,
@@ -20,6 +23,8 @@ export const STATUS_SOURCES: Record<keyof typeof STATUS_PARAMS | "NDVI" | "NDRE"
   MIN_CLEAR_SHARE: "Spec 2026-11-20 (80 % of parcel pixels clear); privremeno, čeka potvrdu agronoma",
   ZONE_DELTA: "Spec 2026-11-20 (+-0.05 of the parcel's own median); privremeno, čeka potvrdu agronoma",
   MIN_ZONE_PIXELS: "Spec 2026-11-20 (about 0.5 ha of 20 m pixels); privremeno, čeka potvrdu agronoma",
+  MIN_SIDE_SHARE: "Review 2026-11-26 (a side under 5 % of the drawn cells is noise); privremeno, čeka potvrdu agronoma",
+  MIN_SIDE_CELLS: "Review 2026-11-26 (a side under 6 cells is noise); privremeno, čeka potvrdu agronoma",
   DROUGHT_NDMI_DROP: "Spec 2026-11-20; privremeno, čeka potvrdu agronoma",
   DROUGHT_BALANCE_MM: "Spec 2026-11-20 (30-day rain minus ET0); privremeno, čeka potvrdu agronoma",
   DROUGHT_FIRST_MONTH: "Spec 2026-11-20 (April to October only); privremeno, čeka potvrdu agronoma",
@@ -120,8 +125,8 @@ export function fullCells(cls: Uint8Array, w: number, h: number, bbox: [number, 
 export type Compass = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 const COMPASS: Compass[] = ["e", "ne", "n", "nw", "w", "sw", "s", "se"];
 
-/** Which side of the parcel each class sits on: centroid of the class against the centroid of all drawn cells; null when it is spread out or under 3 cells. */
-export function zoneSides(cls: Uint8Array, w: number, h: number): { weak: Compass | null; strong: Compass | null; nWeak: number; nStrong: number } {
+/** Which side of the parcel each class sits on: centroid of the class against the centroid of all drawn cells; null when it is spread out or too small to count (`real` false). */
+export function zoneSides(cls: Uint8Array, w: number, h: number): { weak: Compass | null; strong: Compass | null; nWeak: number; nStrong: number; weakReal: boolean; strongReal: boolean } {
   let n = 0, sx = 0, sy = 0;
   const per = [0, 1, 2, 3].map(() => ({ n: 0, x: 0, y: 0 }));
   for (let i = 0; i < cls.length; i++) {
@@ -130,14 +135,15 @@ export function zoneSides(cls: Uint8Array, w: number, h: number): { weak: Compas
     n++; sx += x; sy += y;
     const p = per[cls[i]]; p.n++; p.x += x; p.y += y;
   }
+  const real = (k: number) => per[k].n >= Math.max(STATUS_PARAMS.MIN_SIDE_CELLS, STATUS_PARAMS.MIN_SIDE_SHARE * n);
   const side = (k: number): Compass | null => {
     const p = per[k];
-    if (p.n < 3) return null;
+    if (!real(k)) return null;
     const dx = p.x / p.n - sx / n, dy = p.y / p.n - sy / n;
     if (Math.hypot(dx, dy) < 0.12 * Math.max(w, h)) return null;
     return COMPASS[Math.round((Math.atan2(dy, dx) / (Math.PI / 4) + 8) % 8) % 8];
   };
-  return { weak: side(1), strong: side(3), nWeak: per[1].n, nStrong: per[3].n };
+  return { weak: side(1), strong: side(3), nWeak: per[1].n, nStrong: per[3].n, weakReal: real(1), strongReal: real(3) };
 }
 
 /** NDVI medians as day offsets: `now` is the last 12 months, `before` the 12 months earlier shifted forward a year; x is days before `today`. */

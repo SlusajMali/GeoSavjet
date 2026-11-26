@@ -31,6 +31,7 @@
 .mpz-line.now{stroke:#4CC3FF}
 .mpz-line.before{stroke:rgba(232,238,243,.75);stroke-width:2;stroke-dasharray:6 5}
 .mpz-dot{fill:#4CC3FF}
+.mpz-dot.before{fill:rgba(232,238,243,.75)}
 .mpz-last{fill:var(--ink);font:700 15px var(--font)}
 .mpz-keyrow{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px;font-size:14px}
 .mpz-k{display:inline-flex;align-items:center;gap:10px}

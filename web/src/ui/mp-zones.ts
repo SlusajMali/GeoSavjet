@@ -40,7 +40,7 @@ export function zoneView(s: ParcelStatus, polygon: Ring | undefined): ZoneView {
   const drawn = cls.reduce((n, c) => n + (c ? 1 : 0), 0);
   if (drawn < STATUS_PARAMS.MIN_ZONE_PIXELS) return none("tooSmall");
   const sides = zoneSides(cls, scene.width, scene.height);
-  if (sides.nWeak + sides.nStrong === 0) return none("uniform");
+  if (!sides.weakReal && !sides.strongReal) return none("uniform"); // differences this small are noise
   return { state, scene, cls, weak: sides.weak, strong: sides.strong };
 }
 
@@ -49,13 +49,15 @@ export function stateText(st: StatusState, view: ZoneView | null, polygon: Ring 
   if (st.kind === "loading") return ZONE_STATES.loading;
   if (st.kind === "error") return st.code === "search" ? ZONE_STATES.search : ZONE_STATES.allFailed;
   if (!view || view.state === "zones") return null;
-  if (view.state === "tooSmall") return tooSmallState(polygon ? polygonAreaHa(polygon) : 0);
+  if (view.state === "tooSmall") return tooSmallState(polygon ? polygonAreaHa(polygon) : 0, STATUS_PARAMS.MIN_ZONE_PIXELS * 0.04); // 20 m pixel = 0.04 ha
+  if (view.state === "noScene") return view.scene ? ZONE_STATES.noValue : st.status.series.length ? ZONE_STATES.offSeason : ZONE_STATES.noScene;
   return ZONE_STATES[view.state];
 }
 
 // ---- map layer: one rounded square per 20 m cell on a canvas, laid over the outline as an image source
-const CELL = 20, GAP = 2.4, RADIUS = 4;
+const MAX_CANVAS = 1600; // px per side: a 100 x 100 grid stays at 16 px per cell
 function cellsImage(cls: Uint8Array, w: number, hgt: number): string {
+  const CELL = Math.max(4, Math.min(20, Math.floor(MAX_CANVAS / Math.max(w, hgt)))), GAP = CELL * 0.12, RADIUS = CELL * 0.2;
   const cv = document.createElement("canvas");
   cv.width = w * CELL; cv.height = hgt * CELL;
   const g = cv.getContext("2d")!;
@@ -83,7 +85,7 @@ export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneVie
     if (view?.state !== "zones" || !view.scene || !view.cls) return;
     const [w, s, e, n] = view.scene.bbox;
     map.addSource("mp-zones", { type: "image", url: cellsImage(view.cls, view.scene.width, view.scene.height), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
-    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 1 } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
+    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 1, "raster-resampling": "nearest" } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
   });
 }
 
@@ -155,6 +157,8 @@ export function seriesChart(status: ParcelStatus, today: Date, label: string, SV
     let d = "";
     s.forEach((p, i) => { d += `${i && s[i - 1].x - p.x <= 60 ? "L" : "M"}${X(p.x).toFixed(1)} ${Y(p.v).toFixed(1)} `; });
     if (d) svg.append(el("path", { d, class: cls }));
+    // a point with no neighbour within 60 days draws no line, so it gets a dot
+    s.forEach((p, i) => { if ((i === 0 || s[i - 1].x - p.x > 60) && (i === s.length - 1 || p.x - s[i + 1].x > 60)) svg.append(el("circle", { cx: X(p.x), cy: Y(p.v), r: 3, class: `mpz-dot ${cls.split(" ")[1]}` })); });
   };
   path(before, "mpz-line before");
   path(now, "mpz-line now");
@@ -179,13 +183,12 @@ export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring |
     left.append(geoCard("dim", t.title, t.body, b));
   } else {
     const cmp = againstLastYear(st.status.series);
-    const lastDate = st.status.series[st.status.series.length - 1]?.date ?? null;
-    if (!cmp || !lastDate) left.append(h("p", { class: "mp-verdict", text: SEASON_NONE }));
+    if (!cmp) left.append(h("p", { class: "mp-verdict", text: SEASON_NONE }));
     else {
       const head = seasonHeadline(cmp);
       left.append(
         h("p", { class: "mp-verdict", text: head }),
-        h("p", { class: "mp-fine", text: lastSceneLine(lastDate, today) }),
+        h("p", { class: "mp-fine", text: lastSceneLine(cmp.date, today) }),
         seriesChart(st.status, new Date(`${today}T12:00:00Z`), head, window.innerWidth <= 700 ? 320 : 560),
         h("p", { class: "mpz-keyrow" },
           h("span", { class: "mpz-k now", text: SERIES_LEGEND.now }), h("span", { class: "mpz-k before", text: SERIES_LEGEND.before })),

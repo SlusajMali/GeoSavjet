@@ -34,7 +34,7 @@ export function zoneHeadline(weak: Compass | null, strong: Compass | null): stri
 
 export function zoneBody(weak: Compass | null): string {
   const base = "Zelenilo je mjereno po kvadratima od 20 m i poređeno sa prosjekom ove parcele.";
-  return weak ? `${base} Prvo provjerite ${SIDE[weak]} dio, jer on najviše povlači prosjek.` : base;
+  return weak ? `${base} Prvo provjerite ${SIDE[weak]} dio.` : base;
 }
 
 export function zoneCaption(date: string, weak: Compass | null, strong: Compass | null): string {
@@ -49,10 +49,12 @@ export const ZONE_STATES = {
   allFailed: { title: "Snimci se nisu učitali", body: "Snimke za vašu parcelu nismo uspjeli pročitati. Pokušajte ponovo za nekoliko minuta." },
   noScene: { title: "Nema snimka bez oblaka", body: NO_CLEAR_SCENE },
   uniform: { title: "Ujednačena parcela", body: "Zelenilo se po parceli ne razlikuje mnogo, pa zone ne bi ništa rekle. Prikazujemo samo prosjek." },
+  noValue: { title: "Snimak bez izračunatog zelenila", body: "Snimak postoji, ali zelenilo na njemu nismo mogli izračunati, pa zone ne prikazujemo." },
+  offSeason: { title: "Nema snimka za zone", body: "Zone računamo iz snimaka bez oblaka od aprila do oktobra, a za ovu parcelu takav snimak trenutno nema." },
   point: { title: "Zone traže granice parcele", body: "Za zone je potrebna ucrtana granica parcele. Bez nje čitamo samo jednu tačku." },
 } as const;
 
-export function tooSmallState(areaHa: number, minHa = 0.5): { title: string; body: string } {
+export function tooSmallState(areaHa: number, minHa: number): { title: string; body: string } {
   return areaHa < minHa
     ? { title: "Parcela je premala za zone", body: `Za zone treba bar ${ha(minHa)} ha, a ova ima ${ha(areaHa)} ha. Dodajte uglove ili pogledajte prosjek.` }
     : { title: "Parcela je premala za zone", body: "Premalo punih kvadrata od 20 m stane unutar granica. Dodajte uglove ili pogledajte prosjek." };
