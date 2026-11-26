@@ -75,3 +75,6 @@ export function lastSceneLine(date: string, today: string): string {
   const days = Math.max(0, Math.round((Date.parse(today) - Date.parse(date)) / 86_400_000));
   return `Zadnji snimak bez oblaka: ${dmy(date)} (${days ? `prije ${days} ${plural(days, "dan", "dana", "dana")}` : "danas"}).`;
 }
+
+/** Credit under the zone map; the map style has no attribution slot for an image layer. */
+export const SENTINEL_CREDIT = (year: string) => `Contains modified Copernicus Sentinel data ${year}.`;

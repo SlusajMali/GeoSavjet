@@ -13,6 +13,7 @@ const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se j
 const ENSEMBLE = { text: "ECMWF IFS ansambl (preko Open-Meteo): vjerovatnoća mraza po noćima", url: "https://open-meteo.com/en/docs/ensemble-api" };
 const OPEN_METEO_CREDIT = { text: "Weather data by Open-Meteo.com (CC BY 4.0).", url: "https://open-meteo.com/" };
 const COPERNICUS = { text: `Contains modified Copernicus Sentinel data ${new Date().getFullYear()}.` };
+const DEM_CREDIT = { text: "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA." };
 const OSM = { text: "Podloga karte: OpenStreetMap." };
 const OSM_DATA = { text: "Sadrži podatke OpenStreetMap contributors (ODbL).", url: "https://www.openstreetmap.org/copyright" };
 const PARCEL_CANNOT_SEE = [ALERT_NOTE, IRRIGATION_LIMITS];
@@ -30,7 +31,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     cannotSee: CANNOT_SEE,
     credits: [
       OPEN_METEO_CREDIT,
-      { text: "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA." },
+      DEM_CREDIT,
       { text: "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium." },
       { text: "Contains modified Copernicus Climate Change Service information 1991-2020." },
       { text: "SoilGrids 2.0 (ISRIC, CC BY 4.0): Poggio i saradnici 2021, SOIL 7: 217-240.", url: "https://soilgrids.org/" },
@@ -38,10 +39,10 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     ],
   },
   "mp-danas": {
-    sources: [OPEN_METEO, ENSEMBLE],
+    sources: [OPEN_METEO, ENSEMBLE, { text: "Sentinel-2 L2A (Microsoft Planetary Computer): zone zelenila po kvadratima od 20 m, kad je ucrtana granica parcele", url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" }],
     confidence: `Procjena po šablonskim pravilima, ne vještačka inteligencija. ${ADVISOR_NOTE}`,
     cannotSee: PARCEL_CANNOT_SEE,
-    credits: [OPEN_METEO_CREDIT],
+    credits: [OPEN_METEO_CREDIT, COPERNICUS],
   },
   "mp-7dana": {
     sources: [OPEN_METEO, ENSEMBLE, { text: "RainViewer: radar padavina", url: "https://www.rainviewer.com/" }],
@@ -73,7 +74,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       "Vlasništvo nad zemljištem: provjerite u katastru (Uprava za nekretnine).",
       "Dozvole, prostorne planove i zaštićena područja.",
     ],
-    credits: [OSM, OSM_DATA, OPEN_METEO_CREDIT],
+    credits: [OSM, OSM_DATA, OPEN_METEO_CREDIT, DEM_CREDIT, { text: "PVGIS © European Union, 2001-2025.", url: "https://re.jrc.ec.europa.eu/pvg_tools/" }],
   },
   voda: {
     sources: [
@@ -89,7 +90,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       "Dubinu i sve što je ispod površine.",
       "Šta se dešava pod oblacima, ledom ili snijegom.",
     ],
-    credits: [OPEN_METEO_CREDIT, COPERNICUS],
+    credits: [OPEN_METEO_CREDIT, COPERNICUS, OSM, OSM_DATA],
   },
   poslovna: {
     sources: POSLOVNA_SOURCES.slice(0, 7).map((s) => ({ text: `${s.what}: ${s.source}` })),

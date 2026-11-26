@@ -3,7 +3,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { againstLastYear, fullCells, seriesYears, STATUS_PARAMS, zoneSides, type Compass } from "../analysis/cropstatus";
 import { polygonAreaHa } from "../analysis/polygon";
-import { DROUGHT_LINE, lastSceneLine, seasonHeadline, SEASON_NONE, SEASON_TITLE, SERIES_LEGEND, tooSmallState, ZONE_LABEL, ZONE_PANEL_TITLE, ZONE_STATES, ZONE_TITLE, zoneBody, zoneCaption, zoneHeadline } from "../explain/cropstatus";
+import { DROUGHT_LINE, SENTINEL_CREDIT, lastSceneLine, seasonHeadline, SEASON_NONE, SEASON_TITLE, SERIES_LEGEND, tooSmallState, ZONE_LABEL, ZONE_PANEL_TITLE, ZONE_STATES, ZONE_TITLE, zoneBody, zoneCaption, zoneHeadline } from "../explain/cropstatus";
 import type { LatestScene, ParcelStatus } from "../map/cropstatus-feed";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
@@ -99,7 +99,7 @@ export function legendEl(): HTMLElement {
 export function captionText(st: StatusState, view: ZoneView | null, polygon: Ring | undefined): string {
   const t = stateText(st, view, polygon);
   if (t) return t.body;
-  return view?.scene ? zoneCaption(view.scene.date, view.weak, view.strong) : "";
+  return view?.scene ? `${zoneCaption(view.scene.date, view.weak, view.strong)} ${SENTINEL_CREDIT(view.scene.date.slice(0, 4))}` : "";
 }
 
 // ---- GEO state card
