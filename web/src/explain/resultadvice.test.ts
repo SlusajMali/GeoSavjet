@@ -22,11 +22,17 @@ describe("dayPhrase", () => {
 
 describe("panelVerdict", () => {
   it("names crop, share and the best place", () => {
-    expect(panelVerdict({ cropId: "vinova_loza", sharePct: 38, bestRank: 1 })).toBe("Dobro mjesto za vinovu lozu: 38 % opštine je pogodno, najbolje je mjesto 1 na karti.");
+    expect(panelVerdict({ cropLabel: "Vinova loza", sharePct: 38, bestRank: 1, place: "Golubovci" })).toBe("Vinova loza ovdje dobro uspijeva na 38 % opštine, najbolje oko Golubovci.");
   });
-  it("small and tiny shares", () => {
-    expect(panelVerdict({ cropId: "maslina", sharePct: 12, bestRank: 1 })).toMatch(/^Ograničeno mjesto za/);
-    expect(panelVerdict({ cropId: "maslina", sharePct: 0, bestRank: 2 })).toContain("manje od 1 %");
+  it("small and tiny shares, never opens with Ograničeno", () => {
+    expect(panelVerdict({ cropLabel: "Maslina", sharePct: 12, bestRank: 1, place: "Bar" })).toBe("Maslina ovdje uspijeva na manjem dijelu opštine (12 %), najbolje oko Bar.");
+    expect(panelVerdict({ cropLabel: "Maslina", sharePct: 3, bestRank: 2, place: "Bar" })).toContain("malom dijelu opštine (3 %)");
+    expect(panelVerdict({ cropLabel: "Maslina", sharePct: 0, bestRank: 2, place: "Bar" })).toContain("manje od 1 %");
+  });
+  it("place pending, missing, and unknown share", () => {
+    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: 50, bestRank: 1 })).toBe("Jabuka ovdje dobro uspijeva na 50 % opštine.");
+    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: 50, bestRank: 3, place: null })).toBe("Jabuka ovdje dobro uspijeva na 50 % opštine, najbolje oko mjesta 3 na karti.");
+    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: null, bestRank: 1, place: "Rožaje" })).toBe("Jabuka: najbolje oko Rožaje.");
   });
 });
 
@@ -48,7 +54,10 @@ describe("limitLine", () => {
     expect(limitLine(zone({ ...OK, frost: 0.5 }, { late_frost_0401_pct: 30 }), crop)).toBe("Kasni mraz poslije 1. aprila: u prošlim godinama bio je u 3 od 10 godina.");
   });
   it("other factor, none, unknown", () => {
-    expect(limitLine(zone({ ...OK, soil: 0.3 }), crop)).toBe("Najveće ograničenje je pH tla.");
+    expect(limitLine(zone({ ...OK, soil: 0.3 }), crop)).toBe("Ocjenu najviše spušta: kiselost zemljišta (pH, procjena iz modela), izvan raspona koji ova kultura traži.");
+    expect(limitLine(zone({ ...OK, humidity: 0.5 }), crop)).toBe("Ocjenu najviše spušta: vlažnost vazduha u sezoni rasta, izvan raspona koji ova kultura traži.");
+    expect(limitLine(zone({ ...OK, precip: 0.5, humidity: 0.7 }), crop)).toContain("godišnje padavine");
+    expect(limitLine(zone({ ...OK, slope: 0.2 }), crop)).toContain("nagib terena");
     expect(limitLine(zone(OK), crop)).toContain("ne ograničava");
     expect(limitLine(null, crop)).toBeNull();
   });
@@ -73,7 +82,7 @@ describe("riskLine", () => {
   });
   it("calm week", () => expect(riskLine(day())).toContain("nema izraženog rizika"));
   it("no banned characters", () => {
-    for (const t of [riskLine(day()), waterLine(day()), panelVerdict({ cropId: "jabuka", sharePct: 50, bestRank: 1 })]) expect(t).not.toMatch(BAD);
+    for (const t of [riskLine(day()), waterLine(day()), panelVerdict({ cropLabel: "Jabuka", sharePct: 50, bestRank: 1, place: "Rožaje" })]) expect(t).not.toMatch(BAD);
   });
 });
 

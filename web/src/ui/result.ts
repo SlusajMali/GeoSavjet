@@ -13,6 +13,7 @@ import { cropAfterZa, factorRows, noZonesLine } from "../explain/templates";
 import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Place } from "../map/api";
+import { nearestPlaceName } from "../map/placename";
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
@@ -339,7 +340,9 @@ export function createResultView(deps: Deps) {
       selectedZone = null;
       const frostPct = cell && frostGrid && frostCap ? frostGrid[cell.row * result.width + cell.col] : 0;
       showCard(pointCard({ place: name(slug), cropLabel, score: raw === NODATA ? null : raw,
-        frostCap: frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined }, closeCard));
+        frostCap: frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined,
+        panel: mode === "parcel" ? { cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, spot: { lon: ll.lng, lat: ll.lat },
+          onSave: () => { const id = saveParcel(cropId, slug, ll.lng, ll.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } } : undefined }, closeCard));
       void paint(0);
       flyToCard(e.lngLat);
     }
@@ -491,8 +494,12 @@ export function createResultView(deps: Deps) {
     }
   }
 
+  /** the place name in the verdict: a late answer of the previous municipality must not paint over the new one */
+  let verdictAbort: AbortController | null = null;
+
   function describe(cropId: string, mode: Mode, big: ZoneStats[], nearestSlug: string | null) {
     findSeq++; // a late reply from the previous municipality must not fill the list
+    verdictAbort?.abort();
     const municipality = name(slug);
     const crop = deps.index.crops.find((c) => c.id === cropId)!;
     // "Najbolje" in the summary is place 1 of the list, so the headline and the numbers on the map agree
@@ -511,7 +518,11 @@ export function createResultView(deps: Deps) {
     if (mode === "parcel") {
       summary.textContent = `Označite svoju parcelu: nađite selo ispod ili kliknite na mapu tačno gdje je. Ocjena za ${cropAfterZa(cropId)} (0 do 100) i razlozi otvaraju se odmah.`;
     } else if (best) {
-      summary.textContent = panelVerdict({ cropId, sharePct: suitableShare(result!.scores, GOOD), bestRank: 1 });
+      const verdict = (place?: string | null) => panelVerdict({ cropLabel: crop.label, sharePct: suitableShare(result!.scores, GOOD), bestRank: 1, place });
+      summary.textContent = verdict();
+      const ctl = (verdictAbort = new AbortController());
+      const [lon, lat] = top[0]?.anchor ?? best.centroid;
+      void nearestPlaceName(lon, lat, { signal: ctl.signal }).then((p) => { if (!ctl.signal.aborted) summary.textContent = verdict(p); });
     } else {
       summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null, nearestKm: result?.nearest_zone_km, noneAnywhere: result?.no_zones_anywhere === true });
       if (nearestSlug) {
@@ -546,7 +557,7 @@ export function createResultView(deps: Deps) {
         onSave: () => { const id = saveParcel(cropId, slug, first.anchor[0], first.anchor[1]); if (id) deps.onOpenParcel?.(id); return id !== null; },
       });
       advBox.append(...panel.body);
-      advFoot.append(...panel.foot);
+      advFoot.append(...panel.foot, panel.credit);
     }
     const wx = $("#res-wx");
     wx.replaceChildren();

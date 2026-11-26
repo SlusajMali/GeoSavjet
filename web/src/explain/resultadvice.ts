@@ -3,9 +3,8 @@ import { pickMainRisk, type CropConfig, type RiskKind } from "../analysis/advice
 import type { ParcelDay } from "../analysis/parcelday";
 import { frostYearsOfTen, weekRisk, weekWater } from "../analysis/resultadvice";
 import type { Zone } from "../data/suitability";
-import { LIMIT } from "./advice";
 import { frostPct } from "./agroforecast";
-import { cropAfterZa, formatArea, frostDate } from "./templates";
+import { formatArea, frostDate } from "./templates";
 import { dateList } from "./warnings";
 
 const ACC = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak", "subotu"];
@@ -16,12 +15,13 @@ export function dayPhrase(iso: string): string {
 }
 
 /** Headline of the panel. Cut-offs are privremeno, čeka potvrdu agronoma. */
-export function panelVerdict(i: { cropId: string; sharePct: number | null; bestRank: number }): string {
-  const best = `najbolje je mjesto ${i.bestRank} na karti`;
-  if (i.sharePct === null) return `Mjesto za ${cropAfterZa(i.cropId)}: ${best}.`;
-  const lead = i.sharePct >= 30 ? "Dobro mjesto za" : i.sharePct >= 10 ? "Ograničeno mjesto za" : "Malo pogodnog zemljišta za";
+export function panelVerdict(i: { cropLabel: string; sharePct: number | null; bestRank: number; place?: string | null }): string {
+  // place: undefined = name still loading (no tail), null = lookup failed (map number), string = nearest place
+  const tail = i.place === undefined ? "." : `, najbolje oko ${i.place ?? `mjesta ${i.bestRank} na karti`}.`;
+  if (i.sharePct === null) return `${i.cropLabel}:${tail.replace(/^,/, "")}`;
   const share = i.sharePct < 1 ? "manje od 1 %" : `${i.sharePct} %`;
-  return `${lead} ${cropAfterZa(i.cropId)}: ${share} opštine je pogodno, ${best}.`;
+  const how = i.sharePct >= 30 ? `dobro uspijeva na ${share} opštine` : `uspijeva na ${i.sharePct >= 10 ? "manjem" : "malom"} dijelu opštine (${share})`;
+  return `${i.cropLabel} ovdje ${how}${tail}`;
 }
 
 const AVOID: Record<RiskKind, string> = {
@@ -51,6 +51,8 @@ export function spotLines(score: number, zone: Zone | null, crop: CropConfig): s
 }
 
 export const FORECAST_DOWN = "Prognoza trenutno nije dostupna.";
+/** Licence line of the panel (Open-Meteo is CC BY 4.0); it stays visible even when the forecast is down. */
+export const FORECAST_CREDIT = "Prognoza: Open-Meteo.com (CC BY 4.0)";
 
 /** "Glavni rizik ove sedmice" */
 export function riskLine(d: ParcelDay): string {
@@ -79,7 +81,14 @@ export function limitLine(zone: Zone | null, crop: CropConfig): string | null {
     const f = frostYearsOfTen(zone, crop);
     if (f) return f.years < 1 ? `Kasni mraz poslije ${frostDate(f.key)} ovdje se rijetko javlja.` : `Kasni mraz poslije ${frostDate(f.key)}: u prošlim godinama bio je u ${f.years} od 10 godina.`;
   }
-  return `Najveće ograničenje je ${LIMIT[kind]}.`;
+  // the zone data holds factor levels only, not the raw value, so the line names the factor and its time scale, never a direction
+  const water = (zone.factor_means.humidity ?? 1) < (zone.factor_means.precip ?? 1) ? "vlažnost vazduha u sezoni rasta" : "godišnje padavine";
+  return `Ocjenu najviše spušta:${kind === "water" ? ` ${water}` : ` ${LIMIT_NAME[kind]}`}, izvan raspona koji ova kultura traži.`;
 }
+
+const LIMIT_NAME: Record<RiskKind, string> = {
+  frost: "", chill: "zimsko hlađenje", water: "", soil: "kiselost zemljišta (pH, procjena iz modela)",
+  slope: "nagib terena", elevation: "nadmorska visina", aspect: "izloženost suncu", heat: "vrućina", none: "", unknown: "",
+};
 
 export const CANT_SEE_LINE = "Stanje tla na samoj parceli ne vidimo, pa to provjerite na terenu.";

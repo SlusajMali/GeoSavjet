@@ -282,7 +282,7 @@
 }
 
 /* break-ui: long answers, long place names and unbroken strings never push the layout */
-.card h3,.card p,.card li,.card summary,.sum,.find li button,.crumbs,.info h2,.wx p{overflow-wrap:anywhere}
+.card h3,.card p,.card li,.card summary,.sum,.find li button,.crumbs,.info h2,.wx p,.adv-sec p,.adv-list li,.adv-credit{overflow-wrap:anywhere}
 .find li button{text-align:left}
 
 /* arrival: the first section rises under the band once it has slid down */
@@ -362,3 +362,4 @@
 .info::-webkit-scrollbar-thumb,.card::-webkit-scrollbar-thumb{background:var(--blue);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 .info::-webkit-scrollbar-track,.card::-webkit-scrollbar-track{background:transparent}
 @supports not selector(::-webkit-scrollbar){.info,.card{scrollbar-width:auto;scrollbar-color:var(--blue) transparent}}
+.adv-foot .adv-credit{flex:1 1 100%;margin:0}
