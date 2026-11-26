@@ -260,7 +260,7 @@
   .zoom .tb{width:44px;height:44px;line-height:42px}
 }
 /* the sheet leaves the map visible, but the band would crowd it */
-@media (max-width:900px){body.card-open .top{display:none}}
+@media (max-width:900px){body.card-open .top{display:none}html:has(body.card-open){overflow:hidden;overscroll-behavior:none}.card{overscroll-behavior:contain}}
 @media (prefers-reduced-motion:reduce){
   .bgp i{transition:none}.arc{transition:none!important}
 }
