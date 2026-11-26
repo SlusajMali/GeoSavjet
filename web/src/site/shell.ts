@@ -98,6 +98,15 @@ export function initShell(opts: ShellOptions): Shell {
     requestAnimationFrame(raf);
   }
 
+  // while the page scrolls under a still pointer, hover effects rest (site.css .is-scrolling): tiles would otherwise pop and drop one after
+  // the other as they pass the cursor. Hover returns about 140 ms after the last scroll event.
+  let rest = 0;
+  addEventListener("scroll", () => {
+    document.documentElement.classList.add("is-scrolling");
+    clearTimeout(rest);
+    rest = window.setTimeout(() => document.documentElement.classList.remove("is-scrolling"), 140);
+  }, { passive: true });
+
   const scrollTo = (target: string | HTMLElement) => {
     const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
     if (!el) return;

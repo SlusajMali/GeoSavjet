@@ -106,6 +106,10 @@ p,li,dd{text-wrap:pretty}
 .tile i{font:500 11.5px/1 var(--mono);font-style:normal;letter-spacing:.04em;margin-top:8px}
 .tile[aria-pressed=true]{border-color:var(--melon);box-shadow:inset 0 0 0 1px var(--melon)}
 .tile[disabled]{cursor:default}
+/* the crop tiles' hover (landing.css, poljoprivreda.css) rests while scrolling, see shell.ts */
+html.is-scrolling .tile:not([disabled]):hover{transform:none}
+html.is-scrolling .tile:not([disabled]):hover .ph2{opacity:0}
+html.is-scrolling .tile:not([disabled]):hover::before{opacity:1}
 .chip{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:.03em;padding:8px 10px;border:1px solid rgba(2,151,222,.55);border-radius:2px;background:rgba(2,7,10,.78)}
 .chip.demo{border-color:var(--muted)}
 

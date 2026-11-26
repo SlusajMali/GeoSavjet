@@ -13,11 +13,6 @@
 .geo-tip.on[data-side=l] .geo-tip-b{transform:translate(-100%,-50%)}
 .geo-tip-b::after{content:"";position:absolute;top:50%;left:-6px;width:9px;height:9px;margin-top:-5px;background:var(--night);border-left:1.5px solid var(--melon);border-bottom:1.5px solid var(--melon);transform:rotate(45deg)}
 .geo-tip[data-side=l] .geo-tip-b::after{left:auto;right:-6px;transform:rotate(-135deg)}
-/* desktop: the bubble hangs under GEO inside the strip reserved beside the grid (.opt below) */
-.geo-tip[data-side=b] .geo-tip-b{max-width:170px;transform:translate(-50%,0) scale(.96);transform-origin:50% 0}
-.geo-tip.on[data-side=b] .geo-tip-b{transform:translate(-50%,0)}
-.geo-tip[data-side=b] .geo-tip-b::after{top:-6px;left:50%;margin:0 0 0 -5px;transform:rotate(135deg)}
-@media (max-width:1199px){.sat{width:116px}}
 @media (prefers-reduced-motion:reduce){.geo-tip-b,.geo-tip[data-side=l] .geo-tip-b{transition:opacity .12s ease-out}}
 
 .s{z-index:2;min-height:100svh}
@@ -93,8 +88,6 @@
 .three .btn{margin-top:34px}
 
 .opt{padding-top:128px;padding-bottom:56px;min-height:100svh}
-/* a strip to the right of the grid where GEO follows the scroll without covering tiles */
-@media (min-width:901px){.opt{padding-right:190px}}
 .opt h2{font-size:clamp(40px,5vw,72px);margin-bottom:34px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .opt .tile{min-height:clamp(150px,24vh,230px)}
