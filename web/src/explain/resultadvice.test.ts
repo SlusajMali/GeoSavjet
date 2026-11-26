@@ -22,17 +22,17 @@ describe("dayPhrase", () => {
 
 describe("panelVerdict", () => {
   it("names crop, share and the best place", () => {
-    expect(panelVerdict({ cropLabel: "Vinova loza", sharePct: 38, bestRank: 1, place: "Golubovci" })).toBe("Vinova loza ovdje dobro uspijeva na 38 % opštine, najbolje oko Golubovci.");
+    expect(panelVerdict({ cropLabel: "Vinova loza", sharePct: 38, bestRank: 1, place: "Golubovci" })).toBe("Vinova loza ovdje dobro uspijeva na 38 % opštine, najbolje u okolini mjesta Golubovci.");
   });
   it("small and tiny shares, never opens with Ograničeno", () => {
-    expect(panelVerdict({ cropLabel: "Maslina", sharePct: 12, bestRank: 1, place: "Bar" })).toBe("Maslina ovdje uspijeva na manjem dijelu opštine (12 %), najbolje oko Bar.");
+    expect(panelVerdict({ cropLabel: "Maslina", sharePct: 12, bestRank: 1, place: "Bar" })).toBe("Maslina ovdje uspijeva na manjem dijelu opštine (12 %), najbolje u okolini mjesta Bar.");
     expect(panelVerdict({ cropLabel: "Maslina", sharePct: 3, bestRank: 2, place: "Bar" })).toContain("malom dijelu opštine (3 %)");
     expect(panelVerdict({ cropLabel: "Maslina", sharePct: 0, bestRank: 2, place: "Bar" })).toContain("manje od 1 %");
   });
   it("place pending, missing, and unknown share", () => {
     expect(panelVerdict({ cropLabel: "Jabuka", sharePct: 50, bestRank: 1 })).toBe("Jabuka ovdje dobro uspijeva na 50 % opštine.");
-    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: 50, bestRank: 3, place: null })).toBe("Jabuka ovdje dobro uspijeva na 50 % opštine, najbolje oko mjesta 3 na karti.");
-    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: null, bestRank: 1, place: "Rožaje" })).toBe("Jabuka: najbolje oko Rožaje.");
+    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: 50, bestRank: 3, place: null })).toBe("Jabuka ovdje dobro uspijeva na 50 % opštine, najbolje u okolini mjesta 3 na karti.");
+    expect(panelVerdict({ cropLabel: "Jabuka", sharePct: null, bestRank: 1, place: "Rožaje" })).toBe("Jabuka: najbolje u okolini mjesta Rožaje.");
   });
 });
 

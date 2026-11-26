@@ -17,7 +17,7 @@ export function dayPhrase(iso: string): string {
 /** Headline of the panel. Cut-offs are privremeno, čeka potvrdu agronoma. */
 export function panelVerdict(i: { cropLabel: string; sharePct: number | null; bestRank: number; place?: string | null }): string {
   // place: undefined = name still loading (no tail), null = lookup failed (map number), string = nearest place
-  const tail = i.place === undefined ? "." : `, najbolje oko ${i.place ?? `mjesta ${i.bestRank} na karti`}.`;
+  const tail = i.place === undefined ? "." : i.place ? `, najbolje u okolini mjesta ${i.place}.` : `, najbolje u okolini mjesta ${i.bestRank} na karti.`;
   if (i.sharePct === null) return `${i.cropLabel}:${tail.replace(/^,/, "")}`;
   const share = i.sharePct < 1 ? "manje od 1 %" : `${i.sharePct} %`;
   const how = i.sharePct >= 30 ? `dobro uspijeva na ${share} opštine` : `uspijeva na ${i.sharePct >= 10 ? "manjem" : "malom"} dijelu opštine (${share})`;
