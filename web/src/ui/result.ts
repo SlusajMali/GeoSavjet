@@ -8,7 +8,9 @@ import { matchListedZone, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
 import { loadFrostCap, loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
-import { cropAfterZa, factorRows, noZonesLine, summaryLine } from "../explain/templates";
+import { suitableShare } from "../analysis/resultadvice";
+import { cropAfterZa, factorRows, noZonesLine } from "../explain/templates";
+import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Place } from "../map/api";
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
@@ -16,6 +18,7 @@ import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
 import { SAVED_EMPTY } from "../explain/parcel";
 import { parcelBlock, saveParcel, staleParcelBlock } from "./parcel";
+import { advicePanel, cancelAdvice } from "./advice-panel";
 import { kakoZnamo } from "./kakoznamo";
 import { cancelSpotWeek, pointCard, weatherBlock, zoneCard } from "./popup";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
@@ -507,7 +510,7 @@ export function createResultView(deps: Deps) {
     if (mode === "parcel") {
       summary.textContent = `Označite svoju parcelu: nađite selo ispod ili kliknite na mapu tačno gdje je. Ocjena za ${cropAfterZa(cropId)} (0 do 100) i razlozi otvaraju se odmah.`;
     } else if (best) {
-      summary.textContent = summaryLine({ cropId, municipality, count: big.length, bestAreaM2: best.area_m2, bestScore: best.meanScore });
+      summary.textContent = panelVerdict({ cropId, sharePct: suitableShare(result!.scores, GOOD), bestRank: 1 });
     } else {
       summary.textContent = noZonesLine({ cropId, municipality, nearest: nearestSlug ? name(nearestSlug) : null, nearestKm: result?.nearest_zone_km, noneAnywhere: result?.no_zones_anywhere === true });
       if (nearestSlug) {
@@ -524,11 +527,31 @@ export function createResultView(deps: Deps) {
       // official e-cadastre of Uprava za nekretnine (katastar.me is not theirs; checked 2026-11-11)
       h("p", {}, "Podatke o parceli provjerite u ", h("a", { text: "eKatastru Uprave za nekretnine", attrs: { href: "https://www.ekatastar.me/ekatastar-web/", target: "_blank", rel: "noopener" } }), "."),
     );
+    // best-areas mode with a place 1: the advice panel (its own "Kako znamo" sits under the save button)
+    const advBox = $("#res-advice");
+    const advFoot = $("#res-advice-foot");
+    advBox.replaceChildren();
+    advFoot.replaceChildren();
+    cancelAdvice();
+    const first = mode === "areas" && !empty ? top[0] : undefined;
+    advBox.hidden = advFoot.hidden = !first;
+    if (first) {
+      const crop0 = (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {};
+      const panel = advicePanel({
+        cropId,
+        doLines: doLines({ bestRank: 1, bestAreaM2: first.stat.area_m2, bestScore: first.stat.meanScore, zone: matchListedZone(first.stat, result!.zones), crop: crop0 }),
+        limit: limitLine(matchListedZone(first.stat, result!.zones), crop0),
+        spot: { lon: first.anchor[0], lat: first.anchor[1] },
+        onSave: () => { const id = saveParcel(cropId, slug, first.anchor[0], first.anchor[1]); if (id) deps.onOpenParcel?.(id); return id !== null; },
+      });
+      advBox.append(...panel.body);
+      advFoot.append(...panel.foot);
+    }
     const wx = $("#res-wx");
     wx.replaceChildren();
     if (!empty) {
       const [w, so, e, n] = target;
-      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2)), kakoZnamo("agri-popup"));
+      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2)), ...(first ? [] : [kakoZnamo("agri-popup")]));
     }
     find.hidden = mode !== "parcel";
     findList.replaceChildren();

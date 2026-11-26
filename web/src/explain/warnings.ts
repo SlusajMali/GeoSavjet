@@ -14,7 +14,7 @@ const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula"
 const join = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} i ${a[a.length - 1]}`);
 
 /** "14. i 15. maja"; the month is named once per run of dates in the same month. */
-function dateList(dates: string[]): string {
+export function dateList(dates: string[]): string {
   const parts: string[] = [];
   dates.forEach((d, i) => {
     const m = Number(d.slice(5, 7)) - 1;

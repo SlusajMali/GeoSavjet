@@ -1,0 +1,78 @@
+// Bosnian wording of the advice panel on the result screen (best-areas mode). Template text, never products or doses.
+import { pickMainRisk, type CropConfig, type RiskKind } from "../analysis/advice";
+import type { ParcelDay } from "../analysis/parcelday";
+import { frostYearsOfTen, weekRisk, weekWater } from "../analysis/resultadvice";
+import type { Zone } from "../data/suitability";
+import { LIMIT } from "./advice";
+import { frostPct } from "./agroforecast";
+import { cropAfterZa, formatArea, frostDate } from "./templates";
+import { dateList } from "./warnings";
+
+const ACC = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak", "subotu"];
+
+/** "u srijedu 2. decembra" */
+export function dayPhrase(iso: string): string {
+  return `u ${ACC[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${dateList([iso])}`;
+}
+
+/** Headline of the panel. Cut-offs are privremeno, čeka potvrdu agronoma. */
+export function panelVerdict(i: { cropId: string; sharePct: number | null; bestRank: number }): string {
+  const best = `najbolje je mjesto ${i.bestRank} na karti`;
+  if (i.sharePct === null) return `Mjesto za ${cropAfterZa(i.cropId)}: ${best}.`;
+  const lead = i.sharePct >= 30 ? "Dobro mjesto za" : i.sharePct >= 10 ? "Ograničeno mjesto za" : "Malo pogodnog zemljišta za";
+  const share = i.sharePct < 1 ? "manje od 1 %" : `${i.sharePct} %`;
+  return `${lead} ${cropAfterZa(i.cropId)}: ${share} opštine je pogodno, ${best}.`;
+}
+
+const AVOID: Record<RiskKind, string> = {
+  frost: "Izbjegavajte niske kotline i uvale, tamo se kasni mraz zadržava duže.",
+  chill: "Zime ovdje daju malo hlađenja, pa sa savjetodavcem provjerite sorte prilagođene blažim zimama.",
+  water: "Prije sadnje provjerite kako ćete obezbijediti vodu.",
+  soil: "Prije sadnje izmjerite pH tla uzorkom.",
+  slope: "Izbjegavajte najstrmije dijelove, a pristup provjerite na licu mjesta.",
+  elevation: "Provjerite lokalne uslove na toj nadmorskoj visini prije sadnje.",
+  aspect: "Provjerite sunce i vjetar na terenu prije sadnje.",
+  heat: "Prije sadnje provjerite mjesto na terenu.",
+  none: "Prije sadnje provjerite mjesto na terenu.",
+  unknown: "Prije sadnje provjerite mjesto na terenu.",
+};
+
+/** Two short lines: where to start (best place) and what to avoid (limiting factor of the best zone). */
+export function doLines(i: { bestRank: number; bestAreaM2: number; bestScore: number; zone: Zone | null; crop: CropConfig }): string[] {
+  const { kind } = pickMainRisk(i.zone, i.crop);
+  return [`Počnite od mjesta ${i.bestRank} na karti (${formatArea(i.bestAreaM2)}), tamo je ocjena najviša: ${Math.round(i.bestScore)} od 100.`, AVOID[kind]];
+}
+
+export const FORECAST_DOWN = "Prognoza trenutno nije dostupna.";
+
+/** "Glavni rizik ove sedmice" */
+export function riskLine(d: ParcelDay): string {
+  const r = weekRisk(d);
+  if (r.kind === "frost") return `Mraz (vazduh na 2 m) ${dayPhrase(r.date)}${r.extremeC === null ? "" : `, do ${String(Math.round(r.extremeC)).replace("-", "−")} °C`}.`;
+  if (r.kind === "frostNight") return `Mraz (vazduh na 2 m) ${dayPhrase(r.date)}, oko ${frostPct(r.share)} %.`;
+  if (r.kind === "heat") return `Vrućina ${dayPhrase(r.date)}${r.extremeC === null ? "" : `, do ${Math.round(r.extremeC)} °C`}.`;
+  return "Ove sedmice nema izraženog rizika od mraza ni vrućine.";
+}
+
+/** "Voda ove sedmice": rain against evaporation, no watering amount. */
+export function waterLine(d: ParcelDay): string {
+  const w = weekWater(d);
+  if (!w) return "Za ovu sedmicu nemamo podatak o kiši i isparavanju.";
+  const tail = w.dry ? "suša je moguća" : "zalivanje nije potrebno";
+  return `Kiša ${Math.round(w.rainMm)} mm, isparavanje ${Math.round(w.et0Mm)} mm, ${tail}.`;
+}
+
+/** "Šta ograničava ocjenu": one plain history line for late frost, else the limiting factor; null when the zone has no breakdown. */
+export function limitLine(zone: Zone | null, crop: CropConfig): string | null {
+  if (!zone) return null;
+  const { kind } = pickMainRisk(zone, crop);
+  if (kind === "unknown") return null;
+  if (kind === "none") return "Nijedan faktor ovdje ne ograničava ocjenu.";
+  if (kind === "frost") {
+    const f = frostYearsOfTen(zone, crop);
+    if (f) return f.years < 1 ? `Kasni mraz poslije ${frostDate(f.key)} ovdje se rijetko javlja.` : `Kasni mraz poslije ${frostDate(f.key)}: u prošlim godinama bio je u ${f.years} od 10 godina.`;
+  }
+  return `Najveće ograničenje je ${LIMIT[kind]}.`;
+}
+
+export const CANT_SEE_LINE = "Stanje tla na samoj parceli ne vidimo, pa to provjerite na terenu.";

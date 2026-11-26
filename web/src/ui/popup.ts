@@ -83,7 +83,7 @@ function weekBlock(spot: { lon: number; lat: number }, cropId: string): HTMLElem
   return h("section", { class: "pp-sec" }, label("blue", "Ova sedmica ovdje"), body);
 }
 
-function saveBlock(onSave: () => boolean): HTMLElement {
+export function saveBlock(onSave: () => boolean): HTMLElement {
   const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const btn = h("button", { class: "pp-save", text: "Sačuvaj kao moju parcelu", attrs: { type: "button" } });
   btn.addEventListener("click", () => { note.textContent = onSave() ? "" : STORAGE_BLOCKED; });
