@@ -42,7 +42,4 @@ export const cropPhoto = (id: string) => `${base}img/${CROP_PHOTO[id] ?? "crop_j
 /** Small line under a crop name, as on the landing page. */
 export const CROP_REGION_NOTE: Record<string, string> = {
   vinova_loza: "cijela Crna Gora", maslina: "primorje", jabuka: "sjever", sljiva: "sjever", kruska: "sjever", dunja: "sjever", breskva: "primorje",
-  // global FAO ECOCROP ranges, no Montenegrin plantations to check them against
-  tresnja: "nije provjereno u Crnoj Gori", kajsija: "nije provjereno u Crnoj Gori", orah: "nije provjereno u Crnoj Gori", lijeska: "nije provjereno u Crnoj Gori",
-  smokva: "nije provjereno u Crnoj Gori", nar: "nije provjereno u Crnoj Gori", mandarina: "nije provjereno u Crnoj Gori",
 };

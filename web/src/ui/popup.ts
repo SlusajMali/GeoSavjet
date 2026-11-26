@@ -1,5 +1,5 @@
 import type { Zone } from "../data/suitability";
-import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, ECOCROP_NOTE, factorRows, formatArea, IN_RANGE, scoreBand, formatDay, frostCapText, frostZoneText, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
+import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, scoreBand, formatDay, frostCapText, frostZoneText, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
@@ -27,10 +27,6 @@ const head = (onClose: () => void, chip: HTMLElement) => {
 };
 
 const chip = (kind: "real" | "est" | "demo" | "plain", text: string) => h("span", { class: `chip ${kind}`, text });
-
-/** global ECOCROP ranges, no Montenegrin plantations to check them: said on every card of such a crop */
-const ecocropNote = (cropLabel: string) =>
-  ECOCROP_LABELS.has(cropLabel) ? [h("div", { class: "zl" }, chip("est", "PROCJENA · NIJE PROVJERENO U CRNOJ GORI"), h("p", { class: "fine", text: ECOCROP_NOTE }))] : [];
 
 const cannotSee = () => [
   h("h4", { text: "Šta satelit ne vidi" }),
@@ -113,7 +109,6 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     root.append(h("p", { class: "fine", text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${scoreBand(i.pointScore)}. Prosjek označenog područja je ${scoreBand(i.meanScore)}, a područje nikad nije veće od 400 × 400 m.` }));
   }
 
-  root.append(...ecocropNote(i.cropLabel));
   if (i.zone) {
     const rows = h("div", { class: "fac" });
     for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel)).sort((a, b) => a.value - b.value)) {
@@ -166,7 +161,6 @@ export function pointCard(cropLabel: string, score: number | null, onClose: () =
     h("p", { text: good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." }),
     ...(frostCap ? [h("div", { class: "zl" }, chip("est", "KASNI MRAZ · OCJENA OGRANIČENA"), h("p", { class: "fine", text: frostCapText(frostCap.pct, frostCap.max_score, frostCap.key) }))] : []),
     h("p", { class: "fine", text: "Procjena iz satelitskih snimaka i digitalnog modela terena. Provjerite na terenu." }),
-    ...ecocropNote(cropLabel),
     ...(weather ? [weatherBlock(weather)] : []),
     ...cannotSee(),
   );

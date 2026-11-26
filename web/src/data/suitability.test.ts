@@ -28,10 +28,10 @@ describe("gunzip", () => {
 });
 
 describe("real build output", () => {
-  it("lists all 14 crops (the 7 ECOCROP crops selectable again since 2026-11-19) and 25 municipalities, Tuzi and Zeta included", async () => {
+  it("lists 12 crops (kajsija and lijeska hidden as uskoro since 2026-11-26) and 25 municipalities, Tuzi and Zeta included", async () => {
     const index = await loadIndex(disk);
-    expect(index.crops).toHaveLength(14);
-    expect(index.coming_soon ?? []).toHaveLength(0);
+    expect(index.crops).toHaveLength(12);
+    expect((index.coming_soon ?? []).map((c) => c.id)).toEqual(["kajsija", "lijeska"]);
     expect(index.municipalities).toHaveLength(25);
     expect(index.municipalities.map((m) => m.slug)).toEqual(expect.arrayContaining(["tuzi", "zeta"]));
     expect(index.status).toContain("privremene");

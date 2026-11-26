@@ -246,9 +246,10 @@ def test_late_frost_cap_uses_the_crops_own_window(tmp_path):
         load_config(p)
 
 
-def test_all_14_crops_are_built():
+def test_12_crops_are_built_kajsija_and_lijeska_are_uskoro():
     from geosavjet.config import visible_crops
-    assert visible_crops(CFG) == list(CFG["crops"])  # no "uskoro" crop since 2026-11-19 evening
+    assert set(CFG["crops"]) - set(visible_crops(CFG)) == {"kajsija", "lijeska"}  # hidden again 2026-11-26
+    assert CFG["crops"]["orah"]["late_frost_cap"]["min_share"] == CFG["crops"]["tresnja"]["late_frost_cap"]["min_share"] == 0.3
 
 
 @pytest.mark.parametrize("crop_id, lethal", [("smokva", -12.5), ("nar", -14.5), ("mandarina", -5.5)])

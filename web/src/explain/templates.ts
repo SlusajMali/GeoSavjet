@@ -20,10 +20,7 @@ const CROP_AFTER_ZA: Record<string, string> = {
 };
 
 /** Crops scored only on global FAO ECOCROP ranges (crops.json "basis": "ecocrop"); must match the shipped index.json (test). */
-export const ECOCROP_LABELS: ReadonlySet<string> = new Set(["Trešnja", "Kajsija", "Orah", "Lijeska", "Smokva", "Nar", "Mandarina"]);
-export const ECOCROP_NOTE =
-  "Ocjena se oslanja na raspone FAO ECOCROP i na izvore iz regiona za hlađenje, kasni mraz i otpornost na zimu, a granice nadmorske visine i toplote su naša procjena. U Crnoj Gori nismo imali ucrtane zasade ove kulture na kojima bismo model provjerili, pa rezultat nije provjeren u Crnoj Gori.";
-
+export const ECOCROP_LABELS: ReadonlySet<string> = new Set(["Trešnja", "Orah", "Smokva", "Nar", "Mandarina"]);
 export function cropAfterZa(cropId: string): string {
   return CROP_AFTER_ZA[cropId] ?? cropId;
 }
