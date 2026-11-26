@@ -1,11 +1,9 @@
 // Bosnian advice for the zone popup: verdict, main risk, what to watch, and the week at this spot. Template text, never products or doses.
 import advice from "../../../data-prep/config/advice.json";
 import { frostKeyOf, pickMainRisk, workDays, type CropConfig, type RiskKind } from "../analysis/advice";
-import { FROST_NIGHT_SHARE } from "../analysis/agro-params";
-import type { FrostNight } from "../analysis/agroforecast";
 import type { ParcelDay } from "../analysis/parcelday";
 import type { Zone } from "../data/suitability";
-import { frostPct } from "./agroforecast";
+import { todayItems } from "./parcelday";
 import { cropAfterZa, frostDate, scoreBand } from "./templates";
 import { ADVISOR_NOTE, plural } from "./warnings";
 
@@ -13,14 +11,18 @@ const LIMIT: Record<RiskKind, string> = {
   frost: "kasni mraz",
   chill: "zimsko hlađenje",
   water: "voda",
-  soil: "kiselost tla",
+  soil: "pH tla",
   slope: "nagib terena",
   elevation: "nadmorska visina",
   aspect: "eksponicija",
   heat: "vrućina",
   none: "",
+  unknown: "",
 };
 const NEWER_NO_WATER_ADVICE = new Set(["tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"]);
+
+/** Month of the late-frost date (crops.json keys late_frost_0315 / 0401 / 0415). */
+const FROST_MONTH: Record<string, number> = { late_frost_0315: 3, late_frost_0401: 4, late_frost_0415: 4 };
 
 export const NO_RISK = "Nema izraženog rizika za ovu kulturu ovdje.";
 
@@ -54,7 +56,7 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
     case "water":
       return NEWER_NO_WATER_ADVICE.has(cropId) ? "Voda je ograničenje ovdje." : "Voda je ograničenje ovdje. Pratite savjet za zalijevanje u Mojoj parceli.";
     case "soil":
-      return `Kiselost tla je izvan idealnog raspona za ${za}. Prije sadnje je izmjerite uzorkom.`;
+      return `pH tla je izvan idealnog raspona za ${za}. Prije sadnje ga izmjerite uzorkom.`;
     case "slope":
       return `Teren je strmiji nego što je idealno za ${za}. Provjerite pristup i nagib na licu mjesta.`;
     case "elevation":
@@ -66,7 +68,7 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
   }
 }
 
-/** month 1..12 is optional; without it no planting line is shown. */
+/** month 1..12 is optional; without it no planting or frost-watch line is shown. */
 export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number; zone: Zone | null; crop: CropConfig; month?: number }): {
   verdict: string;
   riskLine: string | null;
@@ -74,43 +76,33 @@ export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number
 } {
   const { kind, value } = pickMainRisk(i.zone, i.crop);
   const head = `${i.cropLabel} ovdje: ${scoreBand(i.score)}.`;
-  const verdict = !i.zone ? head : kind === "none" ? `${head} Nema izraženog ograničenja.` : `${head} Najveće ograničenje je ${LIMIT[kind]}.`;
-  const riskLine = i.zone ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : null;
+  const known = i.zone !== null && kind !== "unknown";
+  const verdict = !known ? head : kind === "none" ? `${head} Nema izraženog ograničenja.` : `${head} Najveće ograničenje je ${LIMIT[kind]}.`;
+  const riskLine = known ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : null;
   const key = frostKeyOf(i.crop);
   const planting = i.month ? plantingText(i.cropId, i.crop.region, i.month) : null;
-  const watchLine = planting ?? (i.crop.late_frost_cap && key && kind !== "frost" ? `Od ${frostDate(key)} pazite na mraz.` : null);
-  return { verdict, riskLine, watchLine };
+  // the frost watch only makes sense before the month the frost date falls in
+  const frostMonth = key ? FROST_MONTH[key] : undefined;
+  const frostWatch = i.month && i.crop.late_frost_cap && key && kind !== "frost" && frostMonth && i.month < frostMonth ? `Od ${frostDate(key)} pazite na mraz.` : null;
+  return { verdict, riskLine, watchLine: planting ?? frostWatch };
 }
 
 // ---- week at the spot ---------------------------------------------------------------------------
 
 const SHORT = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
-const GENITIVE = ["nedjelje", "ponedjeljka", "utorka", "srijede", "četvrtka", "petka", "subote"];
-const ACCUSATIVE = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak", "subotu"];
 const dow = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
-const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-const dayWord = (iso: string, today: string) => (iso === today ? "danas" : iso === addDays(today, 1) ? "sutra" : `u ${ACCUSATIVE[dow(iso)]}`);
+const DISEASE = new Set<string>(["plamenjaca", "pepelnica", "krastavost"]);
 
-const nightWhen = (date: string) => `u noći sa ${GENITIVE[dow(addDays(date, -1))]} na ${ACCUSATIVE[dow(date)]}`;
-const nightLine = (n: FrostNight) => `Mraz moguć ${nightWhen(n.date)}, oko ${frostPct(n.share)} % varijanti prognoze.`;
-
-function alertLine(d: ParcelDay): string | null {
-  const live = d.warnings.warnings.filter((w) => (w.dates.at(-1) as string) >= d.today);
-  const first = (w: { dates: string[] }) => w.dates.find((x) => x >= d.today) as string;
-  const frost = live.find((w) => w.kind === "frost");
-  if (frost) return `Mraz moguć ${nightWhen(first(frost))}.`;
-  const heat = live.find((w) => w.kind === "heat");
-  if (heat) return `Vrućina moguća ${dayWord(first(heat), d.today)}.`;
-  const night = d.frostNights.filter((n) => n.share >= FROST_NIGHT_SHARE.umjereno).reduce<FrostNight | undefined>((a, n) => (!a || n.share > a.share ? n : a), undefined);
-  if (night) return nightLine(night);
-  if (d.warnings.noRules) return null;
-  const pla = live.find((w) => w.kind === "plamenjaca" && w.level !== "nisko");
-  if (pla) return `Kiša ${dayWord(first(pla), d.today)} može otvoriti prvu zarazu plamenjačom. ${ADVISOR_NOTE}`;
-  const krast = live.find((w) => w.kind === "krastavost" && w.level !== "nisko");
-  if (krast) return `Lišće jabuke može ostati vlažno ${dayWord(first(krast), d.today)}, rizik od krastavosti. ${ADVISOR_NOTE}`;
-  const pep = live.find((w) => w.kind === "pepelnica" && w.level !== "nisko");
-  if (pep) return `Rizik od pepelnice je ${pep.level === "visoko" ? "visok" : "umjeren"}. ${ADVISOR_NOTE}`;
-  return null;
+/** Same wording as the "Danas" card (todayItems), one line: frost or heat alert, ensemble frost night, disease risk, else calm (only when the ensemble ran). */
+function warnLine(d: ParcelDay): string | null {
+  const items = todayItems(d);
+  const alert = items.find((x) => x.kind === "frost" || x.kind === "heat");
+  if (alert) return alert.body;
+  const calm = items.find((x) => x.kind === "frostheat");
+  if (calm && calm.tag !== "NEMA") return calm.body;
+  const disease = items.find((x) => DISEASE.has(x.kind));
+  if (disease) return `${disease.body} ${ADVISOR_NOTE}`;
+  return calm && d.ensembleMembers > 0 ? calm.body : null;
 }
 
 function irrigationLine(d: ParcelDay): string | null {
@@ -126,5 +118,5 @@ function irrigationLine(d: ParcelDay): string | null {
 export function weekAdvice(d: ParcelDay): string[] {
   const dry = workDays(d.days7, d.frostNights);
   const work = dry.length === 0 ? "Nema suhih dana za rad u narednih 7 dana." : `Suhi dani za rad: ${dry.map((x) => SHORT[dow(x)]).join(", ")}.`;
-  return [work, alertLine(d) ?? "Bez mraza i vrućine u narednih 7 dana.", irrigationLine(d)].filter((x): x is string => x !== null);
+  return [work, warnLine(d), irrigationLine(d)].filter((x): x is string => x !== null);
 }

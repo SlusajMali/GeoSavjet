@@ -5,7 +5,7 @@ import type { FrostNight } from "./agroforecast";
 import { FROST_NIGHT_SHARE } from "./agro-params";
 import { FROST_C, HEAT_C } from "./frost";
 
-export type RiskKind = "frost" | "chill" | "water" | "soil" | "slope" | "elevation" | "aspect" | "heat" | "none";
+export type RiskKind = "frost" | "chill" | "water" | "soil" | "slope" | "elevation" | "aspect" | "heat" | "none" | "unknown";
 
 /** The part of a crops.json profile the advice reads. */
 export interface CropConfig {
@@ -16,7 +16,7 @@ export interface CropConfig {
 }
 
 const RAIN_DAY_MM = 2;
-const GOOD = 0.8;
+const GOOD = 0.8; // privremeno: the "dobro" cut of the factor levels, čeka potvrdu agronoma
 /** Zone factor key to risk kind, in tie order. Other factors (cold, warmth, gdd, ndvi) have no advice text. */
 const ORDER: [factor: string, kind: RiskKind][] = [
   ["frost", "frost"],
@@ -39,13 +39,15 @@ export function pickMainRisk(zone: Zone | null, crop: CropConfig): { kind: RiskK
   const pct = cap ? zone.values?.[`${cap.key}_pct`] : undefined;
   if (cap && typeof pct === "number" && pct >= cap.min_share * 100) return { kind: "frost", value: pct };
   let best: { kind: RiskKind; value: number } | null = null;
+  let known = false;
   for (const [factor, kind] of ORDER) {
     const v = zone.factor_means[factor];
+    if (typeof v === "number") known = true;
     if (typeof v === "number" && v < GOOD && (!best || v < best.value)) best = { kind, value: v };
   }
-  if (!best) return { kind: "none", value: null };
+  if (!best) return { kind: known ? "none" : "unknown", value: null };
   const key = frostKeyOf(crop);
-  if (best.kind === "frost") return { kind: "frost", value: (key && zone.values?.[`${key}_pct`]) || null };
+  if (best.kind === "frost") return { kind: "frost", value: (key ? zone.values?.[`${key}_pct`] : null) ?? null };
   if (best.kind === "chill") return { kind: "chill", value: zone.values?.chill_cp_p10 ?? null };
   return best;
 }
