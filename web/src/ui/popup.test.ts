@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STALE } from "./mojaparcela";
+import { STALE } from "./latest";
 import { popupOrder, spotWeekLines } from "./popup";
 
 describe("popupOrder", () => {

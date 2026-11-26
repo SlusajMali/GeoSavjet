@@ -9,7 +9,7 @@ import { loadSpotWeek } from "../map/spotweek";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN } from "../explain/weather";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
-import { latestOnly, STALE } from "./mojaparcela";
+import { latestOnly, STALE } from "./latest";
 import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
 import { GRAPE_GROUPS, grapeText } from "../explain/grapes";
 import { fetchData } from "../data/fetchData";
@@ -73,6 +73,8 @@ export function weatherBlock(outlook: Promise<Outlook | null>): HTMLElement {
 }
 
 const onlyWeek = latestOnly<string[] | null>();
+/** A closed card must not paint a late answer. */
+export const cancelSpotWeek = () => onlyWeek.cancel();
 /** Week advice lines for a spot; null when the forecast is missing, STALE when a newer click took over before this one arrived. */
 export const spotWeekLines = (lon: number, lat: number, cropId: string, load: typeof loadSpotWeek = loadSpotWeek) =>
   onlyWeek(load(lon, lat, cropId).then((d) => (d ? weekAdvice(d) : null), () => null));
