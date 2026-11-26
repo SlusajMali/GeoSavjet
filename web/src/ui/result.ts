@@ -512,7 +512,6 @@ export function createResultView(deps: Deps) {
 
     const chip = (kind: string, text: string) => h("span", { class: `chip ${kind}`, text });
     chips.replaceChildren(chip("est", "OCJENA · PROCJENA"));
-    if (crop.basis === "ecocrop") chips.append(chip("est", "NIJE PROVJERENO U CRNOJ GORI"));
     if (!empty) chips.append(chip("real", "SNIMCI I TEREN · STVARNI PODACI"), chip("demo", `ANALIZA · ${result!.cell_m} m`));
     note.textContent = `Procjena iz satelitskih snimaka i digitalnog modela terena. Privremene težine, čeka potvrdu agronoma.${empty ? "" : mode === "areas" ? " Kliknite na broj ili na zonu za objašnjenje." : " Obojene zone pokazuju pogodna područja oko vaše parcele."}`;
 

@@ -147,13 +147,13 @@ describe("noZonesLine", () => {
 });
 
 describe("ECOCROP_LABELS", () => {
-  it("lists exactly the ECOCROP crops of the shipped index (selectable again since 2026-11-19 evening)", () => {
+  it("lists exactly the ECOCROP crops of the shipped index (kajsija and lijeska hidden since 2026-11-26)", () => {
     const index = JSON.parse(
       readFileSync(fileURLToPath(new URL("../../public/data/suitability/index.json", import.meta.url)), "utf-8"),
     ) as { crops: { label: string; basis?: string }[]; coming_soon?: { label: string; basis?: string }[] };
     const all = index.crops.filter((c) => c.basis === "ecocrop").map((c) => c.label).sort();
     expect([...ECOCROP_LABELS].sort()).toEqual(all);
-    expect(index.coming_soon ?? []).toHaveLength(0);
+    expect((index.coming_soon ?? []).map((c) => c.label)).toEqual(["Kajsija", "Lijeska"]);
   });
 });
 
