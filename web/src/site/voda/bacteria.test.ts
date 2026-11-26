@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LabFile, LabSite } from "../../analysis/waterlive";
-import { BACT_LABEL, BACT_NONE, bacteriaHtml, fmtCount } from "./bacteria";
+import { BACT_NONE, bacteriaHtml, fmtCount } from "./bacteria";
 
 const site = (id: string, values: LabSite["values"], dates = "22/06-19/11"): LabSite => ({
   id, no: 1, group: "coastal", name: "Mirišta", water: "Luštica", lonlat: [18.5, 42.4], classes: {}, values, dates, pages: [119],
@@ -25,7 +25,6 @@ describe("bacteria block", () => {
     expect(html).toContain("<td>161</td><td>231</td><td>314</td>");
     expect(html).toContain("1 262");
     expect(html).toContain("od 22. 6. do 19. 11. 2025.");
-    expect(html).toContain(BACT_LABEL);
     // only published parameters: entero was not given for this site, so it is not shown at all
     expect(html).not.toContain("Crijevne enterokoke");
     // no limit stored -> no limit column and no typed-in number

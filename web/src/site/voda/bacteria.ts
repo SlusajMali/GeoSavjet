@@ -5,7 +5,6 @@
 import { fmtLab, type LabFile, type LabSite, type LabValue } from "../../analysis/waterlive";
 
 export const BACT_NONE = "Nemamo informacija za sada.";
-export const BACT_LABEL = "stvarni podaci, ZHMS 2025, uz saglasnost";
 /** fallback order when an older file has no meta.bacteria */
 const DEFAULT_KEYS = ["ecoli", "entero", "coli_faecal", "coli_total", "count_total"];
 
@@ -41,7 +40,7 @@ export function bacteriaHtml(sites: LabSite[], lab: LabFile | null): string {
   if (!lab) return "";
   const withCounts = sites.map((s) => ({ s, keys: bacteriaKeys(s, lab) })).filter((x) => x.keys.length);
   const limit = lab.bacteria?.limit ?? null;
-  const head = `<h4>Bakterije u vodi <span class="chip sm real">${BACT_LABEL}</span></h4>`;
+  const head = `<h4>Bakterije u vodi</h4>`;
   if (!withCounts.length) return `<div class="bact">${head}<p class="ev-none bact-none">${BACT_NONE}</p></div>`;
   const tables = withCounts.map(({ s, keys }) => {
     const rows = keys.map((k) => {

@@ -64,6 +64,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       { text: "ESA WorldCover 2021: vrsta zemljišta, 10 m", url: "https://esa-worldcover.org/" },
       { text: "PVGIS: procjena proizvodnje", url: "https://re.jrc.ec.europa.eu/pvg_tools/" },
       { text: "OpenStreetMap: dalekovodi i trafostanice", url: "https://www.openstreetmap.org/" },
+      { text: "Open-Meteo: trenutno vrijeme na izabranom mjestu", url: "https://open-meteo.com/" },
     ],
     confidence: "Procjena za šestougao, ne za parcelu. Odluku donosi čovjek, uz pregled na terenu.",
     cannotSee: [
@@ -72,7 +73,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       "Vlasništvo nad zemljištem: provjerite u katastru (Uprava za nekretnine).",
       "Dozvole, prostorne planove i zaštićena područja.",
     ],
-    credits: [OSM, OSM_DATA],
+    credits: [OSM, OSM_DATA, OPEN_METEO_CREDIT],
   },
   voda: {
     sources: [

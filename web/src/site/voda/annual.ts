@@ -37,7 +37,7 @@ export function annualHtml(lab: LabFile): string {
   const part = (title: string, list: LabSite[]) => `<h3>${title}</h3><div class="tw"><table class="lt ann-t">${head}<tbody>${rows(list, lab)}</tbody></table></div>`;
   const plain = `<dl class="ann-plain">${KEYS.map((k) => `<div><dt>${esc(lab.params[k].label.replace(/ \(.*\)/, ""))}</dt><dd>${PLAIN[k]}</dd></div>`).join("")}</dl><p class="sub ann-plain-n">Objašnjenja su opšta, nisu iz izvještaja.</p>`;
   return `<p class="lead">Ovo su vrijednosti iz godišnjeg izvještaja ZHMS za ${lab.year}. godinu, prepisane onako kako su objavljene: srednja vrijednost godine, a kraj nje najmanja i najveća. Ocjenu prikazujemo samo gdje je izvještaj daje. Češći laboratorijski podaci za jezera i rijeke nisu objavljeni, izvještaj izlazi jednom godišnje.</p>
-  <p class="ann-lab"><span class="chip sm real">stvarni podaci, ZHMS, godišnji izvještaj ${lab.year}</span> <span class="sub">uzorkovanje ${lab.year}: ${esc(lab.sampling.series.join("; "))}</span></p>
+  <p class="ann-lab"><span class="sub">uzorkovanje ${lab.year}: ${esc(lab.sampling.series.join("; "))}</span></p>
   ${plain}
   <details class="more ann-more"><summary>Prikaži ${fresh.length} mjernih mjesta (${lakes.length} na jezerima, ${rivers.length} na rijekama)</summary>${part("Jezera", lakes)}${part("Rijeke", rivers)}</details>
   <p class="ev-src">Izvor: <a class="u" href="${esc(lab.source.url)}" target="_blank" rel="noopener">${esc(lab.source.name)}</a>, objavljen ${esc(dmy(lab.source.published))}, ${esc(lab.source.permission ?? "")}.</p>`;

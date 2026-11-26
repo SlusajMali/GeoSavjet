@@ -237,8 +237,8 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
       const blocks = validation?.blocks ?? [];
       const own = blocks.find((b) => b.includes(cur?.muniName ?? ""));
       const learned = own ? `${blocks.flat().length - own.length} ${plural(blocks.flat().length - own.length, "opštini", "opštine", "opština")}` : "ostalim opštinama";
-      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ${learned} i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, a brojanje ucrtanih zgrada u ${bld} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od oba brojanja, pa rezultat zovemo procjenom" : "Model nije pouzdano bolji od oba brojanja, pa je rezultat demo"}${effectiveRes() === 8 ? ", ali na krupnoj mreži cijele zemlje model nismo provjerili, pa je tu demo. " : ". "}Za poređenje, stanovnici umanjeni za konkurenciju pogađaju u ${e2} %, jer to pravilo namjerno traži mjesta bez lokala. `), chip(statusOf(state.type)));
-      else p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije pouzdano bolji od brojanja, pa je rezultat demo. "}`), chip(statusOf(state.type)));
+      if (t.model === "presence") p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta, opštinu po opštinu: model smo učili na ${learned} i gledali da li postojeći lokali izostavljene opštine padaju u njenih najboljih 20 % šestouglova. Model je pogodio u ${hit} % slučajeva, brojanje stanovnika u krugu od 1,6 km u ${base} %, a brojanje ucrtanih zgrada u ${bld} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od oba brojanja, pa rezultat zovemo procjenom" : "Model nije pouzdano bolji od oba brojanja, pa je rezultat demo"}${effectiveRes() === 8 ? ", ali na krupnoj mreži cijele zemlje model nismo provjerili, pa je tu demo. " : ". "}Za poređenje, stanovnici umanjeni za konkurenciju pogađaju u ${e2} %, jer to pravilo namjerno traži mjesta bez lokala. `), chip(statusOf(state.type)) ?? "");
+      else p.append(document.createTextNode(`Provjera na ${numText(Number(vt.places), 0)} postojećih mjesta: svako smo izbrisali iz podataka i izračunali njegov šestougao kao da je novo. Model ga je stavio u najboljih 20 % opštine u ${hit} % slučajeva, a obično brojanje stanovnika u krugu od 1,6 km u ${base} %. ${vt.status === "procjena" ? "Model je pouzdano bolji od brojanja, pa rezultat zovemo procjenom. " : "Model nije pouzdano bolji od brojanja, pa je rezultat demo. "}`), chip(statusOf(state.type)) ?? "");
       mv.append(p);
       mv.append(el("p", "pl-hint", t.model === "e2sfca"
         ? "Karta nedostatka namjerno traži krajeve s malo mjesta po stanovniku, pa ne mora pogađati gdje postojeća mjesta već stoje. Mjesta u šestouglu koji pravila isključuju računaju se kao promašaj."
@@ -278,7 +278,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const rn = el("p", "pl-hint"); rn.id = "pl-resnote";
     left.append(rv, rn);
 
-    const dh = el("div", "pl-dh"); dh.append(chip("stvarni podaci"), el("span", "pl-hint", "OpenStreetMap, broj je mjesta u cijeloj zemlji"));
+    const dh = el("div", "pl-dh"); dh.append(el("span", "pl-hint", "OpenStreetMap, broj je mjesta u cijeloj zemlji"));
     right.append(dh);
     const item = (key: keyof Layers, text: string, cats: string[] | null, sw: (i: HTMLElement) => void) => {
       const lab = el("label", "pl-chk");
@@ -300,7 +300,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     const list = el("ul");
     for (const [name, what, ok] of [[API.photon, "pretraga adrese i mjesta", true], [API.overpass, "mjesta oko tačke koju kliknete, i izvan naših fajlova", true], [API.valhalla, "put i izohrone, samo da potvrde izabrano mjesto", true], [API.google, "ključ nije podešen, doći će preko servera", false]] as const) {
       const li = el("li");
-      li.append(el("span", "", `${name}: ${what}`), ok ? chip("stvarni podaci") : el("span", "chip demo", "uskoro"));
+      li.append(el("span", "", `${name}: ${what}`), ok ? "" : el("span", "chip demo", "uskoro"));
       list.append(li);
     }
     sv.append(list);
@@ -629,7 +629,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     }
     // one message per type: what is typical here, then the three places with their plain unit
     const msg = el("p", "pl-lead2");
-    msg.append(document.createTextNode(`${typicalText(t, top.typical, cur.muniName)} `), chip(statusOf(state.type)));
+    msg.append(document.createTextNode(`${typicalText(t, top.typical, cur.muniName)} `), chip(statusOf(state.type)) ?? "");
     ui.top.append(msg);
     const ol = el("ol", "pl-places");
     cur.places.forEach((p, i) => {
@@ -678,7 +678,7 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
     if (!view) { ui.legend.hidden = true; return; }
     ui.legend.hidden = false;
     const head = el("div", "pl-lh");
-    head.append(el("b", "", view === "value" ? `${VIEW_LABEL.value}: ${valueUnit(baseType())}` : VIEW_LABEL[view]), chip(view === "people" ? "procjena" : statusOf(state.type)));
+    head.append(el("b", "", view === "value" ? `${VIEW_LABEL.value}: ${valueUnit(baseType())}` : VIEW_LABEL[view]), chip(view === "people" ? "procjena" : statusOf(state.type)) ?? "");
     head.append(el("span", "mono pl-hv", hoverText));
     const e = cur.edges;
     const fmt = (i: number): string => (i === 0 ? "0" : i === 4 ? `${numText(e[3], 0)}+` : numText(e[i - 1], 0));
@@ -891,7 +891,7 @@ function renderExplain(root: HTMLElement, validationP: Promise<Validation | null
       <div class="walk-b" data-io><h3>Kako smo provjerili</h3><p id="pl-check">Učitavamo provjeru...</p></div>
       <div class="walk-b" data-io><h3>Šta ne vidimo, nabrojano</h3><ul class="pl-ns">${CANNOT_SEE_GENERAL.map((t) => `<li>${t}</li>`).join("")}</ul></div>
       <div class="walk-b walk-w" data-io><h3>Izvori</h3>
-        <table class="pl-src"><tbody>${SOURCES.map((s) => `<tr><td>${s.what}</td><td class="mono dim">${s.source}</td><td><span class="chip ${s.label === "stvarni podaci" ? "real" : s.label === "procjena" ? "est" : "demo"}">${s.label}</span></td></tr>`).join("")}</tbody></table>
+        <table class="pl-src"><tbody>${SOURCES.map((s) => `<tr><td>${s.what}</td><td class="mono dim">${s.source}</td><td>${s.label === "demo" ? `<span class="chip demo">demo</span>` : ""}</td></tr>`).join("")}</tbody></table>
       </div>
     </div>`;
   void dataDate().then((d) => {

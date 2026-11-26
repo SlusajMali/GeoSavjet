@@ -34,6 +34,7 @@ import {
 import { SLOPE_DOMAIN, YIELD_DOMAIN, rampCss } from "./ramp";
 import { COVER_COLORS, buildCoverImage, buildSlopeImage, buildYieldImage, gridIndex } from "./yieldRaster";
 import { fetchData } from "../../data/fetchData";
+import { kakoZnamo } from "../../ui/kakoznamo";
 
 /** Wider check on 60 independent PVGIS points (docs/reports/validation-2026-11.md section 2.1, racun.html). Update together. */
 const INDEPENDENT_CHECK = "Na svih 60 nezavisnih tačaka 3,9 %, najviše 11,2 % na planinama.";
@@ -109,16 +110,16 @@ function sliderHtml(d: SliderDef, k: Constraints): string {
 }
 
 /** The map layers a user can switch on, with the honest label of each. */
-const LAYER_ROWS: Array<{ key: keyof Overlays; t: string; chip: "real" | "est"; chipT: string; note: string }> = [
-  { key: "yield", t: "Prinos, ćelije od 100 m", chip: "est", chipT: "procjena", note: "Model prinosa, prozirno preko podloge" },
-  { key: "lit", t: "Ćelije koje ispunjavaju uslove", chip: "est", chipT: "procjena", note: "Nagib, visina i zemljište iz stvarnih slojeva, prinos iz modela" },
-  { key: "borders", t: "Granice opština", chip: "real", chipT: "stvarni podaci", note: "OpenStreetMap" },
-  { key: "cover", t: "Vrsta zemljišta", chip: "real", chipT: "stvarni podaci", note: "ESA WorldCover 10 m, prikazano na 100 m" },
-  { key: "slope", t: "Nagib terena", chip: "real", chipT: "stvarni podaci", note: "Copernicus DEM, svjetlije je strmije" },
-  { key: "buildings", t: "Zgrade", chip: "real", chipT: "stvarni podaci", note: "OSM, vide se pri većem zumu" },
-  { key: "protectedAreas", t: "Zaštićena područja", chip: "est", chipT: "djelimično", note: "OSM, Natura 2000 uglavnom nedostaje" },
-  { key: "grid", t: "Dalekovodi od 35 kV i trafostanice", chip: "real", chipT: "stvarni podaci", note: "OSM, upisani vodovi bez slobodne snage" },
-  { key: "hexes", t: "Mreža analize, obrisi", chip: "real", chipT: "stvarni podaci", note: "H3 šestouglovi od oko 74 ha, samo obrisi" },
+const LAYER_ROWS: Array<{ key: keyof Overlays; t: string; note: string }> = [
+  { key: "yield", t: "Prinos, ćelije od 100 m", note: "Model prinosa, prozirno preko podloge" },
+  { key: "lit", t: "Ćelije koje ispunjavaju uslove", note: "Nagib, visina i zemljište iz stvarnih slojeva, prinos iz modela" },
+  { key: "borders", t: "Granice opština", note: "OpenStreetMap" },
+  { key: "cover", t: "Vrsta zemljišta", note: "ESA WorldCover 10 m, prikazano na 100 m" },
+  { key: "slope", t: "Nagib terena", note: "Copernicus DEM, svjetlije je strmije" },
+  { key: "buildings", t: "Zgrade", note: "OSM, vide se pri većem zumu" },
+  { key: "protectedAreas", t: "Zaštićena područja", note: "OSM, Natura 2000 uglavnom nedostaje" },
+  { key: "grid", t: "Dalekovodi od 35 kV i trafostanice", note: "OSM, upisani vodovi bez slobodne snage" },
+  { key: "hexes", t: "Mreža analize, obrisi", note: "H3 šestouglovi od oko 74 ha, samo obrisi" },
 ];
 
 /** Numbers that count up once when their panel is drawn. Skipped under reduced motion or when the value did not change. */
@@ -208,7 +209,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   const layerHtml = () =>
     `<h3>Slojevi na karti</h3>` +
     LAYER_ROWS.map(
-      (r) => `<button type="button" class="lr" data-ov="${r.key}" aria-pressed="${overlays[r.key]}" title="${r.note}"><span class="sw" aria-hidden="true"></span><span class="lr-t">${r.t}</span><span class="chip ${r.chip}">${r.chipT}</span></button>`,
+      (r) => `<button type="button" class="lr" data-ov="${r.key}" aria-pressed="${overlays[r.key]}" title="${r.note}"><span class="sw" aria-hidden="true"></span><span class="lr-t">${r.t}</span></button>`,
     ).join("");
   $("layers").innerHTML = layerHtml();
 
@@ -364,7 +365,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const n = ev.matching.length;
     const verb = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "ispunjavaju" : "ispunjava";
     $("mapbar").innerHTML = n
-      ? `Uslove ${verb} <b class="mono" data-n="${n}">${thou(n)}</b> od ${thou(inMuni)} ${hexGen(inMuni)}, oko ${thou(ha)} ha${litHa ? `, od toga ${thou(litHa)} ha ćelija od 100 m` : ""} <i class="chip est">procjena</i>`
+      ? `Uslove ${verb} <b class="mono" data-n="${n}">${thou(n)}</b> od ${thou(inMuni)} ${hexGen(inMuni)}, oko ${thou(ha)} ha${litHa ? `, od toga ${thou(litHa)} ha ćelija od 100 m` : ""}`
       : `Uslove ne ispunjava nijedan od ${thou(inMuni)} ${hexGen(inMuni)}`;
     countUp($("mapbar"));
   }
@@ -404,7 +405,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         <div><dt>Po kWp, kWh</dt><dd class="mono" data-n="${Math.round(s.kwhPerKwp)}">${thou(s.kwhPerKwp)}</dd></div>
         <div><dt>Zemljište, ha</dt><dd class="mono" data-n="${Math.round(s.eligibleHa)}">${Math.round(s.eligibleHa)}</dd></div>
       </dl>
-      <p class="meta"><span class="chip est">procjena</span> preliminarna ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost. Model ne vidi sjenu zgrada i drveća, ni slobodnu snagu mreže.</p>
+      <p class="meta">Preliminarna ocjena ${s.score} od 100, ${s.confidence === "niska" ? "niska" : "srednja"} pouzdanost. Model ne vidi sjenu zgrada i drveća, ni slobodnu snagu mreže.</p>
       <p class="acts"><button type="button" class="tg" data-fly="${s.id}">Približi na karti</button><a class="tg" href="#detalji">Faktori ocjene</a></p>`;
     countUp($("sel"));
   }
@@ -430,7 +431,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const html = `<div class="mi"><div class="mi-g">${iconSvg(icon, slug)}<b class="mi-n mono">${names.length}</b></div>
       <div class="mi-t"><b>${names.length % 10 >= 2 && names.length % 10 <= 4 && (names.length % 100 < 12 || names.length % 100 > 14) ? "opštine" : "opština"}</b><span>${preview ? "pregled, " : ""}${esc(scope)}</span></div></div>
       ${list.length ? `<p class="pl-unit" aria-hidden="true">kWh po kWp godišnje</p>` : ""}<ol class="pl-list" aria-label="Tri predložena mjesta">${rows}</ol>
-      ${list.length ? `<p class="meta"><span class="chip est">procjena</span> ${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
+      ${list.length ? `<p class="meta"> ${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
     const el = $("places");
     if (el.dataset.h !== html) {
       el.dataset.h = html;
@@ -443,8 +444,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   function renderPv(): void {
     const v = data.validation.validation_summary;
     $("pvgis").innerHTML = `<div class="pv-top">${ringSvg(v.mae_kwh_pct, `${dec(v.mae_kwh_pct)} %`, `Prosječno odstupanje od PVGIS-a je ${dec(v.mae_kwh_pct)} posto`)}
-      <div><h3 class="col-h">Prema PVGIS-u</h3><p class="meta"><b>Na ${v.n} imenovanih mjesta ${dec(v.mae_kwh_pct)} %</b>, najveća razlika ${dec(v.max_abs_err_kwh_pct)} %. ${INDEPENDENT_CHECK}</p>
-      <span class="chip est">procjena</span></div></div>
+      <div><h3 class="col-h">Prema PVGIS-u</h3><p class="meta"><b>Na ${v.n} imenovanih mjesta ${dec(v.mae_kwh_pct)} %</b>, najveća razlika ${dec(v.max_abs_err_kwh_pct)} %. ${INDEPENDENT_CHECK}</p></div></div>
       <div class="pv-mini"><span class="pv-ax mono" aria-hidden="true">+10 %</span>${validationMiniSvg(data.validation)}<span class="pv-ax mono" aria-hidden="true">-10 %</span></div>
       <p class="meta">Svaka crta je jedno od ${v.n} mjesta, iznad nule je naš model viši od PVGIS-a. PVGIS je i sam model, a ne mjerenje.</p>`;
   }
@@ -462,7 +462,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
 
   function siteCard(s: PickedSite, rank: number | null, open: boolean): string {
     const ex = explainSite(s, names[s.muni], rank ?? 0);
-    const lines = ex.lines.map((l) => `<li><span class="chip ${l.label === "procjena" ? "est" : "real"}">${l.label}</span><span>${esc(l.text)}</span></li>`).join("");
+    const lines = ex.lines.map((l) => `<li><span>${esc(l.text)}</span></li>`).join("");
     const head = rank ? `<span class="rk">${rank}</span>` : `<span class="rk x">+</span>`;
     return `<article class="site${open ? " open" : ""}" data-id="${s.id}">
       <button type="button" class="site-h" aria-expanded="${open}" data-site="${s.id}">
@@ -474,13 +474,13 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         <div><dt>Po kWp</dt><dd class="mono">${thou(s.kwhPerKwp)} kWh</dd></div>
         <div><dt>Zemljište</dt><dd class="mono">${Math.round(s.eligibleHa)} ha</dd></div>
       </dl>
-      <p class="kp-n"><span class="chip est">procjena</span> Snaga je ${Math.round(s.eligibleHa)} ha puta 600 kWp po hektaru, godišnja energija je ta snaga puta proizvodnja po kWp.</p>
+      <p class="kp-n"> Snaga je ${Math.round(s.eligibleHa)} ha puta 600 kWp po hektaru, godišnja energija je ta snaga puta proizvodnja po kWp.</p>
       <div class="site-b"${open ? "" : " hidden"}>
         <h4>Faktori ocjene</h4>
         <ul class="fx">${factorBars(s)}</ul>
         <h4>Činjenice o mjestu</h4>
         <ul class="ln2">${lines}</ul>
-        ${s.inProtected ? `<p class="warn"><span class="chip est">procjena</span> Centar šestougla leži u zaštićenom području iz OSM-a. Provjerite status prije bilo kakvog planiranja.</p>` : ""}
+        ${s.inProtected ? `<p class="warn"> Centar šestougla leži u zaštićenom području iz OSM-a. Provjerite status prije bilo kakvog planiranja.</p>` : ""}
         <p class="conf">${esc(ex.confidence)}</p>
         <button type="button" class="btn ghost" data-fly="${s.id}">Približi na karti</button>
       </div></article>`;
@@ -519,7 +519,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         ? `<h3 class="sub">Odabrano na karti</h3>${siteCard(toPicked(sc.cell, fs, cfg, data.protectedIds.has(selectedId)), null, true)}`
         : ev.failed.has(selectedId) ? `<h3 class="sub">Odabrano na karti</h3>${reasonsCard(selectedId)}` : "";
     }
-    el.innerHTML = `<div class="pn-h"><h3>${top.length === 3 ? "Najbolja tri mjesta" : "Najbolja mjesta"}, ${esc(scope)}</h3><span class="chip est">preliminarno</span></div>
+    el.innerHTML = `<div class="pn-h"><h3>${top.length === 3 ? "Najbolja tri mjesta" : "Najbolja mjesta"}, ${esc(scope)}</h3></div>
       <p class="note mono tmp">preliminarna ocjena: težine još nisu potvrdili stručnjaci</p>
       ${top.length ? top.map((s, i) => siteCard(s, i + 1, s.id === selectedId)).join("") : emptyHtml()}
       ${top.length && top.length < 3 ? `<p class="note">${ev.matching.length <= top.length ? "Samo toliko šestouglova ispunjava uslove." : `Ostali šestouglovi koji ispunjavaju uslove (${thou(ev.matching.length - top.length)}) leže odmah uz ova mjesta ili preblizu, pa ih ne računamo kao posebna.`}</p>` : ""}
@@ -582,16 +582,16 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     else if (p.state === "ok" && p.res) {
       const r = p.res;
       const cmp = p.yv !== null && isDefault
-        ? `<p class="pp-m">Naš model za istu tačku: <b class="mono">${thou(p.yv)}</b>, razlika ${p.yv - r.yearKwh > 0 ? "+" : ""}${dec(((p.yv - r.yearKwh) / r.yearKwh) * 100)} % <span class="chip est">procjena</span></p>`
+        ? `<p class="pp-m">Naš model za istu tačku: <b class="mono">${thou(p.yv)}</b>, razlika ${p.yv - r.yearKwh > 0 ? "+" : ""}${dec(((p.yv - r.yearKwh) / r.yearKwh) * 100)} %</p>`
         : `<p class="pp-m">Naš model računa samo panel nagnut 30° prema jugu uz gubitke ${defLoss} %, pa poređenje vrijedi samo za te postavke.</p>`;
       const opt = p.opt
         ? `<p class="pp-m">Najbolji položaj panela ovdje: nagib <b class="mono">${p.opt.angle}°</b>, ${Math.abs(p.opt.aspect) < 5 ? "prema jugu" : `${Math.abs(p.opt.aspect)}° od juga`}, <b class="mono">${thou(p.opt.yearKwh)}</b> kWh po kWp godišnje.</p>`
         : "";
-      body = `<p class="pp-big"><b class="mono">${thou(r.yearKwh)}</b> kWh po kWp godišnje <span class="chip est">procjena, PVGIS</span></p>
+      body = `<p class="pp-big"><b class="mono">${thou(r.yearKwh)}</b> kWh po kWp godišnje</p>
         <p class="pp-m">PVGIS ${esc(r.db)}, godine ${r.years}. Zračenje na ravan panela ${thou(r.irradiation)} kWh po m².</p>${cmp}${opt}<div class="pp-chart">${monthsMiniSvg(r.monthly)}</div>`;
     } else {
       const near = nearestPlace(p.lat, p.lon);
-      body = `<p class="pp-m">PVGIS se iz pregledača ne može pozvati, pa prikazujemo najbliže mjesto iz naših podataka: ${esc(near.place.name)}, oko ${dec(near.km, 0)} km (vazdušna udaljenost, ne po putu). <span class="chip est">procjena</span></p>
+      body = `<p class="pp-m">PVGIS se iz pregledača ne može pozvati, pa prikazujemo najbliže mjesto iz naših podataka: ${esc(near.place.name)}, oko ${dec(near.km, 0)} km (vazdušna udaljenost, ne po putu).</p>
         <p class="pp-big"><b class="mono">${thou(near.place.E_y)}</b> kWh po kWp godišnje, nagib 30° prema jugu</p><div class="pp-chart">${monthsMiniSvg(near.place.E_m)}</div>`;
     }
     return `<div class="pp-live"><h5>PVGIS uživo <i>EU JRC</i></h5>${params}${body}</div>`;
@@ -599,18 +599,18 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
 
   function probeHtml(p: Probe): string {
     const rows: string[] = [];
-    const row = (label: string, value: string, chip: "real" | "est") => rows.push(`<div><dt>${label}<i class="${chip}">${chip === "est" ? "procjena" : "stvarni podaci"}</i></dt><dd>${value}</dd></div>`);
+    const row = (label: string, value: string) => rows.push(`<div><dt>${label}</dt><dd>${value}</dd></div>`);
     if (yieldBytes === null) rows.push(`<div><dt>Naš prinos</dt><dd>još se učitava</dd></div>`);
     else if (p.yv === null) rows.push(`<div><dt>Naš prinos</dt><dd>van Crne Gore</dd></div>`);
-    else row("Naš prinos, kWh/kWp", `<b class="mono">${thou(p.yv)}</b>`, "est");
+    else row("Naš prinos, kWh/kWp", `<b class="mono">${thou(p.yv)}</b>`);
     const tr = p.tr;
     if (tr === "wait") rows.push(`<div><dt>Teren</dt><dd>učitavam, 3 MB</dd></div>`);
     else if (tr && p.gi >= 0 && tr.slope[p.gi] !== 255) {
-      row("Nagib", `<b class="mono">${dec(tr.slope[p.gi] / 2)}°</b>`, "real");
-      row("Visina", `<b class="mono">${thou(tr.elevation[p.gi] * 10)}</b> m`, "real");
-      row("Zemljište", WORLDCOVER[tr.cover[p.gi] * 10] ?? "nepoznato", "real");
+      row("Nagib", `<b class="mono">${dec(tr.slope[p.gi] / 2)}°</b>`);
+      row("Visina", `<b class="mono">${thou(tr.elevation[p.gi] * 10)}</b> m`);
+      row("Zemljište", WORLDCOVER[tr.cover[p.gi] * 10] ?? "nepoznato");
     }
-    row("Zaštićeno", pointInPolys(p.lon, p.lat, protPolys) ? "da, prema OSM-u" : "nije u sloju", "real");
+    row("Zaštićeno", pointInPolys(p.lon, p.lat, protPolys) ? "da, prema OSM-u" : "nije u sloju");
     let hexLine = "";
     const c = byId.get(p.cellId);
     if (c) {
@@ -624,7 +624,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       }
     }
     const wx = p.wx;
-    const wxLine = wx === "wait" ? "Vrijeme: učitavam." : wx === "fail" ? "Vrijeme trenutno nije dostupno." : `Sada: <b class="mono">${dec(wx.tempC, 0)} °C</b>, oblačnost ${Math.round(wx.cloudPct)} %, zračenje ${Math.round(wx.radiation)} W po m² <span class="chip real">stvarni podaci</span> <i>Open-Meteo</i>`;
+    const wxLine = wx === "wait" ? "Vrijeme: učitavam." : wx === "fail" ? "Vrijeme trenutno nije dostupno." : `Sada: <b class="mono">${dec(wx.tempC, 0)} °C</b>, oblačnost ${Math.round(wx.cloudPct)} %, zračenje ${Math.round(wx.radiation)} W po m²`;
     return `<div class="pp"><h4>Odabrana tačka <span class="mono">${dec(p.lat, 4)} N, ${dec(p.lon, 4)} E</span></h4><dl>${rows.join("")}</dl>
       ${liveHtml(p)}
       ${hexLine ? `<p class="pp-m">${hexLine}</p>` : ""}
@@ -710,7 +710,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       try {
         const found = await searchPlace(qEl.value, ctl.signal);
         qRes.innerHTML = found.length
-          ? found.map((f, i) => `<li><button type="button" data-q="${i}"><b>${esc(f.name)}</b><i>${esc(f.detail)}</i></button></li>`).join("") + `<li class="q-src">Photon, OpenStreetMap <span class="chip real">stvarni podaci</span></li>`
+          ? found.map((f, i) => `<li><button type="button" data-q="${i}"><b>${esc(f.name)}</b><i>${esc(f.detail)}</i></button></li>`).join("") + `<li class="q-src">Pretraga mjesta: Photon</li>`
           : `<li class="q-src">Nema rezultata u Crnoj Gori.</li>`;
         qRes.hidden = false;
         qRes.onclick = (e) => {
@@ -786,7 +786,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         ? `<p class="meta">PVGIS se iz pregledača ne može pozvati, pa je ovo najbliže mjesto iz naših podataka, ${esc(roof.per.near.name)}, oko ${dec(roof.per.near.km, 0)} km (vazdušna udaljenost, ne po putu), za nagib 30° prema jugu. Vaš nagib i smjer nisu uračunati.</p>`
         : `<p class="meta">PVGIS ${esc(roof.per.db ?? "")}, godine ${roof.per.years ?? ""}, gubici ${Math.round(cfg.model.system_loss * 100)} %.</p>`;
       el.innerHTML = `${head}<p class="nm"><b class="mono">${dec(roof.pt.lat, 3)} N, ${dec(roof.pt.lon, 3)} E</b></p>
-        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje <span class="chip est">${roof.per.near ? "procjena, najbliže mjesto" : "procjena, PVGIS (EU JRC)"}</span></p>
+        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje ${roof.per.near ? "(najbliže mjesto)" : ""}</p>
         <div class="pp-chart">${monthsMiniSvg(e.monthly, "kWh")}</div>${capped}${src}
         <p class="meta">${roof.per.near ? "Ovo je procjena modela, a ne brojilo." : "Ovo je satelitski model EU JRC-a, a ne brojilo."}</p>`;
     }
@@ -1070,6 +1070,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   const v = data.validation.validation_summary;
   const val = data.validation;
   renderPv();
+  $("kz-detail").append(kakoZnamo("solarni"));
+  $("kz-proof").append(kakoZnamo("solarni"));
   $("valnums").innerHTML = `<div><b class="mono">${dec(v.mae_kwh_pct)} %</b><span>prosječno odstupanje</span></div>
     <div><b class="mono">${dec(v.max_abs_err_kwh_pct)} %</b><span>najveće odstupanje</span></div>
     <div><b class="mono">${v.n}</b><span>poznatih mjesta</span></div>
@@ -1089,7 +1091,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     ["est", "procjena", "Snaga elektrane: 600 kWp po hektaru ravnog zemljišta, gruba pretpostavka."],
     ["real", "stvarni podaci", "Podloga karte: OpenFreeMap (OpenStreetMap) i satelitski mozaik Sentinel-2 cloudless, EOX. Učitava se s interneta, a naši slojevi rade i bez nje."],
   ]
-    .map(([c, l, t]) => `<li><span class="chip ${c}">${l}</span><span>${t}</span></li>`)
+    .map(([, , t]) => `<li><span>${t}</span></li>`)
     .join("");
   void showDataDate();
   const wl = cfg.site_score.weights;

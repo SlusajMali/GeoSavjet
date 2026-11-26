@@ -15,7 +15,6 @@ import { plural } from "./model";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const comma = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
-const chip = (t: string, cls = "real") => `<span class="chip sm ${cls}">${t}</span>`;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const okLonLat = (p: unknown): p is [number, number] => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -228,12 +227,12 @@ export class Official {
       head = `<p class="stat"><i class="bd" style="background:${clsColour(s.latest.cls)}"></i><b>${esc(clsName(s.latest.cls))}</b>, uzorkovano ${dmy(s.latest.date)}${s.ageDays !== null ? `, prije ${plural(s.ageDays, "dan", "dana", "dana")}` : ""}.</p>`;
       if (st?.ended) note = `Sezona ispitivanja ${st.year}. je završena${st.last ? ` (posljednje ispitivanje ${dmy(st.last.to)})` : ""}; sljedeća obično počinje krajem maja ili početkom juna. Ovo je posljednji rezultat.`;
       else if (s.ageDays !== null && s.ageDays > 20) note = `Sezona traje, a posljednji rezultat ovog kupališta je star ${plural(s.ageDays, "dan", "dana", "dana")}; noviji još nije u podacima koje prikazujemo.`;
-      else if (st?.nextEstimate) note = `Sljedeće ispitivanje se očekuje oko ${dmy(st.nextEstimate)} ${chip("procjena", "est")}.`;
+      else if (st?.nextEstimate) note = `Sljedeće ispitivanje se očekuje oko ${dmy(st.nextEstimate)}.`;
     }
     const seasons = s.seasons.map((y) => `<li><b>${y.year}.</b> ${y.cls !== null ? `ocjena za sezonu: ${esc(clsName(y.cls))}` : "ocjena za sezonu nije objavljena"}, ${plural(y.results.length, "ispitivanje", "ispitivanja", "ispitivanja")} <span class="strip-d" aria-hidden="true">${y.results.map((r) => `<i class="bd" style="background:${clsColour(r.cls)}" title="${dmy(r.date)}: ${clsName(r.cls)}"></i>`).join("")}</span></li>`).join("");
     const o = this.bathingOrigin;
     return `<header class="bh"><div><h2 class="bt">${esc(x.name || "Kupalište bez imena")}</h2><p class="bm mono">kupalište · ${esc(x.muni)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
-      <section class="ev ev-lab" aria-label="Ocjena kupališta"><h3 class="ev-h">Službena ocjena ${chip("stvarni podaci")}</h3>
+      <section class="ev ev-lab" aria-label="Ocjena kupališta"><h3 class="ev-h">Službena ocjena</h3>
       ${head}${note ? `<p class="season">${note}</p>` : ""}
       <p class="fixed">Ocjena važi za to kupalište i taj dan uzorkovanja. Ne tvrdimo ništa osim službene ocjene.</p>
       <div class="sea-now" id="sea-now"><p class="ev-wait">Učitavamo stanje mora...</p></div>
@@ -246,7 +245,7 @@ export class Official {
   gaugeCard(code: string, labHtml = ""): string {
     const st = this.links?.stations[code];
     return `<header class="bh"><div><h2 class="bt">${esc(st?.name ?? code)}</h2><p class="bm mono">vodomjerna stanica · ${esc(st?.water ?? "")}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
-      <section class="ev ev-live" aria-label="Vodostaj"><h3 class="ev-h">Vodostaj sada ${chip("operativni, nekontrolisani podaci ZHMS", "live")}</h3>
+      <section class="ev ev-live" aria-label="Vodostaj"><h3 class="ev-h">Vodostaj sada</h3>
       <ul class="hydro"><li class="hst" data-st="${esc(code)}"><span class="hv">Učitavamo...</span></li></ul>
       <p class="ev-src">Izvor: <a class="u" href="https://www.meteo.co.me/page.php?id=79" target="_blank" rel="noopener">ZHMS, automatske hidrološke stanice</a>, uz saglasnost ZHMS. ZHMS kaže: „Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti.“ Vodostaj je visina vode na vodomjeru u odnosu na njegovu nulu, nije dubina ni protok.</p></section>
       ${labHtml ? `<details class="more"><summary>Godišnja laboratorijska ocjena ZHMS, detalji</summary>${labHtml}</details>` : ""}`;
@@ -291,7 +290,7 @@ export class Official {
     // bacteria counts (ZHMS): numbers where the report has them, the same plain sentence everywhere else; after the beaches
     const bact = bacteriaHtml(sites, this.lab);
     if (bact) parts.splice(type === "sea" && links?.bathing ? 1 : 0, 0, bact);
-    return `<section class="ev ev-lab" aria-label="Laboratorija, ${esc(label)}"><h3 class="ev-h">Laboratorija ${chip("stvarni podaci")}</h3>${parts.join("")}</section>`;
+    return `<section class="ev ev-lab" aria-label="Laboratorija, ${esc(label)}"><h3 class="ev-h">Laboratorija</h3>${parts.join("")}</section>`;
   }
 
   private siteHtml(s: LabSite): string {
@@ -353,8 +352,8 @@ export class Official {
     const missing = beaches.length - Object.values(t).reduce((a, b) => a + b, 0);
     const season = st.ended
       ? `Sezona uzorkovanja mora ${y}. je završena${st.last ? ` (posljednje ispitivanje ${dmy(st.last.to)})` : ""}; sljedeća obično počinje krajem maja ili početkom juna. Prikazan je posljednji rezultat.`
-      : st.nextEstimate && st.nextEstimate < today ? `Sezona traje. Sljedeće ispitivanje je trebalo biti oko ${dmy(st.nextEstimate)} ${chip("procjena", "est")}, a njegov rezultat još nije u podacima koje prikazujemo.`
-      : st.nextEstimate ? `Sezona traje. Sljedeće ispitivanje se očekuje oko ${dmy(st.nextEstimate)} ${chip("procjena", "est")} (Morsko dobro uzorkuje otprilike svakih 15 dana).` : "";
+      : st.nextEstimate && st.nextEstimate < today ? `Sezona traje. Sljedeće ispitivanje je trebalo biti oko ${dmy(st.nextEstimate)}, a njegov rezultat još nije u podacima koje prikazujemo.`
+      : st.nextEstimate ? `Sezona traje. Sljedeće ispitivanje se očekuje oko ${dmy(st.nextEstimate)} (Morsko dobro uzorkuje otprilike svakih 15 dana).` : "";
     const origin = this.bathingOrigin;
     const rows = beaches
       .map((x) => ({ x, r: res[String(x.id)] }))
@@ -405,7 +404,7 @@ export class Official {
     const codes = links?.hydro ?? [];
     const parts: string[] = [];
     if (codes.length) {
-      parts.push(`<p class="sub-h">ZHMS hidrološke stanice ${chip("stvarni podaci, nekontrolisani", "live")}</p>`);
+      parts.push(`<p class="sub-h">ZHMS hidrološke stanice</p>`);
       parts.push(`<ul class="hydro">${codes.map((c) => `<li class="hst" data-st="${esc(c)}"><b>${esc(this.links!.stations[c]?.name ?? c)}</b><span class="hv">Učitavamo...</span></li>`).join("")}</ul>`);
       parts.push(`<p class="ev-src">Izvor: <a class="u" href="https://www.meteo.co.me/page.php?id=79" target="_blank" rel="noopener">ZHMS, automatske hidrološke stanice</a>, uz saglasnost ZHMS. ZHMS kaže: „Podaci koji se prikazuju na sajtu, u realnom vremenu, nijesu prošli kontrolu i mogu sadržati pogrešne vrijednosti.“ Vodostaj je visina vode na vodomjeru u odnosu na njegovu nulu, nije dubina vode. Stanica mjeri samo vodostaj i temperaturu, ne kvalitet vode.</p>`);
     }

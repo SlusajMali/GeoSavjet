@@ -16,6 +16,7 @@ import { CATEGORIES, exportText, loadObservations, mailtoHref, makeObservation, 
 import { bboxOf, FIRST_PAD, MNE_ARR, WaterMap, type BodyColour, type LayerKey } from "./map";
 import { METRIC_LABEL, METRIC_LONG, STANDING_COLOUR, STANDING_ORDER, STANDING_SHORT, fmt, monthLabel, monthLoc, monthsOf, plural, type Reading, type Standing } from "./model";
 import { annualHtml } from "./annual";
+import { kakoZnamo } from "../../ui/kakoznamo";
 import { BATH_COLOUR, Official, type QPoint } from "./official";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -32,16 +33,17 @@ const MODES: { id: Mode; label: string; ask: string; ph: string }[] = [
 const KINDS: { id: Kind; label: string }[] = [{ id: "all", label: "Sve" }, { id: "lake", label: "Jezera" }, { id: "river", label: "Rijeke" }, { id: "sea", label: "More" }];
 const TABS: { id: Tab; label: string }[] = [{ id: "stanje", label: "Stanje" }, { id: "spisak", label: "Spisak i mjesta" }, { id: "ne-vidi", label: "Šta satelit ne vidi" }, { id: "javi", label: "Javi opažanje" }];
 
-interface LayerDef { key: LayerKey; label: string; chip: "real" | "est"; chipText: string; note: string; on: boolean }
+const demoMark = `<span class="chip sm demo">demo</span>`;
+interface LayerDef { key: LayerKey; label: string; demo?: true; note: string; on: boolean }
 const LAYERS: LayerDef[] = [
-  { key: "monitored", label: "Praćene vode", chip: "est", chipText: "procjena, demo", note: "Sentinel-2, bez mjerenja na terenu, boja prati izabrani pokazatelj", on: false },
-  { key: "occurrence", label: "Koliko je dugo voda tu", chip: "real", chipText: "stvarni podaci", note: "JRC, Landsat 1984 do 2021, ne današnje stanje", on: false },
-  { key: "rivers", label: "Rijeke", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
-  { key: "streams", label: "Potoci", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, od većeg zuma", on: false },
-  { key: "bodies", label: "Jezera i bare", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
-  { key: "reservoirs", label: "Akumulacije", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: true },
-  { key: "wetlands", label: "Močvare", chip: "real", chipText: "stvarni podaci", note: "OpenStreetMap, nepotpuno", on: false },
-  { key: "hydro", label: "Protok velikih tokova", chip: "est", chipText: "procjena", note: "HydroRIVERS, modelirani prosjek", on: false },
+  { key: "monitored", label: "Praćene vode", demo: true, note: "Sentinel-2, bez mjerenja na terenu, boja prati izabrani pokazatelj", on: false },
+  { key: "occurrence", label: "Koliko je dugo voda tu", note: "JRC, Landsat 1984 do 2021, ne današnje stanje", on: false },
+  { key: "rivers", label: "Rijeke", note: "OpenStreetMap, nepotpuno", on: true },
+  { key: "streams", label: "Potoci", note: "OpenStreetMap, od većeg zuma", on: false },
+  { key: "bodies", label: "Jezera i bare", note: "OpenStreetMap, nepotpuno", on: true },
+  { key: "reservoirs", label: "Akumulacije", note: "OpenStreetMap, nepotpuno", on: true },
+  { key: "wetlands", label: "Močvare", note: "OpenStreetMap, nepotpuno", on: false },
+  { key: "hydro", label: "Protok velikih tokova", note: "HydroRIVERS, modelirani prosjek", on: false },
 ];
 
 interface State {
@@ -123,7 +125,9 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   $("#kinds").innerHTML = MODES.map((k) => `<button type="button" role="radio" class="seg-b" data-mode="${k.id}" aria-checked="${k.id === st.mode}">${k.label}</button>`).join("");
   $("#ask").textContent = MODES[0].ask;
   $("#sel-muni").innerHTML = `<option value="">Cijela Crna Gora</option>` + muniList.map(([s, n]) => `<option value="${s}">${esc(n)}</option>`).join("");
-  $("#layers").innerHTML = LAYERS.map((l) => `<li><label class="sw"><input type="checkbox" data-layer="${l.key}"${l.on ? " checked" : ""}><span class="box" aria-hidden="true"></span><span class="sw-t"><b>${l.label}</b><i>${l.note}</i></span><span class="chip sm ${l.chip}">${l.chipText}</span></label></li>`).join("");
+  $("#layers").innerHTML = LAYERS.map((l) => `<li><label class="sw"><input type="checkbox" data-layer="${l.key}"${l.on ? " checked" : ""}><span class="box" aria-hidden="true"></span><span class="sw-t"><b>${l.label}</b><i>${l.note}</i></span>${l.demo ? demoMark : ""}</label></li>`).join("");
+  $("#kz-voda").append(kakoZnamo("voda"));
+  $("#kz-annual").append(kakoZnamo("voda"));
   $("#legend-sw").innerHTML = STANDING_ORDER.map((s) => `<li><span class="lg-box" style="background:${STANDING_COLOUR[s]}"></span><span data-lg="${s}"></span></li>`).join("") + `<li><span class="lg-box none"></span><span>nema vrijednosti ili poređenja</span></li>`;
   const slider = $<HTMLInputElement>("#month");
   slider.max = String(months.length - 1);
@@ -246,7 +250,6 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   // ---------------------------------------------------------------- detail (panel B)
   let ctxToken = 0;
   const bodyMuniText = (b: Body) => b.m.map((s) => muniName.get(s) ?? s).join(", ");
-  const real = (t: string, cls = "real") => `<span class="chip sm ${cls}">${t}</span>`;
 
   const overviewHtml = () => {
     const tally = { gore: 0, dolje: 0, uobicajeno: 0, nema: 0 };
@@ -254,7 +257,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const nl = bodies.filter((b) => b.type === "lake").length, nr = bodies.filter((b) => b.type === "river").length, ns = bodies.filter((b) => b.type === "sea").length;
     return `<p class="news" id="news"${news && news.length ? "" : " hidden"}>${news && news.length ? esc(`Novo od vaše posljednje posjete: ${news.join("; ")}.`) : ""}</p>
       <p class="empty-t">Izaberite jezero, rijeku ili more na karti ili u spisku. Za svaku vodu prikazujemo odvojeno laboratorijske nalaze, podatke uživo i satelitsku procjenu, kad postoje. U <b>${monthLoc(st.month)}</b> od ${bodies.length} praćenih voda (${nl} jezera, ${nr} tokova, ${ns} dijelova mora) ${tally.uobicajeno} je u uobičajenom rasponu za ovo doba godine, ${tally.gore} je više nego obično, ${tally.dolje} manje nego obično, a ${tally.nema} nema vrijednost za ovaj mjesec ili poređenje.${bodies.some((b) => b.pending) ? ` Za ${bodies.filter((b) => b.pending).length} voda satelitska serija još nije obrađena.` : ""}</p>
-      <p class="disc">${esc(METRIC_NOTE[st.metric])} ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</p>`;
+      <p class="disc">${esc(METRIC_NOTE[st.metric])} ${demoMark}</p>`;
   };
 
   const osmRiverHtml = (name: string) => {
@@ -262,7 +265,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (!r) return overviewHtml();
     return `<header class="bh"><div><h2 class="bt">${esc(name)}</h2><p class="bm mono">${r.t === "r" ? "rijeka" : "potok"} · ${comma(r.km)} km u OpenStreetMap-u · ${esc(r.m.map((s) => muniName.get(s) ?? s).join(", "))}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       <p class="stat">Za ovaj tok nema satelitskog pokazatelja.</p>
-      <p class="empty-t">Tačka satelitskog snimka je 10 m, a ovaj tok je prema našim provjerama preuzak da bi se voda odvojila od obale i sjenke. Prikazan je samo njegov tok iz OpenStreetMap-a ${real("stvarni podaci")}, koji je volonterski i može imati rupe.</p>
+      <p class="empty-t">Tačka satelitskog snimka je 10 m, a ovaj tok je prema našim provjerama preuzak da bi se voda odvojila od obale i sjenke. Prikazan je samo njegov tok iz OpenStreetMap-a, koji je volonterski i može imati rupe.</p>
       <div class="ctx" id="ctx"><p>Učitavamo padavine...</p></div>`;
   };
 
@@ -270,7 +273,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   const pendingHtml = (b: Body) => `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       ${labDetails(b)}
       ${official.liveBlock(b.id, b.type)}
-      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</h3>
+      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${demoMark}</h3>
       <p class="stat">Za ovu vodu još nema satelitske serije.</p>
       <p class="empty-t">Mjesečne vrijednosti za nju još nisu obrađene, pa ne prikazujemo ni grafikon ni poređenje s ranijim godinama. Nijedan broj nije izmišljen da bi se popunila praznina.</p>
       <div class="ctx" id="ctx"><p>Učitavamo kontekst (padavine)...</p></div></section>`;
@@ -285,7 +288,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     return `<header class="bh"><div><h2 class="bt">${esc(b.label)}</h2><p class="bm mono">${esc(typeWord(b))} · ${esc(bodyMuniText(b) || b.region)} · ${size}</p></div><button type="button" class="mini" data-act="close">Zatvori</button></header>
       ${labDetails(b)}
       ${official.liveBlock(b.id, b.type)}
-      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${real("procjena sa satelita, bez mjerenja na terenu, demo", "est")}</h3>
+      <section class="ev ev-sat" aria-label="Satelit"><h3 class="ev-h">Satelit ${demoMark}</h3>
       <p class="stat">${esc(statusHeadline(type === "sea" ? "ovo more" : type === "river" ? "ovu rijeku" : "ovo jezero", st.metric, s))}</p>
       ${runText(s) ? `<p class="run">${esc(runText(s)!)}</p>` : ""}
       <div class="chart" id="chart"></div>
@@ -361,8 +364,8 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
   let pts = new Map<string, QPoint>();
   const clsLabel = (c: number) => BATHING_CLASS[c] ?? "nepoznata ocjena";
   const askHtml = () => st.mode === "kup"
-    ? `<p class="empty-t"><b>${MODES[0].ask}</b> Izaberite kupalište na karti ili ukucajte njegovo ime. Pokazujemo samo službenu ocjenu JP Morsko dobro i datum uzorkovanja ${real("stvarni podaci")}.</p><div id="ask-sum"><p class="ev-wait">Učitavamo...</p></div><div id="ask-list"></div>`
-    : `<p class="empty-t"><b>${MODES[1].ask}</b> Izaberite stanicu na karti ili u spisku. Pokazujemo zadnje očitanje ZHMS-a i njegovo vrijeme ${real("operativni, nekontrolisani podaci ZHMS", "live")}.</p><div id="ask-list"></div>`;
+    ? `<p class="empty-t"><b>${MODES[0].ask}</b> Izaberite kupalište na karti ili ukucajte njegovo ime. Pokazujemo samo službenu ocjenu JP Morsko dobro i datum uzorkovanja.</p><div id="ask-sum"><p class="ev-wait">Učitavamo...</p></div><div id="ask-list"></div>`
+    : `<p class="empty-t"><b>${MODES[1].ask}</b> Izaberite stanicu na karti ili u spisku. Pokazujemo zadnje očitanje ZHMS-a i njegovo vrijeme.</p><div id="ask-list"></div>`;
   const fillAsk = async (host: HTMLElement) => {
     const q = st.q.trim().toLowerCase();
     const list = host.querySelector<HTMLElement>("#ask-list")!;
@@ -401,7 +404,7 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const el = host.querySelector<HTMLElement>("#sea-now");
     if (!el || st.kup !== id) return;
     el.innerHTML = r.ok
-      ? `<h4>More danas ${real("procjena (model)", "est")}</h4><p class="stat">${r.data.sst !== null ? `Temperatura mora <b>${comma(r.data.sst)} °C</b>` : "Temperatura mora nema podatka"}${r.data.wave !== null ? `, visina talasa <b>${comma(r.data.wave)} m</b>` : ""}${r.data.waveDayMax !== null && r.data.wave !== null && r.data.waveDayMax > r.data.wave ? ` (danas do ${comma(r.data.waveDayMax)} m)` : ""}.</p><p class="src">Izvor: Open-Meteo Marine (CC BY 4.0), model s mrežom od oko 5 km za sat ${r.data.at.slice(11, 16)}. Ovo nije mjerenje na plaži.</p>`
+      ? `<h4>More danas</h4><p class="stat">${r.data.sst !== null ? `Temperatura mora <b>${comma(r.data.sst)} °C</b>` : "Temperatura mora nema podatka"}${r.data.wave !== null ? `, visina talasa <b>${comma(r.data.wave)} m</b>` : ""}${r.data.waveDayMax !== null && r.data.wave !== null && r.data.waveDayMax > r.data.wave ? ` (danas do ${comma(r.data.waveDayMax)} m)` : ""}.</p><p class="src">Izvor: Open-Meteo Marine (CC BY 4.0), model s mrežom od oko 5 km za sat ${r.data.at.slice(11, 16)}. Ovo nije mjerenje na plaži.</p>`
       : `<h4>More danas</h4><p class="note">Temperatura mora i talasi trenutno nisu dostupni (${esc(r.why)}).</p>`;
   };
   const nearMsg = (t: string) => { $("#near-msg").textContent = t; };
@@ -509,13 +512,13 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     if (sea && token === ctxToken) {
       const el = document.getElementById("live-sea");
       if (el) el.innerHTML = sea.ok
-        ? `<p class="sub-h">Open-Meteo Marine ${real("procjena (model)", "est")}</p><p>Temperatura površine mora ${sea.data.sst !== null ? `<b>${comma(sea.data.sst)} °C</b>` : "nema podatka"} (prosjek zadnjih 7 dana)${sea.data.waveMax !== null ? `, najveći talas <b>${comma(sea.data.waveMax)} m</b>` : ""}.<span class="src">Izvor: Open-Meteo Marine (CC BY 4.0), najbliža tačka u modelu (mreža oko 5 km), ${dmy(sea.data.from)} do ${dmy(sea.data.to)} Ovo je model, nije mjerenje na plaži.</span></p>`
+        ? `<p class="sub-h">Open-Meteo Marine</p><p>Temperatura površine mora ${sea.data.sst !== null ? `<b>${comma(sea.data.sst)} °C</b>` : "nema podatka"} (prosjek zadnjih 7 dana)${sea.data.waveMax !== null ? `, najveći talas <b>${comma(sea.data.waveMax)} m</b>` : ""}.<span class="src">Izvor: Open-Meteo Marine (CC BY 4.0), najbliža tačka u modelu (mreža oko 5 km), ${dmy(sea.data.from)} do ${dmy(sea.data.to)} Ovo je model, nije mjerenje na plaži.</span></p>`
         : `<p>Temperatura mora (Open-Meteo, model): trenutno nije dostupno (${esc(sea.why)}).</p>`;
     }
     parts.push(rain.ok
-      ? `<p>Padavine u zadnjih ${rain.data.days} dana: <b>${comma(rain.data.mm)} mm</b>. ${real("uživo, model", "live")}<span class="src">Izvor: Open-Meteo, ${dmy(rain.data.from)} do ${dmy(rain.data.to)}</span></p>`
+      ? `<p>Padavine u zadnjih ${rain.data.days} dana: <b>${comma(rain.data.mm)} mm</b>.<span class="src">Izvor: Open-Meteo, ${dmy(rain.data.from)} do ${dmy(rain.data.to)}</span></p>`
       : calm("Padavine zadnjih dana", rain.why));
-    if (rainM.ok) parts.push(`<p>Padavine u ${monthLoc(month)}: <b>${comma(rainM.data.mm, 0)} mm</b>. Jaka kiša može biti jedan od razloga više mutnoće, ali satelit to ne razdvaja od drugih uzroka. ${real("model", "est")}<span class="src">Izvor: Open-Meteo Archive.</span></p>`);
+    if (rainM.ok) parts.push(`<p>Padavine u ${monthLoc(month)}: <b>${comma(rainM.data.mm, 0)} mm</b>. Jaka kiša može biti jedan od razloga više mutnoće, ali satelit to ne razdvaja od drugih uzroka.<span class="src">Izvor: Open-Meteo Archive.</span></p>`);
     else parts.push(calm(`Padavine u ${monthLoc(month)}`, rainM.why));
     put(parts.join(""));
   }

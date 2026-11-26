@@ -4,6 +4,7 @@ import { SPOT_RADII, type SpotRadius, type SpotResult } from "../../analysis/spo
 import { presenceWho, type PlaceExplanation } from "../../explain/location";
 import { BAND_TEXT, LAYER_LABEL, SPOT, competitorsText, nearText, numText, valueText } from "../../explain/location-tool";
 import { bandOf } from "../../analysis/location";
+import { kakoZnamo } from "../../ui/kakoznamo";
 
 export type Label = "stvarni podaci" | "procjena" | "demo";
 
@@ -56,14 +57,15 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: stri
   if (text !== undefined) e.textContent = text;
   return e;
 }
-export const chip = (label: Label): HTMLSpanElement => el("span", `chip ${label === "stvarni podaci" ? "real" : label === "procjena" ? "est" : "demo"}`, label);
+/** Only the "demo" marker is shown; the other two labels are covered by the panel's "Kako znamo" sheet. */
+export const chip = (label: Label): HTMLSpanElement | null => (label === "demo" ? el("span", "chip demo", label) : null);
 
 function row(label: string, value: string, note: string, tag: Label): HTMLElement {
   const r = el("div", "pl-fact");
   const head = el("div", "pl-fh");
   head.append(el("span", "pl-fl", label), el("b", "pl-fv", value));
   const foot = el("div", "pl-ff");
-  foot.append(el("span", "mono dim", note), chip(tag));
+  foot.append(el("span", "mono dim", note), chip(tag) ?? "");
   r.append(head, foot);
   return r;
 }
@@ -156,7 +158,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     const big = el("div", "pl-big");
     big.append(el("b", "", String(r.score)), el("small", "", "rang"));
     const side = el("div", "pl-sside");
-    side.append(el("span", "", v.type.model === "presence" ? `Sličnost s mjestima gdje ${presenceWho(v.type)} već rade` : valueText(v.type, r.perPlace)), chip(v.status));
+    side.append(el("span", "", v.type.model === "presence" ? `Sličnost s mjestima gdje ${presenceWho(v.type)} već rade` : valueText(v.type, r.perPlace)), chip(v.status) ?? "");
     side.append(el("span", "dim", `Šestougao je ${BAND_TEXT[bandOf(r.score)]}.`));
     sc.append(big, side);
   }
@@ -176,7 +178,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     const line = (l: PlaceExplanation["lines"][number]) => {
       const f = el("div", "pl-fact pl-line");
       const foot = el("div", "pl-ff");
-      foot.append(chip(l.label));
+      foot.append(chip(l.label) ?? "");
       f.append(el("span", "", l.text), foot);
       return f;
     };
@@ -224,6 +226,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     d.append(ul);
     box.append(d);
   }
+  box.append(kakoZnamo("poslovna"));
   const actions = el("div", "pl-acts");
   const zoom = el("button", "btn ghost", "Približi na mapi");
   zoom.type = "button";
