@@ -14,11 +14,14 @@ textarea.mpd-in{resize:vertical;min-height:96px;line-height:1.4}
 .mpd-unit{width:auto;min-width:64px;border-left:0;border-radius:0 6px 6px 0}
 .mpd-amt .mpd-in:first-child{border-radius:6px 0 0 6px}
 .mpd-tabs{display:flex;flex-wrap:wrap;gap:4px 18px}
-.mpd-tab{padding:6px 0 8px;font-size:16px;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s ease-out}
+.mpd-tab{padding:6px 0 8px;font-size:16px;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s ease-out,border-color .15s ease-out}
+.mpd-tab:focus-visible,.mpd-row-acts .mp-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .mpd-tab[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--melon)}
 @media (hover:hover){.mpd-tab:hover{color:var(--ink)}}
 .mpd-acts{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
 .mpd .btn{clip-path:none;border-radius:6px;padding:14px 22px;white-space:nowrap}
+.mpd .btn{transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .15s ease-out}
+.mpd .btn:not(:disabled):active{transform:scale(.97)}
 .mpd .btn:disabled{opacity:.5;cursor:default}
 .mpd-msg{min-height:1.4em;font-size:15px;color:var(--ink)}
 .mpd-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
@@ -79,3 +82,4 @@ textarea.mpd-in{resize:vertical;min-height:96px;line-height:1.4}
   .mpr-row .mpr-a{grid-column:2}
   .mpd-tab,.mpr-diary .mp-link,.mpd-row-acts .mp-link{display:inline-flex;align-items:center;min-height:44px}
 }
+@media (prefers-reduced-motion:reduce){.mpd .btn,.mpd-tab{transition:none}.mpd .btn:active{transform:none}}

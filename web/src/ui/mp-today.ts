@@ -7,7 +7,6 @@ import { itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../expl
 import type { StepContext } from "./mojaparcela";
 import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
-import { kakoZnamo } from "./kakoznamo";
 import { mountParcelEditor, showOutline } from "./parcel-draw";
 import { diaryPanel, reportPanel } from "./mp-report";
 import { captionText, legendEl, setZoneLayer, zoneView, type StatusState } from "./mp-zones";
@@ -204,7 +203,6 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
     h("h3", { class: "mp-h", text: "Stanje i zalivanje" }),
     h("ul", { class: "mp-items" }, ...items));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
-  panel.append(kakoZnamo("mp-danas"));
 
   host.removeAttribute("aria-busy");
   host.replaceChildren(reportPanel(ctx), st.mapPanel, panel, diaryPanel(ctx));
