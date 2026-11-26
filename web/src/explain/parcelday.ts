@@ -93,11 +93,10 @@ export function todayItems(d: ParcelDay): DayItem[] {
     if (alert !== top) items.push(warningItem(alert, d));
   } else {
     const night = ensembleNight(d);
-    const title = "Mraz i vrućina";
     items.push(
       night
-        ? { kind: "frostheat", tag: nightLevel(night), tone: nightTone(night), title, body: `${cap(frostNightLine(night) as string)}.` }
-        : { kind: "frostheat", tag: "NEMA", tone: "plain", title, body: `Ni mraza pri tlu ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
+        ? { kind: "frostheat", tag: nightLevel(night), tone: nightTone(night), title: "Mraz", body: `${cap(frostNightLine(night) as string)}.` }
+        : { kind: "frostheat", tag: "NEMA", tone: "plain", title: "Bez mraza i vrućine", body: `Ni mraza pri tlu ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
     );
   }
   return items.slice(0, 3);
@@ -175,7 +174,7 @@ function weekLine(w: ParcelWarning, d: ParcelDay): WeekLine | null {
     w.kind === "plamenjaca" ? `Plamenjača, ${when}: oko ${n0(rainOf(d.days7.find((x) => x.date === dates[0])))} mm kiše, uslovi za prvu zarazu.`
     : w.kind === "pepelnica" ? (w.index === undefined ? null : `Pepelnica: indeks ${w.index} od 100.`)
     : w.kind === "krastavost" ? (w.wetHours === undefined ? null : `Krastavost, ${when}: lišće vlažno oko ${hours} ${plural(hours, "sat", "sata", "sati")}.`)
-    : w.kind === "frost" ? `Mraz pri tlu, ${when}${upTo(w.extremeC)}.`
+    : w.kind === "frost" ? `Mraz, ${when}${w.extremeC === undefined ? "" : `: do ${n0(w.extremeC)} °C (zrak na 2 m, model)`}.`
     : `Vrućina, ${when}${upTo(w.extremeC)}.`;
   return text === null ? null : { tag: w.level.toUpperCase(), tone: tone(w), text };
 }
