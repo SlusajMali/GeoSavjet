@@ -1,0 +1,217 @@
+// Moja parcela: the 20 m zone map on the Danas map and the Sezona step (green series, zone text, error states).
+// Maths lives in analysis/cropstatus, text in explain/cropstatus; this file picks the state and draws it.
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { againstLastYear, fullCells, seriesYears, STATUS_PARAMS, zoneSides, type Compass } from "../analysis/cropstatus";
+import { polygonAreaHa } from "../analysis/polygon";
+import { DROUGHT_LINE, lastSceneLine, seasonHeadline, SEASON_NONE, SEASON_TITLE, SERIES_LEGEND, tooSmallState, ZONE_LABEL, ZONE_PANEL_TITLE, ZONE_STATES, ZONE_TITLE, zoneBody, zoneCaption, zoneHeadline } from "../explain/cropstatus";
+import type { LatestScene, ParcelStatus } from "../map/cropstatus-feed";
+import { h } from "./dom";
+import { kakoZnamo } from "./kakoznamo";
+import "./mp-zones.css";
+
+type Ring = [number, number][];
+
+/** weaker amber, average sand, stronger teal-green; lightness differs per step, so it also reads in grey (approved screen wave2-zones-v2). */
+export const ZONE_RAMP = ["#E08A2B", "#EADFBC", "#12C9A0"] as const;
+export const ZONE_LEGEND = [ZONE_LABEL[1], ZONE_LABEL[2], ZONE_LABEL[3]] as const;
+
+export type ZoneState = "zones" | "uniform" | "tooSmall" | "noScene" | "point";
+/** What the status loader is doing for the open parcel. */
+export type StatusState = { kind: "loading" } | { kind: "error"; code: "search" | "all-failed" } | { kind: "ok"; status: ParcelStatus };
+
+/** The newest clear scene decides: no outline reads one pixel (point), a scene without enough clear pixels or zones is noScene. */
+export function zoneState(s: ParcelStatus, hasPolygon = true): ZoneState {
+  if (!hasPolygon) return "point";
+  const z = s.latest?.zones.ndvi;
+  if (!z) return "noScene";
+  return z.tooSmall ? "tooSmall" : z.uniform ? "uniform" : "zones";
+}
+
+export interface ZoneView { state: ZoneState; scene: LatestScene | null; cls: Uint8Array | null; weak: Compass | null; strong: Compass | null }
+
+/** zoneState plus the squares that really lie inside the outline; fewer than 12 of those is "tooSmall", only average ones is "uniform". */
+export function zoneView(s: ParcelStatus, polygon: Ring | undefined): ZoneView {
+  const scene = s.latest;
+  const state = zoneState(s, !!polygon);
+  const none = (st: ZoneState): ZoneView => ({ state: st, scene, cls: null, weak: null, strong: null });
+  const z = scene?.zones.ndvi;
+  if (state !== "zones" || !scene || !z || !polygon) return none(state);
+  const cls = fullCells(z.cls, scene.width, scene.height, scene.bbox, polygon);
+  const drawn = cls.reduce((n, c) => n + (c ? 1 : 0), 0);
+  if (drawn < STATUS_PARAMS.MIN_ZONE_PIXELS) return none("tooSmall");
+  const sides = zoneSides(cls, scene.width, scene.height);
+  if (sides.nWeak + sides.nStrong === 0) return none("uniform");
+  return { state, scene, cls, weak: sides.weak, strong: sides.strong };
+}
+
+/** Title and body of the state shown instead of the map, null while zones are drawn. */
+export function stateText(st: StatusState, view: ZoneView | null, polygon: Ring | undefined): { title: string; body: string } | null {
+  if (st.kind === "loading") return ZONE_STATES.loading;
+  if (st.kind === "error") return st.code === "search" ? ZONE_STATES.search : ZONE_STATES.allFailed;
+  if (!view || view.state === "zones") return null;
+  if (view.state === "tooSmall") return tooSmallState(polygon ? polygonAreaHa(polygon) : 0);
+  return ZONE_STATES[view.state];
+}
+
+// ---- map layer: one rounded square per 20 m cell on a canvas, laid over the outline as an image source
+const CELL = 20, GAP = 2.4, RADIUS = 4;
+function cellsImage(cls: Uint8Array, w: number, hgt: number): string {
+  const cv = document.createElement("canvas");
+  cv.width = w * CELL; cv.height = hgt * CELL;
+  const g = cv.getContext("2d")!;
+  for (let r = 0; r < hgt; r++) for (let c = 0; c < w; c++) {
+    const k = cls[r * w + c];
+    if (!k) continue;
+    g.fillStyle = ZONE_RAMP[k - 1];
+    g.beginPath();
+    g.roundRect(c * CELL + GAP / 2, r * CELL + GAP / 2, CELL - GAP, CELL - GAP, RADIUS);
+    g.fill();
+  }
+  return cv.toDataURL("image/png");
+}
+
+const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("load", fn));
+
+/** Draws or clears the zone layer on a parcel map; the point pin and the blue outline fill give way while squares are shown. */
+export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneView | null): void {
+  frame.classList.toggle("mpz-on", view?.state === "zones");
+  ready(map, () => {
+    if (map.getLayer("mp-zones")) map.removeLayer("mp-zones");
+    if (map.getSource("mp-zones")) map.removeSource("mp-zones");
+    const fill = map.getLayer("mp-outline-fill") ? "mp-outline-fill" : null;
+    if (fill) map.setLayoutProperty(fill, "visibility", view?.state === "zones" ? "none" : "visible");
+    if (view?.state !== "zones" || !view.scene || !view.cls) return;
+    const [w, s, e, n] = view.scene.bbox;
+    map.addSource("mp-zones", { type: "image", url: cellsImage(view.cls, view.scene.width, view.scene.height), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 1 } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
+  });
+}
+
+export function legendEl(): HTMLElement {
+  return h("div", { class: "mpz-legend", attrs: { hidden: "" } },
+    h("p", { class: "mpz-legend-h", text: ZONE_TITLE }),
+    ...ZONE_LEGEND.map((t, i) => h("p", { class: "mpz-key" }, h("span", { class: "mpz-sw", attrs: { style: `background:${ZONE_RAMP[i]}` } }), t)));
+}
+
+/** Danas map caption: the zone sentence, or the one-line reason there is no zone map. */
+export function captionText(st: StatusState, view: ZoneView | null, polygon: Ring | undefined): string {
+  const t = stateText(st, view, polygon);
+  if (t) return t.body;
+  return view?.scene ? zoneCaption(view.scene.date, view.weak, view.strong) : "";
+}
+
+// ---- GEO state card
+const geoImg = () => `${import.meta.env.BASE_URL}img/geo-sat.svg`;
+const NS = "http://www.w3.org/2000/svg";
+const arcs = () => {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "mpz-arcs"); s.setAttribute("aria-hidden", "true");
+  for (const r of [5, 9, 13]) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", `M ${12 - r} 12 A ${r} ${r} 0 0 1 12 ${12 - r}`);
+    p.setAttribute("class", "mpz-arc");
+    s.append(p);
+  }
+  return s;
+};
+export function geoCard(kind: "load" | "dim" | "info", title: string, body: string, ...actions: HTMLElement[]): HTMLElement {
+  const img = h("img", { class: "mpz-geo-img", attrs: { src: geoImg(), alt: "", width: "72", height: "49" } });
+  return h("div", { class: `mpz-geo ${kind}`, attrs: kind === "load" ? { "aria-busy": "true" } : {} },
+    h("div", { class: "mpz-geo-fig" }, img, ...(kind === "load" ? [arcs()] : [])),
+    h("div", { class: "mpz-geo-txt" }, h("h4", { text: title }), h("p", { text: body }), ...actions));
+}
+
+// ---- Sezona
+export interface SezonaActions { retry(): void; draw(): void }
+
+const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
+const PAD = { l: 36, r: 40, t: 14, b: 28 };
+
+function el(tag: string, attrs: Record<string, string | number>, ...kids: (SVGElement | string)[]): SVGElement {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  n.append(...kids);
+  return n;
+}
+
+/** Line chart of the parcel NDVI median: last 12 months solid, the year before dashed on the same calendar. Gaps over 60 days break the line. */
+export function seriesChart(status: ParcelStatus, today: Date, label: string, SVG_W = 560): SVGElement {
+  const SVG_H = SVG_W < 400 ? 230 : 260; // a narrow chart keeps its text at real size instead of shrinking with the viewBox
+  const { now, before } = seriesYears(status.series, today);
+  const all = [...now, ...before].map((p) => p.v);
+  const top = Math.max(0.8, Math.ceil(Math.max(...all, 0) * 5) / 5), iw = SVG_W - PAD.l - PAD.r, ih = SVG_H - PAD.t - PAD.b;
+  const X = (age: number) => PAD.l + ((365 - age) / 365) * iw, Y = (v: number) => PAD.t + (1 - v / top) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, class: "mpz-chart", role: "img", "aria-label": label });
+  for (let v = 0; v <= top + 1e-9; v += 0.2) {
+    svg.append(el("line", { x1: PAD.l, x2: SVG_W - PAD.r, y1: Y(v), y2: Y(v), class: "mpz-grid" }), el("text", { x: PAD.l - 8, y: Y(v) + 4, class: "mpz-tick", "text-anchor": "end" }, v.toFixed(1).replace(".", ",")));
+  }
+  for (let i = 0; i < 12; i += 2) { // a label at the first of every second month of the window
+    const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11 + i, 1));
+    const age = (today.getTime() - d.getTime()) / 86_400_000;
+    if (age >= 0 && age <= 365) svg.append(el("text", { x: X(age), y: SVG_H - 6, class: "mpz-tick", "text-anchor": "middle" }, MONTHS[d.getUTCMonth()]));
+  }
+  const path = (pts: { x: number; v: number }[], cls: string) => {
+    const s = [...pts].sort((a, b) => b.x - a.x); // oldest first
+    let d = "";
+    s.forEach((p, i) => { d += `${i && s[i - 1].x - p.x <= 60 ? "L" : "M"}${X(p.x).toFixed(1)} ${Y(p.v).toFixed(1)} `; });
+    if (d) svg.append(el("path", { d, class: cls }));
+  };
+  path(before, "mpz-line before");
+  path(now, "mpz-line now");
+  for (const p of now) svg.append(el("circle", { cx: X(p.x), cy: Y(p.v), r: 3, class: "mpz-dot" }));
+  const last = [...now].sort((a, b) => a.x - b.x)[0];
+  if (last) svg.append(el("text", { x: X(last.x) + 6, y: Y(last.v) - 10, class: "mpz-last", "text-anchor": "end" }, last.v.toFixed(2).replace(".", ",")));
+  return svg;
+}
+
+/** Fills #mp-sezona: series panel on the left, zone text or the state card on the right. */
+export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring | undefined, today: string, act: SezonaActions): void {
+  const heading = h("h3", { class: "mp-h", attrs: { id: "h-mp-sezona" }, text: SEASON_TITLE });
+  const view = st.kind === "ok" ? zoneView(st.status, polygon) : null;
+  const retry = () => h("button", { class: "btn ghost", attrs: { type: "button" }, text: "Pokušaj ponovo" });
+
+  // left: the green series
+  const left = h("div", { class: "mp-glass mp-panel mp-season" }, heading);
+  if (st.kind === "loading") left.append(geoCard("load", ZONE_STATES.loading.title, ZONE_STATES.loading.body));
+  else if (st.kind === "error") {
+    const b = retry(); b.addEventListener("click", act.retry);
+    const t = st.code === "search" ? ZONE_STATES.search : ZONE_STATES.allFailed;
+    left.append(geoCard("dim", t.title, t.body, b));
+  } else {
+    const cmp = againstLastYear(st.status.series);
+    const lastDate = st.status.series[st.status.series.length - 1]?.date ?? null;
+    if (!cmp || !lastDate) left.append(h("p", { class: "mp-verdict", text: SEASON_NONE }));
+    else {
+      const head = seasonHeadline(cmp);
+      left.append(
+        h("p", { class: "mp-verdict", text: head }),
+        h("p", { class: "mp-fine", text: lastSceneLine(lastDate, today) }),
+        seriesChart(st.status, new Date(`${today}T12:00:00Z`), head, window.innerWidth <= 700 ? 320 : 560),
+        h("p", { class: "mpz-keyrow" },
+          h("span", { class: "mpz-k now", text: SERIES_LEGEND.now }), h("span", { class: "mpz-k before", text: SERIES_LEGEND.before })),
+      );
+      if (st.status.drought) left.append(h("p", { class: "mp-fine", text: DROUGHT_LINE }));
+    }
+  }
+  left.append(kakoZnamo("mp-sezona"));
+
+  // right: zone text, or why there is none
+  const right = h("div", { class: "mp-glass mp-panel mp-zonetext" }, h("h4", { class: "mp-radar-h", text: ZONE_PANEL_TITLE }));
+  const t = stateText(st, view, polygon);
+  if (st.kind === "loading") right.append(geoCard("load", t!.title, t!.body));
+  else if (st.kind === "error") right.append(geoCard("dim", t!.title, t!.body));
+  else if (t) {
+    const acts: HTMLElement[] = [];
+    if (view && (view.state === "point" || view.state === "tooSmall")) {
+      const b = h("button", { class: "btn ghost", attrs: { type: "button" }, text: polygon ? "Uredi granice" : "Označi granice" });
+      b.addEventListener("click", act.draw);
+      acts.push(b);
+    }
+    right.append(geoCard(view?.state === "noScene" ? "dim" : "info", t.title, t.body, ...acts));
+  } else if (view?.scene) {
+    right.append(h("p", { class: "mp-verdict", text: zoneHeadline(view.weak, view.strong) }), h("p", { class: "mp-it-body", text: zoneBody(view.weak) }));
+  }
+
+  host.removeAttribute("aria-busy");
+  host.replaceChildren(left, right);
+}

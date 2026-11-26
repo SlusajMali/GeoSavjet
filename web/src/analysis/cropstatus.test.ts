@@ -100,3 +100,30 @@ describe("pointInPolygon", () => {
     expect(pointInPolygon(19.05, 41.9, sq)).toBe(false);
   });
 });
+
+import { fullCells, seriesYears, zoneSides } from "./cropstatus";
+
+describe("zone display helpers", () => {
+  // 4 x 4 grid over the unit square, outline is a diamond so corner cells reach outside
+  const poly: [number, number][] = [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]];
+  it("fullCells drops every cell whose square leaves the outline", () => {
+    const out = fullCells(new Uint8Array(16).fill(2), 4, 4, [0, 0, 1, 1], poly);
+    expect([out[0], out[3], out[12], out[15]]).toEqual([0, 0, 0, 0]); // corner squares lie outside the diamond
+    const sq: [number, number][] = [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]];
+    const o2 = fullCells(new Uint8Array(16).fill(2), 4, 4, [0, 0, 1, 1], sq);
+    expect(Array.from(o2)).toEqual([0, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 0]);
+  });
+  it("zoneSides: weak on the east, strong on the west, none when mixed or tiny", () => {
+    const w = 6, h = 4, cls = new Uint8Array(w * h).fill(2);
+    for (let r = 0; r < h; r++) { cls[r * w + 5] = 1; cls[r * w + 4] = 1; cls[r * w] = 3; cls[r * w + 1] = 3; }
+    expect(zoneSides(cls, w, h)).toMatchObject({ weak: "e", strong: "w", nWeak: 8, nStrong: 8 });
+    const scattered = new Uint8Array(w * h).fill(2); for (const i of [0, 5, 18, 23]) scattered[i] = 1; // four corners: centroid is the centre
+    expect(zoneSides(scattered, w, h).weak).toBeNull();
+  });
+  it("seriesYears splits the last 12 months and the year before", () => {
+    const today = new Date("2026-11-26T00:00:00Z");
+    const r = seriesYears([{ date: "2026-11-16", ndvi: 0.5 }, { date: "2025-11-16", ndvi: 0.4 }, { date: "2024-01-01", ndvi: 0.3 }, { date: "2026-10-01", ndvi: null }], today);
+    expect(r.now).toEqual([{ x: 10, v: 0.5 }]);
+    expect(r.before).toEqual([{ x: 10, v: 0.4 }]);
+  });
+});
