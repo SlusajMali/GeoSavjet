@@ -340,6 +340,6 @@
 .info,.msg{background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi)}
 .choices{clip-path:none;border-radius:8px;overflow:hidden;border:1px solid var(--g-edge);box-shadow:var(--g-hi)}
 .choice:not(.choice-areas){background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
-@media (hover:hover) and (pointer:fine){.choice-parcel:hover{background:rgba(14,28,38,.7)}}
+@media (hover:hover) and (pointer:fine){.choice-parcel:hover{background:var(--g-fill-hover)}}
 .cut{clip-path:none;border-radius:6px}
 .crops .tile .tl b,.crops .tile .tl i{display:block}

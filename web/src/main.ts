@@ -219,8 +219,18 @@ async function boot() {
     if (s && known(s)) mp.open(s.id);
     else go("kultura");
   };
-  document.querySelector(".mp-tab")?.addEventListener("click", (e) => { e.preventDefault(); openMine(); });
+  const mpTab = document.querySelector(".mp-tab");
+  mpTab?.addEventListener("click", (e) => { e.preventDefault(); openMine(); });
   if (location.hash === MY_PARCEL_HASH && step !== "mojaparcela") openMine();
+  // back/forward and a hand-typed hash open it too
+  addEventListener("hashchange", () => { if (location.hash === MY_PARCEL_HASH) openMine(); });
+  // aria-current follows the parcel view: the tab while it is open, Pametna poljoprivreda otherwise
+  const cropsTab = document.querySelector<HTMLElement>('.opts a.on');
+  new MutationObserver(() => {
+    const open = !section("parcela").hidden;
+    if (open) { cropsTab?.removeAttribute("aria-current"); mpTab?.setAttribute("aria-current", "page"); }
+    else { mpTab?.removeAttribute("aria-current"); cropsTab?.setAttribute("aria-current", "page"); }
+  }).observe(section("parcela"), { attributes: true, attributeFilter: ["hidden"] });
 
   if (step === "mojaparcela") {
     const mem = parcelStore(memoryKv);
