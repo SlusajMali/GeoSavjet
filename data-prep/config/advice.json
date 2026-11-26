@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "cropId": "vinova_loza",
+      "kind": "planting",
+      "monthFrom": 11,
+      "monthTo": 5,
+      "text": "Loza se sadi u razdoblju mirovanja, do pred kraj proljeća. Spojno mjesto kalema treba da bude oko 5 cm iznad tla.",
+      "source_id": "hapih_vinova_loza_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "vinova_loza",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba počinje tek kad je loza ušla u zimsko mirovanje. Preranu i prekasnu rezidbu prati kasno pupanje i kasnije zrenje grožđa.",
+      "source_id": "hapih_vinova_loza_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "vinova_loza",
+      "kind": "care",
+      "monthFrom": 5,
+      "monthTo": 7,
+      "text": "U vegetaciji se radi rezidba u zeleno: prorjeđivanje mladica, prekraćivanje rodnih mladica i skidanje zaperaka.",
+      "source_id": "hapih_vinova_loza_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "maslina",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba radi se svake godine u optimalnom roku, a jačina i vrijeme se prilagođavaju sorti, uzgojnom obliku i plodnosti tla.",
+      "source_id": "hapih_masline_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "jabuka",
+      "kind": "planting",
+      "monthFrom": 10,
+      "monthTo": 11,
+      "text": "Voćke se sade u mirovanju. Ranija jesenja sadnja daje bolji prijem od proljetne, a ako se sadi u proljeće, što ranije.",
+      "source_id": "kantoci_vocarstvo_2006",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "kruska",
+      "kind": "planting",
+      "monthFrom": 10,
+      "monthTo": 11,
+      "text": "Voćke se sade u mirovanju. Ranija jesenja sadnja daje bolji prijem od proljetne, a ako se sadi u proljeće, što ranije.",
+      "source_id": "kantoci_vocarstvo_2006",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "sljiva",
+      "kind": "planting",
+      "monthFrom": 10,
+      "monthTo": 11,
+      "text": "Voćke se sade u mirovanju. Ranija jesenja sadnja daje bolji prijem od proljetne, a ako se sadi u proljeće, što ranije.",
+      "source_id": "kantoci_vocarstvo_2006",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "breskva",
+      "kind": "planting",
+      "monthFrom": 10,
+      "monthTo": 11,
+      "text": "Voćke se sade u mirovanju. Ranija jesenja sadnja daje bolji prijem od proljetne, a ako se sadi u proljeće, što ranije.",
+      "source_id": "kantoci_vocarstvo_2006",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "breskva",
+      "kind": "planting",
+      "monthFrom": 10,
+      "monthTo": 12,
+      "text": "U toplim južnim krajevima sadi se tokom cijele jeseni, pa i u blagoj zimi. Kasna proljetna sadnja tamo slabo uspijeva zbog suše.",
+      "source_id": "kantoci_vocarstvo_2006",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "jabuka",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba radi se svake godine, u optimalnom roku do kretanja vegetacije, prema voćnoj vrsti i uzgojnom obliku.",
+      "source_id": "hapih_vocnjaci_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "kruska",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba radi se svake godine, u optimalnom roku do kretanja vegetacije, prema voćnoj vrsti i uzgojnom obliku.",
+      "source_id": "hapih_vocnjaci_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "sljiva",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba radi se svake godine, u optimalnom roku do kretanja vegetacije, prema voćnoj vrsti i uzgojnom obliku.",
+      "source_id": "hapih_vocnjaci_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "dunja",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba radi se svake godine, u optimalnom roku do kretanja vegetacije, prema voćnoj vrsti i uzgojnom obliku.",
+      "source_id": "hapih_vocnjaci_2023",
+      "confidence": "procjena"
+    },
+    {
+      "cropId": "breskva",
+      "kind": "care",
+      "monthFrom": 1,
+      "monthTo": 3,
+      "text": "Zimska rezidba radi se svake godine, u optimalnom roku do kretanja vegetacije, prema voćnoj vrsti i uzgojnom obliku.",
+      "source_id": "hapih_vocnjaci_2023",
+      "confidence": "procjena"
+    }
+  ],
+  "sources": {
+    "hapih_vinova_loza_2023": {
+      "title": "HAPIH, Tehnološke smjernice za vinovu lozu za 2023. (Hrvatska agencija za poljoprivredu i hranu), poglavlja Sadnja i sklop, Zimska rezidba, Rezidba u zeleno",
+      "url": "https://poljoprivreda.gov.hr/UserDocsImages//dokumenti/poljoprivredna_politika/Poljoprivredna_politika//Tehnološke smjernice za vinovu lozu 2023.pdf",
+      "read": "full"
+    },
+    "hapih_masline_2023": {
+      "title": "HAPIH, Tehnološke smjernice za masline za 2023., poglavlje Zimska rezidba maslinika",
+      "url": "https://poljoprivreda.gov.hr/UserDocsImages//dokumenti/poljoprivredna_politika/Poljoprivredna_politika//Tehnološke smjernice za masline 2023.pdf",
+      "read": "full"
+    },
+    "hapih_vocnjaci_2023": {
+      "title": "HAPIH, Tehnološke smjernice za voćnjake za 2023., poglavlje Zimska rezidba voćnjaka",
+      "url": "https://poljoprivreda.gov.hr/UserDocsImages//dokumenti/poljoprivredna_politika/Poljoprivredna_politika//Tehnološke smjernice za voćnjake 2023.pdf",
+      "read": "full"
+    },
+    "kantoci_vocarstvo_2006": {
+      "title": "Kantoci D., Voćarstvo (pregledni rad), Glasnik zaštite bilja 5/2006, odjeljak Vrijeme sadnje",
+      "url": "https://hrcak.srce.hr/file/242015",
+      "read": "full"
+    }
+  }
+}
