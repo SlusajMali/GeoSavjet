@@ -56,5 +56,5 @@ export function bacteriaHtml(sites: LabSite[], lab: LabFile | null): string {
   }).join("");
   const noLimit = limit ? "" : " Izvještaj uz ove brojeve ne navodi ocjenu ni graničnu vrijednost, pa je ni mi ne prikazujemo.";
   return `<div class="bact">${head}${tables}
-    <p class="ev-src">Najmanja, srednja i najveća vrijednost iz ${lab.sampling.count} uzorkovanja ZHMS na mjernom mjestu, ne na kupalištu, pa se ne mogu porediti s ocjenama kupališta.${noLimit}</p></div>`;
+    <p class="ev-src">Najmanja, srednja i najveća vrijednost iz ${lab.sampling.count} uzorkovanja ZHMS na mjernom mjestu, ne na kupalištu, pa se ne mogu porediti s ocjenama kupališta.${noLimit} Podaci: ZHMS, uz saglasnost.</p></div>`;
 }

@@ -431,7 +431,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
     const html = `<div class="mi"><div class="mi-g">${iconSvg(icon, slug)}<b class="mi-n mono">${names.length}</b></div>
       <div class="mi-t"><b>${names.length % 10 >= 2 && names.length % 10 <= 4 && (names.length % 100 < 12 || names.length % 100 > 14) ? "opštine" : "opština"}</b><span>${preview ? "pregled, " : ""}${esc(scope)}</span></div></div>
       ${list.length ? `<p class="pl-unit" aria-hidden="true">kWh po kWp godišnje</p>` : ""}<ol class="pl-list" aria-label="Tri predložena mjesta">${rows}</ol>
-      ${list.length ? `<p class="meta"> ${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
+      ${list.length ? `<p class="meta">${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
     const el = $("places");
     if (el.dataset.h !== html) {
       el.dataset.h = html;
@@ -474,13 +474,13 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
         <div><dt>Po kWp</dt><dd class="mono">${thou(s.kwhPerKwp)} kWh</dd></div>
         <div><dt>Zemljište</dt><dd class="mono">${Math.round(s.eligibleHa)} ha</dd></div>
       </dl>
-      <p class="kp-n"> Snaga je ${Math.round(s.eligibleHa)} ha puta 600 kWp po hektaru, godišnja energija je ta snaga puta proizvodnja po kWp.</p>
+      <p class="kp-n">Snaga je ${Math.round(s.eligibleHa)} ha puta 600 kWp po hektaru, godišnja energija je ta snaga puta proizvodnja po kWp.</p>
       <div class="site-b"${open ? "" : " hidden"}>
         <h4>Faktori ocjene</h4>
         <ul class="fx">${factorBars(s)}</ul>
         <h4>Činjenice o mjestu</h4>
         <ul class="ln2">${lines}</ul>
-        ${s.inProtected ? `<p class="warn"> Centar šestougla leži u zaštićenom području iz OSM-a. Provjerite status prije bilo kakvog planiranja.</p>` : ""}
+        ${s.inProtected ? `<p class="warn">Centar šestougla leži u zaštićenom području iz OSM-a. Provjerite status prije bilo kakvog planiranja.</p>` : ""}
         <p class="conf">${esc(ex.confidence)}</p>
         <button type="button" class="btn ghost" data-fly="${s.id}">Približi na karti</button>
       </div></article>`;
@@ -624,7 +624,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       }
     }
     const wx = p.wx;
-    const wxLine = wx === "wait" ? "Vrijeme: učitavam." : wx === "fail" ? "Vrijeme trenutno nije dostupno." : `Sada: <b class="mono">${dec(wx.tempC, 0)} °C</b>, oblačnost ${Math.round(wx.cloudPct)} %, zračenje ${Math.round(wx.radiation)} W po m²`;
+    const wxLine = wx === "wait" ? "Vrijeme: učitavam." : wx === "fail" ? "Vrijeme trenutno nije dostupno." : `Sada: <b class="mono">${dec(wx.tempC, 0)} °C</b>, oblačnost ${Math.round(wx.cloudPct)} %, zračenje ${Math.round(wx.radiation)} W po m² <i>Open-Meteo</i>`;
     return `<div class="pp"><h4>Odabrana tačka <span class="mono">${dec(p.lat, 4)} N, ${dec(p.lon, 4)} E</span></h4><dl>${rows.join("")}</dl>
       ${liveHtml(p)}
       ${hexLine ? `<p class="pp-m">${hexLine}</p>` : ""}
@@ -710,7 +710,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
       try {
         const found = await searchPlace(qEl.value, ctl.signal);
         qRes.innerHTML = found.length
-          ? found.map((f, i) => `<li><button type="button" data-q="${i}"><b>${esc(f.name)}</b><i>${esc(f.detail)}</i></button></li>`).join("") + `<li class="q-src">Pretraga mjesta: Photon</li>`
+          ? found.map((f, i) => `<li><button type="button" data-q="${i}"><b>${esc(f.name)}</b><i>${esc(f.detail)}</i></button></li>`).join("") + `<li class="q-src">Photon, OpenStreetMap</li>`
           : `<li class="q-src">Nema rezultata u Crnoj Gori.</li>`;
         qRes.hidden = false;
         qRes.onclick = (e) => {
