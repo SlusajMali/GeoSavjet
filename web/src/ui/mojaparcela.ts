@@ -1,6 +1,6 @@
 // "Moja parcela": one saved parcel's day, week and season over a still star sky. This file renders the shell (header,
 // step nav, parcel switcher, loading and error states); the Danas and week steps render into #mp-danas and #mp-7dana.
-// Nothing here touches the DOM at import time, so node tests can import latestOnly.
+// Nothing here touches the DOM at import time.
 import type { Shell } from "../site/shell";
 import { parcelStore, type SavedParcel } from "../data/parcels";
 import { parcelDay, type ParcelDay } from "../analysis/parcelday";
@@ -14,19 +14,8 @@ import { polygonAreaHa } from "../analysis/polygon";
 import { renderWeek } from "./mp-week";
 import { bindStepNav, watchReveal } from "./mp-motion";
 import { h, prefersReducedMotion } from "./dom";
+import { latestOnly, STALE } from "./latest";
 import "./mojaparcela.css";
-
-export const STALE: unique symbol = Symbol("stale");
-
-/** Only the newest call resolves to its value; an older one that settles later resolves to STALE. */
-export function latestOnly<T>(): (p: Promise<T>) => Promise<T | typeof STALE> {
-  let seq = 0;
-  return async (p) => {
-    const mine = ++seq;
-    const v = await p;
-    return mine === seq ? v : STALE;
-  };
-}
 
 export interface MojaParcelaDeps {
   store: ReturnType<typeof parcelStore>;

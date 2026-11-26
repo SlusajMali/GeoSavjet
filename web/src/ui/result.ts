@@ -17,7 +17,7 @@ import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
 import { SAVED_EMPTY } from "../explain/parcel";
 import { parcelBlock, saveParcel, staleParcelBlock } from "./parcel";
 import { kakoZnamo } from "./kakoznamo";
-import { pointCard, weatherBlock, zoneCard } from "./popup";
+import { cancelSpotWeek, pointCard, weatherBlock, zoneCard } from "./popup";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
 
 const GOOD = 60; // same threshold the Python build uses for zones
@@ -218,7 +218,7 @@ export function createResultView(deps: Deps) {
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
     showCard(zoneCard({
       place: name(slug), cropLabel, cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore,
-      frostCap: frostCap ?? undefined, spot: { lon: at0.lng, lat: at0.lat },
+      frostCap: frostCap ?? undefined, spot: mode === "areas" ? { lon: at0.lng, lat: at0.lat } : undefined, // "Imam svoju parcelu" has its own forecast block, one spot never loads twice
       // "Imam svoju parcelu" has its own save block under the card
       onSave: mode === "areas" ? () => { const id = saveParcel(cropId, slug, at0.lng, at0.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } : undefined,
     }, closeCard));
@@ -379,6 +379,7 @@ export function createResultView(deps: Deps) {
 
   function closeCard() {
     stopCardWork();
+    cancelSpotWeek();
     if (card.hidden) return;
     const done = () => { card.hidden = true; card.classList.remove("open"); card.replaceChildren(); };
     document.body.classList.remove("card-open");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latestOnly, STALE } from "./mojaparcela";
+import { latestOnly, STALE } from "./latest";
 
 describe("latestOnly", () => {
   it("latestOnly drops an older response that resolves last", async () => {
@@ -10,5 +10,11 @@ describe("latestOnly", () => {
     a("A");
     expect(await second).toBe("B");
     expect(await first).toBe(STALE);
+  });
+  it("cancel makes a call still on its way resolve to STALE", async () => {
+    const only = latestOnly<string>();
+    const p = only(Promise.resolve("A"));
+    only.cancel();
+    expect(await p).toBe(STALE);
   });
 });
