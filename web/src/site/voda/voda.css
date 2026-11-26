@@ -143,7 +143,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 
 
 /* three evidence blocks per water: Laboratorija, Uživo, Satelit. Separated by a rule and a heading, never merged. */
-.news{margin-bottom:10px;padding:8px 11px;border-left:3px solid var(--w-cyan);background:rgba(102,194,255,.1);font-size:13.5px;line-height:1.5}
+.news{margin-bottom:10px;padding:8px 11px;border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);background:rgba(102,194,255,.1);font-size:13.5px;line-height:1.5}
 .ev{margin-top:16px;padding-top:12px;border-top:1px solid rgba(238,238,238,.22)}
 .ev-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:700;letter-spacing:.01em}
 .ev h4{margin-top:12px;font-size:14.5px;font-weight:700;line-height:1.3}
