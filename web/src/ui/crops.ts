@@ -15,7 +15,7 @@ export function renderCrops(grid: HTMLElement, crops: CropInfo[], onPick: (cropI
     const ph2 = h("span", { class: "ph2", attrs: { "aria-hidden": "true" } });
     ph2.style.backgroundImage = url;
     const tile = h("button", { class: "tile", attrs: { type: "button", "aria-pressed": "false", "data-crop": crop.id } },
-      ph, ph2, h("span", { class: "tl" }, h("b", { text: crop.label }), h("i", { text: CROP_REGION_NOTE[crop.id] ?? "" })));
+      ph, ph2, h("b", { text: crop.label }), h("i", { text: CROP_REGION_NOTE[crop.id] ?? "" }));
     tile.addEventListener("click", (e) => {
       grid.querySelectorAll(".tile").forEach((t) => t.setAttribute("aria-pressed", String(t === tile)));
       // a short star burst first, then the page moves on (no wait under reduced motion)
@@ -28,7 +28,7 @@ export function renderCrops(grid: HTMLElement, crops: CropInfo[], onPick: (cropI
   for (const crop of soon) {
     const ph = h("span", { class: "ph" });
     ph.style.backgroundImage = `url(${cropPhoto(crop.id)})`;
-    grid.append(h("button", { class: "tile", attrs: { type: "button", disabled: "", "data-soon": crop.id } }, ph, h("span", { class: "tl" }, h("b", { text: crop.label }), h("i", { text: "USKORO" }))));
+    grid.append(h("button", { class: "tile", attrs: { type: "button", disabled: "", "data-soon": crop.id } }, ph, h("b", { text: crop.label }), h("i", { text: "USKORO" })));
   }
 }
 

@@ -327,8 +327,6 @@
 /* ===== glass restyle (owner-approved 2026-11-26): surfaces only, colours and photos unchanged ===== */
 .btn{clip-path:none;border-radius:6px;padding:14px 28px}
 .btn.ghost{background:transparent}
-.crops .tile{padding:10px;border-radius:8px}
-.crops .tile .tl{display:block;padding:8px 12px 10px;background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi)}
 .mlist button,.rtag,.find input,.find li button{border-radius:6px}
 .mlist button{background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-hi)}
 .rtag,.legend{background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge);box-shadow:var(--g-hi)}
@@ -338,4 +336,3 @@
 .choice:not(.choice-areas){background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
 @media (hover:hover) and (pointer:fine){.choice-parcel:hover{background:var(--g-fill-hover)}}
 .cut{clip-path:none;border-radius:6px}
-.crops .tile .tl b,.crops .tile .tl i{display:block}
