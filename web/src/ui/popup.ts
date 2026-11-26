@@ -1,12 +1,12 @@
 import type { CropConfig } from "../analysis/advice";
 import type { Zone } from "../data/suitability";
-import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
+import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
 import { weekAdvice, zoneAdvice } from "../explain/advice";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { todayInPodgorica } from "../map/parcel-feed";
 import { loadSpotWeek } from "../map/spotweek";
-import { outlookLines, WEATHER_DOWN } from "../explain/weather";
+import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN } from "../explain/weather";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
 import { latestOnly, STALE } from "./mojaparcela";
@@ -67,7 +67,7 @@ export function weatherBlock(outlook: Promise<Outlook | null>): HTMLElement {
   const body = h("div", { class: "wx-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: "Učitavamo vrijeme..." }));
   box.append(body);
   void outlook.then((o) => {
-    body.replaceChildren(...(o ? outlookLines(o).map((t) => h("p", { text: t })) : [h("p", { class: "fine", text: WEATHER_DOWN })]));
+    body.replaceChildren(...(o ? [...outlookLines(o).map((t) => h("p", { text: t })), h("p", { class: "fine", text: WEATHER_CREDIT })] : [h("p", { class: "fine", text: WEATHER_DOWN })]));
   });
   return box;
 }
@@ -81,7 +81,7 @@ function weekBlock(spot: { lon: number; lat: number }, cropId: string): HTMLElem
   const body = h("div", { class: "pp-week", attrs: { "aria-live": "polite" } }, geoCard("load", "Učitavamo prognozu."));
   void spotWeekLines(spot.lon, spot.lat, cropId).then((lines) => {
     if (lines === STALE) return; // another spot was clicked meanwhile; this card is gone
-    body.replaceChildren(...(lines ? lines.map((t) => h("p", { text: t })) : [geoCard("err", "Prognoza trenutno nije dostupna.")]));
+    body.replaceChildren(...(lines ? [...lines.map((t) => h("p", { text: t })), h("p", { class: "fine", text: WEATHER_CREDIT })] : [geoCard("err", "Prognoza trenutno nije dostupna.")]));
   });
   return h("section", { class: "pp-sec" }, label("blue", "Ova sedmica ovdje"), body);
 }
@@ -149,7 +149,7 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
     body.push(h("p", { text: `Prosjek označenog područja (${formatArea(i.areaM2)}): ${scoreBand(i.meanScore)}.` }));
   }
   if (!i.zone) {
-    body.push(h("p", { text: "Ovo područje je premalo ili je daleko niže na listi, pa za njega nemamo detaljan raspis po faktorima." }));
+    body.push(h("p", { text: "Ovo područje je premalo ili je daleko niže na listi, pa za njega nemamo detaljan raspis po faktorima." }), h("p", { class: "fine", text: LAND_COVER_NOTE }));
     return fold("Zašto ova ocjena", ...body);
   }
   const rows = h("div", { class: "fac" });
@@ -171,6 +171,7 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
   }
   body.push(h("p", { class: "fine", text: confidenceText(i.zone.confidence) }));
   if (i.zone.newest_image_day) body.push(h("p", { class: "fine", text: `Najnoviji satelitski snimak: ${formatDay(i.zone.newest_image_day)}` }));
+  body.push(h("p", { class: "fine", text: LAND_COVER_NOTE }));
   return fold("Zašto ova ocjena", ...body);
 }
 
@@ -199,7 +200,9 @@ export function pointCard(i: { place: string; cropLabel: string; score: number |
       h("h3", { text: none ? "Za ovu tačku nema procjene" : `${i.cropLabel}: ${scoreBand(i.score!)}` }),
       h("p", { text: none ? "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine."
         : good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." })),
-    why: !none && i.frostCap ? fold("Zašto ova ocjena", h("p", { class: "fine", text: frostCapText(i.frostCap.pct, i.frostCap.max_score, i.frostCap.key) })) : null,
+    why: none ? null : fold("Zašto ova ocjena",
+      ...(i.frostCap ? [h("p", { class: "fine", text: frostCapText(i.frostCap.pct, i.frostCap.max_score, i.frostCap.key) })] : []),
+      h("p", { class: "fine", text: "Provjerite na terenu." }), h("p", { class: "fine", text: LAND_COVER_NOTE })),
     kako: kakoZnamo("agri-popup"),
   };
   return h("div", { class: "card-in" }, head(i.place, onClose), ...render(popupOrder({ inZone: false }), parts));
