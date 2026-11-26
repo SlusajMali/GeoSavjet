@@ -6,7 +6,6 @@ import { polygonAreaHa } from "../analysis/polygon";
 import { DROUGHT_LINE, SENTINEL_CREDIT, lastSceneLine, seasonHeadline, SEASON_NONE, SEASON_TITLE, SERIES_LEGEND, tooSmallState, ZONE_LABEL, ZONE_PANEL_TITLE, ZONE_STATES, ZONE_TITLE, zoneBody, zoneCaption, zoneHeadline } from "../explain/cropstatus";
 import type { LatestScene, ParcelStatus } from "../map/cropstatus-feed";
 import { h } from "./dom";
-import { geoCard } from "./geo-card";
 import { kakoZnamo } from "./kakoznamo";
 import "./mp-zones.css";
 
@@ -173,6 +172,11 @@ export function seriesChart(status: ParcelStatus, today: Date, label: string, SV
   return svg;
 }
 
+/** One plain state message (loading, service down, info) with its actions; no mascot on this page. */
+const stateNote = (kind: "load" | "dim" | "info", title: string, body = "", ...actions: HTMLElement[]) =>
+  h("div", { class: `mpz-note n-${kind}`, attrs: kind === "load" ? { "aria-busy": "true" } : {} },
+    ...(body ? [h("h4", { text: title }), h("p", { text: body })] : [h("p", { text: title })]), ...actions);
+
 /** Fills #mp-sezona: series panel on the left, zone text or the state card on the right. */
 export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring | undefined, today: string, act: SezonaActions): void {
   const heading = h("h3", { class: "mp-h", attrs: { id: "h-mp-sezona" }, text: SEASON_TITLE });
@@ -181,11 +185,11 @@ export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring |
 
   // left: the green series
   const left = h("div", { class: "mp-glass mp-panel mp-season" }, heading);
-  if (st.kind === "loading") left.append(geoCard("load", ZONE_STATES.loading.title, ZONE_STATES.loading.body));
+  if (st.kind === "loading") left.append(stateNote("load", ZONE_STATES.loading.title, ZONE_STATES.loading.body));
   else if (st.kind === "error") {
     const b = retry(); b.addEventListener("click", act.retry);
     const t = st.code === "search" ? ZONE_STATES.search : ZONE_STATES.allFailed;
-    left.append(geoCard("dim", t.title, t.body, b));
+    left.append(stateNote("dim", t.title, t.body, b));
   } else {
     const cmp = againstLastYear(st.status.series);
     if (!cmp) left.append(h("p", { class: "mp-verdict", text: SEASON_NONE }));
@@ -206,8 +210,8 @@ export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring |
   // right: zone text, or why there is none
   const right = h("div", { class: "mp-glass mp-panel mp-zonetext" }, h("h4", { class: "mp-radar-h", text: ZONE_PANEL_TITLE }));
   const t = stateText(st, view, polygon);
-  if (st.kind === "loading") right.append(geoCard("load", t!.title, t!.body));
-  else if (st.kind === "error") right.append(geoCard("dim", t!.title, t!.body));
+  if (st.kind === "loading") right.append(stateNote("load", t!.title, t!.body));
+  else if (st.kind === "error") right.append(stateNote("dim", t!.title, t!.body));
   else if (t) {
     const acts: HTMLElement[] = [];
     if (view && (view.state === "point" || view.state === "tooSmall")) {
@@ -215,7 +219,7 @@ export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring |
       b.addEventListener("click", act.draw);
       acts.push(b);
     }
-    right.append(geoCard(view?.state === "noScene" ? "dim" : "info", t.title, t.body, ...acts));
+    right.append(stateNote(view?.state === "noScene" ? "dim" : "info", t.title, t.body, ...acts));
   } else if (view?.scene) {
     right.append(h("p", { class: "mp-verdict", text: zoneHeadline(view.weak, view.strong) }), h("p", { class: "mp-it-body", text: zoneBody(view.weak) }));
   }

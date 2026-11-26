@@ -132,6 +132,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   }
 
   const openDiary = () => dnevnik.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  q("#mp-quick").addEventListener("click", () => { openDiary(); dnevnik.querySelector<HTMLElement>(".mpd-tab")?.focus({ preventScroll: true }); });
   /** The diary needs no forecast, so it draws as soon as a parcel is open and after every change to it. */
   function renderDiaryStep(parcel: SavedParcel) {
     renderDiary(dnevnik, { parcel, diary: deps.diary, today: todayInPodgorica(), label: parcel.name ?? cropLabel(parcel.cropId).toLowerCase(), changed: () => (cached ? rerender() : renderDiaryStep(parcel)) });
