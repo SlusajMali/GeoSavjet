@@ -37,6 +37,8 @@ export interface MojaParcelaDeps {
   go(id: "parcela" | "kultura"): void;
   feed?: typeof loadParcelFeed;
   status?: typeof loadParcelStatus;
+  /** Called after the open parcel, or the list of saved parcels, changed. */
+  onChange?(): void;
 }
 
 export interface StepContext { parcel: SavedParcel; day: ParcelDay; feed: ParcelFeed; store: MojaParcelaDeps["store"]; rerender(): void; reload(note?: string): void }
@@ -189,9 +191,10 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
 
   function forget(id: string) {
     if (!store.remove(id)) { paintSwitcher(BLOCKED); return; }
+    deps.onChange?.();
     if (id !== current) { paintSwitcher(); return; }
     const next = store.list().find(known);
-    if (next) { setSwitcher(false); open(next.id); return; }
+    if (next) { setSwitcher(false); open(next.id); deps.onChange?.(); return; }
     close();
     deps.go("kultura");
   }
@@ -282,5 +285,5 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     root.hidden = true;
   }
 
-  return { open, close };
+  return { open: (id: string) => { open(id); deps.onChange?.(); }, close: () => { close(); deps.onChange?.(); } };
 }

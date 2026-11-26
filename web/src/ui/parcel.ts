@@ -14,8 +14,6 @@ export type { SavedParcel };
 
 const parcels = () => parcelStore(browserStorage());
 
-export const loadSavedParcel = (): SavedParcel | null => parcels().active();
-
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (tag: string, attrs: Record<string, string | number>) => {
   const el = document.createElementNS(SVG, tag);
