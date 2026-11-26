@@ -64,7 +64,8 @@ const link = (href: string, text: string) => h("a", { text, attrs: { href, targe
 export function saveParcel(cropId: string, slug: string, lon: number, lat: number): string | null {
   const st = parcels();
   const p = st.find(cropId, lon, lat) ?? st.save({ cropId, slug, lon, lat });
-  return p && st.setActive(p.id) ? p.id : null;
+  if (p) st.setActive(p.id); // the point is stored even when it cannot be made active
+  return p?.id ?? null;
 }
 
 /** A remembered parcel that can no longer be scored: say so and offer to forget it. */

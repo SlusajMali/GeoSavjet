@@ -6,6 +6,7 @@ import type { StepContext } from "./mojaparcela";
 import { mountRadar } from "./mp-radar";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
+import { WEATHER_CREDIT } from "../explain/weather";
 
 const BAR_PX = 56;
 
@@ -69,6 +70,7 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
       h("summary", { class: "mp-link", text: "Više: tabela s isparavanjem, svjetlošću i 16 dana" }),
       h("div", { class: "mp-wk-scroll", attrs: { tabindex: "0", role: "region", "aria-label": "Tabela prognoze" } }, table),
       ...more.lines.map((line) => h("p", { class: "mp-fine", text: line }))),
+    h("p", { class: "mp-fine", text: WEATHER_CREDIT }),
     kakoZnamo("mp-7dana"));
 
   host.removeAttribute("aria-busy");

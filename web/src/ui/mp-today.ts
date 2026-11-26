@@ -7,6 +7,7 @@ import { dayMore, dayVerdict, irrigationDefaultMm, todayItems, type DayItem } fr
 import type { StepContext } from "./mojaparcela";
 import { h, prefersReducedMotion } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
+import { WEATHER_CREDIT } from "../explain/weather";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
 export type ZalioAction = { type: "inc" | "dec" } | { type: "tapped"; ok: boolean } | { type: "undo" } | { type: "expire" };
@@ -171,7 +172,7 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
     h("p", { class: "mp-verdict", text: dayVerdict(day) }),
     h("ul", { class: "mp-items" }, ...items));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
-  panel.append(more, kakoZnamo("mp-danas"));
+  panel.append(more, h("p", { class: "mp-fine", text: WEATHER_CREDIT }), kakoZnamo("mp-danas"));
 
   host.removeAttribute("aria-busy");
   host.replaceChildren(panel, st.mapPanel);
