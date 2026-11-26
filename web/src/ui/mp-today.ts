@@ -7,6 +7,7 @@ import { dayMore, dayVerdict, irrigationDefaultMm, todayItems, type DayItem } fr
 import type { StepContext } from "./mojaparcela";
 import { h, prefersReducedMotion } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
+import { mountParcelEditor, showOutline } from "./parcel-draw";
 import { WEATHER_CREDIT } from "../explain/weather";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
@@ -32,7 +33,7 @@ const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili bl
 const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
 
 /** Per host: the parcel map (kept across rerenders of the same parcel), the running undo timer and the open undo window (what the last tap added). */
-interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number; undo: { mm: number; added: number } | null }
+interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number; undo: { mm: number; added: number } | null; box: HTMLElement; parcel: StepContext["parcel"]; mapP: Promise<MapLibreMap | null> | null; edit: { destroy(): void } | null }
 const hosts = new WeakMap<HTMLElement, HostState>();
 
 /** Removes the map and stops the timers; called by the shell's close() and before a different parcel is drawn. */
@@ -40,6 +41,7 @@ export function disposeToday(host: HTMLElement): void {
   const st = hosts.get(host);
   if (!st) return;
   clearTimeout(st.timer);
+  st.edit?.destroy();
   st.io.disconnect();
   st.ro?.disconnect();
   st.map?.remove();
@@ -120,35 +122,41 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
     h("p", { class: "mp-zalio-after" }, msg, undo));
 }
 
-function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
-  const box = h("div", { class: "mp-map-box" });
-  const panel = h("div", { class: "mp-glass mp-panel mp-map" },
-    h("div", { class: "mp-map-frame" }, box),
-    h("p", { class: "mp-fine", text: "Zone zelenila na parceli dolaze kad ucrtate granice parcele (uskoro)." }));
-  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null };
-  const { lon, lat } = ctx.parcel;
-  st.io = new IntersectionObserver(async (entries) => {
-    if (!entries.some((e) => e.isIntersecting) || st.map) return;
-    st.io.disconnect();
+/** Creates the map once; null when the host was closed or another parcel opened while the library loaded. */
+function openMap(host: HTMLElement, st: HostState): Promise<MapLibreMap | null> {
+  return (st.mapP ??= (async () => {
+    const p = st.parcel;
     const { Map, Marker } = await import("maplibre-gl");
-    if (hosts.get(host) !== st) return; // closed or another parcel opened while the library loaded
-    st.map = new Map({
-      container: box,
+    if (hosts.get(host) !== st) return null;
+    const m = new Map({
+      container: st.box,
       style: basemapStyle({ satellite: true }),
-      center: [lon, lat],
+      center: [p.lon, p.lat],
       zoom: 13, // the EOX imagery stops at z13 (basemap.ts); deeper zoom only blurs it
       interactive: false,
       locale: MAP_TEXT,
       attributionControl: { compact: true },
     });
+    st.map = m;
     const pin = h("div", { class: "mp-pin" }, h("span", { class: "mp-pin-dot" }), h("span", { class: "mp-pin-lb", text: "Vaša parcela" }));
-    new Marker({ element: pin, anchor: "left", offset: [-7, 0] }).setLngLat([lon, lat]).addTo(st.map);
+    new Marker({ element: pin, anchor: "left", offset: [-7, 0] }).setLngLat([p.lon, p.lat]).addTo(m);
+    showOutline(m, p.polygon);
+    if (p.polygon) { const xs = p.polygon.map((c) => c[0]), ys = p.polygon.map((c) => c[1]); m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, maxZoom: 16, duration: 0 }); }
     // compact attribution opens itself on load and covers the map bottom; start it closed, the "i" still opens it
-    const m = st.map;
     m.once("idle", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     st.ro = new ResizeObserver(() => st.map?.resize());
-    st.ro.observe(box);
-  }, { rootMargin: "200px" });
+    st.ro.observe(st.box);
+    return m;
+  })());
+}
+
+function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
+  const box = h("div", { class: "mp-map-box" });
+  const panel = h("div", { class: "mp-glass mp-panel mp-map" },
+    h("div", { class: "mp-map-frame" }, box),
+    h("p", { class: "mp-fine", text: "Zone zelenila na parceli dolaze kad ucrtate granice parcele (uskoro)." }));
+  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null, box, parcel: ctx.parcel, mapP: null, edit: null };
+  st.io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { st.io.disconnect(); void openMap(host, st); } }, { rootMargin: "200px" });
   st.io.observe(panel);
   return st;
 }
@@ -158,6 +166,9 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
   let st = hosts.get(host);
   if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
   if (!st) { st = mapPanel(host, ctx); hosts.set(host, st); }
+  st.edit?.destroy(); st.edit = null; // a rerender (save, reload) ends an open outline editor
+  st.parcel = ctx.parcel;
+  if (st.map) showOutline(st.map, ctx.parcel.polygon);
 
   const irr = day.irrigation;
   const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
@@ -176,4 +187,22 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
 
   host.removeAttribute("aria-busy");
   host.replaceChildren(panel, st.mapPanel);
+}
+
+/** Swaps the Danas panel for the corner editor on the live map; the map becomes pannable while it is open. */
+export async function editOutline(host: HTMLElement, ctx: StepContext): Promise<void> {
+  const st = hosts.get(host);
+  if (!st || st.parcelId !== ctx.parcel.id || st.edit) return;
+  const map = await openMap(host, st);
+  if (!map || hosts.get(host) !== st || st.edit) return;
+  const slot = h("div", { class: "mp-edit-slot" });
+  const back = () => { st.edit?.destroy(); st.edit = null; ctx.rerender(); };
+  st.edit = mountParcelEditor(map, {
+    panel: slot,
+    initial: ctx.parcel.polygon,
+    onSave: (p) => { if (!ctx.store.setPolygon(ctx.parcel.id, p)) return false; ctx.rerender(); },
+    onCancel: back,
+  });
+  host.replaceChildren(slot.firstElementChild!, st.mapPanel);
+  slot.firstElementChild!.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 }

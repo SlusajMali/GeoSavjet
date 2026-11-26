@@ -262,3 +262,48 @@ describe("parcelStore", () => {
     expect(st.get(p.id)!.irrigations).toEqual([{ date: "2026-05-19", mm: 20 }]);
   });
 });
+
+describe("polygon", () => {
+  const sq = [[19.2, 42.4], [19.201, 42.4], [19.201, 42.401], [19.2, 42.401]];
+  it("old point records load unchanged and polygon is optional", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    expect(a.polygon).toBeUndefined();
+    expect("polygon" in st.list()[0]).toBe(false);
+  });
+  it("saves, replaces, clears and keeps it through save() and export/import", () => {
+    const { s } = mem();
+    const st = make(s);
+    const a = st.save(P(19.1))!;
+    expect(st.setPolygon(a.id, sq as [number, number][])).toBe(true);
+    expect(st.get(a.id)!.polygon).toEqual(sq);
+    st.save({ ...P(19.1), id: a.id, name: "x" });
+    expect(st.get(a.id)!.polygon).toEqual(sq);
+    const other = make(mem().s);
+    expect(other.importJson(st.exportJson())).toEqual({ added: 1, updated: 0 });
+    expect(other.get(a.id)!.polygon).toEqual(sq);
+    expect(st.setPolygon(a.id, null)).toBe(true);
+    expect(st.get(a.id)!.polygon).toBeUndefined();
+    expect(st.setPolygon("nope", sq as [number, number][])).toBe(false);
+  });
+  it("rejects 2 or 13 corners, outside bounds, bow-tie and huge area", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.1))!;
+    const bad: number[][][] = [
+      sq.slice(0, 2),
+      Array.from({ length: 13 }, (_, i) => [19.2 + Math.cos(i) * 0.001, 42.4 + Math.sin(i) * 0.001]),
+      [[19.2, 42.4], [19.201, 42.4], [25, 42.401]],
+      [sq[0], sq[2], sq[1], sq[3]],
+      [[19.0, 42.0], [20.0, 42.0], [20.0, 43.0], [19.0, 43.0]],
+    ];
+    for (const p of bad) expect(st.setPolygon(a.id, p as [number, number][])).toBe(false);
+    expect(st.get(a.id)!.polygon).toBeUndefined();
+  });
+  it("an invalid stored polygon is dropped on load, the parcel stays", () => {
+    const { m, s } = mem();
+    m.set(PARCELS_KEY, JSON.stringify([{ id: "a", cropId: "vinova_loza", slug: "podgorica", lon: 19.1, lat: 42.4, createdAt: "x", polygon: [[19, 42], [19, 42.1]] }]));
+    const l = make(s).list();
+    expect(l).toHaveLength(1);
+    expect(l[0].polygon).toBeUndefined();
+  });
+});

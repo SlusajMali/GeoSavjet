@@ -1,9 +1,10 @@
 // Saved parcels in this browser only (localStorage). Several parcels, one active, JSON export/import for backup.
 import type { KeyValue } from "../agent/history";
+import { isSimplePolygon, MAX_AREA_HA, polygonAreaHa } from "../analysis/polygon";
 
 /** mm of water applied on a day (YYYY-MM-DD), feeds the FAO-56 water balance */
 export interface Irrigation { date: string; mm: number }
-export interface SavedParcel { id: string; name?: string; cropId: string; slug: string; lon: number; lat: number; createdAt: string; irrigations?: Irrigation[] }
+export interface SavedParcel { id: string; name?: string; cropId: string; slug: string; lon: number; lat: number; createdAt: string; irrigations?: Irrigation[]; polygon?: [number, number][] }
 export const PARCELS_KEY = "gs:parcele:v1";
 export const ACTIVE_KEY = "gs:parcele:aktivna";
 export const LEGACY_KEY = "gs:parcela"; // old single record, read once, left in place
@@ -19,6 +20,18 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CROP_ID = /^[a-z_]{2,30}$/; // no crop id list in web/src to check against
 
 export interface ParcelExport { schema: 1; exportedAt: string; parcels: SavedParcel[] }
+
+/** 3 to 12 corners (lon, lat) inside the bounds, not self-crossing, area under the cap; otherwise undefined. */
+function cleanPolygon(x: unknown): [number, number][] | undefined {
+  if (!Array.isArray(x) || x.length > 12) return undefined;
+  const p: [number, number][] = [];
+  for (const c of x) {
+    if (!Array.isArray(c) || c.length !== 2 || typeof c[0] !== "number" || typeof c[1] !== "number") return undefined;
+    if (!(c[0] >= LON[0] && c[0] <= LON[1] && c[1] >= LAT[0] && c[1] <= LAT[1])) return undefined;
+    p.push([c[0], c[1]]);
+  }
+  return isSimplePolygon(p) && polygonAreaHa(p) <= MAX_AREA_HA ? p : undefined;
+}
 
 const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().slice(0, MAX_NAME) : "");
 
@@ -41,7 +54,8 @@ function clean(x: unknown, fill?: () => { id: string; createdAt: string }): Save
     irrigations = a.map((e) => ({ date: e.date, mm: e.mm }));
   }
   const name = cleanName(r.name);
-  return { id, ...(name ? { name } : {}), cropId: r.cropId, slug: r.slug, lon: r.lon, lat: r.lat, createdAt, ...(irrigations ? { irrigations } : {}) };
+  const polygon = r.polygon === undefined ? undefined : cleanPolygon(r.polygon); // a bad outline is dropped, the parcel stays
+  return { id, ...(name ? { name } : {}), cropId: r.cropId, slug: r.slug, lon: r.lon, lat: r.lat, createdAt, ...(irrigations ? { irrigations } : {}), ...(polygon ? { polygon } : {}) };
 }
 
 export function parcelStore(storage: KeyValue | null, now: () => Date = () => new Date(), uuid: () => string = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`) {
@@ -97,7 +111,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     const all = list();
     const prev = p.id ? all.find((x) => x.id === p.id) : undefined;
     if (!prev && all.length >= MAX_PARCELS) return null;
-    const next = clean({ ...p, irrigations: p.irrigations ?? prev?.irrigations, id: prev?.id ?? p.id ?? uuid(), createdAt: prev?.createdAt ?? now().toISOString() });
+    const next = clean({ ...p, irrigations: p.irrigations ?? prev?.irrigations, polygon: p.polygon ?? prev?.polygon, id: prev?.id ?? p.id ?? uuid(), createdAt: prev?.createdAt ?? now().toISOString() });
     if (!next) return null;
     return write(prev ? all.map((x) => (x.id === next.id ? next : x)) : [...all, next]) ? next : null;
   }
@@ -129,6 +143,15 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     return write(all.map((p) => (p.id === id ? { ...p, irrigations } : p)));
   }
 
+  /** Sets the outline (3 to 12 corners) or clears it with null. False on an invalid shape, unknown id or blocked storage. */
+  function setPolygon(id: string, polygon: [number, number][] | null): boolean {
+    const all = list(), prev = all.find((p) => p.id === id);
+    if (!prev) return false;
+    const next = polygon === null ? undefined : cleanPolygon(polygon);
+    if (polygon !== null && !next) return false;
+    return write(all.map((p) => { if (p.id !== id) return p; const { polygon: _old, ...rest } = p; return next ? { ...rest, polygon: next } : rest; }));
+  }
+
   const find = (cropId: string, lon: number, lat: number) =>
     list().find((p) => p.cropId === cropId && p.lon === lon && p.lat === lat) ?? null;
 
@@ -155,5 +178,5 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     return write(all) ? { added, updated } : { error: "storage" };
   }
 
-  return { list, get, active, setActive, save, remove, addIrrigation, removeIrrigation, find, exportJson, importJson };
+  return { list, get, active, setActive, save, remove, addIrrigation, removeIrrigation, setPolygon, find, exportJson, importJson };
 }
