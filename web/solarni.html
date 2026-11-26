@@ -34,7 +34,7 @@
         </div>
         <form class="mc mc-search" id="search" role="search" autocomplete="off">
           <input id="q" type="search" class="solid" placeholder="Traži mjesto u Crnoj Gori" aria-label="Traži mjesto u Crnoj Gori" aria-controls="q-res" enterkeyhint="search">
-          <ul class="solid" id="q-res" hidden></ul>
+          <ul class="solid" id="q-res" data-lenis-prevent hidden></ul>
         </form>
         <div class="mc layers solid" id="layers" hidden></div>
         <aside class="mc mc-low">
@@ -44,11 +44,11 @@
         <div class="mc mapnote solid" id="mapnote" hidden role="status"></div>
         <div class="mc drawer solid" id="probe" hidden>
           <div class="dr-h"><h3>Očitanje s karte</h3><button type="button" class="tg" id="probe-x" aria-label="Zatvori očitanje">Zatvori</button></div>
-          <div class="dr-b pp" id="probe-body" aria-live="polite"></div>
+          <div class="dr-b pp" data-lenis-prevent id="probe-body" aria-live="polite"></div>
         </div>
         <div class="mc drawer solid" id="drawer" hidden>
           <div class="dr-h"><h3>Svi uslovi</h3><button type="button" class="tg" id="drawer-x" aria-label="Zatvori uslove">Zatvori</button></div>
-          <div class="dr-b" id="drawer-body"></div>
+          <div class="dr-b" data-lenis-prevent id="drawer-body"></div>
         </div>
       </div>
     </div>
@@ -64,13 +64,13 @@
       </div>
     </div>
 
-    <div class="pl pl-res" data-shape="results">
+    <div class="pl pl-res" data-shape="results" data-lenis-prevent>
       <div class="pl-in">
         <h2 class="sr">Rezultat za vaše uslove</h2>
-        <section class="col col-sel" id="roofres" aria-live="polite" aria-label="Procjena za krov"></section>
-        <section class="col col-places" id="roofnote" aria-label="Račun u eurima i ograničenja"></section>
-        <section class="col col-sel" id="sel" hidden aria-live="polite" aria-label="Odabrano mjesto"></section>
-        <section class="col col-places" id="places" hidden aria-label="Tri predložena mjesta"></section>
+        <section class="col col-sel" data-lenis-prevent id="roofres" aria-live="polite" aria-label="Procjena za krov"></section>
+        <section class="col col-places" data-lenis-prevent id="roofnote" aria-label="Račun u eurima i ograničenja"></section>
+        <section class="col col-sel" data-lenis-prevent id="sel" hidden aria-live="polite" aria-label="Odabrano mjesto"></section>
+        <section class="col col-places" data-lenis-prevent id="places" hidden aria-label="Tri predložena mjesta"></section>
       </div>
     </div>
     </div>
