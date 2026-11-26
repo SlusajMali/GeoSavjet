@@ -7,7 +7,7 @@ import { todayItems } from "./parcelday";
 import { cropAfterZa, frostDate, scoreBand } from "./templates";
 import { ADVISOR_NOTE, plural } from "./warnings";
 
-const LIMIT: Record<RiskKind, string> = {
+export const LIMIT: Record<RiskKind, string> = {
   frost: "kasni mraz",
   chill: "zimsko hlađenje",
   water: "voda",
