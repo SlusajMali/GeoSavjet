@@ -53,7 +53,7 @@ const waterWhen = (inDays: number, today: string) => (inDays === 1 ? "sutra" : i
 
 const tomorrowOrSpan = (inDays: number) => (inDays === 1 ? "SUTRA" : `ZA ${inDays} DANA`);
 const strip = (s: string) => cap(s.replace(/^Procjena(, prognoza)?: /, ""));
-const TITLE: Record<string, string> = { plamenjaca: "Plamenjača", pepelnica: "Pepelnica", krastavost: "Krastavost", frost: "Mraz pri tlu", heat: "Vrućina" };
+const TITLE: Record<string, string> = { plamenjaca: "Plamenjača", pepelnica: "Pepelnica", krastavost: "Krastavost", frost: "Mraz (zrak na 2 m)", heat: "Vrućina" };
 
 function warningItem(w: ParcelWarning, d: ParcelDay): DayItem {
   const day = firstDate(w, d.today);
@@ -96,7 +96,7 @@ export function todayItems(d: ParcelDay): DayItem[] {
     items.push(
       night
         ? { kind: "frostheat", tag: nightLevel(night), tone: nightTone(night), title: "Mraz", body: `${cap(frostNightLine(night) as string)}.` }
-        : { kind: "frostheat", tag: "NEMA", tone: "plain", title: "Bez mraza i vrućine", body: `Ni mraza pri tlu ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
+        : { kind: "frostheat", tag: "NEMA", tone: "plain", title: "Bez mraza i vrućine", body: `Ni mraza ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
     );
   }
   return items.slice(0, 3);
@@ -105,7 +105,7 @@ export function todayItems(d: ParcelDay): DayItem[] {
 const clauseOf = (w: ParcelWarning, today: string): string => {
   const day = cap(dayWord(firstDate(w, today), today));
   if (w.kind === "plamenjaca") return `${day} kiša može otvoriti prvu zarazu plamenjačom`;
-  if (w.kind === "frost") return `${day} se očekuje mraz pri tlu`;
+  if (w.kind === "frost") return `${day} se očekuje mraz (zrak na 2 m)`;
   if (w.kind === "heat") return `${day} se očekuje vrućina${w.extremeC === undefined ? "" : ` do ${n0(w.extremeC)} °C`}`;
   if (w.kind === "pepelnica") return `indeks pepelnice je ${w.level === "visoko" ? "visok" : "umjeren"}`;
   return `${day} lišće jabuke može ostati vlažno dovoljno dugo za krastavost`;
@@ -126,7 +126,7 @@ export function dayVerdict(d: ParcelDay): string {
   const water = s.kind === "now" ? "zaliti treba danas" : s.kind === "soon" ? `zaliti treba ${waterWhen(s.inDays, d.today)}` : "";
   // an ensemble frost night of umjereno or more is named whenever no frost or heat warning already speaks
   const night = live(d).some(isAlert) ? undefined : ensembleNight(d);
-  const frost = night && nightLevel(night) !== "NISKO" ? `${dayWord(night.date, d.today)} je moguć mraz pri tlu, oko ${frostPct(night.share)} % varijanti prognoze` : "";
+  const frost = night && nightLevel(night) !== "NISKO" ? `${dayWord(night.date, d.today)} je moguć mraz (zrak na 2 m), oko ${frostPct(night.share)} % varijanti prognoze` : "";
   const parts = [w && clauseOf(w, d.today), frost, water].filter(Boolean) as string[];
   // the water half is only claimed when the balance really ran and the crop has rules
   const sure = !d.warnings.noRules && (s.kind === "none" || s.kind === "offseason");
@@ -187,7 +187,7 @@ export function weekLines(d: ParcelDay): WeekLine[] {
   else if (s.kind === "none") out.push({ tag: "NIJE POTREBNO", tone: "plain", text: "Navodnjavanje nije potrebno u narednih 7 dana." });
   if (!live(d).some(isAlert)) {
     const night = ensembleNight(d);
-    out.push(night ? { tag: nightLevel(night), tone: nightTone(night), text: `${cap(frostNightLine(night) as string)}.` } : { tag: "NEMA", tone: "plain", text: `Mraz pri tlu i vrućina iznad ${HEAT_C} °C.` });
+    out.push(night ? { tag: nightLevel(night), tone: nightTone(night), text: `${cap(frostNightLine(night) as string)}.` } : { tag: "NEMA", tone: "plain", text: `Mraz (zrak na 2 m) i vrućina iznad ${HEAT_C} °C.` });
   }
   return out;
 }
