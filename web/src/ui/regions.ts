@@ -42,4 +42,6 @@ export const cropPhoto = (id: string) => `${base}img/${CROP_PHOTO[id] ?? "crop_j
 /** Small line under a crop name, as on the landing page. */
 export const CROP_REGION_NOTE: Record<string, string> = {
   vinova_loza: "cijela Crna Gora", maslina: "primorje", jabuka: "sjever", sljiva: "sjever", kruska: "sjever", dunja: "sjever", breskva: "primorje",
+  // 2026-11-26, from docs/research/2026-11-25-new-crops-montenegro.md (share of area at score 60+ per region)
+  orah: "cijela Crna Gora", tresnja: "cijela Crna Gora", smokva: "primorje i centar", nar: "primorje i centar", mandarina: "primorje",
 };
