@@ -1,16 +1,16 @@
 # Izvori za rok sadnje i kalendar njege (2026-11-26)
 
-Pročitano je preuzimanjem PDF-a i čitanjem relevantnih poglavlja (ne cijelih dokumenata). Citati su doslovni, bez dijakritika kako ih daje tekst PDF-a.
+Pročitani su samo relevantni odjeljci (čitanje oznaka "chapters"), ne cijeli dokumenti. Citati su u `advice.json` doslovni, s brojem PDF stranice, i sada sa dijakriticima iz PDF-a.
 
 ## Pročitano i korišteno
 
-1. HAPIH, Tehnološke smjernice za vinovu lozu 2023 (hrvatska agencija, isti tip klime kao primorje). URL: https://poljoprivreda.gov.hr/UserDocsImages//dokumenti/poljoprivredna_politika/Poljoprivredna_politika//Tehnološke smjernice za vinovu lozu 2023.pdf
+1. HAPIH, Tehnološke smjernice za vinovu lozu 2023 (hrvatska agencija, isti tip klime kao primorje). URL: https://poljoprivreda.gov.hr/UserDocsImages//dokumenti/poljoprivredna_politika/Poljoprivredna_politika/Tehnološke smjernice za vinovu lozu 2023.pdf (razmaci i dijakritici kodirani u `advice.json`)
    - Sadnja i sklop: "Vinova loza se moze saditi tijekom citavog perioda mirovanja pa do pred kraj proljea." Spojno mjesto oko 5 cm iznad tla.
    - Zimska rezidba: "Na podrucju Zona B i C1 rezidba moze poceti ve u sijecnju"; za zone C2 i C3 "moze zapoceti pocetkom kalendarske godine". "Vrlo rana, kao i vrlo kasna rezidba, ima za posljedicu kasno pupanje".
    - Rezidba u zeleno: "obavlja u vrijeme vegetacije", zahvati: plijevljenje, pinciranje, zalamanje zaperaka, vrsikanje.
    - Napomena: zone B, C1, C2, C3 su hrvatske zone uzgoja, za Crnu Goru nije mapirano. Mjeseci u `advice.json` su zato procjena.
-2. HAPIH, Tehnološke smjernice za masline 2023. URL: isti direktorij, "Tehnološke smjernice za masline 2023.pdf". Zimska rezidba: "Zimsku rezidbu potrebno je obavljati redovito svake godine u optimalnom roku. Intenzitet, vrijeme i nacin rezidbe se prilagoava ovisno o sorti, uzgojnom obliku, plodnosti tla i gnojidbi." Mjesec nije naveden.
-3. HAPIH, Tehnološke smjernice za voćnjake 2023. URL: isti direktorij, "Tehnološke smjernice za vonjake 2023.pdf". "Zimsku rezidbu treba obavljati redovito svake godine u optimalnom roku do kretanja vegetacije." Mjesec nije naveden.
+2. HAPIH, Tehnološke smjernice za masline 2023. URL: isti direktorij, "Tehnološke smjernice za masline 2023.pdf (razmaci i dijakritici kodirani u `advice.json`)". Zimska rezidba: "Zimsku rezidbu potrebno je obavljati redovito svake godine u optimalnom roku. Intenzitet, vrijeme i nacin rezidbe se prilagoava ovisno o sorti, uzgojnom obliku, plodnosti tla i gnojidbi." Mjesec nije naveden.
+3. HAPIH, Tehnološke smjernice za voćnjake 2023. URL: isti direktorij, "Tehnološke smjernice za voćnjake 2023.pdf (razmaci i dijakritici kodirani u `advice.json`)". "Zimsku rezidbu treba obavljati redovito svake godine u optimalnom roku do kretanja vegetacije." Mjesec nije naveden.
 4. Kantoci D., Voćarstvo, Glasnik zaštite bilja 5/2006, odjeljak "Vrijeme sadnje". URL: https://hrcak.srce.hr/file/242015
    - "Voke sadimo za vrijeme mirovanja vegetacije u jesen ili u proljee. Bolje je voke saditi rano u jesen nego u proljee."
    - Kontinentalne voćke (jabuka, kruška, breskva, šljiva, trešnja, višnja): jesenja sadnja ima prednost.
@@ -29,4 +29,4 @@ Pročitano je preuzimanjem PDF-a i čitanjem relevantnih poglavlja (ne cijelih d
 
 ## Šta `advice.json` sadrži
 
-12 stavki za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu. Sve su `procjena`: izvori daju fazu (mirovanje, do kretanja vegetacije), a mjeseci su naš zaključak. Tekstovi ne sadrže nazive mjeseci, doze ni proizvode. Ako UI ne smije pokazati mjesec bez izvora, koristiti samo tekst.
+16 stavki za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu. Sve su `procjena`: izvori daju fazu (mirovanje, do kretanja vegetacije), a mjeseci su naš zaključak. Tekstovi ne sadrže nazive mjeseci, doze ni proizvode. Ako UI ne smije pokazati mjesec bez izvora, koristiti samo tekst.
