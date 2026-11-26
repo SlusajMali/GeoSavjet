@@ -38,11 +38,11 @@ export interface ZoneCardInput {
   panel?: boolean;
 }
 
-export type PopupSection = "verdict" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
+export type PopupSection = "verdict" | "limit" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
 
 /** Section order of the approved popup (design/pencil/exports/agri-advice-popup-*.png). */
 export const popupOrder = (i: { inZone: boolean }): PopupSection[] =>
-  i.inZone ? ["verdict", "risk", "week", "save", "why", "varieties", "kako"] : ["verdict", "why", "kako"];
+  i.inZone ? ["verdict", "limit", "risk", "week", "save", "why", "varieties", "kako"] : ["verdict", "why", "kako"];
 
 
 const head = (place: string, onClose: () => void) => {
@@ -175,9 +175,11 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave });
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel} ovdje: ${scoreBand(i.pointScore ?? i.meanScore)}.` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
   }
+  const limitText = limitLine(i.zone, i.crop);
   const risk = [a.riskLine, a.watchLine].filter((t): t is string => t !== null);
   const parts = {
     verdict: h("h3", { text: a.verdict }),
+    limit: limitText ? h("section", { class: "pp-sec" }, label("blue", "Šta ograničava ocjenu"), h("p", { text: limitText })) : null,
     risk: risk.length ? h("section", { class: "pp-sec" }, label("green", "Za ovu kulturu ovdje"), ...risk.map((t) => h("p", { text: t }))) : null,
     week: i.spot ? weekBlock(i.spot, i.cropId) : null,
     save: i.onSave ? saveBlock(i.onSave) : null,

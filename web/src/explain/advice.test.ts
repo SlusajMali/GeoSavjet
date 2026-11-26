@@ -18,7 +18,7 @@ describe("zoneAdvice", () => {
     const a = zoneAdvice({ cropLabel: "Breskva", cropId: "breskva", score: 48, zone: zone(OK, { late_frost_0401_pct: 62 }), crop: breskva });
     expect(a.riskLine).toContain("1. aprila");
     expect(a.riskLine).toContain("62 %");
-    expect(a.verdict).toContain("kasni mraz");
+    expect(a.verdict).not.toMatch(/ograničenj/);
   });
   it("null zone has no risk line", () => {
     const a = zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 60, zone: null, crop: {} });
@@ -33,7 +33,7 @@ describe("zoneAdvice", () => {
   it("no risk says so", () => {
     const a = zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 90, zone: zone(OK), crop: {} });
     expect(a.riskLine).toBe("Nema izraženog rizika za ovu kulturu ovdje.");
-    expect(a.verdict).toContain("Nema izraženog ograničenja");
+    expect(a.verdict).toBe("Maslina ovdje: vrlo dobro (85 do 100).");
   });
   it("chill line has both numbers", () => {
     const a = zoneAdvice({ cropLabel: "Breskva", cropId: "breskva", score: 60, zone: zone({ ...OK, chill: 0.3 }, { chill_cp_p10: 31.4 }), crop: breskva });

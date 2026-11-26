@@ -4,7 +4,7 @@ import { popupOrder, spotWeekLines } from "./popup";
 
 describe("popupOrder", () => {
   it("zone card order", () => {
-    expect(popupOrder({ inZone: true })).toEqual(["verdict", "risk", "week", "save", "why", "varieties", "kako"]);
+    expect(popupOrder({ inZone: true })).toEqual(["verdict", "limit", "risk", "week", "save", "why", "varieties", "kako"]);
   });
   it("point outside every zone", () => {
     expect(popupOrder({ inZone: false })).toEqual(["verdict", "why", "kako"]);
