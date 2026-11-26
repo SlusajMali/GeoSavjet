@@ -1,6 +1,0 @@
-[{"viewport":[1920,1200]},{"goto":"http://localhost:5180/?bake=1","wait":10000},
-{"saveEval":"window.__earth.still(0,'image/webp',0.86)","file":"public/stills/earth-hero-desktop.webp"},
-{"saveEval":"window.__earth.still(1,'image/webp',0.86)","file":"public/stills/earth-montenegro-desktop.webp"},
-{"viewport":[780,1688]},{"goto":"http://localhost:5180/?bake=1","wait":10000},
-{"saveEval":"window.__earth.still(0,'image/webp',0.86)","file":"public/stills/earth-hero-phone.webp"},
-{"saveEval":"window.__earth.still(1,'image/webp',0.86)","file":"public/stills/earth-montenegro-phone.webp"}]
