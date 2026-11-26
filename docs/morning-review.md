@@ -1,6 +1,21 @@
-# Review list for Vasilije (updated 2026-11-18 12:00)
+# Review list for Vasilije (updated 2026-11-26 09:15)
 
 Things to decide, check or answer. Updated by the heartbeat as agents finish.
+
+## New on 2026-11-26: advice, glass look, wave 2 (preview https://127.0.0.1:8788, not pushed, not deployed)
+Click through:
+1. Pametna poljoprivreda, vinova loza, Podgorica: click a green zone. The popup gives the verdict, the main risk, "Ova sedmica ovdje", then "Sačuvaj kao moju parcelu". The grade sits under "Zašto ova ocjena", and sources sit behind "Kako znamo".
+2. The same for a newer crop (smokva or nar) on the coast.
+3. "Sačuvaj kao moju parcelu", then the green "Moja parcela" tab in the header. Click "Označi granice" and tap 4 corners, then save. Danas shows the zones inside the outline (amber weaker, sand average, teal stronger). Sezona shows the 12-month green line against last year.
+4. Glass look on the header, crop tiles, Poslovna, Solarni and Voda. Colours, photos and Ekološka are unchanged, and the crop blur stays until hover.
+5. Phone width (390): the popup is a bottom sheet, the outline editor has a one-row bar, and the nav shows the Moja parcela tab.
+
+Decide:
+1. Replace the CLAUDE.md honesty rule "label every value stvarni podaci / procjena / demo" with "one Kako znamo link per panel, demo marks stay". This is the wording you asked for on 2026-11-26, and the plan needs your yes before the rule file changes.
+2. Zone thresholds (privremeno): a side of the parcel is named only when it covers at least 5 % of the squares and at least 6 squares. On small parcels the zones will often read "ujednačena".
+3. Remove the orphan files `overview/kajsija.bin.gz` and `overview/lijeska.bin.gz` (hidden crops, about the data folder)? Say yes or no.
+
+Known limits: the header blur does not render in Chrome because of the page slide, so it uses an almost solid fill. The phone "Meni" dropdown was not built. The parcel name field from the approved screen is still missing.
 
 ## Decide
 1. GEO model order: keep `gemini-3.6-flash` first (better answers, often 503 "high demand", falls back after 10 s) or `gemini-3.5-flash-lite` first (about 1 s every time). Setting: `GEMINI_MODELS` in Cloudflare Pages.
