@@ -83,7 +83,9 @@ describe("parcelReport", () => {
 
   it("states the water balance from rain and ET0", () => {
     const w = parcelReport({ ...base, day: dayOf(fc(TODAY, { rain: [0, 10, 4, 0, 0, 0, 0] })) }).sections.find((s) => s.key === "voda")!;
-    expect(w.lines[0]).toBe("U narednih 7 dana pada oko 14 mm kiše, a isparavanje odnosi oko 14 mm, razlika je 0 mm.");
+    expect(w.lines[0]).toBe("Narednih 7 dana: kiša oko 14 mm, isparavanje oko 14 mm, pa će kiša i isparavanje biti izjednačeni.");
+    const dry = parcelReport({ ...base, day: dayOf(fc(TODAY, { rain: [0, 0, 0, 0, 0, 0, 0] })) }).sections.find((s) => s.key === "voda")!;
+    expect(dry.lines[0]).toMatch(/^Narednih 7 dana: kiša oko 0 mm, isparavanje oko \d+ mm, pa će tlu faliti oko \d+ mm\.$/);
   });
 
   it("says plainly when the balance cannot be made", () => {
