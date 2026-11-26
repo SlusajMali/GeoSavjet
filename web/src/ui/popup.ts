@@ -173,7 +173,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
   if (i.panel && i.spot && i.onSave) {
     const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave });
-    return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: a.verdict }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
+    return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel} ovdje: ${scoreBand(i.pointScore ?? i.meanScore)}.` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
   }
   const risk = [a.riskLine, a.watchLine].filter((t): t is string => t !== null);
   const parts = {
@@ -189,8 +189,16 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
 }
 
 /** The side card for a point outside every zone (below the threshold, too small, sea, lake or outside the municipality). */
-export function pointCard(i: { place: string; cropLabel: string; score: number | null; frostCap?: { pct: number; max_score: number; key: string } }, onClose: () => void): HTMLElement {
+export function pointCard(i: { place: string; cropLabel: string; score: number | null; frostCap?: { pct: number; max_score: number; key: string };
+  /** "Imam svoju parcelu": the same advice panel for this point (only with a score) */
+  panel?: { cropId: string; crop: CropConfig; spot: { lon: number; lat: number }; onSave: () => boolean } }, onClose: () => void): HTMLElement {
   const none = i.score === null;
+  if (i.panel && !none) {
+    const p = advicePanel({ cropId: i.panel.cropId, doLines: spotLines(i.score!, null, i.panel.crop), limit: null, spot: i.panel.spot, onSave: i.panel.onSave });
+    return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel}: ${scoreBand(i.score!)}` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit),
+      fold("Zašto ova ocjena", ...(i.frostCap ? [h("p", { class: "fine", text: frostCapText(i.frostCap.pct, i.frostCap.max_score, i.frostCap.key) })] : []),
+        h("p", { class: "fine", text: "Ocjena je ispod praga od 60 ili je područje premalo, pa ova tačka nije izdvojena kao pogodno područje. Provjerite na terenu." }), h("p", { class: "fine", text: LAND_COVER_NOTE })));
+  }
   const good = !none && i.score! >= 60;
   const parts = {
     verdict: h("div", {},
