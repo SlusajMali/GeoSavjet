@@ -108,6 +108,8 @@ export function createResultView(deps: Deps) {
       container: "result-map",
       style: basemapStyle({ satellite: true, parcel: true }), // MapTiler only shows in parcel mode (setSatellite)
       bounds: COUNTRY,
+      maxBounds: [[COUNTRY[0] - 0.4, COUNTRY[1] - 0.4], [COUNTRY[2] + 0.4, COUNTRY[3] + 0.4]], // the country plus a margin of neighbours: no zoom-out to the globe, no world tiles
+      minZoom: 6,
       cooperativeGestures: coarse,
       locale: MAP_TEXT,
       dragRotate: false,
