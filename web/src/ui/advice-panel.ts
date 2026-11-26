@@ -2,13 +2,20 @@
 // what we cannot see. Wording lives in explain/resultadvice.ts; the forecast fills in when it arrives and never blocks the rest.
 import type { ParcelDay } from "../analysis/parcelday";
 import { CANT_SEE_LINE, FORECAST_DOWN, riskLine, waterLine } from "../explain/resultadvice";
+import { STORAGE_BLOCKED } from "../explain/parcel";
 import { WEATHER_CREDIT } from "../explain/weather";
 import { loadSpotWeek } from "../map/spotweek";
 import { h } from "./dom";
 import { geoCard } from "./geo-card";
 import { kakoZnamo } from "./kakoznamo";
 import { latestOnly, STALE } from "./latest";
-import { saveBlock } from "./popup";
+
+export function saveBlock(onSave: () => boolean): HTMLElement {
+  const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
+  const btn = h("button", { class: "pp-save", text: "Sačuvaj kao moju parcelu", attrs: { type: "button" } });
+  btn.addEventListener("click", () => { note.textContent = onSave() ? "" : STORAGE_BLOCKED; });
+  return h("div", { class: "pp-sec" }, btn, note);
+}
 
 const only = latestOnly<ParcelDay | null>();
 /** A new search must not paint a late forecast of the previous one. */

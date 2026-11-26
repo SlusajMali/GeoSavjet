@@ -43,6 +43,13 @@ export function doLines(i: { bestRank: number; bestAreaM2: number; bestScore: nu
   return [`Počnite od mjesta ${i.bestRank} na karti (${formatArea(i.bestAreaM2)}), tamo je ocjena najviša: ${Math.round(i.bestScore)} od 100.`, AVOID[kind]];
 }
 
+/** The same two lines for a clicked spot ("Imam svoju parcelu"): what its score says, and what to avoid there. */
+export function spotLines(score: number, zone: Zone | null, crop: CropConfig): string[] {
+  const n = Math.round(score);
+  const verdict = n >= 85 ? "vrlo dobar izbor za sadnju" : n >= 70 ? "dobar izbor za sadnju" : "prihvatljiv izbor uz oprez";
+  return [`Ocjena ove tačke je ${n} od 100, ${verdict}.`, AVOID[pickMainRisk(zone, crop).kind]];
+}
+
 export const FORECAST_DOWN = "Prognoza trenutno nije dostupna.";
 
 /** "Glavni rizik ove sedmice" */
