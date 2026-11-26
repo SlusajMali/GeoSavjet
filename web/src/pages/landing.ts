@@ -21,37 +21,39 @@ initGeo();
 
 const opt = document.getElementById("opcije")!;
 const satEl = document.getElementById("sat")!;
-// GEO rides the orbit during the introduction; on the crop screen it leaves the orbit and parks in a strip reserved to the right of
-// the grid (landing.css), where it follows the scroll: its height glides to the crop under the pointer, so it keeps advising all the
-// way down to the last row (owner, 2026-11-26). On phones it sits in a small bar at the bottom and talks about the crop in the middle
-// of the screen. It is decorative, not focusable, never takes clicks.
+// GEO rides the orbit during the introduction; on the crop screen it leaves the orbit and parks in the empty side margin of the grid
+// (the grid keeps its width), where it follows the scroll: its height glides to the crop under the pointer, so it keeps advising all
+// the way down to the last row (owner, 2026-11-26). The margin is only 54 to 96 px wide, so GEO is drawn smaller there. On phones it
+// sits in a small bar at the bottom and talks about the crop in the middle of the screen. It is decorative, not focusable, never takes clicks.
 const narrow = () => innerWidth <= 900;
-const SIZE = narrow() ? 96 : innerWidth < 1200 ? 116 : 150;
-// x of GEO's spot in viewport px, measured once per layout (resize, fonts) and cached, because geo-buddy reads home() every frame
-let spotX: number | null = null;
-function measureX(): number {
+const BASE = () => (narrow() ? 96 : 150); // .sat width in landing.css; the orbit pose scales from it
+// GEO's spot in viewport px: x and the drawn width, measured once per layout (resize, fonts) and cached, because geo-buddy reads home() every frame
+let spot: { x: number; w: number } | null = null;
+function measureSpot(): { x: number; w: number } {
   const grid = opt.querySelector(".grid");
-  if (narrow() || !grid) return SIZE / 2 + 12;
-  return (grid.getBoundingClientRect().right + innerWidth) / 2;
+  if (narrow() || !grid) return { x: BASE() / 2 + 12, w: BASE() };
+  const right = grid.getBoundingClientRect().right, edge = document.documentElement.clientWidth;
+  return { x: (right + edge) / 2, w: Math.max(40, Math.min(100, edge - right - 16)) };
 }
 // y comes from the hovered tile (document px, so scrolling carries GEO along); after the pointer leaves, GEO stays where it was
 let anchorDoc: number | null = null, anchorVp = innerHeight * 0.4;
 function yGoal(): number {
   if (narrow()) return innerHeight - 52;
   const want = anchorDoc !== null ? anchorDoc - scrollY : anchorVp;
-  return Math.min(Math.max(want, 120), Math.max(120, innerHeight - 250));
+  return Math.min(Math.max(want, 120), Math.max(120, innerHeight - 90));
 }
-const resetSpots = () => { spotX = null; };
+const resetSpots = () => { spot = null; };
 addEventListener("resize", resetSpots);
 document.fonts?.ready.then(resetSpots);
 const buddy = createGeoBuddy({
   mode: "side",
   sec: "sec-agri",
-  size: SIZE,
+  size: measureSpot().w,
+  zeta: 1, // critically damped: GEO glides to the next row without a bounce
   // the bump is a small gag here (knock-back, squash, stars, see geo-buddy.ts "comic"); a pointer just drifting past does not count
   comic: true,
   bumpSpeed: 240,
-  home: () => [{ x: (spotX ??= measureX()), y: yGoal() }],
+  home: () => [{ x: (spot ??= measureSpot()).x, y: yGoal() }],
 });
 satEl.append(buddy.el);
 
@@ -205,21 +207,18 @@ function onSatellite(pose: { px: number; py: number; k: number; vis: number }, d
   // GEO stays in view while the crop screen is on; at the end it rises and fades (no rise under reduced motion)
   const lift = -(RM ? 0 : AWAY_UP * ea) * e;
   const x = pose.px + (buddy.x - pose.px) * e, y = pose.py + (buddy.y - pose.py) * e + lift;
-  const k = pose.k + (buddy.scale - pose.k) * e, vis = (pose.vis + (1 - pose.vis) * e) * (1 - ea * e);
+  const k = pose.k + (buddy.scale * ((spot ??= measureSpot()).w / BASE()) - pose.k) * e, vis = (pose.vis + (1 - pose.vis) * e) * (1 - ea * e);
   // the comic squash blends in with the free pose (orbit GEO is never squashed)
   const kx = k * (1 + (buddy.sx - 1) * e), ky = k * (1 + (buddy.sy - 1) * e);
   satEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(buddy.rot * e).toFixed(2)}deg) scale(${kx.toFixed(3)},${ky.toFixed(3)})`;
   satEl.style.opacity = vis < 0.004 ? "0" : vis.toFixed(3);
   buddy.look();
   if (tipOn) {
-    // desktop: the bubble hangs under GEO inside its strip; phone: beside GEO in the bottom bar, on the side with room.
-    // Its own size never needs measuring (percent translate)
-    const side = narrow() ? (x > innerWidth / 2 ? "l" : "r") : "b";
+    // the bubble sits on the screen-centre side of GEO; its own size never needs measuring (percent translate)
+    const side = x > innerWidth / 2 ? "l" : "r";
     if (side !== tipSide) { tipSide = side; tip.dataset.side = side; }
-    const off = SIZE * 0.42 * k; // .sat width from landing.css times GEO's current size, no layout read
-    tip.style.transform = side === "b"
-      ? `translate(${x.toFixed(1)}px,${(y + SIZE * 0.36 * k + 8).toFixed(1)}px)`
-      : `translate(${(side === "l" ? x - off : x + off).toFixed(1)}px,${(y - 10).toFixed(1)}px)`;
+    const off = BASE() * 0.42 * k; // .sat width from landing.css times GEO's current size, no layout read
+    tip.style.transform = `translate(${(side === "l" ? x - off : x + off).toFixed(1)}px,${(y - 10).toFixed(1)}px)`;
   }
 }
 
