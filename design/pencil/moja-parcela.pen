@@ -30580,6 +30580,1092 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "PKKRy",
+      "x": 3200,
+      "y": 8997,
+      "name": "Desktop 1440 · Pametna poljoprivreda rezultat + savjet",
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "img/agri-result-bg-desktop.png",
+        "mode": "cover"
+      },
+      "layout": "none",
+      "children": [
+        {
+          "type": "frame",
+          "id": "aQzaG",
+          "x": 72,
+          "y": 120,
+          "name": "Panel savjeta",
+          "clip": true,
+          "width": 400,
+          "height": 756,
+          "fill": "#0E1C2680",
+          "cornerRadius": 8,
+          "stroke": "#E8EEF338",
+          "strokeWidth": 1,
+          "effect": {
+            "type": "background_blur",
+            "radius": 28
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "k9YJ1",
+              "name": "Sadržaj (skrol)",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 13,
+              "padding": [
+                26,
+                28,
+                12,
+                34
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "qT16y",
+                  "name": "Promijeni",
+                  "gap": 22,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "k38AfC",
+                      "name": "Promijeni opštinu",
+                      "fill": "#4CC3FF",
+                      "content": "Promijeni opštinu",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Vin7R",
+                      "name": "Promijeni kulturu",
+                      "fill": "#4CC3FF",
+                      "content": "Promijeni kulturu",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qXypw",
+                  "name": "Naslov",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "j6u3r",
+                      "name": "Kultura i opština",
+                      "fill": "$ink",
+                      "content": "Vinova loza, Podgorica",
+                      "fontFamily": "$font",
+                      "fontSize": 30,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.3
+                    },
+                    {
+                      "type": "text",
+                      "id": "S9WJp",
+                      "name": "Verdikt",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Dobro mjesto za lozu: 38 % opštine je pogodno, najbolje oko Golubovaca.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "$font",
+                      "fontSize": 17,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "chpHT",
+                  "name": "Šta uraditi",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gzwcZ",
+                      "name": "Oznaka Šta uraditi",
+                      "stroke": "#6FE0A299",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "TM1Tb",
+                          "name": "Naslov Šta uraditi",
+                          "fill": "#6FE0A2",
+                          "content": "Šta uraditi",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x0s2s",
+                      "name": "Stavka",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "aOZa8",
+                          "name": "Marker",
+                          "layout": "vertical",
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "l5S2B",
+                              "name": "Kvadrat",
+                              "fill": "#6FE0A2",
+                              "width": 6,
+                              "height": 6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ROx9L",
+                          "name": "Tekst",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Sadite na južnim padinama oko Golubovaca, gdje je ocjena najviša.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d1SQl",
+                      "name": "Stavka",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "s2bve3",
+                          "name": "Marker",
+                          "layout": "vertical",
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "VAf9D",
+                              "name": "Kvadrat",
+                              "fill": "#6FE0A2",
+                              "width": 6,
+                              "height": 6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "GgxZn",
+                          "name": "Tekst",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Izbjegavajte niske kotline, tamo se kasni mraz zadržava najduže.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lfKlP",
+                  "name": "Glavni rizik ove sedmice",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fbno9",
+                      "name": "Oznaka Glavni rizik ove sedmice",
+                      "stroke": "#F6B04A99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "H1OBY",
+                          "name": "Naslov Glavni rizik ove sedmice",
+                          "fill": "#F6B04A",
+                          "content": "Glavni rizik ove sedmice",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "bbCq9",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Mraz (vazduh na 2 m) u srijedu 2. decembra, oko 40 %.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "a5AHqR",
+                  "name": "Šta ograničava ocjenu",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "K1EaL",
+                      "name": "Oznaka Šta ograničava ocjenu",
+                      "stroke": "#4CC3FF99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BCyf5",
+                          "name": "Naslov Šta ograničava ocjenu",
+                          "fill": "#4CC3FF",
+                          "content": "Šta ograničava ocjenu",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "sg5mY",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kasni mraz u aprilu: u prošlim godinama bio je u 3 od 10 godina.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i0D1Mo",
+                  "name": "Voda ove sedmice",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "W9Dcia",
+                      "name": "Oznaka Voda ove sedmice",
+                      "stroke": "#4CC3FF99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YvR4m",
+                          "name": "Naslov Voda ove sedmice",
+                          "fill": "#4CC3FF",
+                          "content": "Voda ove sedmice",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ExHym",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kiša 22 mm, isparavanje 9 mm, zalivanje nije potrebno.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lhM79",
+                  "name": "Šta ne vidimo",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NWT18",
+                      "name": "Oznaka Šta ne vidimo",
+                      "stroke": "#F6B04A99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Gwsh9",
+                          "name": "Naslov Šta ne vidimo",
+                          "fill": "#F6B04A",
+                          "content": "Šta ne vidimo",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "fF2aY",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Stanje tla na samoj parceli ne vidimo, pa to provjerite na terenu.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "b8bVZp",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 540,
+                  "name": "Izblijeđenje",
+                  "enabled": false,
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 0,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0B182200",
+                        "position": 0
+                      },
+                      {
+                        "color": "#0B1822E6",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 338,
+                  "height": 44
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "S5jA7",
+              "name": "Podnožje (fiksno)",
+              "width": "fill_container",
+              "gap": 20,
+              "padding": [
+                12,
+                28,
+                64,
+                34
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "bfMdZ",
+                  "name": "Dugme Sačuvaj",
+                  "width": "fill_container",
+                  "fill": "$melon",
+                  "cornerRadius": 6,
+                  "padding": [
+                    14,
+                    22
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "W3tq3I",
+                      "name": "Sačuvaj kao moju parcelu",
+                      "fill": "$night",
+                      "content": "Sačuvaj kao moju parcelu",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "XgNHU",
+                  "name": "Kako znamo",
+                  "fill": "#4CC3FF",
+                  "content": "Kako znamo",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rectangle",
+          "id": "YSu2e",
+          "x": 18,
+          "y": 836,
+          "name": "Pitaj GEO (kao na stranici)",
+          "fill": {
+            "type": "image",
+            "enabled": true,
+            "url": "img/agri-geo-btn.png",
+            "mode": "stretch"
+          },
+          "width": 128,
+          "height": 46
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "XosE0",
+      "x": 4760,
+      "y": 8997,
+      "name": "Phone 390 · Pametna poljoprivreda rezultat + savjet",
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "img/agri-result-bg-phone.png",
+        "mode": "cover"
+      },
+      "layout": "none",
+      "children": [
+        {
+          "type": "frame",
+          "id": "y8FwxJ",
+          "x": 0,
+          "y": 300,
+          "name": "Panel savjeta",
+          "clip": true,
+          "width": 390,
+          "height": 544,
+          "fill": "#0E1C2680",
+          "cornerRadius": 8,
+          "stroke": "#E8EEF338",
+          "strokeWidth": 1,
+          "effect": {
+            "type": "background_blur",
+            "radius": 28
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "z4FI3",
+              "name": "Sadržaj (skrol)",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                22,
+                22,
+                10,
+                22
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "roX4d",
+                  "name": "Promijeni",
+                  "gap": 22,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "h8Sg3",
+                      "name": "Promijeni opštinu",
+                      "fill": "#4CC3FF",
+                      "content": "Promijeni opštinu",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "pdtkb",
+                      "name": "Promijeni kulturu",
+                      "fill": "#4CC3FF",
+                      "content": "Promijeni kulturu",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Xqh2j",
+                  "name": "Naslov",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "POXKM",
+                      "name": "Kultura i opština",
+                      "fill": "$ink",
+                      "content": "Vinova loza, Podgorica",
+                      "fontFamily": "$font",
+                      "fontSize": 30,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.3
+                    },
+                    {
+                      "type": "text",
+                      "id": "B58BO",
+                      "name": "Verdikt",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Dobro mjesto za lozu: 38 % opštine je pogodno, najbolje oko Golubovaca.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PKEMw",
+                  "name": "Šta uraditi",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uaq7L",
+                      "name": "Oznaka Šta uraditi",
+                      "stroke": "#6FE0A299",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fYUtu",
+                          "name": "Naslov Šta uraditi",
+                          "fill": "#6FE0A2",
+                          "content": "Šta uraditi",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "H6miV",
+                      "name": "Stavka",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "H8qlG",
+                          "name": "Marker",
+                          "layout": "vertical",
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "cccmq",
+                              "name": "Kvadrat",
+                              "fill": "#6FE0A2",
+                              "width": 6,
+                              "height": 6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "k18hsl",
+                          "name": "Tekst",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Sadite na južnim padinama oko Golubovaca, gdje je ocjena najviša.",
+                          "lineHeight": 1.38,
+                          "fontFamily": "$font",
+                          "fontSize": 14.5,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n1YZz",
+                      "name": "Stavka",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cqXRh",
+                          "name": "Marker",
+                          "layout": "vertical",
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "VhSv1",
+                              "name": "Kvadrat",
+                              "fill": "#6FE0A2",
+                              "width": 6,
+                              "height": 6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "HqUvR",
+                          "name": "Tekst",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Izbjegavajte niske kotline, tamo se kasni mraz zadržava najduže.",
+                          "lineHeight": 1.38,
+                          "fontFamily": "$font",
+                          "fontSize": 14.5,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZzxYg",
+                  "name": "Glavni rizik ove sedmice",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "X6VSNp",
+                      "name": "Oznaka Glavni rizik ove sedmice",
+                      "stroke": "#F6B04A99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JPVkE",
+                          "name": "Naslov Glavni rizik ove sedmice",
+                          "fill": "#F6B04A",
+                          "content": "Glavni rizik ove sedmice",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "r9cHVT",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Mraz (vazduh na 2 m) u srijedu 2. decembra, oko 40 %.",
+                      "lineHeight": 1.38,
+                      "fontFamily": "$font",
+                      "fontSize": 14.5,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wlwym",
+                  "name": "Šta ograničava ocjenu",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wm1Hp",
+                      "name": "Oznaka Šta ograničava ocjenu",
+                      "stroke": "#4CC3FF99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ux4vG",
+                          "name": "Naslov Šta ograničava ocjenu",
+                          "fill": "#4CC3FF",
+                          "content": "Šta ograničava ocjenu",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ZbFXd",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kasni mraz u aprilu: u prošlim godinama bio je u 3 od 10 godina.",
+                      "lineHeight": 1.38,
+                      "fontFamily": "$font",
+                      "fontSize": 14.5,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "R4zJfY",
+                  "name": "Voda ove sedmice",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m5fbE",
+                      "name": "Oznaka Voda ove sedmice",
+                      "stroke": "#4CC3FF99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "i77kCE",
+                          "name": "Naslov Voda ove sedmice",
+                          "fill": "#4CC3FF",
+                          "content": "Voda ove sedmice",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "jsLpl",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kiša 22 mm, isparavanje 9 mm, zalivanje nije potrebno.",
+                      "lineHeight": 1.38,
+                      "fontFamily": "$font",
+                      "fontSize": 14.5,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r59rb",
+                  "name": "Šta ne vidimo",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uvheM",
+                      "name": "Oznaka Šta ne vidimo",
+                      "stroke": "#F6B04A99",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 3,
+                      "padding": [
+                        0,
+                        0,
+                        4,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aRENs",
+                          "name": "Naslov Šta ne vidimo",
+                          "fill": "#F6B04A",
+                          "content": "Šta ne vidimo",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "PgR3B",
+                      "name": "Tekst",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Stanje tla na samoj parceli ne vidimo, pa to provjerite na terenu.",
+                      "lineHeight": 1.38,
+                      "fontFamily": "$font",
+                      "fontSize": 14.5,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "r2hDe",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 418,
+                  "name": "Izblijeđenje",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 0,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0B182200",
+                        "position": 0
+                      },
+                      {
+                        "color": "#0B1822E6",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 390,
+                  "height": 44
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RBLwd",
+              "name": "Podnožje (fiksno)",
+              "width": "fill_container",
+              "gap": 20,
+              "padding": [
+                10,
+                22,
+                22,
+                22
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UZcaW",
+                  "name": "Dugme Sačuvaj",
+                  "width": "fill_container",
+                  "fill": "$melon",
+                  "cornerRadius": 6,
+                  "padding": [
+                    14,
+                    22
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aPDBJ",
+                      "name": "Sačuvaj kao moju parcelu",
+                      "fill": "$night",
+                      "content": "Sačuvaj kao moju parcelu",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "LnN18",
+                  "name": "Kako znamo",
+                  "fill": "#4CC3FF",
+                  "content": "Kako znamo",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
