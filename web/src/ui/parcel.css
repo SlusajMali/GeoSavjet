@@ -6,7 +6,7 @@
 .pc .pc-body>*{animation:pc-in .2s var(--ease-out,ease-out)}
 @keyframes pc-in{from{opacity:0}}
 .pc .pc-body p+p{margin-top:6px}
-.card .pc .pc-alert{font-weight:600;padding-left:12px;border-left:3px solid var(--melon)}
+.card .pc .pc-alert{font-weight:600;color:var(--pp-amber,#F6B04A)}
 .pc-chart{display:block;width:100%;height:auto;margin:4px 0 2px;overflow:visible}
 .pc-grid{stroke:rgba(232,238,243,.16);stroke-width:1}
 .pc-ax{fill:var(--muted);font:500 12px var(--mono)}

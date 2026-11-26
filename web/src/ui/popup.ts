@@ -1,16 +1,25 @@
+import type { CropConfig } from "../analysis/advice";
 import type { Zone } from "../data/suitability";
-import { CANNOT_SEE, confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, scoreBand, formatDay, frostCapText, frostZoneText, LAND_COVER_NOTE, zoneLabels } from "../explain/templates";
+import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
+import { weekAdvice, zoneAdvice } from "../explain/advice";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
-import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN, WEATHER_SOURCE } from "../explain/weather";
+import { todayInPodgorica } from "../map/parcel-feed";
+import { loadSpotWeek } from "../map/spotweek";
+import { outlookLines, WEATHER_DOWN } from "../explain/weather";
 import { h } from "./dom";
+import { kakoZnamo } from "./kakoznamo";
+import { latestOnly, STALE } from "./mojaparcela";
 import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
 import { GRAPE_GROUPS, grapeText } from "../explain/grapes";
 import { fetchData } from "../data/fetchData";
 
 export interface ZoneCardInput {
-  weather?: Promise<Outlook | null>;
+  /** municipality name, shown top left */
+  place: string;
   cropLabel: string;
+  cropId: string;
+  crop: CropConfig;
   areaM2: number;
   meanScore: number;
   zone: Zone | null; // null when the Python build did not list this zone (only the 1500 best are listed)
@@ -18,36 +27,70 @@ export interface ZoneCardInput {
   pointScore?: number | null;
   /** the crop's late-frost cap, when it has one (breskva since 2026-11-19) */
   frostCap?: { key: string; min_share: number; max_score: number };
+  /** where the week is read for; absent means no week block */
+  spot?: { lon: number; lat: number };
+  /** saves the clicked point as a Moja parcela parcel and opens it; false when the browser refuses storage. Absent in "Imam svoju parcelu" mode, which has its own save. */
+  onSave?: () => boolean;
 }
 
-const head = (onClose: () => void, chip: HTMLElement) => {
+export type PopupSection = "verdict" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
+
+/** Section order of the approved popup (design/pencil/exports/agri-advice-popup-*.png). */
+export const popupOrder = (i: { inZone: boolean }): PopupSection[] =>
+  i.inZone ? ["verdict", "risk", "week", "save", "why", "varieties", "kako"] : ["verdict", "why", "kako"];
+
+const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci).";
+
+const head = (place: string, onClose: () => void) => {
   const close = h("button", { class: "x", text: "Zatvori", attrs: { type: "button" } });
   close.addEventListener("click", onClose);
-  return h("div", { class: "card-head" }, chip, close);
+  return h("div", { class: "card-head" }, h("span", { class: "card-place", text: place }), close);
 };
 
-const chip = (kind: "real" | "est" | "demo" | "plain", text: string) => h("span", { class: `chip ${kind}`, text });
+const label = (tone: "green" | "blue", text: string) => h("h4", { class: `pp-label pp-${tone}`, text });
 
-const cannotSee = () => [
-  h("h4", { text: "Šta satelit ne vidi" }),
-  h("ul", {}, ...CANNOT_SEE.map((t) => h("li", { text: t }))),
-  h("p", { class: "fine", text: LAND_COVER_NOTE }),
-  h("p", { class: "fine", text: "Ovo je procjena, ne mjerenje. Konačnu odluku donosite vi, uz provjeru na terenu." }),
-];
+const fold = (title: string, ...body: (Node | string)[]) =>
+  h("details", { class: "pp-fold" }, h("summary", { text: title }), h("div", { class: "pp-fold-b" }, ...body));
 
-/** "Danas i narednih dana": live weather for the clicked place (Open-Meteo). Fills in when the answer arrives, never blocks the card. */
+/** GEO loading and error card of the week block (design/pencil/exports/agri-advice-popup-*.png). */
+const geoCard = (kind: "load" | "err", text: string) =>
+  h("div", { class: `pp-geo ${kind}` },
+    h("img", { class: "pp-geo-img", attrs: { src: `${import.meta.env.BASE_URL}img/geo-sat.svg`, alt: "", width: "72", height: "49" } }),
+    h("p", { text }));
+
+const render = (order: PopupSection[], parts: Partial<Record<PopupSection, HTMLElement | null>>) =>
+  order.map((k) => parts[k]).filter((x): x is HTMLElement => !!x);
+
+/** "Danas i narednih dana" for the info panel of the result page (Open-Meteo). Fills in when the answer arrives, never blocks. */
 export function weatherBlock(outlook: Promise<Outlook | null>): HTMLElement {
-  const box = h("section", { class: "wx" }, h("h4", { text: "Danas i narednih dana" }), chip("real", WEATHER_SOURCE));
+  const box = h("section", { class: "wx" }, h("h4", { text: "Danas i narednih dana" }));
   const body = h("div", { class: "wx-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: "Učitavamo vrijeme..." }));
   box.append(body);
   void outlook.then((o) => {
-    if (!o) {
-      body.replaceChildren(h("p", { class: "fine", text: WEATHER_DOWN }));
-      return;
-    }
-    body.replaceChildren(...outlookLines(o).map((t) => h("p", { text: t })), h("p", { class: "fine", text: WEATHER_CREDIT }));
+    body.replaceChildren(...(o ? outlookLines(o).map((t) => h("p", { text: t })) : [h("p", { class: "fine", text: WEATHER_DOWN })]));
   });
   return box;
+}
+
+const onlyWeek = latestOnly<string[] | null>();
+/** Week advice lines for a spot; null when the forecast is missing, STALE when a newer click took over before this one arrived. */
+export const spotWeekLines = (lon: number, lat: number, cropId: string, load: typeof loadSpotWeek = loadSpotWeek) =>
+  onlyWeek(load(lon, lat, cropId).then((d) => (d ? weekAdvice(d) : null), () => null));
+
+function weekBlock(spot: { lon: number; lat: number }, cropId: string): HTMLElement {
+  const body = h("div", { class: "pp-week", attrs: { "aria-live": "polite" } }, geoCard("load", "Učitavamo prognozu."));
+  void spotWeekLines(spot.lon, spot.lat, cropId).then((lines) => {
+    if (lines === STALE) return; // another spot was clicked meanwhile; this card is gone
+    body.replaceChildren(...(lines ? lines.map((t) => h("p", { text: t })) : [geoCard("err", "Prognoza trenutno nije dostupna.")]));
+  });
+  return h("section", { class: "pp-sec" }, label("blue", "Ova sedmica ovdje"), body);
+}
+
+function saveBlock(onSave: () => boolean): HTMLElement {
+  const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
+  const btn = h("button", { class: "pp-save", text: "Sačuvaj kao moju parcelu", attrs: { type: "button" } });
+  btn.addEventListener("click", () => { note.textContent = onSave() ? "" : BLOCKED; });
+  return h("div", { class: "pp-sec" }, btn, note);
 }
 
 let varietiesP: Promise<VarietyTable | null> | undefined;
@@ -63,105 +106,101 @@ const sourceLine = (t: VarietyTable, id: string, lead: string) => {
   return p;
 };
 
-/** "Sorte": sourced varieties for the crop; a chill verdict only where a source gives the need. Fills in when the table arrives. */
+/** "Sorte za ovo područje": sourced varieties for the crop; a chill verdict only where a source gives the need. Hidden until the table arrives and has something to say. */
 export function varietyBlock(cropLabel: string, zone: Zone): HTMLElement {
-  // hidden until filled, so an empty heading never shows and a crop without varieties leaves no trace
-  const box = h("section", { class: "var", attrs: { hidden: "" } }, h("h4", { text: "Sorte" }));
+  const box = h("details", { class: "pp-fold var", attrs: { hidden: "" } }, h("summary", { text: "Sorte za ovo područje" }));
+  const inner = h("div", { class: "pp-fold-b" });
+  box.append(inner);
   void loadVarieties().then((t) => {
     const crop = t && cropIdByLabel(t, cropLabel);
     if (!t || !crop) return box.remove();
     if (crop === "vinova_loza") {
       for (const g of GRAPE_GROUPS) {
-        box.append(h("h5", { text: g.title }));
+        inner.append(h("h5", { text: g.title }));
         for (const v of g.grapes) {
-          box.append(h("div", { class: "zl zl-osm" }, chip("real", "STVARNI PODATAK"), h("p", { class: "zl-t", text: v.name }),
+          inner.append(h("div", { class: "zl zl-osm" }, h("p", { class: "zl-t", text: v.name }),
             h("p", { class: "fine", text: grapeText(v) + " Izvor: " }, h("a", { text: v.source, attrs: { href: v.url, target: "_blank", rel: "noopener" } }))));
         }
       }
-      box.append(h("p", { class: "fine", text: VARIETY_NOTE }));
+      inner.append(h("p", { class: "fine", text: VARIETY_NOTE }));
       box.hidden = false;
       return;
     }
     const cp = zone.values?.chill_cp_p10 ?? null;
     const n = varietyNotes(t, crop, cp);
     if (!n.chill.length && !n.recorded.length) return box.remove();
-    for (const l of n.chill) {
-      box.append(h("div", { class: "zl" }, chip("est", "PREPORUKA IZ IZVORA"), h("p", { class: "zl-t", text: chillText(l, cp!) }), sourceLine(t, l.source, "")));
-    }
+    for (const l of n.chill) inner.append(h("div", { class: "zl" }, h("p", { class: "zl-t", text: chillText(l, cp!) }), sourceLine(t, l.source, "")));
     for (const g of n.recorded) {
-      box.append(h("div", { class: "zl zl-osm" }, chip("real", "ZABILJEŽENO U CRNOJ GORI"), h("p", { class: "zl-t", text: g.names.join(", ") }),
-        sourceLine(t, g.source, `Gdje: ${g.where}. `)));
+      inner.append(h("div", { class: "zl zl-osm" }, h("p", { class: "zl-t", text: g.names.join(", ") }), sourceLine(t, g.source, `Gdje: ${g.where}. `)));
     }
-    box.append(h("p", { class: "fine", text: VARIETY_NOTE }));
+    inner.append(h("p", { class: "fine", text: VARIETY_NOTE }));
     box.hidden = false;
   });
   return box;
 }
 
-/** The side card for a clicked zone: factor breakdown, confidence, what the satellite cannot see. */
-export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
-  const root = h("div", { class: "card-in" },
-    head(onClose, chip("est", "OCJENA · PROCJENA")),
-    h("h3", { text: `${i.cropLabel}: područje ${formatArea(i.areaM2)}, ${scoreBand(i.meanScore)}` }),
-  );
+/** "Zašto ova ocjena" of a zone: point against area, factor bars, frost cap, OSM and field labels, newest image. */
+function zoneWhy(i: ZoneCardInput): HTMLElement {
+  const body: HTMLElement[] = [];
   // the area is at most 400 x 400 m (one block); the clicked spot itself can be better or worse than its average
   if (i.pointScore != null) {
-    root.append(h("p", { class: "fine", text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${scoreBand(i.pointScore)}. Prosjek označenog područja je ${scoreBand(i.meanScore)}, a područje nikad nije veće od 400 × 400 m.` }));
-  }
-
-  if (i.zone) {
-    const rows = h("div", { class: "fac" });
-    for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel)).sort((a, b) => a.value - b.value)) {
-      const full = row.value >= IN_RANGE;
-      const bar = h("i");
-      bar.style.width = `${Math.round(row.value * 100)}%`;
-      bar.style.background = rampCss(row.value);
-      rows.append(h("div", { class: "f", attrs: { "data-level": row.level } },
-        h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: full ? "u rasponu" : `${Math.round(row.value * 100)}% · ${row.level}` })),
-        h("span", { class: "bar" }, bar),
-      ));
-    }
-    root.append(rows);
-    const frostPct = i.frostCap ? i.zone.values?.[`${i.frostCap.key}_pct`] : null;
-    if (i.frostCap && frostPct != null) root.append(h("p", { class: "fine", text: frostZoneText(frostPct, i.frostCap.min_share, i.frostCap.max_score, i.frostCap.key) }));
-    for (const label of zoneLabels(i.zone)) {
-      root.append(h("div", { class: `zl zl-${label.kind}` },
-        chip(label.kind === "osm" ? "real" : "est", label.kind === "osm" ? "OSM · STVARNI PODACI" : "PROVJERI NA TERENU"),
-        h("p", { class: "zl-t", text: label.title }),
-        h("p", { class: "fine", text: label.text }),
-      ));
-    }
-    root.append(h("p", { class: "conf", text: confidenceText(i.zone.confidence) }));
-    if (i.zone.newest_image_day) {
-      root.append(chip("real", "SATELITSKI SNIMCI · STVARNI PODACI"), h("p", { class: "fine", text: `Najnoviji satelitski snimak: ${formatDay(i.zone.newest_image_day)}` }));
-    }
+    body.push(h("p", { text: `Ocjena same tačke na koju ste kliknuli (ćelija 20 × 20 m): ${scoreBand(i.pointScore)}. Prosjek označenog područja (${formatArea(i.areaM2)}) je ${scoreBand(i.meanScore)}, a područje nikad nije veće od 400 × 400 m.` }));
   } else {
-    root.append(h("p", { text: "Ovo područje je premalo ili je daleko niže na listi, pa za njega nemamo detaljan raspis po faktorima." }));
+    body.push(h("p", { text: `Prosjek označenog područja (${formatArea(i.areaM2)}): ${scoreBand(i.meanScore)}.` }));
   }
-  if (i.zone) root.append(varietyBlock(i.cropLabel, i.zone));
-  if (i.weather) root.append(weatherBlock(i.weather));
-  root.append(...cannotSee());
-  return root;
+  if (!i.zone) {
+    body.push(h("p", { text: "Ovo područje je premalo ili je daleko niže na listi, pa za njega nemamo detaljan raspis po faktorima." }));
+    return fold("Zašto ova ocjena", ...body);
+  }
+  const rows = h("div", { class: "fac" });
+  for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel)).sort((a, b) => a.value - b.value)) {
+    const full = row.value >= IN_RANGE;
+    const bar = h("i");
+    bar.style.width = `${Math.round(row.value * 100)}%`;
+    bar.style.background = rampCss(row.value);
+    rows.append(h("div", { class: "f", attrs: { "data-level": row.level } },
+      h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: full ? "u rasponu" : `${Math.round(row.value * 100)}% · ${row.level}` })),
+      h("span", { class: "bar" }, bar),
+    ));
+  }
+  body.push(rows);
+  const frostPct = i.frostCap ? i.zone.values?.[`${i.frostCap.key}_pct`] : null;
+  if (i.frostCap && frostPct != null) body.push(h("p", { class: "fine", text: frostZoneText(frostPct, i.frostCap.min_share, i.frostCap.max_score, i.frostCap.key) }));
+  for (const l of zoneLabels(i.zone)) {
+    body.push(h("div", { class: `zl zl-${l.kind}` }, h("p", { class: "zl-t", text: l.title }), h("p", { class: "fine", text: l.text })));
+  }
+  body.push(h("p", { class: "fine", text: confidenceText(i.zone.confidence) }));
+  if (i.zone.newest_image_day) body.push(h("p", { class: "fine", text: `Najnoviji satelitski snimak: ${formatDay(i.zone.newest_image_day)}` }));
+  return fold("Zašto ova ocjena", ...body);
+}
+
+/** The side card for a clicked zone: verdict and advice first, the maths and sources behind folds. */
+export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
+  const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
+  const risk = [a.riskLine, a.watchLine].filter((t): t is string => t !== null);
+  const parts = {
+    verdict: h("h3", { text: a.verdict }),
+    risk: risk.length ? h("section", { class: "pp-sec" }, label("green", "Za ovu kulturu ovdje"), ...risk.map((t) => h("p", { text: t }))) : null,
+    week: i.spot ? weekBlock(i.spot, i.cropId) : null,
+    save: i.onSave ? saveBlock(i.onSave) : null,
+    why: zoneWhy(i),
+    varieties: i.zone ? varietyBlock(i.cropLabel, i.zone) : null,
+    kako: kakoZnamo("agri-popup"),
+  };
+  return h("div", { class: "card-in" }, head(i.place, onClose), ...render(popupOrder({ inZone: true }), parts));
 }
 
 /** The side card for a point outside every zone (below the threshold, too small, sea, lake or outside the municipality). */
-export function pointCard(cropLabel: string, score: number | null, onClose: () => void, weather?: Promise<Outlook | null>,
-  frostCap?: { pct: number; max_score: number; key: string }): HTMLElement {
-  if (score === null) {
-    return h("div", { class: "card-in" },
-      head(onClose, chip("plain", "NEMA PROCJENE")),
-      h("h3", { text: "Za ovu tačku nema procjene" }),
-      h("p", { text: "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine." }),
-    );
-  }
-  const good = score >= 60;
-  return h("div", { class: "card-in" },
-    head(onClose, chip("est", good ? "OCJENA · PROCJENA" : "NIJE POGODNO · PROCJENA")),
-    h("h3", { text: `${cropLabel}: ${scoreBand(score)}` }),
-    h("p", { text: good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." }),
-    ...(frostCap ? [h("div", { class: "zl" }, chip("est", "KASNI MRAZ · OCJENA OGRANIČENA"), h("p", { class: "fine", text: frostCapText(frostCap.pct, frostCap.max_score, frostCap.key) }))] : []),
-    h("p", { class: "fine", text: "Procjena iz satelitskih snimaka i digitalnog modela terena. Provjerite na terenu." }),
-    ...(weather ? [weatherBlock(weather)] : []),
-    ...cannotSee(),
-  );
+export function pointCard(i: { place: string; cropLabel: string; score: number | null; frostCap?: { pct: number; max_score: number; key: string } }, onClose: () => void): HTMLElement {
+  const none = i.score === null;
+  const good = !none && i.score! >= 60;
+  const parts = {
+    verdict: h("div", {},
+      h("h3", { text: none ? "Za ovu tačku nema procjene" : `${i.cropLabel}: ${scoreBand(i.score!)}` }),
+      h("p", { text: none ? "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine."
+        : good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." })),
+    why: !none && i.frostCap ? fold("Zašto ova ocjena", h("p", { class: "fine", text: frostCapText(i.frostCap.pct, i.frostCap.max_score, i.frostCap.key) })) : null,
+    kako: kakoZnamo("agri-popup"),
+  };
+  return h("div", { class: "card-in" }, head(i.place, onClose), ...render(popupOrder({ inZone: false }), parts));
 }

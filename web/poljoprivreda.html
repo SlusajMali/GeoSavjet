@@ -25,7 +25,7 @@
   <!-- 1. Kultura (only when the visitor did not pick the crop on the landing page) -->
   <section class="st" id="kultura" aria-labelledby="h-kultura">
     <h1 id="h-kultura" tabindex="-1">Šta želite <span class="bl">saditi?</span></h1>
-    <p class="lead">Izaberite kulturu, pa opštinu. Karta pokazuje gdje u opštini ta kultura najbolje uspijeva, uz procjenu koliko smo sigurni.</p>
+    <p class="lead">Izaberite kulturu, pa opštinu. Karta pokazuje gdje u opštini ta kultura najbolje uspijeva.</p>
     <div class="crops" id="crop-grid" role="group" aria-label="Izbor kulture"></div>
   </section>
 
@@ -71,8 +71,6 @@
           <div class="row"><input id="res-find-q" type="search" maxlength="80" placeholder="npr. Golubovci" autocomplete="off"><button class="btn" type="submit">Traži</button></div>
           <ul id="res-find-list" aria-live="polite"></ul>
         </form>
-        <p class="chips" id="res-chips"></p>
-        <p class="note" id="res-note"></p>
         <div class="help" id="res-help"></div>
         <div class="wxo" id="res-wx"></div>
       </div>
@@ -90,7 +88,6 @@
             <b>Ocjena pogodnosti, 0 do 100</b>
             <div class="bins" aria-hidden="true"><i style="background:#2A5DA8"></i><i style="background:#0F86C8"></i><i style="background:#3FA9DA"></i><i style="background:#FC8A63"></i><i style="background:#FED0B5"></i></div>
             <div class="ticks mono"><span>60 pogodno</span><span>100 najbolje</span></div>
-            <p class="fine" id="res-legend-bands">Područja su opisana pojasevima: vrlo dobro (85 do 100), dobro (70 do 85), srednje (55 do 70). Karta pokazuje samo ocjene od 60. Kod vinove loze stvarni vinogradi najčešće upadaju u pojaseve dobro i srednje, a ne u vrlo dobro.</p>
             <div class="sw mono"><span><i class="wash"></i>manje pogodno, 40 do 59</span><span><i class="none"></i>nema podataka</span></div>
           </div>
         </div>

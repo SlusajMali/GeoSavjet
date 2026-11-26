@@ -5,7 +5,7 @@ import { parcelAlerts } from "../analysis/frost";
 import { browserStorage } from "../agent/history";
 import { parcelStore, type SavedParcel } from "../data/parcels";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
-import { ALERT_NOTE, ALERT_SOURCE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_SOURCE, NDVI_WAIT, ndviLines, ndviServiceLine, STALE_PARCEL } from "../explain/parcel";
+import { ALERT_NOTE, alertLine, calmLine, NDVI_NO_SCENES, NDVI_NOTE, NDVI_WAIT, ndviLines, ndviServiceLine, STALE_PARCEL } from "../explain/parcel";
 import type { Outlook } from "../map/api";
 import { h } from "./dom";
 import "./parcel.css";
@@ -58,8 +58,14 @@ function chart(recent: NdviPoint[], before: NdviPoint[], now: Date, label: strin
   return root;
 }
 
-const chip = (kind: "real" | "est", text: string) => h("span", { class: `chip ${kind}`, text });
 const link = (href: string, text: string) => h("a", { text, attrs: { href, target: "_blank", rel: "noopener" } });
+
+/** Zone popup "Sačuvaj kao moju parcelu": remembers the point (or finds it again) and makes it the active parcel. Returns its id, null when storage is refused. */
+export function saveParcel(cropId: string, slug: string, lon: number, lat: number): string | null {
+  const st = parcels();
+  const p = st.find(cropId, lon, lat) ?? st.save({ cropId, slug, lon, lat });
+  return p && st.setActive(p.id) ? p.id : null;
+}
 
 /** A remembered parcel that can no longer be scored: say so and offer to forget it. */
 export function staleParcelBlock(text = STALE_PARCEL): HTMLElement {
@@ -137,9 +143,9 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
   return h("section", { class: "pc", attrs: { "aria-labelledby": "h-pc" } },
     h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }),
     h("p", { class: "fine", text: "Vratite se kroz sezonu: upozorenja na mraz i vrućinu i zelenilo vaše parcele sa satelita." }),
-    h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), chip("est", ALERT_SOURCE), alertBody,
+    h("h5", { text: "Mraz i vrućina, narednih 7 dana" }), alertBody,
     h("p", { class: "fine" }, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
-    h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), chip("real", NDVI_SOURCE), ndviBody,
+    h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), ndviBody,
     save, saveNote, openBtn,
   );
 }

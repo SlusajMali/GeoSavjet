@@ -60,7 +60,7 @@ describe("Danas and week text", () => {
     ]);
     expect(todayItems(sample)[0].body).toBe("Oko 14 mm kiše pri više od 10 °C. To je rizik po pravilu 3-10, ne nalaz bolesti.");
     expect(todayItems(sample)[1].body).toBe("Zalijte u naredna 3 dana, oko 25 mm, to jest 25 litara po kvadratnom metru.");
-    expect(todayItems(sample).map((i) => i.source)).toEqual(["Procjena · pravilo 3-10, Open-Meteo", "Procjena · FAO-56 vodni bilans", "Procjena · ECMWF ansambl, 50 varijanti"]);
+    for (const i of todayItems(sample)) expect(i).not.toHaveProperty("source");
   });
   it("weekVerdict and weekLines on the sample day", () => {
     expect(weekVerdict(sample)).toBe("Topla sedmica sa 2 kišna dana. Srijeda nosi glavni rizik.");
@@ -79,14 +79,12 @@ describe("Danas and week text", () => {
     expect(wet[3]).toMatchObject({ rainShare: 1, capped: true });
     expect(c[1].aria).toBe("srijeda 20. 5.: najviše 22 °C, najniže 15 °C, kiša 14 mm");
   });
-  it("parcelDay with forecast only: irrigation unknown, frost source without ensemble", () => {
+  it("parcelDay with forecast only: irrigation unknown", () => {
     const d = parcelDay({ ...feed, ensemble: null, season: null }, "vinova_loza", [])!;
     expect(d.irrigation.kind).toBe("unknown");
-    expect(todayItems(d).find((i) => i.title === "Mraz i vrućina")!.source).toBe("Procjena · prognoza Open-Meteo");
   });
   it("newer crop in May: no-rules item first, irrigation uskoro", () => {
     expect(todayItems(parcelDay(feed, "tresnja", [])!).map((i) => i.tag)).toEqual(["NEMA PRAVILA", "USKORO", "NEMA"]);
-    expect(todayItems(parcelDay(feed, "tresnja", [])!)[0].source).toBe("Nema pravila");
   });
   it("vine in November: no irrigation item, calm verdict", () => {
     const d = parcelDay(novemberFeed, "vinova_loza", [])!;
@@ -143,7 +141,7 @@ describe("Danas and week text", () => {
     expect(m.lines.some((l) => l.startsWith("Tlo:"))).toBe(true);
   });
   it("no string carries an em dash or treatment words", () => {
-    for (const s of [dayVerdict(sample), weekVerdict(sample), ...todayItems(sample).flatMap((i) => [i.title, i.body, i.source]), ...weekLines(sample).map((l) => l.text), ...dayMore(sample)])
+    for (const s of [dayVerdict(sample), weekVerdict(sample), ...todayItems(sample).flatMap((i) => [i.title, i.body]), ...weekLines(sample).map((l) => l.text), ...dayMore(sample)])
       expect(s).not.toMatch(/—|fungicid|doza|ml\b|kg\/ha|\bAI\b/);
   });
   it("calm verdict claims water only when the balance ran and the crop has rules", () => {

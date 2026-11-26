@@ -5,6 +5,7 @@ import { RAIN_CAP_NOTE, weekColumns, weekLines, weekMore, weekVerdict, type Week
 import type { StepContext } from "./mojaparcela";
 import { mountRadar } from "./mp-radar";
 import { h } from "./dom";
+import { kakoZnamo } from "./kakoznamo";
 
 const BAR_PX = 56;
 
@@ -34,9 +35,7 @@ function column(c: WeekColumn): HTMLElement {
 function radarPanel(ctx: StepContext): HostState {
   const frame = h("div", { class: "mp-radar-frame" });
   const panel = h("div", { class: "mp-glass mp-panel mp-radar" },
-    h("div", { class: "mp-panel-head" },
-      h("h4", { class: "mp-radar-h", text: "Kiša na radaru" }),
-      h("span", { class: "mp-chip real", text: "STVARNI PODACI · RADAR" })),
+    h("h4", { class: "mp-radar-h", text: "Kiša na radaru" }),
     frame,
     h("p", { class: "mp-fine", text: "Zadnja dva sata, kašnjenje do 10 minuta. Piksel je oko 1 km, pa radar ne vidi vašu parcelu posebno." }),
     h("a", { class: "mp-link mp-credit", text: RADAR_CREDIT.text, attrs: { href: RADAR_CREDIT.href, target: "_blank", rel: "noopener" } }));
@@ -53,16 +52,14 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
   const cols = weekColumns(day);
   const more = weekMore(day, ctx.feed.forecast?.days ?? []);
   const table = h("table", { class: "mp-wk-table" },
-    h("caption", { text: `Narednih ${more.rows.length} dana, procjena modela` }),
+    h("caption", { text: `Narednih ${more.rows.length} dana` }),
     h("thead", {}, h("tr", {}, ...["Dan", "Najviša °C", "Najniža °C", "Kiša mm", "ET0 mm", "Svjetlost mol/m²"].map((t) => h("th", { text: t, attrs: { scope: "col" } })))),
     h("tbody", {}, ...more.rows.map((r) => h("tr", {},
       h("th", { text: r.label, attrs: { scope: "row" } }),
       ...[r.maxC, r.minC, r.rainMm, r.et0Mm, r.dli].map((v) => h("td", { text: String(v) }))))));
 
   const panel = h("div", { class: "mp-glass mp-panel mp-week" },
-    h("div", { class: "mp-panel-head" },
-      h("h3", { class: "mp-h", attrs: { id: "h-mp-7dana" }, text: "Narednih 7 dana" }),
-      h("span", { class: "mp-chip tpl" }, "PROCJENA · MODEL", h("span", { class: "mp-long", text: ", NE MJERENJE NA PARCELI" }))),
+    h("h3", { class: "mp-h", attrs: { id: "h-mp-7dana" }, text: "Narednih 7 dana" }),
     h("p", { class: "mp-verdict", text: weekVerdict(day) }),
     h("ol", { class: "mp-wk", attrs: { "aria-label": "Prognoza za 7 dana" } }, ...cols.map(column)),
     h("p", { class: "mp-fine mp-wk-cap" }, h("span", { class: "mp-wk-unit", text: "Kiša u mm po danu. " }), cols.some((c) => c.capped) ? RAIN_CAP_NOTE : ""),
@@ -71,7 +68,8 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
     h("details", { class: "mp-more" },
       h("summary", { class: "mp-link", text: "Više: tabela s isparavanjem, svjetlošću i 16 dana" }),
       h("div", { class: "mp-wk-scroll", attrs: { tabindex: "0", role: "region", "aria-label": "Tabela prognoze" } }, table),
-      ...more.lines.map((line) => h("p", { class: "mp-fine", text: line }))));
+      ...more.lines.map((line) => h("p", { class: "mp-fine", text: line }))),
+    kakoZnamo("mp-7dana"));
 
   host.removeAttribute("aria-busy");
   host.replaceChildren(panel, st.panel);
