@@ -9,6 +9,7 @@ import { sparkle } from "../ui/sparkle";
 import { pressGo } from "../ui/press";
 import { prefersReducedMotion } from "../ui/dom";
 import { fetchData } from "../data/fetchData";
+import { CROP_REGION_NOTE } from "../ui/regions";
 
 const q = new URLSearchParams(location.search);
 // debug only: ?debug&at=0.5&orb=1.2&scan&bare pins the scroll position of the scene for screenshots
@@ -120,6 +121,13 @@ document.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((b) =>
     sparkle(b, e);
   }),
 );
+
+// the small region line under each crop name comes from the one config the Pametna poljoprivreda grid uses
+document.querySelectorAll<HTMLAnchorElement>("a.tile[href*='kultura=']").forEach((a) => {
+  const note = CROP_REGION_NOTE[new URL(a.href).searchParams.get("kultura") ?? ""];
+  const i = a.querySelector("i");
+  if (note && i) i.textContent = note;
+});
 
 // the choice screen: a real choice, the tile keeps its cantaloupe edge for a moment and the page follows the link
 document.querySelectorAll<HTMLAnchorElement>("a.tile[href]").forEach((a) =>
