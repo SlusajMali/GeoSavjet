@@ -1,0 +1,81 @@
+/* Moja parcela: Dnevnik step (ui/mp-diary.ts) and the Danas report and diary panels (ui/mp-report.ts). Approved screens: design/pencil/exports/w3-*.png. */
+.mpd{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;padding:0}
+.mpd-col{display:flex;flex-direction:column;min-width:0;padding:40px 44px}
+.mpd-left{border-right:1px solid var(--mp-rule)}
+.mpd-form{display:flex;flex-direction:column;gap:20px;margin-top:20px}
+.mpd-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mpd-field[hidden]{display:none}
+.mpd-lb{font-size:15px;color:var(--muted)}
+.mpd-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.mpd-amt{display:flex;gap:0}
+.mpd-in{width:100%;min-height:48px;padding:10px 14px;font-size:17px;color:var(--ink);background:#05121b;border:1px solid var(--mp-edge);border-radius:6px;color-scheme:dark}
+.mpd-in:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+textarea.mpd-in{resize:vertical;min-height:96px;line-height:1.4}
+.mpd-unit{width:auto;min-width:64px;border-left:0;border-radius:0 6px 6px 0}
+.mpd-amt .mpd-in:first-child{border-radius:6px 0 0 6px}
+.mpd-tabs{display:flex;flex-wrap:wrap;gap:4px 18px}
+.mpd-tab{padding:6px 0 8px;font-size:16px;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s ease-out}
+.mpd-tab[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--melon)}
+@media (hover:hover){.mpd-tab:hover{color:var(--ink)}}
+.mpd-acts{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
+.mpd .btn{clip-path:none;border-radius:6px;padding:14px 22px;white-space:nowrap}
+.mpd .btn:disabled{opacity:.5;cursor:default}
+.mpd-msg{min-height:1.4em;font-size:15px;color:var(--ink)}
+.mpd-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.mpd-right .mpd-tabs{margin-top:24px}
+.mpd-tl{margin-top:20px}
+.mpd-mh{margin:20px 0 10px;font:700 14px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mpd-list{list-style:none;margin:0;padding:0 0 0 20px;border-left:1px solid rgba(76,195,255,.45)}
+.mpd-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) auto;gap:4px 20px;padding:10px 0 14px}
+.mpd-item::before{content:"";position:absolute;left:-25px;top:16px;width:9px;height:9px;background:var(--ink)}
+.mpd-item:has(.k-0)::before{background:#FC734D}.mpd-item:has(.k-1)::before{background:#4CC3FF}.mpd-item:has(.k-2)::before{background:#5bd18b}.mpd-item:has(.k-4)::before{background:#9FD6F2}
+.mpd-day{font-size:17px;line-height:1.4}
+.mpd-what{font-size:19px;line-height:1.35}
+.mpd-kind{font-weight:700}
+.k-0{color:#FC734D}.k-1{color:#4CC3FF}.k-2{color:#5bd18b}.k-3{color:var(--ink)}.k-4{color:#9FD6F2}
+.mpd-body{min-width:0}
+.mpd-line,.mpd-what{overflow-wrap:anywhere}
+.mpd-line{margin-top:4px;font-size:16px;line-height:1.45}
+.mpd-note{color:var(--muted)}
+.mpd-row-acts{display:flex;gap:16px;align-self:start;padding-top:2px}
+.mpd-priv{margin-top:28px;max-width:62ch}
+.mpd-ios{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.mpd-ios .btn.alt{border-color:rgba(76,195,255,.7);color:#4CC3FF}
+.mpd-warn:empty{display:none}
+.mpd .kz{margin-top:16px}
+
+/* Danas report */
+.mpr{padding:40px 44px}
+.mpr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.mpr .mpr-verdict{margin-top:24px;margin-bottom:8px;font-size:28px}
+.mpr-sec{margin-top:24px;padding-top:20px;border-top:1px solid var(--mp-rule)}
+.mpr-lb{display:inline-block;padding-bottom:3px;border-bottom:1px solid currentColor;font-size:16px;font-weight:700;color:#4CC3FF}
+.mpr-verdict + .mpr-sec .mpr-lb{color:#FC734D}
+.mpr-p{margin-top:12px;font-size:17px;line-height:1.55;max-width:64ch}
+.mpr-ul{margin:12px 0 0;padding:0;list-style:none;max-width:64ch}
+.mpr-ul li{position:relative;padding-left:22px;margin-top:8px;font-size:17px;line-height:1.5}
+.mpr-ul li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:#FC734D}
+.mpr-src{margin-top:24px}
+.mpr .kz{margin-top:12px}
+.mpr-diary{padding:28px 32px;gap:0}
+.mpr-rows{list-style:none;margin:8px 0 0;padding:0}
+.mpr-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--mp-rule);font-size:17px}
+.mpr-a{text-align:right;font-variant-numeric:tabular-nums}
+.mpr-diary .mp-link{margin-top:14px;align-self:flex-start}
+
+@media (max-width:700px){
+  .mpd{grid-template-columns:minmax(0,1fr)}
+  .mpd-col{padding:24px 20px}
+  .mpd-left{border-right:0;border-bottom:1px solid var(--mp-rule)}
+  .mpd-item{grid-template-columns:minmax(0,1fr) auto}
+  .mpd-day{grid-column:1 / -1;color:var(--muted);font-size:15px}
+  .mpd-two{grid-template-columns:minmax(0,1fr)}
+  .mpd .btn{min-height:48px}
+  .mpr{padding:24px 20px}
+  .mpr .mpr-verdict{font-size:22px}
+  .mpr-diary{padding:24px 20px}
+  .mpr-row{grid-template-columns:minmax(0,1fr) auto}
+  .mpr-row .mpr-d{grid-column:1 / -1;color:var(--muted);font-size:15px}
+  .mpr-row .mpr-a{grid-column:2}
+  .mpd-tab,.mpr-diary .mp-link,.mpd-row-acts .mp-link{display:inline-flex;align-items:center;min-height:44px}
+}

@@ -3,6 +3,7 @@
 // Nothing here touches the DOM at import time.
 import type { Shell } from "../site/shell";
 import { parcelStore, type SavedParcel } from "../data/parcels";
+import { balanceIrrigations, diaryStore, withIrrigations, type DiaryEntry } from "../data/diary";
 import { parcelDay, type ParcelDay } from "../analysis/parcelday";
 import { loadParcelFeed, todayInPodgorica, type ParcelFeed } from "../map/parcel-feed";
 import { ADVISOR_NOTE } from "../explain/warnings";
@@ -12,6 +13,7 @@ import { renderSezona, type StatusState } from "./mp-zones";
 import { loadParcelStatus, StatusError } from "../map/cropstatus-feed";
 import { polygonAreaHa } from "../analysis/polygon";
 import { renderWeek } from "./mp-week";
+import { disposeDiary, renderDiary } from "./mp-diary";
 import { bindStepNav, watchReveal } from "./mp-motion";
 import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
@@ -20,6 +22,7 @@ import "./mojaparcela.css";
 
 export interface MojaParcelaDeps {
   store: ReturnType<typeof parcelStore>;
+  diary: ReturnType<typeof diaryStore>;
   cropLabel(id: string): string;
   muniName(slug: string): string;
   known(p: SavedParcel): boolean;
@@ -31,7 +34,12 @@ export interface MojaParcelaDeps {
   onChange?(): void;
 }
 
-export interface StepContext { parcel: SavedParcel; day: ParcelDay; feed: ParcelFeed; store: MojaParcelaDeps["store"]; rerender(): void; reload(note?: string): void }
+export interface StepContext {
+  parcel: SavedParcel; day: ParcelDay; feed: ParcelFeed; store: MojaParcelaDeps["store"]; rerender(): void; reload(note?: string): void;
+  /** Diary entries plus the Zalio sam log as navodnjavanje entries, newest first. */
+  entries: DiaryEntry[];
+  cropLabel(id: string): string; muniName(slug: string): string; openDiary(): void;
+}
 
 const LOADING = "Učitavamo prognozu za vašu parcelu...";
 const GONE = "Ova parcela više nije sačuvana.";
@@ -48,6 +56,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   const switchBtn = q<HTMLButtonElement>("#mp-switch"), panel = q("#mp-parcele");
   const hosts = STEPS.map(([id]) => q(`#${id}`));
   const sezona = q("#mp-sezona");
+  const dnevnik = q("#mp-dnevnik");
   const nav = q(".mp-nav");
   const only = latestOnly<ParcelFeed>();
   let current: string | null = null;
@@ -122,17 +131,25 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     });
   }
 
+  const openDiary = () => dnevnik.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  /** The diary needs no forecast, so it draws as soon as a parcel is open and after every change to it. */
+  function renderDiaryStep(parcel: SavedParcel) {
+    renderDiary(dnevnik, { parcel, diary: deps.diary, today: todayInPodgorica(), label: parcel.name ?? cropLabel(parcel.cropId).toLowerCase(), changed: () => (cached ? rerender() : renderDiaryStep(parcel)) });
+  }
+
   /** Danas and week from the cached feed and the stored irrigations, no new fetch. */
   function rerender() {
     const parcel = current ? store.get(current) : null;
     if (!parcel || !cached) return;
-    const day = parcelDay(cached, parcel.cropId, parcel.irrigations ?? []);
+    const stored = deps.diary.list(parcel.id);
+    const day = parcelDay(cached, parcel.cropId, balanceIrrigations(parcel.irrigations ?? [], stored));
     if (!day) { paintState("error"); return; }
-    ctx = { parcel, day, feed: cached, store, rerender, reload: (note?: string) => void load(note) };
+    ctx = { parcel, day, feed: cached, store, rerender, reload: (note?: string) => void load(note), entries: withIrrigations(parcel.id, stored, parcel.irrigations), cropLabel, muniName, openDiary };
     if (keyOf(parcel) !== statusKey) startStatus(parcel); // a new outline needs new zones
     line.textContent = headLine(parcel);
     editBtn.textContent = parcel.polygon ? "Uredi granice" : "Označi granice";
     editBtn.disabled = false;
+    renderDiaryStep(parcel);
     renderToday(hosts[0], ctx);
     setTodayZones(hosts[0], lastStatus); // the map panel is new after a parcel switch
     disposeWeek = renderWeek(hosts[1], ctx);
@@ -249,12 +266,14 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     skyRO.observe(root); // close() disconnects it; observing twice is a no-op
     root.querySelectorAll<HTMLElement>(".mp-step").forEach((step) => { step.hidden = !ok; });
     if (!ok || !parcel) { current = null; line.textContent = ""; date.textContent = ""; return; }
+    disposeDiary(dnevnik);
     disposeToday(hosts[0]); disposeWeek(); // also on a reopen: the loading state detaches the live map and radar panel
     current = id;
     cached = null;
     line.textContent = headLine(parcel);
     date.textContent = longDate(todayInPodgorica());
     if (!panel.hidden) paintSwitcher();
+    renderDiaryStep(parcel);
     requestAnimationFrame(drawSky);
     void load();
     startStatus(parcel);
@@ -267,6 +286,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     stopStatus();
     disposeToday(hosts[0]);
     disposeWeek();
+    disposeDiary(dnevnik);
     setSwitcher(false);
     skyRO.disconnect(); clearTimeout(skyTimer);
     stopReveal?.(); stopNav?.();
