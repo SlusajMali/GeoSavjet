@@ -2,15 +2,16 @@ import type { CropConfig } from "../analysis/advice";
 import type { Zone } from "../data/suitability";
 import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
 import { weekAdvice, zoneAdvice } from "../explain/advice";
+import { limitLine, spotLines } from "../explain/resultadvice";
 import type { Outlook } from "../map/api";
 import { rampCss } from "../map/overlay";
 import { todayInPodgorica } from "../map/parcel-feed";
 import { loadSpotWeek } from "../map/spotweek";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN } from "../explain/weather";
-import { STORAGE_BLOCKED } from "../explain/parcel";
 import { geoCard } from "./geo-card";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
+import { advicePanel, saveBlock } from "./advice-panel";
 import { latestOnly, STALE } from "./latest";
 import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
 import { GRAPE_GROUPS, grapeText } from "../explain/grapes";
@@ -33,6 +34,8 @@ export interface ZoneCardInput {
   spot?: { lon: number; lat: number };
   /** saves the clicked point as a Moja parcela parcel and opens it; false when the browser refuses storage. Absent in "Imam svoju parcelu" mode, which has its own save. */
   onSave?: () => boolean;
+  /** "Imam svoju parcelu": the card is the advice panel for the clicked spot (needs spot and onSave) */
+  panel?: boolean;
 }
 
 export type PopupSection = "verdict" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
@@ -81,13 +84,6 @@ function weekBlock(spot: { lon: number; lat: number }, cropId: string): HTMLElem
     body.replaceChildren(...(lines ? [...lines.map((t) => h("p", { text: t })), h("p", { class: "fine", text: WEATHER_CREDIT })] : [geoCard("err", "Prognoza trenutno nije dostupna.")]));
   });
   return h("section", { class: "pp-sec" }, label("blue", "Ova sedmica ovdje"), body);
-}
-
-export function saveBlock(onSave: () => boolean): HTMLElement {
-  const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
-  const btn = h("button", { class: "pp-save", text: "Sačuvaj kao moju parcelu", attrs: { type: "button" } });
-  btn.addEventListener("click", () => { note.textContent = onSave() ? "" : STORAGE_BLOCKED; });
-  return h("div", { class: "pp-sec" }, btn, note);
 }
 
 let varietiesP: Promise<VarietyTable | null> | undefined;
@@ -175,6 +171,10 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
 /** The side card for a clicked zone: verdict and advice first, the maths and sources behind folds. */
 export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
+  if (i.panel && i.spot && i.onSave) {
+    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave });
+    return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: a.verdict }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
+  }
   const risk = [a.riskLine, a.watchLine].filter((t): t is string => t !== null);
   const parts = {
     verdict: h("h3", { text: a.verdict }),

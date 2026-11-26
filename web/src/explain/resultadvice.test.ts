@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Zone } from "../data/suitability";
 import type { ParcelDay } from "../analysis/parcelday";
-import { dayPhrase, doLines, limitLine, panelVerdict, riskLine, waterLine } from "./resultadvice";
+import { dayPhrase, doLines, limitLine, panelVerdict, riskLine, spotLines, waterLine } from "./resultadvice";
 
 const BAD = /—|undefined|NaN|\bzrak\b/;
 const zone = (means: Record<string, number | null>, values: Record<string, number | null> = {}) => ({ factor_means: means, values }) as unknown as Zone;
@@ -74,5 +74,14 @@ describe("riskLine", () => {
   it("calm week", () => expect(riskLine(day())).toContain("nema izraženog rizika"));
   it("no banned characters", () => {
     for (const t of [riskLine(day()), waterLine(day()), panelVerdict({ cropId: "jabuka", sharePct: 50, bestRank: 1 })]) expect(t).not.toMatch(BAD);
+  });
+});
+
+describe("spotLines", () => {
+  it("score band and the limiting factor of the spot", () => {
+    const l = spotLines(88.4, zone({ ...OK, soil: 0.3 }), crop);
+    expect(l[0]).toBe("Ocjena ove tačke je 88 od 100, vrlo dobar izbor za sadnju.");
+    expect(l[1]).toContain("pH tla");
+    expect(spotLines(62, null, crop)[0]).toContain("uz oprez");
   });
 });

@@ -221,9 +221,10 @@ export function createResultView(deps: Deps) {
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
     showCard(zoneCard({
       place: name(slug), cropLabel, cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore,
-      frostCap: frostCap ?? undefined, spot: mode === "areas" ? { lon: at0.lng, lat: at0.lat } : undefined, // "Imam svoju parcelu" has its own forecast block, one spot never loads twice
-      // "Imam svoju parcelu" has its own save block under the card
-      onSave: mode === "areas" ? () => { const id = saveParcel(cropId, slug, at0.lng, at0.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } : undefined,
+      frostCap: frostCap ?? undefined, spot: { lon: at0.lng, lat: at0.lat }, // one spot never loads twice: "Imam svoju parcelu" shows the advice panel, which reads the week itself
+      panel: mode === "parcel",
+      // "Imam svoju parcelu" also has the Moja parcela block under the card
+      onSave: () => { const id = saveParcel(cropId, slug, at0.lng, at0.lat); if (id) deps.onOpenParcel?.(id); return id !== null; },
     }, closeCard));
     void paint(label);
     markTop(top.find((t) => t.stat.label === label)?.rank ?? 0);
