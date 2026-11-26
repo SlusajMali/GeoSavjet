@@ -12,8 +12,9 @@ import "./mp-zones.css";
 
 type Ring = [number, number][];
 
-/** weaker amber, average sand, stronger teal-green; lightness differs per step, so it also reads in grey (approved screen wave2-zones-v2). */
-export const ZONE_RAMP = ["#E08A2B", "#EADFBC", "#12C9A0"] as const;
+/** Site colours: weaker = CTA orange, average = night2 navy at 60 % with a thin light outline, stronger = electric blue. */
+export const ZONE_RAMP = ["#FC734D", "rgba(11,24,34,.6)", "#4CC3FF"] as const;
+const AVG_EDGE = "rgba(232,238,243,.55)";
 export const ZONE_LEGEND = [ZONE_LABEL[1], ZONE_LABEL[2], ZONE_LABEL[3]] as const;
 
 export type ZoneState = "zones" | "uniform" | "tooSmall" | "noScene" | "point";
@@ -55,10 +56,10 @@ export function stateText(st: StatusState, view: ZoneView | null, polygon: Ring 
   return ZONE_STATES[view.state];
 }
 
-// ---- map layer: one rounded square per 20 m cell on a canvas, laid over the outline as an image source
+// ---- map layer: one square (2 px radius) per 20 m cell on a canvas, laid over the outline as an image source
 const MAX_CANVAS = 1600; // px per side: a 100 x 100 grid stays at 16 px per cell
 function cellsImage(cls: Uint8Array, w: number, hgt: number): string {
-  const CELL = Math.max(4, Math.min(20, Math.floor(MAX_CANVAS / Math.max(w, hgt)))), GAP = CELL * 0.12, RADIUS = CELL * 0.2;
+  const CELL = Math.max(4, Math.min(20, Math.floor(MAX_CANVAS / Math.max(w, hgt)))), GAP = CELL * 0.12, RADIUS = Math.min(2, CELL * 0.2);
   const cv = document.createElement("canvas");
   cv.width = w * CELL; cv.height = hgt * CELL;
   const g = cv.getContext("2d")!;
@@ -69,6 +70,7 @@ function cellsImage(cls: Uint8Array, w: number, hgt: number): string {
     g.beginPath();
     g.roundRect(c * CELL + GAP / 2, r * CELL + GAP / 2, CELL - GAP, CELL - GAP, RADIUS);
     g.fill();
+    if (k === 2) { g.strokeStyle = AVG_EDGE; g.lineWidth = 1; g.stroke(); }
   }
   return cv.toDataURL("image/png");
 }
@@ -93,7 +95,7 @@ export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneVie
 export function legendEl(): HTMLElement {
   return h("div", { class: "mpz-legend", attrs: { hidden: "" } },
     h("p", { class: "mpz-legend-h", text: ZONE_TITLE }),
-    ...ZONE_LEGEND.map((t, i) => h("p", { class: "mpz-key" }, h("span", { class: "mpz-sw", attrs: { style: `background:${ZONE_RAMP[i]}` } }), t)));
+    ...ZONE_LEGEND.map((t, i) => h("p", { class: "mpz-key" }, h("span", { class: "mpz-sw", attrs: { style: `background:${ZONE_RAMP[i]}${i === 1 ? `;border:1px solid ${AVG_EDGE}` : ""}` } }), t)));
 }
 
 /** Danas map caption: the zone sentence, or the one-line reason there is no zone map. */
