@@ -111,7 +111,7 @@ export function parcelStore(storage: KeyValue | null, now: () => Date = () => ne
     const all = list();
     const prev = p.id ? all.find((x) => x.id === p.id) : undefined;
     if (!prev && all.length >= MAX_PARCELS) return null;
-    const next = clean({ ...p, irrigations: p.irrigations ?? prev?.irrigations, polygon: p.polygon ?? prev?.polygon, id: prev?.id ?? p.id ?? uuid(), createdAt: prev?.createdAt ?? now().toISOString() });
+    const next = clean({ ...p, irrigations: p.irrigations ?? prev?.irrigations, polygon: p.polygon ?? (prev && prev.lon === p.lon && prev.lat === p.lat ? prev.polygon : undefined), /* a moved point no longer matches the old outline */ id: prev?.id ?? p.id ?? uuid(), createdAt: prev?.createdAt ?? now().toISOString() });
     if (!next) return null;
     return write(prev ? all.map((x) => (x.id === next.id ? next : x)) : [...all, next]) ? next : null;
   }

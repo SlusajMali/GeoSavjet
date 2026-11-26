@@ -44,15 +44,17 @@ const EDIT_LAYERS = ["mpe-fill", "mpe-close", "mpe-line", "mpe-hit", "mpe-dot"];
 
 export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy(): void } {
   const pts: Ring = opts.initial ? opts.initial.map((c) => [c[0], c[1]] as [number, number]) : [];
-  let closed = false, active = pts.length - 1, drag = -1, keep = false;
+  let closed = false, active = pts.length - 1, drag = -1, keep = false, dead = false;
 
   // ---- panel
-  const count = h("p", { class: "mpo-count" });
+  const count = h("p", { class: "mpo-count", attrs: { "aria-live": "polite" } });
   const segs = Array.from({ length: MAX_CORNERS }, () => h("span", { class: "mpo-seg" }));
-  const area = h("p", { class: "mpo-fine" });
+  const area = h("p", { class: "mpo-fine", attrs: { "aria-live": "polite" } });
   const msg = h("p", { class: "mpo-msg", attrs: { role: "alert" } });
   const btn = (text: string, cls = "mpo-btn") => h("button", { class: cls, text, attrs: { type: "button" } });
   const save = btn("Sačuvaj granice", "mpo-save"), close = btn("Zatvori oblik"), undo = btn("Poništi zadnji ugao"), cancel = btn("Odustani");
+  const centre = h("div", { class: "mpo-centre", attrs: { "aria-hidden": "true" } });
+  map.getContainer().append(centre); // shows where "Dodaj ugao u sredini karte" will drop the corner
   const mid = btn("Dodaj ugao u sredini karte", "mpo-link");
   const panel = h("div", { class: "mp-glass mp-panel mpo" },
     h("h3", { class: "mpo-label", text: "Uredi granice parcele" }),
@@ -111,14 +113,16 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
     if (!f) return;
     drag = Number(f.properties?.i); active = drag;
     e.preventDefault();
+    e.originalEvent.preventDefault(); // a finger on a handle must not scroll the page
     map.dragPan.disable();
   };
-  const move = (e: MapLayerMouseEvent | MapLayerTouchEvent) => { if (drag >= 0) { pts[drag] = [e.lngLat.lng, e.lngLat.lat]; keep = false; paint(); } };
+  const move = (e: MapLayerMouseEvent | MapLayerTouchEvent) => { if (drag >= 0) { e.originalEvent.preventDefault(); pts[drag] = [e.lngLat.lng, e.lngLat.lat]; keep = false; paint(); } };
   const up = () => { if (drag >= 0) { drag = -1; map.dragPan.enable(); } };
   const enter = () => { map.getCanvas().style.cursor = "grab"; };
   const leave = () => { map.getCanvas().style.cursor = "crosshair"; };
 
   const setup = () => {
+    if (dead) return; // cancelled before the style loaded
     map.addSource("mpe", { type: "geojson", data: empty });
     const only = (k: string) => ["==", ["get", "k"], k] as never;
     map.addLayer({ id: "mpe-fill", type: "fill", source: "mpe", filter: only("fill"), paint: { "fill-color": BLUE, "fill-opacity": 0.2 } });
@@ -138,15 +142,21 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
   ready(map, setup);
   if (pts.length >= 2) {
     const xs = pts.map((c) => c[0]), ys = pts.map((c) => c[1]);
-    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 17, duration: prefersReducedMotion() ? 0 : 400 });
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 13, duration: prefersReducedMotion() ? 0 : 400 });
   }
 
+  const box = map.getContainer(), oldTouch = box.style.touchAction;
+  box.style.touchAction = "none";
   const handlers = [map.dragPan, map.scrollZoom, map.touchZoomRotate, map.keyboard];
   handlers.forEach((x) => x.enable());
+  map.touchZoomRotate.disableRotation();
+  const oldMax = map.getMaxZoom();
+  map.setMaxZoom(13); // the EOX imagery stops at z13
   map.getCanvas().style.cursor = "crosshair";
   map.on("click", onClick);
   for (const ev of ["mousedown", "touchstart"] as const) map.on(ev, "mpe-hit", down);
   map.on("mousemove", move); map.on("touchmove", move); map.on("mouseup", up); map.on("touchend", up);
+  for (const ev of ["pointerup", "pointercancel", "touchcancel"]) window.addEventListener(ev, up); // release outside the canvas
   map.on("mouseenter", "mpe-hit", enter); map.on("mouseleave", "mpe-hit", leave);
 
   // ---- buttons
@@ -167,6 +177,10 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
 
   return {
     destroy() {
+      dead = true; up();
+      for (const ev of ["pointerup", "pointercancel", "touchcancel"]) window.removeEventListener(ev, up);
+      box.style.touchAction = oldTouch;
+      centre.remove();
       map.off("click", onClick);
       for (const ev of ["mousedown", "touchstart"] as const) map.off(ev, "mpe-hit", down);
       map.off("mousemove", move); map.off("touchmove", move); map.off("mouseup", up); map.off("touchend", up);
@@ -176,6 +190,7 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
       if (map.getSource("mpe")) map.removeSource("mpe");
       if (hasOutline) outlineVis("visible");
       handlers.forEach((x) => x.disable());
+      map.setMaxZoom(oldMax);
       map.getCanvas().style.cursor = "";
     },
   };

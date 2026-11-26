@@ -18,4 +18,13 @@ describe("polygon maths", () => {
     expect(isSimplePolygon([square[0], square[1], square[1], square[2]])).toBe(false);
     expect(isSimplePolygon([square[0], square[1], [LON + dLon / 2, LAT]])).toBe(false);
   });
+  it("rejects a closing edge that crosses, a collinear touch and a huge area", () => {
+    const m = (x: number, y: number): [number, number] => [LON + x * dLon, LAT + y * dLat];
+    expect(isSimplePolygon([m(0, 0), m(4, 0), m(4, 4), m(2, -2)])).toBe(false); // last edge back to the first crosses edge 1
+    expect(isSimplePolygon([m(0, 0), m(2, 0), m(4, 0), m(4, 4), m(2, 0)])).toBe(false); // corner lies on an edge
+    expect(isSimplePolygon([m(0, 0), m(2, 0), m(2, 2), m(1, 2), m(1, 0.0), m(0, 2)])).toBe(false);
+    const big = [m(0, 0), m(400, 0), m(400, 400)]; // 8000 ha
+    expect(isSimplePolygon(big)).toBe(true);
+    expect(polygonAreaHa(big)).toBeGreaterThan(1000);
+  });
 });

@@ -196,11 +196,12 @@ export async function editOutline(host: HTMLElement, ctx: StepContext): Promise<
   const map = await openMap(host, st);
   if (!map || hosts.get(host) !== st || st.edit) return;
   const slot = h("div", { class: "mp-edit-slot" });
-  const back = () => { st.edit?.destroy(); st.edit = null; ctx.rerender(); };
+  const refocus = () => requestAnimationFrame(() => document.querySelector<HTMLElement>(".mp-edit-btn")?.focus({ preventScroll: true }));
+  const back = () => { st.edit?.destroy(); st.edit = null; ctx.rerender(); refocus(); };
   st.edit = mountParcelEditor(map, {
     panel: slot,
     initial: ctx.parcel.polygon,
-    onSave: (p) => { if (!ctx.store.setPolygon(ctx.parcel.id, p)) return false; ctx.rerender(); },
+    onSave: (p) => { if (!ctx.store.setPolygon(ctx.parcel.id, p)) return false; ctx.rerender(); refocus(); },
     onCancel: back,
   });
   host.replaceChildren(slot.firstElementChild!, st.mapPanel);
