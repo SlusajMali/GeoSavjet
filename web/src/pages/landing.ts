@@ -22,6 +22,11 @@ initGeo();
 
 const opt = document.getElementById("opcije")!;
 const satEl = document.getElementById("sat")!;
+// phones: GEO and the chat launcher share one solid night bar along the bottom edge, so GEO never sits over a tile name while the grid scrolls
+const bar = document.createElement("div");
+bar.className = "geo-bar";
+bar.setAttribute("aria-hidden", "true");
+document.body.append(bar);
 // GEO rides the orbit during the introduction; on the crop screen it leaves the orbit and parks in the empty side margin of the grid
 // (the grid keeps its width), where it follows the scroll: its height glides to the crop under the pointer, so it keeps advising all
 // the way down to the last row (owner, 2026-11-26). The margin is only 54 to 96 px wide, so GEO is drawn smaller there. On phones it
@@ -43,7 +48,7 @@ function measureSpot(): { xs: number[]; w: number } {
 // y comes from the hovered tile (document px, so scrolling carries GEO along); after the pointer leaves, GEO stays where it was
 let anchorDoc: number | null = null, anchorVp = innerHeight * 0.4;
 function yGoal(): number {
-  if (narrow()) return innerHeight - 52;
+  if (narrow()) return innerHeight - 38; // centred in the 72 px bar (landing.css .geo-bar)
   const want = anchorDoc !== null ? anchorDoc - scrollY : anchorVp;
   return Math.min(Math.max(want, 120), Math.max(120, innerHeight - 90));
 }
@@ -226,6 +231,7 @@ function onSatellite(pose: { px: number; py: number; k: number; vis: number }, d
   const kx = k * (1 + (buddy.sx - 1) * e), ky = k * (1 + (buddy.sy - 1) * e);
   satEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(buddy.rot * e).toFixed(2)}deg) scale(${kx.toFixed(3)},${ky.toFixed(3)})`;
   satEl.style.opacity = vis < 0.004 ? "0" : vis.toFixed(3);
+  if (narrow()) bar.style.opacity = (vis * e).toFixed(3);
   buddy.look();
   if (tipOn) {
     // the bubble sits on the screen-centre side of GEO; its own size never needs measuring (percent translate)
