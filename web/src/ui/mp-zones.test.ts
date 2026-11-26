@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LatestScene, ParcelStatus } from "../map/cropstatus-feed";
 import * as text from "../explain/cropstatus";
-import { stateText, ZONE_LEGEND, ZONE_RAMP, zoneState, zoneView } from "./mp-zones";
+import { stateText, ZONE_LEGEND, ZONE_RAMP, zoneFieldPixels, zoneState, zoneView } from "./mp-zones";
 
 const bbox: [number, number, number, number] = [0, 0, 1, 1];
 const outline: [number, number][] = [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]];
@@ -79,5 +79,22 @@ describe("ramp and text", () => {
   });
   it("each status error gets its own honest state text", () => {
     expect(stateText({ kind: "error", code: "search" }, null, undefined)!.title).not.toBe(stateText({ kind: "error", code: "all-failed" }, null, undefined)!.title);
+  });
+});
+
+describe("zoneFieldPixels smooth colour field", () => {
+  // 2 cells side by side: weaker (1) left, stronger (3) right; 4 px per cell, so 8 x 4 pixels
+  const px = zoneFieldPixels(Uint8Array.from([1, 3]), 2, 1, 4);
+  const at = (x: number, y: number) => Array.from(px.slice((y * 8 + x) * 4, (y * 8 + x) * 4 + 4));
+  it("is the ramp colour at a cell centre, with blended pixels between", () => {
+    expect(at(1, 1)[0]).toBeGreaterThan(200); // orange side: red high
+    expect(at(6, 1)[2]).toBeGreaterThan(200); // blue side: blue high
+    const mid = at(3, 1), next = at(4, 1);
+    for (const c of [mid, next]) { expect(c[3]).toBe(255); expect(c[0]).toBeLessThan(200); expect(c[2]).toBeLessThan(200); }
+    expect(at(3, 1)).not.toEqual(at(1, 1)); // no flat squares
+  });
+  it("leaves pixels far from every cell transparent", () => {
+    const far = zoneFieldPixels(Uint8Array.from([2, 0, 0, 0, 0, 0, 0, 3]), 8, 1, 4);
+    expect(far[(1 * 32 + 16) * 4 + 3]).toBe(0);
   });
 });

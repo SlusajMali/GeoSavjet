@@ -41,7 +41,7 @@ function paintZones(st: HostState): void {
   const view = st.status.kind === "ok" ? zoneView(st.status.status, st.parcel.polygon) : null;
   st.cap.textContent = captionText(st.status, view, st.parcel.polygon);
   st.legend.hidden = view?.state !== "zones";
-  if (st.map) setZoneLayer(st.map, st.frame, view);
+  if (st.map) setZoneLayer(st.map, st.frame, view, st.parcel.polygon);
 }
 
 /** Called by the shell whenever the status loader changes state (loading, error, loaded). */

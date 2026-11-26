@@ -12,9 +12,8 @@ import "./mp-zones.css";
 
 type Ring = [number, number][];
 
-/** Site colours: weaker = CTA orange, average = solid night2 navy (translucent navy over olive imagery reads grey) with a thin light-blue outline, stronger = electric blue. */
+/** Site colours: weaker = CTA orange, average = midnight, stronger = electric blue, blended smoothly. */
 export const ZONE_RAMP = ["#FC734D", "#0B1822", "#4CC3FF"] as const;
-const AVG_EDGE = "rgba(159,214,242,.9)";
 export const ZONE_LEGEND = [ZONE_LABEL[1], ZONE_LABEL[2], ZONE_LABEL[3]] as const;
 
 export type ZoneState = "zones" | "uniform" | "tooSmall" | "noScene" | "point";
@@ -56,46 +55,69 @@ export function stateText(st: StatusState, view: ZoneView | null, polygon: Ring 
   return ZONE_STATES[view.state];
 }
 
-// ---- map layer: one square (2 px radius) per 20 m cell on a canvas, laid over the outline as an image source
-const MAX_CANVAS = 1600; // px per side: a 100 x 100 grid stays at 16 px per cell
-function cellsImage(cls: Uint8Array, w: number, hgt: number): string {
-  const CELL = Math.max(4, Math.min(20, Math.floor(MAX_CANVAS / Math.max(w, hgt)))), GAP = CELL * 0.12, RADIUS = Math.min(2, CELL * 0.2);
-  const cv = document.createElement("canvas");
-  cv.width = w * CELL; cv.height = hgt * CELL;
-  const g = cv.getContext("2d")!;
-  for (let r = 0; r < hgt; r++) for (let c = 0; c < w; c++) {
-    const k = cls[r * w + c];
-    if (!k) continue;
-    g.fillStyle = ZONE_RAMP[k - 1];
-    g.beginPath();
-    g.roundRect(c * CELL + GAP / 2, r * CELL + GAP / 2, CELL - GAP, CELL - GAP, RADIUS);
-    g.fill();
-    if (k === 2) { g.strokeStyle = AVG_EDGE; g.lineWidth = 1; g.stroke(); }
+// ---- map layer: the 20 m cells become one smooth colour field (bilinear between cell centres), clipped to the outline, shown as an image source
+const MAX_CANVAS = 1600; // px per side
+const RGB = ZONE_RAMP.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+const mix = (a: number[], b: number[], t: number) => a.map((x, i) => x + (b[i] - x) * t);
+
+/** RGBA pixels, `scale` px per cell. Colour = value of the 4 nearest cell centres (weaker -1, average 0, stronger +1) on the ramp; transparent where no cell is within one cell. */
+export function zoneFieldPixels(cls: Uint8Array, w: number, hgt: number, scale: number): Uint8ClampedArray {
+  const W = w * scale, H = hgt * scale, out = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const fx = (x + 0.5) / scale - 0.5, fy = (y + 0.5) / scale - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy);
+    let sum = 0, wt = 0;
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const cx = x0 + dx, cy = y0 + dy, k = cx >= 0 && cy >= 0 && cx < w && cy < hgt ? cls[cy * w + cx] : 0;
+      if (!k) continue;
+      const q = (dx ? fx - x0 : 1 - (fx - x0)) * (dy ? fy - y0 : 1 - (fy - y0));
+      sum += q * (k - 2); wt += q;
+    }
+    if (wt <= 0) continue;
+    const v = sum / wt, c = v < 0 ? mix(RGB[1], RGB[0], -v) : mix(RGB[1], RGB[2], v), o = (y * W + x) * 4;
+    out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 255;
   }
+  return out;
+}
+
+function fieldImage(cls: Uint8Array, w: number, hgt: number, bbox: [number, number, number, number], polygon: Ring): string {
+  const S = Math.max(4, Math.min(16, Math.floor(MAX_CANVAS / Math.max(w, hgt)))), W = w * S, H = hgt * S;
+  const raw = document.createElement("canvas");
+  raw.width = W; raw.height = H;
+  raw.getContext("2d")!.putImageData(new ImageData(zoneFieldPixels(cls, w, hgt, S) as Uint8ClampedArray<ArrayBuffer>, W, H), 0, 0);
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d")!;
+  g.beginPath();
+  polygon.forEach(([lon, lat], i) => g[i ? "lineTo" : "moveTo"](((lon - bbox[0]) / (bbox[2] - bbox[0])) * W, ((bbox[3] - lat) / (bbox[3] - bbox[1])) * H));
+  g.closePath();
+  g.clip();
+  g.imageSmoothingEnabled = false; // the field is already smooth; the map resamples it linearly
+  g.drawImage(raw, 0, 0);
   return cv.toDataURL("image/png");
 }
 
 const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("load", fn));
 
 /** Draws or clears the zone layer on a parcel map; the point pin and the blue outline fill give way while squares are shown. */
-export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneView | null): void {
+export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneView | null, polygon?: Ring): void {
   frame.classList.toggle("mpz-on", view?.state === "zones");
   ready(map, () => {
     if (map.getLayer("mp-zones")) map.removeLayer("mp-zones");
     if (map.getSource("mp-zones")) map.removeSource("mp-zones");
     const fill = map.getLayer("mp-outline-fill") ? "mp-outline-fill" : null;
     if (fill) map.setLayoutProperty(fill, "visibility", view?.state === "zones" ? "none" : "visible");
-    if (view?.state !== "zones" || !view.scene || !view.cls) return;
+    if (view?.state !== "zones" || !view.scene || !view.cls || !polygon) return;
     const [w, s, e, n] = view.scene.bbox;
-    map.addSource("mp-zones", { type: "image", url: cellsImage(view.cls, view.scene.width, view.scene.height), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
-    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 1, "raster-resampling": "nearest" } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
+    map.addSource("mp-zones", { type: "image", url: fieldImage(view.cls, view.scene.width, view.scene.height, view.scene.bbox, polygon), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 0.78, "raster-resampling": "linear" } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
   });
 }
 
 export function legendEl(): HTMLElement {
   return h("div", { class: "mpz-legend", attrs: { hidden: "" } },
     h("p", { class: "mpz-legend-h", text: ZONE_TITLE }),
-    ...ZONE_LEGEND.map((t, i) => h("p", { class: "mpz-key" }, h("span", { class: "mpz-sw", attrs: { style: `background:${ZONE_RAMP[i]}${i === 1 ? `;border:1px solid ${AVG_EDGE}` : ""}` } }), t)));
+    h("span", { class: "mpz-ramp", attrs: { style: `background:linear-gradient(90deg,${ZONE_RAMP.join(",")})`, "aria-hidden": "true" } }),
+    h("p", { class: "mpz-ends" }, h("span", { text: "slabije od prosjeka" }), h("span", { text: "jače od prosjeka" })));
 }
 
 /** Danas map caption: the zone sentence, or the one-line reason there is no zone map. */
