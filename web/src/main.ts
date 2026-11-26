@@ -92,7 +92,8 @@ async function boot() {
   let result!: ReturnType<typeof createResultView>;
   result = createResultView({
     source, index, boundaries, advisory,
-    onChangeMunicipality: (slug) => { picker.select(slug); pickMunicipality(slug, true); void search(choice.mode); },
+    // the suggestion link: stay on the result, the clouds close over it at once, the new result opens behind them (no stop at the choice screen)
+    onChangeMunicipality: (slug) => { picker.select(slug); pickMunicipality(slug, true, true); void search(choice.mode, true); },
     onOpenParcel: (id) => mp.open(id),
   });
 
@@ -125,20 +126,21 @@ async function boot() {
     go("opstina", immediate);
   }
 
-  function pickMunicipality(slug: string, immediate = false) {
+  function pickMunicipality(slug: string, immediate = false, stay = false) {
     choice.slug = slug;
-    hide("rezultat");
+    if (!stay) hide("rezultat");
     mp.close();
     result.closeCard();
     paintRegion();
     $("#iz-sel").textContent = `${cropLabel(choice.cropId!)}, ${picker.name(slug)}`;
     $("#iz-bg").style.setProperty("--photo", `url(${cropPhoto(choice.cropId!)})`);
     $("#iz-msg").hidden = true;
-    go("izbor", immediate);
+    if (!stay) go("izbor", immediate);
   }
 
   let searching = false;
-  async function search(mode: Mode) {
+  /** `curtainNow`: the clouds close at once instead of after 400 ms (the visitor is already looking at a result, which must not show the next one half-loaded) */
+  async function search(mode: Mode, curtainNow = false) {
     if (searching || !choice.cropId || !choice.slug) return;
     searching = true;
     choice.mode = mode;
@@ -160,7 +162,7 @@ async function boot() {
     try {
       // design/motion.md 7.8: no curtain when the work is ready within 400 ms
       const hook = !!step && step !== "oblaci"; // screenshot hooks skip the curtain: headless capture cannot follow its animation
-      if (!hook && (await Promise.race([settled, wait(400).then(() => null)])) === null) {
+      if (!hook && (curtainNow || (await Promise.race([settled, wait(400).then(() => null)])) === null)) {
         curtained = true;
         await curtain.close();
         curtain.setStage(stage);
@@ -170,8 +172,10 @@ async function boot() {
       const ready = await Promise.race([work, wait(30_000).then(() => { throw new Error("Učitavanje traje predugo"); })]);
       clearTimeout(slowTimer);
       if (!ready || cancelled) {
-        if (curtained) await curtain.open(true);
+        // behind the clouds: the half-prepared result leaves, the choice screen is back, then the clouds open
+        hide("rezultat");
         go("izbor", true);
+        if (curtained) await curtain.open(true);
         return;
       }
       if (curtained) {
@@ -192,11 +196,12 @@ async function boot() {
       console.error(error);
       cancelled = true; // the timed-out search stops at its next step
       clearTimeout(slowTimer);
-      if (curtained) await curtain.open(true);
       const msg = $("#iz-msg");
       msg.textContent = "Nešto nije u redu s učitavanjem podataka. Pokušajte ponovo.";
       msg.hidden = false;
+      hide("rezultat");
       go("izbor", true);
+      if (curtained) await curtain.open(true);
     } finally {
       document.querySelectorAll<HTMLElement>(".choice").forEach((b) => { b.removeAttribute("aria-busy"); b.removeAttribute("data-chosen"); });
       searching = false;
