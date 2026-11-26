@@ -11,7 +11,7 @@ import { ADVISOR_NOTE, DISABLED_LINE, IRRIGATION_LIMITS, NO_RULES, irrigationLin
 
 export type Tone = "melon" | "blue" | "plain";
 export type DayItemKind = WarningKind | "irrigation" | "frostheat" | "norules";
-export interface DayItem { kind: DayItemKind; tag: string; tone: Tone; title: string; body: string; source: string }
+export interface DayItem { kind: DayItemKind; tag: string; tone: Tone; title: string; body: string }
 export interface WeekLine { tag: string; tone: Tone; text: string }
 export interface WeekColumn { date: string; label: string; aria: string; maxC: number; minC: number; rainMm: number; rainShare: number; capped: boolean; highlight: boolean }
 
@@ -51,14 +51,6 @@ const waterWhen = (inDays: number, today: string) => (inDays === 1 ? "sutra" : i
 
 const tomorrowOrSpan = (inDays: number) => (inDays === 1 ? "SUTRA" : `ZA ${inDays} DANA`);
 const strip = (s: string) => cap(s.replace(/^Procjena(, prognoza)?: /, ""));
-const forecastSource = (d: ParcelDay) =>
-  d.ensembleMembers > 0 ? `Procjena · ECMWF ansambl, ${d.ensembleMembers} ${plural(d.ensembleMembers, "varijanta", "varijante", "varijanti")}` : "Procjena · prognoza Open-Meteo";
-
-const SOURCE: Record<string, string> = {
-  plamenjaca: "Procjena · pravilo 3-10, Open-Meteo",
-  pepelnica: "Procjena · UC Davis indeks",
-  krastavost: "Procjena · Millsova tablica",
-};
 const TITLE: Record<string, string> = { plamenjaca: "Plamenjača", pepelnica: "Pepelnica", krastavost: "Krastavost", frost: "Mraz pri tlu", heat: "Vrućina" };
 
 function warningItem(w: ParcelWarning, d: ParcelDay): DayItem {
@@ -68,13 +60,13 @@ function warningItem(w: ParcelWarning, d: ParcelDay): DayItem {
     w.kind === "plamenjaca" && w.forecast
       ? `Oko ${n0(rainOf(d.days7.find((x) => x.date === day)))} mm kiše pri više od 10 °C. To je rizik po pravilu 3-10, ne nalaz bolesti.`
       : strip(warningLine(w, d.cropId));
-  return { kind: w.kind, tag: w.level.toUpperCase(), tone: tone(w), title, body, source: isAlert(w) ? forecastSource(d) : SOURCE[w.kind] };
+  return { kind: w.kind, tag: w.level.toUpperCase(), tone: tone(w), title, body };
 }
 
 function irrigationItem(d: ParcelDay): DayItem | null {
   const s = d.irrigation;
   if (s.kind === "offseason") return null;
-  const base = { kind: "irrigation" as const, title: "Navodnjavanje", body: strip(irrigationLine(s)), source: "Procjena · FAO-56 vodni bilans" };
+  const base = { kind: "irrigation" as const, title: "Navodnjavanje", body: strip(irrigationLine(s)) };
   if (s.kind === "now") return { ...base, tag: "DANAS", tone: "blue" };
   if (s.kind === "soon") return { ...base, tag: tomorrowOrSpan(s.inDays), tone: "blue" };
   const tag = { none: "NIJE POTREBNO", unknown: "NEPOZNATO", uskoro: "USKORO" }[s.kind];
@@ -91,7 +83,7 @@ export function todayItems(d: ParcelDay): DayItem[] {
   const items: DayItem[] = [];
   const alert = live(d).find(isAlert);
   const top = d.warnings.noRules ? undefined : live(d)[0];
-  if (d.warnings.noRules) items.push({ kind: "norules", tag: "NEMA PRAVILA", tone: "plain", title: "Pravila za kulturu", body: NO_RULES, source: "Nema pravila" });
+  if (d.warnings.noRules) items.push({ kind: "norules", tag: "NEMA PRAVILA", tone: "plain", title: "Pravila za kulturu", body: NO_RULES });
   else if (top) items.push(warningItem(top, d));
   const irr = irrigationItem(d);
   if (irr) items.push(irr);
@@ -102,8 +94,8 @@ export function todayItems(d: ParcelDay): DayItem[] {
     const title = "Mraz i vrućina";
     items.push(
       night
-        ? { kind: "frostheat", tag: nightLevel(night), tone: nightTone(night), title, body: `${cap(frostNightLine(night) as string)}.`, source: forecastSource(d) }
-        : { kind: "frostheat", tag: "NEMA", tone: "plain", title, body: `Ni mraza pri tlu ni dana iznad ${HEAT_C} °C u narednih 7 dana.`, source: forecastSource(d) },
+        ? { kind: "frostheat", tag: nightLevel(night), tone: nightTone(night), title, body: `${cap(frostNightLine(night) as string)}.` }
+        : { kind: "frostheat", tag: "NEMA", tone: "plain", title, body: `Ni mraza pri tlu ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
     );
   }
   return items.slice(0, 3);

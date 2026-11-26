@@ -6,6 +6,7 @@ import { todayInPodgorica } from "../map/parcel-feed";
 import { dayMore, dayVerdict, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
 import type { StepContext } from "./mojaparcela";
 import { h, prefersReducedMotion } from "./dom";
+import { kakoZnamo } from "./kakoznamo";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
 export type ZalioAction = { type: "inc" | "dec" } | { type: "tapped"; ok: boolean } | { type: "undo" } | { type: "expire" };
@@ -44,21 +45,13 @@ export function disposeToday(host: HTMLElement): void {
   hosts.delete(host);
 }
 
-function chip(text: string, short: string | null, kind: "tpl" | "real") {
-  const el = h("span", { class: `mp-chip ${kind}` });
-  if (short) el.append(h("span", { class: "mp-long", text }), short);
-  else el.textContent = text;
-  return el;
-}
-
 /** Last water share drawn per parcel, so a rerender animates only a changed value and the first draw waits for its reveal. */
 const shown = new Map<string, number>();
 
 function itemRow(it: DayItem, share: number | null, prev: number | undefined): HTMLElement {
   const txt = h("div", { class: "mp-it-txt" },
     h("h4", { class: "mp-it-title", text: it.title }),
-    h("p", { class: "mp-it-body", text: it.body }),
-    h("p", { class: "mp-src", text: it.source }));
+    h("p", { class: "mp-it-body", text: it.body }));
   if (share !== null) {
     const pct = Math.round(share * 100);
     const fill = h("span", { class: "mp-bar-fill" });
@@ -67,10 +60,7 @@ function itemRow(it: DayItem, share: number | null, prev: number | undefined): H
     const was = prev === undefined ? null : Math.min(1, Math.max(0, prev));
     if (was === null) fill.dataset.first = "";
     else if (was !== Math.min(1, Math.max(0, share)) && !prefersReducedMotion()) fill.animate?.([{ transform: `scaleX(${was})` }, { transform: to }], { duration: 320, easing: "ease-out" });
-    txt.append(
-      h("span", { class: "mp-bar", attrs: { role: "img", "aria-label": `Voda u zoni korijena, procjena: oko ${pct} % od pune zemlje` } }, fill),
-      h("p", { class: "mp-src", text: "Voda u zoni korijena, procjena" }),
-    );
+    txt.append(h("span", { class: "mp-bar", attrs: { role: "img", "aria-label": `Voda u zoni korijena, procjena: oko ${pct} % od pune zemlje` } }, fill));
   }
   return h("li", { class: "mp-it" }, h("span", { class: `mp-tag ${it.tone}`, text: it.tag }), txt);
 }
@@ -132,7 +122,7 @@ function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
 function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
   const box = h("div", { class: "mp-map-box" });
   const panel = h("div", { class: "mp-glass mp-panel mp-map" },
-    h("div", { class: "mp-map-frame" }, box, chip("STVARNI PODACI · SATELITSKA PODLOGA", null, "real")),
+    h("div", { class: "mp-map-frame" }, box),
     h("p", { class: "mp-fine", text: "Zone zelenila na parceli dolaze kad ucrtate granice parcele (uskoro)." }));
   const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null };
   const { lon, lat } = ctx.parcel;
@@ -177,13 +167,11 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
     ...dayMore(day).map((line) => h("p", { class: "mp-fine", text: line })));
 
   const panel = h("div", { class: "mp-glass mp-panel mp-today" },
-    h("div", { class: "mp-panel-head" },
-      h("h3", { class: "mp-h", attrs: { id: "h-mp-danas" }, text: "Danas" }),
-      chip("ŠABLONSKI TEKST · ", "PROCJENA", "tpl")),
+    h("h3", { class: "mp-h", attrs: { id: "h-mp-danas" }, text: "Danas" }),
     h("p", { class: "mp-verdict", text: dayVerdict(day) }),
     h("ul", { class: "mp-items" }, ...items));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
-  panel.append(more);
+  panel.append(more, kakoZnamo("mp-danas"));
 
   host.removeAttribute("aria-busy");
   host.replaceChildren(panel, st.mapPanel);

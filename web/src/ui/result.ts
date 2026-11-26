@@ -1,4 +1,6 @@
 import { Map as MapLibreMap, Marker, type GeoJSONSourceSpecification, type ImageSource } from "maplibre-gl";
+import { crops as CROP_CONFIG } from "../../../data-prep/config/crops.json";
+import type { CropConfig } from "../analysis/advice";
 import { geometryBounds, type Bounds } from "../analysis/bounds";
 import { cornersLonLat, labelZones, lonLatToCell, NODATA } from "../analysis/grid";
 import { pickTopZones, type TopZone } from "../analysis/topzones";
@@ -8,12 +10,13 @@ import type { Advisory, Boundaries } from "../data/extras";
 import { loadFrostCap, loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { cropAfterZa, factorRows, noZonesLine, summaryLine } from "../explain/templates";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
-import { fetchOutlook, searchPlaces, type Outlook, type Place } from "../map/api";
+import { fetchOutlook, searchPlaces, type Place } from "../map/api";
 import { basemapStyle, MAP_TEXT, setSatellite } from "../map/basemap";
 import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
 import { SAVED_EMPTY } from "../explain/parcel";
-import { parcelBlock, staleParcelBlock } from "./parcel";
+import { parcelBlock, saveParcel, staleParcelBlock } from "./parcel";
+import { kakoZnamo } from "./kakoznamo";
 import { pointCard, weatherBlock, zoneCard } from "./popup";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
 
@@ -207,13 +210,18 @@ export function createResultView(deps: Deps) {
     applyPrefs();
   }
 
-  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds, pointScore?: number | null, weather?: Promise<Outlook | null>) {
+  function selectZone(label: number, lngLat?: { lng: number; lat: number }, fit?: Bounds, pointScore?: number | null) {
     if (!result || label <= 0) return;
     const stat = stats[label - 1];
     const zone = matchListedZone(stat, result.zones);
     selectedZone = { stat, zone };
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
-    showCard(zoneCard({ cropLabel, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore, weather: weather ?? fetchOutlook(at0.lng, at0.lat), frostCap: frostCap ?? undefined }, closeCard));
+    showCard(zoneCard({
+      place: name(slug), cropLabel, cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore,
+      frostCap: frostCap ?? undefined, spot: { lon: at0.lng, lat: at0.lat },
+      // "Imam svoju parcelu" has its own save block under the card
+      onSave: mode === "areas" ? () => { const id = saveParcel(cropId, slug, at0.lng, at0.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } : undefined,
+    }, closeCard));
     void paint(label);
     markTop(top.find((t) => t.stat.label === label)?.rank ?? 0);
     if (fit) flyToZone(fit);
@@ -320,14 +328,14 @@ export function createResultView(deps: Deps) {
     const cell = lonLatToCell(result, e.lngLat.lng, e.lngLat.lat);
     const raw = cell ? result.scores[cell.row * result.width + cell.col] : NODATA;
     const label = cell ? labels[cell.row * result.width + cell.col] : 0;
-    const weather = raw === NODATA ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat);
+    const weather = raw === NODATA || mode !== "parcel" ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat); // only the parcel block reads it
     if (label > 0) {
-      selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw, weather);
+      selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw);
     } else {
       selectedZone = null;
       const frostPct = cell && frostGrid && frostCap ? frostGrid[cell.row * result.width + cell.col] : 0;
-      showCard(pointCard(cropLabel, raw === NODATA ? null : raw, closeCard, weather,
-        frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined));
+      showCard(pointCard({ place: name(slug), cropLabel, score: raw === NODATA ? null : raw,
+        frostCap: frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined }, closeCard));
       void paint(0);
       flyToCard(e.lngLat);
     }
@@ -335,8 +343,8 @@ export function createResultView(deps: Deps) {
     if (mode === "parcel" && weather) {
       cardAbort = new AbortController();
       const block = parcelBlock({ cropId, slug, lon: ll.lng, lat: ll.lat, weather, signal: cardAbort.signal, onOpen: deps.onOpenParcel });
-      const wx = card.querySelector(".card-in > .wx");
-      if (wx) wx.before(block);
+      const kz = card.querySelector(".card-in > .kz");
+      if (kz) kz.before(block);
       else card.querySelector(".card-in")?.append(block);
     }
   }
@@ -360,10 +368,10 @@ export function createResultView(deps: Deps) {
     document.body.classList.add("card-open");
     if (!wasOpen) {
       const phone = matchMedia("(max-width: 900px)").matches;
-      const frames: Keyframe[] = phone || prefersReducedMotion()
+      const frames: Keyframe[] = prefersReducedMotion()
         ? [{ opacity: 0 }, { opacity: 1 }]
-        : [{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "scale(1)" }];
-      card.animate(frames, { duration: phone ? 160 : 180, easing: EASE_OUT });
+        : [{ opacity: 0, transform: phone ? "translateY(24px)" : "scale(.97)" }, { opacity: 1, transform: "none" }];
+      card.animate(frames, { duration: phone ? 220 : 180, easing: EASE_OUT });
     }
     card.querySelector<HTMLElement>(".x")?.focus({ preventScroll: true });
     card.scrollTop = 0;
@@ -489,8 +497,6 @@ export function createResultView(deps: Deps) {
     const summary = $("#res-sum");
     const nearestBtn = $("#res-nearest") as HTMLButtonElement;
     const help = $("#res-help");
-    const chips = $("#res-chips");
-    const note = $("#res-note");
     help.replaceChildren();
     nearestBtn.hidden = true;
     nearestBtn.onclick = null;
@@ -510,11 +516,6 @@ export function createResultView(deps: Deps) {
       }
     }
 
-    const chip = (kind: string, text: string) => h("span", { class: `chip ${kind}`, text });
-    chips.replaceChildren(chip("est", "OCJENA · PROCJENA"));
-    if (!empty) chips.append(chip("real", "SNIMCI I TEREN · STVARNI PODACI"), chip("demo", `ANALIZA · ${result!.cell_m} m`));
-    note.textContent = `Procjena iz satelitskih snimaka i digitalnog modela terena. Privremene težine, čeka potvrdu agronoma.${empty ? "" : mode === "areas" ? " Kliknite na broj ili na zonu za objašnjenje." : " Obojene zone pokazuju pogodna područja oko vaše parcele."}`;
-
     const centre = deps.advisory.municipalities[slug]?.centre;
     help.append(
       h("p", {}, centre ? `Najbliži regionalni centar savjetodavne službe: ${centre} (vazdušna udaljenost, ne po putu). ` : "",
@@ -526,7 +527,7 @@ export function createResultView(deps: Deps) {
     wx.replaceChildren();
     if (!empty) {
       const [w, so, e, n] = target;
-      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2)));
+      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2)), kakoZnamo("agri-popup"));
     }
     find.hidden = mode !== "parcel";
     findList.replaceChildren();
