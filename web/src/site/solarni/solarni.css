@@ -458,3 +458,8 @@ svg .bar.pk{fill:var(--sun)}
 .mk{border-radius:6px}
 .btn{clip-path:none;border-radius:6px}
 .pl-map{border-radius:8px;overflow:hidden}
+.mchart{position:relative}
+.mchart svg .bar{cursor:pointer}
+.mtip{position:absolute;top:0;transform:translate(-50%,-100%);z-index:3;padding:6px 10px;border-radius:6px;background:var(--night2,#06141d);color:var(--ink);border:1px solid var(--sol-accent);font-size:13px;line-height:1.35;white-space:nowrap;pointer-events:none}
+.mtip[hidden]{display:none}
+#saving .chip{margin-left:4px}
