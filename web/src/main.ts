@@ -2,7 +2,7 @@
 // One long page of full-screen steps: later steps stay hidden until reached, back links scroll up, no "Next" buttons.
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./map/worker";
-import { initShell } from "./site/shell";
+import { initShell, MY_PARCEL_HASH } from "./site/shell";
 import { initGeo } from "./site/geo";
 import "./site/poljoprivreda.css";
 import { loadAdvisory, loadBoundaries } from "./data/extras";
@@ -212,6 +212,15 @@ async function boot() {
     back.addEventListener("click", () => mp.open(saved.id));
     $("#kultura .lead").after(h("p", { class: "pc-back" }, back));
   }
+
+  // header tab "Moja parcela": the last saved parcel, or the crop choice when there is none
+  const openMine = () => {
+    const s = loadSavedParcel();
+    if (s && known(s)) mp.open(s.id);
+    else go("kultura");
+  };
+  document.querySelector(".mp-tab")?.addEventListener("click", (e) => { e.preventDefault(); openMine(); });
+  if (location.hash === MY_PARCEL_HASH && step !== "mojaparcela") openMine();
 
   if (step === "mojaparcela") {
     const mem = parcelStore(memoryKv);

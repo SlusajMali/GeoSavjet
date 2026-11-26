@@ -16,6 +16,8 @@ export const COLOUR = { night: "#02070A", night2: "#0B1822", blue: "#0297DE", me
 export const EXCLUDED_FILL = "#2B353C";
 const MNE_BOUNDS: [number, number, number, number] = [18.4, 41.8, 20.4, 43.6];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** the map runs under the glass column on wide screens, so the camera keeps clear of it */
+const colWidth = () => (matchMedia("(width > 900px)").matches ? (document.querySelector<HTMLElement>(".pl-col")?.offsetWidth ?? 0) + 12 : 0);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export interface HexItem {
@@ -141,7 +143,7 @@ export class HexMap {
         layers,
       },
       bounds: MNE_BOUNDS,
-      fitBoundsOptions: { padding: 24 },
+      fitBoundsOptions: { padding: { top: 24, bottom: 24, left: 24, right: 24 + colWidth() } },
       // on a phone the page must still scroll past the map, on a desktop the wheel zooms it
       cooperativeGestures: matchMedia("(width <= 900px)").matches,
       locale: MAP_TEXT,
@@ -297,7 +299,7 @@ export class HexMap {
 
   /** The padding keeps the box clear of the overlays: left side of the map panel, and the top toolbar. */
   fitBox(box: [number, number, number, number], leftPx = 40, bottomPx = 56) {
-    this.map.fitBounds(box, { padding: { top: 64, bottom: bottomPx, left: leftPx, right: 40 }, duration: reduced() ? 0 : 1100, easing: easeOut, maxZoom: 15 });
+    this.map.fitBounds(box, { padding: { top: 64, bottom: bottomPx, left: leftPx, right: 40 + colWidth() }, duration: reduced() ? 0 : 1100, easing: easeOut, maxZoom: 15 });
   }
 
   /** The clicked spot: a dot and its circle (radius in metres), or nothing. */
