@@ -182,6 +182,11 @@ export function noAreaTip(crop: string): string {
   return `Za ${CROP_ACC[crop] ?? crop} model trenutno ne nalazi pogodnu površinu (procjena).`;
 }
 
+/** The line for a crop that is on the grid but has no model yet. */
+export function soonTip(crop: string): string {
+  return `Za ${CROP_ACC[crop] ?? crop} model još nije gotov, stiže uskoro.`;
+}
+
 /** Older single-line tip (largest area only). Kept for callers that only have the best-area row. */
 export function bestAreaTip(crop: string, best: BestArea | undefined, name: string | undefined): string {
   if (!best || !name) return noAreaTip(crop);
