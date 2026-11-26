@@ -299,6 +299,13 @@ describe("polygon", () => {
     for (const p of bad) expect(st.setPolygon(a.id, p as [number, number][])).toBe(false);
     expect(st.get(a.id)!.polygon).toBeUndefined();
   });
+  it("a moved point loses the old outline, an unmoved one keeps it", () => {
+    const st = make(mem().s);
+    const a = st.save(P(19.2, { lat: 42.4 }))!;
+    st.setPolygon(a.id, sq as [number, number][]);
+    expect(st.save({ ...P(19.2, { lat: 42.4 }), id: a.id })!.polygon).toEqual(sq);
+    expect(st.save({ ...P(19.3, { lat: 42.4 }), id: a.id })!.polygon).toBeUndefined();
+  });
   it("an invalid stored polygon is dropped on load, the parcel stays", () => {
     const { m, s } = mem();
     m.set(PARCELS_KEY, JSON.stringify([{ id: "a", cropId: "vinova_loza", slug: "podgorica", lon: 19.1, lat: 42.4, createdAt: "x", polygon: [[19, 42], [19, 42.1]] }]));
