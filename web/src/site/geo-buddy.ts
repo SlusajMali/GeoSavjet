@@ -28,6 +28,8 @@ export interface BuddyOptions {
   sideScale?: number;
   /** "side" only: damping ratio of the glide between spots, default SIDE_SPRING.zeta (0.7, one small overshoot); 1 settles without any */
   zeta?: number;
+  /** "side" only: stiffness of the glide, default SIDE_SPRING.k; with zeta 1, 26 crosses the screen in about 0.9 s */
+  stiffness?: number;
   /** the bigger bump gag (knock-back, squash, stars, long cooldown); default false */
   comic?: boolean;
 }
@@ -281,7 +283,7 @@ export function createGeoBuddy(opts: BuddyOptions): GeoBuddy {
       // side: a calm glide across with one gentle overshoot (SIDE_SPRING). A comic bump softens the spring to a third while GEO is
       // dizzy, so the knock-back travels and GEO drifts home lazily instead of snapping back.
       const dz = comic && now < dizzyUntil;
-      let k = opts.mode === "follow" ? 24 : opts.mode === "calm" ? 14 : opts.mode === "side" ? SIDE_SPRING.k : 7;
+      let k = opts.mode === "follow" ? 24 : opts.mode === "calm" ? 14 : opts.mode === "side" ? opts.stiffness ?? SIDE_SPRING.k : 7;
       const z = opts.mode === "follow" ? 0.62 : opts.mode === "calm" ? 0.8 : opts.mode === "side" ? opts.zeta ?? SIDE_SPRING.zeta : 0.95;
       if (dz) k *= 0.33;
       const c = 2 * Math.sqrt(k) * z;
