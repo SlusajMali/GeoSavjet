@@ -18,7 +18,7 @@ export function alertLine(a: WeatherAlert, cropId: string): string {
     return `Vrućina do ${num(a.extremeC)} °C u ${list(a.dates.map((d) => ACC[dow(d)]))}. Biljke tada trebaju više vode.`;
   }
   const nights = a.dates.map((d) => night(dow(d)));
-  const head = `Mraz moguć ${nights.length === 1 ? "u noći" : "u noćima"} ${list(nights)}, ${num(a.extremeC)} °C (vazduh na 2 m, model).`;
+  const head = `Mraz moguć ${nights.length === 1 ? "u noći" : "u noćima"} ${list(nights)}, ${num(a.extremeC)} °C (vazduh na 2 m).`;
   return a.sensitive
     ? `${head} To je osjetljiv period za ${cropAfterZa(cropId)} (pupoljci, cvijet ili mladi plod).`
     : `${head} Za ${cropAfterZa(cropId)} ovo nije osjetljiv period, pa je šteta malo vjerovatna.`;
