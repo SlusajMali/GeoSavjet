@@ -140,7 +140,7 @@ export function seriesChart(status: ParcelStatus, today: Date, label: string, SV
   const { now, before } = seriesYears(status.series, today);
   const all = [...now, ...before].map((p) => p.v);
   const top = Math.max(0.8, Math.ceil(Math.max(...all, 0) * 5) / 5), iw = SVG_W - PAD.l - PAD.r, ih = SVG_H - PAD.t - PAD.b;
-  const X = (age: number) => PAD.l + ((365 - age) / 365) * iw, Y = (v: number) => PAD.t + (1 - v / top) * ih;
+  const X = (age: number) => PAD.l + ((365 - age) / 365) * iw, Y = (v: number) => PAD.t + (1 - Math.max(0, Math.min(top, v)) / top) * ih; // bare soil or water can read below 0, the axis starts at 0
   const svg = el("svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, class: "mpz-chart", role: "img", "aria-label": label });
   for (let v = 0; v <= top + 1e-9; v += 0.2) {
     svg.append(el("line", { x1: PAD.l, x2: SVG_W - PAD.r, y1: Y(v), y2: Y(v), class: "mpz-grid" }), el("text", { x: PAD.l - 8, y: Y(v) + 4, class: "mpz-tick", "text-anchor": "end" }, v.toFixed(1).replace(".", ",")));

@@ -51,12 +51,12 @@ export const SOURCES: Record<PanelId, PanelSources> = {
   },
   "mp-sezona": {
     sources: [
-      { text: "Sentinel-2: biljni indeks NDVI, oblaci isključeni", url: "https://sentinels.copernicus.eu/" },
-      { text: "Open-Meteo: arhiva vremena od 1. marta", url: "https://open-meteo.com/" },
+      { text: "Sentinel-2 L2A: zelenilo (NDVI) po kvadratima od 20 m, oblaci i sjene isključeni, očitano s Microsoft Planetary Computera", url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" },
+      { text: "Grafikon: medijana zelenila cijele parcele, zadnjih 12 mjeseci naspram godine ranije" },
     ],
-    confidence: "NDVI je stvarni satelitski podatak, ali govori o zelenilu, ne o zdravlju. Zbir temperatura je procjena iz arhive modela.",
-    cannotSee: ["Bolesti, štetočine i stanje pojedinih biljaka.", "Travu među redovima, koja se miješa u signal.", ALERT_NOTE],
-    credits: [OPEN_METEO_CREDIT, COPERNICUS],
+    confidence: "Zelenilo je stvarni satelitski podatak, ali govori o zelenilu, ne o zdravlju. Zone su poređene samo s prosjekom ove parcele, a kvadrati od 20 m miješaju lišće, tlo i travu među redovima.",
+    cannotSee: ["Bolesti, štetočine i stanje pojedinih biljaka.", "Uzrok slabije zone.", "Travu među redovima, koja se miješa u signal.", ALERT_NOTE],
+    credits: [COPERNICUS],
   },
   solarni: {
     sources: [
