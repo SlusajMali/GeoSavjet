@@ -6,6 +6,8 @@
 .sat svg{width:100%;height:auto;display:block}
 /* on the crop screen GEO leaves the orbit and parks beside the grid (landing.ts), in front of the page but still never taking clicks */
 .sat.free{z-index:3}
+.geo-bar{display:none}
+@media (max-width:900px){.geo-bar{display:block}}
 /* GEO's tip over a crop tile: a plain speech bubble beside the satellite. landing.ts places the outer box (transform only);
    the inner box anchors itself by percent and does the small scale-and-fade from the satellite's side */
 .geo-tip{position:fixed;left:0;top:0;z-index:4;pointer-events:none;will-change:transform}
@@ -96,6 +98,7 @@
 .credit{margin-top:28px;font-size:12.5px;color:var(--muted);max-width:60ch}
 
 @media (max-width:900px){
+  .geo-bar{position:fixed;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;background:var(--night);border-top:1px solid var(--edge);opacity:0}
   .two{justify-content:flex-start}
   .how{flex-direction:column;align-items:flex-start;justify-content:center;padding-top:90px;padding-bottom:60px}
   .glass{width:100%;transform:none}
