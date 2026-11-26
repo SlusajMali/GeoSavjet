@@ -13,7 +13,6 @@ import { $, h, wait } from "./ui/dom";
 import { openGeo, setGeoContext } from "./site/geo-hook";
 import { initMunicipalityPicker } from "./ui/municipality";
 import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
-import { loadSavedParcel } from "./ui/parcel";
 import { createResultView, type Mode } from "./ui/result";
 import { mountMojaParcela } from "./ui/mojaparcela";
 import { browserStorage, type KeyValue } from "./agent/history";
@@ -100,9 +99,11 @@ async function boot() {
   const memory = new Map<string, string>();
   const memoryKv: KeyValue = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => void memory.set(k, v), removeItem: (k) => void memory.delete(k) };
   const known = (p: { cropId: string; slug: string }) => index.crops.some((c) => c.id === p.cropId) && index.municipalities.some((m) => m.slug === p.slug);
+  const mpStore = parcelStore(step === "mojaparcela" ? memoryKv : browserStorage());
+  let paintBack = () => {};
   const mp = mountMojaParcela(section("parcela"), {
-    store: parcelStore(step === "mojaparcela" ? memoryKv : browserStorage()),
-    cropLabel, muniName: (slug) => picker.name(slug), known, shell,
+    store: mpStore,
+    cropLabel, muniName: (slug) => picker.name(slug), known, shell, onChange: () => paintBack(),
     go: (id) => go(id, step === "mojaparcela"),
   });
 
@@ -205,17 +206,23 @@ async function boot() {
     a.addEventListener("click", (e) => { e.preventDefault(); result.closeCard(); go(a.dataset.back!); if (a.dataset.back === "opstina") requestAnimationFrame(() => picker.mount()); }),
   );
 
-  // "Moja parcela": a parcel remembered in this browser (localStorage) opens straight from the first step
-  const saved = loadSavedParcel();
-  if (saved && known(saved)) {
-    const back = h("button", { class: "btn ghost", attrs: { type: "button" }, text: `Moja parcela: ${cropLabel(saved.cropId)}, ${picker.name(saved.slug)}` });
-    back.addEventListener("click", () => mp.open(saved.id));
-    $("#kultura .lead").after(h("p", { class: "pc-back" }, back));
-  }
+  // "Moja parcela": a parcel remembered in this browser (localStorage) opens straight from the first step.
+  // The button reads the store when it is clicked and repaints after every open, close, forget and save.
+  const backBtn = h("button", { class: "btn ghost", attrs: { type: "button" } });
+  const backBox = h("p", { class: "pc-back" }, backBtn);
+  $("#kultura .lead").after(backBox);
+  paintBack = () => {
+    const s = mpStore.active();
+    const ok = !!s && known(s);
+    backBox.hidden = !ok;
+    if (ok) backBtn.textContent = `Moja parcela: ${cropLabel(s.cropId)}, ${picker.name(s.slug)}`;
+  };
+  backBtn.addEventListener("click", () => { const s = mpStore.active(); if (s && known(s)) mp.open(s.id); else paintBack(); });
+  paintBack();
 
   // header tab "Moja parcela": the last saved parcel, or the crop choice when there is none
   const openMine = () => {
-    const s = loadSavedParcel();
+    const s = mpStore.active();
     if (s && known(s)) mp.open(s.id);
     else go("kultura");
   };
