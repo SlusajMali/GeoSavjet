@@ -2,7 +2,7 @@
 // Text and numbers come from explain/report and analysis/report; this file only renders.
 import { KINDS } from "../data/diary";
 import { recentDiary } from "../analysis/report";
-import { parcelReport, REPORT_LABEL } from "../explain/report";
+import { parcelReport } from "../explain/report";
 import type { StepContext } from "./mojaparcela";
 import { shortDay } from "./mp-diary";
 import { h } from "./dom";
@@ -22,10 +22,8 @@ export function reportPanel(ctx: StepContext): HTMLElement {
     h("p", { class: "mp-verdict mpr-verdict", text: r.verdict }),
     block("Glavni rizik", h("p", { class: "mpr-p", text: r.risk.text })),
     block(sec("danas").title, h("ul", { class: "mpr-ul" }, ...sec("danas").lines.map((t) => h("li", { text: t })))),
-    block("Voda, narednih 7 dana", ...paras(sec("voda").lines)),
+    block("Voda, narednih 7 dana", ...paras(sec("voda").lines.slice(0, 1))), // the watering state sits in "Stanje i zalivanje"
     block(sec("zastita").title, ...paras(sec("zastita").lines)),
-    block("Šta ne vidimo", h("ul", { class: "mpr-ul" }, ...r.cannotSee.map((t) => h("li", { text: t })))),
-    h("p", { class: "mp-fine mpr-src", text: REPORT_LABEL }),
     kakoZnamo("mp-danas"));
 }
 
