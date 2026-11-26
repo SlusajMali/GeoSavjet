@@ -7,6 +7,8 @@ import { rampCss } from "../map/overlay";
 import { todayInPodgorica } from "../map/parcel-feed";
 import { loadSpotWeek } from "../map/spotweek";
 import { outlookLines, WEATHER_CREDIT, WEATHER_DOWN } from "../explain/weather";
+import { STORAGE_BLOCKED } from "../explain/parcel";
+import { geoCard } from "./geo-card";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
 import { latestOnly, STALE } from "./latest";
@@ -39,7 +41,6 @@ export type PopupSection = "verdict" | "risk" | "week" | "save" | "why" | "varie
 export const popupOrder = (i: { inZone: boolean }): PopupSection[] =>
   i.inZone ? ["verdict", "risk", "week", "save", "why", "varieties", "kako"] : ["verdict", "why", "kako"];
 
-const BLOCKED = "Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci).";
 
 const head = (place: string, onClose: () => void) => {
   const close = h("button", { class: "x", text: "Zatvori", attrs: { type: "button" } });
@@ -51,12 +52,6 @@ const label = (tone: "green" | "blue", text: string) => h("h4", { class: `pp-lab
 
 const fold = (title: string, ...body: (Node | string)[]) =>
   h("details", { class: "pp-fold" }, h("summary", { text: title }), h("div", { class: "pp-fold-b" }, ...body));
-
-/** GEO loading and error card of the week block (design/pencil/exports/agri-advice-popup-*.png). */
-const geoCard = (kind: "load" | "err", text: string) =>
-  h("div", { class: `pp-geo ${kind}` },
-    h("img", { class: "pp-geo-img", attrs: { src: `${import.meta.env.BASE_URL}img/geo-sat.svg`, alt: "", width: "72", height: "49" } }),
-    h("p", { text }));
 
 const render = (order: PopupSection[], parts: Partial<Record<PopupSection, HTMLElement | null>>) =>
   order.map((k) => parts[k]).filter((x): x is HTMLElement => !!x);
@@ -91,7 +86,7 @@ function weekBlock(spot: { lon: number; lat: number }, cropId: string): HTMLElem
 function saveBlock(onSave: () => boolean): HTMLElement {
   const note = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const btn = h("button", { class: "pp-save", text: "Sačuvaj kao moju parcelu", attrs: { type: "button" } });
-  btn.addEventListener("click", () => { note.textContent = onSave() ? "" : BLOCKED; });
+  btn.addEventListener("click", () => { note.textContent = onSave() ? "" : STORAGE_BLOCKED; });
   return h("div", { class: "pp-sec" }, btn, note);
 }
 

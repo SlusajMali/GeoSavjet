@@ -32,7 +32,7 @@ describe("site footer", () => {
     expect(html).toContain('<a href="/privatnost.html" aria-current="page">Privatnost</a>');
     expect(html).toContain(`mailto:${CONTACT_EMAIL}`);
     expect(html).toContain("kontakt još nije postavljen");
-    expect(html).not.toMatch(/gmail|—/);
+    expect(html).not.toMatch(/gmail|\u2014/);
   });
 
   it("treats / and /index.html as the same page", () => {
@@ -54,7 +54,7 @@ describe("method page link", () => {
     const page = readFileSync(fileOf("/racun.html"), "utf8");
     for (const c of FOOT_COLS) expect(page, c.id).toContain(`data-seg="${c.id}"`);
     expect(page).toContain("<title>GeoSavjet</title>");
-    expect(page).not.toMatch(/—/);
+    expect(page).not.toMatch(/\u2014/);
   });
   it("the crop method stays in the agriculture section only", () => {
     const page = readFileSync(fileOf("/racun.html"), "utf8");

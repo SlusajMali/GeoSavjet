@@ -1,0 +1,18 @@
+/* GEO state card (ui/geo-card.ts). */
+.geo-card{display:flex;align-items:flex-start;gap:16px;margin-top:16px;padding:16px 18px;border:1px solid rgba(76,195,255,.4);border-radius:6px;background:rgba(76,195,255,.1)}
+.geo-card.err{border-color:rgba(246,176,74,.5);background:rgba(246,176,74,.1)}
+.geo-card.dim{border-color:rgba(232,238,243,.22);background:rgba(232,238,243,.05)}
+.geo-card.dim .geo-img{opacity:.5;filter:grayscale(.7)}
+.geo-fig{position:relative;flex:none;width:72px}
+.geo-img{display:block;width:72px;height:auto}
+.geo-txt{min-width:0}
+.geo-txt h4{font-size:17px;font-weight:700;line-height:1.35}
+.geo-txt p{margin-top:6px;font-size:15px;line-height:1.5;color:var(--ink)}
+.geo-txt > p:first-child{margin-top:0}
+.geo-txt .btn{margin-top:14px;clip-path:none;border-radius:6px;padding:12px 18px}
+.geo-arcs{position:absolute;right:-18px;top:-16px;width:36px;height:36px}
+.geo-arc{fill:none;stroke:var(--blue);stroke-width:1.4;stroke-linecap:round;opacity:.3;animation:geo-ping 1.4s ease-out infinite}
+.geo-arc:nth-child(2){animation-delay:.18s}.geo-arc:nth-child(3){animation-delay:.36s}
+@keyframes geo-ping{0%{opacity:.9}70%,100%{opacity:.2}}
+@media (max-width:700px){.mp .geo-card{flex-direction:column;gap:12px}.geo-txt .btn{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.geo-arc{animation:none;opacity:.6}}

@@ -148,7 +148,7 @@ describe("Danas and week text", () => {
   });
   it("no string carries an em dash or treatment words", () => {
     for (const s of [dayVerdict(sample), weekVerdict(sample), ...todayItems(sample).flatMap((i) => [i.title, i.body]), ...weekLines(sample).map((l) => l.text), ...dayMore(sample)])
-      expect(s).not.toMatch(/—|fungicid|doza|ml\b|kg\/ha|\bAI\b/);
+      expect(s).not.toMatch(/\u2014|fungicid|doza|ml\b|kg\/ha|\bAI\b/);
   });
   it("calm verdict claims water only when the balance ran and the crop has rules", () => {
     const calm = { ...sample, warnings: { ...sample.warnings, warnings: [] } };

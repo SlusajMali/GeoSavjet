@@ -64,7 +64,7 @@ describe("ramp and text", () => {
       text.lastSceneLine("2026-11-06", "2026-11-26"), text.lastSceneLine("2026-11-26", "2026-11-26"), text.SEASON_NONE,
       stateText({ kind: "error", code: "search" }, null, undefined)!.body,
     ].join(" ");
-    expect(all).not.toMatch(/—|undefined|NaN/);
+    expect(all).not.toMatch(/\u2014|undefined|NaN/);
     expect(text.zoneHeadline("e", "w")).toBe("Istočni dio parcele je slabiji od prosjeka, zapadni je jači.");
     expect(text.tooSmallState(0.3, 0.48).body).toBe("Za zone treba bar 0,5 ha, a ova ima 0,3 ha. Dodajte uglove ili pogledajte prosjek.");
     expect(text.lastSceneLine("2026-11-06", "2026-11-26")).toBe("Zadnji snimak bez oblaka: 6. 11. 2026. (prije 20 dana).");

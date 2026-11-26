@@ -44,6 +44,6 @@ describe("explain agroforecast", () => {
   });
   it("no em dash", () => {
     expect(FORECAST_LABEL).toBe("model, ne mjerenje na parceli");
-    for (const s of [frostNightLine(night), ensembleNote(51), FORECAST_LABEL]) expect(s).not.toContain("—");
+    for (const s of [frostNightLine(night), ensembleNote(51), FORECAST_LABEL]) expect(s).not.toContain("\u2014");
   });
 });

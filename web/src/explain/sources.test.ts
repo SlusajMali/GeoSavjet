@@ -14,7 +14,7 @@ describe("SOURCES", () => {
     }
   });
   it("has no em dash anywhere", () => {
-    expect(JSON.stringify(SOURCES)).not.toContain("—");
+    expect(JSON.stringify(SOURCES)).not.toContain("\u2014");
   });
   it("agri popup keeps the six old cannot-see lines", () => {
     expect(SOURCES["agri-popup"].cannotSee).toEqual(CANNOT_SEE);

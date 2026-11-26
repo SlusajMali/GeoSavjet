@@ -172,10 +172,6 @@
 .pp-blue{color:var(--pp-blue);border-color:rgba(76,195,255,.6)}
 .pp-week{margin-top:12px}
 .pp-week p+p{margin-top:10px}
-.pp-geo{display:flex;align-items:center;gap:16px;padding:12px 16px;border:1px solid rgba(76,195,255,.4);border-radius:6px;background:rgba(76,195,255,.1)}
-.pp-geo.err{border-color:rgba(246,176,74,.5);background:rgba(246,176,74,.1)}
-.pp-geo .pp-geo-img{flex:none;width:72px;height:auto}
-.pp-geo p{margin:0}
 .pp-save{display:block;width:100%;min-height:52px;margin-top:24px;padding:14px 16px;font-size:16px;font-weight:700;color:#02070A;background:#FC734D;border-radius:6px;cursor:pointer;transition:transform .12s ease-out}
 .pp-save:active{transform:scale(.98)}
 .pp-save+.fine:empty{display:none}
