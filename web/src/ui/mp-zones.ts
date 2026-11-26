@@ -12,9 +12,9 @@ import "./mp-zones.css";
 
 type Ring = [number, number][];
 
-/** Site colours: weaker = CTA orange, average = night2 navy at 60 % with a thin light outline, stronger = electric blue. */
-export const ZONE_RAMP = ["#FC734D", "rgba(11,24,34,.6)", "#4CC3FF"] as const;
-const AVG_EDGE = "rgba(232,238,243,.55)";
+/** Site colours: weaker = CTA orange, average = solid night2 navy (translucent navy over olive imagery reads grey) with a thin light-blue outline, stronger = electric blue. */
+export const ZONE_RAMP = ["#FC734D", "#0B1822", "#4CC3FF"] as const;
+const AVG_EDGE = "rgba(159,214,242,.9)";
 export const ZONE_LEGEND = [ZONE_LABEL[1], ZONE_LABEL[2], ZONE_LABEL[3]] as const;
 
 export type ZoneState = "zones" | "uniform" | "tooSmall" | "noScene" | "point";
