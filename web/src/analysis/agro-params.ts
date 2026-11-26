@@ -112,7 +112,7 @@ export const GDD_VINE_TMAX_CAP_C = 30;
 export const PAR_SHARE = 0.48;
 export const PAR_MOL_PER_MJ = 4.57;
 
-export const ENSEMBLE_FROST_C = 2; // ensemble member counts as frost risk when its 2 m minimum is <= +2 C
+export const ENSEMBLE_FROST_C = 2; // ensemble member counts as ground-frost risk when its 2 m minimum is <= +2 C (privremeno, FAO 2005 as cited, not read). Texts never call this air frost: air frost is Tmin <= 0 C (weather block) and <= -2 C (warnings)
 export const DRY_AIR_VPD_KPA = 3;
 /** Share of ensemble members with a frost night: from `umjereno` the night is UMJERENO, from `visoko` VISOKO, below NISKO. */
 export const FROST_NIGHT_SHARE = { umjereno: 0.2, visoko: 0.5 };

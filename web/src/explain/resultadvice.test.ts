@@ -78,7 +78,7 @@ describe("waterLine", () => {
 describe("riskLine", () => {
   it("frost night with share and day", () => {
     const n = { date: "2026-12-02", members: 50, below: 20, share: 0.43, soilFrost: false, sensitive: false };
-    expect(riskLine(day({ frostNights: [n] }))).toBe("Mraz (vazduh na 2 m) u srijedu 2. decembra, oko 40 %.");
+    expect(riskLine(day({ frostNights: [n] }))).toBe("Hladna noć blizu nule (do +2 °C na 2 m), mraz pri tlu je moguć, u srijedu 2. decembra, oko 40 % varijanti.");
   });
   it("calm week", () => expect(riskLine(day())).toContain("nema izraženog rizika"));
   it("no banned characters", () => {

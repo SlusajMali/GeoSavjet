@@ -106,7 +106,7 @@ describe("Danas and week text", () => {
     const d = parcelDay({ ...feed, ensemble: e }, "maslina", [])!;
     const item = todayItems(d).find((i) => i.title === "Mraz")!;
     expect([item.tag, item.tone]).toEqual(["NISKO", "plain"]);
-    expect(item.body).toMatch(/^Četvrtak 21.5. mraz \(vazduh na 2 m\) oko 10 %\.$/);
+    expect(item.body).toMatch(/^Četvrtak 21.5. hladna noć blizu nule \(do \+2 °C na 2 m\), mraz pri tlu je moguć, oko 10 % varijanti\.$/);
   });
   it("ensemble frost night level follows the share: 0.1 NISKO, 0.3 UMJERENO, 0.5 VISOKO, named in the verdict from umjereno", () => {
     const night = (k: number) => {
@@ -118,10 +118,10 @@ describe("Danas and week text", () => {
     expect([tagOf(night(1)).tag, tagOf(night(1)).tone]).toEqual(["NISKO", "plain"]);
     expect([tagOf(night(3)).tag, tagOf(night(3)).tone]).toEqual(["UMJERENO", "melon"]);
     expect([tagOf(night(5)).tag, tagOf(night(5)).tone]).toEqual(["VISOKO", "melon"]);
-    expect(weekLines(night(5)).find((l) => /mraz \(vazduh na 2 m\) oko 50/.test(l.text))?.tag).toBe("VISOKO");
+    expect(weekLines(night(5)).find((l) => /mraz pri tlu je moguć, oko 50/.test(l.text))?.tag).toBe("VISOKO");
     expect(dayVerdict(night(1))).not.toMatch(/mraz/);
-    expect(dayVerdict(night(3))).toMatch(/Četvrtak je moguć mraz \(vazduh na 2 m\), oko 30 % varijanti prognoze/);
-    expect(dayVerdict(night(5))).toMatch(/dobar za radove na parceli\. Četvrtak je moguć mraz \(vazduh na 2 m\), oko 50 % varijanti prognoze/);
+    expect(dayVerdict(night(3))).toMatch(/Četvrtak ima hladnu noć blizu nule \(do \+2 °C na 2 m\), mraz pri tlu je moguć, oko 30 % varijanti prognoze/);
+    expect(dayVerdict(night(5))).toMatch(/dobar za radove na parceli\. Četvrtak ima hladnu noć blizu nule \(do \+2 °C na 2 m\), mraz pri tlu je moguć, oko 50 % varijanti prognoze/);
   });
   it("every item carries a kind; the irrigation item is found by kind", () => {
     expect(todayItems(sample).map((i) => i.kind)).toEqual(["plamenjaca", "irrigation", "frostheat"]);

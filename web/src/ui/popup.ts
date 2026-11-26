@@ -60,12 +60,12 @@ const render = (order: PopupSection[], parts: Partial<Record<PopupSection, HTMLE
   order.map((k) => parts[k]).filter((x): x is HTMLElement => !!x);
 
 /** "Danas i narednih dana" for the info panel of the result page (Open-Meteo). Fills in when the answer arrives, never blocks. */
-export function weatherBlock(outlook: Promise<Outlook | null>): HTMLElement {
+export function weatherBlock(outlook: Promise<Outlook | null>, credit = true): HTMLElement {
   const box = h("section", { class: "wx" }, h("h4", { text: "Danas i narednih dana" }));
   const body = h("div", { class: "wx-body", attrs: { "aria-live": "polite" } }, h("p", { class: "fine", text: "Učitavamo vrijeme..." }));
   box.append(body);
   void outlook.then((o) => {
-    body.replaceChildren(...(o ? [...outlookLines(o).map((t) => h("p", { text: t })), h("p", { class: "fine", text: WEATHER_CREDIT })] : [h("p", { class: "fine", text: WEATHER_DOWN })]));
+    body.replaceChildren(...(o ? [...outlookLines(o).map((t) => h("p", { text: t })), ...(credit ? [h("p", { class: "fine", text: WEATHER_CREDIT })] : [])] : [h("p", { class: "fine", text: WEATHER_DOWN })]));
   });
   return box;
 }

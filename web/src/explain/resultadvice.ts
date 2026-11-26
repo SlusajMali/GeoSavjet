@@ -51,14 +51,12 @@ export function spotLines(score: number, zone: Zone | null, crop: CropConfig): s
 }
 
 export const FORECAST_DOWN = "Prognoza trenutno nije dostupna.";
-/** Licence line of the panel (Open-Meteo is CC BY 4.0); it stays visible even when the forecast is down. */
-export const FORECAST_CREDIT = "Prognoza: Open-Meteo.com (CC BY 4.0)";
 
 /** "Glavni rizik ove sedmice" */
 export function riskLine(d: ParcelDay): string {
   const r = weekRisk(d);
   if (r.kind === "frost") return `Mraz (vazduh na 2 m) ${dayPhrase(r.date)}${r.extremeC === null ? "" : `, do ${String(Math.round(r.extremeC)).replace("-", "−")} °C`}.`;
-  if (r.kind === "frostNight") return `Mraz (vazduh na 2 m) ${dayPhrase(r.date)}, oko ${frostPct(r.share)} %.`;
+  if (r.kind === "frostNight") return `Hladna noć blizu nule (do +2 °C na 2 m), mraz pri tlu je moguć, ${dayPhrase(r.date)}, oko ${frostPct(r.share)} % varijanti.`;
   if (r.kind === "heat") return `Vrućina ${dayPhrase(r.date)}${r.extremeC === null ? "" : `, do ${Math.round(r.extremeC)} °C`}.`;
   return "Ove sedmice nema izraženog rizika od mraza ni vrućine.";
 }
