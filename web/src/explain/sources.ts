@@ -41,7 +41,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
   "mp-danas": {
     sources: [OPEN_METEO, ENSEMBLE, { text: "Sentinel-2 L2A (Microsoft Planetary Computer): zone zelenila po kvadratima od 20 m, kad je ucrtana granica parcele", url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" }],
     confidence: `Procjena po šablonskim pravilima, ne vještačka inteligencija. ${ADVISOR_NOTE}`,
-    cannotSee: PARCEL_CANNOT_SEE,
+    cannotSee: [...PARCEL_CANNOT_SEE, "Bolesti i štetočine na licu mjesta, ni stanje tla na vašoj parceli.", "Prognoza važi za ćeliju modela od 1 do 11 km, ne za samu parcelu."],
     credits: [OPEN_METEO_CREDIT, COPERNICUS],
   },
   "mp-dnevnik": {

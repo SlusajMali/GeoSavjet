@@ -4,6 +4,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { addMapTilerLogo, basemapStyle, MAP_TEXT, parcelFitZoom, parcelMaxZoom, parcelSatellite, parcelStartZoom } from "../map/basemap";
 import { todayInPodgorica } from "../map/parcel-feed";
 import { itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
+import { irrigationLine } from "../explain/warnings";
 import type { StepContext } from "./mojaparcela";
 import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
@@ -198,12 +199,13 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
 
   const irr = day.irrigation;
   const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
-  const items = todayItems(day).map((it) => itemRow(it, it.kind === "irrigation" ? share : null, shown.get(ctx.parcel.id)));
+  // frost, heat and disease risk are said once, in the daily report; this panel keeps only the soil and watering state
+  const items = todayItems(day).filter((it) => it.kind === "irrigation").map((it) => itemRow(it, it.kind === "irrigation" ? share : null, shown.get(ctx.parcel.id)));
   if (share !== null) shown.set(ctx.parcel.id, share);
 
   const panel = h("div", { class: "mp-glass mp-panel mp-today" },
     h("h3", { class: "mp-h", text: "Stanje i zalivanje" }),
-    h("ul", { class: "mp-items" }, ...items));
+    items.length ? h("ul", { class: "mp-items" }, ...items) : h("p", { class: "mp-it-body mp-state-line", text: irrigationLine(irr) }));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
 
   host.removeAttribute("aria-busy");

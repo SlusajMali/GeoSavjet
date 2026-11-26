@@ -48,13 +48,13 @@ textarea.mpd-in{resize:vertical;min-height:64px;line-height:1.4}
 .mpd .kz{margin-top:16px}
 
 /* Danas report */
-.mpr{padding:24px 28px}
+.mpr{padding:20px 28px}
 .mpr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
-.mpr .mpr-verdict{margin-top:14px;margin-bottom:4px;font-size:24px}
-.mpr-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--mp-rule)}
+.mpr .mpr-verdict{margin-top:10px;margin-bottom:2px;font-size:22px}
+.mpr-sec{margin-top:10px;padding-top:10px;border-top:1px solid var(--mp-rule)}
 .mpr-lb{display:inline-block;padding-bottom:3px;border-bottom:1px solid currentColor;font-size:16px;font-weight:700;color:#4CC3FF}
 .mpr-verdict + .mpr-sec .mpr-lb{color:#FC734D}
-.mpr-p{margin-top:8px;font-size:16px;line-height:1.55;max-width:64ch}
+.mpr-p{margin-top:6px;font-size:16px;line-height:1.45;max-width:64ch}
 .mpr-ul{margin:8px 0 0;padding:0;list-style:none;max-width:64ch}
 .mpr-ul li{position:relative;padding-left:22px;margin-top:6px;font-size:16px;line-height:1.5}
 .mpr-ul li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:#FC734D}
