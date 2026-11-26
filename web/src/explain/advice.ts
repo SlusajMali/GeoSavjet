@@ -7,18 +7,6 @@ import { todayItems } from "./parcelday";
 import { cropAfterZa, frostDate, scoreBand } from "./templates";
 import { ADVISOR_NOTE, plural } from "./warnings";
 
-export const LIMIT: Record<RiskKind, string> = {
-  frost: "kasni mraz",
-  chill: "zimsko hlađenje",
-  water: "voda",
-  soil: "pH tla",
-  slope: "nagib terena",
-  elevation: "nadmorska visina",
-  aspect: "eksponicija",
-  heat: "vrućina",
-  none: "",
-  unknown: "",
-};
 const NEWER_NO_WATER_ADVICE = new Set(["tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"]);
 
 /** Month of the late-frost date (crops.json keys late_frost_0315 / 0401 / 0415). */
@@ -77,7 +65,7 @@ export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number
   const { kind, value } = pickMainRisk(i.zone, i.crop);
   const head = `${i.cropLabel} ovdje: ${scoreBand(i.score)}.`;
   const known = i.zone !== null && kind !== "unknown";
-  const verdict = !known ? head : kind === "none" ? `${head} Nema izraženog ograničenja.` : `${head} Najveće ograničenje je ${LIMIT[kind]}.`;
+  const verdict = head; // the limiting factor is named under "Šta ograničava ocjenu" (explain/resultadvice limitLine)
   const riskLine = known ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : null;
   const key = frostKeyOf(i.crop);
   const planting = i.month ? plantingText(i.cropId, i.crop.region, i.month) : null;

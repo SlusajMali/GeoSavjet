@@ -118,36 +118,17 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     );
   });
 
-  // remember in this browser
+  // the visitor saves with "Sačuvaj kao moju parcelu" in the advice panel; forgetting stays in the Moja parcela tab
   const saved = () => parcels().find(i.cropId, i.lon, i.lat);
-  const save = h("button", { class: "btn ghost pc-save", attrs: { type: "button" } });
-  const saveNote = h("p", { class: "fine", attrs: { "aria-live": "polite" } });
   const openBtn = h("button", { class: "pc-open", attrs: { type: "button" }, text: "Otvori Moju parcelu" });
   openBtn.addEventListener("click", () => { const p = saved(); if (p) i.onOpen?.(p.id); });
-  const paint = () => {
-    openBtn.hidden = !i.onOpen || !saved();
-    save.textContent = saved() ? "Zaboravi parcelu" : "Zapamti parcelu";
-    saveNote.textContent = saved()
-      ? "Parcela je zapamćena samo u ovom pregledaču. Kad se vratite, otvara se odmah s novim snimcima i prognozom."
-      : "Pamti se samo u ovom pregledaču, ništa se ne šalje na naš server.";
-  };
-  save.addEventListener("click", () => {
-    const st = parcels(), cur = saved();
-    const made = cur ? null : st.save({ cropId: i.cropId, slug: i.slug, lon: i.lon, lat: i.lat });
-    if (cur ? !st.remove(cur.id) : !made || !st.setActive(made.id)) {
-      saveNote.textContent = STORAGE_BLOCKED;
-      return;
-    }
-    paint();
-  });
-  paint();
+  openBtn.hidden = !i.onOpen || !saved();
 
   return h("section", { class: "pc", attrs: { "aria-labelledby": "h-pc" } },
     h("h4", { attrs: { id: "h-pc" }, text: "Moja parcela" }),
     h("p", { class: "fine", text: "Vratite se kroz sezonu: upozorenja na mraz i vrućinu i zelenilo vaše parcele sa satelita." }),
     alertHead, alertBody,
-    h("p", { class: "fine" }, link("https://open-meteo.com/", "Weather data by Open-Meteo.com"), " (", link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"), ")."),
     h("h5", { text: "Zelenilo (NDVI), zadnjih 12 mjeseci" }), ndviBody,
-    save, saveNote, openBtn,
+    openBtn,
   );
 }
