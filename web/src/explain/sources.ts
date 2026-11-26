@@ -7,13 +7,14 @@ import { VARIETY_NOTE } from "./varieties";
 import { ADVISOR_NOTE, IRRIGATION_LIMITS } from "./warnings";
 
 export type PanelId = "agri-popup" | "mp-danas" | "mp-7dana" | "mp-sezona" | "solarni" | "voda" | "poslovna";
-export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: string[] }
+export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[] }
 
 const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se jednom na sat", url: "https://open-meteo.com/" };
 const ENSEMBLE = { text: "ECMWF IFS ansambl (preko Open-Meteo): vjerovatnoća mraza po noćima", url: "https://open-meteo.com/en/docs/ensemble-api" };
-const OPEN_METEO_CREDIT = "Weather data by Open-Meteo.com (CC BY 4.0).";
-const COPERNICUS = "Sadrži modifikovane Copernicus Sentinel-2 podatke 2026.";
-const OSM = "Podloga karte: OpenStreetMap.";
+const OPEN_METEO_CREDIT = { text: "Weather data by Open-Meteo.com (CC BY 4.0).", url: "https://open-meteo.com/" };
+const COPERNICUS = { text: `Contains modified Copernicus Sentinel data ${new Date().getFullYear()}.` };
+const OSM = { text: "Podloga karte: OpenStreetMap." };
+const OSM_DATA = { text: "Sadrži podatke OpenStreetMap contributors (ODbL).", url: "https://www.openstreetmap.org/copyright" };
 const PARCEL_CANNOT_SEE = [ALERT_NOTE, IRRIGATION_LIMITS];
 
 export const SOURCES: Record<PanelId, PanelSources> = {
@@ -27,7 +28,14 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     ],
     confidence: `Ocjena je procjena iz satelitskih snimaka i modela terena, ne mjerenje na vašoj parceli. pH tla je modeliran. Težine su privremene, čeka potvrdu agronoma. ${VARIETY_NOTE}`,
     cannotSee: CANNOT_SEE,
-    credits: [OPEN_METEO_CREDIT, COPERNICUS, OSM],
+    credits: [
+      OPEN_METEO_CREDIT,
+      { text: "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA." },
+      { text: "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium." },
+      { text: "Contains modified Copernicus Climate Change Service information 1991-2020." },
+      { text: "SoilGrids 2.0 (ISRIC, CC BY 4.0): Poggio i saradnici 2021, SOIL 7: 217-240.", url: "https://soilgrids.org/" },
+      OSM,
+    ],
   },
   "mp-danas": {
     sources: [OPEN_METEO, ENSEMBLE],
@@ -39,7 +47,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     sources: [OPEN_METEO, ENSEMBLE, { text: "RainViewer: radar padavina", url: "https://www.rainviewer.com/" }],
     confidence: `Prognoza je modelska i vrijedi za ćeliju modela, ne za samu parcelu. ${ADVISOR_NOTE}`,
     cannotSee: PARCEL_CANNOT_SEE,
-    credits: [OPEN_METEO_CREDIT, "Weather data by RainViewer."],
+    credits: [OPEN_METEO_CREDIT, { text: "Weather data by RainViewer.", url: "https://www.rainviewer.com/" }],
   },
   "mp-sezona": {
     sources: [
@@ -64,13 +72,14 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       "Vlasništvo nad zemljištem: provjerite u katastru (Uprava za nekretnine).",
       "Dozvole, prostorne planove i zaštićena područja.",
     ],
-    credits: [OSM, "Sadrži podatke OpenStreetMap contributors (ODbL)."],
+    credits: [OSM, OSM_DATA],
   },
   voda: {
     sources: [
       { text: "Sentinel-2: površina i boja vode, oblaci isključeni", url: "https://sentinels.copernicus.eu/" },
       { text: "Open-Meteo: temperatura mora i talasi", url: "https://open-meteo.com/" },
-      { text: "ZHMS: podaci o jezerima i rijekama" },
+      { text: "Morsko dobro: ocjene kupališta", url: "https://monitoring.morskodobro.me/" },
+      { text: "ZHMS: laboratorijski izvještaj 2025. i uživo stanice za vodostaj i temperaturu vode", url: "https://www.meteo.co.me/" },
     ],
     confidence: "Satelit vidi samo površinu vode. Ovo nije službeni nalaz ni dozvola za kupanje ili piće.",
     cannotSee: [
@@ -85,6 +94,6 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     sources: POSLOVNA_SOURCES.slice(0, 7).map((s) => ({ text: `${s.what}: ${s.source}` })),
     confidence: "Broj mušterija i konkurencije je procjena iz javnih podataka. Gdje je označeno kao demo, nije provjereno.",
     cannotSee: ["Zakupninu, vlasnike lokala i dozvole.", "Stvarni promet i navike kupaca.", "Lokale koji nisu upisani u OpenStreetMap."],
-    credits: [OSM, "Sadrži podatke OpenStreetMap contributors (ODbL)."],
+    credits: [OSM, OSM_DATA],
   },
 };

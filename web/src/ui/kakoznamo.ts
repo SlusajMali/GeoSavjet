@@ -7,7 +7,7 @@ import "./kakoznamo.css";
 let uid = 0;
 
 const section = (tone: string, title: string, ...body: (Node | string)[]) =>
-  h("section", { class: "kz-sec" }, h("h4", { class: `kz-pill kz-${tone}`, text: title }), ...body);
+  h("section", { class: "kz-sec" }, h("h4", { class: `kz-label kz-${tone}`, text: title }), ...body);
 
 export function kakoZnamo(id: PanelId): HTMLElement {
   const s = SOURCES[id];
@@ -20,15 +20,15 @@ export function kakoZnamo(id: PanelId): HTMLElement {
     h("li", {}, x.url ? h("a", { text: x.text, attrs: { href: x.url, target: "_blank", rel: "noopener" } }) : x.text)));
   const cannot = h("ul", { class: "kz-list kz-no" }, ...s.cannotSee.map((t) => h("li", { text: t })));
 
-  const sheet = h("div", { class: "kz-sheet", attrs: { id: sheetId, role: "region", "aria-label": "Kako znamo" } },
+  const sheet = h("div", { class: "kz-sheet", attrs: { id: sheetId, role: "region", "aria-labelledby": `${sheetId}-h` } },
     h("div", { class: "kz-clip" }, h("div", { class: "kz-inner" },
-      h("div", { class: "kz-head" }, h("h3", { text: "Kako znamo" }), close),
+      h("div", { class: "kz-head" }, h("h3", { text: "Kako znamo", attrs: { id: `${sheetId}-h` } }), close),
       h("div", { class: "kz-cols" },
         h("div", {}, section("blue", "Odakle su podaci", sources)),
         h("div", {},
           section("green", "Koliko smo sigurni", h("p", { text: s.confidence })),
-          section("amber", "Šta satelit ne vidi", cannot),
-          section("teal", "Zasluge", h("p", { text: s.credits.join(" ") })))))));
+          section("amber", "Šta ovo ne vidi", cannot),
+          section("teal", "Zasluge", h("p", {}, ...s.credits.flatMap((c, i) => [i ? " " : "", c.url ? h("a", { text: c.text, attrs: { href: c.url, target: "_blank", rel: "noopener" } }) : c.text]))))))));
   sheet.inert = true;
 
   const set = (open: boolean) => {

@@ -36,6 +36,20 @@ describe("loadSpotWeek", () => {
     expect(forecast).toHaveBeenCalledTimes(1);
   });
 
+  it("gives up on a hanging forecast after 15 s and does not cache it", async () => {
+    vi.useFakeTimers();
+    try {
+      const forecast = vi.fn(() => new Promise<AgroForecast | null>(() => {}));
+      const p = loadSpotWeek(19.5, 42.5, "maslina", { ...base, forecast });
+      await vi.advanceTimersByTimeAsync(15_001);
+      expect(await p).toBeNull();
+      const ok = vi.fn(async () => fc());
+      expect(await loadSpotWeek(19.5, 42.5, "maslina", { ...base, forecast: ok })).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("asks again after a failure", async () => {
     const forecast = vi.fn().mockResolvedValueOnce(null).mockResolvedValue(fc());
     expect(await loadSpotWeek(19.4, 42.4, "maslina", { ...base, forecast })).toBeNull();
