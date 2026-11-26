@@ -406,12 +406,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
 
 /* ===== glass restyle (owner-approved 2026-11-26): surfaces only; the blue, near-black and pink tokens stay, just translucent.
    Wide screens: the map runs under the column, which is two floating glass panels (8 px corners, thin light edge). ===== */
-.pl-intro{background:color-mix(in srgb,var(--pl-intro) 64%,transparent)}
-.pl-res{background:color-mix(in srgb,var(--pl-res) 62%,transparent)}
+.pl-intro{background:color-mix(in srgb,var(--pl-intro) var(--g-mix,64%),transparent)}
+.pl-res{background:color-mix(in srgb,var(--pl-res) var(--g-mix,62%),transparent)}
 .pl-intro,.pl-res{border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
 .pl-legend,.pl-maphint,.pl-credit,.pl-mtool .pl-x{background:var(--g-fill);border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);clip-path:none}
 .pl-credit{border-radius:6px}
-.pl-spotcard{background:color-mix(in srgb,#02101A 78%,transparent);border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);clip-path:none}
+.pl-spotcard{background:color-mix(in srgb,#02101A var(--g-mix,78%),transparent);border:1px solid var(--g-edge);border-radius:8px;box-shadow:var(--g-hi);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);clip-path:none}
 .pl-place,.pl-fact{clip-path:none;border-radius:6px}
 .opt span,#pl-muni,.pl-search input,.pl-mtool .pl-x,.pl-geo-form input,.pl-pin,.btn{border-radius:6px}
 .btn{clip-path:none}
