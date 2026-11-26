@@ -6,7 +6,7 @@ import { CANNOT_SEE } from "./templates";
 import { VARIETY_NOTE } from "./varieties";
 import { ADVISOR_NOTE, IRRIGATION_LIMITS } from "./warnings";
 
-export type PanelId = "agri-popup" | "mp-danas" | "mp-7dana" | "mp-sezona" | "solarni" | "voda" | "poslovna";
+export type PanelId = "agri-popup" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "solarni" | "voda" | "poslovna";
 export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[] }
 
 const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se jednom na sat", url: "https://open-meteo.com/" };
@@ -43,6 +43,12 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     confidence: `Procjena po šablonskim pravilima, ne vještačka inteligencija. ${ADVISOR_NOTE}`,
     cannotSee: PARCEL_CANNOT_SEE,
     credits: [OPEN_METEO_CREDIT, COPERNICUS],
+  },
+  "mp-dnevnik": {
+    sources: [{ text: "Vaši unosi: dnevnik se čuva samo u ovom pregledaču i nikome se ne šalje" }, { text: "Zalio sam: zalivanja koja ste upisali na stranici Danas pojavljuju se i ovdje" }],
+    confidence: "Dnevnik je tačan onoliko koliko ga vi vodite. Mi ga samo bilježimo i ne ocjenjujemo.",
+    cannotSee: ["Ono što niste upisali.", "Da li je rad stvarno obavljen kako je upisano.", "Preparate i doze: ne preporučujemo ih, upisujete ono što ste sami uradili."],
+    credits: [],
   },
   "mp-7dana": {
     sources: [OPEN_METEO, ENSEMBLE, { text: "RainViewer: radar padavina", url: "https://www.rainviewer.com/" }],

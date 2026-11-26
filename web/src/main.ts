@@ -17,6 +17,7 @@ import { createResultView, type Mode } from "./ui/result";
 import { mountMojaParcela } from "./ui/mojaparcela";
 import { browserStorage, type KeyValue } from "./agent/history";
 import { parcelStore } from "./data/parcels";
+import { diaryStore } from "./data/diary";
 
 // the band slides down first, then the first section opens under it (same as the landing choice screen)
 const shell = initShell({ active: "poljoprivreda", locked: false });
@@ -103,6 +104,7 @@ async function boot() {
   let paintBack = () => {};
   const mp = mountMojaParcela(section("parcela"), {
     store: mpStore,
+    diary: diaryStore(step === "mojaparcela" ? memoryKv : browserStorage()),
     cropLabel, muniName: (slug) => picker.name(slug), known, shell, onChange: () => paintBack(),
     go: (id) => go(id, step === "mojaparcela"),
   });
@@ -242,12 +244,12 @@ async function boot() {
   if (step === "mojaparcela") {
     const mem = parcelStore(memoryKv);
     // dev-only worst case for break-ui: ?najgore=1 is 50 parcels and a 60-character name on a crop without rules,
-    // ?najgore=zapis is an olive parcel with storage that refuses writes once it is open
+    // ?poligon=1 gives the demo parcel an outline (zone map), ?najgore=zapis is an olive parcel with storage that refuses writes once it is open
     const worst = params.get("najgore");
     if (worst) for (let i = 0; i < 49; i++) mem.save({ name: i % 3 ? undefined : `Parcela ${i + 1}`, cropId: index.crops[i % index.crops.length].id, slug: index.municipalities[i % index.municipalities.length].slug, lon: 19 + (i % 7) / 10, lat: 42 + (i % 5) / 10 });
     const demo = mem.save(worst
       ? { name: "Ljetnjikovacivinogradaikrajnjepoljeispodbrdom Šđčćž Županija".slice(0, 60), cropId: worst === "zapis" ? "maslina" : "tresnja", slug: "podgorica", lon: 19.26, lat: 42.4 }
-      : { name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40 });
+      : { name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40, ...(params.get("poligon") ? { polygon: [[19.2585, 42.3992], [19.2612, 42.3990], [19.2618, 42.4006], [19.2598, 42.4012], [19.2582, 42.4005]] as [number, number][] } : {}) });
     if (demo) mp.open(demo.id);
     if (worst === "zapis") memoryKv.setItem = () => { throw new Error("blocked"); };
   }
