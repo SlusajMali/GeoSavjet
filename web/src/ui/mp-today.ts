@@ -3,12 +3,11 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { basemapStyle, MAP_TEXT } from "../map/basemap";
 import { todayInPodgorica } from "../map/parcel-feed";
-import { dayMore, dayVerdict, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
+import { dayVerdict, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
 import type { StepContext } from "./mojaparcela";
 import { h, prefersReducedMotion } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
 import { mountParcelEditor, showOutline } from "./parcel-draw";
-import { WEATHER_CREDIT } from "../explain/weather";
 import { captionText, legendEl, setZoneLayer, zoneView, type StatusState } from "./mp-zones";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
@@ -194,16 +193,13 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
   const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
   const items = todayItems(day).map((it) => itemRow(it, it.kind === "irrigation" ? share : null, shown.get(ctx.parcel.id)));
   if (share !== null) shown.set(ctx.parcel.id, share);
-  const more = h("details", { class: "mp-more" },
-    h("summary", { class: "mp-link", text: "Više: šta izvještaj ne vidi i odakle su podaci" }),
-    ...dayMore(day).map((line) => h("p", { class: "mp-fine", text: line })));
 
   const panel = h("div", { class: "mp-glass mp-panel mp-today" },
     h("h3", { class: "mp-h", attrs: { id: "h-mp-danas" }, text: "Danas" }),
     h("p", { class: "mp-verdict", text: dayVerdict(day) }),
     h("ul", { class: "mp-items" }, ...items));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
-  panel.append(more, h("p", { class: "mp-fine", text: WEATHER_CREDIT }), kakoZnamo("mp-danas"));
+  panel.append(kakoZnamo("mp-danas"));
 
   host.removeAttribute("aria-busy");
   host.replaceChildren(panel, st.mapPanel);
