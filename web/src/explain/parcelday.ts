@@ -12,6 +12,8 @@ import { ADVISOR_NOTE, DISABLED_LINE, IRRIGATION_LIMITS, NO_RULES, irrigationLin
 export type Tone = "melon" | "blue" | "plain";
 export type DayItemKind = WarningKind | "irrigation" | "frostheat" | "norules";
 export interface DayItem { kind: DayItemKind; tag: string; tone: Tone; title: string; body: string }
+/** The advisor note belongs right under a disease or mildew item and nowhere else. */
+export const itemNote = (it: DayItem): string | null => (it.kind === "plamenjaca" || it.kind === "pepelnica" || it.kind === "krastavost" ? ADVISOR_NOTE : null);
 export interface WeekLine { tag: string; tone: Tone; text: string }
 export interface WeekColumn { date: string; label: string; aria: string; maxC: number; minC: number; rainMm: number; rainShare: number; capped: boolean; highlight: boolean }
 

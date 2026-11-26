@@ -3,7 +3,7 @@ import { downyPrimary310 } from "../analysis/disease";
 import { parcelDay, type ParcelDay } from "../analysis/parcelday";
 import type { AgroDay, AgroForecast, EnsembleTmin, Hour, SeasonDay } from "../map/api";
 import type { ParcelFeed } from "../map/parcel-feed";
-import { dayMore, dayVerdict, irrigationDefaultMm, todayItems, weekColumns, weekLines, weekMore, weekVerdict } from "./parcelday";
+import { dayMore, dayVerdict, irrigationDefaultMm, itemNote, todayItems, weekColumns, weekLines, weekMore, weekVerdict } from "./parcelday";
 import { IRRIGATION_LIMITS } from "./warnings";
 
 const add = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -126,6 +126,12 @@ describe("Danas and week text", () => {
   it("every item carries a kind; the irrigation item is found by kind", () => {
     expect(todayItems(sample).map((i) => i.kind)).toEqual(["plamenjaca", "irrigation", "frostheat"]);
     expect(todayItems(parcelDay(feed, "tresnja", [])!).map((i) => i.kind)).toEqual(["norules", "irrigation", "frostheat"]);
+  });
+  it("the advisor note shows under disease items only", () => {
+    const items = todayItems(sample);
+    expect(items.filter((i) => itemNote(i)).map((i) => i.kind)).toEqual(["plamenjaca"]);
+    expect(itemNote(items[0])).toMatch(/savjetodavcem ili agronomom/);
+    expect(todayItems(parcelDay(feed, "tresnja", [])!).some((i) => itemNote(i))).toBe(false);
   });
   it("dayMore carries the limits, advisor note and the new limits wording", () => {
     const lines = dayMore(sample);

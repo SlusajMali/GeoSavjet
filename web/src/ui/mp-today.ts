@@ -3,8 +3,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { basemapStyle, MAP_TEXT } from "../map/basemap";
 import { todayInPodgorica } from "../map/parcel-feed";
-import { ADVISOR_NOTE } from "../explain/warnings";
-import { dayVerdict, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
+import { dayVerdict, itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
 import type { StepContext } from "./mojaparcela";
 import { h, prefersReducedMotion } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
@@ -68,13 +67,12 @@ export function disposeToday(host: HTMLElement): void {
 /** Last water share drawn per parcel, so a rerender animates only a changed value and the first draw waits for its reveal. */
 const shown = new Map<string, number>();
 
-const DISEASE = new Set<DayItem["kind"]>(["plamenjaca", "pepelnica", "krastavost"]);
-
 function itemRow(it: DayItem, share: number | null, prev: number | undefined): HTMLElement {
   const txt = h("div", { class: "mp-it-txt" },
     h("h4", { class: "mp-it-title", text: it.title }),
     h("p", { class: "mp-it-body", text: it.body }));
-  if (DISEASE.has(it.kind)) txt.append(h("p", { class: "mp-fine mp-it-note", text: ADVISOR_NOTE })); // the owner keeps this note right under a disease line
+  const note = itemNote(it);
+  if (note) txt.append(h("p", { class: "mp-fine mp-it-note", text: note }));
   if (share !== null) {
     const pct = Math.round(share * 100);
     const fill = h("span", { class: "mp-bar-fill" });
