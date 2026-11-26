@@ -1,6 +1,8 @@
 /* Landing (Pametna poljoprivreda). Tokens, header, buttons, glass, tiles and reveal come from site.css; this file is the page layout. */
 #gl{position:fixed;inset:0;width:100vw;height:100svh;display:block;z-index:0;pointer-events:none}
-.sat{position:fixed;left:0;top:0;width:150px;z-index:1;pointer-events:none;opacity:0;will-change:transform,opacity}
+/* No will-change here (owner, 2026-11-26, GEO's eyes went blurry after a click): it freezes the raster scale of the layer and of the
+   animated eye group inside it, so once the scale() written every frame by landing.ts differs from the frozen one, the eyes stay soft. */
+.sat{position:fixed;left:0;top:0;width:150px;z-index:1;pointer-events:none;opacity:0}
 .sat svg{width:100%;height:auto;display:block}
 /* on the crop screen GEO leaves the orbit and parks beside the grid (landing.ts), in front of the page but still never taking clicks */
 .sat.free{z-index:3}

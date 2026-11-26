@@ -28,12 +28,16 @@ const satEl = document.getElementById("sat")!;
 const narrow = () => innerWidth <= 900;
 const BASE = () => (narrow() ? 96 : 150); // .sat width in landing.css; the orbit pose scales from it
 // GEO's spot in viewport px: x and the drawn width, measured once per layout (resize, fonts) and cached, because geo-buddy reads home() every frame
-let spot: { x: number; w: number } | null = null;
-function measureSpot(): { x: number; w: number } {
+// Two spots, one in each side margin: GEO stays on the side opposite the pointer (geo-buddy "side": spot 0 right, spot 1 left). He is drawn
+// about 1.4 times as wide as the margin (96 to 124 px, 120 at 1440) and hugs the screen edge, so he overlaps the grid edge a little
+// (the svg has empty space around the wings) but never the tile names, which sit at the tiles' lower left (yGoal aims at the upper part).
+let spot: { xs: number[]; w: number } | null = null;
+function measureSpot(): { xs: number[]; w: number } {
   const grid = opt.querySelector(".grid");
-  if (narrow() || !grid) return { x: BASE() / 2 + 12, w: BASE() };
-  const right = grid.getBoundingClientRect().right, edge = document.documentElement.clientWidth;
-  return { x: (right + edge) / 2, w: Math.max(40, Math.min(100, edge - right - 16)) };
+  if (narrow() || !grid) return { xs: [BASE() / 2 + 12], w: BASE() };
+  const r = grid.getBoundingClientRect(), edge = document.documentElement.clientWidth;
+  const w = Math.round(Math.max(96, Math.min(124, Math.min(r.left, edge - r.right) * 1.4)));
+  return { xs: [edge - w / 2 - 2, w / 2 + 2], w };
 }
 // y comes from the hovered tile (document px, so scrolling carries GEO along); after the pointer leaves, GEO stays where it was
 let anchorDoc: number | null = null, anchorVp = innerHeight * 0.4;
@@ -49,11 +53,13 @@ const buddy = createGeoBuddy({
   mode: "side",
   sec: "sec-agri",
   size: measureSpot().w,
-  zeta: 1, // critically damped: GEO glides to the next row without a bounce
+  zeta: 1, // critically damped: GEO glides to the next row or side without a bounce
+  stiffness: 26, // about 0.9 s across, calm (owner, 2026-11-26: 600 to 900 ms)
+  sideScale: 1, // same size on both sides
   // the bump is a small gag here (knock-back, squash, stars, see geo-buddy.ts "comic"); a pointer just drifting past does not count
   comic: true,
   bumpSpeed: 240,
-  home: () => [{ x: (spot ??= measureSpot()).x, y: yGoal() }],
+  home: () => { const y = yGoal(); return (spot ??= measureSpot()).xs.map((x) => ({ x, y })); },
 });
 satEl.append(buddy.el);
 
@@ -255,7 +261,7 @@ const cropOf = (t: HTMLElement) => t.dataset.soon ?? new URL((t as HTMLAnchorEle
 async function showTip(a: HTMLElement) {
   if (!wasFree || away > 0) return;
   tipFor = a;
-  anchorDoc = a.getBoundingClientRect().top + scrollY + a.offsetHeight / 2;
+  anchorDoc = a.getBoundingClientRect().top + scrollY + a.offsetHeight * 0.32; // upper part of the tile, the name sits low
   const crop = cropOf(a);
   if (crop && a.dataset.soon) { tipText.textContent = soonTip(crop); tipOn = true; tip.classList.add("on"); return; }
   const table = await loadBest();
