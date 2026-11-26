@@ -746,7 +746,7 @@ function template(cfg: LocationConfig, b: Boundaries, typeKeys: string[]): strin
         <div class="pl-search">
           <label class="sr" for="pl-q">Traži adresu ili mjesto u Crnoj Gori</label>
           <input id="pl-q" type="search" placeholder="Traži adresu ili mjesto" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pl-hits" aria-autocomplete="list">
-          <ul id="pl-hits" role="listbox" hidden></ul>
+          <ul id="pl-hits" role="listbox" data-lenis-prevent hidden></ul>
         </div>
         <fieldset class="pl-basesw"><legend class="sr">Podloga karte</legend>
           ${BASES.map((x) => `<label class="opt"><input type="radio" name="pl-base" value="${x.k}"><span>${x.label}</span></label>`).join("")}
