@@ -120,6 +120,15 @@ describe("zone display helpers", () => {
     const scattered = new Uint8Array(w * h).fill(2); for (const i of [0, 5, 18, 23]) scattered[i] = 1; // four corners: centroid is the centre
     expect(zoneSides(scattered, w, h).weak).toBeNull();
   });
+  it("zoneSides counts a side only with 5 % of the cells and at least 6", () => {
+    const w = 10, h = 10, cls = new Uint8Array(w * h).fill(2);
+    for (let r = 0; r < 5; r++) cls[r * w + 9] = 1; // 5 cells: under 6
+    expect(zoneSides(cls, w, h)).toMatchObject({ weakReal: false, weak: null });
+    cls[5 * w + 9] = 1; // 6 cells: 6 % of 100
+    expect(zoneSides(cls, w, h)).toMatchObject({ weakReal: true });
+    const big = new Uint8Array(400).fill(2); for (let r = 0; r < 6; r++) big[r * 20 + 19] = 1; // 6 of 400 is 1.5 %
+    expect(zoneSides(big, 20, 20).weakReal).toBe(false);
+  });
   it("seriesYears splits the last 12 months and the year before", () => {
     const today = new Date("2026-11-26T00:00:00Z");
     const r = seriesYears([{ date: "2026-11-16", ndvi: 0.5 }, { date: "2025-11-16", ndvi: 0.4 }, { date: "2024-01-01", ndvi: 0.3 }, { date: "2026-10-01", ndvi: null }], today);
