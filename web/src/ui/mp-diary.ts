@@ -37,14 +37,14 @@ const states = new WeakMap<HTMLElement, State>();
 
 export function disposeDiary(host: HTMLElement): void { states.delete(host); }
 
-const tabs = <T extends string>(items: readonly T[], on: (v: T) => void) => {
+const tabs = <T extends string>(items: readonly T[], name: string, on: (v: T) => void) => {
   const btns = items.map((v) => {
     const b = h("button", { class: "mpd-tab", attrs: { type: "button", "aria-pressed": "false" }, text: v });
     b.addEventListener("click", () => on(v));
     return b;
   });
   const set = (cur: T) => btns.forEach((b, i) => b.setAttribute("aria-pressed", String(items[i] === cur)));
-  return { el: h("div", { class: "mpd-tabs" }, ...btns), set };
+  return { el: h("div", { class: "mpd-tabs", attrs: { role: "group", "aria-label": name } }, ...btns), set };
 };
 
 function build(first: DiaryCtx): State {
@@ -60,7 +60,7 @@ function build(first: DiaryCtx): State {
   const note = h("textarea", { class: "mpd-in", attrs: { maxlength: "500", rows: "3" } });
   const product = h("input", { class: "mpd-in", attrs: { type: "text", maxlength: "100" } });
   const productField = field("Naziv preparata, vaš unos", product);
-  const kindTabs = tabs(KINDS, (k) => { kind = k; unit.value = UNIT[k]; paintForm(); });
+  const kindTabs = tabs(KINDS, "Vrsta rada", (k) => { kind = k; unit.value = UNIT[k]; paintForm(); });
   const msg = h("p", { class: "mpd-msg", attrs: { role: "status", "aria-live": "polite" } });
   const submit = h("button", { class: "btn mpd-submit", attrs: { type: "submit" }, text: "Upiši u dnevnik" });
   const clear = h("button", { class: "mp-link", attrs: { type: "button" }, text: "Očisti" });
@@ -103,7 +103,7 @@ function build(first: DiaryCtx): State {
 
   // ---- right column
   const count = h("p", { class: "mp-fine mpd-count" });
-  const filterTabs = tabs(["sve", ...KINDS] as Filter[], (f) => { filter = f; paintList(); });
+  const filterTabs = tabs(["sve", ...KINDS] as Filter[], "Prikaži vrstu rada", (f) => { filter = f; paintList(); });
   const timeline = h("div", { class: "mpd-tl" });
   const listMsg = h("p", { class: "mp-fine", attrs: { role: "status", "aria-live": "polite" } });
   const warn = h("p", { class: "mp-fine mpd-warn" });

@@ -60,7 +60,7 @@ const MAX_CANVAS = 1600; // px per side
 const RGB = ZONE_RAMP.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
 const mix = (a: number[], b: number[], t: number) => a.map((x, i) => x + (b[i] - x) * t);
 
-/** RGBA pixels, `scale` px per cell. Colour = value of the 4 nearest cell centres (weaker -1, average 0, stronger +1) on the ramp; transparent where no cell is within one cell. */
+/** RGBA pixels, `scale` px per cell. Colour = value of the 4 nearest cell centres (weaker -1, average 0, stronger +1) on the ramp; alpha 30 % at average up to 70 % at the ends; transparent where no cell is within one cell. */
 export function zoneFieldPixels(cls: Uint8Array, w: number, hgt: number, scale: number): Uint8ClampedArray {
   const W = w * scale, H = hgt * scale, out = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -74,7 +74,7 @@ export function zoneFieldPixels(cls: Uint8Array, w: number, hgt: number, scale: 
     }
     if (wt <= 0) continue;
     const v = sum / wt, c = v < 0 ? mix(RGB[1], RGB[0], -v) : mix(RGB[1], RGB[2], v), o = (y * W + x) * 4;
-    out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 255;
+    out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = Math.round(255 * (0.3 + 0.4 * Math.abs(v))); // average about 30 %, the ends about 70 %, so the land shows through
   }
   return out;
 }
@@ -109,7 +109,7 @@ export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneVie
     if (view?.state !== "zones" || !view.scene || !view.cls || !polygon) return;
     const [w, s, e, n] = view.scene.bbox;
     map.addSource("mp-zones", { type: "image", url: fieldImage(view.cls, view.scene.width, view.scene.height, view.scene.bbox, polygon), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
-    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 0.78, "raster-resampling": "linear" } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
+    map.addLayer({ id: "mp-zones", type: "raster", source: "mp-zones", paint: { "raster-fade-duration": 0, "raster-opacity": 1, "raster-resampling": "linear" } }, map.getLayer("mp-outline-line") ? "mp-outline-line" : undefined);
   });
 }
 

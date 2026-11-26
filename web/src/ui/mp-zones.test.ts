@@ -90,7 +90,9 @@ describe("zoneFieldPixels smooth colour field", () => {
     expect(at(1, 1)[0]).toBeGreaterThan(200); // orange side: red high
     expect(at(6, 1)[2]).toBeGreaterThan(200); // blue side: blue high
     const mid = at(3, 1), next = at(4, 1);
-    for (const c of [mid, next]) { expect(c[3]).toBe(255); expect(c[0]).toBeLessThan(200); expect(c[2]).toBeLessThan(200); }
+    for (const c of [mid, next]) { expect(c[3]).toBeLessThan(110); expect(c[0]).toBeLessThan(200); expect(c[2]).toBeLessThan(200); } // average is a faint tint
+    expect(at(1, 1)[3]).toBeGreaterThan(165); // the two ends stay at about 70 %
+    expect(at(1, 1)[3]).toBeLessThan(195);
     expect(at(3, 1)).not.toEqual(at(1, 1)); // no flat squares
   });
   it("leaves pixels far from every cell transparent", () => {

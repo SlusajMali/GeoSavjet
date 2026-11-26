@@ -249,7 +249,7 @@ async function boot() {
     if (worst) for (let i = 0; i < 49; i++) mem.save({ name: i % 3 ? undefined : `Parcela ${i + 1}`, cropId: index.crops[i % index.crops.length].id, slug: index.municipalities[i % index.municipalities.length].slug, lon: 19 + (i % 7) / 10, lat: 42 + (i % 5) / 10 });
     const demo = mem.save(worst
       ? { name: "Ljetnjikovacivinogradaikrajnjepoljeispodbrdom Šđčćž Županija".slice(0, 60), cropId: worst === "zapis" ? "maslina" : "tresnja", slug: "podgorica", lon: 19.26, lat: 42.4 }
-      : { name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40, ...(params.get("poligon") ? { polygon: [[19.2585, 42.3992], [19.2612, 42.3990], [19.2618, 42.4006], [19.2598, 42.4012], [19.2582, 42.4005]] as [number, number][] } : {}) });
+      : { name: "Vinograd kod Golubovaca", cropId: "vinova_loza", slug: "podgorica", lon: 19.26, lat: 42.40, ...(import.meta.env.DEV && params.get("poligon") ? { polygon: [[19.2585, 42.3992], [19.2612, 42.3990], [19.2618, 42.4006], [19.2598, 42.4012], [19.2582, 42.4005]] as [number, number][] } : {}) });
     if (demo) mp.open(demo.id);
     if (worst === "zapis") memoryKv.setItem = () => { throw new Error("blocked"); };
   }
