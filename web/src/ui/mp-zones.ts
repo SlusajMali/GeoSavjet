@@ -91,7 +91,7 @@ function fieldImage(cls: Uint8Array, w: number, hgt: number, bbox: [number, numb
   polygon.forEach(([lon, lat], i) => g[i ? "lineTo" : "moveTo"](((lon - bbox[0]) / (bbox[2] - bbox[0])) * W, ((bbox[3] - lat) / (bbox[3] - bbox[1])) * H));
   g.closePath();
   g.clip();
-  g.imageSmoothingEnabled = false; // the field is already smooth; the map resamples it linearly
+  g.filter = `blur(${S * 0.6}px)`; // rounds the one-cell steps between classes; Safari ignores it and keeps the bilinear field
   g.drawImage(raw, 0, 0);
   return cv.toDataURL("image/png");
 }
