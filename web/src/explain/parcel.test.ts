@@ -5,9 +5,9 @@ describe("parcel texts", () => {
   it("names the night before the frost morning", () => {
     // 2026-11-19 is a Thursday
     expect(alertLine({ kind: "frost", dates: ["2026-11-19"], extremeC: -3, sensitive: false }, "vinova_loza"))
-      .toBe("Mraz moguć u noći sa srijede na četvrtak, −3 °C (vazduh na 2 m, model). Za vinovu lozu ovo nije osjetljiv period, pa je šteta malo vjerovatna.");
+      .toBe("Mraz moguć u noći sa srijede na četvrtak, −3 °C (vazduh na 2 m). Za vinovu lozu ovo nije osjetljiv period, pa je šteta malo vjerovatna.");
     expect(alertLine({ kind: "frost", dates: ["2027-04-14", "2027-04-15"], extremeC: -2.4, sensitive: true }, "jabuka"))
-      .toMatch(/^Mraz moguć u noćima s utorka na srijedu i sa srijede na četvrtak, −2 °C \(vazduh na 2 m, model\)\. To je osjetljiv period/);
+      .toMatch(/^Mraz moguć u noćima s utorka na srijedu i sa srijede na četvrtak, −2 °C \(vazduh na 2 m\)\. To je osjetljiv period/);
   });
   it("heat uses the accusative day names", () => {
     expect(alertLine({ kind: "heat", dates: ["2026-07-15", "2026-07-18"], extremeC: 37.4, sensitive: true }, "maslina"))

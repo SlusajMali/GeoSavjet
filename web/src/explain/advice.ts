@@ -38,11 +38,11 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
     case "chill": {
       const need = crop.chill_portions_p10?.ideal[0];
       return value === null || need === undefined
-        ? "Zimsko hlađenje je ograničenje ovdje."
+        ? ""
         : `Zime ovdje daju oko ${Math.round(value)} hladnih jedinica, a ${k} traži bar ${need}.`;
     }
     case "water":
-      return NEWER_NO_WATER_ADVICE.has(cropId) ? "Voda je ograničenje ovdje." : "Voda je ograničenje ovdje. Pratite savjet za zalijevanje u Mojoj parceli.";
+      return NEWER_NO_WATER_ADVICE.has(cropId) ? "" : "Pratite savjet za zalijevanje u Mojoj parceli."; // the limit itself is named under "Šta ograničava ocjenu"
     case "soil":
       return `pH tla je izvan idealnog raspona za ${za}. Prije sadnje ga izmjerite uzorkom.`;
     case "slope":
@@ -66,7 +66,7 @@ export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number
   const head = `${i.cropLabel} ovdje: ${scoreBand(i.score)}.`;
   const known = i.zone !== null && kind !== "unknown";
   const verdict = head; // the limiting factor is named under "Šta ograničava ocjenu" (explain/resultadvice limitLine)
-  const riskLine = known ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : null;
+  const riskLine = (known ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : "") || null;
   const key = frostKeyOf(i.crop);
   const planting = i.month ? plantingText(i.cropId, i.crop.region, i.month) : null;
   // the frost watch only makes sense before the month the frost date falls in

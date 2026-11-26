@@ -174,7 +174,7 @@ function weekLine(w: ParcelWarning, d: ParcelDay): WeekLine | null {
     w.kind === "plamenjaca" ? `Plamenjača, ${when}: oko ${n0(rainOf(d.days7.find((x) => x.date === dates[0])))} mm kiše, uslovi za prvu zarazu.`
     : w.kind === "pepelnica" ? (w.index === undefined ? null : `Pepelnica: indeks ${w.index} od 100.`)
     : w.kind === "krastavost" ? (w.wetHours === undefined ? null : `Krastavost, ${when}: lišće vlažno oko ${hours} ${plural(hours, "sat", "sata", "sati")}.`)
-    : w.kind === "frost" ? `Mraz, ${when}${w.extremeC === undefined ? "" : `: do ${n0(w.extremeC)} °C (vazduh na 2 m, model)`}.`
+    : w.kind === "frost" ? `Mraz, ${when}${w.extremeC === undefined ? "" : `: do ${n0(w.extremeC)} °C (vazduh na 2 m)`}.`
     : `Vrućina, ${when}${upTo(w.extremeC)}.`;
   return text === null ? null : { tag: w.level.toUpperCase(), tone: tone(w), text };
 }

@@ -97,7 +97,7 @@ describe("Danas and week text", () => {
     const wet = parcelDay({ ...feed, forecast: fc(TODAY, { rain: [5.4] }) }, "maslina", [])!;
     expect(dayVerdict(wet)).toMatch(/^Kišovit dan, oko 5 mm kiše, do 20 °C\./);
     const frost = parcelDay({ ...feed, forecast: fc(TODAY, { min: [12, 12, -3, -2] }) }, "maslina", [])!;
-    expect(weekLines(frost)[0].text).toBe("Mraz, četvrtak i još 1 dan: do −3 °C (vazduh na 2 m, model).");
+    expect(weekLines(frost)[0].text).toBe("Mraz, četvrtak i još 1 dan: do −3 °C (vazduh na 2 m).");
     expect(weekLines(frost).some((l) => l.tag === "NEMA")).toBe(false);
   });
   it("ensemble-only frost night shows NISKO", () => {
