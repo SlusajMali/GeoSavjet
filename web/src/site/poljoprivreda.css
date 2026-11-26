@@ -91,7 +91,7 @@
 /* 4. result */
 .res{padding-bottom:24px}
 .res-grid{position:relative;flex:none;display:grid;grid-template-columns:minmax(300px,400px) 1fr;grid-template-rows:minmax(0,1fr);gap:20px;min-height:0;height:calc(100svh - var(--band-h) - 54px)}
-.info{min-height:0;padding:26px 28px 26px 34px;overflow:auto;background:rgba(2,7,10,.62);scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
+.info{min-height:0;padding:26px 28px 26px 34px;overflow:auto;background:rgba(2,7,10,.62);overscroll-behavior:contain}
 .info h2{font-size:clamp(32px,3.3vw,50px);margin:2px 0 14px}
 .sum{color:var(--blue);font-size:17px;line-height:1.5;font-weight:600}
 .info .btn{margin-top:16px}
@@ -156,7 +156,7 @@
 
 /* zone card (approved glass popup, design/pencil/exports/agri-advice-popup-*.png): desktop floats over the right of the map, phone is a bottom sheet.
    Owner rule 2026-11-26: panels 8 px, buttons 6 px, plain coloured labels with a thin underline, square swatches. */
-.card{--pp-blue:#4CC3FF;--pp-green:#6FE0A2;--pp-amber:#F6B04A;position:absolute;top:12px;right:12px;bottom:12px;width:min(540px,42%);z-index:6;overflow:auto;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04)),rgba(8,22,32,.8);border:1px solid rgba(207,230,245,.22);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:22px 26px 26px;transform-origin:100% 50%;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
+.card{--pp-blue:#4CC3FF;--pp-green:#6FE0A2;--pp-amber:#F6B04A;position:absolute;top:12px;right:12px;bottom:12px;width:min(540px,42%);z-index:6;overflow:auto;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04)),rgba(8,22,32,.8);border:1px solid rgba(207,230,245,.22);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:22px 26px 26px;transform-origin:100% 50%;overscroll-behavior:contain}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .card-place{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
 .x{flex:none;color:var(--pp-blue);font-size:14px;padding:6px 16px;border:1px solid rgba(76,195,255,.55);border-radius:6px;cursor:pointer}
@@ -336,3 +336,9 @@
 .choice:not(.choice-areas){background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
 @media (hover:hover) and (pointer:fine){.choice-parcel:hover{background:var(--g-fill-hover)}}
 .cut{clip-path:none;border-radius:6px}
+
+/* result panels: a wide, easy-to-grab scrollbar (wheel stays in the panel via data-lenis-prevent) */
+.info::-webkit-scrollbar,.card::-webkit-scrollbar{width:11px}
+.info::-webkit-scrollbar-thumb,.card::-webkit-scrollbar-thumb{background:var(--blue);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+.info::-webkit-scrollbar-track,.card::-webkit-scrollbar-track{background:transparent}
+@supports not selector(::-webkit-scrollbar){.info,.card{scrollbar-width:auto;scrollbar-color:var(--blue) transparent}}
