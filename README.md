@@ -95,7 +95,7 @@ Python testovi: `python -m pytest` u `backend/` (vidi `backend/README.md`).
 ## Tim
 
 - Vasilije, autor projekta (ideja, podaci, dizajn, razvoj)
-- Mentor / predmet: dopuniti
+- Hajdana Radanovic 24/158
 
 ## Licence
 
