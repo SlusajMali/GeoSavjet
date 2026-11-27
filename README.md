@@ -56,13 +56,6 @@ npx wrangler pages deploy dist --project-name geosavjet
 - Vraćanje: Cloudflare dashboard > Workers & Pages > geosavjet > Deployments > starija verzija > "Rollback".
 - Vodič: `design/deploy-guide.md`.
 
-## Ključevi
-
-Ključevi se nikad ne upisuju u kod niti u Git.
-
-- `GEMINI_API_KEY` (GEO): lokalno u `web/.dev.vars` (u `.gitignore`); produkcija: `npx wrangler pages secret put GEMINI_API_KEY --project-name geosavjet`. Novi ključ važi od sljedećeg postavljanja.
-- `VITE_MAPTILER_KEY` (satelit za parcele): u `web/.env` (vidi `web/.env.example`). Ključ ide u stranicu, pa ga ograničite na adresu sajta u MapTiler nalogu. Bez njega parcele koriste EOX; karta cijele države uvijek koristi EOX.
-- GEO podešavanja (`GEMINI_MODEL`, `GEO_RATE_MIN`, `GEO_RATE_DAY`): na vrhu `web/functions/geo/[[path]].ts`.
 
 ## Struktura projekta
 
