@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoSavjet, kalkulator za krov</title>
+<link rel="icon" href="geo-sat.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+/* colours from web/src/site/solarni/solarni.css (plum, aubergine, rose, sun yellow); panels solid instead of glass */
+body{--pn-t:#4E2B47;--pn-r:#21131D;--rose:#E8A6A2;--head2:#F4BDB8;--key:#FBE3A0;--press:#7A3E52;--line:rgba(232,166,162,.5);--field:#12090F}
+main{padding-top:var(--band-h)}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto minmax(0,1fr) auto;height:max(800px,100svh - 0px);height:calc(max(800px,100svh) - var(--band-h));min-height:720px;gap:1px;background:rgba(232,166,162,.3)}
+.ttl{background:var(--pn-t);padding:18px 24px 20px;position:relative;z-index:6}
+h1{font-size:clamp(28px,2.7vw,40px);font-weight:300}
+h1 span{color:var(--head2)}
+.srch{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px;margin-top:14px}
+.fd{display:block;min-width:0;position:relative}
+.fd>span,.fd>label,.lb{display:block;margin-bottom:6px;font-size:15px;font-weight:600}
+.in{width:100%;min-height:44px;padding:8px 12px;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:2px;font-variant-numeric:tabular-nums}
+.in::placeholder{color:#D3BFC6}
+.sg{position:absolute;left:0;right:0;top:100%;z-index:9;list-style:none;background:var(--field);border:1px solid var(--rose);border-top:0;max-height:236px;overflow:auto;overscroll-behavior:contain}
+.sg li{padding:11px 12px;font-size:16px;cursor:pointer}
+.sg li[aria-selected=true]{background:var(--press)}
+.sg li.no{cursor:default;color:#E3D2D8;font-size:15px;line-height:1.4}
+.map{position:relative;background:#05090D;min-height:0;overflow:hidden;grid-column:1}
+.map canvas{position:absolute;inset:0;display:block}
+.nm{position:absolute;left:0;top:0;font-size:16px;font-weight:700;white-space:nowrap;pointer-events:none;padding:2px 8px;background:#05090D}
+.nm.on{background:var(--melon);color:var(--night)}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--field);border:1px solid var(--rose);padding:7px 11px;font-size:15px;white-space:nowrap}
+.lg{position:absolute;right:16px;bottom:16px;width:290px;background:var(--field);border:1px solid var(--line);padding:11px 14px 12px}
+.lg b{font-size:15px;font-weight:600;line-height:1.35;display:block}
+.lg-b{display:flex;height:12px;margin:9px 0 6px}.lg-b i{flex:1}
+.lg-l{display:flex;justify-content:space-between;font-size:13px}
+.side{position:absolute;left:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-width:46px;min-height:190px;display:grid;place-items:center;padding:14px 0;background:var(--field);border:1px solid var(--line);border-left:0;font-size:15px;font-weight:600;z-index:3}
+.side span{rotate:180deg}
+.ground{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:4;width:min(340px,calc(100% - 24px));background:var(--field);border:1px solid var(--rose);border-left:0;padding:18px 20px 20px}
+.ground h2{font-size:21px;font-weight:600}
+.ground p{margin:8px 0 16px;font-size:16px;line-height:1.5}
+.ground .acts{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.nx{position:absolute;left:62px;top:16px;min-height:44px;padding:0 14px;background:var(--field);border:1px solid var(--line);font-size:15px;font-weight:600}
+.geo{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:4px;height:46px;padding:0 16px 0 2px;background:var(--night);border:1.5px solid var(--melon);border-radius:999px;font:700 14px/1 var(--font);z-index:3}
+.geo img{width:44px}
+.note{position:absolute;left:50%;top:16px;transform:translateX(-50%)}
+
+.work{grid-column:2;grid-row:1/3;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1px;min-height:0;position:relative}
+.stage{position:relative;padding:16px;background:#2A1826;min-height:280px;overflow:hidden}
+.gl{position:absolute;inset:0}
+.gl canvas{display:block}
+.seg{position:absolute;left:20px;top:18px;display:flex;z-index:2}
+.seg button{min-height:44px;padding:0 18px;font-size:16px;font-weight:600;border:1px solid var(--line);background:var(--field);margin-right:-1px}
+.seg button[aria-pressed=true]{background:var(--rose);color:#21131D;border-color:var(--rose)}
+.live{position:absolute;right:20px;top:18px;text-align:right;font-size:16px;line-height:1.4;pointer-events:none}
+.live b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.low{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1px}
+.ctl,.res{background:var(--pn-r);padding:18px 22px 20px;min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sl{margin-top:14px;display:block}
+.sl .hd{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--rose) var(--p,0%),rgba(232,238,243,.35) var(--p,0%))}
+input[type=range]::-moz-range-track{height:4px;background:rgba(232,238,243,.35)}
+input[type=range]::-moz-range-progress{height:4px;background:var(--rose)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;background:var(--ink);border:2px solid var(--night);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--ink);border:2px solid var(--night);border-radius:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;align-items:end}
+.two .sl{margin:0}
+.hint{margin-top:8px;font-size:14px;line-height:1.45;color:#DCCBD2}
+.res{display:flex;flex-direction:column}
+.kwh{font-size:17px;line-height:1.3}
+.kwh b{font-size:42px;font-weight:600;color:var(--key);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-right:6px}
+.res .pr{color:#DCCBD2}
+.st{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:30px;margin-top:4px}
+.over{padding:3px 9px;background:var(--melon);color:var(--night);font-weight:700;font-size:15px}
+.mb{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:74px;margin-top:14px}
+.mb i{background:var(--rose);min-height:2px;transform-origin:0 100%}
+.ml{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:5px;font-size:12px;text-align:center;color:#DCCBD2}
+.best{margin-top:8px;font-size:15px;line-height:1.45}
+.tar{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:4px 12px;align-items:center}
+.tar .lb{margin:0;line-height:1.3}
+.eur{grid-column:1/-1;font-size:16px;line-height:1.45}
+.eur b{color:var(--key)}
+.kz{margin-top:6px;font-size:15px;color:var(--head2);text-decoration:underline;text-underline-offset:4px;width:fit-content;min-height:32px;display:flex;align-items:center}
+.kz-b{position:absolute;right:0;bottom:0;width:min(440px,100%);max-height:calc(100% - 24px);overflow:auto;background:var(--field);border:1px solid var(--rose);padding:20px 22px;z-index:7;font-size:16px;line-height:1.5}
+.kz-b h2{font-size:21px;font-weight:600}.kz-b p{margin-top:10px}
+.kz-b .x{margin-top:14px}
+.txt{min-height:44px;display:inline-flex;align-items:center;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+/* the limit popup rises from the size slider it speaks about */
+.lim{position:absolute;right:10px;bottom:10px;z-index:8;width:min(338px,calc(100% - 20px));background:var(--field);border:2px solid var(--melon);padding:16px;transform-origin:50% 100%;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out);opacity:1}
+@starting-style{.lim{opacity:0;transform:translateY(6px) scale(.98)}}
+.lim h2{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.lim p{margin-top:8px;font-size:16px;line-height:1.45}
+.lim .law{font-size:14px;color:#E3D2D8}
+.lim .acts{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:14px}
+.lim .btn{font-size:15px;padding:10px 13px}
+.demo-l{grid-column:1/-1;background:var(--pn-r);padding:9px 24px;font-size:14px;color:#DCCBD2}
+button:active:not(:disabled,.side){transform:scale(.98)}
+
+@media (max-width:1180px){.low{grid-template-columns:minmax(0,1fr)}.comp{height:auto;grid-template-rows:auto 620px auto auto}.work{grid-row:1/3}.stage{min-height:420px}.lim{top:84px;bottom:auto}}
+@media (max-width:860px){
+  .comp{display:block;height:auto;min-height:0;background:none}
+  .ttl{padding:16px 16px 18px}.srch{grid-template-columns:minmax(0,1fr);gap:10px}
+  .map{height:470px}.work{display:block}.stage{height:400px}
+  .lg{right:12px;bottom:12px;left:12px;width:auto}
+  .geo{display:none}.nx{left:12px;top:12px}
+  .side{position:static;transform:none!important;writing-mode:horizontal-tb;width:100%;min-height:48px;border:1px solid var(--line);border-width:1px 0}
+  .side span{rotate:none}
+  .ground{position:static;transform:none;width:auto;border-width:1px 0}
+  .map.gopen{height:auto}
+  .low{display:block}.ctl,.res{padding:18px 16px 22px}.res{border-top:1px solid rgba(232,166,162,.3)}
+  .seg{left:12px;top:12px}.live{right:16px;top:12px}.live b{font-size:24px}
+  .lim{position:fixed;left:8px;right:8px;bottom:8px;top:auto;width:auto;z-index:40}
+  .kz-b{position:fixed;left:0;right:0;width:auto;max-height:80svh;z-index:41}
+  .demo-l{padding:12px 16px}
+  .kz{min-height:44px}input[type=range]{height:44px}
+  input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}
+}
+@media (max-width:420px){.three{gap:8px}}
+@media (prefers-reduced-motion:reduce){.lim{transition:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="comp">
+  <section class="ttl" aria-label="Gdje je krov">
+    <h1>Gdje sunce <span>radi najviše?</span></h1>
+    <form class="srch" id="srch" autocomplete="off">
+      <div class="fd"><label for="op">Opština</label><input class="in" id="op" role="combobox" aria-expanded="false" aria-controls="op-l" aria-autocomplete="list" placeholder="na primjer Podgorica"><ul class="sg" id="op-l" role="listbox" aria-label="Opštine" hidden></ul></div>
+      <div class="fd"><label for="mj">Mjesto ili adresa</label><input class="in" id="mj" role="combobox" aria-expanded="false" aria-controls="mj-l" aria-autocomplete="list"><ul class="sg" id="mj-l" role="listbox" aria-label="Mjesta" hidden></ul></div>
+    </form>
+  </section>
+
+  <section class="map" id="map" aria-label="Karta naselja, crtež za primjer">
+    <span class="nm"></span><span class="nm"></span><span class="nm"></span>
+    <button type="button" class="nx" id="nx">Naredna kuća</button>
+    <div class="tip" id="tip" hidden></div>
+    <a class="geo" href="#" aria-label="Pitaj GEO"><img src="geo-sat.svg" alt="">Pitaj GEO</a>
+    <div class="lg"><b>kWh godišnje po krovu, procjena, primjer</b><div class="lg-b" id="ramp" aria-hidden="true"></div><div class="lg-l mono"><span>4.000 ili manje</span><span>24.000 ili više</span></div></div>
+    <button type="button" class="side" id="side" aria-expanded="false" aria-controls="ground"><span>Elektrana na zemlji</span></button>
+    <div class="ground" id="ground" hidden><h2>Elektrana na zemlji</h2><p>Dodatni prikaz za velike sisteme na zemljištu, radi isto kao do sada: opština, uslovi i tri predložena mjesta.</p><div class="acts"><button type="button" class="btn">Otvori prikaz</button><button type="button" class="txt" id="gx">Nazad na krov</button></div></div>
+  </section>
+
+  <section class="work" aria-label="Kalkulator za krov">
+    <div class="stage">
+      <div class="gl" id="gl" role="img" aria-label="Stakleni model zgrade sa panelima, okreće se prevlačenjem"></div>
+      <div class="seg" role="group" aria-label="Vrsta zgrade"><button type="button" data-k="house" aria-pressed="true">Kuća</button><button type="button" data-k="flat" aria-pressed="false">Zgrada</button></div>
+      <p class="live" aria-hidden="true"><b id="l-n"></b><span id="l-s"></span></p>
+    </div>
+    <div class="low">
+      <div class="ctl">
+        <div class="three">
+          <div class="fd"><label for="m2">Površina, m²</label><input class="in" id="m2" type="number" min="2" max="260" step="2" inputmode="numeric"></div>
+          <div class="fd"><label for="kw">Snaga, kWp</label><input class="in" id="kw" type="text" inputmode="decimal"></div>
+          <div class="fd"><label for="pn">Paneli</label><input class="in" id="pn" type="number" min="1" max="130" step="1" inputmode="numeric"></div>
+        </div>
+        <label class="sl"><span class="hd"><span>Površina panela</span><output id="o-m2"></output></span><input type="range" id="r-m2" min="2" step="2"></label>
+        <div class="two">
+          <label class="sl"><span class="hd"><span id="t-l">Nagib krova</span><output id="o-t"></output></span><input type="range" id="r-t" min="0" max="45" step="1"></label>
+          <div class="fd"><label for="sd">Okrenut prema</label><select class="in" id="sd"><option value="0">Jug</option><option value="-45">Jugoistok</option><option value="45">Jugozapad</option><option value="-90">Istok</option><option value="90">Zapad</option><option value="-135">Sjeveroistok</option><option value="135">Sjeverozapad</option><option value="180">Sjever</option></select></div>
+        </div>
+        <div class="tar" style="margin-top:14px"><label class="lb" for="cp">Priključna snaga, kW</label><input class="in" id="cp" type="text" inputmode="decimal" placeholder="sa računa"></div>
+        <p class="hint" id="roofhint"></p>
+      </div>
+      <div class="res" aria-live="polite">
+        <p class="kwh"><b id="k"></b>kWh godišnje</p>
+        <p class="st"><span class="pr">procjena, primjer</span><span class="over" id="over" hidden></span></p>
+        <div class="mb" id="mb" aria-hidden="true"></div><div class="ml" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+        <p class="best" id="best"></p>
+        <div class="tar"><label class="lb" for="tf">Vaša cijena struje, € po kWh</label><input class="in" id="tf" type="text" inputmode="decimal" placeholder="0,00"><p class="eur" id="eur" hidden></p></div>
+        <button type="button" class="kz" id="kz" aria-haspopup="dialog" aria-expanded="false">Kako znamo</button>
+      </div>
+    </div>
+    <div class="lim" id="lim" role="alertdialog" aria-labelledby="lim-h" aria-describedby="lim-p" hidden><h2 id="lim-h"></h2><p id="lim-p"></p><p class="law" id="lim-law"></p><div class="acts"><button type="button" class="btn" id="lim-ok"></button><button type="button" class="btn ghost" id="lim-go">Ipak izračunaj</button></div></div>
+    <div class="kz-b" id="kz-b" role="dialog" aria-labelledby="kz-h" tabindex="-1" hidden><h2 id="kz-h">Kako znamo</h2><p>Sunce: prinos po kvadratu od 100 m, procjena modela. Zgrade: OpenStreetMap, osnove a ne krovovi.</p><p>Panel računamo kao 2 m² i 0,43 kWp, to je pretpostavka.</p><p>Granice: zakon o obnovljivim izvorima, član 62 i član 66, tekst sa regagen.co.me.</p><p>Ovo ne vidimo: sjenu susjednih zgrada i drveća, nagib i nosivost vašeg krova.</p><p>U ovom prijedlogu su svi brojevi i naselja primjer.</p><button type="button" class="txt x" id="kz-x">Zatvori</button></div>
+  </section>
+  <p class="demo-l">Prijedlog za odobrenje. Karta je crtež, a brojevi su primjer.</p>
+ </div>
+</main>
+<script type="module">
+import { initHeader } from "./shell.js";
+import { createModel } from "./solar-model.js";
+import { createMap, RAMP } from "./solar-map.js";
+initHeader("solarni");
+const $ = (id) => document.getElementById(id);
+const num = (n, d = 0) => { const [a, b] = Math.abs(n).toFixed(d).split("."); return a.replace(/\B(?=(\d{3})+$)/g, ".") + (b ? "," + b : ""); };
+const parse = (s) => (s.trim() ? Number(s.trim().replace(",", ".")) : NaN);
+const M2 = 2, KWP = 0.43, LAW = 16;
+
+// example yields in kWh per kWp, only so that the mockup answers
+const OPS = { "Andrijevica": 1190, "Bar": 1390, "Berane": 1180, "Bijelo Polje": 1170, "Budva": 1400, "Cetinje": 1300, "Danilovgrad": 1370, "Gusinje": 1190, "Herceg Novi": 1370, "Kolašin": 1180, "Kotor": 1330, "Mojkovac": 1150, "Nikšić": 1310, "Petnjica": 1180, "Plav": 1200, "Plužine": 1210, "Pljevlja": 1190, "Podgorica": 1380, "Rožaje": 1180, "Šavnik": 1220, "Tivat": 1370, "Tuzi": 1390, "Ulcinj": 1420, "Zeta": 1390, "Žabljak": 1220 };
+const PLACES = { "Podgorica": ["Masline", "Zagorič", "Tološi"], "Zeta": ["Golubovci", "Mataguži", "Mahala"], "Bar": ["Šušanj", "Sutomore", "Virpazar"], "Nikšić": ["Kličevo", "Ozrinići", "Straševina"], "Pljevlja": ["Židovići", "Odžak", "Gradac"] };
+const places = (op) => PLACES[op] ?? [op, "naselje A", "naselje B"];
+const YM = [.046, .056, .081, .092, .107, .113, .122, .114, .092, .073, .054, .05];
+const MON = ["januaru", "februaru", "martu", "aprilu", "maju", "junu", "julu", "avgustu", "septembru", "oktobru", "novembru", "decembru"];
+
+const st = { op: "Podgorica", place: 0, kind: "house", n: 14, tilt: 30, side: 0, conn: NaN, tariff: NaN, roof: null, allow: "", ask: "" };
+let model = null, map = null;
+const fail = (host, text) => { host.innerHTML = `<p style="position:absolute;inset:0;display:grid;place-items:center;padding:40px;text-align:center;font-size:17px">${text}</p>`; };
+try { model = createModel($("gl")); } catch { fail($("gl"), "Ovaj pregledač ne prikazuje 3D model. Račun ispod radi isto."); }
+
+const base = () => OPS[st.op] ?? 1300;
+const factor = () => { const c = Math.cos((st.side * Math.PI) / 180), s = Math.sin((Math.PI * st.tilt) / 64); return .87 + (c >= 0 ? .13 : .25) * c * s - (1 - Math.abs(c)) * .0012 * st.tilt; };
+const kwp = (n = st.n) => n * KWP;
+/** The broken rule, the largest whole number of panels inside it, or null. Connection power first when it is the smaller one. */
+function limit() {
+  const c = st.conn > 0 ? st.conn : Infinity, max = Math.min(LAW, c);
+  if (kwp() <= max + 1e-9) return null;
+  return { key: c < LAW && kwp() <= LAW ? "conn" : kwp() > LAW ? "law" : "conn", max: Math.max(1, Math.floor(max / KWP + 1e-9)), kw: max };
+}
+function setPanels(n) { st.n = Math.max(1, Math.min(130, Math.round(n) || 1)); update(); }
+
+function update(skip) {
+  const L = limit();
+  if (!L) st.allow = "";
+  const asking = !!L && st.allow !== L.key;
+  // until the visitor decides, the answer stays at the largest allowed system
+  const n = asking ? L.max : st.n, year = Math.round((kwp(n) * base() * factor()) / 10) * 10;
+  const put = (id, v) => { if (id !== skip) $(id).value = v; };
+  put("m2", st.n * M2); put("pn", st.n); put("kw", num(kwp(), 2));
+  const r = $("r-m2");
+  r.max = st.kind === "house" ? 120 : 260;
+  r.value = st.n * M2; $("r-t").value = st.tilt; $("sd").value = st.side;
+  for (const e of [r, $("r-t")]) e.style.setProperty("--p", `${((e.value - e.min) / (e.max - e.min)) * 100}%`);
+  $("o-m2").textContent = `${st.n * M2} m²`; $("o-t").textContent = `${st.tilt}°`;
+  $("t-l").textContent = st.kind === "house" ? "Nagib krova" : "Nagib panela";
+  const word = st.n % 10 === 1 && st.n % 100 !== 11 ? "panel" : "panela";
+  $("l-n").textContent = `${st.n} ${word}`; $("l-s").textContent = `${num(kwp(), 2)} kWp`;
+  const fits = st.roof && st.n * M2 > st.roof;
+  $("roofhint").textContent = st.roof ? (fits ? `Na izabrani krov staje oko ${st.roof} m², ovo je više.` : `Na izabrani krov staje oko ${st.roof} m² panela, primjer.`) : "Kliknite kuću na karti ili upišite površinu.";
+  $("roofhint").style.color = fits ? "#FFA388" : "";
+  model?.set({ kind: st.kind, panels: st.n, tilt: st.tilt, side: st.side });
+  $("gl").setAttribute("aria-label", `Stakleni model, ${st.kind === "house" ? "kuća" : "zgrada"}, ${st.n} ${word}, nagib ${st.tilt} stepeni. Okreće se prevlačenjem.`);
+
+  $("k").textContent = num(year);
+  $("over").hidden = !L;
+  if (L) $("over").textContent = asking ? `za ${num(kwp(L.max), 2)} kWp` : "iznad granice";
+  const mm = YM.map((s) => s * year), hi = Math.max(...mm);
+  $("mb").innerHTML = mm.map((v) => `<i style="height:${(v / hi) * 100}%"></i>`).join("");
+  $("best").textContent = `Najviše u ${MON[mm.indexOf(hi)]}, oko ${num(mm[6])} kWh, najmanje u ${MON[mm.indexOf(Math.min(...mm))]}, oko ${num(Math.min(...mm))} kWh.`;
+  $("eur").hidden = !(st.tariff > 0);
+  if (st.tariff > 0) $("eur").innerHTML = `Oko <b>${num(year * st.tariff)} €</b> godišnje po vašoj cijeni, ako svu struju potrošite sami.`;
+
+  if (asking) {
+    $("lim-h").textContent = L.key === "law" ? "Država domaćinstvu dozvoljava 16 kW" : `Vaš priključak dozvoljava ${num(L.kw, 2).replace(/,?0+$/, "")} kW`;
+    $("lim-p").textContent = L.key === "law" ? `Izabrali ste ${num(kwp(), 2)} kWp. Do 16 kW važe jednostavno priključenje i neto mjerenje, iznad toga je drugi postupak.` : `Izabrali ste ${num(kwp(), 2)} kWp. Elektrana ne smije biti jača od priključne snage objekta.`;
+    $("lim-law").textContent = `Zakon o obnovljivim izvorima energije, ${L.key === "law" ? "član 62 i član 66" : "član 62"}.`;
+    $("lim-ok").textContent = `Vrati na ${L.max} panela`;
+  }
+  $("lim").hidden = !asking;
+}
+$("lim-ok").onclick = () => { setPanels(limit().max); $("r-m2").focus({ preventScroll: true }); };
+$("lim-go").onclick = () => { st.allow = limit().key; update(); $("r-m2").focus({ preventScroll: true }); };
+addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("lim").hidden) $("lim-ok").click(); else if (!$("kz-b").hidden) closeKz(); } });
+
+$("r-m2").oninput = (e) => setPanels(e.target.value / M2);
+$("m2").onchange = (e) => setPanels(Math.floor(e.target.value / M2));
+$("pn").onchange = (e) => setPanels(e.target.value);
+$("kw").onchange = (e) => setPanels(Math.floor(parse(e.target.value) / KWP + 1e-6));
+$("m2").oninput = (e) => { if (e.target.value >= 2) { st.n = Math.min(130, Math.floor(e.target.value / M2)); update("m2"); } };
+$("pn").oninput = (e) => { if (e.target.value >= 1) { st.n = Math.min(130, Math.floor(e.target.value)); update("pn"); } };
+$("r-t").oninput = (e) => { st.tilt = +e.target.value; update(); };
+$("sd").onchange = (e) => { st.side = +e.target.value; update(); };
+$("cp").oninput = (e) => { st.conn = parse(e.target.value); st.allow = st.allow === "conn" ? "" : st.allow; update(); };
+$("tf").oninput = (e) => { st.tariff = parse(e.target.value); update(); };
+function setKind(k) { st.kind = k; document.querySelectorAll("[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k))); }
+document.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { setKind(b.dataset.k); st.roof = null; st.tilt = b.dataset.k === "house" ? 30 : 15; if (b.dataset.k === "house") st.n = Math.min(st.n, 60); update(); }));
+const kz = $("kz");
+const showKz = (on) => { $("kz-b").hidden = !on; kz.setAttribute("aria-expanded", String(on)); (on ? $("kz-b") : kz).focus({ preventScroll: true }); };
+kz.onclick = () => showKz($("kz-b").hidden);
+const closeKz = () => showKz(false);
+$("kz-x").onclick = closeKz;
+
+// map
+const labels = [...document.querySelectorAll(".nm")];
+function nameLabels() { labels.forEach((l, i) => { l.textContent = places(st.op)[i]; l.classList.toggle("on", i === st.place); }); }
+$("ramp").innerHTML = RAMP.map((c) => `<i style="background:rgb(${c})"></i>`).join("");
+const tip = $("tip");
+try {
+  map = createMap($("map"), labels, (b) => {
+    setKind(b.apt ? "flat" : "house");
+    st.roof = Math.floor(b.m2 / 2) * 2;
+    st.n = Math.min(Math.floor(b.m2 / M2), 37); // a click never opens the popup by itself
+    st.side = b.side; st.tilt = b.apt ? 15 : 30; st.place = b.ci;
+    $("mj").value = places(st.op)[b.ci];
+    nameLabels(); update();
+  }, (b, x, y) => {
+    tip.hidden = !b;
+    if (b) { tip.textContent = `${b.apt ? "Zgrada" : "Kuća"}, oko ${num(b.kwh)} kWh, primjer`; tip.style.transform = `translate(${Math.max(8, Math.min(x + 14, $("map").clientWidth - tip.offsetWidth - 8))}px,${y - 46 < 4 ? y + 18 : y - 46}px)`; }
+  });
+} catch { fail($("map"), "Ovaj pregledač ne prikazuje 3D kartu. Upišite površinu krova u kalkulator."); }
+function setOp(op, place = 0) {
+  st.op = op; st.place = place; $("op").value = op; $("mj").value = places(op)[place];
+  nameLabels();
+  map?.build([...op].reduce((s, c) => s * 31 + c.charCodeAt(0), 7) % 997, OPS[op]);
+  map?.pickIn(place);
+  update();
+}
+$("nx").onclick = () => map?.next(st.place);
+
+// two small comboboxes, one behaviour
+const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "dj");
+function combo(id, options, choose, none) {
+  const inp = $(id), ul = $(id + "-l");
+  let hits = [], at = -1;
+  const paint = () => {
+    ul.innerHTML = hits.map((h, i) => `<li role="option" id="${id}-${i}" aria-selected="${i === at}">${h}</li>`).join("") || `<li class="no" role="option" aria-disabled="true" aria-selected="false">${none}</li>`;
+    inp.setAttribute("aria-activedescendant", at >= 0 ? `${id}-${at}` : "");
+    ul.children[at]?.scrollIntoView({ block: "nearest" });
+  };
+  const show = (on) => { ul.hidden = !on; inp.setAttribute("aria-expanded", String(on)); };
+  const find = (q) => { hits = options().filter((o) => fold(o).includes(fold(q))); at = hits.length && q ? 0 : -1; paint(); show(true); };
+  const take = (i) => { if (!hits[i]) return; inp.value = hits[i]; show(false); choose(hits[i]); };
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("click", () => { if (ul.hidden) find(""); });
+  inp.addEventListener("input", () => find(inp.value));
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (ul.hidden) return find(""); at = Math.max(0, Math.min(hits.length - 1, at + (e.key === "ArrowDown" ? 1 : -1))); paint(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (!ul.hidden) take(Math.max(0, at)); }
+    else if (e.key === "Escape") { if (!ul.hidden) e.stopPropagation(); show(false); }
+  });
+  inp.addEventListener("blur", () => { show(false); inp.value = id === "op" ? st.op : inp.value; });
+  ul.addEventListener("pointerdown", (e) => e.preventDefault()); // keep focus in the field
+  ul.addEventListener("click", (e) => { const l = e.target.closest("li:not(.no)"); if (l) take([...ul.children].indexOf(l)); });
+}
+combo("op", () => Object.keys(OPS), (v) => setOp(v), "Nema te opštine.");
+combo("mj", () => places(st.op), (v) => setOp(st.op, places(st.op).indexOf(v)), "U ovom prijedlogu su tri mjesta po opštini, adrese rade na sajtu.");
+$("srch").onsubmit = (e) => e.preventDefault();
+
+// the ground plant stays as a side option
+const ground = (on) => { $("ground").hidden = !on; $("side").hidden = on; $("map").classList.toggle("gopen", on); $("side").setAttribute("aria-expanded", String(on)); (on ? $("gx") : $("side")).focus({ preventScroll: true }); };
+$("side").onclick = () => ground(true);
+$("gx").onclick = () => ground(false);
+document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+// on phones the side option sits under the calculator, not inside the map box
+const small = matchMedia("(max-width:860px)");
+const move = () => { const to = small.matches ? document.querySelector(".comp") : $("map"); const before = small.matches ? document.querySelector(".demo-l") : null; to.insertBefore($("side"), before); to.insertBefore($("ground"), before); };
+small.addEventListener("change", move);
+move();
+
+setOp("Podgorica");
+const q = new URLSearchParams(location.search); // reviewer links: ?kind=flat&n=44&allow=1
+if (q.get("kind")) { setKind(q.get("kind")); st.roof = null; st.tilt = q.get("kind") === "flat" ? 15 : 30; }
+if (q.get("n")) { st.n = +q.get("n"); if (q.get("allow")) st.allow = limit()?.key ?? ""; }
+update();
+</script>
+</body>
+</html>
