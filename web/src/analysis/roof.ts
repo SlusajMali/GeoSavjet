@@ -64,24 +64,27 @@ export const kwpFromPanels = (panels: number): number => Math.round(panels * PAN
 export const m2FromPanels = (panels: number): number => panels * PANEL_M2;
 
 export type RoofLimitStatus = "ok" | "over-16" | "over-connection" | "over-roof" | "over-50";
+/** law: Art. 62 breach; billing: only the scheme changes (Art. 66), not illegal; physical: panels do not fit. */
+export type RoofLimitKind = "law" | "billing" | "physical" | null;
 
 export interface RoofLimitInput {
   kwp: number;
   connectionKw?: number;
   roofM2?: number;
-  /** keep calculating above a legal limit; the result is marked `overridden` */
+  /** keep calculating above a limit; the result is marked `overridden` */
   override?: boolean;
 }
 
 export interface RoofLimitResult {
   status: RoofLimitStatus;
-  /** largest kWp inside the simplified limits (connection power and 16 kW) */
+  kind: RoofLimitKind;
+  /** largest kWp inside the simplified limits (connection power and 16 kW), whole panels */
   maxKwp: number;
-  /** largest roof area in m2 for that power, capped by the roof when it is given */
+  /** largest roof area in m2 for whole panels, capped by the roof when it is given */
   maxM2: number;
   /** physical: the panels do not fit on the roof the user typed */
   overRoof: boolean;
-  /** a legal limit is broken and the user did not override it */
+  /** a legal or billing limit is passed and the user did not override it */
   blocked: boolean;
   overridden: boolean;
 }
@@ -89,37 +92,46 @@ export interface RoofLimitResult {
 /** Check a system size against the law (and the roof, which the law does not limit). */
 export function roofLimit(i: RoofLimitInput): RoofLimitResult {
   const hasConn = i.connectionKw !== undefined && Number.isFinite(i.connectionKw) && i.connectionKw > 0;
-  const maxKwp = Math.min(LAW_KW.simplified, hasConn ? (i.connectionKw as number) : Infinity);
-  const maxPanelM2 = m2FromPanels(panelsFromKwp(maxKwp));
+  const maxPanels = panelsFromKwp(Math.min(LAW_KW.simplified, hasConn ? (i.connectionKw as number) : Infinity));
   const hasRoof = i.roofM2 !== undefined && Number.isFinite(i.roofM2) && i.roofM2 >= 0;
-  const maxM2 = hasRoof ? Math.min(maxPanelM2, i.roofM2 as number) : maxPanelM2;
+  const fitPanels = hasRoof ? Math.min(maxPanels, panelsFromM2(i.roofM2 as number)) : maxPanels;
   const overRoof = hasRoof && m2FromPanels(panelsFromKwp(i.kwp)) > (i.roofM2 as number);
 
-  // Art. 66: above 50 kW only the commercial scheme applies.
-  // Art. 62: installed power must not exceed the connection power.
-  // Art. 66: above 16 kW net metering ends (net billing 16 to 50 kW).
-  let legal: RoofLimitStatus = "ok";
-  if (i.kwp > LAW_KW.netBilling) legal = "over-50";
-  else if (hasConn && i.kwp > (i.connectionKw as number)) legal = "over-connection";
-  else if (i.kwp > LAW_KW.simplified) legal = "over-16";
+  // Art. 62: installed power must not exceed the connection power. The only hard legal limit, checked first.
+  // Art. 66: above 16 kW net metering ends (net billing 16 to 50 kW), above 50 kW the commercial scheme; legal, only billing changes.
+  let status: RoofLimitStatus = "ok";
+  let kind: RoofLimitKind = null;
+  if (hasConn && i.kwp > (i.connectionKw as number)) [status, kind] = ["over-connection", "law"];
+  else if (i.kwp > LAW_KW.netBilling) [status, kind] = ["over-50", "billing"];
+  else if (i.kwp > LAW_KW.simplified) [status, kind] = ["over-16", "billing"];
+  else if (overRoof) [status, kind] = ["over-roof", "physical"];
 
-  const overridden = legal !== "ok" && i.override === true;
+  const overridden = kind !== null && kind !== "physical" && i.override === true;
   return {
-    status: legal !== "ok" ? legal : overRoof ? "over-roof" : "ok",
-    maxKwp,
-    maxM2,
+    status,
+    kind,
+    maxKwp: kwpFromPanels(maxPanels),
+    maxM2: m2FromPanels(fitPanels),
     overRoof,
-    blocked: legal !== "ok" && !overridden,
+    blocked: (kind === "law" || kind === "billing") && !overridden,
     overridden,
   };
 }
 
 /**
- * Yearly euro value at the user's own tariff; null without a valid tariff.
- * Art. 66: under net metering the surplus carries over as kWh, so value is capped by yearly consumption when given.
+ * Yearly euro value at the user's own tariff plus the surplus kWh, which is NOT priced in either case:
+ * up to 16 kW (Art. 66 net metering) the surplus carries over as kWh, above 16 kW (net billing, commercial)
+ * the surplus price is contractual and unknown. With consumption given, only min(production, consumption) is valued.
+ * `kwp` is accepted so callers pass the scheme's power; the result is the same maths on both sides of 16 kW.
  */
-export function roofValueEur(i: { yearKwh: number; tariffEurPerKwh: number; yearConsumptionKwh?: number }): number | null {
+export function roofValueEur(i: {
+  yearKwh: number;
+  kwp: number;
+  tariffEurPerKwh: number;
+  yearConsumptionKwh?: number;
+}): { eur: number | null; surplusKwh: number } {
   const c = i.yearConsumptionKwh;
-  const kwh = c !== undefined && Number.isFinite(c) && c >= 0 ? Math.min(i.yearKwh, c) : i.yearKwh;
-  return roofSavingsEur(kwh, i.tariffEurPerKwh);
+  const capped = c !== undefined && Number.isFinite(c) && c >= 0;
+  const valued = capped ? Math.min(i.yearKwh, c) : i.yearKwh;
+  return { eur: roofSavingsEur(valued, i.tariffEurPerKwh), surplusKwh: Math.round(i.yearKwh - valued) };
 }

@@ -53,23 +53,39 @@ describe("roofLimit", () => {
     const r = roofLimit({ kwp: 5, connectionKw: 11, roofM2: 40 });
     expect(r.status).toBe("ok");
     expect(r.overRoof).toBe(false);
-    expect(r.maxKwp).toBe(11);
+    expect(r.maxKwp).toBe(kwpFromPanels(panelsFromKwp(11)));
   });
   it("flags over-connection (Art. 62)", () => {
     const r = roofLimit({ kwp: 12, connectionKw: 10 });
     expect(r.status).toBe("over-connection");
-    expect(r.maxKwp).toBe(10);
+    expect(r.maxKwp).toBe(kwpFromPanels(panelsFromKwp(10)));
   });
-  it("flags over-16 and over-50 (Art. 66)", () => {
+  it("flags over-16 and over-50 as billing, not law (Art. 66)", () => {
     expect(roofLimit({ kwp: 20 }).status).toBe("over-16");
-    expect(roofLimit({ kwp: 20 }).maxKwp).toBe(16);
+    expect(roofLimit({ kwp: 20 }).kind).toBe("billing");
+    expect(roofLimit({ kwp: 20 }).maxKwp).toBe(kwpFromPanels(panelsFromKwp(16)));
     expect(roofLimit({ kwp: 60, connectionKw: 100 }).status).toBe("over-50");
+    expect(roofLimit({ kwp: 60, connectionKw: 100 }).kind).toBe("billing");
+  });
+  it("checks the connection first and calls only that law", () => {
+    const r = roofLimit({ kwp: 60, connectionKw: 10 });
+    expect(r.status).toBe("over-connection");
+    expect(r.kind).toBe("law");
+    expect(roofLimit({ kwp: 5 }).kind).toBeNull();
+  });
+  it("rounds maxKwp and maxM2 to whole panels", () => {
+    const r = roofLimit({ kwp: 1, connectionKw: 2, roofM2: 7 });
+    expect(r.maxKwp).toBe(kwpFromPanels(4));
+    expect(r.maxM2).toBe(6);
+    expect(r.kind).toBeNull();
+    expect(roofLimit({ kwp: 5, roofM2: 10 }).kind).toBe("physical");
   });
   it("marks the roof separately and the m2 cap follows the smaller limit", () => {
     const r = roofLimit({ kwp: 5, roofM2: 10 });
     expect(r.status).toBe("over-roof");
     expect(r.overRoof).toBe(true);
     expect(r.maxM2).toBe(10);
+    expect(roofLimit({ kwp: 5, roofM2: 9 }).maxM2).toBe(8);
     expect(roofLimit({ kwp: 1, connectionKw: 2 }).maxM2).toBe(panelsFromKwp(2) * PANEL_M2);
   });
   it("keeps a legal breach calculable only with the override flag", () => {
@@ -82,12 +98,13 @@ describe("roofLimit", () => {
 });
 
 describe("roofValueEur", () => {
-  it("is null without a tariff", () => {
-    expect(roofValueEur({ yearKwh: 5000, tariffEurPerKwh: NaN })).toBeNull();
+  it("is null eur without a tariff", () => {
+    expect(roofValueEur({ yearKwh: 5000, kwp: 5, tariffEurPerKwh: NaN }).eur).toBeNull();
   });
-  it("caps by yearly consumption (net metering carries kWh over)", () => {
-    expect(roofValueEur({ yearKwh: 5000, tariffEurPerKwh: 0.1 })).toBe(500);
-    expect(roofValueEur({ yearKwh: 5000, tariffEurPerKwh: 0.1, yearConsumptionKwh: 3000 })).toBe(300);
-    expect(roofValueEur({ yearKwh: 2000, tariffEurPerKwh: 0.1, yearConsumptionKwh: 3000 })).toBe(200);
+  it("caps by consumption and returns the surplus unpriced, up to and above 16 kW", () => {
+    expect(roofValueEur({ yearKwh: 5000, kwp: 5, tariffEurPerKwh: 0.1 })).toEqual({ eur: 500, surplusKwh: 0 });
+    expect(roofValueEur({ yearKwh: 5000, kwp: 5, tariffEurPerKwh: 0.1, yearConsumptionKwh: 3000 })).toEqual({ eur: 300, surplusKwh: 2000 });
+    expect(roofValueEur({ yearKwh: 2000, kwp: 5, tariffEurPerKwh: 0.1, yearConsumptionKwh: 3000 })).toEqual({ eur: 200, surplusKwh: 0 });
+    expect(roofValueEur({ yearKwh: 30000, kwp: 20, tariffEurPerKwh: 0.1, yearConsumptionKwh: 10000 })).toEqual({ eur: 1000, surplusKwh: 20000 });
   });
 });
