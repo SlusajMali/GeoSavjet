@@ -16,7 +16,7 @@ export interface RunDeps { now: () => number; danger: typeof fetchDanger; feed: 
 export interface RunResult { ready: boolean; dangers: number; reports: number; failed: number }
 
 async function linksFor(r: Ready, id: string): Promise<Links> {
-  return { parcel: `${r.base}/poljoprivreda.html#moja-parcela`, manage: `${r.base}/mail/unsubscribe?t=${await manageToken(r.secret, id)}` };
+  return { parcel: `${r.base}/poljoprivreda.html#moja-parcela`, privacy: `${r.base}/privatnost.html`, manage: `${r.base}/mail/unsubscribe?t=${await manageToken(r.secret, id)}` };
 }
 
 async function cleanUp(db: Ready["db"], nowMs: number): Promise<void> {
@@ -36,9 +36,10 @@ export async function runScheduled(env: MailEnv, over: Partial<RunDeps> = {}): P
   if (!set) return out;
   const r: Ready = { ...set, sender: d.sender ?? set.sender };
   out.ready = true;
-  const subs = (await r.db.prepare("SELECT * FROM subs WHERE confirmed IS NOT NULL ORDER BY last_report").bind().all<Sub>()).results;
+  const subs = (await r.db.prepare("SELECT * FROM subs WHERE confirmed IS NOT NULL ORDER BY last_try, last_report").bind().all<Sub>()).results;
 
-  const watched = subs.filter((s) => s.danger === 1);
+  // a row whose mail failed last time waits behind the others
+  const watched = subs.filter((s) => s.danger === 1).sort((a, b) => (a.danger_try ?? 0) - (b.danger_try ?? 0));
   const log = (await r.db.prepare("SELECT sub_id, hazard, date FROM danger_log").bind().all<{ sub_id: string; hazard: string; date: string }>()).results;
   const sent = new Set(log.map((x) => `${x.sub_id}|${x.hazard}|${x.date}`));
   let tries = 0;
@@ -56,7 +57,7 @@ export async function runScheduled(env: MailEnv, over: Partial<RunDeps> = {}): P
         const due = hazards(days[k].filter((x) => fresh.includes(x.date)), s.crop_id, now).find((x) => x.kind === h.kind);
         if (!due || tries >= MAX_DANGER) continue;
         tries++;
-        if (await sendDanger(r, s, due)) out.dangers++;
+        if (await sendDanger(r, s, due, now)) out.dangers++;
         else out.failed++;
       }
     }
@@ -69,7 +70,7 @@ export async function runScheduled(env: MailEnv, over: Partial<RunDeps> = {}): P
   return out;
 }
 
-async function sendDanger(r: Ready, s: Sub, h: Hazard): Promise<boolean> {
+async function sendDanger(r: Ready, s: Sub, h: Hazard, now: Date): Promise<boolean> {
   const dates = JSON.stringify(h.dates);
   // only for a row that is still there: the visitor may have unsubscribed since the list was read
   const claim = await r.db
@@ -81,6 +82,7 @@ async function sendDanger(r: Ready, s: Sub, h: Hazard): Promise<boolean> {
     await r.sender.send(dangerMail(s, h, await linksFor(r, s.id)));
     return true;
   } catch (e) {
+    await r.db.prepare("UPDATE subs SET danger_try = ?1 WHERE id = ?2").bind(Math.floor(now.getTime() / 1000), s.id).run();
     if (!(e instanceof MailError && e.permanent)) {
       await r.db.prepare("DELETE FROM danger_log WHERE sub_id = ?1 AND hazard = ?2 AND date IN (SELECT value FROM json_each(?3))").bind(s.id, h.kind, dates).run();
     }
@@ -89,12 +91,15 @@ async function sendDanger(r: Ready, s: Sub, h: Hazard): Promise<boolean> {
 }
 
 async function sendReport(r: Ready, s: Sub, now: Date, d: RunDeps): Promise<boolean> {
+  const sec = Math.floor(now.getTime() / 1000);
+  // marked before the work, so a row that fails every time, or stops the run, goes to the back of the queue
+  await r.db.prepare("UPDATE subs SET last_try = ?1 WHERE id = ?2").bind(sec, s.id).run();
   const feed = await d.feed({ lon: s.lon, lat: s.lat }, { now: () => now });
   const day = parcelDay(feed, s.crop_id, []);
   if (!day) return false; // no forecast, no report: the next run tries again
   const ndvi = await d.ndvi(s.lon, s.lat, now);
   // claimed only if the row is still there and no other run moved last_report
-  const claim = await r.db.prepare("UPDATE subs SET last_report = ?1 WHERE id = ?2 AND last_report IS ?3").bind(Math.floor(now.getTime() / 1000), s.id, s.last_report).run();
+  const claim = await r.db.prepare("UPDATE subs SET last_report = ?1 WHERE id = ?2 AND last_report IS ?3").bind(sec, s.id, s.last_report).run();
   if (claim.meta.changes === 0) return false;
   try {
     await r.sender.send(reportMail(s, day, ndvi ?? undefined, await linksFor(r, s.id)));
