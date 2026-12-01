@@ -5,7 +5,7 @@
 CREATE TABLE IF NOT EXISTS subs (
   id            TEXT PRIMARY KEY,
   email         TEXT NOT NULL,
-  confirm_hash  TEXT NOT NULL UNIQUE,   -- sha256 of the token in the confirmation mail
+  confirm_hash  TEXT NOT NULL UNIQUE,   -- sha256 of the token in the confirmation mail; "used:<id>" once confirmed
   manage_hash   TEXT NOT NULL UNIQUE,   -- sha256 of the token in every later mail (unsubscribe, interval)
   crop_id       TEXT NOT NULL,
   slug          TEXT NOT NULL,
@@ -16,7 +16,9 @@ CREATE TABLE IF NOT EXISTS subs (
   danger        INTEGER NOT NULL CHECK (danger IN (0, 1)),
   created       INTEGER NOT NULL,       -- unix seconds
   confirmed     INTEGER,                -- unix seconds; NULL = no consent yet, no report, the row expires after 48 h
-  last_report   INTEGER                 -- unix seconds
+  last_report   INTEGER,                -- unix seconds
+  last_try      INTEGER,                -- unix seconds of the last report attempt: a row that keeps failing goes to the back
+  danger_try    INTEGER                 -- the same for a danger mail that failed
 );
 CREATE INDEX IF NOT EXISTS subs_email ON subs (email);
 

@@ -14,15 +14,25 @@ const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}
 export interface Sub {
   id: string; email: string; crop_id: string; slug: string; lon: number; lat: number; name: string | null;
   interval_days: number; danger: number; created: number; confirmed: number | null; last_report: number | null;
+  last_try: number | null; danger_try: number | null;
 }
 export interface NewSub { email: string; cropId: string; slug: string; lon: number; lat: number; name: string | null; intervalDays: number; danger: boolean }
-export type BadField = "email" | "consent" | "parcel" | "interval";
+export type BadField = "email" | "consent" | "parcel" | "interval" | "danger";
 
 export const isInterval = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= MAX_INTERVAL;
 const own = (table: Record<string, string>, key: unknown): key is string => typeof key === "string" && Object.hasOwn(table, key);
 const inRange = (x: unknown, [a, b]: number[]): x is number => typeof x === "number" && x >= a && x <= b;
-/** One line, no control or direction characters: a parcel name may end up in a subject line. */
-const cleanName = (x: unknown) => (typeof x === "string" ? x.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ").trim().slice(0, MAX_NAME) : "") || null;
+/** One line without control characters, tags or link starts, so a name can never act as a link in a mail. Repeated until
+ *  nothing is left to remove: "ww<w." must not become "www.". */
+function cleanName(x: unknown): string | null {
+  if (typeof x !== "string") return null;
+  let s = x.slice(0, 500).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ");
+  for (let prev = ""; prev !== s; ) {
+    prev = s;
+    s = s.replace(/[<>]|:\/\/|www\./gi, "");
+  }
+  return s.trim().slice(0, MAX_NAME).trim() || null;
+}
 
 /** The checked subscription, or the first field that is wrong. */
 export function parseSubscription(x: unknown): NewSub | BadField {
@@ -33,12 +43,29 @@ export function parseSubscription(x: unknown): NewSub | BadField {
   if (!own(CROPS, r.cropId) || !own(MUNICIPALITIES, r.slug) || !inRange(r.lon, LON) || !inRange(r.lat, LAT)) return "parcel";
   const intervalDays = r.intervalDays ?? DEFAULT_INTERVAL;
   if (!isInterval(intervalDays)) return "interval";
+  if (typeof r.danger !== "boolean") return "danger";
   const round = (n: number) => Math.round(n * 1e4) / 1e4;
-  return { email, cropId: r.cropId, slug: r.slug, lon: round(r.lon), lat: round(r.lat), name: cleanName(r.name), intervalDays, danger: r.danger !== false };
+  return { email, cropId: r.cropId, slug: r.slug, lon: round(r.lon), lat: round(r.lat), name: cleanName(r.name), intervalDays, danger: r.danger };
 }
 
-/** The address as the per-address cap counts it: name+tag@ is the same inbox as name@. */
-export const inboxOf = (email: string) => email.replace(/\+[^@]*(?=@)/, "");
+/** The address as the per-address cap counts it (never stored or mailed): tags are dropped, and Gmail ignores dots. */
+export function inboxOf(email: string): string {
+  const [local, domain] = email.split("@");
+  const base = local.replace(/\+.*$/, "");
+  return domain === "gmail.com" || domain === "googlemail.com" ? `${base.replaceAll(".", "")}@gmail.com` : `${base}@${domain}`;
+}
+
+/** The visitor as the caps count it: one IPv6 customer owns a whole /64, so only its first four groups count. */
+export function ipKey(ip: string): string {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.toLowerCase().split("%")[0].split("::");
+  const a = head ? head.split(":") : [];
+  const b = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? a : [...a, ...Array<string>(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
 
 export const pendingExpired = (createdS: number, nowMs: number) => Math.floor(nowMs / 1000) - createdS >= PENDING_TTL_S;
 

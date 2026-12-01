@@ -4,12 +4,15 @@ import { describe, expect, it } from "vitest";
 import { d1Shim } from "../agent/server/__fixtures__/d1-shim";
 import { parseAgroForecast } from "../map/api";
 import { CROPS, MUNICIPALITIES } from "./catalog";
-import { everyDays, inboxOf, manageToken, parseSubscription, reportDue, tokenHash, type Sub } from "./core";
+import { everyDays, inboxOf, ipKey, manageToken, parseSubscription, reportDue, tokenHash, type Sub } from "./core";
 import { HEAVY_RAIN_MM, STORM_GUST_KMH, fetchDanger, hazards, parseDanger, type DangerDay } from "./danger";
-import { MAX_BODY, PER_ADDRESS_PER_DAY, PER_IP_PER_HOUR, SENT, SOON, handleMail } from "./handler";
+import { MAX_BODY, MAX_PER_ADDRESS, ONE_CLICK_PER_IP_PER_HOUR, PER_ADDRESS_PER_DAY, PER_IP_PER_HOUR, SENT, SOON, handleMail } from "./handler";
 import { runScheduled, type RunDeps } from "./schedule";
 import { MailError, brevoSender, ready, type Mail, type MailEnv } from "./sender";
-import { confirmMail, dangerLines, dangerMail, reportMail } from "./text";
+import { confirmMail, dangerLines, dangerMail, plain, reportMail } from "./text";
+import { parcelReport } from "../explain/report";
+import { irrigationLine, warningLine } from "../explain/warnings";
+import type { ParcelWarning } from "../analysis/warnings";
 
 const json = (f: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, f), "utf8")) as unknown;
 const schema = readFileSync(resolve(import.meta.dirname, "../../functions/mail/schema.sql"), "utf8");
@@ -18,7 +21,17 @@ const SECRET = "test-secret";
 const T0 = Date.UTC(2026, 11, 2, 9); // Wednesday 2 December 2026, 10:00 in Podgorica
 const HOUR = 3_600_000;
 
-const good = { email: "Ana@Primjer.me", consent: true, cropId: "jabuka", slug: "pljevlja", lon: 19.35811, lat: 43.35669 };
+const good = { email: "Ana@Primjer.me", consent: true, cropId: "jabuka", slug: "pljevlja", lon: 19.35811, lat: 43.35669, danger: true };
+
+/** Production host with a fake Brevo: the real caps apply, and what would be sent is collected. */
+function live(over: Partial<MailEnv> = {}) {
+  const LIVE = "https://geosavjet.pages.dev";
+  const s = setup({ MAIL_MODE: "brevo", BREVO_API_KEY: "k", MAIL_FROM: "a@b.me", MAIL_BASE_URL: LIVE, ...over });
+  const sent: Mail[] = [];
+  const call = (path: string, init?: RequestInit) => handleMail(new Request(`${LIVE}${path}`, init), s.env, { now: () => T0, sender: { kind: "brevo", send: async (m) => void sent.push(m) } });
+  const post = (path: string, body: unknown, headers: Record<string, string> = {}) => call(path, { method: "POST", headers: { origin: LIVE, ...headers }, body: JSON.stringify(body) });
+  return { ...s, sent, call, post };
+}
 
 function setup(over: Partial<MailEnv> = {}) {
   const db = d1Shim();
@@ -61,7 +74,31 @@ describe("input", () => {
     for (const intervalDays of [0, 91, 1.5, "3", -1]) expect(bad({ intervalDays })).toBe("interval");
     expect(parseSubscription(null)).toBe("email");
   });
-  it("counts a tagged address as the same inbox", () => expect(inboxOf("ana+x@b.me")).toBe("ana@b.me"));
+  it("needs a real boolean for the danger switch", () => {
+    for (const danger of [undefined, null, 0, 1, "false", "true"]) expect(parseSubscription({ ...good, danger })).toBe("danger");
+    expect(parseSubscription({ ...good, danger: false })).toMatchObject({ danger: false });
+  });
+  it("leaves no link or tag in a parcel name, however it is nested", () => {
+    const name = (n: string) => (parseSubscription({ ...good, name: n }) as { name: string | null }).name;
+    expect(name("https://evil.me <b>x</b>")).toBe("httpsevil.me bx/b");
+    for (const n of ["ww<w.evil.me", "WWW.www.evil", "http:<//evil", ":/:///evil", "wwwww..evil"]) expect(name(n)).not.toMatch(/www\.|:\/\/|[<>]/i);
+    expect(name("<>")).toBeNull();
+  });
+  it("counts tags everywhere and dots on Gmail as the same inbox", () => {
+    expect(inboxOf("ana+x@b.me")).toBe("ana@b.me");
+    expect(inboxOf("a.n.a@b.me")).toBe("a.n.a@b.me");
+    expect(inboxOf("a.n.a+q@gmail.com")).toBe("ana@gmail.com");
+    expect(inboxOf("a.na@googlemail.com")).toBe("ana@gmail.com");
+  });
+  it("counts an IPv6 visitor by the /64", () => {
+    const same = ["2001:db8:0:1::1", "2001:DB8:0:1:ffff:ffff:ffff:ffff", "2001:0db8:0000:0001:1:2:3:4"].map(ipKey);
+    expect(new Set(same)).toEqual(new Set(["2001:db8:0:1"]));
+    expect(ipKey("2001:db8:0:2::1")).not.toBe(same[0]);
+    expect(ipKey("2001:db8::1")).toBe("2001:db8:0:0");
+    expect(ipKey("::1")).toBe("0:0:0:0");
+    expect(ipKey("::ffff:1.2.3.4")).toBe("1.2.3.4");
+    expect(ipKey("1.2.3.4")).toBe("1.2.3.4");
+  });
   it("has the shipped crops and municipalities", () => {
     const index = json("../../public/data/suitability/index.json") as { crops: { id: string; label: string }[]; municipalities: { slug: string; name: string }[] };
     expect(CROPS).toEqual(Object.fromEntries(index.crops.map((c) => [c.id, c.label])));
@@ -108,8 +145,31 @@ describe("token flow", () => {
 
     expect((await s.post("/mail/confirm", `t=${t}`)).status).toBe(200);
     expect(s.rows()[0].confirmed).toBe(T0 / 1000);
-    expect((await s.post("/mail/confirm", `t=${t}`)).status).toBe(200); // a second click is fine
+    const second = await s.post("/mail/confirm", `t=${t}`); // the token is used up and gives no controls again
+    expect(second.status).toBe(404);
+    expect(await second.text()).not.toMatch(/mail\/interval|mail\/unsubscribe|name="t"/);
     expect(s.rows()).toHaveLength(1);
+    expect(s.rows()[0].confirmed).toBe(T0 / 1000);
+  });
+
+  it("lets only one of two simultaneous confirmations through", async () => {
+    const s = setup();
+    await s.post("/mail/subscribe", good);
+    const t = s.confirmToken();
+    const all = await Promise.all([1, 2, 3].map(() => s.post("/mail/confirm", `t=${t}`)));
+    expect(all.map((r) => r.status).sort()).toEqual([200, 404, 404]);
+  });
+
+  it("links the privacy page from the confirm page and from every mail", async () => {
+    const s = setup();
+    await s.signUp();
+    await run(s.env, T0, { danger: async (p) => p.map(() => [day("2026-12-03", { gustKmh: 90 })]) });
+    expect(s.mails()).toHaveLength(3);
+    for (const m of s.mails()) {
+      expect(m.text).toContain(`${ORIGIN}/privatnost.html`);
+      expect(m.html).toContain(`href="${ORIGIN}/privatnost.html"`);
+    }
+    expect(await (await s.call(`/mail/confirm?t=${"a".repeat(64)}`)).text()).toContain('href="/privatnost.html"');
   });
 
   it("refuses a wrong, missing or malformed token", async () => {
@@ -182,6 +242,20 @@ describe("token flow", () => {
     expect(s.rows()).toHaveLength(0);
   });
 
+  it("unsubscribe also deletes the pending sign-ups of that address, and nothing else", async () => {
+    const s = setup();
+    await s.signUp();
+    await s.signUp({ cropId: "orah" });
+    await s.post("/mail/subscribe", { ...good, cropId: "kruska" });
+    await s.post("/mail/subscribe", { ...good, email: "druga@b.me" });
+    const t = await manageToken(SECRET, s.rows().find((x) => x.crop_id === "jabuka" && x.confirmed !== null)!.id);
+    const page = await s.post("/mail/unsubscribe", `t=${t}`);
+    expect(await page.text()).toContain("za ovu parcelu");
+    expect(s.rows().map((x) => [x.email, x.crop_id]).sort()).toEqual([["ana@primjer.me", "orah"], ["druga@b.me", "jabuka"]]);
+    expect((await s.post("/mail/unsubscribe", `t=${t}`)).status).toBe(200); // again: deletes nothing more
+    expect(s.rows()).toHaveLength(2);
+  });
+
   it("deletes even when sending is not set up", async () => {
     const s = setup();
     await s.signUp();
@@ -208,26 +282,63 @@ describe("abuse", () => {
     expect(s.mails()).toHaveLength(0);
   });
 
-  it("caps one visitor per hour, and keeps no IP", async () => {
-    const s = setup();
+  it("caps one visitor per hour, counts only valid sign-ups, and keeps no IP", async () => {
+    const s = live();
+    for (let i = 0; i < 20; i++) expect((await s.post("/mail/subscribe", { ...good, email: "greska" }, { "cf-connecting-ip": "9.8.7.6" })).status).toBe(400);
     for (let i = 0; i < PER_IP_PER_HOUR; i++) expect((await s.post("/mail/subscribe", { ...good, email: `a${i}@b.me` }, { "cf-connecting-ip": "9.8.7.6" })).status).toBe(202);
     expect((await s.post("/mail/subscribe", { ...good, email: "z@b.me" }, { "cf-connecting-ip": "9.8.7.6" })).status).toBe(429);
     expect((await s.post("/mail/subscribe", { ...good, email: "z@b.me" }, { "cf-connecting-ip": "9.8.7.7" })).status).toBe(202);
     expect(JSON.stringify(s.rows("SELECT key FROM counters"))).not.toMatch(/9\.8\.7|@/);
   });
 
-  it("caps one inbox per day with the unchanged answer, tags included", async () => {
+  it("caps IPv6 visitors by network", async () => {
+    const s = live();
+    const statuses = [];
+    for (let i = 0; i <= PER_IP_PER_HOUR; i++) statuses.push((await s.post("/mail/subscribe", { ...good, email: `a${i}@b.me` }, { "cf-connecting-ip": `2001:db8:0:1::${i}` })).status);
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  it("caps one-click too, well above the form cap", async () => {
+    const s = live();
+    const one = () => s.call(`/mail/unsubscribe?t=${"a".repeat(64)}`, { method: "POST", body: "List-Unsubscribe=One-Click" });
+    s.db.raw.exec("UPDATE counters SET n = 0");
+    expect((await one()).status).toBe(200);
+    s.db.raw.exec(`UPDATE counters SET n = ${ONE_CLICK_PER_IP_PER_HOUR}`);
+    expect((await one()).status).toBe(429);
+  });
+
+  it("never locks a local rehearsal", async () => {
+    const s = setup({ MAIL_DAILY_CAP: "1" });
+    for (let i = 0; i < 40; i++) expect((await s.post("/mail/subscribe", good)).status).toBe(202);
+    expect(s.mails()).toHaveLength(40);
+  });
+
+  it("answers a person on a form route with a page, whatever goes wrong", async () => {
     const s = setup();
+    const isPage = (r: Response, status: number) => expect([r.status, r.headers.get("content-type")]).toEqual([status, "text/html; charset=utf-8"]);
+    for (const route of ["confirm", "unsubscribe", "interval"]) {
+      isPage(await s.post(`/mail/${route}`, "x".repeat(MAX_BODY + 1)), 413);
+      isPage(await s.post(`/mail/${route}`, `t=${"a".repeat(64)}`, { origin: "https://evil.example" }), 403);
+      s.db.fail = true;
+      isPage(await s.post(`/mail/${route}`, `t=${"a".repeat(64)}&intervalDays=3`), 500);
+      s.db.fail = false;
+    }
+  });
+
+  it("allows ten sign-ups of one inbox a day, the number of parcels it may have", () => expect(PER_ADDRESS_PER_DAY).toBe(MAX_PER_ADDRESS));
+
+  it("caps one inbox per day with the unchanged answer, tags included", async () => {
+    const s = live();
     for (let i = 0; i < PER_ADDRESS_PER_DAY + 2; i++) {
       const res = await s.post("/mail/subscribe", { ...good, email: `ana+${i}@b.me` }, { "cf-connecting-ip": `1.1.1.${i}` });
       expect([res.status, await res.json()]).toEqual([202, { kind: "sent", message: SENT }]);
     }
-    expect(s.mails()).toHaveLength(PER_ADDRESS_PER_DAY);
+    expect(s.sent).toHaveLength(PER_ADDRESS_PER_DAY);
     expect(s.rows()).toHaveLength(PER_ADDRESS_PER_DAY);
   });
 
   it("caps the whole site per day", async () => {
-    const s = setup({ MAIL_DAILY_CAP: "1" });
+    const s = live({ MAIL_DAILY_CAP: "1" });
     expect((await s.post("/mail/subscribe", good)).status).toBe(202);
     expect((await s.post("/mail/subscribe", { ...good, email: "b@c.me" })).status).toBe(429);
   });
@@ -362,6 +473,28 @@ describe("scheduled run", () => {
     expect(await run(s.env, T0, failing(true))).toMatchObject({ failed: 0 });
   });
 
+  it("a row that always fails does not starve the others", async () => {
+    const s = setup();
+    for (let i = 0; i < 6; i++) await s.signUp({ email: `a${i}@b.me` });
+    const bad = new Set(["a0@b.me", "a1@b.me", "a2@b.me", "a3@b.me"]);
+    const got: string[] = [];
+    const sender = { kind: "brevo" as const, send: async (m: Mail) => { if (bad.has(m.to)) throw new MailError("x", false); got.push(m.to); } };
+    expect(await run(s.env, T0, { sender })).toMatchObject({ reports: 0, failed: 4 });
+    expect(await run(s.env, T0 + 6 * HOUR, { sender })).toMatchObject({ reports: 2 });
+    expect(got.sort()).toEqual(["a4@b.me", "a5@b.me"]);
+  });
+
+  it("a failing danger mail does not starve the others", async () => {
+    const s = setup();
+    for (let i = 0; i < 9; i++) await s.signUp({ email: `a${i}@b.me` });
+    s.db.raw.exec(`UPDATE subs SET last_report = ${T0 / 1000}, interval_days = 90`); // no report due: the order is the danger order only
+    const got: string[] = [];
+    const sender = { kind: "brevo" as const, send: async (m: Mail) => { if (m.to !== "a8@b.me") throw new MailError("x", false); got.push(m.subject); } };
+    const wind = async (p: unknown[]) => p.map(() => [day("2026-12-04", { gustKmh: 90 })]);
+    for (let k = 0; k < 2; k++) await run(s.env, T0 + k * 6 * HOUR, { sender, danger: wind });
+    expect(got).toEqual(["Opasnost od olujnog vjetra, Jabuka, Pljevlja"]);
+  });
+
   it("does not send for a row deleted while the run was under way", async () => {
     const s = setup();
     await s.signUp();
@@ -384,9 +517,29 @@ describe("scheduled run", () => {
   });
 });
 
+// words about how a number is made, which the mails leave out
+const METHOD = /procjena|pravil|prag|tablic|šablon|model|ćelij|varijant|indeks|račun|agronoma\./i;
+
 describe("texts", () => {
-  const sub: Sub = { id: "1", email: "a@b.me", crop_id: "jabuka", slug: "pljevlja", lon: 19.36, lat: 43.36, name: '<img src=x onerror="alert(1)">&', interval_days: 3, danger: 1, created: 0, confirmed: 1, last_report: null };
-  const links = { parcel: "https://g.me/p", manage: "https://g.me/m?t=1&x=2" };
+  it("says every site line without talk of method", () => {
+    const w = (x: Partial<ParcelWarning>) => plain(warningLine({ kind: "plamenjaca", level: "umjereno", dates: ["2026-05-03"], source: "", ...x }, "vinova_loza"));
+    const lines = [
+      w({ forecast: true }), w({}), w({ kind: "pepelnica", index: 70, level: "visoko" }), w({ kind: "krastavost", wetHours: 12, meanC: 14 }), w({ kind: "krastavost", forecast: true, wetHours: 12 }),
+      ...([{ kind: "now", amountMm: 20, skippedDays: 0, soilWaterShare: 0.5 }, { kind: "soon", inDays: 2, amountMm: 20, skippedDays: 0, soilWaterShare: 0.5 }, { kind: "none", skippedDays: 0, soilWaterShare: 1 }, { kind: "unknown", skippedDays: 9 }] as const).map((x) => plain(irrigationLine(x))),
+      plain("Za narednih 7 dana nema upozorenja po našim pravilima."), plain("indeks pepelnice je visok"), plain("Pepelnica: indeks 40 od 100."),
+      plain("Sutra ima hladnu noć blizu nule, mraz pri tlu je moguć, oko 35 % varijanti prognoze."),
+    ];
+    for (const rules of [{ noRules: true, diseaseRules: false }, { noRules: false, diseaseRules: true }, { noRules: false, diseaseRules: false }]) {
+      const r = parcelReport({ parcel: { cropId: "jabuka", cropLabel: "Jabuka", municipality: "Bar" }, day: { today: "2026-11-22", cropId: "jabuka", days7: [], warnings: { warnings: [], disabled: [], ...rules }, irrigation: { kind: "unknown", skippedDays: 9 }, frostNights: [], ensembleMembers: 0, gdd: null }, diary: [] });
+      lines.push(plain(r.verdict), ...r.sections.flatMap((x) => x.lines.map(plain)).filter((t) => !t.startsWith("O zaštiti odlučite")));
+    }
+    for (const t of lines) expect(t).not.toMatch(METHOD);
+    expect(lines[0]).toBe("Prognoza kiše 3. maja ispunjava uslove za prvu zarazu plamenjačom. To je rizik od vremena, bolest na listu ne vidimo.");
+    expect(lines[1]).toBe("Uslovi za prvu zarazu plamenjačom bili su ispunjeni 3. maja. To je rizik od vremena, bolest na listu ne vidimo.");
+    expect(lines[2]).toContain("Rizik od pepelnice je visok.");
+  });
+  const sub: Sub = { id: "1", email: "a@b.me", crop_id: "jabuka", slug: "pljevlja", lon: 19.36, lat: 43.36, name: '<img src=x onerror="alert(1)">&', interval_days: 3, danger: 1, created: 0, confirmed: 1, last_report: null, last_try: null, danger_try: null };
+  const links = { parcel: "https://g.me/p", manage: "https://g.me/m?t=1&x=2", privacy: "https://g.me/z" };
   const h = hazards([day("2026-12-03", { gustKmh: 80 })], "jabuka", new Date(T0))[0];
 
   it("escapes every visitor string in HTML", () => {
@@ -396,24 +549,29 @@ describe("texts", () => {
     expect(m.html).toContain('href="https://g.me/m?t=1&#38;x=2"');
   });
   it("puts no visitor text in the confirmation mail", () => {
-    expect(JSON.stringify(confirmMail(sub, "https://g.me/c"))).not.toContain("img");
+    expect(JSON.stringify(confirmMail(sub, "https://g.me/c", "https://g.me/z"))).not.toContain("img");
+  });
+  it("shows crop and municipality in the subject, never the typed name", () => {
+    expect(dangerMail(sub, h, links).subject).toBe("Opasnost od olujnog vjetra, Jabuka, Pljevlja");
   });
   it("the report names rain, evaporation, frost, heat, plants, what to do and what is not seen", async () => {
     const s = setup();
     await s.signUp({ name: "Voćnjak" });
     await run(s.env, T0, { ndvi: async () => ({ recent: [{ date: "2026-11-20", ndvi: 0.42 }], before: [], recentMean: null, beforeMean: null }) });
     const { text, subject } = s.mails().at(-1)!;
-    expect(subject).toContain("Voćnjak");
+    expect(subject).toBe("Izvještaj, Jabuka, Pljevlja, nedjelja, 22. novembra");
+    expect(text).toContain("Voćnjak");
+    expect(text).not.toMatch(METHOD);
     for (const x of ["kiša oko", "isparavanje oko", "mraz", "vrućin", "NDVI 0,42", "Šta uraditi danas", "ne vidimo", "Open-Meteo"]) expect(text.toLowerCase()).toContain(x.toLowerCase());
   });
   it("never claims frost is harmless for a crop without rules", () => {
     const f = hazards([day("2026-12-03", { minC: -4 })], "mandarina", new Date(T0))[0];
-    expect(dangerLines(f, "mandarina")[0]).toBe("Mraz moguć 3. decembra, do −4 °C (vazduh na 2 m). Za ovu kulturu još nemamo pravilo.");
+    expect(dangerLines(f, "mandarina")[0]).toBe("Mraz moguć 3. decembra, do −4 °C (vazduh na 2 m). Koliko bi smetao ovoj kulturi ne vidimo.");
     const days = [...forecast.days].map((d) => (d.past ? d : { ...d, minC: -4 }));
     const m = reportMail({ ...sub, crop_id: "mandarina" }, { today: "2026-11-22", cropId: "mandarina", days7: days.filter((d) => !d.past).slice(0, 7), warnings: { warnings: [{ kind: "frost", level: "umjereno", dates: ["2026-11-23"], source: "", extremeC: -4 }], noRules: true, diseaseRules: false, disabled: [] }, irrigation: { kind: "offseason" }, frostNights: [], ensembleMembers: 0, gdd: null }, undefined, links);
     expect(m.text).not.toContain("malo vjerovatna");
   });
   it("uses no em dash and never calls a formula AI", () => {
-    for (const m of [dangerMail({ ...sub, name: null }, h, links), confirmMail(sub, "x")]) expect(m.subject + m.text).not.toMatch(/—|\bAI\b|zrak/);
+    for (const m of [dangerMail({ ...sub, name: null }, h, links), confirmMail(sub, "x", "y")]) expect(m.subject + m.text).not.toMatch(/—|\bAI\b|zrak/);
   });
 });
