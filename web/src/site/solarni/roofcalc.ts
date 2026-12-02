@@ -6,8 +6,7 @@ import { geometryBounds } from "../../analysis/bounds";
 import { kwpFromPanels, m2FromPanels, PANEL_M2, panelsFromKwp, panelsFromM2, parseTariff, roofEnergy, roofLimit, roofValueEur, type RoofLimitResult } from "../../analysis/roof";
 import { fetchData } from "../../data/fetchData";
 import { pvgisCalc, searchPlace, type Place } from "./api";
-import { RAMP } from "./ramp";
-import { findSettlements, fold, loadMask, loadRoofs, loadSettlements, roofAspect, ROOF_KWH_DOMAIN, type RoofBuilding, type Settlement } from "./roofdata";
+import { findSettlements, fold, loadMask, loadRoofs, loadSettlements, roofAspect, ROOF_CLASSES, type RoofBuilding, type Settlement } from "./roofdata";
 import type { RoofMap } from "./roofmap";
 import type { HouseModel } from "./house3d";
 import { pointInPolys, polysFromGeoJSON } from "./model";
@@ -30,7 +29,9 @@ export const num = (n: number, d = 0): string => {
   return (n < 0 ? "-" : "") + a.replace(/\B(?=(\d{3})+$)/g, ".") + (b ? "," + b : "");
 };
 const kwText = (v: number) => num(v, 2).replace(/,00$/, "").replace(/(,\d)0$/, "$1");
-const parse = (s: string) => (s.trim() ? Number(s.trim().replace(",", ".")) : NaN);
+/** A number as people type it: "6,9", "6.9 kW", "0,10 €" (units and spaces dropped); NaN when empty or not a number. */
+const clean = (s: string) => s.replace(/\s|kwp|kw|€|eur/gi, "").replace(",", ".");
+const parse = (s: string) => (clean(s) ? Number(clean(s)) : NaN);
 const panelWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "panel" : "panela");
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -63,8 +64,14 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
   let pvMonthly: Array<{ name: string; lat: number; lon: number; E_m: number[]; E_y: number }> = [];
 
   // ---- static pieces ----
-  $("rc-ramp").innerHTML = RAMP.map((c) => `<i style="background:rgb(${c.join(",")})"></i>`).join("");
-  $("rc-ramp-l").innerHTML = `<span>${num(ROOF_KWH_DOMAIN[0])} ili manje</span><span>${num(ROOF_KWH_DOMAIN[1])} ili više</span>`;
+  $("rc-ramp").innerHTML = ROOF_CLASSES.map((c) => `<i style="background:${c}"></i>`).join("");
+  // class limits of the buildings in view, written at the seams between the swatches
+  const legend = (br: number[]) => {
+    const lg = $("rc-lg");
+    lg.hidden = br.length < ROOF_CLASSES.length - 1;
+    $("rc-ramp-l").innerHTML = br.map((b, i) => `<span style="left:${((i + 1) / ROOF_CLASSES.length) * 100}%">${num(b)}</span>`).join("");
+    lg.setAttribute("aria-label", `Boja zgrade, pet razreda kWh godišnje po krovu: do ${num(br[0] ?? 0)}, pa do ${br.slice(1).map((b) => num(b)).join(", do ")}, i više od ${num(br[br.length - 1] ?? 0)}.`);
+  };
   $<HTMLInputElement>("tf").value = st.tariff;
   $("kz-price").innerHTML = `Cijena struje: predlažemo ${PRICE_HINT} € po kWh, prosječnu cijenu za domaćinstva u Crnoj Gori, sve uključeno, za mart 2026, prema <a href="${PRICE_SRC}" target="_blank" rel="noopener">GlobalPetrolPrices</a> (0,103 €). Važeći cjenovnik EPCG-a za domaćinstva nismo našli na internetu, a dio za distribuciju za 2026. objavio je <a href="${REGAGEN_2026}" target="_blank" rel="noopener">REGAGEN</a>. Najtačnije je da upišete cijenu sa svog računa, a iznos u eurima ostaje procjena.`;
 
@@ -123,9 +130,12 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
         ? `procjena, PVGIS nije odgovorio pa je ovo ${st.per.near.name}, oko ${num(st.per.near.km)} km vazdušne udaljenosti, za 30° prema jugu`
         : st.load ? "procjena, računam za novi nagib" : "procjena, PVGIS za ovu tačku";
       const hi = Math.max(...e.monthly, 1), lo = Math.min(...e.monthly);
-      $("mb").innerHTML = e.monthly.map((v) => `<i style="height:${Math.max(2, (v / hi) * 100)}%"></i>`).join("");
+            // twelve bars kept, only their scale changes, so a new power or tilt grows the bars instead of redrawing them
+      const mb = $("mb");
+      if (mb.children.length !== 12) mb.innerHTML = "<i></i>".repeat(12);
+      e.monthly.forEach((v, i) => ((mb.children[i] as HTMLElement).style.transform = `scaleY(${Math.max(0.03, v / hi)})`));
       $("best").textContent = `Najviše u ${MON[e.monthly.indexOf(hi)]}, oko ${num(hi)} kWh, najmanje u ${MON[e.monthly.indexOf(lo)]}, oko ${num(lo)} kWh.`;
-      const v = roofValueEur({ yearKwh: e.yearKwh, kwp, tariffEurPerKwh: parseTariff(st.tariff) });
+      const v = roofValueEur({ yearKwh: e.yearKwh, kwp, tariffEurPerKwh: parseTariff(clean(st.tariff)) });
       $("eur").innerHTML = v.reason === "net-billing"
         ? "Iznad 16 kW višak se obračunava po ugovoru, pa iznos u eurima ne računamo."
         : v.eur === null ? (st.tariff.trim() ? "Upišite cijenu veću od nule, na primjer 0,10." : "Bez cijene ne računamo iznos u eurima.")
@@ -390,6 +400,7 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
         if (m && m.slug !== map?.loaded) { st.op = m.name; st.slug = m.slug; inp("op").value = m.name; void ensureRoofs(m.slug); }
       },
       onBaseFail: () => note("Podloga karte se nije učitala. Zgrade i račun rade dalje."),
+      onClasses: legend,
     });
     new ResizeObserver(() => map?.resize()).observe($("rc-mapgl"));
     if (import.meta.env.DEV) (window as unknown as { __rc: unknown }).__rc = { map, st, pick: (b: RoofBuilding) => pick(b), setPanels: (n: number) => setPanels(n) };
@@ -397,6 +408,7 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
     console.warn("map off:", e);
     $("rc-mapgl").innerHTML = NO_GL_MAP;
     $("nx").hidden = true;
+    $("rc-lg").hidden = true;
   }
 
   // ---- data, then the first place ----
@@ -407,6 +419,13 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
   ]);
   boundaries = b;
   settlements = s;
+  // dev-only worst case (break-ui): ?data=worst puts the longest real-shaped names and a no-yield building in reach
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get("data") === "worst")
+    settlements = [
+      { name: "Gornji Kokoti i Donji Kokoti kod Golubovaca u opštini Zeta", municipality: "Podgorica", lon: 19.27322, lat: 42.45633, buildings: 99999 },
+      { name: "Đ", municipality: "Podgorica", lon: 19.28614, lat: 42.44427, buildings: 99998 },
+      ...s,
+    ];
   polys = b.features.map((f) => ({ slug: f.properties.slug, name: f.properties.name, p: polysFromGeoJSON({ features: [f] }) }))
     .sort((x, y) => x.name.localeCompare(y.name, "bs"));
   loadMask().then((m) => map?.setMask(m)).catch((e) => console.warn("settlement mask", e));
