@@ -102,6 +102,14 @@ export interface PvgisOptimal {
 
 let pvgisDownUntil = 0;
 let pvgisBase: string | null = null;
+/** PVGIS can take several seconds under load; 12 s cut real answers off on a busy laptop */
+const PVGIS_MS = 25000;
+
+/** Forget a failed PVGIS state so the next call really asks again (the "Pokušaj ponovo" button and the one automatic retry). */
+export function pvgisRetry(): void {
+  pvgisDownUntil = 0;
+  pvgisBase = null;
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function pvgis(path: string, query: string): Promise<Record<string, any>> {
@@ -111,7 +119,7 @@ async function pvgis(path: string, query: string): Promise<Record<string, any>> 
   for (const b of bases) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const j = (await getJson(`${b}/${path}?${query}&outputformat=json`)) as Record<string, any>;
+      const j = (await getJson(`${b}/${path}?${query}&outputformat=json`, PVGIS_MS)) as Record<string, any>;
       if (j && j.outputs) {
         pvgisBase = b;
         return j;
