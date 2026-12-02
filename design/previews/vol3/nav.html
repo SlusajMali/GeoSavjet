@@ -32,7 +32,7 @@ dt{font-weight:700}
 <body>
 <main>
   <h1>Novi raspored navigacije</h1>
-  <p class="lead">Traka na vrhu je živa: kliknite linkove i Demo, ili idite tastaturom. Prvo stoji poljoprivreda sa parcelom, pa solarni potencijal i ekološka svijest, a Poslovna lokacija i Monitoring kvaliteta vode su u meniju Demo.</p>
+  <p class="lead">Traka na vrhu je živa: kliknite linkove i Demo, ili idite tastaturom. Prvo stoji poljoprivreda sa parcelom, odmah iza njih Obavještenja sa brojem novih upozorenja, pa solarni potencijal i ekološka svijest, a Poslovna lokacija i Monitoring kvaliteta vode su u meniju Demo, svaka sa oznakom demo.</p>
 
   <h2>Računar</h2>
   <div class="states" id="desk"></div>
@@ -43,7 +43,7 @@ dt{font-weight:700}
 
   <h2>Tastatura</h2>
   <dl>
-    <dt>Tab</dt><dd>Ide kroz linkove redom, Demo je posljednji.</dd>
+    <dt>Tab</dt><dd>Ide kroz linkove redom, Demo je posljednji. Čitač ekrana uz Obavještenja kaže i broj novih.</dd>
     <dt>Enter, razmaknica</dt><dd>Otvara i zatvara meni Demo.</dd>
     <dt>Strelica dolje</dt><dd>Otvara meni i staje na Poslovnu lokaciju, dalje se ide strelicama.</dd>
     <dt>Escape</dt><dd>Zatvara meni i vraća na Demo.</dd>
@@ -60,9 +60,9 @@ if (!state) {
   nav.open(innerWidth > 900);
   const fr = (src, cap, cls = "") => `<figure class="${cls}"><iframe src="nav.html?${src}" title="${cap}" loading="lazy" tabindex="-1"></iframe><figcaption>${cap}</figcaption></figure>`;
   document.getElementById("desk").innerHTML = innerWidth > 900
-    ? fr("s=closed&a=solarni", "Zatvoreno, otvoren je Solarni potencijal.", "wide") + fr("s=focus&a=ekoloska", "Tastatura: meni je otvoren, izabrana je Poslovna lokacija.", "wide") + fr("s=open&a=voda", "Na stranici iz menija označen je Demo, a u meniju i sama stranica.", "wide")
+    ? fr("s=closed&a=obavjestenja", "Zatvoreno, otvorena su Obavještenja.", "wide") + fr("s=focus&a=ekoloska", "Tastatura: meni je otvoren, izabrana je Poslovna lokacija.", "wide") + fr("s=open&a=voda", "Na stranici iz menija označen je Demo, a u meniju i sama stranica.", "wide")
     : `<p class="sub">Stanja za računar vide se na širem ekranu.</p>`;
-  document.getElementById("phones").innerHTML = fr("s=closed&a=poljoprivreda", "Zatvoreno.") + fr("s=open&a=solarni", "Meni je otvoren.") + fr("s=closed&a=voda", "Otvoren je Monitoring kvaliteta vode.");
+  document.getElementById("phones").innerHTML = fr("s=closed&a=obavjestenja", "Otvorena su Obavještenja.") + fr("s=open&a=solarni", "Meni je otvoren.") + fr("s=closed&a=voda", "Otvoren je Monitoring kvaliteta vode.");
 }
 </script>
 </body>
