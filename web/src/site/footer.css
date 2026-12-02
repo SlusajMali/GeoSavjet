@@ -15,7 +15,7 @@
 .gs-foot .gf-mark{display:inline-block;font-family:"Unbounded",var(--font);font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.015em}
 .gs-foot .gf-brand p{margin-top:16px;max-width:34ch;font-size:16px;line-height:24px;text-wrap:pretty}
 
-.gs-foot .gf-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px}
+.gs-foot .gf-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px}
 .gs-foot .gf-h{position:relative;display:block;min-height:60px;padding-bottom:12px;font-size:16px;line-height:24px;font-weight:700;color:#5BB8EE;text-wrap:balance}
 .gs-foot .gf-col.on .gf-h::after{content:"";position:absolute;left:0;bottom:0;width:32px;height:3px;background:var(--melon)}
 .gs-foot .gf-col ul{padding:0;list-style:none;display:grid;gap:12px;margin-top:16px}
