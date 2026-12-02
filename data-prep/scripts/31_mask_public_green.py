@@ -2,7 +2,10 @@
 
 Reads the copy made before the first cut (BACKUP, made here when it does not exist, never overwritten) and writes
 into web/public/data/suitability in place; nothing is deleted, so a second run gives the same files.
-Each municipality also gets <slug>/public.bin.gz (uint8, same grid as the scores: 1 = public green).
+Since task 11 (2026-12-02) the cut also takes buildings and built-up land use (public_green.built_mask); the mask
+is the union of both, applied to the same first backup, so the result is the same as cutting one after the other.
+Each municipality also gets <slug>/public.bin.gz and <slug>/built.bin.gz (uint8, same grid as the scores:
+1 = public green, 1 = building or built-up land; a cell can be both).
 After it: node web/scripts/best-areas.ts rewrites best.json.
   31_mask_public_green.py            cut
   31_mask_public_green.py --verify   only compare the shipped files with BACKUP
@@ -27,6 +30,8 @@ from geosavjet.zones import GOOD_THRESHOLD, TO_UTM, WEAK_THRESHOLD, nearest_zone
 
 OUT = ROOT / "web" / "public" / "data" / "suitability"
 BACKUP = layers.DATA_DIR / "derived" / "suitability-before-public-green-2026-12-02"
+# the shipped state after the public green cut, before buildings were cut (task 11)
+BEFORE_BUILT = layers.DATA_DIR / "derived" / "suitability-before-buildings-2026-12-02"
 
 
 def read_json(path: Path) -> dict:
@@ -37,12 +42,14 @@ def ha(cells: int, cell_m: int = 20) -> float:
     return round(int(cells) * cell_m * cell_m / 10000, 2)
 
 
-def country_mask() -> np.ndarray:
+def country_masks() -> tuple[np.ndarray, np.ndarray]:
+    """(public green, built-up) on the whole 20 m grid."""
     with rasterio.open(layers.RASTER_DIR / "terrain_20m.tif") as src:
         shape, transform = (src.height, src.width), src.transform
-    classes = pg.classify(pg.read_osm())
+    df = pg.read_osm()
+    classes = pg.classify(df)
     print({k: len(v) for k, v in classes.items()}, flush=True)
-    return pg.build_mask(classes, shape, transform)
+    return pg.build_mask(classes, shape, transform), pg.built_mask(df, shape, transform)
 
 
 def municipality_mask(mask: np.ndarray, slug: str) -> tuple[np.ndarray, Affine]:
@@ -59,8 +66,11 @@ def cut_overview(mask: np.ndarray, crops: list[str]) -> None:
         outputs.write_bin(OUT / "overview" / f"{crop}.bin.gz", pg.as_scores(pg.cut(q, coarse)))
 
 
+def write_flag(path: Path, flag: np.ndarray) -> None:
+    path.write_bytes(gzip.compress(flag.astype("uint8").tobytes(), compresslevel=9, mtime=0))
+
+
 def cut_municipality(slug: str, mask: np.ndarray, transform: Affine, cfg: dict) -> None:
-    (OUT / slug / "public.bin.gz").write_bytes(gzip.compress(mask.astype("uint8").tobytes(), compresslevel=9, mtime=0))
     crops = read_json(BACKUP / slug / "all.json")["crops"]
     scores = []
     for crop in crops:
@@ -100,7 +110,8 @@ def write_nearest(crops: list[str], cfg: dict) -> None:
         outputs.update_nearest(OUT, crop, nearest_zone_from_border(points, borders))
 
 
-def verify(mask: np.ndarray, crops: list[str], slugs: list[str], cfg: dict) -> int:
+def verify(mask: np.ndarray, crops: list[str], slugs: list[str], cfg: dict,
+           green: np.ndarray, built: np.ndarray) -> int:
     """Prints hectares and zones before and after per crop; returns the number of broken rules."""
     bad = 0
 
@@ -157,8 +168,17 @@ def verify(mask: np.ndarray, crops: list[str], slugs: list[str], cfg: dict) -> i
         rule(np.array_equal(allcrops.read_all(OUT, slug), np.stack([grids[slug][crops.index(c)] for c in order], axis=-1)),
              f"{slug}: all.bin.gz differs from the crop grids")
         m, _ = local[slug]
-        rule(np.array_equal(outputs.read_bin(OUT / slug / "public.bin.gz", m.shape[1], m.shape[0]).astype(bool), m),
-             f"{slug}: public.bin.gz")
+        for name, flag in (("public", green), ("built", built)):
+            f, _ = municipality_mask(flag, slug)
+            got = outputs.read_bin(OUT / slug / f"{name}.bin.gz", m.shape[1], m.shape[0]).astype(bool)
+            rule(np.array_equal(got, f), f"{slug}: {name}.bin.gz")
+        if BEFORE_BUILT.exists():  # the built-up cut changed nothing outside the buildings and built-up land
+            b, _ = municipality_mask(built, slug)
+            h, w = m.shape
+            for crop in crops:
+                p = outputs.read_bin(BEFORE_BUILT / crop / f"{slug}.bin.gz", w, h)
+                q = outputs.read_bin(OUT / crop / f"{slug}.bin.gz", w, h)
+                rule(np.array_equal(p[~b], q[~b]), f"{crop}/{slug}: a cell outside the built-up mask changed since the green cut")
         rule((OUT / slug / "canyon.bin.gz").read_bytes() == (BACKUP / slug / "canyon.bin.gz").read_bytes(), f"{slug}: canyon")
     print("rules broken:", bad)
     return bad
@@ -170,16 +190,22 @@ def main() -> None:
     args = ap.parse_args()
     cfg = load_config()
     crops, slugs = visible_crops(cfg), sorted(layers.municipality_slugs())
-    mask = country_mask()
+    green, built = country_masks()
+    mask = green | built
     if not args.verify:
         if not BACKUP.exists():
             shutil.copytree(OUT, BACKUP)
             print("backup", BACKUP, flush=True)
+        if not BEFORE_BUILT.exists():
+            shutil.copytree(OUT, BEFORE_BUILT)
+            print("backup", BEFORE_BUILT, flush=True)
         cut_overview(mask, crops)
         for slug in slugs:
+            write_flag(OUT / slug / "public.bin.gz", municipality_mask(green, slug)[0])
+            write_flag(OUT / slug / "built.bin.gz", municipality_mask(built, slug)[0])
             cut_municipality(slug, *municipality_mask(mask, slug), cfg)
         write_nearest(crops, cfg)
-    sys.exit(1 if verify(mask, crops, slugs, cfg) else 0)
+    sys.exit(1 if verify(mask, crops, slugs, cfg, green, built) else 0)
 
 
 if __name__ == "__main__":

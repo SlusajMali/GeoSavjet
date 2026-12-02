@@ -53,8 +53,23 @@ interface RawRoofFile {
 
 export const LEVEL_M = 3;
 export const DEFAULT_H = 6;
-/** Colour domain of the whole-roof yearly kWh (about the 10th and 90th percentile in Podgorica). */
-export const ROOF_KWH_DOMAIN: [number, number] = [4000, 24000];
+/**
+ * Five classes of whole-roof kWh, one hue (blue) from dark to light, checked with the dataviz validator on the map ground #05090D:
+ * monotone lightness, visible steps, darkest class 2.8:1 against the ground, hue spread 9 degrees. Melon stays for the chosen building.
+ */
+export const ROOF_CLASSES = ["#2A5A8C", "#3474AE", "#4E93CF", "#7FB5E4", "#BFDDF5"] as const;
+
+/** Quantile class limits (k - 1 of them) of the values, rounded to hundreds and strictly rising; [] when there are too few values. */
+export function quantileBreaks(values: number[], k = ROOF_CLASSES.length): number[] {
+  const v = values.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  if (v.length < k) return [];
+  const out: number[] = [];
+  for (let i = 1; i < k; i++) {
+    const q = Math.round(v[Math.min(v.length - 1, Math.floor((i * v.length) / k))] / 100) * 100;
+    if (!out.length || q > out[out.length - 1]) out.push(q);
+  }
+  return out;
+}
 
 /** Height rule from the brief: tagged height, else levels times 3 m, else 6 m. */
 export function buildingHeight(height: number | null, levels: number | null): number {

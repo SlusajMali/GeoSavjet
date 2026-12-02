@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { labelZones, lonLatToCell, NODATA, scoreAt } from "../analysis/grid";
 import { gunzip } from "./decode";
-import { loadIndex, loadMunicipality, loadPublicGreen, type Source } from "./suitability";
+import { loadIndex, loadBuilt, loadMunicipality, loadPublicGreen, type Source } from "./suitability";
 
 const root = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
 const disk: Source = {
@@ -99,5 +99,19 @@ describe("real build output", () => {
     const c = lonLatToCell(r, 19.25911, 42.44213)!;
     expect(green[c.row * r.width + c.col]).toBe(1);
     expect(scoreAt(r, r.scores, 19.25911, 42.44213)).toBeNull(); // the click opens the "no score" card with the public green line
+  });
+
+  it("has no score and no zone on buildings and built-up land, and the mask is on the score grid", async () => {
+    const r = await loadMunicipality(disk, "jabuka", "mojkovac");
+    const built = await loadBuilt(disk, "mojkovac");
+    expect(built.length).toBe(r.width * r.height);
+    const { labels } = labelZones(r, r.scores, 60, r.zone_block_cells ?? 0);
+    let cells = 0;
+    for (let i = 0; i < built.length; i++) {
+      if (built[i] !== 1) continue;
+      cells++;
+      if (r.scores[i] !== NODATA || labels[i] !== 0) throw new Error(`cell ${i} is built-up with a score`);
+    }
+    expect(cells).toBeGreaterThan(100);
   });
 });

@@ -5,8 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "../../map/worker";
 import { MAP_TEXT } from "../../map/basemap";
 import { BASE_GLYPHS } from "./basemap";
-import { RAMP } from "./ramp";
-import { ROOF_KWH_DOMAIN, buildingsGeoJSON, dimOutside, joinFootprints, type OfmPiece, type RoofBuilding, type RoofFile } from "./roofdata";
+import { ROOF_CLASSES, buildingsGeoJSON, quantileBreaks, dimOutside, joinFootprints, type OfmPiece, type RoofBuilding, type RoofFile } from "./roofdata";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 
 const OFM = "https://tiles.openfreemap.org/planet";
@@ -22,6 +21,8 @@ export interface RoofMapHandlers {
   /** the view moved; the centre decides which municipality file to load */
   onMove(lon: number, lat: number, zoom: number): void;
   onBaseFail(): void;
+  /** the class limits now used for the building colours (kWh per year) */
+  onClasses(breaks: number[]): void;
 }
 
 const empty = (): FeatureCollection => ({ type: "FeatureCollection", features: [] });
@@ -29,11 +30,11 @@ const empty = (): FeatureCollection => ({ type: "FeatureCollection", features: [
 const ofm = (id: string, layer: string, type: LayerSpecification["type"], extra: Record<string, unknown>): LayerSpecification =>
   ({ id: `of-${id}`, type, source: "ofm", "source-layer": layer, ...extra }) as LayerSpecification;
 
-function rampColour(): unknown {
-  const [lo, hi] = ROOF_KWH_DOMAIN;
-  const stops: unknown[] = ["interpolate", ["linear"], ["get", "kwh"]];
-  RAMP.forEach((c, i) => stops.push(lo + ((hi - lo) * i) / (RAMP.length - 1), `rgb(${c.join(",")})`));
-  return ["case", ["boolean", ["feature-state", "sel"], false], MELON, ["<", ["get", "kwh"], 0], "#3B4A57", stops];
+/** Step colours by the quantile limits of the buildings in view; melon for the chosen one, slate where we have no yield. */
+function classColour(breaks: number[]): unknown {
+  const step: unknown[] = ["step", ["get", "kwh"], ROOF_CLASSES[0]];
+  breaks.forEach((b, i) => step.push(b, ROOF_CLASSES[Math.min(ROOF_CLASSES.length - 1, i + 1)]));
+  return ["case", ["boolean", ["feature-state", "sel"], false], MELON, ["<", ["get", "kwh"], 0], "#3B4A57", breaks.length ? step : ROOF_CLASSES[2]];
 }
 
 export class RoofMap {
@@ -95,7 +96,7 @@ export class RoofMap {
         source: "roofs",
         minzoom: 12,
         paint: {
-          "fill-extrusion-color": rampColour() as never,
+          "fill-extrusion-color": classColour([]) as never,
           "fill-extrusion-height": ["get", "h"],
           "fill-extrusion-opacity": 0.94,
           "fill-extrusion-vertical-gradient": true,
@@ -136,6 +137,20 @@ export class RoofMap {
     });
     m.on("moveend", () => { const c = m.getCenter(); this.h.onMove(c.lng, c.lat, m.getZoom()); this.joinLater(); });
     m.on("sourcedata", (e) => { if (e.sourceId === "ofm" && e.isSourceLoaded) this.joinLater(); });
+  }
+
+  private lastBreaks = "";
+  /** Quantile classes of the buildings in view, so the colours always split what is on screen. */
+  private classify(): void {
+    const view = this.map.getBounds();
+    const kwh: number[] = [];
+    for (const b of this.drawn.values()) if (b.kwh !== null && view.contains([b.lon, b.lat])) kwh.push(b.kwh);
+    const br = quantileBreaks(kwh);
+    const key = br.join(",");
+    if (key === this.lastBreaks) return;
+    this.lastBreaks = key;
+    this.map.setPaintProperty("roof-ext", "fill-extrusion-color", classColour(br) as never);
+    this.h.onClasses(br);
   }
 
   private hover(id: string | null): void {
@@ -191,6 +206,7 @@ export class RoofMap {
       this.drawn = new Map(this.file.buildings.map((b) => [b.id, b]));
     } else return;
     (m.getSource("roofs") as GeoJSONSource).setData(fc);
+    this.classify();
     if (this.sel && this.drawn.has(this.sel)) m.setFeatureState({ source: "roofs", id: this.sel }, { sel: true });
   }
 
@@ -218,6 +234,7 @@ export class RoofMap {
     const el = document.createElement("span");
     el.className = "rc-nm";
     el.textContent = text;
+    el.title = text;
     this.label = new Marker({ element: el, anchor: "bottom", offset: [0, -14] }).setLngLat([lon, lat]).addTo(this.map);
   }
 

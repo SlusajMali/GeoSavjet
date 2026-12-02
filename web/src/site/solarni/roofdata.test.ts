@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildingHeight, dimOutside, findSettlements, footprintRing, joinFootprints, parseRoofFile, roofAspect, type RoofBuilding, type Settlement } from "./roofdata";
+import { buildingHeight, dimOutside, findSettlements, footprintRing, joinFootprints, parseRoofFile, quantileBreaks, roofAspect, type RoofBuilding, type Settlement } from "./roofdata";
 
 const ringArea = (r: number[][], lat: number) => {
   const kx = 111_320 * Math.cos((lat * Math.PI) / 180), ky = 111_320;
@@ -79,5 +79,13 @@ describe("roof data", () => {
     expect(one.kwh).toBe(Math.round(one.m2 * 110));
     expect(j.buildings.get("o8")).toMatchObject({ kind: "other", kwh: null, h: 4 });
     expect(j.fc.features).toHaveLength(4); // the duplicate piece from a neighbouring tile is dropped
+  });
+
+  it("quantile breaks: four rising limits for five classes, none for too few values", () => {
+    const v = Array.from({ length: 100 }, (_, i) => (i + 1) * 1000);
+    expect(quantileBreaks(v)).toEqual([21000, 41000, 61000, 81000]);
+    expect(quantileBreaks([5, 5, 5, 5, 5, 5])).toEqual([0]);
+    expect(quantileBreaks([1, 2])).toEqual([]);
+    expect(quantileBreaks([NaN, 1, 2, 3, 4])).toEqual([]);
   });
 });
