@@ -1,5 +1,5 @@
 // Bosnian lines for "Moja parcela": frost and heat alerts (Open-Meteo forecast) and the NDVI history (Sentinel-2).
-import { FROST_C, HEAT_C, type WeatherAlert } from "../analysis/frost";
+import { FROST_C, HEAT_C, winterHardened, type WeatherAlert } from "../analysis/frost";
 import type { YearSplit } from "../analysis/ndvi";
 import { cropAfterZa } from "./templates";
 
@@ -19,13 +19,15 @@ export function alertLine(a: WeatherAlert, cropId: string): string {
   }
   const nights = a.dates.map((d) => night(dow(d)));
   const head = `Mraz moguć ${nights.length === 1 ? "u noći" : "u noćima"} ${list(nights)}, ${num(a.extremeC)} °C (vazduh na 2 m).`;
+  if (a.dates.some((d) => winterHardened(cropId, d))) return `${head} Za ${cropAfterZa(cropId)} je to jači mraz od onog koji podnosi i zimi, pa grane i lišće mogu stradati.`;
   return a.sensitive
     ? `${head} To je osjetljiv period za ${cropAfterZa(cropId)} (pupoljci, cvijet ili mladi plod).`
     : `${head} Za ${cropAfterZa(cropId)} ovo nije osjetljiv period, pa je šteta malo vjerovatna.`;
 }
 
-export function calmLine(): string {
-  return `Narednih 7 dana bez mraza od ${num(FROST_C)} °C i niže i bez vrućine od ${HEAT_C} °C i više.`;
+/** frostC: the crop's frost limit for the week (lower for olive in winter). */
+export function calmLine(frostC = FROST_C): string {
+  return `Narednih 7 dana bez mraza od ${num(frostC)} °C i niže i bez vrućine od ${HEAT_C} °C i više.`;
 }
 
 export const ALERT_NOTE = "Prognoza važi za šire područje (ćelija modela od 1 do 11 km), ne za samu parcelu. Uvale i doline mogu biti hladnije. Pragovi su privremeni, čekaju potvrdu agronoma.";

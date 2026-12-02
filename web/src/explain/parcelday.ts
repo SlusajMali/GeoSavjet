@@ -1,12 +1,13 @@
 // Bosnian Danas / week text for Moja parcela, template text (šablonski tekst, procjena). Risk and water only, never products or doses.
 import { dli } from "../analysis/agroforecast";
 import { FROST_NIGHT_SHARE } from "../analysis/agro-params";
-import { HEAT_C } from "../analysis/frost";
-import type { ParcelDay } from "../analysis/parcelday";
+import { FROST_C, HEAT_C, WINTER_FROST, winterHardened } from "../analysis/frost";
+import { workDay, type ParcelDay } from "../analysis/parcelday";
 import type { FrostNight } from "../analysis/agroforecast";
 import type { ParcelWarning, WarningKind } from "../analysis/warnings";
 import type { AgroDay } from "../map/api";
 import { ensembleNote, et0Line, frostPct, frostNightLine, gddLine, lightLine, soilLine } from "./agroforecast";
+import { cropAfterZa } from "./templates";
 import { ADVISOR_NOTE, DISABLED_LINE, IRRIGATION_LIMITS, NO_RULES, irrigationLine, plural, warningLine } from "./warnings";
 
 export type Tone = "melon" | "blue" | "plain";
@@ -81,6 +82,14 @@ const ensembleNight = (d: ParcelDay) =>
 const nightLevel = (n: FrostNight) => (n.share >= FROST_NIGHT_SHARE.visoko ? "VISOKO" : n.share >= FROST_NIGHT_SHARE.umjereno ? "UMJERENO" : "NISKO");
 const nightTone = (n: FrostNight): Tone => (nightLevel(n) === "NISKO" ? "plain" : "melon");
 
+/** Frost the crop's hardened winter tolerates: at or below FROST_C but above its winter limit, so no warning fired. */
+function toleratedFrost(d: ParcelDay): string | null {
+  const cold = d.days7.filter((x) => x.minC <= FROST_C && winterHardened(d.cropId, x.date));
+  if (!cold.length) return null;
+  const min = Math.min(...cold.map((x) => x.minC));
+  return `Mraz do ${n0(min)} °C (vazduh na 2 m). Za ${cropAfterZa(d.cropId)} je to podnošljivo, zimi strada tek od ${n0(WINTER_FROST[d.cropId].limitC)} °C.`;
+}
+
 export function todayItems(d: ParcelDay): DayItem[] {
   const items: DayItem[] = [];
   const alert = live(d).find(isAlert);
@@ -93,10 +102,13 @@ export function todayItems(d: ParcelDay): DayItem[] {
     if (alert !== top) items.push(warningItem(alert, d));
   } else {
     const night = ensembleNight(d);
+    const tolerated = toleratedFrost(d);
     items.push(
       night
         ? { kind: "frostheat", tag: nightLevel(night), tone: nightTone(night), title: "Mraz", body: `${cap(frostNightLine(night) as string)}.` }
-        : { kind: "frostheat", tag: "NEMA", tone: "plain", title: "Bez mraza i vrućine", body: `Ni mraza ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
+        : tolerated
+          ? { kind: "frostheat", tag: "NISKO", tone: "plain", title: "Mraz", body: tolerated }
+          : { kind: "frostheat", tag: "NEMA", tone: "plain", title: "Bez mraza i vrućine", body: `Ni mraza ni dana iznad ${HEAT_C} °C u narednih 7 dana.` },
     );
   }
   return items.slice(0, 3);
@@ -113,14 +125,16 @@ const clauseOf = (w: ParcelWarning, today: string): string => {
 
 export function dayVerdict(d: ParcelDay): string {
   const t = d.days7[0];
-  const rain = rainOf(t);
-  const weather = !t
-    ? ""
-    : t.maxC >= HEAT_C
-      ? `Vruć dan, do ${n0(t.maxC)} °C.`
-      : rain >= RAIN_DAY_MM
-        ? `Kišovit dan, oko ${n0(rain)} mm kiše, do ${n0(t.maxC)} °C.`
-        : `Suh dan, od ${n0(t.minC)} do ${n0(t.maxC)} °C, dobar za radove na parceli.`;
+  const span = t ? `od ${n0(t.minC)} do ${n0(t.maxC)} °C` : "";
+  const weather = {
+    unknown: "",
+    hot: `Vruć dan, do ${n0(t?.maxC ?? 0)} °C.`,
+    frost: `Dan sa mrazom, ${span}, radove na parceli ostavite za topliji dan.`,
+    cold: `Hladan dan, ${span}, radove na parceli ostavite za topliji dan.`,
+    rain: `Kišovit dan, oko ${n0(rainOf(t))} mm kiše, do ${n0(t?.maxC ?? 0)} °C.`,
+    soft: `Suh i topao dan poslije jučerašnje kiše, ${span}, zemlja je meka i dobra za obradu.`,
+    good: `Suh dan, ${span}, dobar za radove na parceli.`,
+  }[workDay(t, d.yesterday)];
   const w = live(d).find(isEvent);
   const s = d.irrigation;
   const water = s.kind === "now" ? "zaliti treba danas" : s.kind === "soon" ? `zaliti treba ${waterWhen(s.inDays, d.today)}` : "";
@@ -187,7 +201,12 @@ export function weekLines(d: ParcelDay): WeekLine[] {
   else if (s.kind === "none") out.push({ tag: "NIJE POTREBNO", tone: "plain", text: "Navodnjavanje nije potrebno u narednih 7 dana." });
   if (!live(d).some(isAlert)) {
     const night = ensembleNight(d);
-    out.push(night ? { tag: nightLevel(night), tone: nightTone(night), text: `${cap(frostNightLine(night) as string)}.` } : { tag: "NEMA", tone: "plain", text: `Mraz (vazduh na 2 m) i vrućina iznad ${HEAT_C} °C.` });
+    const tolerated = toleratedFrost(d);
+    out.push(
+      night ? { tag: nightLevel(night), tone: nightTone(night), text: `${cap(frostNightLine(night) as string)}.` }
+      : tolerated ? { tag: "NISKO", tone: "plain", text: tolerated }
+      : { tag: "NEMA", tone: "plain", text: `Mraz (vazduh na 2 m) i vrućina iznad ${HEAT_C} °C.` },
+    );
   }
   return out;
 }

@@ -9,9 +9,10 @@ export const STORM_GUST_KMH = 75;
 export const HORIZON_DAYS = 3; // today and the two days after it
 export const CHUNK = 50; // points per request
 
-/** Crops without their own months are warned in the months of the crops that have them; the evergreen mandarin all year. Privremeno. */
+/** Crops without their own months are warned in the months of the crops that have them; the evergreen mandarin and olive all year
+ * (olive in winter only below its hardened limit, see WINTER_FROST in analysis/frost). Privremeno. */
 const DEFAULT_FROST_MONTHS = [...new Set(Object.values(FROST_SENSITIVE_MONTHS).flat())];
-const ALL_YEAR = new Set(["mandarina"]);
+const ALL_YEAR = new Set(["mandarina", "maslina"]);
 export const frostMonth = (cropId: string, date: string) =>
   ALL_YEAR.has(cropId) || (FROST_SENSITIVE_MONTHS[cropId] ?? DEFAULT_FROST_MONTHS).includes(Number(date.slice(5, 7)));
 

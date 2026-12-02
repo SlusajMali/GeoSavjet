@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AgroDay, AgroForecast, EnsembleTmin, Hour, SeasonDay } from "../map/api";
 import type { ParcelFeed } from "../map/parcel-feed";
-import { parcelDay } from "./parcelday";
+import { parcelDay, workDay } from "./parcelday";
 
 const add = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
@@ -42,5 +42,24 @@ describe("parcelDay", () => {
     const base = parcelDay(feed(), "vinova_loza", [])!;
     const wet = parcelDay(feed(), "vinova_loza", [{ date: "2026-05-18", mm: 100 }])!;
     expect(wet.irrigation).not.toEqual(base.irrigation);
+  });
+});
+
+describe("workDay", () => {
+  const day = (minC: number, maxC: number, rainMm = 0): AgroDay => ({ date: "2026-12-02", minC, maxC, rainMm, et0Mm: 1, sunshineS: 0, radiationMJ: 5, past: false });
+  it("-9 °C is no work day, nor a day below 5 °C or above 32 °C", () => {
+    expect(workDay(day(-9, 3))).toBe("frost");
+    expect(workDay(day(-0.5, 12))).toBe("frost");
+    expect(workDay(day(1, 4.9))).toBe("cold");
+    expect(workDay(day(20, 32.5))).toBe("hot");
+    expect(workDay(day(0, 5))).toBe("good");
+  });
+  it("a dry warm day after rain yesterday is the soft-soil day; after a downpour or on a cool day it is not", () => {
+    expect(workDay(day(8, 18), day(9, 15, 8))).toBe("soft");
+    expect(workDay(day(8, 18), day(9, 15, 1))).toBe("good");
+    expect(workDay(day(8, 18), day(9, 15, 30))).toBe("good");
+    expect(workDay(day(3, 8), day(4, 9, 8))).toBe("good");
+    expect(workDay(day(8, 18, 3), day(9, 15, 8))).toBe("rain");
+    expect(workDay(undefined)).toBe("unknown");
   });
 });
