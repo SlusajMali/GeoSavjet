@@ -112,5 +112,25 @@
       "line"
     ],
     "min_voltage_v": 35000
+  },
+  "roofs": {
+    "_note": "Roof calculator data (32_build_roofs.py). usable_roof_share and kwp_per_m2 are labelled assumptions (privremeno, ceka potvrdu strucnjaka): OSM holds building footprints only, roof pitch, shape and obstacles are unknown.",
+    "usable_roof_share": 0.4,
+    "kwp_per_m2": 0.2,
+    "min_footprint_m2": 25,
+    "drop_building": [
+      "ruins",
+      "construction",
+      "greenhouse",
+      "shed",
+      "roof",
+      "church",
+      "mosque"
+    ],
+    "settlement_buffer_m": 40,
+    "settlement_close_m": 40,
+    "min_group_buildings": 8,
+    "place_max_dist_m": 1500,
+    "simplify_m": 12
   }
 }

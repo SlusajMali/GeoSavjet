@@ -1,0 +1,19 @@
+{
+  "source": "OpenStreetMap contributors, Geofabrik extract montenegro-latest.osm.pbf (ODbL). Yield: yield_100m.bin.gz (PVGIS-calibrated model). Water and forest: ESA WorldCover 10 m (CC BY 4.0).",
+  "buildings": 223066,
+  "tags_present": {
+    "height": 3249,
+    "levels": 6716,
+    "kind_house": 11452,
+    "kind_apartments": 1893,
+    "kind_other_untagged_or_other": 209721
+  },
+  "cannot_see": "These are OSM footprints, not roofs. Roof pitch, shape, material, shading from trees and neighbours, obstacles (chimneys, dormers) and missing buildings are unknown. Height or storeys are tagged on a small share only. Most buildings are tagged only as 'yes', so their kind is 'other', not a guess.",
+  "assumptions": {
+    "usable_roof_share": 0.4,
+    "kwp_per_m2": 0.2,
+    "note": "privremeno, ceka potvrdu strucnjaka (data-prep/config/solar.json, block roofs)"
+  },
+  "privacy": "No owner names, no house numbers, no addresses are stored.",
+  "built": "2026-12-02"
+}
