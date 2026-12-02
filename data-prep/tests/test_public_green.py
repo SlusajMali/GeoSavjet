@@ -137,3 +137,15 @@ def test_centre_on_the_mask_moves_to_a_cell_of_the_zone():
     assert m[pg.cell_of(zones[0]["centroid_lonlat"], T)]
     assert pg.move_centres(zones, m, new, T, 20) == 1
     assert new[pg.cell_of(zones[0]["centroid_lonlat"], T)] == 80
+
+
+def test_built_mask_takes_every_building_and_built_land_but_not_residential_land():
+    df = frame([
+        {"building": "house", "geometry": cells(0, 0, 1, 1)},
+        {"building": "yes", "geometry": cells(0, 1, 1, 2)},
+        {"landuse": "industrial", "geometry": cells(0, 2, 1, 3)},
+        {"landuse": "residential", "geometry": cells(1, 0, 3, 3)},
+        {"leisure": "garden", "geometry": cells(0, 3, 1, 4)},
+    ])
+    m = pg.built_mask(df, (3, 4), T)
+    assert m[0, :3].all() and not m[0, 3] and not m[1:].any()
