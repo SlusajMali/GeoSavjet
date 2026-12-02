@@ -4,7 +4,7 @@ Status: design Task 5, written 2026-10-30, fix round 1 applied the same day (rev
 `.superpowers/sdd/2026-10-29-design-phase/task-5-review.md`, controller rulings C1, I1 to I7, cuts, minors).
 Not yet approved by Vasilije (Gate 2 covers the look; section 12 lists the motion choices only he can make).
 Sources: `design/brief.md` (Gate 1 and Gate 1b), `CLAUDE.md` section 1, `PRODUCT.md`,
-`design/critique-screens.md`, the Figma screens in `design/figma.md`, and the Earth test in
+`design/archive/critique-screens.md`, the Figma screens in `design/figma.md`, and the Earth test in
 `design/spikes/earth-scroll/`. Its tested values are reused unless listed in "Changes from the spike" below.
 
 Figma: no motion was set in Figma (plan Task 5 step 2); the Figma MCP budget is reserved by the
@@ -722,7 +722,7 @@ The travelling background object is no longer the Earth. It is a sequence of Mon
 cities) that cross-fade with scroll, each with a slow push-in (scale 1.00 to 1.06, transform only), with the data
 layers (njive, voda, šuma) appearing on top at the right moments. Everything else in section 14 stands (free scroll,
 seamless 30% overlap between slides, lighter on phones, reduced motion = instant swap). Other sections (Poslovna
-lokacija, Solarni potencijal, Monitoring vode) get their own motion, defined with their previews; see brief-v5.md.
+lokacija, Solarni potencijal, Monitoring vode) get their own motion, defined with their previews; see design/archive/brief-v5.md.
 
 ## 15. Welcome planet and Ekološka Marcus-style details (Vasilije, 2026-11-01)
 
