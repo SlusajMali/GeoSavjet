@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Upozorenja za vaše sačuvane parcele: mraz, jaka kiša, vrućina i olujni vjetar, na stranici, na e-mail ili u aplikaciji na telefonu.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#02070A">
+<title>GeoSavjet</title>
+<meta property="og:title" content="Obavještenja, GeoSavjet"><meta property="og:type" content="website"><meta property="og:description" content="Upozorenja za vaše sačuvane parcele: mraz, jaka kiša, vrućina i olujni vjetar, na stranici, na e-mail ili u aplikaciji na telefonu.">
+<meta property="og:image" content="https://geosavjet.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Planeta Zemlja iz orbite i naslov: A đe raste najbolje?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
+</head>
+<body class="ob-page">
+<!-- Obavještenja (approved mockup v2, design/previews/vol3/mail.html): the latest alerts of the saved parcels, the e-mail form and the app install steps. Parts are separated by space, not panels. -->
+<main class="page ob" id="page">
+  <canvas class="ob-sky" id="ob-sky" aria-hidden="true"></canvas>
+  <div class="mp-head">
+    <div><h1>Obavještenja</h1><p class="mp-line" id="ob-line">Za parcele sačuvane u ovom pregledaču.</p></div>
+    <p><a class="mp-link" href="/poljoprivreda.html#moja-parcela">Moje parcele</a></p>
+  </div>
+  <nav class="ob-nav" aria-label="Djelovi stranice"><a href="#najnovije" aria-current="true">Najnovije</a><a href="#email">E-mail</a><a href="#aplikacija">Aplikacija</a></nav>
+
+  <section class="part" id="najnovije" aria-labelledby="in-h">
+    <div class="in-top"><h2 class="ob-h" id="in-h">Najnovije</h2><span class="fine" id="in-when"></span></div>
+    <div class="flt" role="group" aria-label="Prikaži" id="flt" hidden><button type="button" data-f="all" aria-pressed="true">Sve</button><button type="button" data-f="dg" aria-pressed="false">Opasnosti</button><button type="button" data-f="ok" aria-pressed="false">Mirno</button></div>
+    <ol class="inbox" id="inbox" aria-live="polite"><li class="empty">Učitavam upozorenja za vaše parcele.</li></ol>
+    <p class="more"><button type="button" class="txt" id="older" hidden>Prikaži sve</button></p>
+    <div class="ob-kz" id="ob-kz"></div>
+  </section>
+
+  <section class="part split" id="email" aria-labelledby="em-h">
+    <div class="intro">
+      <h2 class="ob-h" id="em-h">Na e-mail</h2>
+      <p class="lede">Izvještaj svaka tri dana, opasnosti čim se pojave.</p>
+      <p>Za one koji ne žele aplikaciju na telefonu. Prijava važi za jednu parcelu, a za svaku sljedeću prijavite se još jednom.</p>
+      <dl class="kinds"><div><dt>Izvještaj</dt><dd>Kiša, isparavanje, mraz, vrućina, stanje biljke i šta uraditi do sljedećeg izvještaja.</dd></div><div><dt>Opasnost</dt><dd>Mraz, jaka kiša, vrućina i olujni vjetar, jedan mail po opasnosti i danu.</dd></div></dl>
+    </div>
+    <div id="box"></div>
+  </section>
+
+  <section class="part split" id="aplikacija" aria-labelledby="ap-h">
+    <div class="intro">
+      <h2 class="ob-h" id="ap-h">Instaliraj aplikaciju</h2>
+      <p class="lede">Ista upozorenja na telefonu, bez e-maila.</p>
+      <p>GeoSavjet se doda na početni ekran kao aplikacija i otvara se kao zasebna aplikacija. Parcele ostaju sačuvane u telefonu, a upozorenja se računaju kad je otvorite.</p>
+      <p class="acts" id="inst-row" hidden><button type="button" class="btn" id="inst">Instaliraj aplikaciju</button></p>
+      <p class="fine" id="inst-m">Na Androidu i iPhoneu pratite korake.</p>
+    </div>
+    <div class="os2">
+      <div class="os">
+        <h3>Android</h3><p class="fine">u Chromeu</p>
+        <ol>
+          <li>Otvorite ovu stranicu u Chromeu.</li>
+          <li>Dodirnite <span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="dots" cx="8" cy="3" r="1.6"/><circle class="dots" cx="8" cy="8" r="1.6"/><circle class="dots" cx="8" cy="13" r="1.6"/></svg>tri tačke</span> gore desno.</li>
+          <li>Izaberite <span class="key">Dodaj na početni ekran</span>, pa <span class="key">Instaliraj</span>.</li>
+        </ol>
+      </div>
+      <div class="os">
+        <h3>iPhone</h3><p class="fine">u Safariju</p>
+        <ol>
+          <li>Otvorite ovu stranicu u Safariju.</li>
+          <li>Dodirnite <span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M4 7H3v7.5h10V7h-1"/></svg>Dijeli</span> na dnu ekrana.</li>
+          <li>Izaberite <span class="key">Dodaj na početni ekran</span>, pa <span class="key">Dodaj</span>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <dialog class="pop" id="pop" aria-labelledby="pop-h"><div class="pop-in"><div class="stage" id="stage"></div><div id="pop-b"></div></div></dialog>
+</main>
+<footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/racun.html">Način računanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
+<script type="module" src="/src/pages/obavjestenja.ts"></script>
+</body>
+</html>

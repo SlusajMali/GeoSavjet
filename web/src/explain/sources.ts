@@ -5,8 +5,9 @@ import { ALERT_NOTE } from "./parcel";
 import { CANNOT_SEE } from "./templates";
 import { VARIETY_NOTE } from "./varieties";
 import { ADVISOR_NOTE, IRRIGATION_LIMITS } from "./warnings";
+import { HEAVY_RAIN_MM, STORM_GUST_KMH } from "../mail/danger";
 
-export type PanelId = "agri-popup" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "solarni" | "voda" | "poslovna";
+export type PanelId = "agri-popup" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "obavjestenja" | "solarni" | "voda" | "poslovna";
 export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[] }
 
 const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se jednom na sat", url: "https://open-meteo.com/" };
@@ -55,6 +56,15 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     confidence: `Prognoza je modelska i vrijedi za ćeliju modela, ne za samu parcelu. ${ADVISOR_NOTE}`,
     cannotSee: PARCEL_CANNOT_SEE,
     credits: [OPEN_METEO_CREDIT, { text: "Weather data by RainViewer.", url: "https://www.rainviewer.com/" }],
+  },
+  obavjestenja: {
+    sources: [
+      { text: "Open-Meteo: prognoza za danas i naredna dva dana, za tačku svake sačuvane parcele, pitamo je kad otvorite ovu stranicu", url: "https://open-meteo.com/" },
+      { text: `Pravila za mraz i vrućinu ista su kao na stranici Danas; jaka kiša je od ${HEAVY_RAIN_MM} mm za dan, olujni vjetar od udara od ${STORM_GUST_KMH} km/h (privremene granice)` },
+    ],
+    confidence: `Upozorenja su iz modelske prognoze i važe za ćeliju modela od 1 do 11 km, ne za samu parcelu. Računa ih vaš pregledač po stalnim pravilima. ${ADVISOR_NOTE}`,
+    cannotSee: [ALERT_NOTE, "Grad i stanje na samoj parceli.", "Ništa dok je stranica zatvorena: obavještenja na telefon (push) zasad ne šaljemo, za to služi e-mail."],
+    credits: [OPEN_METEO_CREDIT],
   },
   "mp-sezona": {
     sources: [

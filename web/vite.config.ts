@@ -24,6 +24,7 @@ export default defineConfig(({ command }) => {
       input: {
         index: page("index.html"),
         poljoprivreda: page("poljoprivreda.html"),
+        obavjestenja: page("obavjestenja.html"),
         poslovna: page("poslovna.html"),
         solarni: page("solarni.html"),
         voda: page("voda.html"),
