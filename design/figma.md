@@ -79,7 +79,7 @@ file (table above).
 
 Page "Screens". Desktop frames are 1440 wide (x 0), phone frames 390 wide (x 1600), one row per screen.
 Inline screenshots taken during the build are in `design/figma-shots/task4/` (file names say when a shot
-predates a fix). Critique: `design/critique-screens.md`.
+predates a fix). Critique: `design/archive/critique-screens.md`.
 
 | Screen | Desktop 1440 | Phone 390 |
 |---|---|---|
@@ -347,3 +347,5 @@ animated; no phone versions; the leaf frame has only a caption on top.
 - Screenshots reviewed for Poslovna Alat, Solarni Alat, Voda Hero, Ekološka Slajd 1; Voda Hero and Solarni slider labels were fixed.
   Not reviewed: Poslovna/Solarni Hero, Voda Karta, Ekološka Slajd 5. Phone versions not drawn.
 - The real pages in `web/` are the source of truth; these frames are a layout skeleton for Vasilije's review.
+
+- 2026-11-20: whoami (free) on figma.webdesigner2 to tell the owner which account is connected; owner plans to switch account.

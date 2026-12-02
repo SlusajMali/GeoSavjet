@@ -359,9 +359,9 @@ free tier and its licence allow this use.
    Figma shows the Opština screen in three states (Podgorica, Budva, Kolašin). Note: Tuzi and Zeta are not among the 23
    opštine in our boundary file (they sit inside Podgorica there); they appear only if the list later offers them.
 6. **GEO Savjetnik** (the RAG assistant; the name is GEO, not "GIO"): a small round "GEO" icon bottom-left on the result
-   and popup screens opens a question panel. Full spec: `design/geo-savjetnik.md`. Scope-limited: off-topic and rude
+   and popup screens opens a question panel. Full spec: `design/archive/geo-savjetnik.md`. Scope-limited: off-topic and rude
    questions get "To nema veze s ovom pretragom, pa ne mogu odgovoriti." It must run on our own server with our own key,
    not on anybody's personal account. Documents need a source each.
 7. **Phone option bar:** three lines at 16 px (already in v3).
 8. **Motion answers** are recorded in `design/motion.md` (section "Gate 2 round 3 answers").
-9. **Server optimisation note** is turned into a checklist in `design/geo-savjetnik.md`.
+9. **Server optimisation note** is turned into a checklist in `design/archive/geo-savjetnik.md`.
