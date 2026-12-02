@@ -2,7 +2,7 @@
 
 Oko 560 riječi ukupno, oko 285 i 275 po govorniku. Pri tempu od 145 riječi u minuti (normalan govor, bez žurbe) to je oko 3 minuta i 50 sekundi. Ako na probi pređete 4 minuta, skratite listu izvora u tački 2 ili primjer u tački 3.
 
-- Govornik 1 (Vasilije): tačke 1 i 2, ideja projekta i izvori podataka, oko 2:00.
+- Govornik 1 : tačke 1 i 2, ideja projekta i izvori podataka, oko 2:00.
 - Govornik 2: tačke 3, 4 i 5, način obrade, zahtjevi i nacrt, oko 1:55.
 
 Dok govorite, na ekranu može ići snimak sajta: početna, karta pogodnosti s popupom savjeta, Moja parcela (Danas, 7 dana, radar), Poslovna lokacija, Solarni potencijal, Voda.
@@ -13,7 +13,7 @@ Dok govorite, na ekranu može ići snimak sajta: početna, karta pogodnosti s po
 
 **1. Ideja projekta**
 
-Zdravo, ja sam Vasilije, a ovo je GeoSavjet. To je veb aplikacija koja na pitanja „gdje" i „šta sad da radim" odgovara pomoću stvarnih podataka o Crnoj Gori. Poljoprivredniku kaže gdje koja kultura najbolje uspijeva, kada da sadi i na šta da pazi ove sedmice na svojoj parceli. Preduzetniku pokazuje gdje da otvori kafić ili apoteku, a ostali dijelovi govore o suncu za solarne panele i o kvalitetu vode. Uz svaki savjet piše koliko smo sigurni, a konačnu odluku uvijek donosi čovjek.
+Zdravo, ja sam -----, a ovo je GeoSavjet. To je veb aplikacija koja na pitanja „gdje" i „šta sad da radim" odgovara pomoću stvarnih podataka o Crnoj Gori. Poljoprivredniku kaže gdje koja kultura najbolje uspijeva, kada da sadi i na šta da pazi ove sedmice na svojoj parceli. Preduzetniku pokazuje gdje da otvori kafić ili apoteku, a ostali dijelovi govore o suncu za solarne panele i o kvalitetu vode. Uz svaki savjet piše koliko smo sigurni, a konačnu odluku uvijek donosi čovjek.
 
 **2. Izvori i tipovi podataka**
 
@@ -31,7 +31,7 @@ Ja ću objasniti kako obrađujemo podatke, šta korisnik dobija i kako izgleda k
 
 **3. Način obrade podataka**
 
-Za poljoprivredu podijelimo Crnu Goru na kvadrate od dvadeset metara. Svaki kvadrat dobije ocjenu od nula do sto za svaku od dvanaest kultura, na osnovu visine, nagiba, klime, rizika od kasnog mraza i zemljišta. Svaki faktor ima svoju težinu, koju može promijeniti agronom. Ocjene smo provjerili na postojećim vinogradima i voćnjacima, i model ih dobro prepoznaje. Za nove kulture, kao što su smokva, nar i orah, provjerili smo i crnogorske izvore, pa smo dvije kulture sakrili dok ne budemo sigurni. Iz ocjene i prognoze pravimo kratak savjet: kada saditi, šta je najveći rizik i šta raditi ove sedmice. Za vlastitu parcelu računamo koliko vode biljka troši, kada treba zaliti i kada vlaga može izazvati bolest.
+Za poljoprivredu podijelimo Crnu Goru na kvadrate od dvadeset metara. Svaki kvadrat dobije ocjenu od nula do sto za svaku od dvanaest kultura, na osnovu visine, nagiba, klime, rizika od kasnog mraza i zemljišta. Svaki faktor ima svoju težinu, a težine su potvrđene od strane agronoma. Naselja, putevi i voda automatski dobijaju nulu, a gdje kasni mraz često pogađa cvjetanje, ocjena se ograničava. Šta onda radimo s tim ocjenama? Prvo, od njih pravimo kartu: što je kvadrat bolji, to je jače obojen, pa korisnik odmah vidi gdje u opštini ta kultura najbolje uspijeva. Drugo, susjedne dobre kvadrate spajamo u zone i izdvajamo najbolja područja u opštini, a ako dobrih nema, to kažemo i predložimo najbližu opštinu gdje bi kultura mogla uspjeti. Treće, kad korisnik klikne na zonu, ocjenu pretvaramo u savjet: kratku presudu, najveći rizik za tu kulturu na tom mjestu i šta da radi ove sedmice prema prognozi, a sama ocjena i faktori su ispod, za one koji žele da vide zašto. Ocjene smo provjerili na postojećim vinogradima i voćnjacima, i model ih dobro prepoznaje. Za nove kulture, kao što su smokva, nar i orah, provjerili smo crnogorske izvore, pa smo dvije kulture sakrili dok ne budemo sigurni. Za vlastitu parcelu računamo koliko vode biljka troši, kada treba zaliti i kada vlaga može izazvati bolest.
 
 **4. Korisnički zahtjevi**
 
