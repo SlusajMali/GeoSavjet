@@ -683,3 +683,12 @@ describe("GEO answers the question directly and knows the site", () => {
     expect(text(sent)).not.toContain("vodič kroz sajt");
   });
 });
+
+describe("dropValidationLine", () => {
+  it("drops the validation boilerplate unless the question is about reliability", async () => {
+    const { dropValidationLine } = await import("./prompt");
+    const a = "Površina sačuvane parcele iznosi 0,62 ha [4]. Rezultati ovog alata su provjereni na stvarnim zasadima.";
+    expect(dropValidationLine(a, false)).toBe("Površina sačuvane parcele iznosi 0,62 ha [4].");
+    expect(dropValidationLine(a, true)).toBe(a);
+  });
+});
