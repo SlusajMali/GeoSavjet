@@ -6,9 +6,9 @@ Uživo: https://geosavjet.pages.dev
 
 ## Dijelovi sajta
 
-- **Pametna poljoprivreda**: pogodnost terena za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu, po opštinama, na mreži od 20 m.
+- **Pametna poljoprivreda**: pogodnost terena za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu, po opštinama, na mreži od 20 m. Javne zelene površine (parkovi, igrališta, groblja, zelenilo oko zgrada) su izrezane iz rezultata.
 - **Poslovna lokacija**: H3 heksagoni u 25 opština. Tvrda pravila isključe nemoguća mjesta, zatim se broj po vrsti posla (kafić, restoran, apoteka, market, pošta, škola) poredi s medijanom postojećih mjesta u Crnoj Gori. Prikazuje tri najbolja mjesta s obrazloženjem ili kaže da dobrog mjesta nema.
-- **Solarni potencijal**: procjena proizvodnje po ćeliji od 100 m, provjerena prema PVGIS-u.
+- **Solarni potencijal**: procjena proizvodnje po ćeliji od 100 m, provjerena prema PVGIS-u. Za kalkulator krova: OSM obrisi zgrada po opštini, maska naselja i spisak mjesta.
 - **Monitoring kvaliteta vode**: laboratorijski izvještaj (ZHMS), ocjene kupališta (Morsko dobro, ZHMS stanice) i satelitski indeksi (Sentinel-2, mjesečno od 2019). Ne tvrdi da je voda bezbjedna ili opasna.
 - **Ekološka svijest**: priča u deset slajdova.
 - **GEO Savjetnik**: odgovara iz dokumenata i navodi izvor. Bez izvora odgovara iz opšteg znanja i to označi. Za doze, cijene i propise upućuje na stručnjaka. Cloudflare Pages Function uz Gemini API.
@@ -63,6 +63,7 @@ Ključevi se nikad ne upisuju u kod niti u Git.
 - `GEMINI_API_KEY` (GEO): lokalno u `web/.dev.vars` (u `.gitignore`); produkcija: `npx wrangler pages secret put GEMINI_API_KEY --project-name geosavjet`. Novi ključ važi od sljedećeg postavljanja.
 - `VITE_MAPTILER_KEY` (satelit za parcele): u `web/.env` (vidi `web/.env.example`). Ključ ide u stranicu, pa ga ograničite na adresu sajta u MapTiler nalogu. Bez njega parcele koriste EOX; karta cijele države uvijek koristi EOX.
 - GEO podešavanja (`GEMINI_MODEL`, `GEO_RATE_MIN`, `GEO_RATE_DAY`): na vrhu `web/functions/geo/[[path]].ts`.
+- Obavještenja mailom (`MAIL_SECRET`, `BREVO_API_KEY` i ostalo, baza D1 `geosavjet-mail`): `web/worker-mail/README.md`. Lokalno se ništa ne šalje, mailovi idu u tabelu `outbox`.
 
 ## Struktura projekta
 
@@ -74,7 +75,8 @@ web/                 sajt (Vite, TypeScript, MapLibre GL JS)
   src/agent/         GEO Savjetnik
   public/data/       pripremljeni podaci za sajt (vidi DATA.md)
   public/geo/        indeks dokumenata za GEO Savjetnika
-  functions/         Cloudflare Pages Functions: pvgis/, geo/, kupalista/, hidro/
+  functions/         Cloudflare Pages Functions: pvgis/, geo/, kupalista/, hidro/, mail/
+  worker-mail/       zakazani Worker za izvještaje i upozorenja mailom
 data-prep/           Python skripte i konfiguracija za pripremu podataka
 backend/             GEO Savjetnik: FastAPI prototip i izvorni dokumenti
 design/              dizajn, tekstovi, vodiči

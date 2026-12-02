@@ -17,6 +17,7 @@ Sajt ne računa iz sirovih podataka. Python skripte (`data-prep/scripts/`, `back
 | Naš server (keš) | kupališta (`/kupalista`), vodostaj i temperatura ZHMS (`/hidro`) | keš 30 min do 7 dana; ako ne radi, prikazuje se snimak s datumom |
 | Preglednik | OpenFreeMap, EOX, Open-Meteo, Open-Meteo Marine, RainViewer, PVGIS (preko `/pvgis`), Overpass, Photon, Valhalla | pri svakom otvaranju |
 | Server (GEO) | Gemini API (`/geo`) | pri svakom pitanju |
+| Server (mail) | prijave za obavještenja u Cloudflare D1 (`geosavjet-mail`: `subs`, `danger_log`, `counters`; šema `web/functions/mail/schema.sql`), slanje preko Brevo | pri prijavi i svakih 6 sati (`web/worker-mail/README.md`) |
 
 ## Licence i navođenje
 
@@ -80,6 +81,7 @@ Ove granice koriste i karte ostalih stranica i solarni potencijal.
 | `24_export_soilgrids.py` | SoilGrids 2.0, 250 m, WCS | `raw/soil/soil_0-30cm_100m.tif`: pH, glina %, pijesak %, organski ugljenik g/kg, skelet % (0-30 cm) |
 | `04_extract_urban_landuse.py` | OSM izvod | `C:\geosavjet-data\derived\urban_landuse.gpkg` (izgrađeno = ocjena 0) |
 | `03_build_suitability.py` | rasteri, klima, izgrađeno, `data-prep/config/crops.json` | `web/public/data/suitability/` (12 kultura × 25 opština, 20 m; zone, `best.json`, pregled države na 100 m) |
+| `31_mask_public_green.py` | gotovi rezultati pogodnosti (kopija prije reza: `derived/suitability-before-public-green-2026-12-02`), OSM: parkovi, igrališta, školska dvorišta, groblja, trava i zelenilo 30 m oko stambenih zgrada (`building=apartments` ili 4 i više spratova); dvorišta kuća ostaju | isti fajlovi u `suitability/`, bez novog računanja ocjena, plus `<opština>/public.bin.gz` (1 = javno zelenilo, ista mreža od 20 m); poslije toga `node web/scripts/best-areas.ts` piše `best.json` |
 | `27_export_varieties.py` | `data-prep/config/varieties.json`, `crops.json` | `web/public/data/varieties.json` (samo sorte s izvorom) |
 | `08_report_canyons.py` | rasteri, build | `docs/reports/` (samo provjera) |
 
@@ -126,8 +128,11 @@ Oko 94 % djece od 6 do 14 živi do 4 km od škole ucrtane u OSM-u. U Plužinama,
 | `11_solar_calibrate.py` | keš PVGIS, `config/solar.json` | parametri oblaka u `config/solar.json`; `web/public/data/solar/validation.json` |
 | `12_build_solar.py` | terrain, landcover, klima, OSM, `municipalities25.gpkg` | `web/public/data/solar/config.json`, `yield_100m.bin.gz`, `yield_meta.json`, `features_r8.json` |
 | `13_build_solar_layers.py` | OSM, keš PVGIS | `protected.json`, `grid_lines.json`, `pvgis_monthly.json`, `layers_sources.json`, `terrain_100m.bin.gz`, `terrain_meta.json` |
+| `32_build_roofs.py` | OSM zgrade i mjesta, `municipalities25.gpkg`, `yield_100m.bin.gz`, `terrain_100m.bin.gz`, `config/solar.json` (blok `roofs`) | `solar/roofs/`: `<opština>.json.gz` (223.066 zgrada, 2026-12-02), `settlement_mask.json.gz` (naselja: 40 m oko zgrada, bar 8 zgrada, bez vode i šume), `settlements.json` (pretraga bez mreže), `sources.json` |
 
 Proizvodnja je procjena modela (fiksni panel 30°, jug, 14 % gubitaka), provjerena prema PVGIS-u, koji je i sam model, a ne mjerenje. Zadnji build: 2026-11-02.
+
+Krovovi su OSM obrisi zgrada, ne stvarni krovovi: nagib, sjenka i prepreke se ne vide, a visinu ima samo mali dio zgrada. Korisnih 40 % krova i 0,2 kWp po m² su privremene pretpostavke dok ih stručnjak ne potvrdi. Adrese, kućni brojevi i vlasnici se ne čuvaju.
 
 ### Voda
 
