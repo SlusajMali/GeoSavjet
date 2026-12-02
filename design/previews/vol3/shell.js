@@ -1,11 +1,14 @@
 // vol3 mockups: header with the new order and the Demo drop-down (disclosure pattern: a button and a list of links).
 const LINKS = [
   ["poljoprivreda", "Pametna poljoprivreda"],
-  ["parcela", "Moja parcela", "mail.html"],
+  ["parcela", "Moja parcela"],
+  ["obavjestenja", "Obavještenja", "mail.html"],
   ["solarni", "Solarni potencijal", "solar.html"],
   ["ekoloska", "Ekološka svijest"],
 ];
 const DEMO = [["poslovna", "Poslovna lokacija"], ["voda", "Monitoring kvaliteta vode"]];
+
+const DEMO_TAG = `<span class="demo" aria-label="demo">demo</span>`;
 
 /** Links without a mockup file only move the active mark; `stay` keeps every link on the page (nav.html). */
 export function initHeader(active, { stay = false } = {}) {
@@ -14,9 +17,9 @@ export function initHeader(active, { stay = false } = {}) {
   const link = ([id, label, href], cls = "") => `<a href="${!stay && href ? href : "#"}" data-id="${id}" class="${cls}">${label}</a>`;
   header.innerHTML = `<div class="bg"></div>
     <div class="r1"><a class="mark" href="nav.html">GeoSavjet</a><nav class="lk" aria-label="Brzi linkovi"><a href="#">Kako radi</a><a href="#">Funkcionalnosti</a></nav></div>
-    <nav class="row" aria-label="Glavna navigacija"><div class="opts"><i class="pill" aria-hidden="true"></i>${LINKS.map((l) => link(l, l[0] === "parcela" ? "mp-tab" : "")).join("")}</div>
+    <nav class="row" aria-label="Glavna navigacija"><div class="opts"><i class="pill" aria-hidden="true"></i>${LINKS.map((l) => (l[0] === "obavjestenja" ? link(l, "ob").replace("</a>", `<b class="cnt" aria-label="2 nova">2</b></a>`) : link(l, l[0] === "parcela" ? "mp-tab" : ""))).join("")}</div>
       <button type="button" class="dm-btn" id="dm-btn" aria-expanded="false" aria-controls="dm">Demo<svg viewBox="0 0 11 7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1"/></svg></button>
-      <ul class="dm" id="dm" aria-label="Demo djelovi">${DEMO.map((l) => `<li>${link(l)}</li>`).join("")}<li class="dm-n">Prikaz s trenutnim podacima, nije osnova za stvarnu odluku.</li></ul></nav>`;
+      <ul class="dm" id="dm" aria-label="Demo djelovi">${DEMO.map((l) => `<li>${link(l).replace("</a>", DEMO_TAG + "</a>")}</li>`).join("")}<li class="dm-n">Prikaz s trenutnim podacima, nije osnova za stvarnu odluku.</li></ul></nav>`;
   document.body.prepend(header);
   const $ = (s) => header.querySelector(s);
   const btn = $("#dm-btn"), menu = $("#dm"), opts = $(".opts"), pill = $(".pill");
