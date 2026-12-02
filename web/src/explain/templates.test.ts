@@ -23,6 +23,7 @@ describe("popup texts", () => {
     expect(noScoreText(true)).toEqual({ title: "Javna površina, ovdje se ne sadi.", text: null });
     expect(noScoreText(false).title).toBe("Za ovu tačku nema procjene");
     expect(noScoreText(false).text).toContain("izgrađeno zemljište");
+    expect(noScoreText(true, true)).toEqual({ title: "Zgrada ili izgrađeno zemljište, ovdje se ne sadi.", text: null });
   });
 
   it("turns factor means into labelled rows with a level, in a fixed order, skipping missing values", () => {
