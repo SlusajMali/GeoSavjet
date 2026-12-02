@@ -158,7 +158,8 @@ async function showDataDate(): Promise<void> {
   el.innerHTML = `<b>Podaci od: ${when || "datum nije dostupan"}</b> Slojevi terena dolaze iz Copernicus DEM 30 m. PVGIS daje dugogodišnje prosjeke (klimatske normale), pa to nije vrijeme od jučer, a očitanje uživo je izračun za tu tačku.`;
 }
 
-export function initSolarTool(data: SolarData, _shell?: Shell): void {
+/** `onRoof`: the page's roof calculator replaces the old "Moj krov" mode; its button hands back to it (vol3). */
+export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof(): void }): void {
   const { fs, cfg } = data;
   const k = defaultConstraints();
   const names = fs.municipalities;
@@ -906,7 +907,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   }
   $("modesw").addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-mode]");
-    if (b && b.dataset.mode !== mode) setMode(b.dataset.mode as "roof" | "ground");
+    if (b && b.dataset.mode === "roof" && opts) opts.onRoof();
+    else if (b && b.dataset.mode !== mode) setMode(b.dataset.mode as "roof" | "ground");
   });
 
   // ---- events ----
@@ -1141,7 +1143,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell): void {
   }
 
   recompute();
-  setMode("roof");
+  setMode(opts ? "ground" : "roof");
   void ensureYield();
   // the composition fades in panel by panel (opacity and transform only)
   requestAnimationFrame(() => document.querySelector(".comp")?.classList.add("go"));
