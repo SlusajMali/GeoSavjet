@@ -95,3 +95,8 @@ export async function loadMunicipality(source: Source, crop: string, slug: strin
 export async function loadFrostCap(source: Source, crop: string, slug: string): Promise<Uint8Array> {
   return gunzip(await source.bytes(`${crop}/${slug}.frost.bin.gz`));
 }
+
+/** <slug>/public.bin.gz, same grid as the scores: 1 = public green (parks, pitches, cemeteries, green around apartment blocks), never scored. */
+export async function loadPublicGreen(source: Source, slug: string): Promise<Uint8Array> {
+  return gunzip(await source.bytes(`${slug}/public.bin.gz`));
+}

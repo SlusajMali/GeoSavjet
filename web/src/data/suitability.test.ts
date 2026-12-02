@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { scoreAt } from "../analysis/grid";
+import { labelZones, lonLatToCell, NODATA, scoreAt } from "../analysis/grid";
 import { gunzip } from "./decode";
-import { loadIndex, loadMunicipality, type Source } from "./suitability";
+import { loadIndex, loadMunicipality, loadPublicGreen, type Source } from "./suitability";
 
 const root = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
 const disk: Source = {
@@ -82,5 +82,22 @@ describe("real build output", () => {
     const v = scoreAt(bar, bar.scores, best.centroid_lonlat[0], best.centroid_lonlat[1]);
     expect(v).not.toBeNull();
     expect(v as number).toBeGreaterThanOrEqual(60);
+  });
+
+  it("has no score and no zone on public green (Njegošev park in Podgorica), and the mask is on the score grid", async () => {
+    const r = await loadMunicipality(disk, "vinova_loza", "podgorica");
+    const green = await loadPublicGreen(disk, "podgorica");
+    expect(green.length).toBe(r.width * r.height);
+    const { labels } = labelZones(r, r.scores, 60, r.zone_block_cells ?? 0);
+    let cells = 0;
+    for (let i = 0; i < green.length; i++) {
+      if (green[i] !== 1) continue;
+      cells++;
+      if (r.scores[i] !== NODATA || labels[i] !== 0) throw new Error(`cell ${i} is public green with a score`);
+    }
+    expect(cells).toBeGreaterThan(0);
+    const c = lonLatToCell(r, 19.25911, 42.44213)!;
+    expect(green[c.row * r.width + c.col]).toBe(1);
+    expect(scoreAt(r, r.scores, 19.25911, 42.44213)).toBeNull(); // the click opens the "no score" card with the public green line
   });
 });
