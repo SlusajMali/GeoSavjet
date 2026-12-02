@@ -201,6 +201,8 @@ export function createHouse(host: HTMLElement): HouseModel {
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, pad = 8;
+    const taken: Array<[number, number, number, number]> = [[x0, y0, x1, y1]];
+    const hits = (x: number, y: number, lw: number, lh: number) => taken.some(([a, b, c, d]) => x < c + pad && x + lw > a - pad && y < d + pad && y + lh > b - pad);
     for (const wd of words) {
       const [gx, gy] = toScreen(V.set(wd.x * (R + 1.6), 0.4, wd.z * (R + 1.6)));
       const lw = wd.el.offsetWidth, lh = wd.el.offsetHeight;
@@ -208,17 +210,26 @@ export function createHouse(host: HTMLElement): HouseModel {
       const len = Math.hypot(dx, dy) || 1;
       dx /= len; dy /= len;
       let x = gx - lw / 2, y = gy - lh / 2;
-      for (let s = 0; s < 80 && x < x1 + pad && x + lw > x0 - pad && y < y1 + pad && y + lh > y0 - pad; s++) { x += dx * 4; y += dy * 4; }
+      // slide outward until clear of the house and of the labels already placed; if the edge stops it, slide along the edge
+      for (let s = 0; s < 80 && hits(x, y, lw, lh); s++) { x += dx * 4; y += dy * 4; }
       x = Math.max(4, Math.min(w - lw - 4, x));
       y = Math.max(4, Math.min(h - lh - 4, y));
+      for (let s = 0; s < 40 && hits(x, y, lw, lh); s++) y = Math.max(4, Math.min(h - lh - 4, y + (dy >= 0 ? 4 : -4)));
+      taken.push([x, y, x + lw, y + lh]);
       wd.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
     }
   }
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  function tick(): void {
+  // Exponential ease-out toward the target, retargeted on every change (interruptible). Time-based, so 60 Hz and 120 Hz screens
+  // feel the same: tau 75 ms equals the mockup's 0.2 per frame at 60 Hz and settles in about 300 ms.
+  const TAU = 75;
+  let last = 0;
+  function tick(now: number): void {
     raf = 0;
-    const k = calm.matches ? 1 : 0.2;
+    const dt = last ? Math.min(64, now - last) : 16.7;
+    last = now;
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt / TAU);
     let more = false;
     const wantW = cols() * PW + 1.2;
     const turn = ((T.side - S.side + 540) % 360) - 180;
@@ -228,13 +239,14 @@ export function createHouse(host: HTMLElement): HouseModel {
     }
     for (let i = 0; i < MAX; i++) {
       const to = i < T.panels ? 1 : 0, d = to - born[i];
-      if (d) { born[i] = Math.abs(d) < 0.02 || calm.matches || to === 0 ? to : born[i] + d * 0.22; more = true; }
+      if (d) { born[i] = Math.abs(d) < 0.02 || calm.matches || to === 0 ? to : born[i] + d * k; more = true; }
     }
     if (place()) { more = true; if (calm.matches) for (let i = 0; i < 60; i++) place(); }
     if (ctl.update()) more = true;
     renderer.render(scene, cam);
     placeLabels();
     if (more) ask();
+    else last = 0; // the next change starts from a fresh frame time
   }
   const ask = () => { raf ||= requestAnimationFrame(tick); };
   ctl.addEventListener("change", ask);

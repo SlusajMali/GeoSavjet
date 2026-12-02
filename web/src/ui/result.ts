@@ -7,7 +7,7 @@ import { pickTopZones, type TopZone } from "../analysis/topzones";
 import { matchListedZone, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
-import { loadFrostCap, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
+import { loadFrostCap, loadBuilt, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { suitableShare } from "../analysis/resultadvice";
 import { cropAfterZa, factorRows, noZonesLine } from "../explain/templates";
 import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
@@ -84,6 +84,7 @@ export function createResultView(deps: Deps) {
   let frostCap: { key: string; min_share: number; max_score: number } | null = null;
   let frostGrid: Uint8Array | null = null;
   let publicGrid: Uint8Array | null = null; // 1 = public green, cut out of the scores
+  let builtGrid: Uint8Array | null = null; // 1 = building or built-up land, cut out of the scores
   let labels: Int32Array = new Int32Array(0);
   let stats: ZoneStats[] = [];
   let cropLabel = "";
@@ -346,6 +347,7 @@ export function createResultView(deps: Deps) {
       const frostPct = cell && frostGrid && frostCap ? frostGrid[cell.row * result.width + cell.col] : 0;
       showCard(pointCard({ place: name(slug), cropLabel, score: raw === NODATA ? null : raw,
         publicGreen: cell !== null && publicGrid?.[cell.row * result.width + cell.col] === 1,
+        built: cell !== null && builtGrid?.[cell.row * result.width + cell.col] === 1,
         frostCap: frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined,
         panel: mode === "parcel" ? { cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, spot: { lon: ll.lng, lat: ll.lat },
           onSave: () => { const id = saveParcel(cropId, slug, ll.lng, ll.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } } : undefined }, closeCard));
@@ -431,10 +433,11 @@ export function createResultView(deps: Deps) {
     closeCard();
     clearTopMarkers();
     const cap = deps.index.crops.find((c) => c.id === cropIn)?.late_frost_cap ?? null;
-    const [data, grid, green] = await Promise.all([
+    const [data, grid, green, built] = await Promise.all([
       loadMunicipality(deps.source, cropIn, slugIn),
       cap ? loadFrostCap(deps.source, cropIn, slugIn).catch(() => null) : Promise.resolve(null),
       loadPublicGreen(deps.source, slugIn).catch(() => null), // only the reason in the point card needs it
+      loadBuilt(deps.source, slugIn).catch(() => null),
       ensureMap(),
     ]);
     if (hooks.cancelled() || my !== gen) return false;
@@ -442,6 +445,7 @@ export function createResultView(deps: Deps) {
     frostCap = cap;
     frostGrid = grid && grid.length === data.width * data.height ? grid : null;
     publicGrid = green && green.length === data.width * data.height ? green : null;
+    builtGrid = built && built.length === data.width * data.height ? built : null;
     slug = slugIn;
     mode = modeIn;
     cropLabel = deps.index.crops.find((c) => c.id === cropIn)?.label ?? cropIn;

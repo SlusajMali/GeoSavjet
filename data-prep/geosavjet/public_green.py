@@ -26,6 +26,9 @@ APARTMENT_RING_M = 30
 APARTMENT_LEVELS = 4  # a residential building with at least this many levels counts as an apartment block
 SMALL_HOUSE_M2 = (50, 250)  # most houses are building=yes without levels; this footprint reads as a house
 YARD_M = 15
+# built-up land (owner decision 2026-12-02, task 11): every building footprint plus these land uses; residential
+# land, yards and gardens are never cut
+BUILT_LANDUSE = ("industrial", "commercial", "retail", "construction", "quarry", "military", "railway", "garages")
 
 
 def _tag(other: pd.Series, key: str) -> pd.Series:
@@ -61,6 +64,11 @@ def classify(df: gpd.GeoDataFrame) -> dict[str, gpd.GeoSeries]:
     houses = b.isin(HOUSES) | ((b == "yes") & ~other_use & (low | (levels.isna() & small))) | ((b == "residential") & low)
     return {"hard": df.geometry[wanted & hard], "soft": df.geometry[wanted & ~hard],
             "apartments": df.geometry[apartments], "houses": df.geometry[houses & ~apartments]}
+
+
+def built_mask(df: gpd.GeoDataFrame, shape: tuple[int, int], transform: Affine) -> np.ndarray:
+    """True where the centre of the cell lies on a building footprint or on built-up land use (BUILT_LANDUSE)."""
+    return _burn(df.geometry[df["building"].notna() | df["landuse"].isin(BUILT_LANDUSE)], shape, transform)
 
 
 def _burn(geoms, shape: tuple[int, int], transform: Affine) -> np.ndarray:

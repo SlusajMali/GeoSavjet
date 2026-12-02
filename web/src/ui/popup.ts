@@ -194,6 +194,8 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
 export function pointCard(i: { place: string; cropLabel: string; score: number | null; frostCap?: { pct: number; max_score: number; key: string };
   /** the point lies on public green (public.bin.gz), so it has no score */
   publicGreen?: boolean;
+  /** the point lies on a building or built-up land (built.bin.gz), so it has no score */
+  built?: boolean;
   /** "Imam svoju parcelu": the same advice panel for this point (only with a score) */
   panel?: { cropId: string; crop: CropConfig; spot: { lon: number; lat: number }; onSave: () => boolean } }, onClose: () => void): HTMLElement {
   const none = i.score === null;
@@ -204,7 +206,7 @@ export function pointCard(i: { place: string; cropLabel: string; score: number |
         h("p", { class: "fine", text: "Ocjena je ispod praga od 60 ili je područje premalo, pa ova tačka nije izdvojena kao pogodno područje. Provjerite na terenu." }), h("p", { class: "fine", text: LAND_COVER_NOTE })));
   }
   const good = !none && i.score! >= 60;
-  const noScore = noScoreText(i.publicGreen === true);
+  const noScore = noScoreText(i.publicGreen === true, i.built === true);
   const parts = {
     verdict: h("div", {},
       h("h3", { text: none ? noScore.title : `${i.cropLabel}: ${scoreBand(i.score!)}` }),

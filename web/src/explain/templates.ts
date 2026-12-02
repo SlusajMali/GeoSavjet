@@ -114,8 +114,9 @@ export function scoreBand(score: number): string {
   return s >= 85 ? "vrlo dobro (85 do 100)" : s >= 70 ? "dobro (70 do 85)" : s >= 55 ? "srednje (55 do 70)" : "slabo (ispod 55)";
 }
 
-/** A point without a score: public green says so in one line, everything else lists what it can be. */
-export function noScoreText(publicGreen: boolean): { title: string; text: string | null } {
+/** A point without a score: a building or public green says so in one line (a building wins), everything else lists what it can be. */
+export function noScoreText(publicGreen: boolean, built = false): { title: string; text: string | null } {
+  if (built) return { title: "Zgrada ili izgrađeno zemljište, ovdje se ne sadi.", text: null };
   return publicGreen
     ? { title: "Javna površina, ovdje se ne sadi.", text: null }
     : { title: "Za ovu tačku nema procjene", text: "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine." };
