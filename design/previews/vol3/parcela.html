@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moja parcela, skica 19 v2</title>
+<link rel="icon" href="geo-sat.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+/* Task 19 v2: the live Moja parcela look kept (night mesh, still stars, glass panels, melon section titles, blue sub-heads,
+   values from web/src/ui/mojaparcela.css). Changed: the big map first with drawing and size in the same panel, panels paired
+   so no half stays empty, 12 px between panels. */
+:root{--glass:rgba(3,12,20,.74);--edge:rgba(76,195,255,.28);--rule:rgba(76,195,255,.18);--hi:#4CC3FF;--lo:#FC734D}
+body{background:
+  linear-gradient(160deg,rgba(5,23,38,.9) 0%,rgba(5,23,38,0) 45%),
+  linear-gradient(200deg,rgba(4,26,34,0) 30%,rgba(4,26,34,.8) 70%,rgba(4,26,34,0) 100%),
+  linear-gradient(20deg,rgba(6,35,28,.7) 0%,rgba(6,35,28,0) 40%),#02070A;background-attachment:fixed}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main{max-width:1296px;margin:0 auto;padding:calc(var(--band-h) + 32px) 0 48px}
+.mp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}
+.mp-head h1{font-size:44px;font-weight:500;letter-spacing:-.01em}
+.mp-line{margin-top:6px;font-size:18px;color:var(--hi)}
+.mp-links{display:flex;gap:20px;font-size:15px;color:var(--hi)}
+.mp-nav{position:sticky;top:var(--band-h);z-index:3;display:flex;align-items:center;gap:8px 36px;margin-top:16px;padding-top:8px;border-bottom:1px solid var(--rule);background:rgba(2,7,10,.9)}
+.mp-nav a{padding:6px 0 12px;font-size:18px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.mp-nav a[aria-current]{font-weight:700;color:var(--ink);border-color:var(--melon)}
+.mp-nav .end{margin-left:auto;display:flex;gap:28px;align-items:center;padding-bottom:6px}
+.mp-nav .end a{border:0;padding:0;font-size:15px;font-weight:700;color:var(--melon);text-decoration:underline;text-underline-offset:4px}
+.mp-nav .end span{font-size:14px;color:var(--muted)}
+
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:8px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:24px 28px;min-width:0}
+.prow{display:grid;gap:12px;margin-top:12px}
+.prow.a{grid-template-columns:minmax(0,700fr) minmax(0,564fr)}
+.prow.first{margin-top:16px}
+.mp-h{display:inline-block;padding-bottom:4px;border-bottom:1px solid rgba(252,115,77,.6);font-size:20px;font-weight:600;color:var(--melon)}
+.top-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.top-line small{font-size:14px;color:var(--muted)}
+.verdict{margin-top:16px;font-size:26px;font-weight:600;line-height:1.3;text-wrap:pretty}
+.sub{display:inline-block;padding-bottom:4px;border-bottom:1px solid var(--hi);font-size:16px;font-weight:700;color:var(--hi)}
+.it{padding:12px 0;border-top:1px solid var(--rule)}
+.it:first-of-type{margin-top:14px}
+.it p{margin-top:6px;font-size:16px;line-height:1.5}
+.it .sub{border-bottom-color:transparent;padding-bottom:0}
+.it .sub.o{color:var(--melon)}
+.kz{display:inline-block;margin-top:16px;font-size:15px;color:var(--hi);text-decoration:underline;text-underline-offset:3px}
+
+/* the map panel */
+.mapg{padding:10px}
+.map{position:relative;aspect-ratio:16/7;overflow:hidden;border-radius:4px;background:#0B1822}
+.map .tiles,.map canvas{position:absolute;left:0;top:0}
+.map .tiles img{position:absolute;max-width:none}
+.map canvas{image-rendering:pixelated}
+.chip{position:absolute;background:rgba(2,7,10,.88);border:1px solid var(--edge);border-radius:6px}
+.yrs{left:12px;top:12px;display:flex;padding:3px}
+.yrs button{padding:8px 14px;min-height:40px;font-size:15px;font-weight:600;color:var(--muted);border-radius:4px}
+.yrs button[aria-pressed=true]{background:var(--hi);color:#02070A}
+.legend{right:12px;bottom:12px;width:290px;padding:12px 14px}
+.legend p{font-size:14px;font-weight:600}
+.legend .ramp{height:10px;margin-top:10px;border-radius:2px;background:linear-gradient(90deg,#FC734D,#0B1822 50%,#4CC3FF);border:1px solid rgba(232,238,243,.25)}
+.legend .ends{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--muted)}
+.legend .key{margin-top:8px;font-size:13px}
+.legend .key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:2px solid var(--ink)}
+.credit{position:absolute;left:12px;bottom:10px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+.tip{position:absolute;pointer-events:none;padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;transform:translate(14px,14px)}
+.drawbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 24px;padding:18px 18px 10px}
+.drawbar .how{font-size:20px;font-weight:600}
+.drawbar .acts{display:flex;gap:10px}
+.btn{border-radius:6px}
+.btn.ghost{border-color:var(--edge)}
+.size{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.size span{padding:14px 0 6px;font-size:15px;color:var(--muted)}
+.size span + span{padding-left:20px;border-left:1px solid var(--rule)}
+.size b{display:block;font-size:24px;font-weight:700;color:var(--ink)}
+
+/* where to plant */
+.yr{display:flex;gap:22px;margin-top:8px;font-variant-numeric:tabular-nums}
+.yr span{font-size:13px;color:var(--muted)}
+.yr b{display:block;font-size:20px;color:var(--ink)}
+.multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.multi figure{margin:0}
+.multi canvas{width:100%;height:auto;border-radius:4px;background:#0B1822;image-rendering:pixelated;border:1px solid var(--rule)}
+.multi figcaption{margin-top:6px;font-size:14px}
+.multi figcaption b{font-size:17px}
+.multi figcaption span{display:block;color:var(--muted);font-size:13px}
+.cant{margin-top:16px;font-size:15px;line-height:1.5;color:var(--muted)}
+.cant b{color:var(--ink)}
+
+/* right column stack */
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack .g.grow{flex:1}
+
+/* week */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--rule);text-align:center;font-variant-numeric:tabular-nums}
+.wk div{padding:12px 4px}
+.wk .d{font-size:14px;color:var(--muted)}
+.wk .mx{margin-top:8px;font-size:24px;font-weight:700}
+.wk .mn{margin-top:4px;font-size:16px;color:var(--muted)}
+.wk .mn.f{color:var(--hi);font-weight:700}
+.wk .mm{margin-top:10px;font-size:13px;color:var(--muted)}
+.risk{display:flex;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule);font-size:16px}
+.tag{font:700 12px/1 var(--mono);padding:6px 8px;background:var(--melon);color:#02070A;letter-spacing:.04em}
+
+/* radar */
+.radar{position:relative;aspect-ratio:16/10;margin-top:14px;overflow:hidden;border-radius:4px;background:#0B1822}
+.radar img{position:absolute;max-width:none}
+.radar .pin{position:absolute;z-index:2;width:12px;height:12px;border-radius:50%;background:var(--melon);border:2px solid #02070A;transform:translate(-50%,-50%)}
+.radar-note{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+
+.foot{margin-top:24px;font-size:14px;color:var(--muted)}
+
+@media (max-width:900px){
+  main{padding:calc(var(--band-h) + 20px) 16px 40px}
+  .mp-head h1{font-size:34px}
+  .mp-nav{gap:20px;overflow-x:auto}.mp-nav a{font-size:16px;white-space:nowrap}.mp-nav .end{display:none}
+  .prow.a{grid-template-columns:1fr}
+  .g{padding:20px 18px}
+  .mapg{padding:8px}
+  .map{aspect-ratio:4/5}
+  .map .credit{display:none}
+  .yrs{left:8px;right:8px;top:8px}.yrs button{flex:1;text-align:center;padding:8px 2px}
+  .legend{left:8px;right:8px;bottom:8px;width:auto}
+  .drawbar{grid-template-columns:1fr;padding:16px 10px 6px}.drawbar .how{font-size:18px}.drawbar .acts .btn{flex:1;text-align:center}
+  .size{grid-template-columns:1fr}.size span + span{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .verdict{font-size:22px}
+  .wk{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <div class="mp-head">
+    <div><h1>Moja parcela</h1><p class="mp-line">Vinova loza, Podgorica. Primjer granice ucrtane na Ćemovskom polju.</p></div>
+    <p class="mp-links"><a href="#">Promijeni parcelu</a></p>
+  </div>
+  <nav class="mp-nav" aria-label="Djelovi Moje parcele"><a href="#karta" aria-current="true">Karta</a><a href="#danas">Danas</a><a href="#">Dnevnik</a><a href="#sedmica">Narednih 7 dana</a><a href="#gdje">Gdje saditi</a><span class="end"><a href="#">Zapiši u dnevnik</a><span id="today-d"></span></span></nav>
+
+  <section class="prow first" id="karta" aria-label="Karta parcele">
+    <div class="g mapg">
+      <div class="map" id="map">
+        <div class="tiles" id="tiles"></div>
+        <canvas id="ndvi" aria-label="Zelenilo unutar granice po kvadratima od 20 m"></canvas>
+        <div class="chip yrs" role="group" aria-label="Sezona"><button type="button" data-y="all" aria-pressed="true">Tri sezone</button><button type="button" data-y="2024" aria-pressed="false">2024</button><button type="button" data-y="2025" aria-pressed="false">2025</button><button type="button" data-y="2026" aria-pressed="false">2026</button></div>
+        <div class="chip legend"><p id="lg-t">Zelenilo u odnosu na prosjek parcele, 2024 do 2026</p><div class="ramp"></div><div class="ends"><span>slabije</span><span>prosjek</span><span>jače</span></div><p class="key"><i></i>najjače sve tri sezone</p></div>
+        <p class="credit">Snimak: EOX Sentinel-2 cloudless. Zelenilo: Sentinel-2 L2A</p>
+        <div class="chip tip" id="tip" hidden></div>
+      </div>
+      <div class="drawbar">
+        <p class="how">Nacrtajte granicu svoje zemlje: kliknite uglove na karti, pa Sačuvaj.</p>
+        <p class="acts"><button class="btn ghost" type="button">Nacrtaj granicu</button><button class="btn" type="button">Sačuvaj</button></p>
+        <div class="size" id="size"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prow a" aria-label="Gdje saditi i današnji izvještaj">
+    <div class="g" id="gdje">
+      <h2 class="mp-h">Gdje saditi na vašoj parceli</h2>
+      <p class="verdict" id="gdje-v"></p>
+      <div id="facts"></div>
+      <div class="multi" id="multi"></div>
+      <p class="cant"><b>Ovo ne vidimo:</b> da li je slabije mjesto put, staza, kamen ili lošija zemlja. Obiđite ga prije sadnje.</p>
+      <a class="kz" href="#">Kako znamo</a>
+    </div>
+    <div class="stack">
+      <div class="g grow" id="danas">
+        <div class="top-line"><h2 class="mp-h">Dnevni izvještaj</h2><small id="today-s"></small></div>
+        <p class="verdict" id="today-v"></p>
+        <div id="today-items"></div>
+        <a class="kz" href="#">Kako znamo</a>
+      </div>
+      <div class="g">
+        <h2 class="mp-h">Stanje i zalivanje</h2>
+        <p style="margin-top:12px;font-size:16px;line-height:1.5">Van sezone navodnjavanja (april do septembar). Dnevnik je prazan, <a href="#" style="color:var(--hi);text-decoration:underline">otvori dnevnik</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="prow a" id="sedmica" aria-label="Narednih 7 dana i radar">
+    <div class="g">
+      <h2 class="mp-h">Narednih 7 dana</h2>
+      <p class="verdict" id="wk-v"></p>
+      <div class="wk" id="wk"></div>
+      <p class="risk" id="wk-r"></p>
+      <a class="kz" href="#">Kako znamo</a>
+    </div>
+    <div class="g">
+      <h2 class="mp-h">Kiša na radaru</h2>
+      <div class="radar" id="radar"><span class="pin" id="pin"></span></div>
+      <p class="radar-note" id="radar-n">Posljednji snimak radara. Piksel je oko 1 km, pa radar ne vidi vašu parcelu posebno. Weather data by RainViewer.</p>
+    </div>
+  </section>
+
+  <p class="foot">O zaštiti odlučite sa savjetodavcem ili agronomom, mi ne preporučujemo sredstva ni doze. Weather data by Open-Meteo.com (CC BY 4.0).</p>
+</main>
+<script type="module">
+import { initHeader } from "./shell.js";
+import { PARCEL as P, METEO as M } from "./parcela-data.js";
+initHeader("parcela");
+const $ = (id) => document.getElementById(id);
+const dec = (n, d = 2) => n.toFixed(d).replace(".", ",");
+const thou = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const ha = (px) => dec((px * 400) / 1e4, 1);
+const t0 = (n) => dec(n, 0).replace("-0", "0").replace("-", "−"), t1 = (n) => dec(n, 1).replace("-", "−");
+
+// still stars, as on the live section
+(() => { const c = $("sky"), g = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight; let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(232,238,243,${0.2 + r() * 0.5})`; g.fillRect(r() * c.width, r() * c.height, r() < 0.9 ? 1 : 2, 1); } })();
+
+// live zone ramp (web/src/ui/mp-zones.ts ZONE_RAMP): weaker orange, average midnight, stronger electric blue
+const LO = [252, 115, 77], MID = [11, 24, 34], HI = [76, 195, 255];
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const col = (d) => { const t = Math.max(-1, Math.min(1, d / 0.06)); return t < 0 ? mix(MID, LO, -t) : mix(MID, HI, t); };
+const median = (a) => { const s = a.filter((x) => x !== null).sort((x, y) => x - y); return s[s.length >> 1]; };
+const layer = (y) => (y === "all" ? P.mean3 : P.years[y]);
+const bestSet = new Set(P.best);
+function paint(cv, y, cell, marks) {
+  const v = layer(y), m = median(v);
+  cv.width = P.w * cell; cv.height = P.h * cell;
+  const g = cv.getContext("2d");
+  for (let k = 0; k < v.length; k++) if (v[k] !== null && P.inside[k]) { const [r, gg, b] = col(v[k] - m); g.fillStyle = `rgba(${r},${gg},${b},.9)`; g.fillRect((k % P.w) * cell, Math.floor(k / P.w) * cell, cell, cell); }
+  if (!marks) return;
+  g.strokeStyle = "#E8EEF3"; g.lineWidth = Math.max(2, cell / 8); g.beginPath();
+  for (const k of bestSet) { const c = k % P.w, r = Math.floor(k / P.w), x = c * cell, yy = r * cell;
+    if (!bestSet.has(k - P.w)) { g.moveTo(x, yy); g.lineTo(x + cell, yy); } if (!bestSet.has(k + P.w)) { g.moveTo(x, yy + cell); g.lineTo(x + cell, yy + cell); }
+    if (c === 0 || !bestSet.has(k - 1)) { g.moveTo(x, yy); g.lineTo(x, yy + cell); } if (c === P.w - 1 || !bestSet.has(k + 1)) { g.moveTo(x + cell, yy); g.lineTo(x + cell, yy + cell); } }
+  g.stroke();
+}
+
+// big map: EOX tiles (web mercator), the 20 m grid placed by its bbox
+const Z = 15, T = 256;
+const tx = (lon, z = Z) => ((lon + 180) / 360) * 2 ** z * T;
+const ty = (lat, z = Z) => { const s = Math.sin((lat * Math.PI) / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 2 ** z * T; };
+let year = "all";
+function layout() {
+  const box = $("map"), W = box.clientWidth, H = box.clientHeight, phone = W < 700;
+  const [w0, s0, e0, n0] = P.bbox, px0 = tx(w0), px1 = tx(e0), py0 = ty(n0), py1 = ty(s0);
+  const k = Math.min((W * (phone ? 0.92 : 0.5)) / (px1 - px0), (H * (phone ? 0.46 : 0.84)) / (py1 - py0));
+  const cx = (px0 + px1) / 2, cy = (py0 + py1) / 2, oy = phone ? H * 0.4 : H / 2;
+  const tiles = $("tiles"); tiles.innerHTML = "";
+  for (let x = Math.floor((cx - W / 2 / k) / T); x <= Math.floor((cx + W / 2 / k) / T); x++) for (let y = Math.floor((cy - oy / k) / T); y <= Math.floor((cy + (H - oy) / k) / T); y++) {
+    const im = new Image(); im.alt = ""; im.src = `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${Z}/${y}/${x}.jpg`;
+    im.style.cssText = `left:${(x * T - cx) * k + W / 2}px;top:${(y * T - cy) * k + oy}px;width:${T * k + 1}px;height:${T * k + 1}px`; tiles.appendChild(im);
+  }
+  const cv = $("ndvi"), cell = Math.max(4, Math.round(((px1 - px0) * k) / P.w));
+  paint(cv, year, cell, true);
+  Object.assign(cv.style, { left: `${(px0 - cx) * k + W / 2}px`, top: `${(py0 - cy) * k + oy}px`, width: `${(px1 - px0) * k}px`, height: `${(py1 - py0) * k}px` });
+}
+document.querySelectorAll(".yrs button").forEach((b) => b.addEventListener("click", () => {
+  year = b.dataset.y;
+  document.querySelectorAll(".yrs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $("lg-t").textContent = year === "all" ? "Zelenilo u odnosu na prosjek parcele, 2024 do 2026" : `Zelenilo u odnosu na prosjek parcele, sezona ${year}`;
+  layout();
+}));
+$("ndvi").addEventListener("pointermove", (e) => {
+  const r = e.currentTarget.getBoundingClientRect(), k = Math.floor(((e.clientY - r.top) / r.height) * P.h) * P.w + Math.floor(((e.clientX - r.left) / r.width) * P.w), tip = $("tip");
+  if (!P.inside[k] || P.mean3[k] === null) { tip.hidden = true; return; }
+  const m = $("map").getBoundingClientRect();
+  tip.innerHTML = `Kvadrat 20 x 20 m<br>${P.ys.map((y) => `${y}: <b>${dec(P.years[y][k])}</b>`).join(", ")}${bestSet.has(k) ? "<br>najjače sve tri sezone" : ""}`;
+  Object.assign(tip.style, { left: `${e.clientX - m.left}px`, top: `${e.clientY - m.top}px` }); tip.hidden = false;
+});
+$("ndvi").addEventListener("pointerleave", () => ($("tip").hidden = true));
+addEventListener("resize", layout);
+layout();
+$("size").innerHTML = `<span><b>${dec(P.areaM2 / 1e4, 1)} ha</b>${thou(P.areaM2)} m² unutar vaše granice</span><span><b>${P.pixels} kvadrata</b>od 20 x 20 m, toliko satelit vidi u njoj</span><span><b>400 m²</b>bez granice čitamo samo jedan kvadrat oko tačke</span>`;
+
+// where to plant: advice first
+$("gdje-v").textContent = "Sadite tamo gdje je plavo: tri sezone zaredom zelenilo je tu bilo najjače.";
+const yr = (o) => `<span class="yr">${P.ys.map((y) => `<span>${y}<b>${dec(o[y])}</b></span>`).join("")}</span>`;
+const med = Object.fromEntries(P.ys.map((y) => [y, P.perYear[y].median]));
+$("facts").innerHTML =
+  `<div class="it"><span class="sub">Najjače: ${P.best.length} kvadrata, ${ha(P.best.length)} ha</span>${yr(P.bestByYear)}</div>` +
+  `<div class="it"><span class="sub o">Najslabije: ${P.weak.length} kvadrata, ${ha(P.weak.length)} ha, najviše uz južnu ivicu</span>${yr(P.weakByYear)}</div>` +
+  `<div class="it"><span class="sub" style="color:var(--ink)">Cijela parcela, prosjek</span>${yr(med)}</div>`;
+for (const y of P.ys) {
+  const f = document.createElement("figure"), cv = document.createElement("canvas"); paint(cv, y, 10, false); f.append(cv);
+  const s = P.perYear[y], d = (iso) => new Date(iso).toLocaleDateString("sr-Latn-ME", { day: "numeric", month: "numeric" });
+  f.insertAdjacentHTML("beforeend", `<figcaption><b>${y}</b><span>${s.scenes} snimaka, ${d(s.first)} do ${d(s.last)}</span></figcaption>`);
+  $("multi").append(f);
+}
+
+// today and week: Open-Meteo for the same place
+const dayName = (iso) => new Date(iso + "T12:00").toLocaleDateString("sr-Latn-ME", { weekday: "long" });
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const lo0 = M.temperature_2m_min[0], hi0 = M.temperature_2m_max[0];
+$("today-d").textContent = new Date(M.time[0] + "T12:00").toLocaleDateString("sr-Latn-ME");
+$("today-s").textContent = `${dayName(M.time[0])}, ${new Date(M.time[0] + "T12:00").toLocaleDateString("sr-Latn-ME", { day: "numeric", month: "long" })}`;
+$("today-v").textContent = lo0 < 0 ? `Dan sa mrazom, od ${t1(lo0)} do ${t0(hi0)} °C: radove na parceli ostavite za topliji dan.` : `Od ${t0(lo0)} do ${t0(hi0)} °C, bez mraza.`;
+const rain7 = M.precipitation_sum.reduce((a, b) => a + b, 0), et7 = M.et0_fao_evapotranspiration.reduce((a, b) => a + b, 0);
+$("today-items").innerHTML =
+  `<div class="it"><span class="sub o">Glavni rizik</span><p>${lo0 < 0 ? `Mraz ujutru, do ${t1(lo0)} °C (vazduh na 2 m). Loza sad miruje, pa je šteta malo vjerovatna.` : "Nema rizika od mraza ni vrućine."}</p></div>` +
+  `<div class="it"><span class="sub">Voda, narednih 7 dana</span><p>Kiša oko ${dec(rain7, 0)} mm, isparavanje oko ${dec(et7, 0)} mm.</p></div>` +
+  `<div class="it"><span class="sub">Zaštita</span><p>O zaštiti odlučite sa savjetodavcem ili agronomom, mi ne preporučujemo sredstva ni doze.</p></div>`;
+const frost = M.time.filter((_, i) => M.temperature_2m_min[i] < 0);
+$("wk-v").textContent = rain7 < 1 ? `Sedmica bez kiše${frost.length ? `, mraz ${frost.length === 1 ? "jedno jutro" : `${frost.length} jutra`}` : ""}.` : `Kiša oko ${dec(rain7, 0)} mm za 7 dana.`;
+$("wk").innerHTML = M.time.map((d, i) => `<div><p class="d">${i ? cap(dayName(d)).slice(0, 3) : "Danas"}</p><p class="mx">${t0(M.temperature_2m_max[i])}°</p><p class="mn${M.temperature_2m_min[i] < 0 ? " f" : ""}">${t0(M.temperature_2m_min[i])}°</p><p class="mm">${dec(M.precipitation_sum[i], 0)} mm</p></div>`).join("");
+$("wk-r").innerHTML = frost.length ? `<span class="tag">MRAZ</span>Mraz ujutru: ${frost.map(dayName).join(", ")} (vazduh na 2 m).` : "Bez mraza narednih 7 dana.";
+
+// radar: latest RainViewer frame over EOX, zoom 7
+(async () => {
+  const box = $("radar"), W = box.clientWidth, H = box.clientHeight, Zr = 7, k = W / 420;
+  const fx = tx(P.poly[0][0], Zr), fy = ty(P.poly[0][1], Zr);
+  const put = (src, x, y) => { const im = new Image(); im.alt = ""; im.src = src; im.style.cssText = `left:${(x * T - fx) * k + W / 2}px;top:${(y * T - fy) * k + H / 2}px;width:${T * k}px;height:${T * k}px`; box.prepend(im); };
+  let frame = null;
+  try { const j = await (await fetch("https://api.rainviewer.com/public/weather-maps.json")).json(); frame = j.host + j.radar.past.at(-1).path; }
+  catch { $("radar-n").textContent = "Radar nije odgovorio. Pokušaj ponovo."; }
+  const X = Math.floor(fx / T), Y = Math.floor(fy / T);
+  for (let x = X - 1; x <= X + 1; x++) for (let y = Y - 1; y <= Y + 1; y++) if (frame) put(`${frame}/256/${Zr}/${x}/${y}/2/1_1.png`, x, y);
+  for (let x = X - 1; x <= X + 1; x++) for (let y = Y - 1; y <= Y + 1; y++) put(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${Zr}/${y}/${x}.jpg`, x, y);
+  Object.assign($("pin").style, { left: `${W / 2}px`, top: `${H / 2}px` });
+})();
+</script>
+</body>
+</html>
