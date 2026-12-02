@@ -114,6 +114,13 @@ export function scoreBand(score: number): string {
   return s >= 85 ? "vrlo dobro (85 do 100)" : s >= 70 ? "dobro (70 do 85)" : s >= 55 ? "srednje (55 do 70)" : "slabo (ispod 55)";
 }
 
+/** A point without a score: public green says so in one line, everything else lists what it can be. */
+export function noScoreText(publicGreen: boolean): { title: string; text: string | null } {
+  return publicGreen
+    ? { title: "Javna površina, ovdje se ne sadi.", text: null }
+    : { title: "Za ovu tačku nema procjene", text: "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine." };
+}
+
 /** A factor at the top of its range reads "u rasponu"; only limiting factors keep a percentage. */
 export const IN_RANGE = 0.995;
 
