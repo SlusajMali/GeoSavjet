@@ -7,7 +7,9 @@ import { explainModelAccuracy, explainSite } from "../../explain/solar";
 import { initGeo } from "../geo";
 import type { Shell } from "../shell";
 import { type BaseMode, BASE_CREDIT, DEFAULT_BASE } from "./basemap";
-import { searchPlace, pvgisCalc, pvgisOptimal, weatherNow, type PvgisResult, type PvgisOptimal, type Weather } from "./api";
+import { searchPlace, pvgisCalc, pvgisOptimal, pvgisRetry, weatherNow, type PvgisResult, type PvgisOptimal, type Weather } from "./api";
+
+const PV_DOWN = "PVGIS se trenutno ne javlja, pa ne računamo procjenu.";
 import { animateSun, monthlySvg, monthsMiniSvg, ringSvg, sunPathSvg, validationMiniSvg, validationSvg } from "./charts";
 import { loadTerrain, loadYieldBytes, type SolarData, type TerrainPlanes } from "./data";
 import { buildIcon, iconSvg } from "./icon";
@@ -591,9 +593,8 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
       body = `<p class="pp-big"><b class="mono">${thou(r.yearKwh)}</b> kWh po kWp godišnje</p>
         <p class="pp-m">PVGIS ${esc(r.db)}, godine ${r.years}. Zračenje na ravan panela ${thou(r.irradiation)} kWh po m².</p>${cmp}${opt}<div class="pp-chart">${monthsMiniSvg(r.monthly)}</div>`;
     } else {
-      const near = nearestPlace(p.lat, p.lon);
-      body = `<p class="pp-m">PVGIS se iz pregledača ne može pozvati, pa prikazujemo najbliže mjesto iz naših podataka: ${esc(near.place.name)}, oko ${dec(near.km, 0)} km (vazdušna udaljenost, ne po putu).</p>
-        <p class="pp-big"><b class="mono">${thou(near.place.E_y)}</b> kWh po kWp godišnje, nagib 30° prema jugu</p><div class="pp-chart">${monthsMiniSvg(near.place.E_m)}</div>`;
+      // real data only: no value from another place when PVGIS does not answer
+      body = `<p class="pp-m">${PV_DOWN}</p><button type="button" class="tg" data-pv-retry>Pokušaj ponovo</button>`;
     }
     return `<div class="pp-live"><h5>PVGIS uživo <i>EU JRC</i></h5>${params}${body}</div>`;
   }
@@ -641,18 +642,24 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
   async function runLive(p: Probe): Promise<void> {
     const run = ++liveRun;
     p.state = "load";
+    p.res = undefined;
     redraw(p);
-    try {
-      const [res, opt] = await Promise.all([pvgisCalc(p.lat, p.lon, { ...live }), pvgisOptimal(p.lat, p.lon, live.loss).catch(() => null)]);
-      if (run !== liveRun) return;
-      p.res = res;
-      p.opt = opt;
-      p.state = "ok";
-    } catch (err) {
-      if (run !== liveRun) return;
-      console.warn("PVGIS live call failed, using our own data:", err);
-      p.state = "fail";
+    // one automatic retry, then the plain message and the "Pokušaj ponovo" button
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (attempt) pvgisRetry();
+        const [res, opt] = await Promise.all([pvgisCalc(p.lat, p.lon, { ...live }), pvgisOptimal(p.lat, p.lon, live.loss).catch(() => null)]);
+        if (run !== liveRun) return;
+        p.res = res;
+        p.opt = opt;
+        p.state = "ok";
+        return redraw(p);
+      } catch (err) {
+        if (run !== liveRun) return;
+        console.warn(`PVGIS live call failed (attempt ${attempt + 1}):`, err);
+      }
     }
+    p.state = "fail";
     redraw(p);
   }
 
@@ -679,6 +686,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
   probeEl.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-pp]");
     if (b) pick(b.dataset.pp!, "map");
+    if ((e.target as HTMLElement).closest("[data-pv-retry]") && ps) { pvgisRetry(); void runLive(ps); }
   });
   probeEl.addEventListener("change", (e) => {
     const t = e.target as HTMLSelectElement;
@@ -754,7 +762,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
     ground: "Odaberite opštinu i uslove, pa karta pokaže gdje bi solarna elektrana na zemlji imala najviše smisla. Ocjena je preliminarna, jer težine još nisu potvrdili stručnjaci.",
   };
   const ROOF_ASPECTS: Array<[string, number]> = [["Jug", 0], ["Jugoistok", -45], ["Jugozapad", 45], ["Istok", -90], ["Zapad", 90], ["Sjever", 180]];
-  interface RoofPer { yearKwh: number; monthly: number[]; near?: { name: string; km: number }; db?: string; years?: string }
+  interface RoofPer { yearKwh: number; monthly: number[]; db?: string; years?: string }
   const roof = { pt: null as { lat: number; lon: number } | null, kwp: 5, angle: 30, aspect: 0, tariff: "", per: null as RoofPer | null, state: "idle" as "idle" | "load" | "ok" | "fail" };
   $("modesw").innerHTML = `<button type="button" class="tg" data-mode="roof" aria-pressed="true">Moj krov</button><button type="button" class="tg" data-mode="ground" aria-pressed="false">Elektrana na zemlji</button>`;
   $("roofform").innerHTML = `<label class="field fm"><span>Snaga, kWp</span><input id="r-kwp" type="number" min="0.5" max="100" step="0.5" value="${roof.kwp}" inputmode="decimal"></label>
@@ -810,21 +818,21 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
     const head = `<h3 class="col-h">Vaš krov</h3>`;
     if (!roof.pt) el.innerHTML = head + `<p class="meta">Kliknite na kartu ili potražite mjesto, pa se ovdje pojavi procjena.</p>`;
     else if (!(roof.kwp >= 0.5)) el.innerHTML = head + `<p class="meta">Upišite snagu sistema, najmanje 0,5 kWp.</p>`;
+    else if (roof.state === "fail") el.innerHTML = head + `<p class="meta">${PV_DOWN}</p><button type="button" class="tg" id="roof-retry">Pokušaj ponovo</button>`;
     else if (roof.state === "load" || !roof.per) el.innerHTML = head + `<p class="meta">Pitam PVGIS za ovu tačku.</p>`;
     else {
       const e = roofEnergy(roof.per, roofInput().kwp);
       const capped = roof.kwp > roofInput().kwp ? `<p class="meta">Računamo za najviše ${thou(roofInput().kwp)} kWp, veći sistemi nisu krov nego elektrana.</p>` : "";
-      const src = roof.per.near
-        ? `<p class="meta">PVGIS se iz pregledača ne može pozvati, pa je ovo najbliže mjesto iz naših podataka, ${esc(roof.per.near.name)}, oko ${dec(roof.per.near.km, 0)} km (vazdušna udaljenost, ne po putu), za nagib 30° prema jugu. Vaš nagib i smjer nisu uračunati.</p>`
-        : `<p class="meta">PVGIS ${esc(roof.per.db ?? "")}, godine ${roof.per.years ?? ""}, gubici ${Math.round(cfg.model.system_loss * 100)} %.</p>`;
+      const src = `<p class="meta">PVGIS ${esc(roof.per.db ?? "")}, godine ${roof.per.years ?? ""}, gubici ${Math.round(cfg.model.system_loss * 100)} %.</p>`;
       el.innerHTML = `${head}<p class="nm"><b class="mono">${dec(roof.pt.lat, 3)} N, ${dec(roof.pt.lon, 3)} E</b></p>
-        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje ${roof.per.near ? "(najbliže mjesto)" : ""}</p>
+        <p class="pp-big"><b class="mono">${thou(e.yearKwh)}</b> kWh godišnje</p>
         <p class="meta">Svaki stubac je jedan mjesec: što je viši, panel tog mjeseca proizvede više struje. Dodirnite ili pređite mišem preko stubca za iznos.</p>
         <div class="pp-chart mchart">${monthsMiniSvg(e.monthly, "kWh")}<div class="mtip" role="status" hidden></div></div>
         <p class="meta">${monthsNote(e.monthly)}</p>${capped}${src}
-        <p class="meta">${roof.per.near ? "Ovo je procjena modela, a ne brojilo." : "Ovo je satelitski model EU JRC-a, a ne brojilo."}</p>`;
+        <p class="meta">Ovo je satelitski model EU JRC-a, a ne brojilo.</p>`;
     }
     renderSaving();
+    el.querySelector("#roof-retry")?.addEventListener("click", () => { pvgisRetry(); void runRoof(); });
     const mc = el.querySelector<HTMLElement>(".mchart");
     if (mc) wireMonthTip(mc);
   }
@@ -835,19 +843,23 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
     const { lat, lon } = roof.pt;
     const r = roofInput();
     roof.state = "load";
+    roof.per = null; // the old answer was for other settings
     renderRoof();
-    try {
-      const res = await pvgisCalc(lat, lon, { angle: r.angle, aspect: r.aspect, loss: Math.round(cfg.model.system_loss * 100) });
-      if (run !== roofRun) return;
-      roof.per = { yearKwh: res.yearKwh, monthly: res.monthly, db: res.db, years: res.years };
-      roof.state = "ok";
-    } catch (err) {
-      if (run !== roofRun) return;
-      console.warn("PVGIS roof call failed, using our own data:", err);
-      const n = nearestPlace(lat, lon);
-      roof.per = { yearKwh: n.place.E_y, monthly: n.place.E_m, near: { name: n.place.name, km: n.km } };
-      roof.state = "fail";
+    // one automatic retry, then the plain message; never a value from another place
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (attempt) pvgisRetry();
+        const res = await pvgisCalc(lat, lon, { angle: r.angle, aspect: r.aspect, loss: Math.round(cfg.model.system_loss * 100) });
+        if (run !== roofRun) return;
+        roof.per = { yearKwh: res.yearKwh, monthly: res.monthly, db: res.db, years: res.years };
+        roof.state = "ok";
+        return renderRoof();
+      } catch (err) {
+        if (run !== roofRun) return;
+        console.warn(`PVGIS roof call failed (attempt ${attempt + 1}):`, err);
+      }
     }
+    roof.state = "fail";
     renderRoof();
   }
   let roofTimer = 0;
