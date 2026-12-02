@@ -9,7 +9,7 @@ import {
   MAX_QUESTION, NO_DATA, OFF_TOPIC, cacheText, doseOrPriceNumbers, maskPersonal, methodQuestion, methodTool, onTopicKeyword, riskyQuestion, route, siteQuestion,
 } from "../guard";
 import {
-  GENERAL_NOTE, PARCEL_TITLE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, dropRepeats, groupSources,
+  GENERAL_NOTE, PARCEL_TITLE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, dropRepeats, dropValidationLine, groupSources,
   parcelBlock, unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
 import { SITE_GUIDE_TITLE, siteGuide } from "./site-guide";
@@ -473,7 +473,7 @@ ${siteGuide(section)}`);
     if (!raw || raw.startsWith(SENTINEL_NONE)) return fixed("nodata");
     if (raw.startsWith(SENTINEL_OFF) || raw.includes(SENTINEL_OFF)) return fixed("offtopic");
     const start = answerStart(raw);
-    const t = dropRepeats(raw.slice(start.from).trim(), earlier);
+    const t = dropValidationLine(dropRepeats(raw.slice(start.from).trim(), earlier), method);
     if (!t) return fixed("nodata");
     const cited = citedNumbers(t).filter((n) => n >= 1 && n <= sources.length);
     // a method answer that forgot its [n] markers but whose every number stands in our own method documents is not

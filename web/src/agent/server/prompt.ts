@@ -214,3 +214,11 @@ export function dropRepeats(answer: string, earlier: string[]): string {
   const kept = answer.split(/(?<=[.!?])\s+/).filter((s) => !said.has(sentenceKey(s)));
   return kept.length ? kept.join(" ") : answer;
 }
+
+/** the validation boilerplate the model keeps adding (owner, 2026-12-02); only a reliability question may keep it */
+const VALIDATION_LINE = /^(rezultati|rezultat|procjene?) (ovog|našeg) alata (su |je )?provjeren/iu;
+export function dropValidationLine(answer: string, keep: boolean): string {
+  if (keep) return answer;
+  const kept = answer.split(/(?<=[.!?])\s+/).filter((s) => !VALIDATION_LINE.test(s.trim()));
+  return kept.length ? kept.join(" ") : answer;
+}
