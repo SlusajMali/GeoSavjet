@@ -406,6 +406,13 @@ describe("danger", () => {
     expect(frost("jabuka", "2027-04-10", new Date("2027-04-09T10:00:00Z"))).toEqual(["frost"]);
     expect(frost("orah", "2027-04-10", new Date("2027-04-09T10:00:00Z"))).toEqual(["frost"]);
   });
+  it("olive in December: warned all year, but only below its winter-hardened limit of -7 °C", () => {
+    const at = (minC: number) => hazards([day("2026-12-03", { minC })], "maslina", now);
+    expect(at(-4)).toEqual([]);
+    expect(at(-9).map((x) => [x.kind, x.extreme])).toEqual([["frost", -9]]);
+    expect(dangerLines(at(-9)[0], "maslina")[0]).toMatch(/−9 °C \(vazduh na 2 m\)\. Za maslinu je to jači mraz od onog koji podnosi i zimi, pa grane i lišće mogu stradati\.$/);
+    expect(hazards([day("2027-04-10", { minC: -2 })], "maslina", new Date("2027-04-09T10:00:00Z")).map((x) => x.kind)).toEqual(["frost"]);
+  });
   it("does not warn about what already passed today, nor about missing values", () => {
     const d = [day("2026-12-02", { minC: -5, rainMm: 80 })];
     expect(hazards(d, "mandarina", new Date("2026-12-02T05:00:00Z")).map((x) => x.kind)).toEqual(["frost", "rain"]);
