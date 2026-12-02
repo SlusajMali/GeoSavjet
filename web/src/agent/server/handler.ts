@@ -6,12 +6,13 @@
 // streamed) -> fixed lines for VAN_TEME / NEMA_PODATKA, "opšte znanje" marking for OPSTE_ZNANJE, cited sources, number
 // check. Keys are read from server secrets only; nothing here is sent to the browser except answers.
 import {
-  MAX_QUESTION, NO_DATA, OFF_TOPIC, cacheText, doseOrPriceNumbers, maskPersonal, methodQuestion, methodTool, onTopicKeyword, riskyQuestion, route,
+  MAX_QUESTION, NO_DATA, OFF_TOPIC, cacheText, doseOrPriceNumbers, maskPersonal, methodQuestion, methodTool, onTopicKeyword, riskyQuestion, route, siteQuestion,
 } from "../guard";
 import {
-  GENERAL_NOTE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, groupSources,
-  unsupportedNumbers, type Source, type Turn,
+  GENERAL_NOTE, PARCEL_TITLE, SENTINEL_NONE, SENTINEL_OFF, answerStart, systemPrompt, buildUserMessage, citedNumbers, dropRepeats, groupSources,
+  parcelBlock, unsupportedNumbers, type Source, type Turn,
 } from "./prompt";
+import { SITE_GUIDE_TITLE, siteGuide } from "./site-guide";
 import { answerStore, logSemantic, quantise, type AnswerStore } from "./answers";
 import { cacheCounter, d1Counter, kvCounter, limitConfig, memoryCounter, takeQuota, type Counter, type D1Like, type KVLike } from "./limits";
 import { ModelError, pickProvider } from "./provider";
@@ -82,13 +83,15 @@ export const MESSAGES: Record<Exclude<Kind, "answer" | "general" | "offtopic" | 
 /** EU 27 + Iceland, Liechtenstein, Norway + UK + Switzerland (Gemini API terms: only paid services may serve them) */
 const EEA = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 /** keys of GeoContext (src/agent/geo.ts) that the pages fill in */
-const KNOWN_CONTEXT = new Set(["crop", "municipality", "score", "factors"]);
+const KNOWN_CONTEXT = new Set(["crop", "municipality", "score", "factors", "parcel"]);
+/** keys of the parcel object (src/agent/parcel-context.ts); values are short strings or numbers */
+const PARCEL_KEYS = new Set(["granica", "povrsina_m2", "povrsina_ha", "satelitski_kvadrat", "zone"]);
 const SECTIONS = new Set(["poljoprivreda", "poslovna", "solarni", "voda", "ekoloska", "opste"]);
 /** output caps passed to the model */
 export const MAX_TOKENS = 400;
 export const MAX_TOKENS_METHOD = 700;
 const WEB_NOTE = "Dio odgovora je iz Vikipedije, slobodne enciklopedije. Naš tim ga nije provjerio.";
-const CACHE_VERSION = "geo-v6"; // v6: web lookup sources (2026-11-18); v5: normalised key (2026-11-18); v4: method documents, method-question prompt, own-doc crediting
+const CACHE_VERSION = "geo-v7"; // v7: site guide and parcel sources, direct first sentence (2026-12-02); v6: web lookup sources (2026-11-18); v5: normalised key (2026-11-18); v4: method documents, method-question prompt, own-doc crediting
 
 /**
  * Identical questions that arrive while the first one is still being answered share its answer instead of starting their own
@@ -103,7 +106,7 @@ const FOLLOW_MS = 30_000;
 /** part of the D1 archive key: a new index build or a new system prompt makes every older archived answer unreachable */
 let promptVersion: Promise<string> | null = null;
 async function sourceVersion(index: GeoIndex): Promise<string> {
-  promptVersion ??= sha([...SECTIONS].map((s) => systemPrompt(false, false, s) + systemPrompt(true, true, s)).join("|")).then((h) => h.slice(0, 8));
+  promptVersion ??= sha([...SECTIONS].map((s) => systemPrompt(false, false, s) + systemPrompt(true, true, s, true)).join("|")).then((h) => h.slice(0, 8));
   return `${index.header.built}|${await promptVersion}|${WEB_VERSION}`;
 }
 
@@ -196,6 +199,13 @@ function cleanContext(c: unknown): Record<string, unknown> | undefined {
     const v = raw[k];
     if (v === undefined || v === null) continue;
     if ((k === "crop" || k === "municipality") && !(typeof v === "string" && v.length <= 60)) continue;
+    if (k === "parcel") {
+      if (typeof v !== "object" || Array.isArray(v)) continue;
+      const p = Object.fromEntries(Object.entries(v as Record<string, unknown>)
+        .filter(([pk, pv]) => PARCEL_KEYS.has(pk) && ((typeof pv === "string" && pv.length <= 300) || (typeof pv === "number" && Number.isFinite(pv)))));
+      if (Object.keys(p).length) out[k] = p;
+      continue;
+    }
     out[k] = v;
   }
   return Object.keys(out).length ? out : undefined;
@@ -211,7 +221,7 @@ export function exactCacheText(section: string, context: Record<string, unknown>
   const has = (v: unknown) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length);
   if (Object.entries(c).some(([k, v]) => has(v) && !KNOWN_CONTEXT.has(k))) return null; // anything unexpected: never shared
   if ((has(c.crop) && typeof c.crop !== "string") || (has(c.municipality) && typeof c.municipality !== "string")) return null;
-  if (has(c.score) || has(c.factors)) return null;
+  if (has(c.score) || has(c.factors) || has(c.parcel)) return null; // one visitor's parcel is never shared
   if (methodQuestion(question) && Object.entries(c).some(([k, v]) => k !== "crop" && k !== "municipality" && has(v))) return null;
   const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   return `${section}|${str(c.crop)}|${str(c.municipality)}|${cacheText(question)}`;
@@ -439,7 +449,22 @@ export async function handleGeo(request: Request, env: Env, ctx: Ctx = {}, deps:
 ${w.extract}`);
     }
   }
-  const user = buildUserMessage({ question, section, context, history, blocks });
+  // 7c. a question about using the site or about the visitor's parcel: the page's site guide and the parcel state are our sources
+  const parcel = context?.parcel as Record<string, unknown> | undefined;
+  const site = !!parcel || siteQuestion(question);
+  if (site) {
+    sources.push({ n: sources.length + 1, title: SITE_GUIDE_TITLE });
+    blocks.push(`[${sources.length}] ${SITE_GUIDE_TITLE}
+${siteGuide(section)}`);
+    if (parcel) {
+      sources.push({ n: sources.length + 1, title: PARCEL_TITLE });
+      blocks.push(parcelBlock(sources.length, parcel, context?.crop, context?.municipality));
+    }
+  }
+  const siteSources = sources.filter((s) => s.title === SITE_GUIDE_TITLE || s.title === PARCEL_TITLE);
+  const pageContext = parcel ? Object.fromEntries(Object.entries(context!).filter(([k]) => k !== "parcel")) : context;
+  const user = buildUserMessage({ question, section, context: pageContext, history, blocks });
+  const earlier = history.filter((h) => h.role === "geo").map((h) => h.text);
   const evidenceText = blocks.join("\n") + "\n" + JSON.stringify(context ?? {});
   const ownTitles = new Set(found.hits.filter((h) => isOwnDoc(h.doc)).map((h) => h.title));
   const ownSources = sources.filter((s) => ownTitles.has(s.title));
@@ -448,13 +473,17 @@ ${w.extract}`);
     if (!raw || raw.startsWith(SENTINEL_NONE)) return fixed("nodata");
     if (raw.startsWith(SENTINEL_OFF) || raw.includes(SENTINEL_OFF)) return fixed("offtopic");
     const start = answerStart(raw);
-    const t = raw.slice(start.from).trim();
+    const t = dropRepeats(raw.slice(start.from).trim(), earlier);
     if (!t) return fixed("nodata");
     const cited = citedNumbers(t).filter((n) => n >= 1 && n <= sources.length);
     // a method answer that forgot its [n] markers but whose every number stands in our own method documents is not
     // general knowledge: it is credited to those documents (the small model sometimes drops the markers there)
     if (method && !start.general && !cited.length && ownSources.length && !unsupportedNumbers(t, evidenceText).length) {
       return { kind: "answer", answer: t, sources: ownSources };
+    }
+    // the same for a site or parcel answer that forgot its markers: every number in it is on the page, so it is ours
+    if (site && !start.general && !cited.length && !unsupportedNumbers(t, evidenceText).length) {
+      return { kind: "answer", answer: t, sources: siteSources };
     }
     // marked by the model, or no source cited at all: general knowledge, said so under the answer
     if (start.general || !cited.length) {
@@ -482,7 +511,7 @@ ${w.extract}`);
   const tModel = performance.now();
   // short answers: about 70 words normally, about 100 for method questions (prompt.ts), with room for Bosnian token length
   const gen = provider.stream({
-    system: systemPrompt(riskyQuestion(question), method, section),
+    system: systemPrompt(riskyQuestion(question), method, section, site),
     user,
     maxTokens: method ? MAX_TOKENS_METHOD : MAX_TOKENS,
     signal: abortModel?.signal ?? request.signal, // the visitor left: stop generating
