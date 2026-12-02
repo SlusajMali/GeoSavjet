@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SOURCES, type PanelId } from "./sources";
 import { CANNOT_SEE } from "./templates";
 
-const IDS: PanelId[] = ["agri-popup", "mp-danas", "mp-dnevnik", "mp-7dana", "mp-sezona", "solarni", "voda", "poslovna"];
+const IDS: PanelId[] = ["agri-popup", "mp-danas", "mp-dnevnik", "mp-7dana", "mp-sezona", "solarni", "voda", "poslovna", "obavjestenja"];
 
 describe("SOURCES", () => {
   it("has every panel with non-empty parts", () => {
