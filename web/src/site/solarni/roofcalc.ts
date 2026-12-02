@@ -5,14 +5,14 @@ import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { geometryBounds } from "../../analysis/bounds";
 import { kwpFromPanels, m2FromPanels, PANEL_M2, panelsFromKwp, panelsFromM2, parseTariff, roofEnergy, roofLimit, roofValueEur, type RoofLimitResult } from "../../analysis/roof";
 import { fetchData } from "../../data/fetchData";
-import { pvgisCalc, searchPlace, type Place } from "./api";
+import { pvgisCalc, pvgisRetry, searchPlace, type Place } from "./api";
 import { findSettlements, fold, loadMask, loadRoofs, loadSettlements, roofAspect, ROOF_CLASSES, type RoofBuilding, type Settlement } from "./roofdata";
 import type { RoofMap } from "./roofmap";
 import type { HouseModel } from "./house3d";
 import { pointInPolys, polysFromGeoJSON } from "./model";
 
 type Boundaries = FeatureCollection<Polygon | MultiPolygon, { slug: string; name: string }>;
-interface PerKwp { yearKwh: number; monthly: number[]; near?: { name: string; km: number } }
+interface PerKwp { yearKwh: number; monthly: number[] }
 
 /** Recommended household price (controller, 2026-12-02): GlobalPetrolPrices, March 2026, EUR 0.103 per kWh, all included. */
 export const PRICE_HINT = "0,10";
@@ -54,6 +54,8 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
     footprint: null as RoofBuilding | null,
     override: false,
     per: null as PerKwp | null,
+    /** PVGIS did not answer for the current point: no estimate is shown (real data only, no substitute) */
+    pvErr: false,
     load: false,
   };
   let house: HouseModel | null = null;
@@ -61,7 +63,6 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
   let boundaries: Boundaries | null = null;
   let polys: Array<{ slug: string; name: string; p: ReturnType<typeof polysFromGeoJSON> }> = [];
   let settlements: Settlement[] = [];
-  let pvMonthly: Array<{ name: string; lat: number; lon: number; E_m: number[]; E_y: number }> = [];
 
   // ---- static pieces ----
   $("rc-ramp").innerHTML = ROOF_CLASSES.map((c) => `<i style="background:${c}"></i>`).join("");
@@ -117,18 +118,17 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
     // result: always for the power the person chose
     const res = $("rc-res");
     res.classList.toggle("wait", !st.per);
+    ($("k").parentElement as HTMLElement).hidden = st.pvErr; // no number at all when PVGIS did not answer
     if (!st.per) {
       $("k").textContent = "…";
-      $("rc-src").textContent = st.load ? "Pitam PVGIS za ovu tačku." : "Izaberite mjesto ili kuću na karti.";
+      $("rc-src").textContent = st.pvErr ? "PVGIS se trenutno ne javlja, pa ne računamo procjenu." : st.load ? "Pitam PVGIS za ovu tačku." : "Izaberite mjesto ili kuću na karti.";
       $("mb").innerHTML = "";
       $("best").textContent = "";
       $("eur").textContent = "";
     } else {
       const e = roofEnergy(st.per, kwp);
       $("k").textContent = num(e.yearKwh);
-      $("rc-src").textContent = st.per.near
-        ? `procjena, PVGIS nije odgovorio pa je ovo ${st.per.near.name}, oko ${num(st.per.near.km)} km vazdušne udaljenosti, za 30° prema jugu`
-        : st.load ? "procjena, računam za novi nagib" : "procjena, PVGIS za ovu tačku";
+      $("rc-src").textContent = "procjena, PVGIS za ovu tačku";
       const hi = Math.max(...e.monthly, 1), lo = Math.min(...e.monthly);
             // twelve bars kept, only their scale changes, so a new power or tilt grows the bars instead of redrawing them
       const mb = $("mb");
@@ -210,28 +210,41 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
 
   // ---- PVGIS per point ----
   let pvRun = 0;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "btn ghost";
+  retry.textContent = "Pokušaj ponovo";
+  retry.hidden = true;
+  $("rc-src").parentElement!.after(retry);
+  retry.addEventListener("click", () => { pvgisRetry(); void runPv(); });
   async function runPv(): Promise<void> {
     if (!st.pt) return update();
     const run = ++pvRun;
     const { lat, lon } = st.pt;
     st.load = true;
     update();
-    let per: PerKwp;
-    try {
-      const r = await pvgisCalc(lat, lon, { angle: st.tilt, aspect: st.side, loss: LOSS });
-      per = { yearKwh: r.yearKwh, monthly: r.monthly };
-    } catch (err) {
-      console.warn("PVGIS roof call failed, using our own data:", err);
-      if (!pvMonthly.length) pvMonthly = await fetchData("/data/solar/pvgis_monthly.json").then((r) => r.json()).then((j) => j.places).catch(() => []);
-      const near = pvMonthly
-        .map((p) => ({ p, km: Math.hypot((p.lat - lat) * 111.3, (p.lon - lon) * 111.3 * Math.cos((lat * Math.PI) / 180)) }))
-        .sort((a, b) => a.km - b.km)[0];
-      if (!near) { if (run === pvRun) { st.load = false; update(); } return; }
-      per = { yearKwh: near.p.E_y, monthly: near.p.E_m, near: { name: near.p.name, km: near.km } };
+    // the old answer was for another point, tilt or direction, so it is not shown while PVGIS answers
+    st.per = null;
+    st.pvErr = false;
+    retry.hidden = true;
+    update();
+    const params = { angle: st.tilt, aspect: st.side, loss: LOSS };
+    let per: PerKwp | null = null;
+    // one automatic retry; then a plain message and a button, never numbers from somewhere else
+    for (let attempt = 0; attempt < 2 && !per; attempt++) {
+      try {
+        if (attempt) pvgisRetry();
+        const r = await pvgisCalc(lat, lon, params);
+        per = { yearKwh: r.yearKwh, monthly: r.monthly };
+      } catch (err) {
+        console.warn(`PVGIS roof call failed (attempt ${attempt + 1}):`, err);
+      }
+      if (run !== pvRun) return;
     }
-    if (run !== pvRun) return;
     st.per = per;
+    st.pvErr = !per;
     st.load = false;
+    retry.hidden = !!per;
     update();
   }
 
