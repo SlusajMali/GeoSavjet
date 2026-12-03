@@ -148,23 +148,31 @@ export interface TextNodeLike {
 const NOTE_TAGS = new Set(["SUP", "SUB", "SMALL", "SVG", "IMG"]);
 const NOTE_CLASS = /(^|\s)(chip|badge|tag|pill|note|demo|tmp|mono|rk|sr|count|sm)(\s|$)/;
 
-/** The heading's own words: text nodes and plain inline wrappers, skipping notes, hidden and screen-reader-only parts. */
-export function ownText(n: TextNodeLike): string {
+/**
+ * The heading's own words: text nodes and wrappers, skipping notes, hidden and screen-reader-only parts.
+ * Lines and words set in separate elements (<br>, a <span> per line or per word) come out with a space between them;
+ * `inline(el)` says an element runs on inside a word (a coloured word, "radi <span>najviše</span>?"), so no space is added.
+ */
+export function ownText(n: TextNodeLike, inline: (el: TextNodeLike) => boolean = () => false): string {
   const walk = (x: TextNodeLike): string => {
     if (x.nodeType === 3) return x.nodeValue ?? "";
     if (x.nodeType !== 1) return "";
     const tag = (x.tagName ?? "").toUpperCase();
-    if (tag === "BR") return " "; // "A đe raste<br>najbolje?" reads as two words, not one
+    if (tag === "BR") return " ";
     const cls = typeof x.className === "string" ? x.className : "";
     if (x !== n && (NOTE_TAGS.has(tag) || NOTE_CLASS.test(cls) || x.getAttribute?.("aria-hidden") === "true" || x.getAttribute?.("hidden") != null)) return "";
     const inner = Array.from(x.childNodes, walk).join("");
-    return /(^|\s)ln(\s|$)/.test(cls) ? ` ${inner} ` : inner; // .ln wraps one line of a split heading, set side by side with no space
+    return x === n || inline(x) ? inner : ` ${inner} `;
   };
-  return walk(n).replace(/\s+/g, " ").trim();
+  return walk(n)
+    .replace(/\s+/g, " ")
+    .replace(/ ([?!.,:;)\]»“”])/g, "$1") // a boundary space never sits before closing punctuation
+    .replace(/([(\[«„]) /g, "$1")
+    .trim();
 }
 
 function textOf(el: Element): string {
-  return ownText(el as unknown as TextNodeLike);
+  return ownText(el as unknown as TextNodeLike, (x) => getComputedStyle(x as unknown as Element).display === "inline");
 }
 
 function sectionLabel(s: Element): { label: string; by: Element | null } {
