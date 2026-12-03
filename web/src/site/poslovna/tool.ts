@@ -144,6 +144,15 @@ export async function initPoslovnaTool(root: HTMLElement): Promise<void> {
   let hoverText = "";
   void COSTING_LABEL;
 
+  // no WebGL2 (old browser, GPU blocked): say so in one plain line instead of MapLibre's English error
+  const hasGL2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+  if (!hasGL2) {
+    const p = document.createElement("p");
+    p.textContent = "Ovaj pregledač ne prikazuje kartu, pa poslovnu lokaciju ovdje ne možemo pokazati. Otvorite stranicu u novijem pregledaču (Chrome, Firefox, Edge ili Safari).";
+    ui.mapEl.replaceChildren(p);
+    ui.mapEl.classList.add("no-gl");
+    return;
+  }
   const map = new HexMap(ui.mapEl, boundaries, {
     onSpot: (lon, lat) => void analyse(lon, lat, null),
     onHover: (h) => {

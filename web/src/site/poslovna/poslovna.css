@@ -429,3 +429,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink)
 }
 .pl-pan{clip-path:none}
 .pl-mapp{border-radius:8px}
+
+/* no WebGL2: one plain line where the map would be */
+.no-gl{display:flex;align-items:center;justify-content:center;padding:32px 24px;font-size:18px;line-height:1.5;color:var(--ink,#E8EEF3);text-align:center}
+.no-gl p{max-width:24em}

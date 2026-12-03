@@ -403,3 +403,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .seg-b,.mini,select,input[type=search],textarea,input[type=month],.mctl>button,.lay summary,.btn{border-radius:6px}
 .btn{clip-path:none}
 .mctl>button,.lay summary{background:color-mix(in srgb,var(--w-black) var(--g-mix,62%),transparent);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge)}
+
+/* no WebGL2: one plain line where the map would be */
+.no-gl{display:flex;align-items:center;justify-content:center;padding:32px 24px;font-size:18px;line-height:1.5;color:var(--ink,#E8EEF3);text-align:center}
+.no-gl p{max-width:24em}
