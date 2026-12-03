@@ -135,12 +135,36 @@ const LINES = `<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke
 const CROSS = `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>`;
 const SKIP = 'header.top,footer,.fm,[hidden],[inert],[aria-hidden="true"],dialog,[role="dialog"],[role="alertdialog"],.sr';
 
-/** Visible text of a heading or label, without the "demo" tag and screen-reader-only text. */
+/** The slice of a DOM node ownText reads; real nodes fit it, and so do plain objects in tests. */
+export interface TextNodeLike {
+  nodeType: number;
+  nodeValue: string | null;
+  tagName?: string;
+  className?: unknown;
+  getAttribute?(name: string): string | null;
+  childNodes: ArrayLike<TextNodeLike>;
+}
+/** Things set inside a heading that are not its name: chips, badges, demo marks, notes, rank numbers, sources. */
+const NOTE_TAGS = new Set(["SUP", "SUB", "SMALL", "SVG", "IMG"]);
+const NOTE_CLASS = /(^|\s)(chip|badge|tag|pill|note|demo|tmp|mono|rk|sr|count|sm)(\s|$)/;
+
+/** The heading's own words: text nodes and plain inline wrappers, skipping notes, hidden and screen-reader-only parts. */
+export function ownText(n: TextNodeLike): string {
+  const walk = (x: TextNodeLike): string => {
+    if (x.nodeType === 3) return x.nodeValue ?? "";
+    if (x.nodeType !== 1) return "";
+    const tag = (x.tagName ?? "").toUpperCase();
+    if (tag === "BR") return " "; // "A đe raste<br>najbolje?" reads as two words, not one
+    const cls = typeof x.className === "string" ? x.className : "";
+    if (x !== n && (NOTE_TAGS.has(tag) || NOTE_CLASS.test(cls) || x.getAttribute?.("aria-hidden") === "true" || x.getAttribute?.("hidden") != null)) return "";
+    const inner = Array.from(x.childNodes, walk).join("");
+    return /(^|\s)ln(\s|$)/.test(cls) ? ` ${inner} ` : inner; // .ln wraps one line of a split heading, set side by side with no space
+  };
+  return walk(n).replace(/\s+/g, " ").trim();
+}
+
 function textOf(el: Element): string {
-  const c = el.cloneNode(true) as Element;
-  c.querySelectorAll("sup.demo,.sr,[aria-hidden='true']").forEach((x) => x.remove());
-  c.querySelectorAll("br").forEach((x) => x.replaceWith(" ")); // "A đe raste<br>najbolje?" reads as two words, not one
-  return (c.textContent ?? "").replace(/\s+/g, " ").trim();
+  return ownText(el as unknown as TextNodeLike);
 }
 
 function sectionLabel(s: Element): { label: string; by: Element | null } {
