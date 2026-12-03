@@ -1,5 +1,5 @@
-// "Moja parcela": one saved parcel's day, week and season over a still star sky. This file renders the shell (header,
-// step nav, parcel switcher, loading and error states); the Danas and week steps render into #mp-danas and #mp-7dana.
+// "Moja parcela": one saved parcel's map, day, week and seasons over a still star sky. This file renders the shell (header,
+// step nav, parcel switcher, loading and error states); the steps render into #mp-karta, #mp-danas (with "Gdje saditi") and #mp-7dana.
 // Nothing here touches the DOM at import time.
 import type { Shell } from "../site/shell";
 import { parcelStore, type SavedParcel } from "../data/parcels";
@@ -10,6 +10,7 @@ import { ADVISOR_NOTE } from "../explain/warnings";
 import { drawStars } from "./mp-stars";
 import { disposeToday, editOutline, renderToday, setTodayZones } from "./mp-today";
 import { renderSezona, type StatusState } from "./mp-zones";
+import { renderGdje } from "./mp-plant";
 import { loadParcelStatus, StatusError } from "../map/cropstatus-feed";
 import { polygonAreaHa } from "../analysis/polygon";
 import { renderWeek } from "./mp-week";
@@ -46,7 +47,7 @@ const GONE = "Ova parcela više nije sačuvana.";
 const NO_FORECAST = "Prognoza trenutno nije dostupna. Pokušajte ponovo za nekoliko minuta.";
 const WEEKDAY = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
 const longDate = (iso: string) => `${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]}, ${Number(iso.slice(8, 10))}. ${Number(iso.slice(5, 7))}. ${iso.slice(0, 4)}.`;
-const STEPS = [["mp-danas", "Danas"], ["mp-7dana", "Narednih 7 dana"]] as const;
+const STEPS = [["mp-karta", "Karta"], ["mp-danas", "Danas"], ["mp-7dana", "Narednih 7 dana"]] as const;
 
 export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { open(id: string): void; close(): void } {
   const { store, cropLabel, muniName, known, shell } = deps;
@@ -62,10 +63,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   let current: string | null = null;
   let cached: ParcelFeed | null = null;
   let ctx: StepContext | null = null; // set once a feed is drawn; the outline editor needs it
-  const editBtn = h("button", { class: "mp-link mp-edit-btn", attrs: { type: "button" }, text: "Označi granice" });
-  editBtn.disabled = true;
-  q("#mp-switch").before(editBtn);
-  editBtn.addEventListener("click", () => drawOutline());
+  const gdje = h("div", { class: "mp-glass mp-panel mpg", attrs: { id: "mp-gdje", "aria-labelledby": "h-mp-gdje" } }); // lives in the Danas row
   let disposeWeek = () => {}; // removes the radar map and stops its poller
 
   q("#mp-foot").append(`${ADVISOR_NOTE} `,
@@ -95,6 +93,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     if (!parcel) return;
     lastStatus = st;
     renderSezona(sezona, st, parcel.polygon, todayInPodgorica(), { retry: () => startStatus(parcel), draw: drawOutline });
+    renderGdje(gdje, st, !!parcel.polygon, { retry: () => startStatus(parcel), draw: drawOutline });
     setTodayZones(hosts[0], st);
   }
   function stopStatus() { statusCtl?.abort(); statusCtl = null; statusKey = ""; }
@@ -117,7 +116,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   // ---- step hosts
   const heading = (i: number) => h("h3", { class: "mp-h", attrs: { id: `h-${STEPS[i][0]}` }, text: STEPS[i][1] });
   function paintState(kind: "loading" | "error", note = LOADING) {
-    ctx = null; editBtn.disabled = true;
+    ctx = null;
     hosts.forEach((host, i) => {
       const body = h("div", { class: "mp-glass mp-state" }, heading(i), h("p", { class: "mp-fine", text: kind === "loading" ? note : NO_FORECAST }));
       if (kind === "loading") host.setAttribute("aria-busy", "true");
@@ -148,12 +147,10 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     ctx = { parcel, day, feed: cached, store, rerender, reload: (note?: string) => void load(note), entries: withIrrigations(parcel.id, stored, parcel.irrigations), cropLabel, muniName, openDiary };
     if (keyOf(parcel) !== statusKey) startStatus(parcel); // a new outline needs new zones
     line.textContent = headLine(parcel);
-    editBtn.textContent = parcel.polygon ? "Uredi granice" : "Označi granice";
-    editBtn.disabled = false;
     renderDiaryStep(parcel);
-    renderToday(hosts[0], ctx);
+    renderToday(hosts[0], hosts[1], gdje, ctx, drawOutline);
     setTodayZones(hosts[0], lastStatus); // the map panel is new after a parcel switch
-    disposeWeek = renderWeek(hosts[1], ctx);
+    disposeWeek = renderWeek(hosts[2], ctx);
   }
 
   async function load(note = LOADING) {
@@ -260,7 +257,7 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
     root.hidden = false;
     deps.go("parcela");
     stopReveal ??= watchReveal(root);
-    stopNav ??= bindStepNav(nav, Array.from(root.querySelectorAll<HTMLElement>(".mp-step")), shell);
+    stopNav ??= bindStepNav(nav, [...Array.from(root.querySelectorAll<HTMLElement>(".mp-step")), gdje], shell);
     const ok = !!parcel && store.setActive(id);
     blocked.hidden = ok;
     blocked.textContent = parcel ? STORAGE_BLOCKED_MP : GONE;
