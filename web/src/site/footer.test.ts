@@ -31,8 +31,9 @@ describe("site footer", () => {
     const html = footerHtml(undefined, "/privatnost.html");
     expect(html).toContain('<a href="/privatnost.html" aria-current="page">Privatnost</a>');
     expect(html).toContain(`mailto:${CONTACT_EMAIL}`);
-    expect(html).toContain("kontakt još nije postavljen");
-    expect(html).not.toMatch(/gmail|\u2014/);
+    expect(html).toContain("geosavjetovanje@gmail.com");
+    expect(html).not.toContain("nije postavljen");
+    expect(html).not.toMatch(/\u2014/);
   });
 
   it("treats / and /index.html as the same page", () => {
