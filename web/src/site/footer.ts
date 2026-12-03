@@ -5,8 +5,7 @@ import "./footer.css";
 import type { SectionId } from "./shell";
 
 /** Placeholder address on the reserved example.com domain: replace with the real contact once it exists. */
-export const CONTACT_EMAIL = "notsetyet@example.com";
-export const CONTACT_NOTE = "kontakt još nije postavljen";
+export const CONTACT_EMAIL = "geosavjetovanje@gmail.com";
 
 interface FootLink { label: string; href: string }
 interface FootCol { id: SectionId; label: string; href: string; links: FootLink[] }
@@ -107,7 +106,6 @@ export function footerHtml(active?: SectionId, path = "/"): string {
       <div class="gf-contact">
         <span class="gf-k">Kontakt</span>
         <a class="gf-mail" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
-        <span class="gf-note">${CONTACT_NOTE}</span>
       </div>
       <a class="gf-up" href="#top" data-gf-top>Na vrh stranice</a>
     </div>
