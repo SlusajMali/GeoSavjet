@@ -2,7 +2,8 @@
 import "./site.css";
 import Lenis from "lenis";
 import { initStarfield } from "./starfield";
-import { mountFooter } from "./footer";
+import { mountFooter, methodHref } from "./footer";
+import { mountFunkcije } from "./funkcije";
 import { setupGeo } from "./geo-hook";
 import { browserStorage } from "../agent/history";
 import { parcelStore } from "../data/parcels";
@@ -27,6 +28,16 @@ const DEMO_LINKS: { id: SectionId; label: string; href: string }[] = [
   { id: "voda", label: "Monitoring kvaliteta vode", href: "/voda.html" },
 ];
 export const DEMO_SECTIONS: readonly SectionId[] = DEMO_LINKS.map((d) => d.id);
+/** Page names for the Funkcije menu, and each page's own accent colour from its CSS (the box around the part on screen). */
+const PAGE_NAME: Record<SectionId, string> = Object.fromEntries([...SECTIONS, ...DEMO_LINKS].map((s) => [s.id, s.label])) as Record<SectionId, string>;
+const ACCENT: Record<SectionId, string> = {
+  poljoprivreda: "var(--green)", // the green of the Moja parcela tab and of the agri choices
+  obavjestenja: "var(--melon)", // .ob-h headings (obavjestenja.css)
+  solarni: "#E8A6A2", // --rose of .rc, the --line of .sol (roofcalc.css, solarni.css)
+  ekoloska: "var(--green)",
+  poslovna: "var(--melon)", // "orange only for the key action and the selected state" (poslovna.css)
+  voda: "#0099FF", // --w-light of .voda-page (voda.css)
+};
 const DEMO_NOTE = "Demo: prikaz s trenutnim podacima, nije osnova za stvarnu odluku";
 const demoTag = () => `<sup class="demo" title="${DEMO_NOTE}" aria-label="${DEMO_NOTE}">demo</sup>`;
 const DEMO_MENU_TAG = `<span class="demo" aria-label="demo">demo</span>`;
@@ -150,6 +161,28 @@ export function initShell(opts: ShellOptions): Shell {
       }
     }),
   );
+
+  // the Funkcije side menu: parts of this page, the quick links and the other tools (task 20)
+  mountFunkcije(header, {
+    // on /poljoprivreda.html the Moja parcela section opens in place: the menu then names it
+    page: () => (document.getElementById("parcela")?.hidden === false ? "Moja parcela" : opts.active ? PAGE_NAME[opts.active] : document.querySelector("h1")?.textContent?.trim() || "GeoSavjet"),
+    accent: opts.active ? ACCENT[opts.active] : "var(--blue)",
+    storage: browserStorage(),
+    scrollToY: (y) => {
+      if (lenis) lenis.scrollTo(y, { duration: 1.6, easing: (x: number) => 1 - Math.pow(1 - x, 4) });
+      else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
+    },
+    quick: [
+      { label: "Pomoć", href: "/faq.html", current: location.pathname === "/faq.html" },
+      { label: "Sve funkcije", href: "/#opcije" },
+      { label: "Kako znamo", href: methodHref(opts.active) },
+      { label: "Obavještenja", href: "/obavjestenja.html", count: n, current: opts.active === "obavjestenja" },
+    ],
+    tools: [...SECTIONS, ...DEMO_LINKS].filter((s) => s.id !== "obavjestenja").flatMap((s) => {
+      const t = { label: s.label, href: s.href, current: s.id === opts.active };
+      return s.id === "poljoprivreda" ? [t, { label: "Moja parcela", href: MY_PARCEL_HREF }] : [t];
+    }),
+  });
 
   if (opts.footer !== false) {
     mountFooter({
