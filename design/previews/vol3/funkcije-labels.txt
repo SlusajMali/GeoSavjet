@@ -1,0 +1,113 @@
+Funkcije menu labels, headless dump 2026-12-03 after 49c5817
+
+/
+  A đe raste najbolje?
+  Od orbite do opštine.
+  Kako radi
+  Izaberite kulturu
+  Izaberite mjesto
+  Pogledajte rezultat
+  Šta želite saditi?
+  Odluku donosiš ti, a mi samo palimo svjetlo
+  Šta želite saditi?
+
+/poljoprivreda.html
+  Šta želite saditi?
+
+/solarni.html
+  Gdje je krov
+  Gdje sunce radi najviše?
+  Karta naselja sa zgradama
+  Kalkulator za krov
+  Provjera prema PVGIS-u
+  Proizvodnja po mjesecima
+  Šta smo koristili
+  Težine ocjene
+  Šta model ne vidi
+  Račun korak po korak
+
+/ekoloska.html
+  Ekološka svijest
+
+/voda.html
+  Monitoring kvaliteta vode
+  Može li se na kupanje?
+  Stanje izabrane vode
+  Šta satelit ne može da vidi
+  Šta smo koristili
+  Račun korak po korak
+
+/poslovna.html
+  Alat za izbor poslovne lokacije
+  A đe otvoriti svoj posao?
+  Tri najbolja mjesta
+  Slojevi i metod
+  Šta boji šestouglove
+  Gustina mreže
+  Šta stoji iza ranga.
+  Tri koraka
+  Apoteka, pošta, škola
+  Kafić, restoran, market
+  Koliko smo sigurni
+  Kako smo provjerili
+  Šta ne vidimo, nabrojano
+  Izvori
+
+/obavjestenja.html
+  Obavještenja
+  Najnovije
+  Na e-mail
+  Instaliraj aplikaciju
+  Android
+  iPhone
+
+/faq.html
+  Česta pitanja
+  Šta je zapravo GeoSavjet?
+  Ko na kraju odlučuje, ja ili aplikacija?
+  Odakle vam ti podaci?
+  Koliko su ti podaci stari?
+  Mogu li se pouzdati u ocjenu?
+  Je li ovo neka vještačka inteligencija?
+  Ko je taj GEO?
+  Mogu li preko aplikacije vidjeti čija je neka parcela?
+  Čuvate li negdje moje podatke?
+  Košta li ovo nešto?
+
+/racun.html
+  Kako računamo ocjenu pogodnosti
+  Račun na primjeru, korak po korak
+  Jedno stvarno područje
+  Svaka osobina sa svojom težinom
+  Najslabija karika
+  Ocjena područja
+  Šta pomjera rezultat
+  Od ćelija do opštine
+  Formula ocjene
+  Kako vrijednost postaje broj od 0 do 1
+  Faktori koji nemaju raspon
+  Šta ćeliju izbacuje
+  Težine i rasponi po kulturi
+  Primjer: jedna ćelija u Podgorici
+  Odakle su podaci
+  Šta ova ocjena ne zna
+
+/poljoprivreda?korak=mojaparcela&poligon=1
+  Moja parcela
+  Karta parcele
+  Dnevni izvještaj
+  Gdje saditi na vašoj parceli
+  Glavni rizik
+  Šta uraditi danas
+  Voda, narednih 7 dana
+  Zaštita
+  Stanje i zalivanje
+  Dnevnik, zadnja tri unosa
+  Narednih 7 dana
+  Kiša na radaru
+  Dnevnik radova
+  Novi unos
+  Sezona
+  Tražimo snimak bez oblaka
+  Zone unutar parcele
+  Tražimo snimak bez oblaka
