@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoSavjet, prijedlog menija Funkcije</title>
+<link rel="icon" href="geo-sat.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+/* navigation stays at the top of the page and scrolls away with it (owner, 2026-12-03) */
+.top{position:absolute}
+:root{--acc:#5BD18B}
+body{min-height:100svh}
+main{padding:calc(var(--band-h) + 18px) clamp(16px,5vw,72px) 72px;max-width:1440px;margin:0 auto}
+.page-s{margin-top:34px}
+.page-s h1{font-size:clamp(34px,5vw,64px);max-width:16ch}
+.page-s p{margin-top:16px;max-width:56ch;font-size:18px;line-height:1.55}
+.page-s h2{font-size:26px;font-weight:600;margin-top:44px;letter-spacing:-.01em}
+
+/* trigger: normal flow, directly under the main navigation */
+.fm-bar{display:flex;justify-content:flex-start}
+.fm-bar.r{justify-content:flex-end}
+.fm-btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 18px 0 14px;font-weight:700;font-size:17px;background:rgba(14,28,38,.94);border:1px solid var(--edge);border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);transition:transform .14s var(--ease-out),background-color .14s ease-out}
+.fm-btn svg{width:22px;height:16px;flex:none}
+.fm-btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.fm-btn:hover{background:rgba(24,44,58,.96)}}
+
+/* drawer: transform and opacity only, so it stays on the compositor */
+.fm-scrim{position:fixed;inset:0;z-index:60;background:rgba(2,7,10,.58);opacity:0;visibility:hidden;transition:opacity .42s var(--ease-out),visibility 0s .42s}
+.fm-scrim.on{opacity:1;visibility:visible;transition:opacity .42s var(--ease-out)}
+.fm{position:fixed;z-index:61;top:0;bottom:0;left:0;width:min(360px,88vw);display:flex;flex-direction:column;background:rgba(14,28,38,.96);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);border-right:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transform:translate3d(-100%,0,0);visibility:hidden;transition:transform .46s var(--ease-out),visibility 0s .46s;overscroll-behavior:contain;touch-action:pan-y}
+.fm.r{left:auto;right:0;border-right:0;border-left:1px solid var(--edge);transform:translate3d(100%,0,0)}
+.fm.on{transform:none;visibility:visible;transition:transform .46s var(--ease-out)}
+.fm.drag{transition:none}
+.fm-top{display:flex;align-items:center;justify-content:space-between;padding:18px 14px 8px 20px}
+.fm-top h2{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.fm-x{width:48px;height:48px;display:grid;place-items:center;border-radius:2px}
+.fm-x svg{width:18px;height:18px}
+.fm-pg{padding:0 20px 10px;font-size:15px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.fm-pg b{color:var(--acc);font-weight:700}
+.fm-list{flex:1 1 auto;min-height:0;overflow-y:auto;list-style:none;padding:6px 12px 14px;overscroll-behavior:contain}
+.fm-list a{display:flex;align-items:center;min-height:50px;padding:6px 14px;margin:2px 0;font-size:17px;font-weight:600;line-height:1.25;border:1.5px solid transparent;border-radius:2px;overflow-wrap:anywhere;opacity:0;transform:translate3d(-10px,0,0)}
+.r .fm-list a{transform:translate3d(10px,0,0)}
+.fm.on .fm-list a{opacity:1;transform:none;transition:opacity .34s var(--ease-out),transform .34s var(--ease-out);transition-delay:calc(var(--i)*28ms + 120ms)}
+.fm-list a[aria-current]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent);font-weight:800}
+@media (hover:hover) and (pointer:fine){.fm-list a:not([aria-current]):hover{background:rgba(232,238,243,.08)}}
+.fm-list a:focus-visible,.fm-q a:focus-visible,.fm-sw button:focus-visible,.fm-x:focus-visible,.fm-res:focus-visible{outline-offset:-3px}
+.fm-q{flex:none;padding:12px 12px 16px;border-top:1px solid var(--edge)}
+.fm-q h3{padding:0 14px 4px;font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.fm-q ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 4px}
+.fm-q a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-size:16px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;border-radius:2px}
+.fm-q .cnt{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.fm-q a:hover{background:rgba(232,238,243,.08)}}
+
+/* proposals: dashed marks, only on the owner mockup, never in the build until picked */
+.pp{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.02em;color:var(--melon);border:1px dashed var(--melon);border-radius:2px;padding:3px 5px 4px;white-space:nowrap}
+.fm-sw{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin:0 12px 6px;padding:4px;border:1px dashed var(--melon);border-radius:2px;position:relative}
+.fm-sw .pp{position:absolute;right:6px;top:-9px;background:#0E1C26}
+.fm-sw button{min-height:44px;padding:0 10px;font-size:15px;font-weight:600;text-align:center;border-radius:2px;border:1.5px solid transparent;line-height:1.2}
+.fm-sw button[aria-selected=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent);font-weight:800}
+.fm-res{display:flex;align-items:center;gap:10px;margin:0 12px 6px;padding:8px 14px;min-height:50px;border:1px dashed var(--melon);border-radius:2px;position:relative;font-size:16px;font-weight:600;line-height:1.25}
+.fm-res .pp{position:absolute;right:6px;top:-9px;background:#0E1C26}
+.fm-res span{color:var(--muted);font-weight:400;font-size:14px;display:block}
+
+/* documentation chrome around the live states */
+.doc h1{font-size:clamp(30px,4vw,56px);max-width:20ch}
+.doc .lead{margin-top:16px;max-width:64ch;font-size:18px;line-height:1.55}
+.doc h2{font-size:30px;font-weight:600;letter-spacing:-.01em;margin:64px 0 8px}
+.doc .sub{max-width:64ch;font-size:16px;line-height:1.5;color:var(--muted)}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;margin-top:24px}
+.frames figure{min-width:0}
+.fr{position:relative;width:100%;aspect-ratio:1200/620;border:1px solid var(--edge);overflow:hidden;background:var(--night)}
+.fr iframe{position:absolute;left:0;top:0;width:1200px;height:620px;border:0;transform-origin:0 0;transform:scale(var(--k,.55))}
+figcaption{margin-top:10px;font-size:16px;line-height:1.45;max-width:62ch}
+.phones{display:flex;flex-wrap:wrap;gap:32px 24px;margin-top:24px}
+.phones figure{width:min(390px,100%)}
+.phones iframe{display:block;width:100%;height:640px;border:1px solid var(--edge);background:var(--night)}
+ol.props{list-style:none;margin-top:20px;max-width:820px;counter-reset:p}
+ol.props li{counter-increment:p;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:14px 0;border-top:1px solid var(--edge);font-size:16px;line-height:1.5}
+ol.props li::before{content:"Prijedlog " counter(p);font:500 12px/1.6 var(--mono);color:var(--melon);white-space:nowrap;padding-top:2px}
+ol.props b{font-weight:800}
+.fn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:20px;max-width:900px}
+.fn section{padding:14px 0;border-top:1px solid var(--edge);font-size:16px;line-height:1.5}
+.fn h3{font-size:16px;font-weight:800}
+.fn code{font:500 13px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.bare .doc{display:none}
+body:not(.bare) .page-s,body:not(.bare) .fm-bar,body:not(.bare) .fm-scrim,body:not(.bare) .fm{display:none}
+@media (max-width:900px){
+  .frames{grid-template-columns:minmax(0,1fr)}.frames .desk{display:none}
+  .fn{grid-template-columns:minmax(0,1fr)}
+  ol.props li{grid-template-columns:minmax(0,1fr)}
+  .page-s h1{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fm,.fm-scrim,.fm.on,.fm-scrim.on{transition:opacity .2s linear,visibility 0s}
+  .fm,.fm.r{transform:none;opacity:0}.fm.on{opacity:1}
+  .fm-list a,.fm.on .fm-list a{transform:none;transition:none;opacity:1}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="fm-bar" id="bar"><button class="fm-btn" id="trig" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fm"><svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" aria-hidden="true"><path d="M1 2h20M1 8h20M1 14h20"/></svg>Funkcije</button></div>
+  <div class="page-s" id="stub"></div>
+
+  <div class="doc">
+  <h1>Meni Funkcije</h1>
+  <p class="lead">Mali okvir sa tri linije stoji odmah ispod glavne navigacije, u običnom toku stranice, pa se pomjera zajedno s njom. Dodir ga otvara kao ploču koja polako uđe slijeva, sa spiskom funkcija ove stranice, uokvirenom trenutnom funkcijom i brzim linkovima na dnu. Dolje je sve na jednom mjestu, a okvir ispod je živ: kliknite Funkcije u prvom prozoru.</p>
+
+  <h2>Računar</h2>
+  <p class="sub">Prozori su živi, svaki pokazuje jedno stanje. Narandžasto isprekidani okviri su prijedlozi među kojima birate, na stvarnoj stranici ih neće biti dok ih ne odaberete.</p>
+  <div class="frames" id="desk"></div>
+
+  <h2>Telefon</h2>
+  <p class="sub">390 px. Ploča zauzima 88 posto širine, ostatak je zatamnjen, dodir na njega zatvara meni. Spisak se pomjera unutar ploče, a Brzo ostaje uvijek vidljivo.</p>
+  <div class="phones" id="phones"></div>
+
+  <h2>Najgori slučajevi</h2>
+  <p class="sub">Dugi nazivi se lome u novi red a ne sijeku, 15 stavki se pomjera unutar ploče, a jedna stavka ne ostavlja prazan prostor.</p>
+  <div class="phones" id="worst"></div>
+
+  <h2>Pet prijedloga, vi birate</h2>
+  <ol class="props">
+    <li><span><b>Prebacivanje djelova sajta na vrhu menija.</b> Poljoprivreda, Solarni, Voda, Poslovna, pa meni mijenja spisak bez povratka na početnu. Vidi se u prozoru Prijedlozi.</span></li>
+    <li><span><b>Zatvaranje.</b> Prevlačenje ulijevo na telefonu, dodir van ploče, Escape na računaru, a tastatura ostaje unutar ploče dok je otvorena.</span></li>
+    <li><span><b>Živo označavanje pri pomjeranju.</b> Okvir boje prati dio stranice koji gledate, ne samo kliknutu stavku.</span></li>
+    <li><span><b>Gdje sam stao.</b> Posljednja korištena funkcija stoji prva, zapamćena u pregledaču. Vidi se u prozoru Prijedlozi.</span></li>
+    <li><span><b>Broj uz Obavještenja.</b> Isti broj novih upozorenja kao u glavnoj navigaciji, u Brzo. Vidi se u prozoru Prijedlozi.</span></li>
+  </ol>
+
+  <h2>Spisak po stranicama, iz stvarnih sidara</h2>
+  <p class="sub">Svaka stavka vodi na postojeći dio stranice, oznaka je sidro (id) u HTML-u.</p>
+  <div class="fn" id="fn"></div>
+  </div>
+</main>
+
+<div class="fm-scrim" id="scrim"></div>
+<aside class="fm" id="fm" role="dialog" aria-modal="true" aria-labelledby="fm-h" inert></aside>
+
+<script type="module">
+import { initHeader } from "./shell.js";
+
+const SECTIONS = {
+  poljoprivreda: { name: "Pametna poljoprivreda", acc: "#5BD18B", title: "Šta želite saditi?", items: [
+    ["Izbor kulture", "#kultura"], ["Izbor opštine", "#opstina"], ["Šta vam treba", "#izbor"], ["Rezultat na karti", "#rezultat"], ["Najbolja područja", "#res-top"] ] },
+  parcela: { name: "Moja parcela", acc: "#5BD18B", title: "Moja parcela", items: [
+    ["Danas", "#mp-danas"], ["Dnevnik", "#mp-dnevnik"], ["Narednih 7 dana", "#mp-7dana"], ["Sezona", "#mp-sezona"], ["Promijeni parcelu", "#mp-parcele"] ] },
+  solarni: { name: "Solarni potencijal", acc: "#F2B84B", title: "Koliko sunca stiže na vaš krov?", items: [
+    ["Karta naselja sa zgradama", "#rc-map"], ["Alat za solarni potencijal", "#alat"], ["Procjena za krov", "#roofres"], ["Račun u eurima", "#roofnote"], ["Tri predložena mjesta", "#places"], ["Kako se računa krov", "#krov-info"], ["Sve o odabranim mjestima", "#detalji"], ["Koliko možemo vjerovati prinosu", "#provjera"] ] },
+  voda: { name: "Monitoring kvaliteta vode", acc: "#0297DE", title: "Može li se na kupanje?", items: [
+    ["Karta voda", "#karta"], ["Stanje izabrane vode", "#pb"], ["Zone rizika od poplava", "#lay"], ["Jezera i rijeke", "#jezera-rijeke"], ["Šta satelit ne može da vidi", "#granice"] ] },
+  poslovna: { name: "Poslovna lokacija", acc: "#FC734D", title: "Gdje otvoriti lokal?", items: [
+    ["Alat za izbor lokacije", "#alat"], ["Slojevi i metod", "#pl-tools"], ["Kako je izračunato", "#pl-expl"] ] },
+  obavjestenja: { name: "Obavještenja", acc: "#FC734D", title: "Obavještenja", items: [
+    ["Najnovije", "#najnovije"], ["Na e-mail", "#email"], ["Instaliraj aplikaciju", "#aplikacija"] ] },
+};
+const SWITCH = ["poljoprivreda", "solarni", "voda", "poslovna"];
+const WORST = {
+  long: [["Procjena godišnje proizvodnje električne energije za krov zgrade u izabranom naselju", "#a"], ["Koliko možemo vjerovati prinosu kada PVGIS ne odgovori pa uzimamo najbliže mjesto", "#b"], ["Šta satelit ne može da vidi, Prokletije_Plav_Gusinje_Murino", "#c"], ["Alat", "#d"]],
+  many: Array.from({ length: 15 }, (_, i) => [["Izbor kulture", "Izbor opštine", "Šta vam treba", "Rezultat na karti", "Najbolja područja", "Danas", "Dnevnik", "Narednih 7 dana", "Sezona", "Karta voda", "Stanje izabrane vode", "Zone rizika od poplava", "Jezera i rijeke", "Slojevi i metod", "Kako je izračunato"][i], "#x" + i]),
+  one: [["Alat za izbor lokacije", "#alat"]],
+};
+const BRZO = [["Pomoć", "faq.html"], ["Sve funkcije", "#"], ["Kako znamo", "#"], ["Obavještenja", "mail.html", 2]];
+const X = `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>`;
+
+const q = new URLSearchParams(location.search);
+const state = q.get("s"), page = q.get("a") ?? "poljoprivreda", side = q.get("side") === "r" ? "r" : "l";
+const prop = q.get("p") === "1", worst = q.get("w");
+const root = document.documentElement;
+if (state) document.body.classList.add("bare");
+
+// documentation page: live frames
+const frame = (src, cap, desk) => `<figure class="${desk ? "desk" : ""}"><div class="fr"><iframe src="${src}" title="${cap}" loading="lazy"></iframe></div><figcaption>${cap}</figcaption></figure>`;
+const phone = (src, cap) => `<figure><iframe src="${src}" title="${cap}" loading="lazy"></iframe><figcaption>${cap}</figcaption></figure>`;
+if (!state) {
+  const D = [
+    ["?s=closed", "Zatvoreno, okvir na lijevoj strani ispod glavne navigacije."],
+    ["?s=open", "Otvoreno, ploča ulazi slijeva. Okvir boje označava trenutnu funkciju, Brzo je na dnu."],
+    ["?s=closed&side=r", "Alternativa, okvir na desnoj strani."],
+    ["?s=open&side=r", "Alternativa otvorena, ploča ulazi zdesna."],
+    ["?s=open&p=1&a=solarni", "Prozor Prijedlozi: prebacivanje djelova (1), gdje sam stao (4), broj uz Obavještenja (5)."],
+    ["?s=open&a=parcela", "Moja parcela, četiri dijela i izmjena parcele."],
+  ];
+  document.getElementById("desk").innerHTML = D.map(([s, c]) => frame("funkcije.html" + s, c, true)).join("");
+  const P = [["?s=closed", "Zatvoreno"], ["?s=open", "Otvoreno"], ["?s=open&p=1&a=solarni", "Otvoreno, s prijedlozima"]];
+  document.getElementById("phones").innerHTML = P.map(([s, c]) => phone("funkcije.html" + s, c)).join("");
+  document.getElementById("worst").innerHTML = [["&w=long", "Dugi nazivi"], ["&w=many", "15 stavki"], ["&w=one", "Jedna stavka"]].map(([s, c]) => phone("funkcije.html?s=open" + s, c)).join("");
+  document.getElementById("fn").innerHTML = Object.values(SECTIONS).map((s) => `<section><h3>${s.name}</h3><code>${s.items.map((i) => i[1]).join(" ")}</code></section>`).join("");
+  const fit = () => document.querySelectorAll(".fr").forEach((f) => f.style.setProperty("--k", f.clientWidth / 1200));
+  fit(); addEventListener("resize", fit);
+}
+
+// the real component
+const fm = document.getElementById("fm"), scrim = document.getElementById("scrim"), trig = document.getElementById("trig"), bar = document.getElementById("bar");
+let cur = page, sectionKey = page;
+const nav = initHeader(page, { stay: true });
+bar.classList.toggle("r", side === "r");
+fm.classList.toggle("r", side === "r");
+
+function render() {
+  const S = SECTIONS[sectionKey];
+  const items = worst ? WORST[worst] : S.items;
+  root.style.setProperty("--acc", S.acc);
+  const on = (i) => (i === 0 ? ' aria-current="true"' : "");
+  fm.innerHTML = `
+    <div class="fm-top"><h2 id="fm-h">Funkcije</h2><button class="fm-x" type="button" aria-label="Zatvori meni">${X}</button></div>
+    <p class="fm-pg">Stranica: <b>${S.name}</b></p>
+    ${prop ? `<div class="fm-sw" role="tablist" aria-label="Dio sajta"><span class="pp">Prijedlog 1</span>${SWITCH.map((k) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === sectionKey}">${SECTIONS[k].name.replace("Monitoring kvaliteta vode", "Voda").replace("Pametna poljoprivreda", "Poljoprivreda").replace("Poslovna lokacija", "Poslovna").replace("Solarni potencijal", "Solarni")}</button>`).join("")}</div>
+    <a class="fm-res" href="${S.items[Math.min(2, S.items.length - 1)][1]}" data-go><span class="pp">Prijedlog 4</span><div>Nastavi gdje si stao<span>${S.items[Math.min(2, S.items.length - 1)][0]}</span></div></a>` : ""}
+    <nav aria-label="Funkcije stranice"><ol class="fm-list">${items.map(([l, h], i) => `<li><a href="${h}" data-go style="--i:${i}"${prop && i === 2 ? "" : ""}${on(i)}>${l}</a></li>`).join("")}</ol></nav>
+    <div class="fm-q"><h3>Brzo</h3><ul>${BRZO.map(([l, h, n]) => `<li><a href="${h}"${h === "#" ? " data-go" : ""}>${l}${n && prop ? `<b class="cnt" aria-label="${n} nova">${n}</b><span class="pp">Prijedlog 5</span>` : ""}</a></li>`).join("")}</ul></div>`;
+}
+render();
+
+let lastFocus = null;
+const isOpen = () => fm.classList.contains("on");
+function open(on) {
+  if (on === isOpen()) return;
+  if (on) lastFocus = document.activeElement;
+  fm.inert = !on;
+  fm.classList.toggle("on", on);
+  scrim.classList.toggle("on", on);
+  trig.setAttribute("aria-expanded", String(on));
+  if (on) fm.querySelector("[aria-current],a").focus({ preventScroll: true });
+  else (lastFocus ?? trig).focus?.({ preventScroll: true });
+}
+trig.addEventListener("click", () => open(true));
+scrim.addEventListener("pointerdown", () => open(false));
+fm.addEventListener("click", (e) => {
+  if (e.target.closest(".fm-x")) return open(false);
+  const tab = e.target.closest("[data-k]");
+  if (tab) { sectionKey = tab.dataset.k; render(); fm.querySelector(`[data-k="${sectionKey}"]`).focus(); return; }
+  const a = e.target.closest("a[data-go]");
+  if (!a) return;
+  e.preventDefault();
+  fm.querySelectorAll("[aria-current]").forEach((x) => x.removeAttribute("aria-current"));
+  if (!a.classList.contains("fm-res")) a.setAttribute("aria-current", "true");
+  open(false);
+});
+addEventListener("keydown", (e) => {
+  if (!isOpen()) return;
+  if (e.key === "Escape") return open(false);
+  if (e.key !== "Tab") return;
+  const f = [...fm.querySelectorAll("a[href],button")].filter((x) => x.offsetParent);
+  const i = f.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
+  else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+});
+
+// swipe to close: the panel follows the finger, a short flick or a long pull closes it (proposal 2)
+let sx = 0, dx = 0, t0 = 0, drag = false;
+const dir = side === "r" ? 1 : -1;
+fm.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" || e.target.closest("button,a")) return; sx = e.clientX; dx = 0; t0 = e.timeStamp; drag = true; });
+fm.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  dx = e.clientX - sx;
+  const d = dx * dir > 0 ? 0 : dx;
+  if (Math.abs(dx) > 8) { fm.setPointerCapture(e.pointerId); fm.classList.add("drag"); fm.style.transform = `translate3d(${side === "r" ? Math.max(0, -d) : Math.min(0, d)}px,0,0)`; }
+});
+const end = (e) => {
+  if (!drag) return; drag = false;
+  fm.classList.remove("drag"); fm.style.transform = "";
+  const v = Math.abs(dx) / Math.max(1, e.timeStamp - t0);
+  if (dx * dir > 0 && (Math.abs(dx) > fm.offsetWidth * .35 || v > .5)) open(false);
+};
+fm.addEventListener("pointerup", end); fm.addEventListener("pointercancel", end);
+
+// bare state for the frames and screenshots
+const stub = document.getElementById("stub");
+if (state) {
+  const S = SECTIONS[page];
+  stub.innerHTML = `<h1>${S.title}</h1><p>${S.name}. Odaberite funkciju u meniju ili se pomjerajte stranicom, meni uvijek vodi na pravi dio.</p><h2>${S.items[0][0]}</h2><p>Ovdje počinje prvi dio stranice, ostali slijede ispod.</p>`;
+  if (state === "open") { fm.style.transition = "none"; fm.querySelectorAll(".fm-list a").forEach((a) => (a.style.transition = "none")); open(true); requestAnimationFrame(() => (fm.style.transition = "")); }
+}
+</script>
+</body>
+</html>
