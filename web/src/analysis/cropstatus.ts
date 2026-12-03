@@ -151,3 +151,76 @@ export function againstLastYear(series: { date: string; ndvi: number | null }[])
   const near = ok.map((s) => ({ s, d: Math.abs(Date.parse(s.date) - target) })).filter((x) => x.d <= 15 * 86_400_000).sort((a, b) => a.d - b.d)[0];
   return { date: last.date, now: last.ndvi as number, before: near ? (near.s.ndvi as number) : null };
 }
+
+// ---- "Gdje saditi": the same 20 m cells over several growing seasons (April to October)
+
+/** One season of the parcel: per-cell NDVI median over that season's counted scenes (NaN = fewer than MIN_SEASON_VALUES clear reads). */
+export interface SeasonLayer { year: string; scenes: number; first: string; last: string; ndvi: Float32Array }
+export interface SeasonGrid { width: number; height: number; bbox: [number, number, number, number]; inside: Uint8Array; years: SeasonLayer[] }
+
+/** privremeno, čeka potvrdu agronoma */
+export const SEASON_PARAMS = { FIRST_MONTH: 4, LAST_MONTH: 10, MIN_SEASON_VALUES: 3, MIN_SEASON_SCENES: 3, SEASONS: 3, BEST_Q: 0.75, WEAK_Q: 0.25 } as const;
+
+const medianOf = (a: number[]): number => {
+  const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+const quantile = (sorted: number[], p: number): number => sorted[Math.floor(p * (sorted.length - 1))];
+
+/** Per-cell season medians from counted scenes (NDVI with NaN where not clear); keeps the newest SEASONS seasons with enough scenes, oldest first. */
+export function seasonLayers(scenes: { date: string; ndvi: Float32Array }[], n: number): SeasonLayer[] {
+  const by = new Map<string, { date: string; ndvi: Float32Array }[]>();
+  for (const s of scenes) {
+    const m = Number(s.date.slice(5, 7));
+    if (m < SEASON_PARAMS.FIRST_MONTH || m > SEASON_PARAMS.LAST_MONTH) continue;
+    const y = s.date.slice(0, 4);
+    by.set(y, [...(by.get(y) ?? []), s]);
+  }
+  const years = [...by.keys()].filter((y) => by.get(y)!.length >= SEASON_PARAMS.MIN_SEASON_SCENES).sort().slice(-SEASON_PARAMS.SEASONS);
+  return years.map((year) => {
+    const list = by.get(year)!.sort((a, b) => a.date.localeCompare(b.date));
+    const ndvi = new Float32Array(n).fill(NaN);
+    for (let i = 0; i < n; i++) {
+      const v: number[] = [];
+      for (const s of list) if (Number.isFinite(s.ndvi[i])) v.push(s.ndvi[i]);
+      if (v.length >= SEASON_PARAMS.MIN_SEASON_VALUES) ndvi[i] = medianOf(v);
+    }
+    return { year, scenes: list.length, first: list[0].date, last: list[list.length - 1].date, ndvi };
+  });
+}
+
+export interface PlantingView {
+  years: string[];
+  /** Cells inside the outline with a value in every season. */
+  cells: number[];
+  /** Mean over the seasons per cell (NaN outside `cells`). */
+  mean: Float32Array;
+  /** Top quarter of the parcel in every season, bottom quarter in every season. */
+  best: number[]; weak: number[];
+  median: Record<string, number>; bestMedian: Record<string, number | null>; weakMedian: Record<string, number | null>;
+  bestSide: Compass | null; weakSide: Compass | null;
+}
+
+/** Where the parcel was greenest season after season. null with fewer than 2 seasons or fewer than MIN_ZONE_PIXELS cells. Pure. */
+export function plantingView(g: SeasonGrid): PlantingView | null {
+  if (g.years.length < 2) return null;
+  const cells: number[] = [];
+  for (let i = 0; i < g.inside.length; i++) if (g.inside[i] && g.years.every((y) => Number.isFinite(y.ndvi[i]))) cells.push(i);
+  if (cells.length < STATUS_PARAMS.MIN_ZONE_PIXELS) return null;
+  const median: Record<string, number> = {}, hi: Record<string, number> = {}, lo: Record<string, number> = {};
+  for (const y of g.years) {
+    const s = cells.map((i) => y.ndvi[i]).sort((a, b) => a - b);
+    median[y.year] = medianOf(s); hi[y.year] = quantile(s, SEASON_PARAMS.BEST_Q); lo[y.year] = quantile(s, SEASON_PARAMS.WEAK_Q);
+  }
+  const best = cells.filter((i) => g.years.every((y) => y.ndvi[i] >= hi[y.year] - EPS));
+  const weak = cells.filter((i) => g.years.every((y) => y.ndvi[i] <= lo[y.year] + EPS));
+  const mean = new Float32Array(g.inside.length).fill(NaN);
+  for (const i of cells) mean[i] = g.years.reduce((s, y) => s + y.ndvi[i], 0) / g.years.length;
+  const of = (set: number[]) => Object.fromEntries(g.years.map((y) => [y.year, set.length ? medianOf(set.map((i) => y.ndvi[i])) : null]));
+  const cls = new Uint8Array(g.inside.length);
+  for (const i of cells) cls[i] = 2;
+  for (const i of weak) cls[i] = 1;
+  for (const i of best) cls[i] = 3;
+  const sides = zoneSides(cls, g.width, g.height);
+  return { years: g.years.map((y) => y.year), cells, mean, best, weak, median, bestMedian: of(best), weakMedian: of(weak), bestSide: sides.strong, weakSide: sides.weak };
+}

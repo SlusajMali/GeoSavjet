@@ -1,6 +1,6 @@
 // Satellite crop status load: one Planetary Computer bbox read (about 3 KB, all bands) per scene, about 48 scenes, 4 at a time.
 // Keyless, nothing stored on our server. Aborting rejects and stops every request.
-import { droughtSign, indices, parcelMedian, pointInPolygon, zoneClasses } from "../analysis/cropstatus";
+import { droughtSign, indices, parcelMedian, pointInPolygon, seasonLayers, SEASON_PARAMS, zoneClasses, type SeasonGrid } from "../analysis/cropstatus";
 import { parseNpy } from "../analysis/npy";
 import { PC_STAC_URL, parseScenes, pickScenes } from "../analysis/ndvi";
 import type { SavedParcel } from "../data/parcels";
@@ -18,10 +18,11 @@ export interface StatusDeps { fetch: Fetch; now: () => Date; rainMinusEt0?: (p: 
 export interface SeriesPoint { date: string; ndvi: number | null; ndre: number | null; ndmi: number | null }
 export interface Zones { cls: Uint8Array; uniform: boolean; tooSmall: boolean }
 export interface LatestScene { date: string; width: number; height: number; bbox: [number, number, number, number]; zones: Record<IndexKey, Zones | null> }
-/** drought: null when the rain balance or last year's NDMI is not available. */
-export interface ParcelStatus { checked: number; failed: number; series: SeriesPoint[]; latest: LatestScene | null; drought: boolean | null }
+/** drought: null when the rain balance or last year's NDMI is not available. seasons: per-cell season NDVI, only for a drawn outline. */
+export interface ParcelStatus { checked: number; failed: number; series: SeriesPoint[]; latest: LatestScene | null; drought: boolean | null; seasons?: SeasonGrid | null }
 
-function grid(p: SavedParcel) {
+/** The 20 m read grid of a parcel: one pixel around the point without an outline. */
+export function parcelGrid(p: Pick<SavedParcel, "lon" | "lat" | "polygon">) {
   const poly = p.polygon && p.polygon.length >= 3 ? p.polygon : null;
   const mLat = 111_320, mLon = 111_320 * Math.cos((p.lat * Math.PI) / 180);
   if (!poly) {
@@ -73,24 +74,34 @@ const defaultRainMinusEt0: NonNullable<StatusDeps["rainMinusEt0"]> = async (p, n
 export async function loadParcelStatus(p: SavedParcel, signal: AbortSignal, deps: Partial<StatusDeps> = {}): Promise<ParcelStatus> {
   const doFetch: Fetch = deps.fetch ?? ((...a) => fetch(...a));
   const now = (deps.now ?? (() => new Date()))();
-  const g = grid(p);
+  const g = parcelGrid(p);
   const abort = () => new DOMException("aborted", "AbortError");
-  const from = new Date(now.getTime() - 730 * DAY).toISOString().slice(0, 10);
-  const search = await get(PC_STAC_URL, doFetch, {
+  // two years for the series, and back to April of the season two before the current one for "Gdje saditi"
+  const seasonYear = now.getUTCMonth() + 1 >= SEASON_PARAMS.FIRST_MONTH ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  const twoYears = new Date(now.getTime() - 730 * DAY).toISOString().slice(0, 10);
+  const from = [`${seasonYear - SEASON_PARAMS.SEASONS + 1}-04-01`, twoYears].sort()[0];
+  // one search answers at most 500 items, so the series window and the older seasons are two searches; the older one may fail alone
+  const find = (start: string, end: string) => get(PC_STAC_URL, doFetch, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       collections: ["sentinel-2-l2a"],
       intersects: { type: "Point", coordinates: [p.lon, p.lat] },
-      datetime: `${from}T00:00:00Z/${now.toISOString()}`,
+      datetime: `${start}T00:00:00Z/${end}`,
       query: { "eo:cloud_cover": { lte: 60 } },
       limit: 500,
       fields: { include: ["id", "properties.datetime", "properties.eo:cloud_cover", "properties.s2:processing_baseline"], exclude: ["assets", "links", "geometry", "bbox"] },
     }),
   }, signal, (r) => r.json());
+  const outlinedSearch = !!(p.polygon && p.polygon.length >= 3) && from < twoYears;
+  const [search, older] = await Promise.all([find(twoYears, now.toISOString()), outlinedSearch ? find(from, `${twoYears}T00:00:00Z`) : Promise.resolve(null)]);
   if (signal.aborted) throw abort();
   if (!search) throw new StatusError("search");
-  const scenes = pickScenes(parseScenes(search));
+  const inSeason = (d: string) => Number(d.slice(5, 7)) >= SEASON_PARAMS.FIRST_MONTH && Number(d.slice(5, 7)) <= SEASON_PARAMS.LAST_MONTH;
+  // older than two years only growing-season scenes count (they feed the seasons, not the series)
+  const scenes = pickScenes([...parseScenes(search), ...parseScenes(older).filter((s) => s.date < twoYears && inSeason(s.date))]);
+  const outlined = !!(p.polygon && p.polygon.length >= 3);
+  const seasonScenes: { date: string; ndvi: Float32Array }[] = [];
 
   const series: SeriesPoint[] = [];
   // object holder: TS does not track assignments made inside the worker closure
@@ -106,6 +117,8 @@ export async function loadParcelStatus(p: SavedParcel, signal: AbortSignal, deps
       const idx = indices(parsed.data, parsed.shape);
       const med = { ndvi: parcelMedian(idx.ndvi, idx.clear, g.inside), ndre: parcelMedian(idx.ndre, idx.clear, g.inside), ndmi: parcelMedian(idx.ndmi, idx.clear, g.inside) };
       if (med.ndvi === null) continue; // under 80 % of the parcel clear: the scene does not count
+      if (outlined) seasonScenes.push({ date: s.date, ndvi: idx.ndvi.map((v, i) => (idx.clear[i] && g.inside[i] ? v : NaN)) });
+      if (s.date < twoYears) continue;
       series.push({ date: s.date, ...med });
       const month = Number(s.date.slice(5, 7));
       if (month >= 4 && month <= 10 && (!best.v || s.date > best.v.scene.date)) best.v = { scene: { date: s.date, width: g.w, height: g.h, bbox: g.bbox, zones: { ndvi: null, ndre: null, ndmi: null } }, idx, med };
@@ -135,5 +148,6 @@ export async function loadParcelStatus(p: SavedParcel, signal: AbortSignal, deps
       if (bal !== null) drought = droughtSign(lastNdmi, before.ndmi as number, bal, month);
     }
   }
-  return { checked: scenes.length, failed, series, latest, drought };
+  const seasons: SeasonGrid | null = outlined ? { width: g.w, height: g.h, bbox: g.bbox, inside: g.inside, years: seasonLayers(seasonScenes, g.w * g.h) } : null;
+  return { checked: scenes.length, failed, series, latest, drought, seasons };
 }

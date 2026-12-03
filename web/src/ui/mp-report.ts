@@ -31,7 +31,7 @@ export function diaryPanel(ctx: StepContext): HTMLElement {
   const rows = recentDiary(ctx.entries, ctx.day.today);
   const open = h("a", { class: "mp-link", text: "Otvori dnevnik", attrs: { href: "#mp-dnevnik", "data-open-diary": "" } });
   open.addEventListener("click", (e) => { e.preventDefault(); ctx.openDiary(); });
-  return h("div", { class: "mp-glass mp-panel mpr-diary" },
+  return h("div", { class: "mpr-diary" }, // sits inside "Stanje i zalivanje", no box in a box
     label("Dnevnik, zadnja tri unosa"),
     rows.length
       ? h("ul", { class: "mpr-rows" }, ...rows.map((e) => h("li", { class: "mpr-row" },

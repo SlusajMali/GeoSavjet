@@ -1,7 +1,8 @@
-// Moja parcela step 1 "Danas": template text for today (items, water bar, Zalio sam) and the parcel point on the satellite map.
+// Moja parcela "Karta" and "Danas": the big satellite map with the season cells, the draw step and the size line, then the
+// daily report and the watering state (items, water bar, Zalio sam).
 // Text comes from explain/parcelday, numbers from analysis/parcelday; this file only renders and keeps the Zalio sam state.
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { addMapTilerLogo, basemapStyle, MAP_TEXT, parcelFitZoom, parcelMaxZoom, parcelSatellite, parcelStartZoom } from "../map/basemap";
+import { addMapTilerLogo, basemapStyle, MAP_TEXT, parcelMaxZoom, parcelSatellite, parcelStartZoom } from "../map/basemap";
 import { todayInPodgorica } from "../map/parcel-feed";
 import { itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../explain/parcelday";
 import { irrigationLine } from "../explain/warnings";
@@ -10,7 +11,11 @@ import { STORAGE_BLOCKED_MP } from "../explain/parcel";
 import { h, prefersReducedMotion } from "./dom";
 import { mountParcelEditor, showOutline } from "./parcel-draw";
 import { diaryPanel, reportPanel } from "./mp-report";
-import { captionText, legendEl, setZoneLayer, zoneView, type StatusState } from "./mp-zones";
+import { captionText, legendEl, setZoneLayer, ZONE_RAMP, zoneView, type StatusState } from "./mp-zones";
+import { cellTip, plantOf, setPlantLayer, type Plant } from "./mp-plant";
+import { plantAllButton, plantKey, plantLegend } from "../explain/cropstatus";
+import { polygonAreaHa } from "../analysis/polygon";
+import { parcelGrid } from "../map/cropstatus-feed";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
 export type ZalioAction = { type: "inc" | "dec" } | { type: "tapped"; ok: boolean } | { type: "undo" } | { type: "expire" };
@@ -34,15 +39,63 @@ export const dayIsStale = (forecastToday: string, nowLocal: string) => forecastT
 const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
 
 /** Per host: the parcel map (kept across rerenders of the same parcel), the running undo timer and the open undo window (what the last tap added). */
-interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number; undo: { mm: number; added: number } | null; box: HTMLElement; parcel: StepContext["parcel"]; mapP: Promise<MapLibreMap | null> | null; edit: { destroy(): void; bar: HTMLElement } | null; frame: HTMLElement; legend: HTMLElement; cap: HTMLElement; status: StatusState }
+interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number; undo: { mm: number; added: number } | null; box: HTMLElement; parcel: StepContext["parcel"]; mapP: Promise<MapLibreMap | null> | null; edit: { destroy(): void; bar: HTMLElement } | null; frame: HTMLElement; legend: HTMLElement; cap: HTMLElement; status: StatusState;
+  /** Season cells: the view, the chosen season ("all" or a year), the switch, its legend and the hover line. */
+  plant: Plant | null; year: string; yrs: HTMLElement; plantLegend: HTMLElement; tip: HTMLElement; drawbar: HTMLElement }
 const hosts = new WeakMap<HTMLElement, HostState>();
 
-/** Caption, legend and zone squares for the parcel's satellite status; the map part waits until the map exists. */
+const DRAW_HOW = "Nacrtajte granicu svoje zemlje: kliknite uglove na karti, pa Sačuvaj.";
+const dot = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+/** Season switch and legend for the season cells; rebuilt when the seasons change. */
+function paintPlantChrome(st: HostState): void {
+  const p = st.plant;
+  st.yrs.hidden = st.plantLegend.hidden = !p;
+  if (!p) { st.tip.hidden = true; return; }
+  const keys = ["all", ...p.view.years];
+  if (!keys.includes(st.year)) st.year = "all";
+  st.yrs.replaceChildren(...keys.map((k) => {
+    const b = h("button", { attrs: { type: "button", "aria-pressed": String(k === st.year) }, text: k === "all" ? plantAllButton(p.view.years.length) : k });
+    b.addEventListener("click", () => { st.year = k; paintPlantChrome(st); if (st.map) setPlantLayer(st.map, p, k); });
+    return b;
+  }));
+  st.plantLegend.replaceChildren(
+    h("p", { text: plantLegend(p.view.years, st.year === "all" ? null : st.year) }),
+    h("span", { class: "mpk-ramp", attrs: { style: `background:linear-gradient(90deg,${ZONE_RAMP.join(",")})`, "aria-hidden": "true" } }),
+    h("p", { class: "mpk-ends" }, h("span", { text: "slabije" }), h("span", { text: "prosjek" }), h("span", { text: "jače" })),
+    h("p", { class: "mpk-key" }, h("i", { attrs: { "aria-hidden": "true" } }), plantKey(p.view.years.length)));
+}
+
+/** Caption, legend and zone squares for the parcel's satellite status; the map part waits until the map exists. Season cells win over the latest scene. */
 function paintZones(st: HostState): void {
-  const view = st.status.kind === "ok" ? zoneView(st.status.status, st.parcel.polygon) : null;
-  st.cap.textContent = captionText(st.status, view, st.parcel.polygon);
+  st.plant = st.parcel.polygon ? plantOf(st.status) : null;
+  const view = !st.plant && st.status.kind === "ok" ? zoneView(st.status.status, st.parcel.polygon) : null;
+  st.cap.textContent = st.plant ? "" : captionText(st.status, view, st.parcel.polygon);
+  st.cap.hidden = !st.cap.textContent;
   st.legend.hidden = view?.state !== "zones";
-  if (st.map) setZoneLayer(st.map, st.frame, view, st.parcel.polygon);
+  paintPlantChrome(st);
+  if (st.map) {
+    setZoneLayer(st.map, st.frame, view, st.parcel.polygon);
+    setPlantLayer(st.map, st.plant, st.year);
+    if (st.plant) st.frame.classList.add("mpz-on");
+  }
+}
+
+/** Draw step under the map: one instruction, the draw button and the size line (analysed area against the one-cell point read). */
+function paintDrawbar(st: HostState, draw: () => void): void {
+  const poly = st.parcel.polygon;
+  const btn = h("button", { class: "btn ghost mp-edit-btn", attrs: { type: "button" }, text: poly ? "Uredi granicu" : "Nacrtaj granicu" });
+  btn.addEventListener("click", draw);
+  const cellsIn = poly ? parcelGrid(st.parcel).inside.reduce((n, v) => n + v, 0) : 1;
+  const m2 = poly ? polygonAreaHa(poly) * 10_000 : 0;
+  const span = (big: string, small: string) => h("span", {}, h("b", { text: big }), small);
+  st.drawbar.replaceChildren(
+    h("p", { class: "mp-how", text: DRAW_HOW }),
+    h("p", { class: "mp-draw-acts" }, btn),
+    h("p", { class: "mp-size" },
+      poly ? span(`${(m2 / 10_000).toFixed(1).replace(".", ",")} ha`, `${dot(m2)} m² unutar vaše granice`) : span("Granica nije ucrtana", "zato čitamo samo tačku na karti"),
+      span(`${cellsIn} ${cellsIn === 1 ? "kvadrat" : "kvadrata"}`, poly ? "od 20 x 20 m, toliko satelit vidi u njoj" : "od 20 x 20 m oko tačke"),
+      span("400 m²", "bez granice čitamo samo jedan kvadrat oko tačke")));
 }
 
 /** Called by the shell whenever the status loader changes state (loading, error, loaded). */
@@ -165,7 +218,7 @@ function openMap(host: HTMLElement, st: HostState): Promise<MapLibreMap | null> 
     m.once("load", () => { for (const id of parcelSatellite() ? ["sat", "satmt"] : ["sat"]) if (m.getLayer(id)) { m.setPaintProperty(id, "raster-saturation", 0.35); m.setPaintProperty(id, "raster-brightness-max", 1); m.setPaintProperty(id, "raster-contrast", 0.2); } });
     showOutline(m, p.polygon);
     paintZones(st);
-    if (p.polygon) { const xs = p.polygon.map((c) => c[0]), ys = p.polygon.map((c) => c[1]); m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 24, left: 24, right: 24, bottom: 96 }, maxZoom: parcelFitZoom(), duration: 0 }); } // bottom padding leaves room for the one-row zone legend
+    if (p.polygon) { const xs = p.polygon.map((c) => c[0]), ys = p.polygon.map((c) => c[1]); const phone = st.box.clientWidth < 700; m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: phone ? { top: 64, left: 16, right: 16, bottom: 196 } : { top: 64, left: 40, right: 340, bottom: 40 }, maxZoom: parcelMaxZoom(), duration: 0 }); } // the big map frames the outline as close as the imagery allows; room for the season switch (top) and the legend (bottom right, full width on a phone)
     // compact attribution opens itself on load and covers the map bottom; start it closed, the "i" still opens it
     m.once("idle", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     st.ro = new ResizeObserver(() => st.map?.resize());
@@ -177,24 +230,43 @@ function openMap(host: HTMLElement, st: HostState): Promise<MapLibreMap | null> 
 function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
   const box = h("div", { class: "mp-map-box" });
   const legend = legendEl();
-  const frame = h("div", { class: "mp-map-frame" }, box, legend);
-  const cap = h("p", { class: "mp-fine" });
-  const panel = h("div", { class: "mp-glass mp-panel mp-map" }, frame, cap);
-  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null, box, parcel: ctx.parcel, mapP: null, edit: null, frame, legend, cap, status: { kind: "loading" } };
+  const yrs = h("div", { class: "mpk-chip mpk-yrs", attrs: { role: "group", "aria-label": "Sezona", hidden: "" } });
+  const plantLegendEl = h("div", { class: "mpk-chip mpk-legend", attrs: { hidden: "" } });
+  const tip = h("div", { class: "mpk-chip mpk-tip", attrs: { hidden: "" } });
+  const frame = h("div", { class: "mp-map-frame" }, box, legend, yrs, plantLegendEl, tip);
+  const cap = h("p", { class: "mp-fine mp-map-cap" });
+  const drawbar = h("div", { class: "mp-drawbar" });
+  const panel = h("div", { class: "mp-glass mp-panel mp-map" }, frame, cap, drawbar);
+  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null, box, parcel: ctx.parcel, mapP: null, edit: null, frame, legend, cap, status: { kind: "loading" }, plant: null, year: "all", yrs, plantLegend: plantLegendEl, tip, drawbar };
   paintZones(st);
+  // hover (or tap) on a season cell: its value in every season
+  const hover = (e: PointerEvent) => {
+    if (!st.map || !st.plant || st.edit) { tip.hidden = true; return; }
+    const r = frame.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, ll = st.map.unproject([x, y]);
+    const t = cellTip(st.plant, ll.lng, ll.lat);
+    tip.hidden = !t;
+    if (!t) return;
+    tip.textContent = t;
+    tip.style.transform = `translate(${Math.max(8, Math.min(x + 14, r.width - tip.offsetWidth - 8))}px,${Math.max(8, Math.min(y + 14, r.height - tip.offsetHeight - 8))}px)`;
+  };
+  frame.addEventListener("pointermove", hover);
+  frame.addEventListener("pointerdown", hover); // a tap shows the same line on a phone
+  frame.addEventListener("pointerleave", () => { tip.hidden = true; });
   st.io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { st.io.disconnect(); void openMap(host, st); } }, { rootMargin: "200px" });
   st.io.observe(panel);
   return st;
 }
 
-export function renderToday(host: HTMLElement, ctx: StepContext): void {
+/** Karta: the map panel (kept across rerenders of one parcel). Danas: the "Gdje saditi" panel, the daily report and the watering state. */
+export function renderToday(host: HTMLElement, danas: HTMLElement, gdje: HTMLElement, ctx: StepContext, draw: () => void): void {
   const { day } = ctx;
   let st = hosts.get(host);
   if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
   if (!st) { st = mapPanel(host, ctx); hosts.set(host, st); }
   st.edit?.destroy(); st.edit = null; // a rerender (save, reload) ends an open outline editor
-  paintZones(st); // and brings the zone squares back
   st.parcel = ctx.parcel;
+  paintZones(st); // and brings the zone squares back
+  paintDrawbar(st, draw);
   if (st.map) showOutline(st.map, ctx.parcel.polygon);
 
   const irr = day.irrigation;
@@ -207,12 +279,15 @@ export function renderToday(host: HTMLElement, ctx: StepContext): void {
     h("h3", { class: "mp-h", text: "Stanje i zalivanje" }),
     items.length ? h("ul", { class: "mp-items" }, ...items) : h("p", { class: "mp-it-body mp-state-line", text: irrigationLine(irr) }));
   if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
+  panel.append(diaryPanel(ctx));
 
   host.removeAttribute("aria-busy");
-  host.replaceChildren(reportPanel(ctx), st.mapPanel, panel, diaryPanel(ctx));
+  danas.removeAttribute("aria-busy");
+  if (host.firstElementChild !== st.mapPanel) host.replaceChildren(st.mapPanel);
+  danas.replaceChildren(gdje, reportPanel(ctx), panel);
 }
 
-/** Swaps the Danas panel for the corner editor on the live map; the map becomes pannable while it is open. */
+/** Opens the corner editor in the draw step under the map; the map becomes pannable while it is open. */
 export async function editOutline(host: HTMLElement, ctx: StepContext): Promise<void> {
   const st = hosts.get(host);
   if (!st || st.parcelId !== ctx.parcel.id || st.edit) return;
@@ -228,7 +303,10 @@ export async function editOutline(host: HTMLElement, ctx: StepContext): Promise<
     onCancel: back,
   });
   setZoneLayer(map, st.frame, null); // the editor draws its own corners on the bare map
-  st.legend.hidden = true;
-  host.replaceChildren(slot.firstElementChild!, st.mapPanel, st.edit.bar);
-  slot.firstElementChild!.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+  setPlantLayer(map, null, st.year);
+  st.legend.hidden = st.yrs.hidden = st.plantLegend.hidden = st.tip.hidden = true;
+  const ed = slot.firstElementChild as HTMLElement;
+  ed.classList.remove("mp-glass", "mp-panel"); // sits inside the map panel, no box in a box
+  st.drawbar.replaceChildren(ed, st.edit.bar);
+  ed.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 }
