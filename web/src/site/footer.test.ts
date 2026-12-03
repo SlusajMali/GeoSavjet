@@ -27,7 +27,7 @@ describe("site footer", () => {
     expect(html).toContain('class="gf-col on">\n      <a class="gf-h" href="/voda.html"');
   });
 
-  it("marks the current legal page and shows the placeholder contact", () => {
+  it("marks the current legal page and shows the contact e-mail", () => {
     const html = footerHtml(undefined, "/privatnost.html");
     expect(html).toContain('<a href="/privatnost.html" aria-current="page">Privatnost</a>');
     expect(html).toContain(`mailto:${CONTACT_EMAIL}`);
