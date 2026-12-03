@@ -58,7 +58,7 @@ describe("real build output", () => {
       }
     }
     expect(empty).toBeGreaterThan(0); // the honest "no result + nearest opština" path is really used
-  });
+  }, 15_000); // reads every crop x opština file from disk; over 5 s under full-suite load
 
   it("carries the tree and OSM plantation shares on the zones (labels, not scores)", async () => {
     const bar = await loadMunicipality(disk, "maslina", "bar");
