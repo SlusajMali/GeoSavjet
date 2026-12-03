@@ -134,3 +134,23 @@ describe("ownText (menu labels)", () => {
     expect(ownText(el("H2", "", [el("BUTTON", "", [t("Odakle vam ti podaci?")])]))).toBe("Odakle vam ti podaci?");
   });
 });
+
+describe("ownText keeps the spaces between words", () => {
+  const ln = (...words: string[]): TextNodeLike => el("SPAN", "ln", [el("SPAN", "", words.map(t))]);
+  it("splits lines set in a span each, with no space in the source", () => {
+    expect(ownText(el("H2", "", [ln("Od orbite"), ln("do opštine.")]))).toBe("Od orbite do opštine.");
+    expect(ownText(el("H1", "", [ln("A đe raste"), ln("najbolje?")]))).toBe("A đe raste najbolje?");
+    expect(ownText(el("H2", "", [ln("Odluku donosiš"), ln("ti, a mi samo"), ln("palimo svjetlo")]))).toBe("Odluku donosiš ti, a mi samo palimo svjetlo");
+  });
+  it("splits at <br> and at word spans", () => {
+    expect(ownText(el("H1", "", [t("Može li se"), el("BR", "", []), t("na kupanje?")]))).toBe("Može li se na kupanje?");
+    expect(ownText(el("H1", "", [el("SPAN", "w", [t("Gdje")]), el("SPAN", "w", [t("sunce")]), el("SPAN", "w", [t("radi")])]))).toBe("Gdje sunce radi");
+  });
+  it("never splits a word wrapped for colour, nor leaves a space before punctuation", () => {
+    const h = el("H1", "", [t("Gdje sunce radi "), el("SPAN", "bl", [t("najviše")]), t("?")]);
+    expect(ownText(h)).toBe("Gdje sunce radi najviše?");
+    const inline = (x: TextNodeLike) => x.tagName === "B";
+    expect(ownText(el("H2", "", [t("Sun"), el("B", "", [t("ce")]), t(" i krov")]), inline)).toBe("Sunce i krov");
+    expect(ownText(el("H2", "", [t("Plaža ("), el("SPAN", "", [t("Bar")]), t(")")]))).toBe("Plaža (Bar)");
+  });
+});

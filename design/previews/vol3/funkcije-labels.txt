@@ -1,113 +1,165 @@
-Funkcije menu labels, headless dump 2026-12-03 after 49c5817
+Funkcije menu labels, every page and state, headless Chrome 1440x900, 2026-12-03.
+Each line: menu label  <=  the heading as it shows on screen (" / " = line break). A different right side means the section is named by its own aria-label.
+130 labels checked: 0 joined words, 0 chip or note text.
 
-/
-  A đe raste najbolje?
-  Od orbite do opštine.
-  Kako radi
-  Izaberite kulturu
-  Izaberite mjesto
-  Pogledajte rezultat
-  Šta želite saditi?
-  Odluku donosiš ti, a mi samo palimo svjetlo
-  Šta želite saditi?
+## /
+A đe raste najbolje?  <=  A đe raste / najbolje?
+Od orbite do opštine.  <=  Od orbite / do opštine.
+Kako radi  <=  Kako radi
+Izaberite kulturu  <=  Izaberite kulturu
+Izaberite mjesto  <=  Izaberite mjesto
+Pogledajte rezultat  <=  Pogledajte rezultat
+Šta želite saditi?  <=  Šta želite saditi?
+Odluku donosiš ti, a mi samo palimo svjetlo  <=  Odluku donosiš / ti, a mi samo / palimo svjetlo
+Šta želite saditi?  <=  Šta želite saditi?
 
-/poljoprivreda.html
-  Šta želite saditi?
+## /poljoprivreda.html?kultura=&korak=kultura
+Šta želite saditi?  <=  Šta želite saditi?
 
-/solarni.html
-  Gdje je krov
-  Gdje sunce radi najviše?
-  Karta naselja sa zgradama
-  Kalkulator za krov
-  Provjera prema PVGIS-u
-  Proizvodnja po mjesecima
-  Šta smo koristili
-  Težine ocjene
-  Šta model ne vidi
-  Račun korak po korak
+## /poljoprivreda.html?kultura=vinova_loza&korak=opstina
+U kojoj opštini?  <=  U kojoj opštini?
 
-/ekoloska.html
-  Ekološka svijest
+## /poljoprivreda.html?kultura=vinova_loza&opstina=podgorica&korak=izbor
+Šta vam treba?  <=  Šta vam treba?
+Imam svoju parcelu  <=  Imam svoju parcelu
+Pronađi mi najbolja područja  <=  Pronađi mi najbolja područja
 
-/voda.html
-  Monitoring kvaliteta vode
-  Može li se na kupanje?
-  Stanje izabrane vode
-  Šta satelit ne može da vidi
-  Šta smo koristili
-  Račun korak po korak
+## /poljoprivreda.html?kultura=vinova_loza&opstina=podgorica&korak=rezultat
+Vinova loza, Podgorica  <=  Vinova loza, Podgorica
+Šta uraditi  <=  Šta uraditi
+Glavni rizik ove sedmice  <=  Glavni rizik ove sedmice
+Šta ograničava ocjenu  <=  Šta ograničava ocjenu
+Voda ove sedmice  <=  Voda ove sedmice
+Šta ne vidimo  <=  Šta ne vidimo
+Najbolja mjesta  <=  Najbolja mjesta
+Danas i narednih dana  <=  Danas i narednih dana
 
-/poslovna.html
-  Alat za izbor poslovne lokacije
-  A đe otvoriti svoj posao?
-  Tri najbolja mjesta
-  Slojevi i metod
-  Šta boji šestouglove
-  Gustina mreže
-  Šta stoji iza ranga.
-  Tri koraka
-  Apoteka, pošta, škola
-  Kafić, restoran, market
-  Koliko smo sigurni
-  Kako smo provjerili
-  Šta ne vidimo, nabrojano
-  Izvori
+## /poljoprivreda.html?korak=mojaparcela
+Moja parcela  <=  Moja parcela
+Karta parcele  <=  (section aria-label)
+Dnevni izvještaj  <=  Gdje saditi na vašoj parceli
+Gdje saditi na vašoj parceli  <=  Gdje saditi na vašoj parceli
+Glavni rizik  <=  Glavni rizik
+Šta uraditi danas  <=  Šta uraditi danas
+Voda, narednih 7 dana  <=  Voda, narednih 7 dana
+Zaštita  <=  Zaštita
+Stanje i zalivanje  <=  Stanje i zalivanje
+Dnevnik, zadnja tri unosa  <=  Dnevnik, zadnja tri unosa
+Narednih 7 dana  <=  Narednih 7 dana
+Kiša na radaru  <=  Kiša na radaru
+Dnevnik radova  <=  Novi unos
+Novi unos  <=  Novi unos
+Sezona  <=  Sezona
+Tražimo snimak bez oblaka  <=  Tražimo snimak bez oblaka
+Zone unutar parcele  <=  Zone unutar parcele
+Tražimo snimak bez oblaka  <=  Tražimo snimak bez oblaka
 
-/obavjestenja.html
-  Obavještenja
-  Najnovije
-  Na e-mail
-  Instaliraj aplikaciju
-  Android
-  iPhone
+## /obavjestenja.html
+Obavještenja  <=  Obavještenja
+Najnovije  <=  Najnovije
+Na e-mail  <=  Na e-mail
+Instaliraj aplikaciju  <=  Instaliraj aplikaciju
+Android  <=  Android
+iPhone  <=  iPhone
 
-/faq.html
-  Česta pitanja
-  Šta je zapravo GeoSavjet?
-  Ko na kraju odlučuje, ja ili aplikacija?
-  Odakle vam ti podaci?
-  Koliko su ti podaci stari?
-  Mogu li se pouzdati u ocjenu?
-  Je li ovo neka vještačka inteligencija?
-  Ko je taj GEO?
-  Mogu li preko aplikacije vidjeti čija je neka parcela?
-  Čuvate li negdje moje podatke?
-  Košta li ovo nešto?
+## /solarni.html
+Gdje je krov  <=  Gdje sunce radi najviše?
+Gdje sunce radi najviše?  <=  Gdje sunce radi najviše?
+Karta naselja sa zgradama  <=  Elektrana na zemlji
+Kalkulator za krov  <=  
+Provjera prema PVGIS-u  <=  Provjera prema PVGIS-u
+Proizvodnja po mjesecima  <=  Proizvodnja po mjesecima
+Šta smo koristili  <=  Šta smo koristili
+Težine ocjene  <=  Težine ocjene / privremene težine, čeka potvrdu stručnjaka
+Šta model ne vidi  <=  Šta model ne vidi
+Račun korak po korak  <=  Račun korak po korak
 
-/racun.html
-  Kako računamo ocjenu pogodnosti
-  Račun na primjeru, korak po korak
-  Jedno stvarno područje
-  Svaka osobina sa svojom težinom
-  Najslabija karika
-  Ocjena područja
-  Šta pomjera rezultat
-  Od ćelija do opštine
-  Formula ocjene
-  Kako vrijednost postaje broj od 0 do 1
-  Faktori koji nemaju raspon
-  Šta ćeliju izbacuje
-  Težine i rasponi po kulturi
-  Primjer: jedna ćelija u Podgorici
-  Odakle su podaci
-  Šta ova ocjena ne zna
+## /ekoloska.html
+Ekološka svijest  <=  Ekološka svijest
 
-/poljoprivreda?korak=mojaparcela&poligon=1
-  Moja parcela
-  Karta parcele
-  Dnevni izvještaj
-  Gdje saditi na vašoj parceli
-  Glavni rizik
-  Šta uraditi danas
-  Voda, narednih 7 dana
-  Zaštita
-  Stanje i zalivanje
-  Dnevnik, zadnja tri unosa
-  Narednih 7 dana
-  Kiša na radaru
-  Dnevnik radova
-  Novi unos
-  Sezona
-  Tražimo snimak bez oblaka
-  Zone unutar parcele
-  Tražimo snimak bez oblaka
+## /voda.html
+Monitoring kvaliteta vode  <=  Može li se / na kupanje?demo
+Može li se na kupanje?  <=  Može li se / na kupanje?demo
+Stanje izabrane vode  <=  Slovenska plaža 03
+Slovenska plaža 03  <=  Slovenska plaža 03
+Ocjena kupališta  <=  Službena ocjena
+Službena ocjena  <=  Službena ocjena
+More danas  <=  More danas
+Zadnje sezone  <=  Zadnje sezone
+Jezera i rijeke  <=  Jezera i rijeke
+Jezera  <=  
+Rijeke  <=  
+Šta satelit ne može da vidi  <=  Šta satelit / ne može da vidi
+Šta smo koristili  <=  Šta smo koristili
+Račun korak po korak  <=  Račun korak po korak
+
+## /poslovna.html?tip=kafic&opstina=podgorica&mreza=9
+Alat za izbor poslovne lokacije  <=  A đe otvoriti / svoj posao?
+A đe otvoriti svoj posao?  <=  A đe otvoriti / svoj posao?
+Tri najbolja mjesta  <=  Tri najbolja mjesta
+Slojevi i metod  <=  Slojevi i metod
+Šta boji šestouglove  <=  Šta boji šestouglove
+Gustina mreže  <=  Gustina mreže
+Šta stoji iza ranga.  <=  Šta stoji / iza ranga.
+Tri koraka  <=  Tri koraka
+Apoteka, pošta, škola  <=  Apoteka, pošta, škola
+Kafić, restoran, market  <=  Kafić, restoran, market
+Koliko smo sigurni  <=  Koliko smo sigurni
+Kako smo provjerili  <=  Kako smo provjerili
+Šta ne vidimo, nabrojano  <=  Šta ne vidimo, nabrojano
+Izvori  <=  Izvori
+
+## /racun.html
+Kako računamo ocjenu pogodnosti  <=  Kako računamo / ocjenu pogodnosti
+Račun na primjeru, korak po korak  <=  Račun na primjeru, korak po korak
+Jedno stvarno područje  <=  Jedno stvarno područje
+Svaka osobina sa svojom težinom  <=  Svaka osobina sa svojom težinom
+Najslabija karika  <=  Najslabija karika
+Ocjena područja  <=  Ocjena područja
+Šta pomjera rezultat  <=  Šta pomjera rezultat
+Od ćelija do opštine  <=  Od ćelija do opštine
+Formula ocjene  <=  Formula ocjene
+Kako vrijednost postaje broj od 0 do 1  <=  Kako vrijednost postaje broj od 0 do 1
+Faktori koji nemaju raspon  <=  Faktori koji nemaju raspon
+Šta ćeliju izbacuje  <=  Šta ćeliju izbacuje
+Težine i rasponi po kulturi  <=  Težine i rasponi po kulturi
+Primjer: jedna ćelija u Podgorici  <=  Primjer: jedna ćelija u Podgorici
+Odakle su podaci  <=  Odakle su podaci
+Šta ova ocjena ne zna  <=  Šta ova ocjena ne zna
+
+## /faq.html
+Česta pitanja  <=  Česta pitanja
+Šta je zapravo GeoSavjet?  <=  Šta je zapravo GeoSavjet?
+Ko na kraju odlučuje, ja ili aplikacija?  <=  Ko na kraju odlučuje, ja ili aplikacija?
+Odakle vam ti podaci?  <=  Odakle vam ti podaci?
+Koliko su ti podaci stari?  <=  Koliko su ti podaci stari?
+Mogu li se pouzdati u ocjenu?  <=  Mogu li se pouzdati u ocjenu?
+Je li ovo neka vještačka inteligencija?  <=  Je li ovo neka vještačka inteligencija?
+Ko je taj GEO?  <=  Ko je taj GEO?
+Mogu li preko aplikacije vidjeti čija je neka parcela?  <=  Mogu li preko aplikacije vidjeti čija je neka parcela?
+Čuvate li negdje moje podatke?  <=  Čuvate li negdje moje podatke?
+Košta li ovo nešto?  <=  Košta li ovo nešto?
+
+## /privatnost.html
+Privatnost  <=  Privatnost
+Šta ostaje u vašem pregledaču  <=  Šta ostaje u vašem pregledaču
+Koje treće strane se zovu dok radite  <=  Koje treće strane se zovu dok radite
+GEO Savjetnik  <=  GEO Savjetnik
+Obavještenja mailom  <=  Obavještenja mailom
+Aplikacija na telefonu  <=  Aplikacija na telefonu
+Lokacija  <=  Lokacija
+Analitika  <=  Analitika
+Kontakt  <=  Kontakt
+
+## /uslovi.html
+Uslovi korištenja  <=  Uslovi korištenja
+Ovo nije stručni savjet  <=  Ovo nije stručni savjet
+Šta aplikacija ne vidi  <=  Šta aplikacija ne vidi
+Oznake podataka  <=  Oznake podataka
+Vlasništvo nad zemljištem  <=  Vlasništvo nad zemljištem
+Izvori podataka i licence  <=  Izvori podataka i licence
+Odgovornost  <=  Odgovornost
+Kontakt  <=  Kontakt
+
+## /404.html
+Ova adresa ne postoji.  <=  Ova adresa / ne postoji.
