@@ -71,6 +71,24 @@ export function currentIndex(tops: number[], viewH: number): number {
   return cur;
 }
 
+/**
+ * Tree connectors for the list: for each row, whether it is the last child of its parent (its elbow line stops at the row's middle)
+ * and which shallower levels still have a sibling further down (their vertical line runs straight through this row).
+ */
+export function treeMarks(levels: number[]): { last: boolean; pass: number[] }[] {
+  const continues = (from: number, depth: number) => {
+    for (let j = from + 1; j < levels.length; j++) {
+      if (levels[j] < depth) return false;
+      if (levels[j] === depth) return true;
+    }
+    return false;
+  };
+  return levels.map((l, i) => ({
+    last: l > 0 && !continues(i, l),
+    pass: Array.from({ length: Math.max(0, l - 1) }, (_, k) => k + 1).filter((d) => continues(i, d)),
+  }));
+}
+
 /** "Gdje sam stao": the last part chosen from this menu, on any page of the site. */
 export interface LastSpot { path: string; id: string; label: string; page: string }
 export const LAST_KEY = "geosavjet.funkcije.last";
@@ -113,14 +131,15 @@ export interface FunkcijeOptions {
   scrollToY(y: number): void;
 }
 
-const LINES = `<svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 2h20M1 8h20M1 14h20"/></svg>`;
+const LINES = `<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 2h16M1 7h16M1 12h16"/></svg>`;
 const CROSS = `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>`;
-const SKIP = 'header.top,footer,.fm,.fm-bar,[hidden],[inert],[aria-hidden="true"],dialog,[role="dialog"],[role="alertdialog"],.sr';
+const SKIP = 'header.top,footer,.fm,[hidden],[inert],[aria-hidden="true"],dialog,[role="dialog"],[role="alertdialog"],.sr';
 
 /** Visible text of a heading or label, without the "demo" tag and screen-reader-only text. */
 function textOf(el: Element): string {
   const c = el.cloneNode(true) as Element;
   c.querySelectorAll("sup.demo,.sr,[aria-hidden='true']").forEach((x) => x.remove());
+  c.querySelectorAll("br").forEach((x) => x.replaceWith(" ")); // "A đe raste<br>najbolje?" reads as two words, not one
   return (c.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
@@ -165,19 +184,20 @@ export function collect(root: Element): { el: HTMLElement; label: string; level:
   });
 }
 
-/** Puts the button under the main navigation and the drawer at the end of <body>. */
+/** Puts the small three-line button first in the main navigation row (left of "Pametna poljoprivreda") and the drawer at the end of <body>. */
 export function mountFunkcije(header: HTMLElement, o: FunkcijeOptions): void {
   const main = document.querySelector<HTMLElement>("main");
-  const bar = document.createElement("div");
-  bar.className = "fm-bar";
-  bar.innerHTML = `<button class="fm-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fm">${LINES}Funkcije</button>`;
-  if (main) main.prepend(bar);
-  else header.after(bar);
-  // pages whose first block carries the band height itself (Pametna poljoprivreda, the landing) get the bar over that space instead of
-  // a second band-sized gap
+  const btn = document.createElement("button");
+  btn.className = "fm-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-haspopup", "dialog");
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "fm");
+  btn.setAttribute("aria-label", "Funkcije ove stranice");
+  btn.title = "Funkcije";
+  btn.innerHTML = LINES;
+  header.querySelector(".row")!.prepend(btn);
   const band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--band-h")) || 90;
-  if (!main || parseFloat(getComputedStyle(main).paddingTop) < band / 2) bar.classList.add("over");
-  const btn = bar.querySelector<HTMLButtonElement>(".fm-btn")!;
 
   const scrim = document.createElement("div");
   scrim.className = "fm-scrim";
@@ -188,17 +208,18 @@ export function mountFunkcije(header: HTMLElement, o: FunkcijeOptions): void {
   fm.setAttribute("aria-modal", "true");
   fm.setAttribute("aria-labelledby", "fm-h");
   fm.setAttribute("data-lenis-prevent", "");
+  fm.tabIndex = -1;
   fm.inert = true;
   fm.style.setProperty("--fm-acc", o.accent);
   const link = (l: FmLink) =>
-    `<li><a href="${esc(l.href)}"${l.current ? ' aria-current="page"' : ""}>${esc(l.label)}${
+    `<li><a href="${esc(l.href)}"${l.current ? ' aria-current="page"' : ""}><span class="fm-t">${esc(l.label)}</span>${
       l.count ? `<b class="cnt" aria-hidden="true">${l.count > 99 ? "99+" : l.count}</b><span class="sr">, ${l.count} novih</span>` : ""
     }</a></li>`;
   fm.innerHTML = `<div class="fm-top"><h2 id="fm-h">Funkcije</h2><button class="fm-x" type="button" aria-label="Zatvori meni">${CROSS}</button></div>
     <p class="fm-pg"></p>
-    <div class="fm-mid"><a class="fm-res" hidden></a><nav aria-label="Djelovi ove stranice"><ol class="fm-list"></ol></nav><p class="fm-none" hidden>Ova stranica je jedna cjelina bez posebnih djelova, pomjerajte je odozgo nadolje.</p></div>
-    <div class="fm-q"><h3>Brzo</h3><ul class="fm-ql">${o.quick.map(link).join("")}</ul>
-    <h3>Ostali alati</h3><ul class="fm-tl">${o.tools.map(link).join("")}</ul></div>`;
+    <div class="fm-mid"><a class="fm-res" hidden></a><nav aria-label="Djelovi ove stranice"><ol class="fm-list"></ol></nav><p class="fm-none" hidden>Ova stranica je jedna cjelina bez posebnih djelova, pomjerajte je odozgo nadolje.</p>
+    <div class="fm-q"><section class="fm-g" aria-labelledby="fm-g1"><h3 id="fm-g1">Brzo</h3><ul class="fm-rows">${o.quick.map(link).join("")}</ul></section>
+    <section class="fm-g" aria-labelledby="fm-g2"><h3 id="fm-g2">Ostali alati</h3><ul class="fm-rows">${o.tools.map(link).join("")}</ul></section></div></div>`;
   document.body.append(scrim, fm);
   const list = fm.querySelector<HTMLOListElement>(".fm-list")!;
   const res = fm.querySelector<HTMLAnchorElement>(".fm-res")!;
@@ -223,8 +244,12 @@ export function mountFunkcije(header: HTMLElement, o: FunkcijeOptions): void {
   const render = () => {
     fm.querySelector(".fm-pg")!.textContent = pageName();
     parts = collect(main ?? document.body);
+    const marks = treeMarks(parts.map((p) => p.level));
+    // each child row draws its own elbow (down from the parent, then a short arrow right) plus the through-lines of open ancestors
+    const tree = (i: number, l: number) =>
+      l === 0 ? "" : `<span class="fm-tr" aria-hidden="true">${marks[i].pass.map((d) => `<i class="v" style="--d:${d}"></i>`).join("")}<i class="e${marks[i].last ? " z" : ""}" style="--d:${l}"></i></span>`;
     list.innerHTML = parts
-      .map((p, i) => `<li><a href="#${p.el.id}" class="l${p.level}" style="--i:${Math.min(i, 10)}">${esc(p.label)}</a></li>`)
+      .map((p, i) => `<li><a href="#${p.el.id}" class="l${p.level}" style="--i:${Math.min(i, 10)}">${tree(i, p.level)}<span class="fm-t">${esc(p.label)}</span></a></li>`)
       .join("");
     links = Array.from(list.querySelectorAll("a"));
     none.hidden = parts.length > 0;
@@ -236,7 +261,7 @@ export function mountFunkcije(header: HTMLElement, o: FunkcijeOptions): void {
     res.hidden = !show;
     if (show) {
       res.href = `${last.path}#${last.id}`;
-      res.innerHTML = `Nastavi gdje ste stali<span>${esc(last.label)}${here ? "" : `, ${esc(last.page)}`}</span>`;
+      res.innerHTML = `<span class="fm-t">Nastavi gdje ste stali<span>${esc(last.label)}${here ? "" : `, ${esc(last.page)}`}</span></span>`;
     }
   };
 
@@ -267,7 +292,9 @@ export function mountFunkcije(header: HTMLElement, o: FunkcijeOptions): void {
         const r = a.getBoundingClientRect(), m = mid.getBoundingClientRect();
         if (r.bottom > m.bottom) mid.scrollTop = r.top - m.top - m.height / 3;
       }
-      (a ?? fm.querySelector<HTMLElement>("a:not([hidden]),button"))?.focus({ preventScroll: true });
+      // keyboard: focus lands on the part on screen; pointer: on the panel itself, so no focus ring covers the colour box
+      if (kb) (a ?? fm.querySelector<HTMLElement>("a:not([hidden]),button"))?.focus({ preventScroll: true });
+      else fm.focus({ preventScroll: true });
     } else (lastFocus && document.contains(lastFocus) ? lastFocus : btn).focus({ preventScroll: true });
   };
 
@@ -306,7 +333,7 @@ export function mountFunkcije(header: HTMLElement, o: FunkcijeOptions): void {
     const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if (!el || !reachable(el, document.body)) return;
     e.preventDefault();
-    if (a === res) go(el, textOf(res.querySelector("span") ?? res), kb);
+    if (a === res) go(el, textOf(res.querySelector(".fm-t span") ?? res), kb);
     else { open(false, kb); reveal(el); }
   });
 

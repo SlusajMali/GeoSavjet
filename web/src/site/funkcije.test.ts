@@ -1,6 +1,6 @@
 // The Funkcije menu: the list builder (what counts as a part of the page), the stable ids, the scroll-spy rule and the "Gdje sam stao" store.
 import { describe, expect, it } from "vitest";
-import { buildList, currentIndex, LAST_KEY, MAX_ITEMS, readLast, slugId, writeLast, type RawNode } from "./funkcije";
+import { buildList, currentIndex, LAST_KEY, MAX_ITEMS, readLast, slugId, treeMarks, writeLast, type RawNode } from "./funkcije";
 
 const sec = (key: number, label: string, parent: number | null = null): RawNode => ({ key, kind: "section", label, parent, labels: null });
 const head = (key: number, label: string, parent: number | null = null, labels: number | null = null): RawNode => ({ key, kind: "heading", label, parent, labels });
@@ -45,6 +45,25 @@ describe("Funkcije list builder", () => {
   it("never indents deeper than two levels", () => {
     const list = buildList([sec(0, "A"), sec(1, "B", 0), sec(2, "C", 1), sec(3, "D", 2), head(4, "E", 3)]);
     expect(Math.max(...list.map((i) => i.level))).toBe(2);
+  });
+});
+
+describe("tree connectors", () => {
+  it("marks last children and the ancestor lines that run through deeper rows", () => {
+    //  Kako radi            0
+    //  ├> Podaci            1
+    //  │  └> Izvori         2   (Podaci has one child; Kako radi still has Model below, so depth 1 runs through)
+    //  └> Model             1
+    //  Odluka               0
+    expect(treeMarks([0, 1, 2, 1, 0])).toEqual([
+      { last: false, pass: [] },
+      { last: false, pass: [] },
+      { last: true, pass: [1] },
+      { last: true, pass: [] },
+      { last: false, pass: [] },
+    ]);
+    expect(treeMarks([0, 1, 1, 1])).toEqual([{ last: false, pass: [] }, { last: false, pass: [] }, { last: false, pass: [] }, { last: true, pass: [] }]);
+    expect(treeMarks([])).toEqual([]);
   });
 });
 
