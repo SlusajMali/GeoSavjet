@@ -1,6 +1,6 @@
 // The Funkcije menu: the list builder (what counts as a part of the page), the stable ids, the scroll-spy rule and the "Gdje sam stao" store.
 import { describe, expect, it } from "vitest";
-import { buildList, currentIndex, LAST_KEY, MAX_ITEMS, readLast, slugId, treeMarks, writeLast, type RawNode } from "./funkcije";
+import { buildList, currentIndex, LAST_KEY, MAX_ITEMS, ownText, readLast, slugId, treeMarks, writeLast, type RawNode, type TextNodeLike } from "./funkcije";
 
 const sec = (key: number, label: string, parent: number | null = null): RawNode => ({ key, kind: "section", label, parent, labels: null });
 const head = (key: number, label: string, parent: number | null = null, labels: number | null = null): RawNode => ({ key, kind: "heading", label, parent, labels });
@@ -109,5 +109,28 @@ describe("Gdje sam stao store", () => {
     const s = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("full"); }, removeItem: () => {} };
     expect(readLast(s)).toBeNull();
     expect(() => writeLast(s, { path: "/", id: "a", label: "A", page: "P" })).not.toThrow();
+  });
+});
+
+// Tiny stand-ins for DOM nodes: text, and elements with a tag, a class and attributes.
+const t = (v: string): TextNodeLike => ({ nodeType: 3, nodeValue: v, childNodes: [] });
+const el = (tagName: string, className: string, kids: TextNodeLike[], attrs: Record<string, string> = {}): TextNodeLike =>
+  ({ nodeType: 1, nodeValue: null, tagName, className, getAttribute: (k) => attrs[k] ?? null, childNodes: kids });
+
+describe("ownText (menu labels)", () => {
+  it("reads only the heading's own words, not the note chip inside it (solarni)", () => {
+    const h = el("H3", "", [t("Težine ocjene "), el("SPAN", "mono tmp", [t("privremene težine, čeka potvrdu stručnjaka")])]);
+    expect(ownText(h)).toBe("Težine ocjene");
+  });
+  it("skips demo chips and marks, rank badges, sources, hidden and screen-reader-only parts", () => {
+    expect(ownText(el("H3", "col-h", [t("Račun u eurima "), el("SPAN", "chip demo", [t("demo")])]))).toBe("Račun u eurima");
+    expect(ownText(el("H3", "col-h", [el("SPAN", "rk", [t("1")]), t("Odabrano mjesto")]))).toBe("Odabrano mjesto");
+    expect(ownText(el("H4", "", [t("Kupališta, Bar "), el("SPAN", "mono sm", [t("Morsko dobro")])]))).toBe("Kupališta, Bar");
+    expect(ownText(el("H1", "", [t("Može li se"), el("BR", "", []), el("SPAN", "bl", [t("na kupanje?")]), el("SUP", "demo", [t("demo")])]))).toBe("Može li se na kupanje?");
+    expect(ownText(el("H2", "", [t("Kako radi"), el("SPAN", "sr", [t(" (novo)")]), el("SPAN", "", [t("x")], { "aria-hidden": "true" })]))).toBe("Kako radi");
+  });
+  it("keeps words inside plain styling wrappers and buttons", () => {
+    expect(ownText(el("H2", "", [el("SPAN", "ln", [el("SPAN", "", [t("Šta stoji")])]), el("SPAN", "ln", [el("SPAN", "bl", [t("iza ranga.")])])]))).toBe("Šta stoji iza ranga.");
+    expect(ownText(el("H2", "", [el("BUTTON", "", [t("Odakle vam ti podaci?")])]))).toBe("Odakle vam ti podaci?");
   });
 });
