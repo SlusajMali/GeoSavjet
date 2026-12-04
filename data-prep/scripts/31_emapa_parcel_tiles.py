@@ -4,8 +4,8 @@ Run by the owner AFTER passing emapa's human check in his own browser. Put that 
 Cookie header and exact User-Agent in C:\geosavjet-data\secrets\emapa-session.txt:
     cookie: <header value>
     user-agent: <header value>
-Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--dry-run]
-Tiles carry no owner data; only Broj_parcele, Katastarska_opština, Opština, Površina are kept.
+Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--dry-run] [--decode-only]
+Tiles carry no owner data; only Broj_parcele and Površina are kept.
 """
 import argparse, json, math, sys, time
 from pathlib import Path
@@ -18,7 +18,7 @@ OUT = ROOT / "web/public/data/parcele"
 RAW = Path(r"C:\geosavjet-data\raw\emapa-parcele")
 SESSION = Path(r"C:\geosavjet-data\secrets\emapa-session.txt")
 BASE = "https://emapa.me/api/tiles"
-KEEP = ("Broj_parcele", "Katastarska_opština", "Opština", "Površina")
+KEEP = ("Broj_parcele", "Površina")
 
 
 def tile_of(lon, lat):
@@ -28,9 +28,30 @@ def tile_of(lon, lat):
     return x, y
 
 
+# Same rules as web/src/analysis/topzones.ts TOP_RULES; keep in sync.
+TOP_COUNT, MIN_AREA, FALLBACK_AREA, MIN_SEP_M, BONUS = 5, 50_000, 10_000, 1_500, 2
+
+
 def rank_key(z):
-    # same rule as the site's top list (web/src/analysis/topzones.ts rankKey), minus its min-size filter
-    return z["mean_score"] + 2 * math.log10(max(z["area_m2"], 10_000) / 10_000)
+    return z["mean_score"] + BONUS * math.log10(max(z["area_m2"], 10_000) / 10_000)
+
+
+def top_zones(zones):
+    """pickTopZones: min size (5 ha, else 1 ha if fewer than 5), rank order, greedy 1.5 km marker spacing.
+    shortcut: marker = zone-file centroid, the site uses the cell nearest the centre; upgrade if lists diverge."""
+    pool = [z for z in zones if z["area_m2"] >= MIN_AREA]
+    if len(pool) < TOP_COUNT:
+        pool = [z for z in zones if z["area_m2"] >= FALLBACK_AREA]
+    pool.sort(key=lambda z: (-rank_key(z), -z["area_m2"], z.get("id", 0)))
+    picked = []
+    for z in pool:
+        if len(picked) == TOP_COUNT:
+            break
+        lon, lat = z["centroid_lonlat"]
+        if not any(math.hypot((lon - p[0]) * 111_320 * math.cos(math.radians(lat)), (lat - p[1]) * 110_540) < MIN_SEP_M
+                   for p in (q["centroid_lonlat"] for q in picked)):
+            picked.append(z)
+    return picked
 
 
 def tiles_for(slug, best):
@@ -40,7 +61,7 @@ def tiles_for(slug, best):
     for f in SUIT.glob(f"*/{slug}.json"):
         zones = json.loads(f.read_text(encoding="utf-8")).get("zones", [])
         if best:
-            zones = sorted(zones, key=rank_key, reverse=True)[:best]
+            zones = top_zones(zones)[:best]
         for z in zones:
             x0, y0, x1, y1 = z["bbox_lonlat"]
             ax, ay = tile_of(x0, y1)  # NW corner
@@ -56,26 +77,24 @@ def unproject(x, y, px, py, ext):
     return [round(lon, 6), round(lat, 6)]
 
 
-def decode(path, x, y, seen):
+def decode(path, x, y, parts):
+    """Add this tile's parcel pieces to parts {gml_id: (props, [shapely geoms])}; a parcel cut by tile edges has several."""
     import mapbox_vector_tile as mvt
+    from shapely.geometry import shape
     data = path.read_bytes()
     if not data:
-        return []
+        return
     layer = mvt.decode(data, y_coord_down=True).get("parcele")
     if not layer:
-        return []
+        return
     ext = layer.get("extent", 4096)
 
     def ring(r):
         return [unproject(x, y, p[0], p[1], ext) for p in r]
 
-    feats = []
     for f in layer["features"]:
         p = f["properties"]
         gid = p.get("gml_id") or f.get("id")
-        if gid in seen:
-            continue
-        seen.add(gid)
         g = f["geometry"]
         if g["type"] == "Polygon":
             geom = {"type": "Polygon", "coordinates": [ring(r) for r in g["coordinates"]]}
@@ -83,8 +102,14 @@ def decode(path, x, y, seen):
             geom = {"type": "MultiPolygon", "coordinates": [[ring(r) for r in poly] for poly in g["coordinates"]]}
         else:
             continue
-        feats.append({"type": "Feature", "properties": {k: p.get(k) for k in KEEP}, "geometry": geom})
-    return feats
+        sh = shape(geom)
+        parts.setdefault(gid, ({k: p.get(k) for k in KEEP}, []))[1].append(sh if sh.is_valid else sh.buffer(0))
+
+
+def merged(parts):
+    from shapely import union_all
+    from shapely.geometry import mapping
+    return [{"type": "Feature", "properties": props, "geometry": mapping(union_all(gs))} for props, gs in parts.values()]
 
 
 def read_session():
@@ -108,6 +133,7 @@ def main():
     ap.add_argument("--out", type=Path, default=OUT, help="GeoJSON output folder")
     ap.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after M minutes, rerun resumes (0 = no limit)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--decode-only", action="store_true", help="no network: rebuild GeoJSON from cached tiles (newest set)")
     a = ap.parse_args()
 
     slugs = sorted(f["properties"]["slug"] for f in json.loads((SUIT.parent / "boundaries.json").read_text(encoding="utf-8"))["features"])
@@ -117,9 +143,10 @@ def main():
             sys.exit(f"Unknown opstina {a.opstina}. Known: {', '.join(slugs)}")
         slugs = [slug]
 
-    plan, claimed = {}, set()
+    plan, full, claimed = {}, {}, set()
     for s in slugs:
-        plan[s] = sorted(tiles_for(s, a.best) - claimed)  # a tile shared by two municipalities is fetched once
+        full[s] = tiles_for(s, a.best)
+        plan[s] = sorted(full[s] - claimed)  # a tile shared by two municipalities is fetched once, but decoded for both
         claimed.update(plan[s])
 
     if a.dry_run:
@@ -129,20 +156,25 @@ def main():
         print(f"total: {total} tiles, ~{total / 60:.0f} min at 1 req/s")
         return
 
-    import requests
-    sess = read_session()
-    headers = {"Cookie": sess["cookie"], "User-Agent": sess["user-agent"], "Referer": "https://emapa.me/"}
-    man = requests.get("https://emapa.me/api/tiles/manifest", headers=headers, timeout=30)
-    if man.status_code in (403, 428, 429):
-        sys.exit(f"HTTP {man.status_code}: pass emapa's human check again in your browser and refresh {SESSION.name}.")
-    man.raise_for_status()
-    name = man.json()["parcele"]
-    raw = RAW / name
-    print("set:", name)
     deadline = time.time() + a.max_minutes * 60 if a.max_minutes else None
+    if a.decode_only:
+        raw = max(RAW.iterdir(), key=lambda p: p.name)
+        print("decode-only set:", raw.name)
+    else:
+        import requests
+        import mapbox_vector_tile as mvt
+        sess = read_session()
+        headers = {"Cookie": sess["cookie"], "User-Agent": sess["user-agent"], "Referer": "https://emapa.me/"}
+        man = requests.get("https://emapa.me/api/tiles/manifest", headers=headers, timeout=30)
+        if man.status_code in (403, 428, 429):
+            sys.exit(f"HTTP {man.status_code}: pass emapa's human check again in your browser and refresh {SESSION.name}.")
+        man.raise_for_status()
+        name = man.json()["parcele"]
+        raw = RAW / name
+        print("set:", name)
 
     for s, tiles in plan.items():
-        for x, y in tiles:
+        for x, y in ([] if a.decode_only else tiles):
             f = raw / str(Z) / str(x) / f"{y}.pbf"
             if f.exists():
                 continue
@@ -150,18 +182,28 @@ def main():
                 sys.exit("Time limit reached, stopped cleanly. Rerun the same command to resume.")
             time.sleep(DELAY_S)
             r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
+            stop = f"Pass emapa's human check again, refresh {SESSION.name}, rerun (resumes)."
             if r.status_code in (403, 428, 429):
-                sys.exit(f"HTTP {r.status_code}: stopped. Pass emapa's human check again, refresh {SESSION.name}, rerun (resumes).")
+                sys.exit(f"HTTP {r.status_code}: stopped. {stop}")
             if r.status_code in (204, 404):  # 204 = empty tile, no parcels
-                r._content = b""  # no parcels in this tile; empty file marks it done
-            elif r.status_code != 200:
+                body = b""  # empty file marks the tile done
+            elif r.status_code == 200:
+                body = r.content
+                try:
+                    mvt.decode(body)
+                except Exception:  # e.g. an HTML challenge page served with 200
+                    sys.exit(f"HTTP 200 on {x}/{y} is not a vector tile (check page?), stopped. {stop}")
+            else:
                 sys.exit(f"HTTP {r.status_code} on {x}/{y}, stopped.")
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_bytes(r.content)
+            f.write_bytes(body)
         # decode only after the municipality's tiles are all on disk
-        seen, feats = set(), []
-        for x, y in tiles:
-            feats += decode(raw / str(Z) / str(x) / f"{y}.pbf", x, y, seen)
+        parts = {}
+        for x, y in sorted(full[s]):
+            t = raw / str(Z) / str(x) / f"{y}.pbf"
+            if t.exists():
+                decode(t, x, y, parts)
+        feats = merged(parts)
         a.out.mkdir(parents=True, exist_ok=True)
         (a.out / f"{s}.geojson").write_text(
             json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False, separators=(",", ":")),
