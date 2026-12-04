@@ -6,9 +6,11 @@ import { dataUrl } from "../data/fetchData";
 import { emapaParcelLink, topParcels, type ParcelHit } from "../analysis/parcels";
 
 type Area = Polygon | MultiPolygon;
-export type ParcelState = { kind: "hits"; hits: ParcelHit[]; partial: boolean } | { kind: "none"; link: string };
+export type ParcelState = { kind: "hits"; hits: ParcelHit[]; partial: boolean; overlap: boolean } | { kind: "none"; link: string; covered: boolean };
 
 export const PARCELS_NONE = "Za ovo područje parcele još nemamo.";
+export const PARCELS_EMPTY = "U ovoj zoni nema katastarskih parcela.";
+export const PARCELS_OVERLAP = "Neke parcele se u katastarskim podacima preklapaju, pa zbir procenata može preći 100 %.";
 export const PARCELS_NONE_HINT = "Zonu možete provjeriti i direktno na eMapi.";
 export const PARCELS_PARTIAL = "Dio ove zone još nemamo, pa spisak nije potpun.";
 export const PARCELS_LOADING = "Parcele učitavamo.";
@@ -71,10 +73,10 @@ export async function loadParcelState(slug: string, zone: MultiPolygon, get: typ
   const zt = file?.tiles ? zoneTiles(zone) : [];
   const covered = file?.tiles ? zt.filter((t) => file.tiles!.has(t)).length : 0;
   const hits = file && covered ? topParcels(zone, file.feats) : [];
-  if (hits.length) return { kind: "hits", hits, partial: covered < zt.length };
+  if (hits.length) return { kind: "hits", hits, partial: covered < zt.length, overlap: hits.some((h) => h.overlaps) };
   const [w, so, e, n] = bbox(zone);
   const link = emapaParcelLink({ lat: (so + n) / 2, lng: (w + e) / 2, zoom: 16 });
-  return { kind: "none", link };
+  return { kind: "none", link, covered: covered > 0 && covered === zt.length };
 }
 
 export const clearParcelCache = () => cache.clear();

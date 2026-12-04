@@ -1,4 +1,5 @@
 import area from "@turf/area";
+import intersect from "@turf/intersect";
 import pointOnFeature from "@turf/point-on-feature";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 
@@ -11,6 +12,8 @@ export interface ParcelHit {
   shareOfParcel: number;
   point: { lat: number; lng: number };
   link: string;
+  /** true when this hit overlaps another shown hit by more than half of the smaller one (source parcels overlap in the cadastre) */
+  overlaps: boolean;
 }
 
 /** emapa.me share link; 19269 is the fixed magic number, zoom defaults to 18. */
@@ -48,6 +51,20 @@ function clipConvex(subject: Ring, clip: Ring): Ring {
 
 const ringBox = (r: Ring) => r.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
 
+/** Pin inside the clipped (open) outer ring and outside its holes: midpoint of the widest even-odd span on a horizontal line through the vertex mean. */
+function pinPoint(ring: Ring, holes: Ring[]): number[] {
+  const y = ring.reduce((t, p) => t + p[1], 0) / ring.length;
+  const xs: number[] = [];
+  for (const r of [ring, ...holes]) for (let i = 0; i < r.length; i++) {
+    const [a, b] = [r[i], r[(i + 1) % r.length]]; // % also closes the open clip ring; the closing duplicate of a hole gives a zero-length edge that never crosses
+    if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
+  }
+  xs.sort((p, q) => p - q);
+  let best = -1, x = 0;
+  for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > best) { best = xs[i + 1] - xs[i]; x = (xs[i] + xs[i + 1]) / 2; }
+  return best >= 0 ? [x, y] : pointOnFeature({ type: "Polygon", coordinates: [[...ring, ring[0]]] }).geometry.coordinates;
+}
+
 /**
  * Parcels by overlap with a zone. `zone` is a MultiPolygon of disjoint convex pieces (zonePolygon's row runs), so a parcel's overlap is the sum of its
  * clips against the pieces beside it. Each hole is clipped the same way and its area subtracted. Features without Polygon/MultiPolygon coordinates are skipped.
@@ -55,12 +72,13 @@ const ringBox = (r: Ring) => r.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(
 export function topParcels(zone: MultiPolygon, parcels: Feature<Area>[], n = 5): ParcelHit[] {
   const zoneM2 = area({ type: "Feature", properties: {}, geometry: zone });
   const pieces = zone.coordinates.map((c) => ({ ring: c[0], box: ringBox(c[0]) }));
-  const hits: (ParcelHit & { m2: number })[] = [];
+  const hits: (ParcelHit & { m2: number; cuts: Ring[] })[] = [];
   for (const parcel of parcels) {
     const g = parcel.geometry;
     if (!g || (g.type !== "Polygon" && g.type !== "MultiPolygon") || !Array.isArray(g.coordinates) || !g.coordinates.length) continue;
     const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-    let m2 = 0, best = null as { m2: number; ring: Ring } | null;
+    let m2 = 0, best = null as { m2: number; ring: Ring; holes: Ring[] } | null;
+    const cuts: Ring[] = [];
     const overlap = (ring: Ring, onCut?: (cut: Ring, ia: number) => void) => {
       const box = ringBox(ring);
       let sum = 0;
@@ -75,11 +93,11 @@ export function topParcels(zone: MultiPolygon, parcels: Feature<Area>[], n = 5):
       return sum;
     };
     for (const [outer, ...holes] of polys) {
-      m2 += overlap(outer, (cut, ia) => { if (!best || ia > best.m2) best = { m2: ia, ring: cut }; });
+      m2 += overlap(outer, (cut, ia) => { cuts.push(cut); if (!best || ia > best.m2) best = { m2: ia, ring: cut, holes }; });
       for (const hole of holes) m2 -= overlap(hole);
     }
     if (!best || m2 < MIN_OVERLAP_M2) continue;
-    const pt = pointOnFeature({ type: "Polygon", coordinates: [[...best.ring, best.ring[0]]] }).geometry.coordinates;
+    const pt = pinPoint(best.ring, best.holes);
     const props = parcel.properties ?? {};
     const broj = String(props.Broj_parcele ?? "");
     const point = { lat: pt[1], lng: pt[0] };
@@ -90,11 +108,19 @@ export function topParcels(zone: MultiPolygon, parcels: Feature<Area>[], n = 5):
       shareOfParcel: m2 / area(parcel),
       point,
       link: emapaParcelLink({ ...point, broj }),
+      overlaps: false,
       m2,
+      cuts,
     });
   }
-  return hits
-    .sort((a, b) => b.m2 - a.m2)
-    .slice(0, n)
-    .map(({ m2: _m2, ...h }) => h);
+  const top = hits.sort((a, b) => b.m2 - a.m2).slice(0, n);
+  // shortcut: ignores holes when comparing hits, fine for a note; n is small so the slow turf intersect runs on few pairs
+  const poly = (c: Ring) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [[...c, c[0]]] } });
+  const shared = (a: Ring[], b: Ring[]) => a.reduce((t, x) => t + b.reduce((u, y) => {
+    try { const i = intersect({ type: "FeatureCollection", features: [poly(x), poly(y)] }); return u + (i ? area(i) : 0); } catch { return u; }
+  }, 0), 0);
+  top.forEach((a, i) => top.slice(i + 1).forEach((b) => {
+    if (shared(a.cuts, b.cuts) > Math.min(a.m2, b.m2) / 2) a.overlaps = b.overlaps = true;
+  }));
+  return top.map(({ m2: _m2, cuts: _c, ...h }) => h);
 }

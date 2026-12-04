@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
+import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { emapaParcelLink, topParcels } from "./parcels";
 
 const sq = (x: number, y: number, w: number): Polygon => ({
@@ -54,6 +55,16 @@ describe("topParcels", () => {
     const rect: MultiPolygon = { type: "MultiPolygon", coordinates: [[[[19, 43], [19.002, 43], [19.002, 43.002], [19, 43.002], [19, 43]]]] };
     const [h] = topParcels(rect, [parcel("H", holed)]);
     expect(h.shareOfZone).toBeCloseTo(0.75, 2);
+  });
+  it("pins outside the hole", () => {
+    const holed: Polygon = { type: "Polygon", coordinates: [sq(19, 43, 0.002).coordinates[0], [[19.0005, 43.0005], [19.0005, 43.0015], [19.0015, 43.0015], [19.0015, 43.0005], [19.0005, 43.0005]]] };
+    const [h] = topParcels(zone, [parcel("H", holed)]);
+    expect(booleanPointInPolygon([h.point.lng, h.point.lat], holed, { ignoreBoundary: true })).toBe(true);
+  });
+  it("flags overlapping hits only", () => {
+    const [x, y] = topParcels(zone, [parcel("X", sq(19, 43, 0.001)), parcel("Y", sq(19.0001, 43.0001, 0.001))]);
+    expect([x.overlaps, y.overlaps]).toEqual([true, true]);
+    expect(topParcels(zone, [A, B]).some((h) => h.overlaps)).toBe(false);
   });
   it("limits to n", () => {
     expect(topParcels(zone, [A, B], 1)).toHaveLength(1);

@@ -54,6 +54,13 @@ describe("loadParcelState", () => {
     expect((await loadParcelState("c3", zone, reply(200, { ...fc(p), coverage: { z: 16, tiles: ["1/1"] } }))).kind).toBe("none");
     expect((await loadParcelState("c4", zone, reply(200, fcNoCov(p)))).kind).toBe("none");
   });
+  it("full coverage and no hits says there are no parcels", async () => {
+    const s = await loadParcelState("e1", zone, reply(200, fc(sq(30, 30, 31, 31, "far"))));
+    expect(s.kind === "none" && s.covered).toBe(true);
+    expect((await loadParcelState("e2", zone, reply(200, fcNoCov(sq(30, 30, 31, 31, "far"))))).kind === "none").toBe(true);
+    const n = await loadParcelState("e3", zone, reply(200, fcNoCov()));
+    expect(n.kind === "none" && n.covered).toBe(false);
+  });
   it("404 means no parcels yet, with an emapa link", async () => {
     const s = await loadParcelState("bar", zone, reply(404, ""));
     expect(s.kind).toBe("none");
