@@ -101,7 +101,7 @@ onScroll();
     if (nd && nd !== dir) { dir = nd; lastY = prevY; }
     prevY = y;
     const d = y - lastY;
-    if (top.classList.contains("locked") || top.classList.contains("pin") || y <= 0 || top.contains(document.activeElement)) { top.classList.remove("nav-hide"); lastY = y; }
+    if (top.classList.contains("locked") || top.classList.contains("band-pin") || y <= 0 || top.contains(document.activeElement)) { top.classList.remove("nav-hide"); lastY = y; }
     else if (d > HIDE_DELTA && y > HIDE_AFTER) { top.classList.add("nav-hide"); lastY = y; }
     else if (d < -SHOW_DELTA) { top.classList.remove("nav-hide"); lastY = y; }
   };

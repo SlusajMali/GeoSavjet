@@ -178,7 +178,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
   // ---- controls: quick sliders next to the title, the rest in the drawer ----
   const order = names.map((n, i) => ({ n, i })).sort((a, b) => a.n.localeCompare(b.n, "bs"));
   $("controls").innerHTML = `
-    <label class="field fm"><span>Opština</span>
+    <label class="field fcol"><span>Opština</span>
       <select id="muni"><option value="">Cijela Crna Gora</option>${order.map((o) => `<option value="${o.i}">${esc(o.n)}</option>`).join("")}</select></label>
     <div class="sls">${SLIDERS.filter((d) => d.quick).map((d) => sliderHtml(d, k)).join("")}</div>
     <div class="actions"><button type="button" class="btn" id="more" aria-expanded="false" aria-controls="drawer">Svi uslovi</button><button type="button" class="btn ghost" id="reset">Početne vrijednosti</button></div>`;
@@ -765,7 +765,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
   interface RoofPer { yearKwh: number; monthly: number[]; db?: string; years?: string }
   const roof = { pt: null as { lat: number; lon: number } | null, kwp: 5, angle: 30, aspect: 0, tariff: "", per: null as RoofPer | null, state: "idle" as "idle" | "load" | "ok" | "fail" };
   $("modesw").innerHTML = `<button type="button" class="tg" data-mode="roof" aria-pressed="true">Moj krov</button><button type="button" class="tg" data-mode="ground" aria-pressed="false">Elektrana na zemlji</button>`;
-  $("roofform").innerHTML = `<label class="field fm"><span>Snaga, kWp</span><input id="r-kwp" type="number" min="0.5" max="100" step="0.5" value="${roof.kwp}" inputmode="decimal"></label>
+  $("roofform").innerHTML = `<label class="field fcol"><span>Snaga, kWp</span><input id="r-kwp" type="number" min="0.5" max="100" step="0.5" value="${roof.kwp}" inputmode="decimal"></label>
     <label class="field"><span>Nagib krova</span><select id="r-angle">${[0, 15, 30, 45, 60].map((a) => `<option value="${a}"${a === roof.angle ? " selected" : ""}>${a}°</option>`).join("")}</select></label>
     <label class="field"><span>Okrenut prema</span><select id="r-aspect">${ROOF_ASPECTS.map(([t, v]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
     <p class="note" id="r-hint">Nagib 30° prema jugu je dobar početak, a ravan krov je 0°.</p>`;
