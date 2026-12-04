@@ -3,7 +3,8 @@ and do not intersect any OSM building (priority 2, src "ml"). Adds one field "sr
 OSM rows are read from the backup of the pure-OSM files (C:/geosavjet-data/derived/roofs-osm-backup-2026-12-04), so reruns are stable.
 Reads: that backup, C:/geosavjet-data/derived/roofs/buildings.gpkg (OSM polygons, cached by 32_build_roofs.py),
        C:/geosavjet-data/raw/overture-buildings/mne_buildings.parquet, me.json.
-Writes: web/public/data/solar/roofs/<slug>.json.gz (first run copies the current files to the backup folder).
+Writes: web/public/data/solar/roofs/<slug>.json.gz and web/public/data/solar/roofs-ml/<slug>.json.gz (GeoJSON outlines of the
+        src "ml" rows only, property i = row index in the roofs file; the base map already draws the OSM ones) (first run copies the current files to the backup folder).
 Run: C:/geosavjet-venv/Scripts/python.exe -X utf8 data-prep/scripts/32_roofs_overture.py"""
 import gzip, importlib.util, json, shutil, sys
 from pathlib import Path
@@ -21,6 +22,7 @@ OUT = br.OUT
 BAK = layers.DATA_DIR / "derived" / "roofs-osm-backup-2026-12-04"
 PQ = layers.DATA_DIR / "raw" / "overture-buildings" / "mne_buildings.parquet"
 ZATON = (19.7913, 43.0003)
+OUT_ML = OUT.parent / "roofs-ml"
 
 
 def box_count(rows, lon, lat, half=0.5):
@@ -53,6 +55,8 @@ def main():
     b, _ = br.prepare(b, munis)
     b["lon"] = gpd.GeoSeries(b["cen"], crs=layers.CRS).to_crs("EPSG:4326").x.values
     b["lat"] = gpd.GeoSeries(b["cen"], crs=layers.CRS).to_crs("EPSG:4326").y.values
+    OUT_ML.mkdir(exist_ok=True)
+    b["geom"] = gpd.GeoSeries(b.geometry, crs=layers.CRS).to_crs("EPSG:4326").values
     tot_b = tot_a = 0
     z_b = z_a = 0
     for f in sorted(BAK.glob("*.json.gz")):
@@ -60,8 +64,10 @@ def main():
             continue
         doc = json.loads(gzip.decompress(f.read_bytes()))
         osm_rows = doc["rows"]
-        new = []
+        new, feats = [], []
         for r in b[b["slug"] == doc["slug"]].itertuples():
+            feats.append({"type": "Feature", "properties": {"i": len(osm_rows) + len(new)},
+                          "geometry": shapely.geometry.mapping(shapely.set_precision(r.geom, 1e-6))})
             new.append([round(r.lon, 5), round(r.lat, 5), int(round(r.area)),
                         None if np.isnan(r.height) else round(float(r.height), 1),
                         None if np.isnan(r.levels) else int(r.levels), int(r.az), br.KINDS.index(r.kind),
@@ -72,11 +78,13 @@ def main():
         doc["note"] += " Rows with src 'ml' are Overture buildings (Microsoft ML footprints) that touch no OSM building; src 'osm' are OSM."
         p = OUT / f.name
         p.write_bytes(gzip.compress(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
+        (OUT_ML / f.name).write_bytes(gzip.compress(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode(), 9, mtime=0))
         z_b += box_count(osm_rows, *ZATON); z_a += box_count(doc["rows"], *ZATON)
         tot_b += len(osm_rows); tot_a += len(doc["rows"])
         print(f"{doc['slug']:14s} {len(osm_rows):6d} -> {len(doc['rows']):6d}  {p.stat().st_size / 1024:.0f} KiB")
     print(f"TOTAL {tot_b} -> {tot_a}; Zaton 1 km box {z_b} -> {z_a}")
     print("largest file MiB:", max(p.stat().st_size for p in OUT.glob("*.json.gz")) / 2**20)
+    print("largest ML outline file MiB:", max(p.stat().st_size for p in OUT_ML.glob("*.json.gz")) / 2**20)
 
 
 if __name__ == "__main__":
