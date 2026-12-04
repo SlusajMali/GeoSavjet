@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "../../map/worker";
 import { MAP_TEXT } from "../../map/basemap";
 import { BASE_GLYPHS } from "./basemap";
-import { ROOF_CLASSES, buildingsGeoJSON, quantileBreaks, dimOutside, joinFootprints, type OfmPiece, type RoofBuilding, type RoofFile } from "./roofdata";
+import { ROOF_CLASSES, buildingsGeoJSON, loadMlOutlines, quantileBreaks, dimOutside, joinFootprints, type OfmPiece, type RoofBuilding, type RoofFile } from "./roofdata";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 
 const OFM = "https://tiles.openfreemap.org/planet";
@@ -40,6 +40,7 @@ function classColour(breaks: number[]): unknown {
 export class RoofMap {
   readonly map: MapLibreMap;
   private file: RoofFile | null = null;
+  private ml: FeatureCollection<Polygon | MultiPolygon, { i: number }> | null = null;
   private sel: string | null = null;
   private hov: string | null = null;
   /** buildings now drawn, by feature key */
@@ -175,9 +176,12 @@ export class RoofMap {
     await this.ready;
     if (this.file?.slug === f.slug) return;
     this.file = f;
+    this.ml = null;
     this.sel = null;
     this.hov = null;
     this.join();
+    // outlines of the ML rows come after the first draw; without them those buildings simply are not drawn
+    void loadMlOutlines(f.slug).then((fc) => { if (this.file === f) { this.ml = fc; this.join(); } }, () => {});
   }
 
   private joinLater(): void {
@@ -205,6 +209,15 @@ export class RoofMap {
       fc = buildingsGeoJSON(this.file);
       this.drawn = new Map(this.file.buildings.map((b) => [b.id, b]));
     } else return;
+    if (this.ml && pieces.length) {
+      for (const o of this.ml.features) {
+        const b = this.file.buildings[o.properties.i];
+        if (!b) continue;
+        this.drawn.set(b.id, b);
+        const polys = o.geometry.type === "Polygon" ? [o.geometry.coordinates] : o.geometry.coordinates;
+        for (const rings of polys) fc.features.push({ type: "Feature", properties: { key: b.id, h: b.h, kwh: b.kwh ?? -1, kind: b.kind }, geometry: { type: "Polygon", coordinates: rings } });
+      }
+    }
     (m.getSource("roofs") as GeoJSONSource).setData(fc);
     this.classify();
     if (this.sel && this.drawn.has(this.sel)) m.setFeatureState({ source: "roofs", id: this.sel }, { sel: true });

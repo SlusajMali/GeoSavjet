@@ -178,6 +178,9 @@ export function loadRoofs(slug: string): Promise<RoofFile> {
   return p;
 }
 
+/** Outlines of the Overture/Microsoft rows (property i = row index in the roofs file); OpenFreeMap does not draw these. */
+export const loadMlOutlines = (slug: string) => gzJson<FeatureCollection<Polygon | MultiPolygon, { i: number }>>(`/data/solar/roofs-ml/${slug}.json.gz`);
+
 export const loadMask = () => gzJson<FeatureCollection<Polygon | MultiPolygon>>("/data/solar/roofs/settlement_mask.json.gz");
 
 export async function loadSettlements(): Promise<Settlement[]> {
