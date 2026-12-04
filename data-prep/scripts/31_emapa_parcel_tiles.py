@@ -7,7 +7,8 @@ Cookie header and exact User-Agent in C:\geosavjet-data\secrets\emapa-session.tx
 Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--dry-run] [--decode-only]
 Tiles carry no owner data; only Broj_parcele and Površina are kept.
 """
-import argparse, json, math, sys, time
+import argparse, json, math, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 Z = 16
@@ -139,6 +140,8 @@ def main():
     ap.add_argument("--best", type=int, default=5, help="top N zones per crop per municipality, 0 = all")
     ap.add_argument("--out", type=Path, default=OUT, help="GeoJSON output folder")
     ap.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after M minutes, rerun resumes (0 = no limit)")
+    ap.add_argument("--delay", type=float, default=DELAY_S, help="seconds between tile requests (owner allowed 0.25 on 2026-12-04)")
+    ap.add_argument("--workers", type=int, default=1, help="requests in flight at once (rate still capped by --delay)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--decode-only", action="store_true", help="no network: rebuild GeoJSON from cached tiles (newest set)")
     a = ap.parse_args()
@@ -180,37 +183,54 @@ def main():
         raw = RAW / name
         print("set:", name)
 
+    lock, nxt = threading.Lock(), [0.0]
+
+    def pace():  # one shared clock: never more than 1/delay requests per second in total, whatever the workers
+        with lock:
+            t = max(time.time(), nxt[0])
+            nxt[0] = t + a.delay
+        time.sleep(max(0.0, t - time.time()))
+
+    def fetch(x, y):
+        f = raw / str(Z) / str(x) / f"{y}.pbf"
+        if deadline and time.time() > deadline:
+            sys.exit("Time limit reached, stopped cleanly. Rerun the same command to resume.")
+        pace()
+        for wait in (5, 30, 120, 300, None):  # network blips (DNS, SSL EOF) retry; a long outage stops cleanly
+            try:
+                r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
+                break
+            except requests.exceptions.RequestException as e:
+                if wait is None:
+                    sys.exit(f"Network down ({type(e).__name__}), stopped. Rerun the same command to resume.")
+                time.sleep(wait)
+        stop = f"Pass emapa's human check again, refresh {SESSION.name}, rerun (resumes)."
+        if r.status_code in (403, 428, 429):
+            sys.exit(f"HTTP {r.status_code}: stopped. {stop}")
+        if r.status_code in (204, 404):  # 204 = empty tile, no parcels
+            body = b""  # empty file marks the tile done
+        elif r.status_code == 200:
+            body = r.content
+            try:
+                mvt.decode(body)
+            except Exception:  # e.g. an HTML challenge page served with 200
+                sys.exit(f"HTTP 200 on {x}/{y} is not a vector tile (check page?), stopped. {stop}")
+        else:
+            sys.exit(f"HTTP {r.status_code} on {x}/{y}, stopped.")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(body)
+
     for s, tiles in plan.items():
-        for x, y in ([] if a.decode_only else tiles):
-            f = raw / str(Z) / str(x) / f"{y}.pbf"
-            if f.exists():
-                continue
-            if deadline and time.time() > deadline:
-                sys.exit("Time limit reached, stopped cleanly. Rerun the same command to resume.")
-            time.sleep(DELAY_S)
-            for wait in (5, 30, 120, 300, None):  # network blips (DNS, SSL EOF) retry; a long outage stops cleanly
+        if not a.decode_only and (a.out / f"{s}.geojson").exists():
+            continue  # written only after all its tiles were on disk, so a rerun skips it instead of decoding again
+        todo = [] if a.decode_only else [(x, y) for x, y in tiles if not (raw / str(Z) / str(x) / f"{y}.pbf").exists()]
+        with ThreadPoolExecutor(a.workers) as pool:  # emapa answers in ~1 s, so a few requests run side by side
+            for fut in [pool.submit(fetch, x, y) for x, y in todo]:
                 try:
-                    r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
-                    break
-                except requests.exceptions.RequestException as e:
-                    if wait is None:
-                        sys.exit(f"Network down ({type(e).__name__}), stopped. Rerun the same command to resume.")
-                    time.sleep(wait)
-            stop = f"Pass emapa's human check again, refresh {SESSION.name}, rerun (resumes)."
-            if r.status_code in (403, 428, 429):
-                sys.exit(f"HTTP {r.status_code}: stopped. {stop}")
-            if r.status_code in (204, 404):  # 204 = empty tile, no parcels
-                body = b""  # empty file marks the tile done
-            elif r.status_code == 200:
-                body = r.content
-                try:
-                    mvt.decode(body)
-                except Exception:  # e.g. an HTML challenge page served with 200
-                    sys.exit(f"HTTP 200 on {x}/{y} is not a vector tile (check page?), stopped. {stop}")
-            else:
-                sys.exit(f"HTTP {r.status_code} on {x}/{y}, stopped.")
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_bytes(body)
+                    fut.result()
+                except BaseException:
+                    pool.shutdown(wait=True, cancel_futures=True)
+                    raise
         # decode only after the municipality's tiles are all on disk
         parts, covered = {}, []
         for x, y in sorted(full[s]):
