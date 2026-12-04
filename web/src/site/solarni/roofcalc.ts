@@ -78,7 +78,16 @@ export async function initRoofCalc(opts: RoofCalcOptions): Promise<void> {
 
   // ---- 3D house, lazily ----
   const gl = $("gl");
-  const houseReady = import("./house3d")
+  // three.js and the model start only when the model comes near the screen and the browser is idle (slow phones: about 9 s of script)
+  const houseReady = new Promise<void>((go) => {
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      if ("requestIdleCallback" in window) requestIdleCallback(() => go(), { timeout: 1500 }); else setTimeout(go, 200);
+    }, { rootMargin: "300px 0px" });
+    io.observe(gl);
+  })
+    .then(() => import("./house3d"))
     .then((m) => { house = m.createHouse(gl); update(); })
     .catch((e) => { console.warn("3D model off:", e); gl.innerHTML = NO_GL_HOUSE; });
 
