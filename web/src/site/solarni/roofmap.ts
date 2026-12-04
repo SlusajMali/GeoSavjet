@@ -208,8 +208,11 @@ export class RoofMap {
     } else if (this.failed) {
       fc = buildingsGeoJSON(this.file);
       this.drawn = new Map(this.file.buildings.map((b) => [b.id, b]));
+    } else if (this.ml) {
+      fc = empty();
+      this.drawn = new Map();
     } else return;
-    if (this.ml && pieces.length) {
+    if (this.ml && !(this.failed && !pieces.length)) {
       for (const o of this.ml.features) {
         const b = this.file.buildings[o.properties.i];
         if (!b) continue;
