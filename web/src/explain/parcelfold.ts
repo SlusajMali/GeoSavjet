@@ -73,7 +73,7 @@ export async function loadParcelState(slug: string, zone: MultiPolygon, get: typ
   const zt = file?.tiles ? zoneTiles(zone) : [];
   const covered = file?.tiles ? zt.filter((t) => file.tiles!.has(t)).length : 0;
   const hits = file && covered ? topParcels(zone, file.feats) : [];
-  if (hits.length) return { kind: "hits", hits, partial: covered < zt.length, overlap: hits.some((h) => h.overlaps) };
+  if (hits.length) return { kind: "hits", hits, partial: covered < zt.length, overlap: hits.some((h) => h.overlaps) && hits.reduce((s, h) => s + h.shareOfZone, 0) > 1 };
   const [w, so, e, n] = bbox(zone);
   const link = emapaParcelLink({ lat: (so + n) / 2, lng: (w + e) / 2, zoom: 16 });
   return { kind: "none", link, covered: covered > 0 && covered === zt.length };
