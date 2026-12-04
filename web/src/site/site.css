@@ -37,8 +37,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .top .lk a{color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .top .row{position:absolute;left:0;right:0;top:42px;height:47px;display:flex;padding:0 18px;opacity:0;visibility:hidden;transition:opacity .3s ease-out .12s,visibility 0s .45s}
 .top.locked .row{opacity:1;visibility:visible;transition:opacity .3s ease-out .12s}
-/* phones and tablets: the band is always there, solid and usable (shell.ts .pin) */
-.top.pin .bg{transform:none}.top.pin .row{opacity:1;visibility:visible;transition:none}
+/* phones and tablets: the band is always there, solid and usable (shell.ts .band-pin) */
+.top.band-pin .bg{transform:none}.top.band-pin .row{opacity:1;visibility:visible;transition:none}
 .top .opts{position:relative;display:flex;gap:8px;min-width:0;height:100%}
 .opts a{position:relative;z-index:1;display:flex;align-items:center;height:100%;padding:0 14px;font-size:16px;font-weight:600;color:var(--ink);opacity:.82;transition:opacity .1s ease-out}
 .opts a.on{opacity:1}

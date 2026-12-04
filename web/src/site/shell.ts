@@ -126,7 +126,7 @@ export function initShell(opts: ShellOptions): Shell {
 
   // Phones and tablets: the band (main navigation + Funkcije) stays pinned at the top, so there is always a way out (owner, 2026-12-04).
   const pin = matchMedia("(hover: none), (pointer: coarse), (width <= 900px)");
-  const setPin = () => header.classList.toggle("pin", pin.matches);
+  const setPin = () => header.classList.toggle("band-pin", pin.matches);
   setPin();
   pin.addEventListener("change", setPin);
 
