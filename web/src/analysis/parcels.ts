@@ -18,8 +18,8 @@ export interface ParcelHit {
 }
 
 /** emapa.me share link; 19269 is the fixed magic number, zoom defaults to 18. */
-export function emapaParcelLink(p: { lat: number; lng: number; broj: string | number; zoom?: number }): string {
-  const raw = ["19269", Math.round(p.lat * 1e6), Math.round(p.lng * 1e6), p.zoom ?? 18, p.broj].join("|");
+export function emapaParcelLink(p: { lat: number; lng: number; broj?: string | number; zoom?: number }): string {
+  const raw = ["19269", Math.round(p.lat * 1e6), Math.round(p.lng * 1e6), p.zoom ?? 18, ...(p.broj === undefined || p.broj === "" ? [] : [p.broj])].join("|"); // id is optional: without it the link only centres the map (recon 2026-12-04)
   const s = btoa(String.fromCharCode(...new TextEncoder().encode(raw)))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
