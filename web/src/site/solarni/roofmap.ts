@@ -65,7 +65,7 @@ export class RoofMap {
     });
     const m = this.map;
     m.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
-    m.addControl(new AttributionControl({ compact: true, customAttribution: "Zgrade: OpenStreetMap (ODbL). Prinos: naš model po PVGIS-u" }), "top-right");
+    m.addControl(new AttributionControl({ compact: true, customAttribution: "Zgrade: OpenStreetMap, Overture Maps, Microsoft (ODbL). Prinos: naš model po PVGIS-u" }), "top-right");
     this.ready = new Promise((res) => m.on("load", () => { this.setup(); res(); }));
     m.on("load", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
   }
