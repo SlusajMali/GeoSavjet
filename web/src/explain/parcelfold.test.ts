@@ -1,0 +1,47 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { Feature, Polygon } from "geojson";
+import { clearParcelCache, hitLine, loadParcelState, type Bbox } from "./parcelfold";
+
+const bbox: Bbox = [19.0, 42.0, 19.002, 42.002];
+const sq = (w: number, s: number, e: number, n: number, broj: string): Feature<Polygon> => ({
+  type: "Feature",
+  properties: { Broj_parcele: broj, "Katastarska_opština": "Zagarač", "Opština": "Bar" },
+  geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] },
+});
+const reply = (status: number, body: unknown) => (async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as unknown as typeof fetch;
+const fc = (...features: Feature[]) => ({ type: "FeatureCollection", features });
+
+beforeEach(clearParcelCache);
+
+describe("hitLine", () => {
+  it("uses the decimal comma", () => expect(hitLine({ overlapHa: 3.84, shareOfZone: 0.62 })).toBe("3,8 ha, 62% zone"));
+  it("keeps tiny overlaps visible", () => expect(hitLine({ overlapHa: 0.02, shareOfZone: 0.004 })).toBe("0,02 ha, <1% zone"));
+});
+
+describe("loadParcelState", () => {
+  it("returns the overlapping parcels", async () => {
+    const s = await loadParcelState("bar", bbox, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "12/3"), sq(30, 30, 31, 31, "far"))));
+    expect(s.kind).toBe("hits");
+    if (s.kind === "hits") expect(s.hits.map((h) => h.broj)).toEqual(["12/3"]);
+  });
+  it("404 means no parcels yet, with an emapa link", async () => {
+    const s = await loadParcelState("bar", bbox, reply(404, ""));
+    expect(s.kind).toBe("none");
+    if (s.kind === "none") expect(s.link).toMatch(/^https:\/\/emapa\.me\/\?s=/);
+  });
+  it("no overlap means none", async () => {
+    expect((await loadParcelState("bar", bbox, reply(200, fc(sq(30, 30, 31, 31, "far"))))).kind).toBe("none");
+  });
+  it("server error and bad JSON throw, and are not cached", async () => {
+    await expect(loadParcelState("bar", bbox, reply(500, ""))).rejects.toThrow();
+    await expect(loadParcelState("bar", bbox, reply(200, "<html>"))).rejects.toThrow();
+    expect((await loadParcelState("bar", bbox, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "1"))))).kind).toBe("hits");
+  });
+  it("fetches once per municipality", async () => {
+    let n = 0;
+    const get = (async () => { n++; return new Response(JSON.stringify(fc())); }) as unknown as typeof fetch;
+    await loadParcelState("bar", bbox, get);
+    await loadParcelState("bar", bbox, get);
+    expect(n).toBe(1);
+  });
+});

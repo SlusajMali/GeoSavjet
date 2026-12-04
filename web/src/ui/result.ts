@@ -229,7 +229,7 @@ export function createResultView(deps: Deps) {
     showCard(zoneCard({
       place: name(slug), cropLabel, cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore,
       frostCap: frostCap ?? undefined, spot: { lon: at0.lng, lat: at0.lat }, // one spot never loads twice: "Imam svoju parcelu" shows the advice panel, which reads the week itself
-      panel: mode === "parcel",
+      panel: mode === "parcel", slug,
       // "Imam svoju parcelu" also has the Moja parcela block under the card
       onSave: () => { const id = saveParcel(cropId, slug, at0.lng, at0.lat); if (id) deps.onOpenParcel?.(id); return id !== null; },
     }, closeCard));
@@ -566,6 +566,7 @@ export function createResultView(deps: Deps) {
         doLines: doLines({ bestRank: 1, bestAreaM2: first.stat.area_m2, bestScore: first.stat.meanScore, zone: matchListedZone(first.stat, result!.zones), crop: crop0 }),
         limit: limitLine(matchListedZone(first.stat, result!.zones), crop0),
         spot: { lon: first.anchor[0], lat: first.anchor[1] },
+        parcels: { slug, bbox: matchListedZone(first.stat, result!.zones)?.bbox_lonlat ?? first.bbox },
         onSave: () => { const id = saveParcel(cropId, slug, first.anchor[0], first.anchor[1]); if (id) deps.onOpenParcel?.(id); return id !== null; },
       });
       advBox.append(...panel.body);
