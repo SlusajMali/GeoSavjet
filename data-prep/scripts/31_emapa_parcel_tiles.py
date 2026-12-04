@@ -105,6 +105,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--opstina")
     ap.add_argument("--best", type=int, default=3, help="top N zones per crop per municipality, 0 = all")
+    ap.add_argument("--out", type=Path, default=OUT, help="GeoJSON output folder")
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after M minutes, rerun resumes (0 = no limit)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -137,12 +139,15 @@ def main():
     name = man.json()["parcele"]
     raw = RAW / name
     print("set:", name)
+    deadline = time.time() + a.max_minutes * 60 if a.max_minutes else None
 
     for s, tiles in plan.items():
         for x, y in tiles:
             f = raw / str(Z) / str(x) / f"{y}.pbf"
             if f.exists():
                 continue
+            if deadline and time.time() > deadline:
+                sys.exit("Time limit reached, stopped cleanly. Rerun the same command to resume.")
             time.sleep(DELAY_S)
             r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
             if r.status_code in (403, 428, 429):
@@ -157,8 +162,8 @@ def main():
         seen, feats = set(), []
         for x, y in tiles:
             feats += decode(raw / str(Z) / str(x) / f"{y}.pbf", x, y, seen)
-        OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / f"{s}.geojson").write_text(
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / f"{s}.geojson").write_text(
             json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8")
         print(f"{s}: {len(feats)} parcels")
