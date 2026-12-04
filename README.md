@@ -4,11 +4,25 @@ GeoSavjet je web aplikacija za odlučivanje u prostoru za Crnu Goru. Odgovara na
 
 Uživo: https://geosavjet.pages.dev
 
+## Za koga je i šta nudi
+
+GeoSavjet je za ljude koji nisu stručnjaci za karte. Besplatan je i radi na telefonu i na računaru.
+
+- **Poljoprivrednici**: đe se koja kultura najbolje slaže s terenom i klimom, i koje parcele leže u preporučenoj zoni.
+- **Ljudi koji planiraju krov sa solarnim panelima**: koliko struje krov može dati u godini.
+- **Menadžeri koji biraju lokaciju**: koja su tri najbolja mjesta za kafić, restoran, apoteku, market, poštu ili školu.
+- **Građani**: kakvo je stanje na kupalištima i vodama.
+
+Rezultati su procjene, ne gotove istine. Uz svaki panel stoji link "Kako znamo" s izvorima, pouzdanošću i onim što ne vidimo. Čovjek donosi odluku.
+
 ## Dijelovi sajta
 
 - **Pametna poljoprivreda**: pogodnost terena za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu, po opštinama, na mreži od 20 m. Javne zelene površine (parkovi, igrališta, groblja, zelenilo oko zgrada) su izrezane iz rezultata.
+  - **Parcele u ovoj zoni**: u prozoru zone prikazano je do 5 katastarskih parcela koje se preklapaju s preporučenom zonom. Za svaku piše preklapanje u hektarima i kao procenat zone (rupe u zoni su oduzete). Link "Pogledaj na eMapi" otvara tačno to mjesto na emapa.me, đe se vide vlasnici. GeoSavjet vlasnike nikad ne čuva i ne prikazuje.
+  - Stanja su iskrena: ako je pokrivenost djelimična, to piše; ako nema parcela, piše to; ako dođe do greške, nudi se "Pokušaj ponovo".
+  - Obrisi parcela trenutno pokrivaju 5 najboljih zona po kulturi u svakoj opštini. Potpuna pokrivenost se još preuzima.
 - **Poslovna lokacija**: H3 heksagoni u 25 opština. Tvrda pravila isključe nemoguća mjesta, zatim se broj po vrsti posla (kafić, restoran, apoteka, market, pošta, škola) poredi s medijanom postojećih mjesta u Crnoj Gori. Prikazuje tri najbolja mjesta s obrazloženjem ili kaže da dobrog mjesta nema.
-- **Solarni potencijal**: procjena proizvodnje po ćeliji od 100 m, provjerena prema PVGIS-u. Za kalkulator krova: OSM obrisi zgrada po opštini, maska naselja i spisak mjesta.
+- **Solarni potencijal**: procjena proizvodnje po ćeliji od 100 m, provjerena prema PVGIS-u. Za kalkulator krova: obrisi zgrada po opštini iz OpenStreetMap-a i Overture Maps-a (uključuje Microsoftove obrise nacrtane sa satelitskih snimaka), maska naselja i spisak mjesta. Zgrada je sada 329.097, prije je bilo 223.066, pa se i seoska naselja poput Zatona (Bijelo Polje) vide sa kućama. Obrisi koje je nacrtala mašina mogu biti neprecizni za male zgrade.
 - **Monitoring kvaliteta vode**: laboratorijski izvještaj (ZHMS), ocjene kupališta (Morsko dobro, ZHMS stanice) i satelitski indeksi (Sentinel-2, mjesečno od 2019). Ne tvrdi da je voda bezbjedna ili opasna.
 - **Ekološka svijest**: priča u deset slajdova.
 - **GEO Savjetnik**: odgovara iz dokumenata i navodi izvor. Bez izvora odgovara iz opšteg znanja i to označi. Za doze, cijene i propise upućuje na stručnjaka. Cloudflare Pages Function uz Gemini API.
@@ -56,14 +70,6 @@ npx wrangler pages deploy dist --project-name geosavjet
 - Vraćanje: Cloudflare dashboard > Workers & Pages > geosavjet > Deployments > starija verzija > "Rollback".
 - Vodič: `design/deploy-guide.md`.
 
-## Ključevi
-
-Ključevi se nikad ne upisuju u kod niti u Git.
-
-- `GEMINI_API_KEY` (GEO): lokalno u `web/.dev.vars` (u `.gitignore`); produkcija: `npx wrangler pages secret put GEMINI_API_KEY --project-name geosavjet`. Novi ključ važi od sljedećeg postavljanja.
-- `VITE_MAPTILER_KEY` (satelit za parcele): u `web/.env` (vidi `web/.env.example`). Ključ ide u stranicu, pa ga ograničite na adresu sajta u MapTiler nalogu. Bez njega parcele koriste EOX; karta cijele države uvijek koristi EOX.
-- GEO podešavanja (`GEMINI_MODEL`, `GEO_RATE_MIN`, `GEO_RATE_DAY`): na vrhu `web/functions/geo/[[path]].ts`.
-- Obavještenja mailom (`MAIL_SECRET`, `BREVO_API_KEY` i ostalo, baza D1 `geosavjet-mail`): `web/worker-mail/README.md`. Lokalno se ništa ne šalje, mailovi idu u tabelu `outbox`.
 
 ## Struktura projekta
 
@@ -77,12 +83,19 @@ web/                 sajt (Vite, TypeScript, MapLibre GL JS)
   public/geo/        indeks dokumenata za GEO Savjetnika
   functions/         Cloudflare Pages Functions: pvgis/, geo/, kupalista/, hidro/, mail/
   worker-mail/       zakazani Worker za izvještaje i upozorenja mailom
-data-prep/           Python skripte i konfiguracija za pripremu podataka
+data-prep/           Python skripte i konfiguracija za pripremu podataka (vidi ispod)
 backend/             GEO Savjetnik: FastAPI prototip i izvorni dokumenti
 design/              dizajn, tekstovi, vodiči
 docs/                izvještaji i istraživanja
 .github/workflows/   mjesečno osvježavanje podataka (isključeno do odbrane)
 ```
+
+## Priprema podataka
+
+Skripte su u `data-prep/scripts/`. Sirovi podaci ostaju van Gita (`C:\geosavjet-data`). Dvije novije:
+
+- `31_emapa_parcel_tiles.py`: preuzima pločice katastarskih parcela s emapa.me za najbolje zone i piše jedan GeoJSON po opštini. Treba vlasnikovu sopstvenu sesiju u pregledaču (Cookie i User-Agent, vidi zaglavlje skripte), šalje 1 zahtjev u sekundi i može se nastaviti nakon prekida. Pločice ne sadrže vlasnike, čuvaju se samo broj i površina parcele.
+- `32_roofs_overture.py`: gradi fajlove krovova po opštini od OpenStreetMap zgrada i Overture Maps zgrada koje nisu iz OSM-a i ne dodiruju nijednu OSM zgradu.
 
 ## Testovi
 
@@ -97,7 +110,7 @@ Python testovi: `python -m pytest` u `backend/` (vidi `backend/README.md`).
 ## Tim
 
 - Vasilije, autor projekta (ideja, podaci, dizajn, razvoj)
-- Mentor / predmet: dopuniti
+- Hajdana Radanovic 24/158
 
 ## Licence
 
@@ -106,7 +119,9 @@ Python testovi: `python -m pytest` u `backend/` (vidi `backend/README.md`).
 
 ## Izvori podataka i licence
 
-- **OpenStreetMap** (Geofabrik, Overpass): objekti, putevi, vode, zemljište, zaštićena područja, granice 25 opština. ODbL 1.0, "© OpenStreetMap contributors".
+- **OpenStreetMap** (Geofabrik, Overpass): objekti, zgrade, putevi, vode, zemljište, zaštićena područja, granice 25 opština. ODbL 1.0, "© OpenStreetMap contributors".
+- **Uprava za nekretnine (katastar) preko eMapa.me (TELETEH DOO)**: obrisi katastarskih parcela, podaci od 20.11.2026, uz pismenu dozvolu TELETEH DOO (3.12.2026). Vlasnici se prikazuju samo na eMapa.me.
+- **Overture Maps Foundation**, tema buildings (uključuje OpenStreetMap i Microsoft Global ML Building Footprints): ODbL.
 - **geoBoundaries**: granice 23 jedinice. CC BY 4.0 (provjeriti za CG).
 - **WorldPop**: stanovništvo na mreži od 100 m (2020), starosne grupe za djecu. CC BY 4.0.
 - **GHSL GHS-BUILT-V R2023A** (EU JRC): zgrade 2020. CC BY 4.0.
