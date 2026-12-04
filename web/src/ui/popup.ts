@@ -15,6 +15,7 @@ import { advicePanel, saveBlock } from "./advice-panel";
 import { latestOnly, STALE } from "./latest";
 import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
 import { GRAPE_GROUPS, grapeText } from "../explain/grapes";
+import { parcelFold } from "./parcel-fold";
 import { fetchData } from "../data/fetchData";
 
 export interface ZoneCardInput {
@@ -36,6 +37,8 @@ export interface ZoneCardInput {
   onSave?: () => boolean;
   /** "Imam svoju parcelu": the card is the advice panel for the clicked spot (needs spot and onSave) */
   panel?: boolean;
+  /** municipality slug: names the parcele file for the "Parcele u ovoj zoni" fold */
+  slug?: string;
 }
 
 export type PopupSection = "verdict" | "limit" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
@@ -170,9 +173,10 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
 
 /** The side card for a clicked zone: verdict and advice first, the maths and sources behind folds. */
 export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
+  const parcels = i.slug && i.zone ? { slug: i.slug, bbox: i.zone.bbox_lonlat } : undefined;
   const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
   if (i.panel && i.spot && i.onSave) {
-    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave });
+    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave, parcels })
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel} ovdje: ${scoreBand(i.pointScore ?? i.meanScore)}.` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
   }
   const limitText = limitLine(i.zone, i.crop);
@@ -182,7 +186,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     limit: limitText ? h("section", { class: "pp-sec" }, label("blue", "Šta ograničava ocjenu"), h("p", { text: limitText })) : null,
     risk: risk.length ? h("section", { class: "pp-sec" }, label("green", "Za ovu kulturu ovdje"), ...risk.map((t) => h("p", { text: t }))) : null,
     week: i.spot ? weekBlock(i.spot, i.cropId) : null,
-    save: i.onSave ? saveBlock(i.onSave) : null,
+    save: i.onSave ? h("div", {}, saveBlock(i.onSave), ...(parcels ? [parcelFold(parcels.slug, parcels.bbox)] : [])) : null,
     why: zoneWhy(i),
     varieties: i.zone ? varietyBlock(i.cropLabel, i.zone) : null,
     kako: kakoZnamo("agri-popup"),
