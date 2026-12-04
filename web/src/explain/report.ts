@@ -1,7 +1,6 @@
 // Bosnian daily report for one parcel, template text over numbers from analysis/report. Never AI, never products or doses.
-import { HEAT_C } from "../analysis/frost";
 import type { YearSplit } from "../analysis/ndvi";
-import type { ParcelDay } from "../analysis/parcelday";
+import { workDay, type ParcelDay } from "../analysis/parcelday";
 import { mainRisk, ndviAgeDays, recentDiary, waterBalance, type ReportRisk } from "../analysis/report";
 import type { DiaryEntry } from "../data/diary";
 import { frostNightLine, span } from "./agroforecast";
@@ -50,12 +49,17 @@ function riskText(r: ReportRisk, cropId: string): string {
 }
 
 function todayLines(d: ParcelDay): string[] {
-  const t = d.days7[0];
-  const lines: string[] = [];
-  if (!t) lines.push("Prognozu za danas nemamo, ovo ne vidimo.");
-  else if ((t.rainMm ?? 0) >= 2) lines.push("Danas je kiša, radove na parceli ostavite za suh dan.");
-  else if (t.maxC >= HEAT_C) lines.push("Danas je vruće, radove na parceli obavite ujutro.");
-  else lines.push("Dan je suh, dobar za radove na parceli.");
+  const lines: string[] = [
+    {
+      unknown: "Prognozu za danas nemamo, ovo ne vidimo.",
+      hot: "Danas je vruće, radove na parceli obavite ujutro.",
+      frost: "Danas je mraz, radove na parceli ostavite za topliji dan.",
+      cold: "Danas je hladno, radove na parceli ostavite za topliji dan.",
+      rain: "Danas je kiša, radove na parceli ostavite za suh dan.",
+      soft: "Poslije jučerašnje kiše zemlja je meka, danas je dobar dan za obradu.",
+      good: "Dan je suh, dobar za radove na parceli.",
+    }[workDay(d.days7[0], d.yesterday)],
+  ];
   if (d.irrigation.kind === "now") lines.push(`Zalijte danas, oko ${d.irrigation.amountMm} mm.`);
   return lines;
 }

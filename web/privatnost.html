@@ -19,8 +19,8 @@
 <main class="page legal-main">
 <nav class="legal-nav" aria-label="Pravne stranice"><a href="/faq.html">Pitanja</a><a href="/privatnost.html" aria-current="page">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav>
 <h1>Privatnost</h1>
-<p class="when">Posljednja izmjena: novembar 2026.</p>
-<p>GeoSavjet nema prijavu, naloge ni našu bazu korisnika. Od vas ne tražimo ime ni e-mail, lokaciju pitamo samo kad sami kliknete "Najbliže meni", i nikome ništa ne prodajemo.</p>
+<p class="when">Posljednja izmjena: decembar 2026.</p>
+<p>GeoSavjet nema prijavu ni naloge. Ime ne tražimo, e-mail samo ako sami uključite obavještenja mailom za svoju parcelu, lokaciju pitamo samo kad sami kliknete "Najbliže meni", i nikome ništa ne prodajemo.</p>
 <h2>Šta ostaje u vašem pregledaču</h2>
 <p>Stranica koristi samo <em>localStorage</em> i <em>sessionStorage</em> u vašem pregledaču, za sitnice poput zapamćenog izbora, privremeno sačuvanih odgovora javnih servisa dok je stranica otvorena i opažanja koje sami unesete preko dugmeta "Javi opažanje" i parcele koju sačuvate u "Moja parcela" i količine koje upišete dugmetom "Zalio sam". To ostaje na vašem uređaju, a možete ga obrisati kad god hoćete u podešavanjima pregledača.</p>
 <h2>Koje treće strane se zovu dok radite</h2>
@@ -40,17 +40,23 @@
 <li><strong>Google Fonts</strong>, učitavanje slova.</li>
 <li><strong>Google Gemini API</strong>, pisanje odgovora GEO Savjetnika (vidi niže).</li>
 <li><strong>Wikipedija (Wikimedia)</strong>, dopunske informacije za GEO Savjetnika (vidi niže).</li>
+<li><strong>Brevo</strong>, slanje mailova, samo ako uključite obavještenja (vidi niže).</li>
 </ul>
 <p>Svaki od njih ima svoja pravila privatnosti, i na njih nemamo uticaja.</p>
 <h2>GEO Savjetnik</h2>
 <p>GEO Savjetnik piše odgovore uz pomoć besplatnog nivoa Googleovog Gemini API-ja. To znači da Google smije koristiti pitanja koja mu pošaljete i odgovore koje dobijete za unapređenje svojih proizvoda, a te podatke mogu pročitati i ljudi koji ih kod njih pregledaju, zato vas molimo da u GEO ne upisujete lične podatke. Vaš razgovor ostaje u vašem pregledaču (localStorage). Na našem serveru čuvamo samo tekst prvog pitanja, bez e-mail adresa i brojeva telefona koje prepoznamo i sakrijemo, zajedno sa odgovorom, najviše 30 dana, da bi drugi posjetilac koji postavi isto pitanje dobio odgovor odmah i da ne bismo trošili besplatni limit. Uz to ne čuvamo ni IP adresu ni bilo šta po čemu bi se pitanje moglo vezati za vas. Osim toga brojimo koliko pitanja stiže, preko otiska IP adrese koji pravimo tajnim ključem (HMAC) i koji važi jedan dan, tako da se ne može pogoditi ni vratiti u adresu, kako niko ne bi sam potrošio dnevni limit. Ako taj ključ nije podešen, ne čuvamo nikakav otisak IP adrese i važi samo zajednički dnevni limit.</p>
 <p>Kad GEO u našim dokumentima ne nađe dovoljno za pitanje o temama sajta, naš server može potražiti kratak izvod na Vikipediji. Vikipediji se šalje samo tekst pitanja, nakon što sakrijemo e-mail adrese i brojeve telefona, bez vaše IP adrese i bez kolačića, a pitanja o dozama, cijenama i propisima se tamo uopšte ne šalju. Takav izvor je u odgovoru označen kao „izvor s weba“ i ima vezu na stranicu. Rezultat pretrage čuvamo sedam dana na serveru, bez ikakve veze s vama. Za Vikipediju važe pravila Wikimedia fondacije.</p>
+<h2>Obavještenja mailom</h2>
+<p>Obavještenja mailom su vaš izbor. Ako ih uključite, čuvamo vašu e-mail adresu, kulturu, opštinu, koordinate parcele zaokružene na oko 11 m, naziv parcele ako ste ga dali, razmak izvještaja, izbor upozorenja, vremena prijave, potvrde, zadnjeg izvještaja i zadnjeg pokušaja slanja, a dok traje upozorenje i za koju opasnost i dan smo ga poslali. Izvještaje šaljemo tek kad potvrdite vezu iz maila, a nepotvrđenu prijavu brišemo poslije 48 sati, pri prvom narednom čišćenju. Svaki izvještaj i upozorenje ima vezu za odjavu, koja briše prijavu za tu parcelu i vaše nepotvrđene prijave; ostale parcele odjavljujete iz njihovih mailova.</p>
+<p>Mailove šalje Brevo, koji dobija vašu adresu i tekst maila. Za izvještaj naš server pita Open-Meteo i Microsoft Planetary Computer za koordinate parcele, bez vaše adrese. Protiv zloupotrebe privremeno brojimo prijave preko otiska IP i e-mail adrese napravljenog tajnim ključem (HMAC), samu IP adresu ne čuvamo. Brevo zapis o poslatim mailovima čuva po svojim pravilima. Prijave stoje u bazi na Cloudflareu, gdje radi i ovaj sajt.</p>
+<h2>Aplikacija na telefonu</h2>
+<p>GeoSavjet možete dodati na početni ekran telefona i otvarati ga kao aplikaciju. Tada pregledač čuva kopiju stranica i podataka karte na vašem uređaju, da bi se brže otvarale. Upozorenja za sačuvane parcele računamo u vašem pregledaču kad otvorite aplikaciju, iz prognoze koju pregledač i inače dobija od Open-Meteo, i čuvamo ih s datumom samo u localStorage na vašem uređaju. Ta upozorenja ne idu na naš server, a obavještenja na telefon (push) zasad ne šaljemo.</p>
 <h2>Lokacija</h2>
 <p>Lokaciju uređaja koristimo samo kad kliknete "Najbliže meni" na stranici o vodi, i samo ako pregledač vama dopusti. Njome u vašem pregledaču izračunamo koje je kupalište najbliže, i ona se nigdje ne šalje, ne čuva i ne upisuje u localStorage.</p>
 <h2>Analitika</h2>
 <p>Posjete zasad uopšte ne brojimo. Ako to jednom uvedemo, biće to alat bez kolačića koji ne prati pojedince, i ovdje ćemo napisati koji.</p>
 <h2>Kontakt</h2>
-<p>Za pitanja i zahtjeve pišite nam na <a class="in" href="mailto:notsetyet@example.com">notsetyet@example.com</a> (kontakt još nije postavljen).</p>
+<p>Za pitanja i zahtjeve pišite nam na <a class="in" href="mailto:geosavjetovanje@gmail.com">geosavjetovanje@gmail.com</a>.</p>
 </main>
 <footer class="gs-foot" id="podnozje" data-sitefoot><nav aria-label="Pomoć i pravne stranice"><a href="/faq.html">Pitanja</a><a href="/racun.html">Način računanja</a><a href="/privatnost.html">Privatnost</a><a href="/uslovi.html">Uslovi</a></nav></footer>
 <script type="module" src="/src/pages/legal.ts"></script>

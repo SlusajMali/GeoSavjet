@@ -5,8 +5,7 @@ import "./footer.css";
 import type { SectionId } from "./shell";
 
 /** Placeholder address on the reserved example.com domain: replace with the real contact once it exists. */
-export const CONTACT_EMAIL = "notsetyet@example.com";
-export const CONTACT_NOTE = "kontakt još nije postavljen";
+export const CONTACT_EMAIL = "geosavjetovanje@gmail.com";
 
 interface FootLink { label: string; href: string }
 interface FootCol { id: SectionId; label: string; href: string; links: FootLink[] }
@@ -22,10 +21,11 @@ export const FOOT_COLS: FootCol[] = [
     ],
   },
   {
-    id: "poslovna", label: "Poslovna lokacija", href: "/poslovna.html",
+    id: "obavjestenja", label: "Obavještenja", href: "/obavjestenja.html",
     links: [
-      { label: "Karta i tri najbolja mjesta", href: "/poslovna.html#alat" },
-      { label: "Šta stoji iza ocjene", href: "/poslovna.html#pl-expl" },
+      { label: "Najnovija upozorenja", href: "/obavjestenja.html#najnovije" },
+      { label: "Na e-mail", href: "/obavjestenja.html#email" },
+      { label: "Instaliraj aplikaciju", href: "/obavjestenja.html#aplikacija" },
     ],
   },
   {
@@ -37,6 +37,17 @@ export const FOOT_COLS: FootCol[] = [
     ],
   },
   {
+    id: "ekoloska", label: "Ekološka svijest", href: "/ekoloska.html",
+    links: [{ label: "Priča u deset slajdova", href: "/ekoloska.html" }],
+  },
+  {
+    id: "poslovna", label: "Poslovna lokacija", href: "/poslovna.html",
+    links: [
+      { label: "Karta i tri najbolja mjesta", href: "/poslovna.html#alat" },
+      { label: "Šta stoji iza ocjene", href: "/poslovna.html#pl-expl" },
+    ],
+  },
+  {
     id: "voda", label: "Monitoring kvaliteta vode", href: "/voda.html",
     links: [
       { label: "Karta voda", href: "/voda.html#karta" },
@@ -45,10 +56,6 @@ export const FOOT_COLS: FootCol[] = [
       { label: "More", href: "/voda.html?kind=sea" },
       { label: "Šta satelit ne vidi", href: "/voda.html#granice" },
     ],
-  },
-  {
-    id: "ekoloska", label: "Ekološka svijest", href: "/ekoloska.html",
-    links: [{ label: "Priča u deset slajdova", href: "/ekoloska.html" }],
   },
 ];
 
@@ -71,7 +78,9 @@ export const samePath = (a: string, b: string) => {
 };
 
 /** "Način računanja" of one segment: racun.html opens on that segment's section (no segment: the page's default) */
-export const methodHref = (active?: SectionId) => (active ? `/racun.html?s=${active}` : "/racun.html");
+/** Segments whose method is another segment's: the alerts come from the parcel rules of Pametna poljoprivreda */
+const METHOD_OF: Partial<Record<SectionId, SectionId>> = { obavjestenja: "poljoprivreda" };
+export const methodHref = (active?: SectionId) => (active ? `/racun.html?s=${METHOD_OF[active] ?? active}` : "/racun.html");
 
 export function footerHtml(active?: SectionId, path = "/"): string {
   const year = new Date().getFullYear();
@@ -97,7 +106,6 @@ export function footerHtml(active?: SectionId, path = "/"): string {
       <div class="gf-contact">
         <span class="gf-k">Kontakt</span>
         <a class="gf-mail" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
-        <span class="gf-note">${CONTACT_NOTE}</span>
       </div>
       <a class="gf-up" href="#top" data-gf-top>Na vrh stranice</a>
     </div>

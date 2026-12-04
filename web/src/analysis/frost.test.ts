@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parcelAlerts } from "./frost";
+import { frostLimitC, parcelAlerts } from "./frost";
 
 const d = (date: string, minC: number, maxC: number) => ({ date, minC, maxC });
 
@@ -14,6 +14,12 @@ describe("parcelAlerts", () => {
   });
   it("flags heat at 35 °C or more", () => {
     expect(parcelAlerts([d("2026-07-10", 22, 34.9), d("2026-07-11", 24, 37.2)], "maslina")).toEqual([{ kind: "heat", dates: ["2026-07-11"], extremeC: 37.2, sensitive: true }]);
+  });
+  it("olive: -7 °C in the hardened winter, -2 °C in spring growth", () => {
+    expect([frostLimitC("maslina", "2026-12-10"), frostLimitC("maslina", "2027-04-10"), frostLimitC("jabuka", "2026-12-10")]).toEqual([-7, -2, -2]);
+    expect(parcelAlerts([d("2026-12-10", -5, 4)], "maslina")).toEqual([]);
+    expect(parcelAlerts([d("2026-12-10", -9, 1)], "maslina")).toEqual([{ kind: "frost", dates: ["2026-12-10"], extremeC: -9, sensitive: true }]);
+    expect(parcelAlerts([d("2027-04-10", -2, 12)], "maslina")[0].sensitive).toBe(true);
   });
   it("gives nothing on a calm week", () => {
     expect(parcelAlerts([d("2026-05-01", 8, 22)], "jabuka")).toEqual([]);

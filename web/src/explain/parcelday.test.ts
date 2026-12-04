@@ -4,6 +4,7 @@ import { parcelDay, type ParcelDay } from "../analysis/parcelday";
 import type { AgroDay, AgroForecast, EnsembleTmin, Hour, SeasonDay } from "../map/api";
 import type { ParcelFeed } from "../map/parcel-feed";
 import { dayMore, dayVerdict, irrigationDefaultMm, itemNote, todayItems, weekColumns, weekLines, weekMore, weekVerdict } from "./parcelday";
+import { parcelReport } from "./report";
 import { IRRIGATION_LIMITS } from "./warnings";
 
 const add = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -99,6 +100,29 @@ describe("Danas and week text", () => {
     const frost = parcelDay({ ...feed, forecast: fc(TODAY, { min: [12, 12, -3, -2] }) }, "maslina", [])!;
     expect(weekLines(frost)[0].text).toBe("Mraz, četvrtak i još 1 dan: do −3 °C (vazduh na 2 m).");
     expect(weekLines(frost).some((l) => l.tag === "NEMA")).toBe(false);
+  });
+  it("a -9 °C day and a cold day are never good for work, on the site and in the report", () => {
+    const d = parcelDay({ ...novemberFeed, forecast: fc("2026-12-09", { min: [-9], max: [1] }) }, "jabuka", [])!;
+    expect(dayVerdict(d)).toMatch(/^Dan sa mrazom, od −9 do 1 °C, radove na parceli ostavite za topliji dan\./);
+    expect(dayVerdict(d)).not.toMatch(/dobar/);
+    expect(parcelReport({ parcel: { cropId: "jabuka", cropLabel: "Jabuka", municipality: "Bar" }, day: d, diary: [] }).sections[0].lines[0]).toBe("Danas je mraz, radove na parceli ostavite za topliji dan.");
+    const cold = parcelDay({ ...novemberFeed, forecast: fc("2026-12-09", { min: [1], max: [4] }) }, "jabuka", [])!;
+    expect(dayVerdict(cold)).toMatch(/^Hladan dan, od 1 do 4 °C, radove na parceli ostavite za topliji dan\./);
+  });
+  it("a dry warm day after rain yesterday says the soil is soft and good to work", () => {
+    const d = parcelDay({ ...feed, forecast: fc(TODAY, { rain: Object.assign([], { "-1": 8 }) }) }, "maslina", [])!;
+    expect(dayVerdict(d)).toMatch(/^Suh i topao dan poslije jučerašnje kiše, od 12 do 20 °C, zemlja je meka i dobra za obradu\./);
+    expect(parcelReport({ parcel: { cropId: "maslina", cropLabel: "Maslina", municipality: "Bar" }, day: d, diary: [] }).sections[0].lines[0]).toBe("Poslije jučerašnje kiše zemlja je meka, danas je dobar dan za obradu.");
+  });
+  it("olive in December: -4 °C is tolerated and said so, -9 °C is a warning", () => {
+    const mild = parcelDay({ ...novemberFeed, forecast: fc("2026-12-09", { min: [3, -4], max: [10, 6] }) }, "maslina", [])!;
+    expect(mild.warnings.warnings).toEqual([]);
+    const item = todayItems(mild).find((i) => i.kind === "frostheat")!;
+    expect([item.tag, item.title, item.body]).toEqual(["NISKO", "Mraz", "Mraz do −4 °C (vazduh na 2 m). Za maslinu je to podnošljivo, zimi strada tek od −7 °C."]);
+    expect(weekLines(mild).some((l) => l.tag === "NEMA")).toBe(false);
+    const hard = parcelDay({ ...novemberFeed, forecast: fc("2026-12-09", { min: [3, -9], max: [10, 2] }) }, "maslina", [])!;
+    expect(hard.warnings.warnings.map((w) => [w.kind, w.level, w.extremeC])).toEqual([["frost", "visoko", -9]]);
+    expect(dayVerdict(hard)).toMatch(/Sutra se očekuje mraz \(vazduh na 2 m\)/);
   });
   it("ensemble-only frost night shows NISKO", () => {
     const e = ens(TODAY, 10);

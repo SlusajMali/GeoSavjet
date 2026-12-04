@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoSavjet, obavještenja</title>
+<link rel="icon" href="geo-sat.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+/* Obavještenja: the Moja parcela world (web/src/ui/mojaparcela.css): night mesh and still stars; parts separated by space, not panels (owner, 2026-12-02) */
+body{--mp-gut:clamp(20px,5vw,72px);--mp-edge:rgba(76,195,255,.28);--mp-rule:rgba(76,195,255,.18);--sky:#4CC3FF}
+main{position:relative;padding:calc(var(--band-h) + 32px) var(--mp-gut) 72px;background:linear-gradient(160deg,rgba(5,23,38,.9) 0%,rgba(5,23,38,0) 45%),linear-gradient(200deg,rgba(4,26,34,0) 30%,rgba(4,26,34,.8) 70%,rgba(4,26,34,0) 100%),linear-gradient(20deg,rgba(6,35,28,.7) 0%,rgba(6,35,28,0) 40%),#02070A}
+main>#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main>:not(#sky,dialog){position:relative;max-width:1296px;margin-inline:auto}
+.mp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}
+h1{font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.mp-line{margin-top:6px;font-size:18px;color:var(--blue)}
+.mp-line .pr{margin-left:8px}
+.mp-link{color:var(--blue);font-size:15px;text-underline-offset:3px}
+.mp-nav{display:flex;gap:8px 36px;flex-wrap:wrap;margin-top:16px;padding-top:8px;border-bottom:1px solid var(--mp-rule);background:rgba(2,7,10,.94)}
+.mp-nav a{padding:6px 0 12px;font-size:18px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.mp-nav a[aria-current]{font-weight:700;color:var(--ink);border-color:var(--melon)}
+@media (hover:hover){.mp-nav a:hover{color:var(--ink)}.mp-link:hover{text-decoration:underline}}
+.mp-h{display:inline-block;padding-bottom:4px;border-bottom:1px solid rgba(252,115,77,.6);font-size:20px;font-weight:600;color:var(--melon)}
+.fine{font-size:15px;line-height:1.5;color:var(--muted)}
+/* parts follow one another with space, no panels: heading, text, then the thing itself */
+.part{margin-top:88px;scroll-margin-top:calc(var(--band-h) + 24px)}
+.part:first-of-type{margin-top:40px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 80px;align-items:start}
+.lede{margin-top:16px;font-size:24px;font-weight:600;line-height:1.3;max-width:24ch;text-wrap:balance}
+.intro p:not(.lede,.fine){margin-top:14px;font-size:17px;line-height:1.55;max-width:44ch}
+.intro .acts{margin-top:22px}
+.kinds{margin-top:22px;display:grid;gap:14px;max-width:44ch}
+.kinds dt{font-weight:700;font-size:17px}
+.kinds dd{font-size:16px;line-height:1.5;color:var(--muted)}
+.pr{color:var(--muted)}
+
+/* inbox: the advice is the text, the numbers sit beside it in the margin */
+.in-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap}
+.flt{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:12px}
+.flt button{padding:6px 0 8px;font-size:16px;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s ease}
+.flt button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--melon)}
+@media (hover:hover) and (pointer:fine){.flt button:hover{color:var(--ink)}}
+.inbox{list-style:none;margin-top:8px}
+.al{display:grid;grid-template-columns:48px minmax(0,62ch) minmax(170px,240px);gap:8px 28px;padding:30px 0 6px}
+.al>dl{margin-left:clamp(0px,3vw,48px)}
+.k-dg{--k:#FF8A66}.k-rep{--k:var(--sky)}.k-ok{--k:var(--green)}
+.sym{width:48px;height:48px;margin-top:2px;fill:none;stroke:var(--k);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sym .gr{stroke:rgba(232,238,243,.45)}
+.al-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font-size:15px;color:var(--muted)}
+.kind{font-weight:800;color:var(--k)}
+.new{font-weight:700;color:var(--ink)}
+.al-do{margin-top:6px;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.005em;text-wrap:pretty}
+.al-why{margin-top:8px;font-size:17px;line-height:1.55}
+.by{margin-top:10px;font-size:16px;font-weight:700;color:var(--k)}
+.al dl{display:grid;gap:14px;align-content:start;padding-top:2px}
+.al dt{font-size:14px;color:var(--muted)}
+.al dd{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.al dd small{font-size:15px;font-weight:500}
+.more{margin-top:18px}
+.empty{padding:30px 0 6px;font-size:18px;max-width:52ch}
+
+/* e-mail form (approved v1, now in the live look) */
+.verdict{font-size:22px;font-weight:600;line-height:1.3;text-wrap:pretty}
+form{display:flex;flex-direction:column;gap:18px}
+.f{display:flex;flex-direction:column;gap:8px;min-width:0;border:0}
+.lb,legend{font-size:16px;font-weight:600}
+legend{margin-bottom:8px}
+.in{width:100%;min-height:46px;padding:8px 12px;font-size:16px;background:#02070A;border:1px solid var(--mp-edge);border-radius:6px}
+.in[aria-invalid=true]{border:2px solid var(--melon)}
+.err{font-size:15px;line-height:1.45;color:#FFA388}
+.err:empty{display:none}
+.ivs{display:flex;flex-wrap:wrap;gap:6px}
+.ivs label{position:relative;display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:16px;border:1px solid var(--mp-edge);border-radius:6px;cursor:pointer;transition:background-color .15s ease-out}
+.ivs input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ivs label:has(:checked){background:#0B3C5C;border-color:var(--sky);font-weight:700}
+.ivs label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.own{display:flex;align-items:center;gap:8px;font-size:16px;margin-top:6px}
+.own .in:first-of-type{width:88px}.own select{width:auto}
+.sw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:4px 20px;align-items:center;padding:14px 0;border-block:1px solid var(--mp-rule);cursor:pointer}
+.sw input{position:absolute;right:0;width:56px;height:44px;opacity:0;cursor:pointer}
+.sw .tr{width:56px;height:30px;border:1px solid rgba(232,238,243,.6);border-radius:6px;background:#02070A;position:relative}
+.sw .tr::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:4px;background:var(--muted);transition:transform .16s var(--ease-out)}
+.sw input:checked+.tr{background:#0B3C5C;border-color:var(--sky)}
+.sw input:checked+.tr::after{transform:translateX(26px);background:var(--ink)}
+.sw input:focus-visible+.tr{outline:3px solid var(--ink);outline-offset:2px}
+.sw b{display:block;font-size:17px}
+.ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:16px;line-height:1.5;cursor:pointer}
+.ck input{width:22px;height:22px;margin-top:1px;accent-color:var(--blue)}
+.ck a,.txt{color:var(--sky);text-decoration:underline;text-underline-offset:4px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.btn{border-radius:6px;padding:13px 22px}
+.btn[disabled]{opacity:.55;cursor:default}
+.txt{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+.on-box dl{display:grid;grid-template-columns:auto minmax(0,1fr);font-size:17px;margin-top:16px}
+.on-box dt,.on-box dd{padding:7px 0}
+.on-box dt{color:var(--muted);padding-right:24px}
+.on-box dd{font-weight:600;overflow-wrap:anywhere}
+.on-box .acts{margin-top:16px}
+
+/* install the app: the steps are a real sequence, numbers in the text face, no tiles */
+.os2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+.os h3{font-size:20px;font-weight:700}
+.os .fine{margin-top:2px}
+.os ol{margin-top:12px;padding-left:1.4em;font-size:17px;line-height:1.55}
+.os li{padding:6px 0 6px 4px}
+.os li::marker{font-weight:800;color:var(--sky)}
+.key{font-weight:700;white-space:nowrap}
+.key svg{width:17px;height:17px;margin:0 3px 0 1px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.key .dots{fill:currentColor;stroke:none}
+
+.rev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;margin-top:14px;font-size:15px}
+.rev span{margin-right:10px;color:var(--muted)}
+.rev button{min-height:44px;padding:0 12px;border:1px solid transparent;border-radius:6px;font-weight:600}
+.rev button:focus-visible{outline-offset:-2px}
+
+/* result popup: the footer's cut corner (footer.css), a blue edge, GEO in the middle */
+dialog.pop{position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 24px));max-height:calc(100svh - 24px);padding:1px;border:0;background:var(--blue);color:var(--ink);clip-path:polygon(0 40px,40px 0,100% 0,100% 100%,0 100%);overflow:visible}
+dialog.pop.bad{background:var(--melon)}
+dialog.pop::backdrop{background:rgba(2,7,10,.72)}
+.pop-in{position:relative;background:var(--night2);clip-path:polygon(0 40px,40px 0,100% 0,100% 100%,0 100%);padding:0 32px 28px;text-align:center;max-height:calc(100svh - 26px);overflow:auto}
+.stage{position:relative;height:200px;margin:0 -32px 4px;overflow:hidden}
+.stage svg.orbit{position:absolute;inset:0;width:100%;height:100%}
+.orbit .o{fill:none;stroke:rgba(76,195,255,.45);stroke-width:1.5;stroke-dasharray:3 7}
+.bad .orbit .o{stroke:rgba(252,115,77,.5)}
+.orbit .tk{fill:none;stroke:var(--sky);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bad .orbit .tk{stroke:var(--melon)}
+.orbit .ft{fill:var(--night2)}
+.stage .geo{position:absolute;left:50%;top:22px;width:210px;height:auto;margin-left:-105px}
+.pop h2{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.pop p{margin:10px auto 0;max-width:40ch;font-size:17px;line-height:1.5}
+.pop dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;text-align:left;margin:18px auto 0;max-width:380px;font-size:16px}
+.pop dt,.pop dd{padding:9px 0;border-top:1px solid var(--mp-rule)}
+.pop dt{color:var(--muted)}.pop dd{font-weight:700;overflow-wrap:anywhere}
+.pop .acts{justify-content:center;margin-top:22px}
+dialog.pop[open]{animation:pop-in .22s var(--ease-out)}
+@keyframes pop-in{from{opacity:0;transform:scale(.96)}}
+/* GEO's own moods (geo-sat.svg): happy = wings open, wide smile, signal arcs; sad = wings down, wavy mouth, dish tipped */
+.geo.happy .wl{transform:rotate(-12deg)}.geo.happy .wr{transform:rotate(12deg)}
+.geo.happy .m-smile{opacity:0}.geo.happy .m-grin{opacity:1}.geo.happy .blush{opacity:1}
+.geo.happy .sig path{animation:geo-ping 1.6s cubic-bezier(.23,1,.32,1) infinite}
+.geo.happy .sig path:nth-child(2){animation-delay:.2s}.geo.happy .sig path:nth-child(3){animation-delay:.4s}
+.geo.sad .wl{transform:rotate(14deg)}.geo.sad .wr{transform:rotate(-14deg)}
+.geo.sad .m-smile{opacity:0}.geo.sad .m-wavy{opacity:1}.geo.sad .blush{opacity:.2}.geo.sad .dishg{transform:rotate(30deg)}
+.geo.sad .float{animation-duration:7s}
+
+@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}.al{grid-template-columns:40px minmax(0,1fr)}.sym{width:40px;height:40px}.al>dl{margin-left:0}.al dl{grid-column:2;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 24px;margin-top:6px}}
+@media (max-width:700px){
+  body{--mp-gut:16px}
+  h1{font-size:32px}.mp-line{font-size:16px}
+  .mp-nav{gap:0 24px}.mp-nav a{font-size:16px;min-height:44px;display:inline-flex;align-items:center;padding:0}
+  .mp-link{display:inline-flex;align-items:center;min-height:44px}
+  .part{margin-top:64px}.lede{font-size:21px}.verdict{font-size:20px}.os2{grid-template-columns:minmax(0,1fr)}
+  .al{grid-template-columns:32px minmax(0,1fr);gap:6px 14px}.sym{width:32px;height:32px}.al-do{font-size:19px}.al dd{font-size:19px}
+  .al dl{grid-column:1/-1}.al-do{font-size:18px}
+  .flt button{min-height:44px}
+  .acts .btn{flex:1 1 100%;text-align:center}
+  .pop-in{padding:0 18px 22px}.stage{margin:0 -18px 4px;height:180px}.stage .geo{width:180px;margin-left:-90px}.pop h2{font-size:24px}
+  dialog.pop,.pop-in{clip-path:polygon(0 28px,28px 0,100% 0,100% 100%,0 100%)}
+}
+@media (prefers-reduced-motion:reduce){.sw .tr::after,.flt button{transition:none}dialog.pop[open]{animation:none}.geo .float,.geo .eyes,.geo.happy .sig path{animation:none!important}}
+.mails{margin-top:64px}
+.mails h2{font-size:30px;font-weight:600}
+.mails>.fine{margin-top:8px;max-width:64ch}
+.pair{display:grid;grid-template-columns:minmax(0,700fr) minmax(0,572fr);gap:32px 24px;margin-top:24px;align-items:start}
+.em{background:#DDE8EC;color:#0B1822}
+.em-top{padding:14px 28px;background:#C5D6DD;font-size:15px;line-height:1.5}
+.em-top b{font-weight:700}
+.em-b{padding:24px 28px 28px}
+.em-logo{font-family:"Unbounded",var(--font);font-weight:600;font-size:18px;letter-spacing:-.015em}
+.em h3{margin-top:18px;font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.em p{margin-top:10px;font-size:16px;line-height:1.55}
+.em h4{margin-top:22px;font-size:17px;font-weight:700}
+.em table{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px;font-variant-numeric:tabular-nums}
+.em th,.em td{padding:9px 0;border-top:1px solid #9DB5BF;text-align:left;font-weight:400}
+.em td{text-align:right;font-weight:700}
+.em ul{margin:8px 0 0;padding-left:20px;font-size:16px;line-height:1.55}
+.em li+li{margin-top:6px}
+.em-btn{display:inline-block;margin-top:20px;padding:13px 22px;background:#0B3C5C;color:#E8EEF3;font-weight:700;font-size:16px}
+.em-ft{margin-top:24px;padding-top:14px;border-top:1px solid #9DB5BF}
+.em-ft,.em-ft p{font-size:14px;line-height:1.55;color:#2B414C}
+.em-ft p{margin-top:6px}
+.em-ft a{text-decoration:underline;text-underline-offset:3px}
+.em .pr{color:#2B414C}
+.em.dg .em-top{background:#FC734D;color:#02070A}
+.em.dg .pr{color:inherit}
+@media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.em-top,.em-b{padding-inline:16px}.em h3{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="mp-head">
+    <div><h1>Obavještenja</h1><p class="mp-line">Za vaše dvije parcele, Vinograd kod Golubovaca i Maslinjak u Šušnju <span class="pr mono">primjer</span></p></div>
+    <p><a class="mp-link" href="#">Moje parcele</a></p>
+  </div>
+  <nav class="mp-nav" aria-label="Djelovi stranice"><a href="#najnovije" aria-current="true">Najnovije</a><a href="#email">E-mail</a><a href="#aplikacija">Aplikacija</a></nav>
+
+  <section class="part" id="najnovije" aria-labelledby="in-h">
+    <div class="in-top"><h2 class="mp-h" id="in-h">Najnovije</h2><span class="fine">osvježeno u 13:05</span></div>
+    <div class="flt" role="group" aria-label="Prikaži"><button type="button" data-f="all" aria-pressed="true">Sve</button><button type="button" data-f="dg" aria-pressed="false">Opasnosti</button><button type="button" data-f="rep" aria-pressed="false">Izvještaji</button><button type="button" data-f="ok" aria-pressed="false">Dobre vijesti</button></div>
+    <ol class="inbox" id="inbox" aria-live="polite"></ol>
+    <p class="more"><button type="button" class="txt" id="older">Prikaži starija</button></p>
+  </section>
+
+  <section class="part split" id="email" aria-labelledby="em-h">
+    <div class="intro">
+      <h2 class="mp-h" id="em-h">Na e-mail</h2>
+      <p class="lede">Izvještaj svaka tri dana, opasnosti čim se pojave.</p>
+      <p>Za one koji ne žele aplikaciju na telefonu. Jedan mail pokriva obje parcele.</p>
+      <dl class="kinds"><div><dt>Izvještaj</dt><dd>Kiša, isparavanje, mraz, vrućina, stanje biljke i šta uraditi do sljedećeg izvještaja.</dd></div><div><dt>Opasnost</dt><dd>Mraz, jaka kiša, vrućina i olujni vjetar, jedan mail po opasnosti i danu.</dd></div></dl>
+    </div>
+    <div id="box"></div>
+  </section>
+
+  <section class="part split" id="aplikacija" aria-labelledby="ap-h">
+    <div class="intro">
+      <h2 class="mp-h" id="ap-h">Instaliraj aplikaciju</h2>
+      <p class="lede">Ista upozorenja na telefonu, bez e-maila.</p>
+      <p>GeoSavjet se doda na početni ekran kao aplikacija i otvara se odmah na ovoj stranici. Parcele ostaju sačuvane u telefonu.</p>
+      <p class="acts"><button type="button" class="btn" id="inst">Instaliraj aplikaciju</button></p>
+      <p class="fine" id="inst-m" style="margin-top:10px">Dugme radi u Chromeu na Androidu. Na iPhoneu pratite korake.</p>
+    </div>
+    <div class="os2">
+      <div class="os">
+        <h3>Android</h3><p class="fine">u Chromeu</p>
+        <ol>
+          <li>Otvorite ovu stranicu u Chromeu.</li>
+          <li>Dodirnite <span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="dots" cx="8" cy="3" r="1.6"/><circle class="dots" cx="8" cy="8" r="1.6"/><circle class="dots" cx="8" cy="13" r="1.6"/></svg>tri tačke</span> gore desno.</li>
+          <li>Izaberite <span class="key">Dodaj na početni ekran</span>, pa <span class="key">Instaliraj</span>.</li>
+        </ol>
+      </div>
+      <div class="os">
+        <h3>iPhone</h3><p class="fine">u Safariju</p>
+        <ol>
+          <li>Otvorite ovu stranicu u Safariju.</li>
+          <li>Dodirnite <span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M4 7H3v7.5h10V7h-1"/></svg>Dijeli</span> na dnu ekrana.</li>
+          <li>Izaberite <span class="key">Dodaj na početni ekran</span>, pa <span class="key">Dodaj</span>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <div class="rev" role="group" aria-label="Stanja za pregled prijedloga"><span>Samo u prijedlogu, otvori:</span><button type="button" data-s="sent">Poslato</button><button type="button" data-s="ok">Potvrđeno</button><button type="button" data-s="err">Greška</button><button type="button" data-s="empty">Bez obavještenja</button></div>
+
+  <section class="mails" id="mejlovi" aria-labelledby="ml-h">
+    <h2 id="ml-h">Kako izgledaju mailovi</h2>
+    <p class="fine">Parcela, datumi i brojevi su primjer.</p>
+    <div class="pair">
+      <article class="em" aria-label="Primjer izvještaja">
+        <div class="em-top"><b>Izvještaj: Vinograd kod Golubovaca, suvo do subote</b><br>GeoSavjet, srijeda, 2. decembar, 07:00 <span class="pr">primjer</span></div>
+        <div class="em-b">
+          <p class="em-logo" style="margin:0">GeoSavjet</p>
+          <h3>Suvo je do subote, dobar je trenutak za rad u vinogradu.</h3>
+          <p>Loza miruje, pa joj slab mraz u četvrtak ne smeta. U subotu popodne stiže kiša i tlo će biti blatnjavo do ponedjeljka.</p>
+          <table><caption class="sr">Naredna tri dana, primjer</caption><tbody>
+            <tr><th scope="row">Kiša, do petka</th><td>0 mm</td></tr>
+            <tr><th scope="row">Isparavanje, do petka</th><td>3 mm</td></tr>
+            <tr><th scope="row">Najhladnije, noć na četvrtak</th><td>−2 °C</td></tr>
+            <tr><th scope="row">Najtoplije, petak</th><td>13 °C</td></tr>
+            <tr><th scope="row">Zelenilo prema prošloj godini</th><td>slično</td></tr>
+          </tbody></table>
+          <h4>Šta uraditi</h4>
+          <ul><li>Radove između redova završite do subote u podne.</li><li>Pregledajte naslon i žice, vjetar jača u petak uveče.</li><li>Zalivanje ne treba, tlo ima dovoljno vode.</li></ul>
+          <a class="em-btn" href="#">Otvori moju parcelu</a>
+          <div class="em-ft"><p style="margin:0">Ovo ne vidimo: bolesti na samim biljkama, ni radove koje niste upisali.</p><p>Vrijeme: Open-Meteo, CC BY 4.0. Zelenilo: Sentinel-2.</p><p>Stiže svaka 3 dana. <a href="#">Promijeni koliko često</a>, <a href="#">Odjavi me</a></p></div>
+        </div>
+      </article>
+      <article class="em dg" aria-label="Primjer maila o opasnosti">
+        <div class="em-top"><b>Olujni vjetar u petak uveče: Vinograd kod Golubovaca</b><br>GeoSavjet, četvrtak, 3. decembar, 13:00 <span class="pr">primjer</span></div>
+        <div class="em-b">
+          <p class="em-logo" style="margin:0">GeoSavjet</p>
+          <h3>Olujni vjetar u petak od 18 do 23 sata.</h3>
+          <p>Očekujemo udare do 85 km/h sa sjevera, najjače oko 21 sat.</p>
+          <h4>Uradite do petka u 16 sati</h4>
+          <ul><li>Zategnite žice i provjerite krajnje stubove.</li><li>Sklonite folije, mreže i alat.</li><li>Prskanje ostavite za kasnije, vjetar ga raznosi.</li></ul>
+          <a class="em-btn" href="#">Pogledaj sat po sat</a>
+          <div class="em-ft"><p style="margin:0">Ovo ne vidimo: zaklone oko vaše parcele, pa vjetar kod vas može biti slabiji ili jači.</p><p>Vrijeme: Open-Meteo, CC BY 4.0.</p><p>Opasnosti stižu odmah. <a href="#">Isključi opasnosti</a>, <a href="#">Odjavi me</a></p></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <dialog class="pop" id="pop" aria-labelledby="pop-h"><div class="pop-in"><div class="stage" id="stage"></div><div id="pop-b"></div></div></dialog>
+</main>
+<script type="module">
+import { initHeader } from "./shell.js";
+initHeader("obavjestenja");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- inbox, newest first (examples)
+// Line symbols in one hand: 48 px, 2 px stroke, round ends, each standing on the same field line.
+const G = '<path class="gr" d="M3 43h42"/>';
+const SYM = {
+  wind: G + '<path d="M5 15h21a5 5 0 1 0-5-5M5 23h29a5 5 0 1 1-5 5M5 31h13"/><path d="M40 43V20M36 24h8"/>',
+  rain: G + '<path d="M14 27a8 8 0 0 1 .8-16A10 10 0 0 1 34 12.5 7.3 7.3 0 0 1 33 27z"/><path d="M17 32l-2 5M25 32l-2 5M33 32l-2 5"/>',
+  frost: G + '<path d="M24 7v26M12.7 13.5l22.6 13M12.7 26.5l22.6-13M20 9.5l4 3 4-3M20 30.5l4-3 4 3"/>',
+  sun: '<path class="gr" d="M3 33h42"/><path d="M13 33a11 11 0 0 1 22 0M24 16v-6M12.5 21.5l-4-4M35.5 21.5l4-4"/><path class="gr" d="M14 43l5-7M24 43v-7M34 43l-5-7"/>',
+  soil: '<path class="gr" d="M3 36c6-3 12-3 18 0s12 3 18 0c2-1 4-1.5 6-1M3 43c6-3 12-3 18 0s12 3 18 0c2-1 4-1.5 6-1"/><path d="M24 31V15M24 22c-5.5 0-8.5-3-8.5-8.5 5.5 0 8.5 3 8.5 8.5zM24 18.5c4.5 0 7.5-2.5 7.5-7-4.5 0-7.5 2.5-7.5 7z"/>',
+};
+const KIND = { dg: "Opasnost", rep: "Izvještaj", ok: "Dobra vijest" };
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+const ITEMS = [
+  { k: "dg", s: "wind", nw: 1, p: "Vinograd kod Golubovaca", t: "četvrtak, 3. decembar, 13:00", d: "Zategnite žice i provjerite krajnje stubove.", why: "Olujni vjetar sa sjevera u petak uveče. Prskanje ostavite za kasnije, vjetar ga raznosi.", by: "do petka u 16 h", dl: [["Udari vjetra", "do 85 <small>km/h</small>"], ["Kada", "petak, <small>od 18 do 23 h</small>"]] },
+  { k: "dg", s: "rain", nw: 1, p: "Maslinjak u Šušnju", t: "srijeda, 2. decembar, 18:00", d: "Očistite odvodne kanale prije subote.", why: "Jaka kiša na već vlažno tlo. Mašine ne uvodite u maslinjak do nedjelje, tlo se sabija.", by: "do subote u 6 h", dl: [["Kiša", "46 <small>mm za 30 h</small>"], ["Tlo sada", "vlažno"]] },
+  { k: "rep", s: "sun", p: "Vinograd kod Golubovaca", t: "srijeda, 2. decembar, 07:00", d: "Radove između redova završite do subote u podne.", why: "Suvo je do subote, loza miruje i slab mraz u četvrtak joj ne smeta. Zalivanje ne treba.", by: "do subote u podne", dl: [["Kiša do petka", "0 <small>mm</small>"], ["Najhladnije", "−2 <small>°C, četvrtak</small>"]] },
+  { k: "ok", s: "soil", p: "Maslinjak u Šušnju", t: "ponedjeljak, 30. novembar, 07:00", d: "Utorak i srijeda su dobri za obradu tla.", why: "Poslije nedjeljne kiše slijede dva suva i topla dana, pa je tlo mekano, a ne blatnjavo.", by: "utorak i srijeda", dl: [["Kiša u nedjelju", "14 <small>mm</small>"], ["Najtoplije", "16 <small>°C, utorak</small>"]] },
+  { k: "dg", s: "frost", p: "Vinograd kod Golubovaca", t: "nedjelja, 29. novembar, 18:00", d: "Ispraznite crijeva i pumpu prije noći.", why: "Mraz u noći na ponedjeljak. Loza miruje pa joj ne šteti, ali voda u crijevima zamrzne.", by: "do 20 h", dl: [["Najhladnije", "−4 <small>°C</small>"], ["Oko", "5 <small>h ujutru</small>"]] },
+];
+let filter = "all", shown = 3;
+function paintInbox() {
+  const list = ITEMS.filter((i) => filter === "all" || i.k === filter);
+  $("inbox").innerHTML = list.slice(0, shown).map((i) => `<li class="al k-${i.k}">
+      <svg class="sym" viewBox="0 0 48 48" aria-hidden="true">${SYM[i.s]}</svg>
+      <div><p class="al-meta"><span class="kind">${KIND[i.k]}</span>${i.nw ? '<span class="new">novo</span>' : ""}<span>${i.p}</span><span>${i.t}</span></p>
+        <p class="al-do">${i.d}</p><p class="al-why">${i.why}</p><p class="by">${cap(i.by)}</p></div>
+      <dl>${i.dl.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></li>`).join("")
+    || `<li class="empty">Nema novih obavještenja, na parcelama je mirno. Sljedeći izvještaj stiže u subotu ujutru.</li>`;
+  $("older").hidden = list.length <= shown;
+}
+document.querySelector(".flt").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll(".flt button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  paintInbox();
+});
+$("older").onclick = () => { shown = 99; paintInbox(); };
+
+// ---- e-mail form
+const DAYS = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
+const MON = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"];
+const v = { mail: "", iv: "3", n: "5", unit: "d", danger: true, ok: false, on: false };
+const days = () => (v.iv === "own" ? Number(v.n) * (v.unit === "w" ? 7 : 1) : Number(v.iv));
+const often = () => {
+  const d = days();
+  if (v.iv === "30") return "jednom mjesečno";
+  if (d === 1) return "svaki dan";
+  const t = d % 10, h = d % 100;
+  return t === 1 && h !== 11 ? `svaki ${d} dan` : t >= 2 && t <= 4 && (h < 12 || h > 14) ? `svaka ${d} dana` : `svakih ${d} dana`;
+};
+const next = () => {
+  const d = new Date();
+  if (v.iv === "30") { const day = d.getDate(); d.setMonth(d.getMonth() + 1); if (d.getDate() !== day) d.setDate(0); } else d.setDate(d.getDate() + days());
+  return `${DAYS[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`;
+};
+let wait = 0;
+function form() {
+  const box = $("box");
+  if (v.on) {
+    box.innerHTML = `<div class="on-box"><p class="verdict" style="margin-top:4px">Obavještenja stižu na e-mail.</p><dl><dt>E-mail</dt><dd>${esc(v.mail)}</dd><dt>Izvještaj</dt><dd>${often()}, sljedeći: ${next()}</dd><dt>Opasnosti</dt><dd>${v.danger ? "odmah" : "isključene"}</dd></dl><div class="acts"><button class="btn ghost" type="button" id="chg">Promijeni</button><button class="txt" type="button" id="off">Odjavi me</button></div><p class="fine" id="off-m"></p></div>`;
+    $("chg").onclick = () => { v.on = false; form(); $("e").focus(); };
+    $("off").onclick = (e) => {
+      if (!e.target.dataset.arm) { e.target.dataset.arm = 1; e.target.textContent = "Sigurno? Odjavi me"; return; }
+      Object.assign(v, { mail: "", ok: false, on: false }); form();
+      $("e-err").textContent = ""; box.querySelector("form").insertAdjacentHTML("afterbegin", `<p class="fine" role="status">Odjavljeni ste i vaši podaci su obrisani.</p>`);
+    };
+    return;
+  }
+  const iv = (k, t) => `<label><input type="radio" name="iv" value="${k}"${v.iv === k ? " checked" : ""}>${t}</label>`;
+  box.innerHTML = `<form novalidate>
+    <div class="f"><label class="lb" for="e">E-mail</label><input class="in" id="e" type="email" autocomplete="email" inputmode="email" placeholder="ime@primjer.me" value="${esc(v.mail)}" aria-describedby="e-err"><p class="err" id="e-err"></p></div>
+    <fieldset class="f"><legend>Izvještaj stiže</legend><div class="ivs">${iv("3", "svaka 3 dana")}${iv("7", "svakih 7 dana")}${iv("14", "svakih 14 dana")}${iv("30", "jednom mjesečno")}${iv("own", "svoj razmak")}</div>
+      <div class="own" id="own" ${v.iv === "own" ? "" : "hidden"}><label for="n">na svakih</label><input class="in" id="n" type="number" min="1" max="90" value="${esc(v.n)}" inputmode="numeric" aria-describedby="n-err"><select class="in" id="u" aria-label="Jedinica"><option value="d">dana</option><option value="w"${v.unit === "w" ? " selected" : ""}>nedjelja</option></select></div><p class="err" id="n-err"></p></fieldset>
+    <label class="sw"><span><b>Opasnosti odmah</b><span class="fine">Mraz, jaka kiša, vrućina, olujni vjetar.</span></span><input type="checkbox" role="switch" id="dg"${v.danger ? " checked" : ""}><span class="tr" aria-hidden="true"></span></label>
+    <div class="f"><label class="ck"><input type="checkbox" id="c"${v.ok ? " checked" : ""} aria-describedby="c-err"><span>Pristajem da GeoSavjet čuva moj e-mail i mjesto parcela samo za ova obavještenja. Odjaviti se mogu iz svakog maila. <a href="#">Privatnost</a></span></label><p class="err" id="c-err"></p></div>
+    <div class="acts"><button class="btn" type="submit">Prijavi me</button><span class="fine">Prvo stiže mail za potvrdu.</span></div>
+  </form>`;
+  const f = box.querySelector("form"), q = (id) => f.querySelector("#" + id);
+  const read = () => Object.assign(v, { mail: q("e").value.trim(), iv: f.elements.iv.value, n: q("n").value, unit: q("u").value, danger: q("dg").checked, ok: q("c").checked });
+  f.addEventListener("input", () => { read(); q("own").hidden = v.iv !== "own"; });
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    read();
+    const d = days(), bad = {
+      e: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail) ? "" : "Upišite cijelu adresu, na primjer ime@primjer.me.",
+      n: v.iv !== "own" || (Number.isInteger(d) && d >= 1 && d <= 90) ? "" : "Upišite cijeli broj, od 1 do 90 dana ili do 12 nedjelja.",
+      c: v.ok ? "" : "Bez pristanka ne smijemo sačuvati vaš e-mail.",
+    };
+    for (const k in bad) { q(k + "-err").textContent = bad[k]; q(k).setAttribute("aria-invalid", String(!!bad[k])); }
+    const first = Object.keys(bad).find((k) => bad[k]);
+    if (first) return q(first).focus();
+    const b = f.querySelector("[type=submit]");
+    b.disabled = true; b.textContent = "Šaljem";
+    wait = setTimeout(() => { b.disabled = false; b.textContent = "Prijavi me"; pop("sent"); }, 700);
+  });
+}
+
+// ---- result popup
+let geoSrc = "";
+const geo = async (mood) => {
+  geoSrc ||= await (await fetch("geo-sat.svg")).text();
+  return geoSrc.replace('class="geo is-idle sec-agri"', `class="geo sec-agri ${mood}" role="img" aria-hidden="true" focusable="false"`).replace(/ tabindex="0"/, "").replace(/ aria-label="[^"]*"/, "").replace(/geo-body-clip/g, "geo-body-clip-pop");
+};
+const ORBIT = {
+  sent: '<ellipse class="o" cx="50%" cy="58%" rx="44%" ry="28%"/><g transform="translate(410 46)"><rect class="ft tk" x="-20" y="-14" width="40" height="28" rx="4"/><path class="tk" d="M-18 -11l18 13 18-13"/></g>',
+  ok: '<ellipse class="o" cx="50%" cy="58%" rx="44%" ry="28%"/><g transform="translate(410 44)"><circle class="ft tk" r="19"/><path class="tk" d="M-8 0l5 6 11-12"/></g>',
+  err: '<path class="o" d="M30 150 C 90 40, 190 30, 230 40"/><path class="o" d="M290 40 C 340 30, 430 50, 480 150"/><g transform="translate(410 46)"><circle class="ft tk" r="19"/><path class="tk" d="M0 -9v10M0 8v.5"/></g>',
+};
+async function pop(s) {
+  clearTimeout(wait);
+  const d = $("pop"), happy = s !== "err";
+  d.classList.toggle("bad", !happy);
+  $("stage").innerHTML = `<svg class="orbit" viewBox="0 0 520 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${ORBIT[s]}</svg>${await geo(happy ? "happy" : "sad")}`;
+  const mail = esc(v.mail || "ime@primjer.me");
+  $("pop-b").innerHTML = s === "sent"
+    ? `<h2 id="pop-h">Provjerite poštu</h2><p>Poslali smo mail na <b style="overflow-wrap:anywhere">${mail}</b>. Otvorite ga i kliknite Potvrđujem, link važi 48 sati.</p><div class="acts"><button class="btn" type="button" data-x>U redu</button><button class="txt" type="button" id="again">Pošalji ponovo</button></div><p class="fine" id="again-m" style="margin-top:6px"></p>`
+    : s === "ok"
+    ? `<h2 id="pop-h">Obavještenja su uključena</h2><p>Prvi izvještaj: ${next()}. Opasnosti stižu čim se pojave.</p><dl><dt>E-mail</dt><dd>${mail}</dd><dt>Izvještaj</dt><dd>${often()}</dd><dt>Opasnosti</dt><dd>${v.danger ? "odmah" : "isključene"}</dd></dl><div class="acts"><button class="btn" type="button" data-x>U redu</button></div>`
+    : `<h2 id="pop-h">Prijava nije prošla</h2><p>Server trenutno ne odgovara. Vaš unos je ostao, pokušajte ponovo za koji minut.</p><div class="acts"><button class="btn" type="button" id="retry">Pokušaj ponovo</button><button class="txt" type="button" data-x>Zatvori</button></div>`;
+  d.querySelectorAll("[data-x]").forEach((b) => (b.onclick = () => d.close()));
+  if ($("again")) $("again").onclick = (e) => { e.target.disabled = true; $("again-m").textContent = "Poslato ponovo. Pogledajte i neželjenu poštu."; };
+  if ($("retry")) $("retry").onclick = () => { d.close(); $("box").querySelector("[type=submit]")?.click(); };
+  if (s === "ok") { if (!v.mail) v.mail = "ime@primjer.me"; v.on = true; form(); }
+  if (s === "err") { v.on = false; if (!v.mail) Object.assign(v, { mail: "ime@primjer.me", ok: true }); form(); }
+  if (!d.open) d.showModal();
+  d.querySelector(".btn").focus();
+}
+$("pop").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+document.querySelector(".rev").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.s === "empty") { filter = "none"; paintInbox(); filter = "all"; $("najnovije").scrollIntoView(); return; }
+  pop(b.dataset.s);
+});
+$("inst").onclick = () => { $("inst-m").textContent = "U prijedlogu dugme ne instalira ništa. Na sajtu ga Chrome prikaže kad je aplikaciju moguće dodati."; };
+
+// ---- in-page nav marks the part in view
+// side by side parts share one band, so only the rows are watched: the inbox row and the app row
+const links = [...document.querySelectorAll(".mp-nav a")];
+const mark = (id) => links.forEach((l) => (l.getAttribute("href") === "#" + id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current")));
+const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && mark(e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
+["najnovije", "aplikacija"].forEach((id) => io.observe($(id)));
+links.forEach((l) => l.addEventListener("click", () => setTimeout(() => mark(l.getAttribute("href").slice(1)), 600)));
+
+document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+$("box").addEventListener("click", (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+
+// still stars, as on the live section
+const sky = $("sky");
+new ResizeObserver(() => {
+  const { clientWidth: w, clientHeight: h } = sky, g = sky.getContext("2d");
+  sky.width = w; sky.height = h;
+  let s = 7;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < (w * h) / 16000; i++) { g.fillStyle = `rgba(232,238,243,${0.12 + r() * 0.3})`; g.fillRect(r() * w, r() * h, 1.2, 1.2); }
+}).observe(sky);
+
+paintInbox();
+form();
+const first = new URLSearchParams(location.search).get("s");
+if (first === "empty") { filter = "none"; paintInbox(); filter = "all"; }
+else if (first) pop(first);
+</script>
+</body>
+</html>

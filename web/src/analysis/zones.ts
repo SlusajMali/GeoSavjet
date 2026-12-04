@@ -1,4 +1,5 @@
 import type { Zone } from "../data/suitability";
+import type { MultiPolygon } from "geojson";
 import { utmToLonLat, type GridInfo, type LonLat } from "./grid";
 
 export interface ZoneStats {
@@ -61,4 +62,21 @@ export function matchListedZone(stat: ZoneStats, zones: Zone[]): Zone | null {
     }
   }
   return best;
+}
+
+/** The real outline of one zone: its cells as row-run rectangles kept as separate small polygons on purpose (topParcels clips each parcel against only the ones beside it). Not the bounding box, which a zone fills only about two thirds. */
+export function zonePolygon(g: GridInfo, labels: Int32Array, label: number): MultiPolygon {
+  const coordinates: MultiPolygon["coordinates"] = [];
+  const edge = (c: number, r: number) => utmToLonLat(g.x0 + c * g.cell_m, g.y1 - r * g.cell_m);
+  for (let r = 0; r < g.height; r++) {
+    for (let c = 0; c < g.width; c++) {
+      if (labels[r * g.width + c] !== label) continue;
+      let c1 = c + 1;
+      while (c1 < g.width && labels[r * g.width + c1] === label) c1++;
+      const nw = edge(c, r), ne = edge(c1, r), se = edge(c1, r + 1), sw = edge(c, r + 1);
+      coordinates.push([[nw, ne, se, sw, nw]]);
+      c = c1;
+    }
+  }
+  return { type: "MultiPolygon", coordinates };
 }

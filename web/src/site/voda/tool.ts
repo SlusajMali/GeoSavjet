@@ -115,6 +115,18 @@ export async function initTool(shell: Shell, pulse: (x: number, y: number, s?: n
     const sat = map.satellite;
     attr.textContent = basemapState === "ok" || sat ? (sat ? ATTRIBUTION_SAT : ATTRIBUTION_VECTOR) : basemapState === "failed" ? "Podloga nije dostupna, prikazane su samo naše vode i granice." : "";
   };
+  // no WebGL2 (old browser, GPU blocked): say so in one plain line instead of MapLibre's English error
+  const hasGL2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+  if (!hasGL2) {
+    const msg = "Ovaj pregledač ne prikazuje kartu, pa vode ovdje ne možemo pokazati. Otvorite stranicu u novijem pregledaču (Chrome, Firefox, Edge ili Safari).";
+    const p = document.createElement("p");
+    p.textContent = msg;
+    mapEl.replaceChildren(p);
+    mapEl.classList.add("no-gl");
+    const status = document.getElementById("tool-status");
+    if (status) status.hidden = true;
+    return;
+  }
   const map: WaterMap = new WaterMap(mapEl, boundaries, bodies, data.occ, {
     onBody: (id) => setBody(id, true),
     onRiver: (n) => setRiver(n),

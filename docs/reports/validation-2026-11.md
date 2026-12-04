@@ -5,7 +5,7 @@ this check the owner removed land cover from the crop cap; old vs new numbers ar
 labelled "full" describe the old model.
 Scripts: `data-prep/scripts/20_validate_crops.py` (crops), `data-prep/scripts/21_validate_solar.py` (solar).
 Numbers for a later web page: `web/public/data/validation/crops.json`, `web/public/data/validation/solar.json`.
-Plan this follows: `design/round7-method-proposal.md`, section 6.
+Plan this follows: `design/archive/round7-method-proposal.md`, section 6.
 
 ## 0. The short version (what to say at the defence)
 

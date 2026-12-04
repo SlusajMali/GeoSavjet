@@ -12,12 +12,20 @@ import {
   formatArea,
   formatDay,
   LAND_COVER_NOTE,
+  noScoreText,
   noZonesLine,
   summaryLine,
   zoneLabels,
 } from "./templates";
 
 describe("popup texts", () => {
+  it("says only that public green is not planted, and keeps the general reason elsewhere", () => {
+    expect(noScoreText(true)).toEqual({ title: "Javna površina, ovdje se ne sadi.", text: null });
+    expect(noScoreText(false).title).toBe("Za ovu tačku nema procjene");
+    expect(noScoreText(false).text).toContain("izgrađeno zemljište");
+    expect(noScoreText(true, true)).toEqual({ title: "Zgrada ili izgrađeno zemljište, ovdje se ne sadi.", text: null });
+  });
+
   it("turns factor means into labelled rows with a level, in a fixed order, skipping missing values", () => {
     const rows = factorRows({ slope: 0.3, elevation: 1, ndvi: null, cold: 0.6 });
     expect(rows.map((r) => r.key)).toEqual(["elevation", "slope", "cold"]);

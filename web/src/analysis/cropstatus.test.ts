@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseNpy } from "./npy";
-import { droughtSign, indices, parcelMedian, pointInPolygon, zoneClasses } from "./cropstatus";
+import { droughtSign, indices, parcelMedian, plantingView, pointInPolygon, seasonLayers, zoneClasses } from "./cropstatus";
 
 // bands: B04, B05, B08, B8A, B11, SCL, mask
 const scene = (px: number[][]) => {
@@ -134,5 +134,30 @@ describe("zone display helpers", () => {
     const r = seriesYears([{ date: "2026-11-16", ndvi: 0.5 }, { date: "2025-11-16", ndvi: 0.4 }, { date: "2024-01-01", ndvi: 0.3 }, { date: "2026-10-01", ndvi: null }], today);
     expect(r.now).toEqual([{ x: 10, v: 0.5 }]);
     expect(r.before).toEqual([{ x: 10, v: 0.4 }]);
+  });
+});
+
+describe("Gdje saditi: season layers and planting view", () => {
+  it("takes the per-cell median of a season and keeps only growing-season months", () => {
+    const sc = (date: string, vals: number[]) => ({ date, ndvi: Float32Array.from(vals) });
+    const ys = seasonLayers([sc("2025-05-01", [0.5, NaN]), sc("2025-06-01", [0.7, 0.4]), sc("2025-07-01", [0.6, NaN]), sc("2025-12-01", [0.9, 0.9])], 2);
+    expect(ys).toHaveLength(1);
+    expect(ys[0]).toMatchObject({ year: "2025", scenes: 3, first: "2025-05-01", last: "2025-07-01" });
+    expect(ys[0].ndvi[0]).toBeCloseTo(0.6);
+    expect(Number.isNaN(ys[0].ndvi[1])).toBe(true); // one clear read is not enough
+  });
+
+  it("marks the top quarter in every season as best and the bottom quarter in every season as weak", () => {
+    const n = 64, inside = new Uint8Array(n).fill(1);
+    const base = Array.from({ length: n }, (_, i) => 0.4 + i * 0.005);
+    const years = ["2024", "2025"].map((year) => ({ year, scenes: 5, first: `${year}-04-10`, last: `${year}-10-10`, ndvi: Float32Array.from(base) }));
+    const v = plantingView({ width: 8, height: 8, bbox: [0, 0, 1, 1], inside, years })!;
+    expect(v.years).toEqual(["2024", "2025"]);
+    expect(v.best).toEqual(Array.from({ length: 17 }, (_, i) => 47 + i));
+    expect(v.weak).toEqual(Array.from({ length: 16 }, (_, i) => i));
+    expect(v.bestSide).toBe("s"); // row 0 is north, the high cells are the last rows
+    expect(v.weakSide).toBe("n");
+    expect(v.bestMedian["2025"]).toBeCloseTo(0.4 + 55 * 0.005);
+    expect(plantingView({ width: 8, height: 8, bbox: [0, 0, 1, 1], inside, years: years.slice(0, 1) })).toBeNull();
   });
 });

@@ -616,3 +616,79 @@ describe("tone per section", () => {
     }
   });
 });
+
+// vol3 task 18: the owner's Moja parcela chat (2 Dec) as eval cases, with a mock model. The parcel object is what
+// src/agent/parcel-context.ts builds in the browser.
+describe("GEO answers the question directly and knows the site", () => {
+  const VALIDATION = "Rezultati našeg alata su provjereni na stvarnim zasadima [1].";
+  const drawn = { crop: "Jabuka", municipality: "Bijelo Polje", parcel: { granica: "ucrtana, 4 uglova (bijela linija na karti Danas)", povrsina_m2: 6200, povrsina_ha: "0,62 ha", satelitski_kvadrat: "20 x 20 m", zone: "zone po kvadratima od 20 x 20 m unutar granice" } };
+  const none = { crop: "Jabuka", municipality: "Bijelo Polje", parcel: { granica: "nije ucrtana (dugme \"Označi granice\" ispod naslova Moje parcele)", satelitski_kvadrat: "20 x 20 m; bez granice satelit čita samo jedan kvadrat oko tačke parcele", zone: "nema zona dok granica nije ucrtana" } };
+  const run = async (body: Record<string, unknown>, ...out: string[]) => {
+    let sent = "";
+    const d = deps(() => geminiSse("x"));
+    d.fetch = (async (_u: string, i: RequestInit) => { sent = String(i.body); return geminiSse(...out); }) as unknown as typeof fetch;
+    const r = (await (await handleGeo(ask({ section: "poljoprivreda", ...body }), env, {}, d)).json()) as { kind: string; answer: string; sources: { n: number; title: string }[] };
+    return { r, sent: JSON.parse(sent) as { systemInstruction?: { parts: { text: string }[] }; contents: { parts: { text: string }[] }[] } };
+  };
+  const text = (s: Awaited<ReturnType<typeof run>>["sent"]) => JSON.stringify(s);
+
+  it("1. 'koja je površina ove zemlje u bijeloj kockici?': the real area first, credited to our site", async () => {
+    const q = "koja je površina ove zemlje u bijeloj kockici?";
+    const { r, sent } = await run({ question: q, context: drawn }, "Vaša parcela ima 0,62 ha, to jest 6200 m² [2].");
+    expect(text(sent)).toContain("GeoSavjet: vaša parcela u ovom pregledaču");
+    expect(text(sent)).toContain("površina ha: 0,62 ha");
+    expect(text(sent)).toContain("Označi granice"); // the site guide went with it
+    expect(r.kind).toBe("answer");
+    expect(r.answer.split(/(?<=[.!?])\s/)[0]).toMatch(/0,62 ha/);
+    expect(r.sources.map((s) => s.title)).toContain("GeoSavjet: vaša parcela u ovom pregledaču");
+    expect(r.answer).not.toMatch(/provjeren|agronom/);
+  });
+
+  it("2. no outline yet: the button, credited to the site guide even when the model forgot the marker", async () => {
+    const { r } = await run({ question: "koja je površina moje parcele?", context: none }, "Granicu još niste ucrtali: dugme Označi granice ispod naslova Moje parcele.");
+    expect(r.kind).toBe("answer");
+    expect(r.answer).toMatch(/^Granicu još niste ucrtali: dugme Označi granice/);
+    expect(r.sources.map((s) => s.title)).toEqual(expect.arrayContaining(["GeoSavjet: vodič kroz sajt"]));
+  });
+
+  it("3. a follow-up never repeats the validation filler GEO already said", async () => {
+    const history = [
+      { role: "user", text: "koja je površina ove zemlje?" },
+      { role: "geo", text: `Parcela je jabuka u Bijelom Polju. ${VALIDATION}` },
+    ];
+    const { r } = await run({ question: "kako da nacrtam granice?", context: drawn, history },
+      "Kliknite Uredi granice ispod naslova i dodirnite uglove redom [2]. ", VALIDATION);
+    expect(r.kind).toBe("answer");
+    expect(r.answer).toBe("Kliknite Uredi granice ispod naslova i dodirnite uglove redom [2].");
+  });
+
+  it("the rules: direct first sentence, validation only when asked about reliability, no agronomist line on how-to answers", () => {
+    const agri = systemPrompt(false, false, "poljoprivreda", true);
+    expect(agri).toMatch(/Prva rečenica odgovora je direktan odgovor/);
+    expect(agri).toMatch(/Ne ponavljaj nijednu rečenicu iz svojih ranijih odgovora/);
+    expect(agri).toMatch(/spomeni samo kad pitanje pita koliko je rezultat pouzdan/);
+    expect(agri).not.toMatch(/Provjeru iz izvora spomeni jednom/);
+    expect(agri).toMatch(/bez rečenice o agronomu/);
+    expect(systemPrompt(false, false, "poljoprivreda")).not.toMatch(/vodič kroz sajt/);
+  });
+
+  it("a visitor's parcel is never put in the shared answer cache, and unknown parcel keys are dropped", async () => {
+    expect(exactCacheText("poljoprivreda", drawn, "koja je površina?")).toBeNull();
+    const { sent } = await run({ question: "koja je površina moje parcele?", context: { ...drawn, parcel: { ...drawn.parcel, vlasnik: "Marko" } } }, "Vaša parcela ima 0,62 ha [2].");
+    expect(text(sent)).not.toContain("Marko");
+  });
+
+  it("a farming question without a parcel or site words gets no site guide", async () => {
+    const { sent } = await run({ question: "Koliko je maslina osjetljiva na mraz?" }, "Maslina je osjetljiva na mraz [1].");
+    expect(text(sent)).not.toContain("vodič kroz sajt");
+  });
+});
+
+describe("dropValidationLine", () => {
+  it("drops the validation boilerplate unless the question is about reliability", async () => {
+    const { dropValidationLine } = await import("./prompt");
+    const a = "Površina sačuvane parcele iznosi 0,62 ha [4]. Rezultati ovog alata su provjereni na stvarnim zasadima.";
+    expect(dropValidationLine(a, false)).toBe("Površina sačuvane parcele iznosi 0,62 ha [4].");
+    expect(dropValidationLine(a, true)).toBe(a);
+  });
+});

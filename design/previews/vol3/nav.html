@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoSavjet, prijedlog navigacije</title>
+<link rel="icon" href="geo-sat.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&text=GeoSavjet&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+main{padding:calc(var(--band-h) + 230px) clamp(16px,5vw,72px) 72px;max-width:1440px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,56px);max-width:20ch}
+.lead{margin-top:16px;max-width:62ch;font-size:18px;line-height:1.55}
+h2{font-size:30px;font-weight:600;letter-spacing:-.01em;margin:64px 0 8px}
+.sub{max-width:62ch;font-size:16px;line-height:1.5;color:var(--muted)}
+.states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;margin-top:24px}
+figure{min-width:0}
+figure.wide{grid-column:1/-1}
+iframe{display:block;width:100%;height:275px;border:1px solid var(--edge);background:var(--night)}
+figcaption{margin-top:10px;font-size:16px;line-height:1.45;max-width:62ch}
+.phones{display:flex;flex-wrap:wrap;gap:32px 24px;margin-top:24px}
+.phones figure{width:min(390px,100%)}
+.phones iframe{height:290px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 28px;margin-top:20px;max-width:760px}
+dt,dd{padding:12px 0;border-top:1px solid var(--edge);font-size:16px;line-height:1.45}
+dt{font-weight:700}
+.bare main{display:none}
+@media (max-width:900px){main{padding-top:calc(var(--band-h) + 36px)}.states{grid-template-columns:minmax(0,1fr)}.states .desk{display:none}dl{grid-template-columns:minmax(0,1fr)}dd{border:0;padding-top:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Novi raspored navigacije</h1>
+  <p class="lead">Traka na vrhu je živa: kliknite linkove i Demo, ili idite tastaturom. Prvo stoji poljoprivreda sa parcelom, odmah iza njih Obavještenja sa brojem novih upozorenja, pa solarni potencijal i ekološka svijest, a Poslovna lokacija i Monitoring kvaliteta vode su u meniju Demo, svaka sa oznakom demo.</p>
+
+  <h2>Računar</h2>
+  <div class="states" id="desk"></div>
+
+  <h2>Telefon</h2>
+  <p class="sub">Linkovi se pomjeraju prstom, a Demo ostaje uz desnu ivicu pa se vidi odmah.</p>
+  <div class="phones" id="phones"></div>
+
+  <h2>Tastatura</h2>
+  <dl>
+    <dt>Tab</dt><dd>Ide kroz linkove redom, Demo je posljednji. Čitač ekrana uz Obavještenja kaže i broj novih.</dd>
+    <dt>Enter, razmaknica</dt><dd>Otvara i zatvara meni Demo.</dd>
+    <dt>Strelica dolje</dt><dd>Otvara meni i staje na Poslovnu lokaciju, dalje se ide strelicama.</dd>
+    <dt>Escape</dt><dd>Zatvara meni i vraća na Demo.</dd>
+  </dl>
+</main>
+<script type="module">
+import { initHeader } from "./shell.js";
+const q = new URLSearchParams(location.search), state = q.get("s");
+if (state) document.body.classList.add("bare");
+const nav = initHeader(q.get("a") ?? "solarni", { stay: true });
+if (state === "open") nav.open(true, true);
+if (state === "focus") { nav.open(true, true); const l = document.querySelector(".dm a"); l.style.outline = "3px solid var(--ink)"; l.style.outlineOffset = "-4px"; }
+if (!state) {
+  nav.open(innerWidth > 900);
+  const fr = (src, cap, cls = "") => `<figure class="${cls}"><iframe src="nav.html?${src}" title="${cap}" loading="lazy" tabindex="-1"></iframe><figcaption>${cap}</figcaption></figure>`;
+  document.getElementById("desk").innerHTML = innerWidth > 900
+    ? fr("s=closed&a=obavjestenja", "Zatvoreno, otvorena su Obavještenja.", "wide") + fr("s=focus&a=ekoloska", "Tastatura: meni je otvoren, izabrana je Poslovna lokacija.", "wide") + fr("s=open&a=voda", "Na stranici iz menija označen je Demo, a u meniju i sama stranica.", "wide")
+    : `<p class="sub">Stanja za računar vide se na širem ekranu.</p>`;
+  document.getElementById("phones").innerHTML = fr("s=closed&a=obavjestenja", "Otvorena su Obavještenja.") + fr("s=open&a=solarni", "Meni je otvoren.") + fr("s=closed&a=voda", "Otvoren je Monitoring kvaliteta vode.");
+}
+</script>
+</body>
+</html>

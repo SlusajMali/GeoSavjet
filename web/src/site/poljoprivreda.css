@@ -195,6 +195,17 @@
 .adv-foot .pp-save{display:inline-block;width:auto;min-height:48px;margin:0;padding:12px 18px}
 .adv-foot .kz{display:contents}
 .adv-foot .kz-sheet{flex:1 1 100%}
+.adv-foot .pf-fold{flex:1 1 100%;margin-top:6px}
+.pp-fold.pf-fold summary::after{content:"Prikaži";font-size:15px}
+.pp-fold.pf-fold[open] summary::after{content:"Sakrij"}
+.pf-fold summary{font-weight:600}
+.pf-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:16px}
+.pf-n{font-weight:600}
+.pf-a{color:var(--pp-green);font-weight:600;text-align:right}
+.pf-l{grid-column:1/-1}
+.pf-l a,.pf-fold-b a{text-decoration:underline;text-underline-offset:3px}
+.pf-none{font-weight:600}
+.pf-fold-b>p{margin-top:12px}
 .pp-fold{margin-top:10px;background:rgba(255,255,255,.07);border-radius:6px}
 .pp-fold[hidden]{display:none}
 .pp-fold summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:12px 14px;font-size:15px;cursor:pointer;list-style:none}
@@ -267,7 +278,7 @@
   .is-empty .mapx{order:0;height:min(56svh,460px)}
   .info{padding-bottom:96px}
   .legend{bottom:48px}
-  .card{position:fixed;inset:auto 0 0 0;width:auto;max-height:80dvh;z-index:80;border-width:1px 0 0;border-radius:8px 8px 0 0;padding:20px 20px calc(76px + env(safe-area-inset-bottom));transform-origin:50% 100%;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),rgba(8,22,32,.98)}
+  .card{position:fixed;inset:auto 0 0 0;width:auto;max-height:min(80dvh,calc(100dvh - var(--band-h) - 8px));z-index:80;border-width:1px 0 0;border-radius:8px 8px 0 0;padding:20px 20px calc(76px + env(safe-area-inset-bottom));transform-origin:50% 100%;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),rgba(8,22,32,.98)}
   .cl{width:62%}
   .pl{width:96px;height:96px}
   .pl-globe{inset:10px}
@@ -276,7 +287,7 @@
   .zoom .tb{width:44px;height:44px;line-height:42px}
 }
 /* the sheet leaves the map visible, but the band would crowd it */
-@media (max-width:900px){body.card-open .top{display:none}html:has(body.card-open){overflow:hidden;overscroll-behavior:none}.card{overscroll-behavior:contain}}
+@media (max-width:900px){html:has(body.card-open){overflow:hidden;overscroll-behavior:none}.card{overscroll-behavior:contain}}
 @media (prefers-reduced-motion:reduce){
   .bgp i{transition:none}.arc{transition:none!important}
 }
