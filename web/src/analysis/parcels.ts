@@ -1,15 +1,11 @@
 import area from "@turf/area";
-import intersect from "@turf/intersect";
 import pointOnFeature from "@turf/point-on-feature";
-import { featureCollection } from "@turf/helpers";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 
 type Area = Polygon | MultiPolygon;
 
 export interface ParcelHit {
   broj: string;
-  ko: string;
-  opstina: string;
   overlapHa: number;
   shareOfZone: number;
   shareOfParcel: number;
@@ -29,27 +25,58 @@ export function emapaParcelLink(p: { lat: number; lng: number; broj?: string | n
 
 const MIN_OVERLAP_M2 = 100;
 
-export function topParcels(zone: Area, parcels: Feature<Area>[], n = 5): ParcelHit[] {
+type Ring = number[][];
+
+/** Sutherland-Hodgman: `subject` (closed ring, any shape) cut by a convex `clip` ring. Returns an open ring, empty when nothing is left. A turf/polyclip intersect costs about 2 ms a call, which is far too slow for thousands of parcels. */
+function clipConvex(subject: Ring, clip: Ring): Ring {
+  const turn = clip.slice(0, -1).reduce((sum, p, i) => sum + p[0] * clip[i + 1][1] - clip[i + 1][0] * p[1], 0) >= 0 ? 1 : -1;
+  let out = subject.slice(0, -1);
+  for (let i = 0; i < clip.length - 1 && out.length; i++) {
+    const [a, b] = [clip[i], clip[i + 1]];
+    const side = (p: number[]) => turn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+    const inp = out;
+    out = [];
+    inp.forEach((cur, j) => {
+      const prev = inp[(j + inp.length - 1) % inp.length];
+      const [sc, sp] = [side(cur), side(prev)];
+      if ((sc >= 0) !== (sp >= 0)) { const t = sp / (sp - sc); out.push([prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])]); }
+      if (sc >= 0) out.push(cur);
+    });
+  }
+  return out.length < 3 ? [] : out;
+}
+
+const ringBox = (r: Ring) => r.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
+
+/**
+ * Parcels by overlap with a zone. `zone` is a MultiPolygon of disjoint convex pieces (zonePolygon's row runs), so a parcel's overlap is the sum of its
+ * clips against the pieces beside it. shortcut: only a parcel's outer ring counts (holes ignored), upgrade if tiles show parcels with holes.
+ */
+export function topParcels(zone: MultiPolygon, parcels: Feature<Area>[], n = 5): ParcelHit[] {
   const zoneM2 = area({ type: "Feature", properties: {}, geometry: zone });
+  const pieces = zone.coordinates.map((c) => ({ ring: c[0], box: ringBox(c[0]) }));
   const hits: (ParcelHit & { m2: number })[] = [];
   for (const parcel of parcels) {
-    let inter;
-    try {
-      inter = intersect(featureCollection([{ type: "Feature" as const, properties: {}, geometry: zone }, parcel]));
-    } catch {
-      continue; // shortcut: invalid parcel geometry is skipped, upgrade if tiles show many
+    const outers = (parcel.geometry.type === "Polygon" ? [parcel.geometry.coordinates] : parcel.geometry.coordinates).map((c) => c[0]);
+    let m2 = 0, best: { m2: number; ring: Ring } | null = null;
+    for (const outer of outers) {
+      const box = ringBox(outer);
+      for (const p of pieces) {
+        if (p.box[2] < box[0] || p.box[0] > box[2] || p.box[3] < box[1] || p.box[1] > box[3]) continue;
+        const cut = clipConvex(outer, p.ring);
+        if (!cut.length) continue;
+        const ia = area({ type: "Polygon", coordinates: [[...cut, cut[0]]] });
+        m2 += ia;
+        if (!best || ia > best.m2) best = { m2: ia, ring: cut };
+      }
     }
-    if (!inter) continue;
-    const m2 = area(inter);
-    if (m2 < MIN_OVERLAP_M2) continue;
-    const pt = pointOnFeature(inter).geometry.coordinates;
+    if (!best || m2 < MIN_OVERLAP_M2) continue;
+    const pt = pointOnFeature({ type: "Polygon", coordinates: [[...best.ring, best.ring[0]]] }).geometry.coordinates;
     const props = parcel.properties ?? {};
     const broj = String(props.Broj_parcele ?? "");
     const point = { lat: pt[1], lng: pt[0] };
     hits.push({
       broj,
-      ko: String(props["Katastarska_opština"] ?? ""),
-      opstina: String(props["Opština"] ?? ""),
       overlapHa: m2 / 1e4,
       shareOfZone: m2 / zoneM2,
       shareOfParcel: m2 / area(parcel),

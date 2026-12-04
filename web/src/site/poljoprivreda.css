@@ -202,7 +202,6 @@
 .pf-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:16px}
 .pf-n{font-weight:600}
 .pf-a{color:var(--pp-green);font-weight:600;text-align:right}
-.pf-ko{color:var(--muted);font-size:15px}
 .pf-l{grid-column:1/-1}
 .pf-l a,.pf-fold-b a{text-decoration:underline;text-underline-offset:3px}
 .pf-none{font-weight:600}

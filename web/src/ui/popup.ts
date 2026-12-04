@@ -1,5 +1,6 @@
 import type { CropConfig } from "../analysis/advice";
 import type { Zone } from "../data/suitability";
+import type { MultiPolygon } from "geojson";
 import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, noScoreText, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
 import { weekAdvice, zoneAdvice } from "../explain/advice";
 import { limitLine, spotLines } from "../explain/resultadvice";
@@ -39,6 +40,8 @@ export interface ZoneCardInput {
   panel?: boolean;
   /** municipality slug: names the parcele file for the "Parcele u ovoj zoni" fold */
   slug?: string;
+  /** the zone's real outline (zonePolygon), what the parcel fold intersects with */
+  zoneShape?: MultiPolygon;
 }
 
 export type PopupSection = "verdict" | "limit" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
@@ -173,7 +176,7 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
 
 /** The side card for a clicked zone: verdict and advice first, the maths and sources behind folds. */
 export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
-  const parcels = i.slug && i.zone ? { slug: i.slug, bbox: i.zone.bbox_lonlat } : undefined;
+  const parcels = i.slug && i.zoneShape ? { slug: i.slug, zone: i.zoneShape } : undefined;
   const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
   if (i.panel && i.spot && i.onSave) {
     const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave, parcels })
@@ -186,7 +189,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     limit: limitText ? h("section", { class: "pp-sec" }, label("blue", "Šta ograničava ocjenu"), h("p", { text: limitText })) : null,
     risk: risk.length ? h("section", { class: "pp-sec" }, label("green", "Za ovu kulturu ovdje"), ...risk.map((t) => h("p", { text: t }))) : null,
     week: i.spot ? weekBlock(i.spot, i.cropId) : null,
-    save: i.onSave ? h("div", {}, saveBlock(i.onSave), ...(parcels ? [parcelFold(parcels.slug, parcels.bbox)] : [])) : null,
+    save: i.onSave ? h("div", {}, saveBlock(i.onSave), ...(parcels ? [parcelFold(parcels.slug, parcels.zone)] : [])) : null,
     why: zoneWhy(i),
     varieties: i.zone ? varietyBlock(i.cropLabel, i.zone) : null,
     kako: kakoZnamo("agri-popup"),

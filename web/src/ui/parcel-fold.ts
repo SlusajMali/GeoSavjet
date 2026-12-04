@@ -1,25 +1,26 @@
 // "Parcele u ovoj zoni": collapsed fold under the save button of the zone advice popup. Loads on first open, once per municipality.
-import { hitLine, loadParcelState, OWNER_LINK, PARCELS_DOWN, PARCELS_LOADING, PARCELS_NONE, PARCELS_NONE_HINT, parcelsNote, type Bbox } from "../explain/parcelfold";
+import { EMAPA_OPEN, hitLine, loadParcelState, PARCEL_LINK, PARCELS_DOWN, PARCELS_LOADING, PARCELS_NONE, PARCELS_NONE_HINT, parcelsNote } from "../explain/parcelfold";
+import type { MultiPolygon } from "geojson";
 import { h } from "./dom";
 import { geoCard } from "./geo-card";
 
-const ext = (text: string, href: string) => h("a", { text, attrs: { href, target: "_blank", rel: "noopener" } });
+const ext = (text: string, href: string, label?: string) => h("a", { text, attrs: { href, target: "_blank", rel: "noopener noreferrer", ...(label ? { "aria-label": label } : {}) } });
 
-export function parcelFold(slug: string, bbox: Bbox): HTMLElement {
+export function parcelFold(slug: string, zone: MultiPolygon): HTMLElement {
   const body = h("div", { class: "pp-fold-b pf", attrs: { "aria-live": "polite" } });
   const fold = h("details", { class: "pp-fold pf-fold" }, h("summary", { text: "Parcele u ovoj zoni" }), body);
   let started = false;
   const load = () => {
     body.replaceChildren(geoCard("load", PARCELS_LOADING));
-    loadParcelState(slug, bbox).then((s) => {
+    loadParcelState(slug, zone).then((s) => {
       if (s.kind === "none") {
-        body.replaceChildren(h("p", { class: "pf-none", text: PARCELS_NONE }), h("p", { text: PARCELS_NONE_HINT }), h("p", {}, ext("Otvori eMapu (otvara eMapu)", s.link)));
+        body.replaceChildren(h("p", { class: "pf-none", text: PARCELS_NONE }), h("p", { text: PARCELS_NONE_HINT }), h("p", {}, ext(EMAPA_OPEN, s.link)));
         return;
       }
       body.replaceChildren(
         ...s.hits.map((x) => h("div", { class: "pf-row" },
           h("span", { class: "pf-n", text: `Parcela ${x.broj}` }), h("span", { class: "pf-a", text: hitLine(x) }),
-          h("span", { class: "pf-ko", text: `KO ${x.ko}` }), h("span", { class: "pf-l" }, ext(OWNER_LINK, x.link)))),
+          h("span", { class: "pf-l" }, ext(PARCEL_LINK, x.link, `Parcela ${x.broj} na eMapi`)))),
         ...(parcelsNote(s.hits.length) ? [h("p", { class: "fine", text: parcelsNote(s.hits.length)! })] : []));
     }, () => {
       const retry = h("button", { class: "btn", text: "Pokušaj ponovo", attrs: { type: "button" } });
