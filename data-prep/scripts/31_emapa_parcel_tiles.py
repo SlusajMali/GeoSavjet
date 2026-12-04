@@ -188,7 +188,14 @@ def main():
             if deadline and time.time() > deadline:
                 sys.exit("Time limit reached, stopped cleanly. Rerun the same command to resume.")
             time.sleep(DELAY_S)
-            r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
+            for wait in (5, 30, 120, 300, None):  # network blips (DNS, SSL EOF) retry; a long outage stops cleanly
+                try:
+                    r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
+                    break
+                except requests.exceptions.RequestException as e:
+                    if wait is None:
+                        sys.exit(f"Network down ({type(e).__name__}), stopped. Rerun the same command to resume.")
+                    time.sleep(wait)
             stop = f"Pass emapa's human check again, refresh {SESSION.name}, rerun (resumes)."
             if r.status_code in (403, 428, 429):
                 sys.exit(f"HTTP {r.status_code}: stopped. {stop}")
