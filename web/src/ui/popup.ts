@@ -1,6 +1,7 @@
 import type { CropConfig } from "../analysis/advice";
 import type { Zone } from "../data/suitability";
-import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
+import type { MultiPolygon } from "geojson";
+import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, noScoreText, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
 import { weekAdvice, zoneAdvice } from "../explain/advice";
 import { limitLine, spotLines } from "../explain/resultadvice";
 import type { Outlook } from "../map/api";
@@ -15,6 +16,7 @@ import { advicePanel, saveBlock } from "./advice-panel";
 import { latestOnly, STALE } from "./latest";
 import { chillText, citation, cropIdByLabel, VARIETY_NOTE, varietyNotes, type VarietyTable } from "../explain/varieties";
 import { GRAPE_GROUPS, grapeText } from "../explain/grapes";
+import { parcelFold } from "./parcel-fold";
 import { fetchData } from "../data/fetchData";
 
 export interface ZoneCardInput {
@@ -36,6 +38,10 @@ export interface ZoneCardInput {
   onSave?: () => boolean;
   /** "Imam svoju parcelu": the card is the advice panel for the clicked spot (needs spot and onSave) */
   panel?: boolean;
+  /** municipality slug: names the parcele file for the "Parcele u ovoj zoni" fold */
+  slug?: string;
+  /** the zone's real outline (zonePolygon), what the parcel fold intersects with */
+  zoneShape?: MultiPolygon;
 }
 
 export type PopupSection = "verdict" | "limit" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
@@ -170,9 +176,10 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
 
 /** The side card for a clicked zone: verdict and advice first, the maths and sources behind folds. */
 export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
+  const parcels = i.slug && i.zoneShape ? { slug: i.slug, zone: i.zoneShape } : undefined;
   const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
   if (i.panel && i.spot && i.onSave) {
-    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave });
+    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop), limit: limitLine(i.zone, i.crop), spot: i.spot, onSave: i.onSave, parcels })
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel} ovdje: ${scoreBand(i.pointScore ?? i.meanScore)}.` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
   }
   const limitText = limitLine(i.zone, i.crop);
@@ -182,7 +189,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     limit: limitText ? h("section", { class: "pp-sec" }, label("blue", "Šta ograničava ocjenu"), h("p", { text: limitText })) : null,
     risk: risk.length ? h("section", { class: "pp-sec" }, label("green", "Za ovu kulturu ovdje"), ...risk.map((t) => h("p", { text: t }))) : null,
     week: i.spot ? weekBlock(i.spot, i.cropId) : null,
-    save: i.onSave ? saveBlock(i.onSave) : null,
+    save: i.onSave ? h("div", {}, saveBlock(i.onSave), ...(parcels ? [parcelFold(parcels.slug, parcels.zone)] : [])) : null,
     why: zoneWhy(i),
     varieties: i.zone ? varietyBlock(i.cropLabel, i.zone) : null,
     kako: kakoZnamo("agri-popup"),
@@ -192,6 +199,10 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
 
 /** The side card for a point outside every zone (below the threshold, too small, sea, lake or outside the municipality). */
 export function pointCard(i: { place: string; cropLabel: string; score: number | null; frostCap?: { pct: number; max_score: number; key: string };
+  /** the point lies on public green (public.bin.gz), so it has no score */
+  publicGreen?: boolean;
+  /** the point lies on a building or built-up land (built.bin.gz), so it has no score */
+  built?: boolean;
   /** "Imam svoju parcelu": the same advice panel for this point (only with a score) */
   panel?: { cropId: string; crop: CropConfig; spot: { lon: number; lat: number }; onSave: () => boolean } }, onClose: () => void): HTMLElement {
   const none = i.score === null;
@@ -202,10 +213,11 @@ export function pointCard(i: { place: string; cropLabel: string; score: number |
         h("p", { class: "fine", text: "Ocjena je ispod praga od 60 ili je područje premalo, pa ova tačka nije izdvojena kao pogodno područje. Provjerite na terenu." }), h("p", { class: "fine", text: LAND_COVER_NOTE })));
   }
   const good = !none && i.score! >= 60;
+  const noScore = noScoreText(i.publicGreen === true, i.built === true);
   const parts = {
     verdict: h("div", {},
-      h("h3", { text: none ? "Za ovu tačku nema procjene" : `${i.cropLabel}: ${scoreBand(i.score!)}` }),
-      h("p", { text: none ? "Tačka je more, jezero, močvara, izgrađeno zemljište, nepristupačan kanjon ili je van opštine."
+      h("h3", { text: none ? noScore.title : `${i.cropLabel}: ${scoreBand(i.score!)}` }),
+      none && noScore.text === null ? "" : h("p", { text: none ? noScore.text!
         : good ? "Tačka je pogodna, ali je premala ili izolovana da bi bila izdvojena kao područje." : "Ocjena je ispod praga od 60, pa ova tačka nije izdvojena kao pogodno područje." })),
     why: none ? null : fold("Zašto ova ocjena",
       ...(i.frostCap ? [h("p", { class: "fine", text: frostCapText(i.frostCap.pct, i.frostCap.max_score, i.frostCap.key) })] : []),

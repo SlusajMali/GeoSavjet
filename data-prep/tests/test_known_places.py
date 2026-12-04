@@ -79,7 +79,8 @@ def test_berane_has_zones_and_a_second_tier(crop_id):  # P0 2026-11-05: mountain
 
 
 def test_niksic_polje_still_good_for_plum():
-    assert score_at("sljiva", 18.95, 42.77) is not None
+    # 18.95, 42.77 (used until 2026-12-02) is a park in the town, cut as public green since then
+    assert score_at("sljiva", 18.92, 42.79) is not None
 
 
 def test_bijelo_polje_has_plum_zones():

@@ -13,6 +13,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@turf/area": "^7.5.1",
+    "@turf/bbox": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "@turf/intersect": "^7.5.1",
+    "@turf/point-on-feature": "^7.5.1",
     "h3-js": "4.5.0",
     "lenis": "^1.3.19",
     "maplibre-gl": "6.16.0",

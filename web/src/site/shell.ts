@@ -2,27 +2,57 @@
 import "./site.css";
 import Lenis from "lenis";
 import { initStarfield } from "./starfield";
-import { mountFooter } from "./footer";
+import { mountFooter, methodHref } from "./footer";
+import { mountFunkcije } from "./funkcije";
 import { setupGeo } from "./geo-hook";
+import { browserStorage } from "../agent/history";
+import { parcelStore } from "../data/parcels";
+import { readInbox } from "../pwa/inbox";
 
-export type SectionId = "poljoprivreda" | "poslovna" | "solarni" | "voda" | "ekoloska";
+export type SectionId = "poljoprivreda" | "obavjestenja" | "poslovna" | "solarni" | "voda" | "ekoloska";
 
 /** the "Moja parcela" tab target; poljoprivreda page handles this hash */
 export const MY_PARCEL_HASH = "#moja-parcela";
 const MY_PARCEL_HREF = `/poljoprivreda.html${MY_PARCEL_HASH}`;
 
+/** Main row, in this order (mockup v2, owner-approved 2026-12-02); Moja parcela is inserted right after Pametna poljoprivreda. */
 const SECTIONS: { id: SectionId; label: string; href: string }[] = [
   { id: "poljoprivreda", label: "Pametna poljoprivreda", href: "/" },
-  { id: "poslovna", label: "Poslovna lokacija", href: "/poslovna.html" },
+  { id: "obavjestenja", label: "Obavještenja", href: "/obavjestenja.html" },
   { id: "solarni", label: "Solarni potencijal", href: "/solarni.html" },
-  { id: "voda", label: "Monitoring kvaliteta vode", href: "/voda.html" },
   { id: "ekoloska", label: "Ekološka svijest", href: "/ekoloska.html" },
 ];
-
-/** Segments still shown as a demo: they get a small "demo" marker in the nav and next to the page title. */
-export const DEMO_SECTIONS: readonly SectionId[] = ["poslovna", "voda"];
+/** Segments still shown as a demo: they live in the "Demo" drop-down, each with a small "demo" tag, and the tag sits next to the page title. */
+const DEMO_LINKS: { id: SectionId; label: string; href: string }[] = [
+  { id: "poslovna", label: "Poslovna lokacija", href: "/poslovna.html" },
+  { id: "voda", label: "Monitoring kvaliteta vode", href: "/voda.html" },
+];
+export const DEMO_SECTIONS: readonly SectionId[] = DEMO_LINKS.map((d) => d.id);
+/** Page names for the Funkcije menu, and each page's own accent colour from its CSS (the box around the part on screen). */
+const PAGE_NAME: Record<SectionId, string> = Object.fromEntries([...SECTIONS, ...DEMO_LINKS].map((s) => [s.id, s.label])) as Record<SectionId, string>;
+const ACCENT: Record<SectionId, string> = {
+  poljoprivreda: "var(--green)", // the green of the Moja parcela tab and of the agri choices
+  obavjestenja: "var(--melon)", // .ob-h headings (obavjestenja.css)
+  solarni: "#E8A6A2", // --rose of .rc, the --line of .sol (roofcalc.css, solarni.css)
+  ekoloska: "var(--green)",
+  poslovna: "var(--melon)", // "orange only for the key action and the selected state" (poslovna.css)
+  voda: "#0099FF", // --w-light of .voda-page (voda.css)
+};
 const DEMO_NOTE = "Demo: prikaz s trenutnim podacima, nije osnova za stvarnu odluku";
 const demoTag = () => `<sup class="demo" title="${DEMO_NOTE}" aria-label="${DEMO_NOTE}">demo</sup>`;
+const DEMO_MENU_TAG = `<span class="demo" aria-label="demo">demo</span>`;
+
+/** Alerts still ahead for the parcels saved in this browser (the inbox of src/pwa/inbox.ts); 0 when there is no storage. */
+export function inboxCount(): number {
+  const storage = browserStorage();
+  if (!storage) return 0;
+  try {
+    return readInbox(storage, parcelStore(storage).list()).reduce((n, i) => n + i.alerts.length, 0);
+  } catch {
+    return 0;
+  }
+}
+export const alertWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "upozorenje" : "upozorenja");
 
 export interface ShellOptions {
   /** omit on pages that belong to no section (legal pages, 404) */
@@ -65,20 +95,26 @@ export function initShell(opts: ShellOptions): Shell {
   const header = document.createElement("header");
   header.className = "top" + (opts.locked ? " locked" : "");
   header.id = "top";
+  const n = inboxCount();
+  const cur = (id: SectionId) => (id === opts.active ? ' aria-current="page"' : "");
+  const link = (s: { id: SectionId; label: string; href: string }, cls: string[] = []) => {
+    const c = [...cls, s.id === opts.active ? "on" : ""].filter(Boolean).join(" ");
+    const extra = s.id === "obavjestenja" && n > 0 ? `<b class="cnt" aria-hidden="true">${n > 99 ? "99+" : n}</b><span class="sr">, ${n} ${alertWord(n)}</span>` : "";
+    return `<a href="${s.href}"${c ? ` class="${c}"` : ""}${cur(s.id)}>${s.label}${extra}</a>`;
+  };
+  const demoOn = !!opts.active && DEMO_SECTIONS.includes(opts.active);
   header.innerHTML = `<div class="bg"></div>
     <div class="r1"><a class="mark" href="/">GeoSavjet</a><nav class="lk" aria-label="Brzi linkovi"><a href="/#kako">Kako radi</a><a href="/#opcije">Funkcionalnosti</a></nav></div>
-    <nav class="opts" aria-label="Glavna navigacija"><i class="pill" aria-hidden="true"></i>${SECTIONS.map(
-      (s) => {
-        const demo = DEMO_SECTIONS.includes(s.id);
-        const cls = [s.id === opts.active ? "on" : "", demo ? "has-demo" : ""].filter(Boolean).join(" ");
-        const link = `<a href="${s.href}"${cls ? ` class="${cls}"` : ""}${s.id === opts.active ? ' aria-current="page"' : ""}>${s.label}${demo ? demoTag() : ""}</a>`;
-        // "Moja parcela" is its own tab right after Pametna poljoprivreda; main.ts on /poljoprivreda.html opens it in place (saved parcel or the crop choice)
-        return s.id === "poljoprivreda" ? link + `<a class="mp-tab" href="${MY_PARCEL_HREF}">Moja parcela</a>` : link;
-      },
-    ).join("")}</nav>`;
+    <nav class="row" aria-label="Glavna navigacija"><div class="opts"><i class="pill" aria-hidden="true"></i>${SECTIONS.map(
+      // "Moja parcela" is its own tab right after Pametna poljoprivreda; main.ts on /poljoprivreda.html opens it in place (saved parcel or the crop choice)
+      (s) => (s.id === "poljoprivreda" ? link(s) + `<a class="mp-tab" href="${MY_PARCEL_HREF}">Moja parcela</a>` : link(s, s.id === "obavjestenja" ? ["ob"] : [])),
+    ).join("")}</div>
+      <button type="button" class="dm-btn${demoOn ? " on" : ""}" id="dm-btn" aria-expanded="false" aria-controls="dm">Demo<svg viewBox="0 0 11 7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1"/></svg></button>
+      <ul class="dm" id="dm" aria-label="Demo djelovi">${DEMO_LINKS.map((d) => `<li>${link(d).replace("</a>", `${DEMO_MENU_TAG}</a>`)}</li>`).join("")}<li class="dm-n">Prikaz s trenutnim podacima, nije osnova za stvarnu odluku.</li></ul></nav>`;
   document.body.prepend(header);
-  if (opts.active && DEMO_SECTIONS.includes(opts.active)) document.querySelector("main h1, h1")?.insertAdjacentHTML("beforeend", demoTag());
+  if (demoOn) document.querySelector("main h1, h1")?.insertAdjacentHTML("beforeend", demoTag());
   initPill(header.querySelector<HTMLElement>(".opts")!);
+  initDemoMenu(header);
 
   if (opts.starfield !== false) {
     const c = document.createElement("canvas");
@@ -88,9 +124,18 @@ export function initShell(opts: ShellOptions): Shell {
     initStarfield(c);
   }
 
+  // Phones and tablets: the band (main navigation + Funkcije) stays pinned at the top, so there is always a way out (owner, 2026-12-04).
+  const pin = matchMedia("(hover: none), (pointer: coarse), (width <= 900px)");
+  const setPin = () => header.classList.toggle("band-pin", pin.matches);
+  setPin();
+  pin.addEventListener("change", setPin);
+
+  // Lenis eases the mouse wheel only. Touch-first devices scroll natively: Lenis listens to touchmove with passive:false and cancels
+  // every swipe while it is stopped (GEO chat, the cloud curtain), which froze pages on a phone while taps still worked (2026-12-04).
+  // On touch laptops it ignores touch events, so a swipe is never cancelled there either.
   let lenis: Lenis | null = null;
-  if (!reduced()) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  if (!reduced() && !matchMedia("(hover: none), (pointer: coarse)").matches) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, virtualScroll: (d) => !d.event.type.startsWith("touch") });
     const raf = (t: number) => {
       lenis!.raf(t);
       requestAnimationFrame(raf);
@@ -126,6 +171,28 @@ export function initShell(opts: ShellOptions): Shell {
     }),
   );
 
+  // the Funkcije side menu: parts of this page, the quick links and the other tools (task 20)
+  mountFunkcije(header, {
+    // on /poljoprivreda.html the Moja parcela section opens in place: the menu then names it
+    page: () => (document.getElementById("parcela")?.hidden === false ? "Moja parcela" : opts.active ? PAGE_NAME[opts.active] : document.querySelector("h1")?.textContent?.trim() || "GeoSavjet"),
+    accent: opts.active ? ACCENT[opts.active] : "var(--blue)",
+    storage: browserStorage(),
+    scrollToY: (y) => {
+      if (lenis) lenis.scrollTo(y, { duration: 1.6, easing: (x: number) => 1 - Math.pow(1 - x, 4) });
+      else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
+    },
+    quick: [
+      { label: "Pomoć", href: "/faq.html", current: location.pathname === "/faq.html" },
+      { label: "Sve funkcije", href: "/#opcije" },
+      { label: "Kako znamo", href: methodHref(opts.active) },
+      { label: "Obavještenja", href: "/obavjestenja.html", count: n, current: opts.active === "obavjestenja" },
+    ],
+    tools: [...SECTIONS, ...DEMO_LINKS].filter((s) => s.id !== "obavjestenja").flatMap((s) => {
+      const t = { label: s.label, href: s.href, current: s.id === opts.active };
+      return s.id === "poljoprivreda" ? [t, { label: "Moja parcela", href: MY_PARCEL_HREF }] : [t];
+    }),
+  });
+
   if (opts.footer !== false) {
     mountFooter({
       active: opts.active,
@@ -156,9 +223,60 @@ export function initShell(opts: ShellOptions): Shell {
     upd();
   }
 
-  if (opts.geo !== false) setupGeo({ section: opts.active ?? "opste", launcher: opts.geo ? opts.geo.launcher ?? true : true, lenis });
+  if (opts.geo !== false) setupGeo({ section: opts.active === "obavjestenja" ? "poljoprivreda" : opts.active ?? "opste", launcher: opts.geo ? opts.geo.launcher ?? true : true, lenis });
 
   return { header, lenis, setLocked: (on) => header.classList.toggle("locked", on), scrollTo, watch };
+}
+
+/**
+ * The "Demo" drop-down: a disclosure button and a plain list of links (no ARIA menu roles). Enter, space and click toggle it;
+ * arrow down opens it on the first link; arrows, Home and End move inside; Escape closes and returns to the button; a tap or
+ * focus anywhere else closes it. A keyboard open or close skips the motion.
+ */
+function initDemoMenu(header: HTMLElement) {
+  const btn = header.querySelector<HTMLButtonElement>("#dm-btn")!, menu = header.querySelector<HTMLElement>("#dm")!;
+  const items = Array.from(menu.querySelectorAll<HTMLAnchorElement>("a"));
+  const isOpen = () => btn.getAttribute("aria-expanded") === "true";
+  const place = () => {
+    // desktop: under the button; narrow screens pin it to the right edge in CSS
+    menu.style.left = matchMedia("(width <= 900px)").matches ? "" : `${btn.offsetLeft}px`;
+  };
+  const open = (on: boolean, kb = false) => {
+    menu.classList.toggle("kb", kb);
+    btn.setAttribute("aria-expanded", String(on));
+    if (on) place();
+    menu.classList.toggle("open", on);
+  };
+  btn.addEventListener("click", (e) => open(!isOpen(), e.detail === 0));
+  btn.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown") return;
+    e.preventDefault();
+    open(true, true);
+    items[0]?.focus();
+  });
+  menu.addEventListener("keydown", (e) => {
+    const i = items.indexOf(document.activeElement as HTMLAnchorElement);
+    const to = ({ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 } as Record<string, number>)[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    if (to < 0) btn.focus();
+    else items[Math.min(to, items.length - 1)].focus();
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !isOpen()) return;
+    const inside = header.contains(document.activeElement);
+    open(false, true);
+    if (inside) btn.focus();
+  });
+  addEventListener("pointerdown", (e) => { if (isOpen() && !(e.target as Element).closest?.(".dm,.dm-btn")) open(false); });
+  header.querySelector(".row")!.addEventListener("focusout", (e) => {
+    const to = (e as FocusEvent).relatedTarget as Element | null;
+    if (isOpen() && to && !to.closest(".dm,.dm-btn")) open(false, true);
+  });
+  addEventListener("resize", () => { if (isOpen()) place(); });
+  // on the landing page the band fades out (not locked) or slides away (nav-hide): its menu closes with it
+  new MutationObserver(() => { if (isOpen() && (!header.classList.contains("locked") || header.classList.contains("nav-hide"))) open(false, true); })
+    .observe(header, { attributes: true, attributeFilter: ["class"] });
 }
 
 /**

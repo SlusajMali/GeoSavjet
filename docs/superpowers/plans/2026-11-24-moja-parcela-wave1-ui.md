@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite + plain TypeScript, MapLibre GL 6.16 (radar and parcel map), vitest (`environment: "node"`, no DOM), headless Chrome for screenshots. No new dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-11-20-moja-parcela-design.md` (read the end: owner decisions 2026-11-24 and the v2 approval). Look: `design/pencil/exports/moja-parcela-v2-desktop.png`, `design/pencil/exports/moja-parcela-v2-phone.png`; Pencil file `design/pencil/moja-parcela.pen`, frames "v2 Desktop 1440 · Moja parcela (3 koraka)" (`CSGA4`), "v2 Phone 390 · Moja parcela (3 koraka)" (`C6tf3`), motion notes at x=4700 (`oToSs`, `L5ciq`, `Pmmp0`, `YjmzO`, `BoZG7`, `c3Lqv1`, `oe7o4`). Read the .pen ONLY through the Pencil MCP (`mcp__pencil__execute` with `Get`), never Read/Grep. Copy: `design/pencil/moja-parcela-copy.md` (v1 deck; where the v2 export differs, the v2 export wins). Module spec for radar: `docs/superpowers/specs/2026-11-20-parcel-forecast-radar-design.md`.
+**Spec:** `docs/superpowers/specs/2026-11-20-moja-parcela-design.md` (read the end: owner decisions 2026-11-24 and the v2 approval). Look: `design/pencil/exports/moja-parcela-v2-desktop.png`, `design/pencil/exports/moja-parcela-v2-phone.png`; Pencil file `design/pencil/moja-parcela.pen`, frames "v2 Desktop 1440 · Moja parcela (3 koraka)" (`CSGA4`), "v2 Phone 390 · Moja parcela (3 koraka)" (`C6tf3`), motion notes at x=4700 (`oToSs`, `L5ciq`, `Pmmp0`, `YjmzO`, `BoZG7`, `c3Lqv1`, `oe7o4`). Read the .pen ONLY through the Pencil MCP (`mcp__pencil__execute` with `Get`), never Read/Grep. Copy: `docs/research/moja-parcela-copy.md` (v1 deck; where the v2 export differs, the v2 export wins). Module spec for radar: `docs/superpowers/specs/2026-11-20-parcel-forecast-radar-design.md`.
 
 ## Global Constraints
 
@@ -169,7 +169,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 ### Task 2: Parcel day model and every Danas / week string
 
-**Skills:** ponytail, test-driven-development. Copy is checked against `design/pencil/moja-parcela-copy.md` and the v2 export.
+**Skills:** ponytail, test-driven-development. Copy is checked against `docs/research/moja-parcela-copy.md` and the v2 export.
 
 **Files:**
 - Create: `web/src/analysis/parcelday.ts`, `web/src/analysis/parcelday.test.ts`

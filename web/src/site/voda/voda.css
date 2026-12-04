@@ -88,14 +88,14 @@ textarea{resize:vertical;min-height:84px;font-weight:400;line-height:1.5}
 .qrow{display:flex;gap:6px}
 .qrow input{flex:1;min-width:0;text-overflow:ellipsis}
 .lh{margin:14px 6px 4px;font:500 11.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--w-light)}
-.row{display:grid;grid-template-columns:16px 1fr;gap:2px 11px;align-items:start;width:100%;padding:9px 8px;border-bottom:1px solid rgba(238,238,238,.1);color:var(--w-off);content-visibility:auto;contain-intrinsic-size:auto 54px;transition:background-color .15s var(--ease-out)}
-.row .lg-box{margin-top:3px}
-.row b{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
-.row i{grid-column:2;font-style:normal;font-size:12.5px;line-height:1.4;color:var(--v-soft,#C9D8E2)}
-.row[aria-current=true]{background:rgba(255,42,29,.12)}
-.row:active{background:rgba(0,153,255,.14)}
-@media (hover:hover) and (pointer:fine){.row:hover{background:rgba(0,153,255,.1)}}
-.row.osm .lg-box{border-style:dotted}
+button.row{display:grid;grid-template-columns:16px 1fr;gap:2px 11px;align-items:start;width:100%;padding:9px 8px;border-bottom:1px solid rgba(238,238,238,.1);color:var(--w-off);content-visibility:auto;contain-intrinsic-size:auto 54px;transition:background-color .15s var(--ease-out)}
+button.row .lg-box{margin-top:3px}
+button.row b{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+button.row i{grid-column:2;font-style:normal;font-size:12.5px;line-height:1.4;color:var(--v-soft,#C9D8E2)}
+button.row[aria-current=true]{background:rgba(255,42,29,.12)}
+button.row:active{background:rgba(0,153,255,.14)}
+@media (hover:hover) and (pointer:fine){button.row:hover{background:rgba(0,153,255,.1)}}
+button.row.osm .lg-box{border-style:dotted}
 .place{margin:6px 6px 0;padding:9px 10px;border:1px solid var(--pline);font-size:13px;line-height:1.45}
 .note{margin:10px 8px;font-size:13px;line-height:1.5;color:var(--v-soft,#C9D8E2)}
 
@@ -383,7 +383,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
   .ann-t td i{display:inline;margin-left:6px}
   .ann-t td>span{min-width:0}
 }
-.limits .plainlist li,.limits .lead,.annual .lead,.ev-src,.row b,.beach b,.bt,.bm,.stat{overflow-wrap:anywhere}
+.limits .plainlist li,.limits .lead,.annual .lead,.ev-src,button.row b,.beach b,.bt,.bm,.stat{overflow-wrap:anywhere}
 .limits .chip.sm,.annual .chip.sm,.ann-lab .chip{white-space:normal}
 /* short desktop windows: the fixed "Pitaj GEO" launcher (bottom left) would sit over the legend and the imagery credit, so both start right of it */
 @media (width > 1000px){.attr{left:150px}}
@@ -403,3 +403,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;background:var(--melo
 .seg-b,.mini,select,input[type=search],textarea,input[type=month],.mctl>button,.lay summary,.btn{border-radius:6px}
 .btn{clip-path:none}
 .mctl>button,.lay summary{background:color-mix(in srgb,var(--w-black) var(--g-mix,62%),transparent);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge)}
+
+/* no WebGL2: one plain line where the map would be */
+.no-gl{display:flex;align-items:center;justify-content:center;padding:32px 24px;font-size:18px;line-height:1.5;color:var(--ink,#E8EEF3);text-align:center}
+.no-gl p{max-width:24em}

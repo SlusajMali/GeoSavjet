@@ -1,7 +1,7 @@
 // "Moja parcela": the part of the parcel card a farmer comes back for. Frost and heat alerts for the next 7 days
 // (Open-Meteo forecast) and the vegetation history of the marked point (Sentinel-2 NDVI). The parcel can be remembered in
 // this browser only (localStorage); nothing goes to our server.
-import { parcelAlerts } from "../analysis/frost";
+import { FROST_C, frostLimitC, parcelAlerts } from "../analysis/frost";
 import { browserStorage } from "../agent/history";
 import { parcelStore, type SavedParcel } from "../data/parcels";
 import { fetchNdviHistory, splitYears, type NdviPoint } from "../analysis/ndvi";
@@ -96,7 +96,7 @@ export function parcelBlock(i: ParcelInput): HTMLElement {
     alertHead.textContent = `${frost && heat ? "Mraz i vrućina" : frost ? "Mraz" : heat ? "Vrućina" : "Bez mraza i vrućine"}, narednih 7 dana`;
     alertBody.replaceChildren(...(alerts.length
       ? alerts.map((a) => h("p", { class: a.sensitive ? "pc-alert" : "", text: alertLine(a, i.cropId) }))
-      : [h("p", { text: calmLine() })]), h("p", { class: "fine", text: ALERT_NOTE }));
+      : [h("p", { text: calmLine(Math.min(FROST_C, ...o.days.map((d) => frostLimitC(i.cropId, d.date)))) })]), h("p", { class: "fine", text: ALERT_NOTE }));
   });
 
   // vegetation history

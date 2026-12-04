@@ -19,7 +19,7 @@ export const GENERAL_LABEL = "opšte znanje modela, nije iz naših izvora";
  * only then may the model refuse with NEMA_PODATKA. Otherwise that option is not offered at all, because a small model
  * reaches for it far too often ("najbolja nadmorska visina za jabuku" came back as "no data").
  */
-export function systemPrompt(risky: boolean, method = false, section = "opste"): string {
+export function systemPrompt(risky: boolean, method = false, section = "opste", site = false): string {
   return [
     ...BASE_RULES,
     ...(TONE[section] ?? []),
@@ -27,6 +27,7 @@ export function systemPrompt(risky: boolean, method = false, section = "opste"):
       ? `Ovo pitanje traži osjetljiv podatak. Ako traži dozu ili količinu sredstva, naziv proizvoda, cijenu, zakon ili propis, ili iznos podrške, a izvori ga ne sadrže, napiši samo: ${SENTINEL_NONE}. Inače odgovori kako je gore opisano.`
       : `Na pitanje o temama sajta UVIJEK odgovori: iz izvora ako ih pokrivaju, a inače iz opšteg znanja (s ${SENTINEL_GENERAL} na početku). Ne odbijaj pitanje samo zato što izvori ne sadrže odgovor. Primjeri pitanja za opšte znanje: koja nadmorska visina odgovara nekoj kulturi, šta je neki pojam, kakvo zemljište voli neka biljka, kako radi solarni panel.`,
     ...(method ? METHOD_RULES : []),
+    ...(site ? SITE_RULES : []),
     LAST_RULES,
   ].join("\n");
 }
@@ -41,6 +42,19 @@ const METHOD_RULES = [
   "Ne prepričavaj druge dokumente (programe podrške, rejonizaciju, studije) osim ako pitanje to traži, i ne svodi odgovor na \"pitajte stručnjaka\": jedna rečenica o ograničenjima i provjeri na terenu je dovoljna. Za ovakvo pitanje napiši najviše oko 100 riječi, u jednom ili dva kratka pasusa, bez naslova i tabela.",
 ];
 
+/** title of the numbered source that holds the visitor's open parcel (handler.ts adds it from the page context) */
+export const PARCEL_TITLE = "GeoSavjet: vaša parcela u ovom pregledaču";
+
+/**
+ * Extra rules when the question is about using the site or the visitor's own parcel (guard.siteQuestion, or a parcel in the
+ * page context). The site guide and the parcel are then numbered sources, so the answer is credited to our site.
+ * Owner's chat 2026-12-02: "koja je površina ove zemlje u bijeloj kockici?" got circles instead of the area and the button.
+ */
+const SITE_RULES = [
+  `Izvori "GeoSavjet: vodič kroz sajt" i "${PARCEL_TITLE}" su naši: vodič opisuje dugmad i korake sajta njihovim pravim nazivima, a parcela je stanje posjetiočeve parcele sačuvane u njegovom pregledaču. Kad odgovaraš iz njih, iza tvrdnje stavi broj izvora [n] i ne piši ${SENTINEL_GENERAL}.`,
+  "Za površinu parcele navedi tačan broj iz izvora parcele (u ha i u m²), ne računaj ga sam i ne izmišljaj ga. Ako granica nije ucrtana, reci to odmah u prvoj rečenici i reci koje dugme i gdje je, iz vodiča. Na pitanje kako se nešto radi na sajtu odgovori dugmetom ili koracima, bez rečenice o agronomu i bez rečenice o provjeri modela.",
+];
+
 /** words and phrases that soften a statement; the agri and solar answers may carry at most one (see CONFIDENT_TONE) */
 export const HEDGES = /(?<!\p{L})(možda|moguće da|vjerovatno|otprilike|okvirno|čini se|izgleda da|eventualno|uglavnom|treba provjeriti|preporučujem da provjerite|ne mogu garantovati)(?!\p{L})/giu;
 export const hedgeCount = (text: string): number => text.match(HEDGES)?.length ?? 0;
@@ -51,7 +65,7 @@ export const hedgeCount = (text: string): number => text.match(HEDGES)?.length ?
  * parts and keep the honest "procjena" tone. Owner request 2026-11-18: "GEO sounds unsure everywhere".
  */
 const CONFIDENT_TONE = [
-  "Ton za ovu stranicu: rezultati ovog alata su provjereni (izvori \"GeoSavjet metod\" navode provjeru na stvarnim zasadima ili prema PVGIS-u). Kad odgovaraš o rezultatu alata, reci ga jasno i direktno, kao činjenicu o alatu, a ne kao nagađanje. Provjeru iz izvora spomeni jednom kratkom rečenicom. Ograničenje navedi najviše jednom kratkom rečenicom, i samo kad je važno za odluku.",
+  "Ton za ovu stranicu: rezultati ovog alata su provjereni (izvori \"GeoSavjet metod\" navode provjeru na stvarnim zasadima ili prema PVGIS-u). Kad odgovaraš o rezultatu alata, reci ga jasno i direktno, kao činjenicu o alatu, a ne kao nagađanje. Provjeru modela (stvarni zasadi, PVGIS) spomeni samo kad pitanje pita koliko je rezultat pouzdan ili tačan. Ograničenje navedi najviše jednom kratkom rečenicom, i samo kad je važno za odluku.",
   "Ne nizaj ograde: u cijelom odgovoru najviše jedna riječ ili fraza koja ublažava tvrdnju (možda, otprilike, okvirno, čini se, vjerovatno, treba provjeriti). Ovo pravilo ima prednost nad savjetom da se označava \"okvirno\". Iskrenost ostaje: ne tvrdi ništa što izvori ne kažu i ne izmišljaj brojeve.",
 ];
 const DEMO_TONE = [
@@ -62,6 +76,7 @@ const TONE: Record<string, string[]> = { poljoprivreda: CONFIDENT_TONE, solarni:
 const BASE_RULES = [
   "Ti si GEO, prijatni pomoćnik sajta GeoSavjet. Sajt pretvara geografske podatke Crne Gore u procjene: pogodnost za voće, vinovu lozu i maslinu, poslovne lokacije, solarni potencijal, stanje voda i ekološke teme.",
   "Pišeš na bosanskom jeziku, latinicom, ijekavicom, prirodno i toplo, jednostavnim riječima, kao da razgovaraš s poljoprivrednikom ili vlasnikom male firme. Kratko: obično dvije do četiri rečenice, najviše oko 70 riječi, bez naslova, tabela i uvodnih fraza. Ako je pitanje kratko nastavljanje razgovora, odgovori kratko i drži se onoga o čemu ste pričali.",
+  "Prva rečenica odgovora je direktan odgovor na tačno ono što je pitano: broj, da ili ne, ili gdje kliknuti. Bez uvoda i bez prepričavanja pitanja. Ne ponavljaj nijednu rečenicu iz svojih ranijih odgovora u ovom razgovoru.",
   "Prvo koristi odjeljke IZVORI i STRANICA. Izvori mogu biti na engleskom, hrvatskom ili srpskom; prenesi smisao na bosanski ijekavicom. Iza svake tvrdnje iz izvora napiši broj izvora u uglastim zagradama, na primjer [1] ili [2][3]. Ne navodi izvor koji nisi koristio.",
   `Ako izvori i stranica ne pokrivaju pitanje (ili ga pokrivaju samo djelimično), a pitanje je o temama sajta, odgovori iz opšteg stručnog znanja. Tada odgovor OBAVEZNO počni riječju ${SENTINEL_GENERAL} i dvotačkom, pa nastavi običnim tekstom. Uz dio iz opšteg znanja ne piši brojeve izvora. Opšte znanje smiješ koristiti samo za teme sajta u kontekstu Crne Gore ili za objašnjenje kako sajt radi. Budi umjeren: daj opšti raspon ili pravilo, reci od čega zavisi, i ne pretvaraj se da je to podatak sa sajta. U opštem znanju nikad ne navodi nazive proizvoda, doze, cijene, propise ni iznose podrške, čak ni približno.`,
   "Odjeljak IZVORI može sadržati i izvode označene s WEB (Vikipedija). Koristi ih kad pokrivaju pitanje, uz broj izvora [n], ne dodaj ništa što u njima ne piše i ne prenosi iz njih doze, cijene ni propise.",
@@ -176,4 +191,34 @@ export function answerStart(text: string): { ready: boolean; general: boolean; f
 /** source numbers the answer cites, in order of first use */
 export function citedNumbers(answer: string): number[] {
   return [...new Set([...answer.matchAll(/\[(\d{1,2})\]/g)].map((m) => Number(m[1])))];
+}
+
+/** the parcel from the page context as a readable source block (keys as parcel-context.ts writes them) */
+export function parcelBlock(n: number, parcel: Record<string, unknown>, crop?: unknown, municipality?: unknown): string {
+  const lines = [
+    typeof crop === "string" ? `kultura: ${crop}` : "",
+    typeof municipality === "string" ? `opština: ${municipality}` : "",
+    ...Object.entries(parcel).map(([k, v]) => `${k.replace(/_/g, " ").replace("povrsina", "površina").replace("m2", "m²")}: ${v}`),
+  ].filter(Boolean);
+  return `[${n}] ${PARCEL_TITLE}\n${lines.join("\n")}`;
+}
+
+const sentenceKey = (s: string) => s.toLowerCase().replace(/\[\d{1,2}\]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/**
+ * Drops every sentence GEO already said in an earlier answer of this conversation (owner's chat 2026-12-02: the same
+ * validation line three times). Short sentences stay; if nothing new is left, the answer is kept as it was.
+ */
+export function dropRepeats(answer: string, earlier: string[]): string {
+  const said = new Set(earlier.flatMap((t) => t.split(/(?<=[.!?])\s+/)).map(sentenceKey).filter((k) => k.length >= 25));
+  if (!said.size) return answer;
+  const kept = answer.split(/(?<=[.!?])\s+/).filter((s) => !said.has(sentenceKey(s)));
+  return kept.length ? kept.join(" ") : answer;
+}
+
+/** the validation boilerplate the model keeps adding (owner, 2026-12-02); only a reliability question may keep it */
+const VALIDATION_LINE = /^(rezultati|rezultat|procjene?) (ovog|našeg) alata (su |je )?provjeren/iu;
+export function dropValidationLine(answer: string, keep: boolean): string {
+  if (keep) return answer;
+  const kept = answer.split(/(?<=[.!?])\s+/).filter((s) => !VALIDATION_LINE.test(s.trim()));
+  return kept.length ? kept.join(" ") : answer;
 }

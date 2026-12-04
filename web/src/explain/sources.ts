@@ -5,8 +5,9 @@ import { ALERT_NOTE } from "./parcel";
 import { CANNOT_SEE } from "./templates";
 import { VARIETY_NOTE } from "./varieties";
 import { ADVISOR_NOTE, IRRIGATION_LIMITS } from "./warnings";
+import { HEAVY_RAIN_MM, STORM_GUST_KMH } from "../mail/danger";
 
-export type PanelId = "agri-popup" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "solarni" | "voda" | "poslovna";
+export type PanelId = "agri-popup" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "obavjestenja" | "solarni" | "voda" | "poslovna";
 export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[] }
 
 const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se jednom na sat", url: "https://open-meteo.com/" };
@@ -26,8 +27,9 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       { text: "ERA5-Land: klima i kasni mraz, prosjek 1991-2020", url: "https://cds.climate.copernicus.eu/" },
       { text: "SoilGrids: pH tla, modelirano", url: "https://soilgrids.org/" },
       OPEN_METEO,
+      { text: "Parcele: Uprava za nekretnine, do njih dolazimo preko eMape (emapa.me), uz dozvolu kompanije TELETEH DOO. Podaci su od 20.11.2026, pa kasnije promjene ne vidimo", url: "https://emapa.me/" },
     ],
-    confidence: `Ocjena je procjena iz satelitskih snimaka i modela terena, ne mjerenje na vašoj parceli. pH tla je modeliran. Težine su privremene, čeka potvrdu agronoma. ${VARIETY_NOTE}`,
+    confidence: `Ocjena je procjena iz satelitskih snimaka i modela terena, ne mjerenje na vašoj parceli. pH tla je modeliran. Težine su privremene, čeka potvrdu agronoma. ${VARIETY_NOTE} Površina parcele u spisku je preklop parcele sa zonom, ne cijela parcela. Vlasnike ne prikazujemo, oni se vide samo na eMapi. Isti broj parcele postoji u više katastarskih opština, zato link vodi tačno na mjesto na karti.`,
     cannotSee: CANNOT_SEE,
     credits: [
       OPEN_METEO_CREDIT,
@@ -56,6 +58,15 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     cannotSee: PARCEL_CANNOT_SEE,
     credits: [OPEN_METEO_CREDIT, { text: "Weather data by RainViewer.", url: "https://www.rainviewer.com/" }],
   },
+  obavjestenja: {
+    sources: [
+      { text: "Open-Meteo: prognoza za danas i naredna dva dana, za tačku svake sačuvane parcele, pitamo je kad otvorite ovu stranicu", url: "https://open-meteo.com/" },
+      { text: `Pravila za mraz i vrućinu ista su kao na stranici Danas; jaka kiša je od ${HEAVY_RAIN_MM} mm za dan, olujni vjetar od udara od ${STORM_GUST_KMH} km/h (privremene granice)` },
+    ],
+    confidence: `Upozorenja su iz modelske prognoze i važe za ćeliju modela od 1 do 11 km, ne za samu parcelu. Računa ih vaš pregledač po stalnim pravilima. ${ADVISOR_NOTE}`,
+    cannotSee: [ALERT_NOTE, "Grad i stanje na samoj parceli.", "Ništa dok je stranica zatvorena: obavještenja na telefon (push) zasad ne šaljemo, za to služi e-mail."],
+    credits: [OPEN_METEO_CREDIT],
+  },
   "mp-sezona": {
     sources: [
       { text: "Sentinel-2 L2A: zelenilo (NDVI) po kvadratima od 20 m, oblaci i sjene isključeni, očitano s Microsoft Planetary Computera", url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" },
@@ -71,6 +82,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       { text: "ESA WorldCover 2021: vrsta zemljišta, 10 m", url: "https://esa-worldcover.org/" },
       { text: "PVGIS: procjena proizvodnje", url: "https://re.jrc.ec.europa.eu/pvg_tools/" },
       { text: "OpenStreetMap: dalekovodi i trafostanice", url: "https://www.openstreetmap.org/" },
+      { text: "Obrisi zgrada: OpenStreetMap i Overture Maps (uz obrise koje je Microsoft iscrtao iz satelitskih snimaka), ODbL. Dio obrisa je iscrtan automatski, pa mala zgrada može biti netačno ucrtana ili izostati.", url: "https://overturemaps.org/" },
       { text: "Open-Meteo: trenutno vrijeme na izabranom mjestu", url: "https://open-meteo.com/" },
     ],
     confidence: "Procjena za šestougao, ne za parcelu. Odluku donosi čovjek, uz pregled na terenu.",

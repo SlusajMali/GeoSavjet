@@ -21,8 +21,73 @@
 <body>
 <main class="page sol">
 
-  <!-- ONE composition under the band: the exact left-right mirror of the Poslovna composition (layout.ts). Map top left, title top right, results bottom right, GEO bottom left. -->
-  <section class="comp" id="alat" aria-label="Alat za solarni potencijal">
+  <!-- Roof calculator (vol3, approved mockup design/previews/vol3/solar.html): search and map left, glass model and calculator right. -->
+  <div class="rc" id="rc">
+   <section class="rc-ttl" aria-label="Gdje je krov">
+     <h1>Gdje sunce <span>radi najviše?</span></h1>
+     <form class="rc-srch" id="srch" autocomplete="off">
+       <div class="rc-fd"><label for="op">Opština</label><input class="rc-in" id="op" role="combobox" aria-expanded="false" aria-controls="op-l" aria-autocomplete="list" placeholder="na primjer Podgorica"><ul class="rc-sg" id="op-l" role="listbox" aria-label="Opštine" data-lenis-prevent hidden></ul></div>
+       <div class="rc-fd"><label for="mj">Mjesto ili adresa</label><input class="rc-in" id="mj" role="combobox" aria-expanded="false" aria-controls="mj-l" aria-autocomplete="list" placeholder="naselje, ulica"><ul class="rc-sg" id="mj-l" role="listbox" aria-label="Mjesta" data-lenis-prevent hidden></ul></div>
+     </form>
+   </section>
+
+   <section class="rc-map" id="rc-map" aria-label="Karta naselja sa zgradama">
+     <div class="rc-mapgl" id="rc-mapgl"></div>
+     <button type="button" class="rc-nx" id="nx">Naredna kuća</button>
+     <div class="rc-tip" id="tip" hidden></div>
+     <p class="rc-note" id="rc-note" role="status" hidden></p>
+     <div class="rc-lg" id="rc-lg" role="img" hidden><b>kWh godišnje po krovu, procjena, zgrade u prikazu</b><div class="rc-lg-b" id="rc-ramp" aria-hidden="true"></div><div class="rc-lg-l" id="rc-ramp-l" aria-hidden="true"></div></div>
+     <button type="button" class="rc-side" id="side" aria-expanded="false" aria-controls="ground"><span>Elektrana na zemlji</span></button>
+     <div class="rc-ground" id="ground" hidden><h2>Elektrana na zemlji</h2><p>Dodatni prikaz za velike sisteme na zemljištu, radi isto kao do sada: opština, uslovi i tri predložena mjesta.</p><div class="rc-acts"><button type="button" class="btn" id="g-open">Otvori prikaz</button><button type="button" class="rc-txt" id="gx">Nazad na krov</button></div></div>
+   </section>
+
+   <section class="rc-work" aria-label="Kalkulator za krov">
+     <div class="rc-stage">
+       <div class="rc-gl" id="gl" role="img" aria-label="Stakleni model zgrade sa panelima, okreće se prevlačenjem"></div>
+       <div class="rc-seg" role="group" aria-label="Vrsta zgrade"><button type="button" data-k="house" aria-pressed="true">Kuća</button><button type="button" data-k="flat" aria-pressed="false">Zgrada</button></div>
+       <p class="rc-live" aria-hidden="true"><b id="l-n"></b><span id="l-s"></span></p>
+     </div>
+     <div class="rc-low">
+       <div class="rc-ctl">
+         <div class="rc-three">
+           <div class="rc-fd"><label for="m2">Površina, m²</label><input class="rc-in" id="m2" type="number" min="2" max="260" step="2" inputmode="numeric"></div>
+           <div class="rc-fd"><label for="kw">Snaga, kWp</label><input class="rc-in" id="kw" type="text" inputmode="decimal"></div>
+           <div class="rc-fd"><label for="pn">Paneli</label><input class="rc-in" id="pn" type="number" min="1" max="130" step="1" inputmode="numeric"></div>
+         </div>
+         <label class="rc-sl"><span class="hd"><span>Površina panela</span><output id="o-m2"></output></span><input type="range" id="r-m2" min="2" step="2"></label>
+         <div class="rc-two">
+           <label class="rc-sl"><span class="hd"><span id="t-l">Nagib krova</span><output id="o-t"></output></span><input type="range" id="r-t" min="0" max="45" step="1"></label>
+           <div class="rc-fd"><label for="sd">Okrenut prema</label><select class="rc-in" id="sd"><option value="0">Jug</option><option value="-45">Jugoistok</option><option value="45">Jugozapad</option><option value="-90">Istok</option><option value="90">Zapad</option><option value="-135">Sjeveroistok</option><option value="135">Sjeverozapad</option><option value="180">Sjever</option></select></div>
+         </div>
+         <div class="rc-tar rc-tar1"><label class="lb" for="cp">Priključna snaga, kW</label><input class="rc-in" id="cp" type="text" inputmode="decimal" placeholder="sa računa"></div>
+         <p class="rc-hint" id="roofhint"></p>
+       </div>
+       <div class="rc-res" id="rc-res" aria-live="polite">
+         <p class="rc-kwh"><b id="k"></b>kWh godišnje</p>
+         <p class="rc-st"><span class="pr" id="rc-src"></span><span class="rc-over" id="over" hidden></span></p>
+         <div class="rc-mb" id="mb" aria-hidden="true"></div><div class="rc-ml" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+         <p class="rc-best" id="best"></p>
+         <div class="rc-tar"><label class="lb" for="tf">Vaša cijena struje, € po kWh</label><input class="rc-in" id="tf" type="text" inputmode="decimal" placeholder="0,10"><small class="rc-rec">preporučena: prosječna cijena za domaćinstva u Crnoj Gori, sve uključeno, mart 2026</small><p class="rc-eur" id="eur"></p></div>
+         <button type="button" class="rc-kz" id="kz" aria-haspopup="dialog" aria-expanded="false">Kako znamo</button>
+       </div>
+     </div>
+     <div class="rc-lim" id="lim" role="alertdialog" aria-labelledby="lim-h" aria-describedby="lim-p" hidden><h2 id="lim-h"></h2><p id="lim-p"></p><p class="law" id="lim-law"></p><div class="rc-acts"><button type="button" class="btn" id="lim-ok"></button><button type="button" class="btn ghost" id="lim-go">Ipak izračunaj</button></div></div>
+     <div class="rc-kzb" id="kz-b" role="dialog" aria-labelledby="kz-h" tabindex="-1" data-lenis-prevent hidden>
+       <h2 id="kz-h">Kako znamo</h2>
+       <p>Sunce: PVGIS, satelitski model EU JRC-a, za tačku koju izaberete, vaš nagib i smjer, gubici 14 %. Kad PVGIS ne odgovori, uzimamo najbliže mjesto iz naših podataka.</p>
+       <p>Zgrade: OpenStreetMap, osnove a ne krovovi. Visina je iz oznake, inače broj spratova puta 3 m, inače 6 m. Boja je godišnja proizvodnja cijelog krova: paneli na oko 40 % osnove, okrenuti na jug pod 30°, po našem modelu prinosa od 100 m.</p>
+       <p>Panel računamo kao 2 m² i 0,43 kWp, to je pretpostavka.</p>
+       <p id="kz-price"></p>
+       <p>Granice: Zakon o obnovljivim izvorima energije, član 62 i član 66, tekst sa <a href="https://regagen.co.me" target="_blank" rel="noopener">regagen.co.me</a>.</p>
+       <p>Ovo ne vidimo: sjenu susjednih zgrada i drveća, nagib, oblik i nosivost vašeg krova, ni koliko struje trošite.</p>
+       <button type="button" class="rc-txt" id="kz-x">Zatvori</button>
+     </div>
+   </section>
+  </div>
+
+  <!-- ONE composition under the band: the exact left-right mirror of the Poslovna composition (layout.ts). Map top left, title top right, results bottom right, GEO bottom left.
+       Since vol3 this is the "Elektrana na zemlji" view, opened from the side option of the roof calculator. -->
+  <section class="comp" id="alat" aria-label="Alat za solarni potencijal" hidden>
 
     <div class="pl pl-map" data-shape="map">
       <div class="pl-in">

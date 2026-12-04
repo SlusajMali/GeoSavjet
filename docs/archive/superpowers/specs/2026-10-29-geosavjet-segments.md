@@ -10,7 +10,7 @@ support honestly.
 
 ## Segments
 1. **Pametna poljoprivreda (raster, first).** Crop suitability, crop-first and ground-first.
-   Design: `2026-10-29-crop-suitability-design.md`. Plan: `docs/superpowers/plans/2026-10-29-crop-suitability.md`.
+   Design: `docs/superpowers/specs/2026-10-29-crop-suitability-design.md`. Plan: `docs/archive/superpowers/plans/2026-10-29-crop-suitability.md`.
 2. **Solarni potencijal (second).** Which ground gets the most sun, from slope and sun direction
    we already have. Separate part of the web app, not inside the farmer flow. Decided by the user
    (2026-10-29): a map of the whole country with a "dobra / srednja / slaba izloženost" rating per

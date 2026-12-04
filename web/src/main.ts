@@ -11,6 +11,7 @@ import { renderCrops, selectCropTile } from "./ui/crops";
 import { createCurtain } from "./ui/curtain";
 import { $, h, wait } from "./ui/dom";
 import { openGeo, setGeoContext } from "./site/geo-hook";
+import { parcelContext } from "./agent/parcel-context";
 import { initMunicipalityPicker } from "./ui/municipality";
 import { REGION_NAME, REGION_PHOTO, cropPhoto, regionOf, type Region } from "./ui/regions";
 import { createResultView, type Mode } from "./ui/result";
@@ -110,8 +111,9 @@ async function boot() {
     go: (id) => go(id, step === "mojaparcela"),
   });
 
-  // GEO (corner launcher on every page) sees the result the visitor is looking at, once there is one
-  setGeoContext(() => (section("rezultat").hidden ? undefined : result.getContext()));
+  // GEO (corner launcher on every page) sees the open Moja parcela (outline, area, zones), or the result the visitor is looking at
+  setGeoContext(() => (!section("parcela").hidden ? parcelContext(mpStore.active(), { crop: cropLabel, muni: (slug) => picker.name(slug) })
+    : section("rezultat").hidden ? undefined : result.getContext()));
 
   function pickCrop(id: string, immediate = false) {
     choice.cropId = id;

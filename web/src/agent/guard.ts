@@ -149,6 +149,14 @@ const METHOD = new RegExp("\\b(" + [
 
 export const methodQuestion = (question: string): boolean => METHOD.test(normalise(question));
 
+/** questions about using the site or about the visitor's own parcel: GEO then gets the site guide as a source (server/site-guide.ts) */
+const SITE = new RegExp("\\b(" + [
+  "dugm\\w*", "klik\\w*", "pritisn\\w*", "nacrt\\w*", "ucrt\\w*", "oznac\\w*", "granic\\w*", "obris\\w*", "povrsin\\w*", "kockic\\w*",
+  "kvadrat\\w*", "zon[aeiu]\\w*", "sacuva\\w*", "dnevnik\\w*", "obavjestenj\\w*", "grafik\\w*", "hektar\\w*", "ha", "m2",
+  "(moj|moja|moju|mojoj|moje|vasa|vasu|vasoj|ove|ova|ovu) parcel\\w*", "gdje (je|se|mogu|da|ima)", "kako (da|mogu|cu|se) \\w+",
+].join("|") + ")\\b");
+export const siteQuestion = (question: string): boolean => SITE.test(normalise(question));
+
 const TOOL_WORDS: [tool: string, re: RegExp][] = [
   ["solarni", /\b(solar\w*|fotonapon\w*|panel\w*|elektran\w*|pvgis|kwh|kwp|zracenj\w*)/],
   ["poslovna", /\b(kafic\w*|restoran\w*|apotek\w*|market\w*|lokal\w*|biznis\w*|posl\w*|dostav\w*|post[aeiu]\b|postom|postansk\w*|skol\w*|konkurenc\w*|potraznj\w*|h3|sestoug\w*)/],

@@ -70,3 +70,31 @@ export function lastSceneLine(date: string, today: string): string {
 
 /** Credit under the zone map; the map style has no attribution slot for an image layer. */
 export const SENTINEL_CREDIT = (year: string) => `Contains modified Copernicus Sentinel data ${year}.`;
+
+// ---- Moja parcela "Gdje saditi" (ui/mp-plant.ts): the same 20 m cells over past growing seasons
+
+export const PLANT_TITLE = "Gdje saditi na vašoj parceli";
+const SEASONS_WORD = ["", "jednu sezonu", "dvije sezone", "tri sezone"];
+const seasonsWord = (n: number) => SEASONS_WORD[n] ?? `${n} sezona`;
+const haCells = (n: number) => (n * 0.04).toFixed(1).replace(".", ","); // one 20 m cell = 0,04 ha
+
+export function plantVerdict(nYears: number, best: number): string {
+  return best
+    ? `Sadite tamo gdje je plavo: ${seasonsWord(nYears)} zaredom zelenilo je tu bilo najjače.`
+    : `Nijedan dio parcele nije bio najzeleniji u svakoj od ${nYears} sezone, pa karta ne pokazuje jedno sigurno mjesto za sadnju.`;
+}
+const edge = (side: Compass | null) => (side ? `, najviše uz ${SIDE[side].replace(/i$/, "u")} ivicu` : "");
+const cells = (n: number) => `${n} ${plural(n, "kvadrat", "kvadrata", "kvadrata")}, ${haCells(n)} ha`;
+export const plantBestLine = (n: number, side: Compass | null) => `Najjače: ${cells(n)}${edge(side)}`;
+export const plantWeakLine = (n: number, side: Compass | null) => `Najslabije: ${cells(n)}${edge(side)}`;
+export const PLANT_ALL = "Cijela parcela, prosjek";
+export const PLANT_CANT = "da li je slabije mjesto put, staza, kamen ili lošija zemlja. Obiđite ga prije sadnje.";
+export const plantLegend = (years: string[], one: string | null) => one ? `Zelenilo u odnosu na prosjek parcele, sezona ${one}` : `Zelenilo u odnosu na prosjek parcele, ${years[0]} do ${years[years.length - 1]}`;
+export const plantKey = (nYears: number) => `najjače ${nYears === 3 ? "sve tri sezone" : nYears === 2 ? "obje sezone" : `svih ${nYears} sezona`}`;
+export const plantAllButton = (nYears: number) => (nYears === 3 ? "Tri sezone" : nYears === 2 ? "Dvije sezone" : `${nYears} sezona`);
+export const plantSceneLine = (scenes: number, first: string, last: string) => `${scenes} ${plural(scenes, "snimak", "snimka", "snimaka")}, ${Number(first.slice(8, 10))}. ${Number(first.slice(5, 7))}. do ${Number(last.slice(8, 10))}. ${Number(last.slice(5, 7))}.`;
+/** Plain lines for every state without season zones. */
+export const PLANT_STATES = {
+  point: "Nacrtajte granicu svoje zemlje na karti iznad, pa vam pokazujemo koji je dio parcele bio najzeleniji u prošlim sezonama.",
+  few: "Za vašu granicu nemamo dovoljno vedrih snimaka iz prošlih sezona (april do oktobar), pa ovo ne vidimo.",
+} as const;
