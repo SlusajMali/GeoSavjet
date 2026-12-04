@@ -1,8 +1,9 @@
-// "Parcele u ovoj zoni": formatting and loading for the fold in the zone advice popup. Data: public/data/parcele/{opstina}.geojson
+// "Parcele u ovoj zoni": formatting and loading for the fold in the zone advice popup. Data: public/data/parcele/{opstina}.geojson.gz
 // (data-prep/scripts/31_emapa_parcel_tiles.py). The fold only ever shows what that file holds; no file or no overlap says so.
 import bbox from "@turf/bbox";
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { dataUrl } from "../data/fetchData";
+import { gunzip } from "../data/decode";
 import { emapaParcelLink, topParcels, type ParcelHit } from "../analysis/parcels";
 
 type Area = Polygon | MultiPolygon;
@@ -52,10 +53,10 @@ function zoneTiles(zone: MultiPolygon): string[] {
 function loadFile(slug: string, get: typeof fetch): Promise<ParcelFile | null> {
   let p = cache.get(slug);
   if (!p) {
-    p = get(dataUrl(`/data/parcele/${slug}.geojson`)).then(async (r) => {
+    p = get(dataUrl(`/data/parcele/${slug}.geojson.gz`)).then(async (r) => {
       if (r.status === 404) return null;
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const fc = (await r.json()) as FeatureCollection;
+      const fc = JSON.parse(new TextDecoder().decode(await gunzip(await r.arrayBuffer()))) as FeatureCollection; // gunzip passes already-unpacked bytes through
       if (fc?.type !== "FeatureCollection" || !Array.isArray(fc.features)) throw new Error("bad file");
       const cov = (fc as { coverage?: { z?: number; tiles?: unknown } }).coverage;
       const tiles = cov?.z === 16 && Array.isArray(cov.tiles) ? new Set(cov.tiles.map(String)) : null;
