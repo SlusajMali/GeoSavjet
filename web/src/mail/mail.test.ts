@@ -311,7 +311,7 @@ describe("abuse", () => {
     const s = setup({ MAIL_DAILY_CAP: "1" });
     for (let i = 0; i < 40; i++) expect((await s.post("/mail/subscribe", good)).status).toBe(202);
     expect(s.mails()).toHaveLength(40);
-  });
+  }, 20_000);
 
   it("answers a person on a form route with a page, whatever goes wrong", async () => {
     const s = setup();

@@ -29,7 +29,7 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       OPEN_METEO,
       { text: "Parcele: Uprava za nekretnine, do njih dolazimo preko eMape (emapa.me), uz dozvolu kompanije TELETEH DOO. Podaci su od 20.11.2026, pa kasnije promjene ne vidimo", url: "https://emapa.me/" },
     ],
-    confidence: `Ocjena je procjena iz satelitskih snimaka i modela terena, ne mjerenje na vašoj parceli. pH tla je modeliran. Težine su privremene, čeka potvrdu agronoma. ${VARIETY_NOTE} Površina parcele u spisku je preklop parcele sa zonom, ne cijela parcela. Vlasnike ne prikazujemo, oni se vide samo na eMapi.`,
+    confidence: `Ocjena je procjena iz satelitskih snimaka i modela terena, ne mjerenje na vašoj parceli. pH tla je modeliran. Težine su privremene, čeka potvrdu agronoma. ${VARIETY_NOTE} Površina parcele u spisku je preklop parcele sa zonom, ne cijela parcela. Vlasnike ne prikazujemo, oni se vide samo na eMapi. Isti broj parcele postoji u više katastarskih opština, zato link vodi tačno na mjesto na karti.`,
     cannotSee: CANNOT_SEE,
     credits: [
       OPEN_METEO_CREDIT,

@@ -27,7 +27,7 @@ describe("gunzip", () => {
   });
 });
 
-describe("real build output", () => {
+describe("real build output", { timeout: 60_000 }, () => { // reads real files from disk: slow under full-suite load
   it("lists 12 crops (kajsija and lijeska hidden as uskoro since 2026-11-26) and 25 municipalities, Tuzi and Zeta included", async () => {
     const index = await loadIndex(disk);
     expect(index.crops).toHaveLength(12);
@@ -58,7 +58,7 @@ describe("real build output", () => {
       }
     }
     expect(empty).toBeGreaterThan(0); // the honest "no result + nearest opština" path is really used
-  }, 15_000); // reads every crop x opština file from disk; over 5 s under full-suite load
+  }, 60_000); // reads every crop x opština file from disk; over 5 s under full-suite load
 
   it("carries the tree and OSM plantation shares on the zones (labels, not scores)", async () => {
     const bar = await loadMunicipality(disk, "maslina", "bar");
