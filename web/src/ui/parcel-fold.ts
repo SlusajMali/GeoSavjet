@@ -1,5 +1,5 @@
 // "Parcele u ovoj zoni": collapsed fold under the save button of the zone advice popup. Loads on first open, once per municipality.
-import { hitLine, loadParcelState, OWNER_LINK, PARCELS_DOWN, PARCELS_LOADING, PARCELS_NONE, PARCELS_NONE_HINT, PARCELS_NOTE, type Bbox } from "../explain/parcelfold";
+import { hitLine, loadParcelState, OWNER_LINK, PARCELS_DOWN, PARCELS_LOADING, PARCELS_NONE, PARCELS_NONE_HINT, parcelsNote, type Bbox } from "../explain/parcelfold";
 import { h } from "./dom";
 import { geoCard } from "./geo-card";
 
@@ -20,7 +20,7 @@ export function parcelFold(slug: string, bbox: Bbox): HTMLElement {
         ...s.hits.map((x) => h("div", { class: "pf-row" },
           h("span", { class: "pf-n", text: `Parcela ${x.broj}` }), h("span", { class: "pf-a", text: hitLine(x) }),
           h("span", { class: "pf-ko", text: `KO ${x.ko}` }), h("span", { class: "pf-l" }, ext(OWNER_LINK, x.link)))),
-        h("p", { class: "fine", text: PARCELS_NOTE }));
+        ...(parcelsNote(s.hits.length) ? [h("p", { class: "fine", text: parcelsNote(s.hits.length)! })] : []));
     }, () => {
       const retry = h("button", { class: "btn", text: "Pokušaj ponovo", attrs: { type: "button" } });
       retry.addEventListener("click", load);

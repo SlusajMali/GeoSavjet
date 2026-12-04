@@ -21,7 +21,7 @@ describe("emapaParcelLink", () => {
     expect(dec).toBe("19269|43060000|19780000|18|123/4");
   });
   it("matches the recon example (no id)", () => {
-    expect(emapaParcelLink({ lat: 43.06, lng: 19.78, broj: "" }).endsWith("MTkyNjl8NDMwNjAwMDB8MTk3ODAwMDB8MTh8")).toBe(true);
+    expect(emapaParcelLink({ lat: 43.06, lng: 19.78 }).endsWith("MTkyNjl8NDMwNjAwMDB8MTk3ODAwMDB8MTg")).toBe(true);
   });
 });
 

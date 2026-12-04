@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Feature, Polygon } from "geojson";
-import { clearParcelCache, hitLine, loadParcelState, type Bbox } from "./parcelfold";
+import { clearParcelCache, hitLine, parcelsNote, loadParcelState, type Bbox } from "./parcelfold";
 
 const bbox: Bbox = [19.0, 42.0, 19.002, 42.002];
 const sq = (w: number, s: number, e: number, n: number, broj: string): Feature<Polygon> => ({
@@ -18,6 +18,12 @@ describe("hitLine", () => {
   it("keeps tiny overlaps visible", () => expect(hitLine({ overlapHa: 0.02, shareOfZone: 0.004 })).toBe("0,02 ha, <1% zone"));
 });
 
+describe("parcelsNote", () => {
+  it("matches the count", () => {
+    expect([1, 2, 3, 4, 5].map(parcelsNote)).toEqual([null, "Dva preklapanja sa zonom.", "Tri preklapanja sa zonom.", "Četiri preklapanja sa zonom.", "Pet najvećih preklapanja sa zonom."]);
+  });
+});
+
 describe("loadParcelState", () => {
   it("returns the overlapping parcels", async () => {
     const s = await loadParcelState("bar", bbox, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "12/3"), sq(30, 30, 31, 31, "far"))));
@@ -27,7 +33,11 @@ describe("loadParcelState", () => {
   it("404 means no parcels yet, with an emapa link", async () => {
     const s = await loadParcelState("bar", bbox, reply(404, ""));
     expect(s.kind).toBe("none");
-    if (s.kind === "none") expect(s.link).toMatch(/^https:\/\/emapa\.me\/\?s=/);
+    if (s.kind === "none") {
+      expect(s.link).toMatch(/^https:\/\/emapa\.me\/\?s=/);
+      const raw = atob(s.link.split("s=")[1].replace(/-/g, "+").replace(/_/g, "/"));
+      expect(raw.split("|")).toEqual(["19269", "42001000", "19001000", "16"]); // no parcel id
+    }
   });
   it("no overlap means none", async () => {
     expect((await loadParcelState("bar", bbox, reply(200, fc(sq(30, 30, 31, 31, "far"))))).kind).toBe("none");

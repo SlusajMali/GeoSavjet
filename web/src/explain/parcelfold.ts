@@ -12,7 +12,11 @@ export const PARCELS_NONE = "Za ovo područje parcele još nemamo.";
 export const PARCELS_NONE_HINT = "Zonu možete provjeriti i direktno na eMapi.";
 export const PARCELS_LOADING = "Učitavamo parcele iz eMape.";
 export const PARCELS_DOWN = "eMapa nam nije odgovorila, pa parcele sada ne možemo prikazati.";
-export const PARCELS_NOTE = "Pet najvećih preklapanja sa zonom.";
+/** "Pet najvećih preklapanja sa zonom." for 5; fewer says the real count; one parcel needs no note. */
+export function parcelsNote(n: number): string | null {
+  const w = ["", "", "Dva", "Tri", "Četiri", "Pet"][n];
+  return w ? `${w} ${n === 5 ? "najvećih " : ""}preklapanja sa zonom.` : null;
+}
 export const OWNER_LINK = "Vlasnik na eMapi";
 
 const comma = (x: number, d: number) => x.toFixed(d).replace(".", ",");
@@ -50,7 +54,7 @@ export async function loadParcelState(slug: string, bbox: Bbox, get: typeof fetc
   const feats = await loadFile(slug, get);
   const hits = feats ? topParcels(bboxPolygon(bbox), feats) : [];
   if (hits.length) return { kind: "hits", hits };
-  const link = emapaParcelLink({ lat: (bbox[1] + bbox[3]) / 2, lng: (bbox[0] + bbox[2]) / 2, broj: "", zoom: 16 });
+  const link = emapaParcelLink({ lat: (bbox[1] + bbox[3]) / 2, lng: (bbox[0] + bbox[2]) / 2, zoom: 16 });
   return { kind: "none", link };
 }
 
