@@ -9,7 +9,7 @@ import { h } from "./dom";
 import { geoCard } from "./geo-card";
 import { kakoZnamo } from "./kakoznamo";
 import { parcelFold } from "./parcel-fold";
-import type { Bbox } from "../explain/parcelfold";
+import type { MultiPolygon } from "geojson";
 import { latestOnly, STALE } from "./latest";
 
 export function saveBlock(onSave: () => boolean): HTMLElement {
@@ -37,7 +37,7 @@ export interface AdviceInput {
   /** saves the best place as a Moja parcela parcel; false when the browser refuses storage */
   onSave: () => boolean;
   /** the zone whose parcels the fold lists; absent for a bare point */
-  parcels?: { slug: string; bbox: Bbox };
+  parcels?: { slug: string; zone: MultiPolygon };
 }
 
 /** `body` goes under the verdict, `foot` (save button and "Kako znamo") under the "Najbolja mjesta" list, `credit` is the last line of the panel. */
@@ -61,5 +61,5 @@ export function advicePanel(i: AdviceInput): { body: HTMLElement[]; foot: HTMLEl
     sec("blue", "Voda ove sedmice", water),
     sec("amber", "Šta ne vidimo", h("p", { text: CANT_SEE_LINE })),
   ];
-  return { body, foot: [saveBlock(i.onSave), ...(i.parcels ? [parcelFold(i.parcels.slug, i.parcels.bbox)] : []), kakoZnamo("agri-popup")], credit: h("p", { class: "fine adv-credit", text: WEATHER_CREDIT }) };
+  return { body, foot: [saveBlock(i.onSave), ...(i.parcels ? [parcelFold(i.parcels.slug, i.parcels.zone)] : []), kakoZnamo("agri-popup")], credit: h("p", { class: "fine adv-credit", text: WEATHER_CREDIT }) };
 }

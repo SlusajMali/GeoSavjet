@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadMunicipality, type Source, type Zone } from "../data/suitability";
 import { labelZones, type GridInfo } from "./grid";
-import { matchListedZone, zoneStats } from "./zones";
+import area from "@turf/area";
+import { matchListedZone, zonePolygon, zoneStats } from "./zones";
 
 const root = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
 const disk: Source = {
@@ -54,5 +55,17 @@ describe("real Bar olive data", () => {
       (z) => !stats.some((s) => matchListedZone(s, [z]) !== null),
     );
     expect(unmatched.length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("zonePolygon", () => {
+  it("covers only the cells of the label, not the bounding box", () => {
+    const g = { x0: 500000, y1: 4700000, cell_m: 20, width: 4, height: 4 };
+    // L shape of 7 cells in a 4x4 box
+    const labels = Int32Array.from([1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0]);
+    const poly = zonePolygon(g, labels, 1);
+    const m2 = area({ type: "Feature", properties: {}, geometry: poly });
+    expect(m2 / 400).toBeCloseTo(6, 1); // 6 cells of 20 m x 20 m
+    expect(zonePolygon(g, labels, 2).coordinates).toEqual([]);
   });
 });

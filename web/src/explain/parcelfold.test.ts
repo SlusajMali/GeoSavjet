@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Feature, Polygon } from "geojson";
-import { clearParcelCache, hitLine, parcelsNote, loadParcelState, type Bbox } from "./parcelfold";
+import type { Feature, MultiPolygon, Polygon } from "geojson";
+import { clearParcelCache, hitLine, parcelsNote, loadParcelState } from "./parcelfold";
 
-const bbox: Bbox = [19.0, 42.0, 19.002, 42.002];
+const zone: MultiPolygon = { type: "MultiPolygon", coordinates: [[[[19.0, 42.0], [19.002, 42.0], [19.002, 42.002], [19.0, 42.002], [19.0, 42.0]]]] };
+// L shape: the top-right quarter of the box is empty
+const lZone: MultiPolygon = { type: "MultiPolygon", coordinates: [[[[19.0, 42.0], [19.002, 42.0], [19.002, 42.001], [19.0, 42.001], [19.0, 42.0]]], [[[19.0, 42.001], [19.001, 42.001], [19.001, 42.002], [19.0, 42.002], [19.0, 42.001]]]] };
 const sq = (w: number, s: number, e: number, n: number, broj: string): Feature<Polygon> => ({
   type: "Feature",
-  properties: { Broj_parcele: broj, "Katastarska_opština": "Zagarač", "Opština": "Bar" },
+  properties: { Broj_parcele: broj, "Površina": 1 },
   geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] },
 });
 const reply = (status: number, body: unknown) => (async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -26,12 +28,18 @@ describe("parcelsNote", () => {
 
 describe("loadParcelState", () => {
   it("returns the overlapping parcels", async () => {
-    const s = await loadParcelState("bar", bbox, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "12/3"), sq(30, 30, 31, 31, "far"))));
+    const s = await loadParcelState("bar", zone, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "12/3"), sq(30, 30, 31, 31, "far"))));
     expect(s.kind).toBe("hits");
     if (s.kind === "hits") expect(s.hits.map((h) => h.broj)).toEqual(["12/3"]);
   });
+  it("measures against the real zone, not its bounding box", async () => {
+    const inBox = sq(19.00105, 42.00105, 19.00195, 42.00195, "empty-corner");
+    expect((await loadParcelState("bar", lZone, reply(200, fc(inBox)))).kind).toBe("none");
+    const s = await loadParcelState("bar2", lZone, reply(200, fc(sq(19.0, 42.0, 19.002, 42.002, "big"))));
+    if (s.kind === "hits") expect(s.hits[0].shareOfZone).toBeCloseTo(1, 1); else throw new Error("expected hits");
+  });
   it("404 means no parcels yet, with an emapa link", async () => {
-    const s = await loadParcelState("bar", bbox, reply(404, ""));
+    const s = await loadParcelState("bar", zone, reply(404, ""));
     expect(s.kind).toBe("none");
     if (s.kind === "none") {
       expect(s.link).toMatch(/^https:\/\/emapa\.me\/\?s=/);
@@ -40,18 +48,18 @@ describe("loadParcelState", () => {
     }
   });
   it("no overlap means none", async () => {
-    expect((await loadParcelState("bar", bbox, reply(200, fc(sq(30, 30, 31, 31, "far"))))).kind).toBe("none");
+    expect((await loadParcelState("bar", zone, reply(200, fc(sq(30, 30, 31, 31, "far"))))).kind).toBe("none");
   });
   it("server error and bad JSON throw, and are not cached", async () => {
-    await expect(loadParcelState("bar", bbox, reply(500, ""))).rejects.toThrow();
-    await expect(loadParcelState("bar", bbox, reply(200, "<html>"))).rejects.toThrow();
-    expect((await loadParcelState("bar", bbox, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "1"))))).kind).toBe("hits");
+    await expect(loadParcelState("bar", zone, reply(500, ""))).rejects.toThrow();
+    await expect(loadParcelState("bar", zone, reply(200, "<html>"))).rejects.toThrow();
+    expect((await loadParcelState("bar", zone, reply(200, fc(sq(19.0, 42.0, 19.001, 42.002, "1"))))).kind).toBe("hits");
   });
   it("fetches once per municipality", async () => {
     let n = 0;
     const get = (async () => { n++; return new Response(JSON.stringify(fc())); }) as unknown as typeof fetch;
-    await loadParcelState("bar", bbox, get);
-    await loadParcelState("bar", bbox, get);
+    await loadParcelState("bar", zone, get);
+    await loadParcelState("bar", zone, get);
     expect(n).toBe(1);
   });
 });
