@@ -124,9 +124,18 @@ export function initShell(opts: ShellOptions): Shell {
     initStarfield(c);
   }
 
+  // Phones and tablets: the band (main navigation + Funkcije) stays pinned at the top, so there is always a way out (owner, 2026-12-04).
+  const pin = matchMedia("(hover: none), (pointer: coarse), (width <= 900px)");
+  const setPin = () => header.classList.toggle("pin", pin.matches);
+  setPin();
+  pin.addEventListener("change", setPin);
+
+  // Lenis eases the mouse wheel only. Touch-first devices scroll natively: Lenis listens to touchmove with passive:false and cancels
+  // every swipe while it is stopped (GEO chat, the cloud curtain), which froze pages on a phone while taps still worked (2026-12-04).
+  // On touch laptops it ignores touch events, so a swipe is never cancelled there either.
   let lenis: Lenis | null = null;
-  if (!reduced()) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  if (!reduced() && !matchMedia("(hover: none), (pointer: coarse)").matches) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, virtualScroll: (d) => !d.event.type.startsWith("touch") });
     const raf = (t: number) => {
       lenis!.raf(t);
       requestAnimationFrame(raf);
