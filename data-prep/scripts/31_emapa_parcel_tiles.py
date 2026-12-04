@@ -152,7 +152,7 @@ def main():
             r = requests.get(f"{BASE}/{name}/{Z}/{x}/{y}.pbf", headers=headers, timeout=30)
             if r.status_code in (403, 428, 429):
                 sys.exit(f"HTTP {r.status_code}: stopped. Pass emapa's human check again, refresh {SESSION.name}, rerun (resumes).")
-            if r.status_code == 404:
+            if r.status_code in (204, 404):  # 204 = empty tile, no parcels
                 r._content = b""  # no parcels in this tile; empty file marks it done
             elif r.status_code != 200:
                 sys.exit(f"HTTP {r.status_code} on {x}/{y}, stopped.")
