@@ -1,4 +1,4 @@
-r"""Download emapa.me z16 parcele tiles for recommended-zone boxes and write one GeoJSON per municipality.
+r"""Download emapa.me z16 parcele tiles for the best zones and write one GeoJSON per municipality.
 
 Run by the owner AFTER passing emapa's human check in his own browser. Put that browser's
 Cookie header and exact User-Agent in C:\geosavjet-data\secrets\emapa-session.txt:
@@ -11,7 +11,6 @@ import argparse, json, math, sys, time
 from pathlib import Path
 
 Z = 16
-BUFFER_DEG = 0.0005  # ~50 m
 DELAY_S = 1.0
 ROOT = Path(__file__).resolve().parents[2]
 SUIT = ROOT / "web/public/data/suitability"
@@ -29,14 +28,23 @@ def tile_of(lon, lat):
     return x, y
 
 
-def tiles_for(slug):
-    """Tiles covering every zone bbox (all crops) of a municipality, with a small buffer."""
+def rank_key(z):
+    # same rule as the site's top list (web/src/analysis/topzones.ts rankKey), minus its min-size filter
+    return z["mean_score"] + 2 * math.log10(max(z["area_m2"], 10_000) / 10_000)
+
+
+def tiles_for(slug, best):
+    """Tiles touching the top `best` zones per crop (0 = all). Zone files hold only each zone's
+    bounding box (a block of the 20-cell grid, about 400 m), not its cells, so the box is the geometry."""
     out = set()
     for f in SUIT.glob(f"*/{slug}.json"):
-        for z in json.loads(f.read_text(encoding="utf-8")).get("zones", []):
+        zones = json.loads(f.read_text(encoding="utf-8")).get("zones", [])
+        if best:
+            zones = sorted(zones, key=rank_key, reverse=True)[:best]
+        for z in zones:
             x0, y0, x1, y1 = z["bbox_lonlat"]
-            ax, ay = tile_of(x0 - BUFFER_DEG, y1 + BUFFER_DEG)  # NW corner
-            bx, by = tile_of(x1 + BUFFER_DEG, y0 - BUFFER_DEG)  # SE corner
+            ax, ay = tile_of(x0, y1)  # NW corner
+            bx, by = tile_of(x1, y0)  # SE corner
             out.update((x, y) for x in range(ax, bx + 1) for y in range(ay, by + 1))
     return out
 
@@ -96,6 +104,7 @@ def read_session():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--opstina")
+    ap.add_argument("--best", type=int, default=3, help="top N zones per crop per municipality, 0 = all")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -108,7 +117,7 @@ def main():
 
     plan, claimed = {}, set()
     for s in slugs:
-        plan[s] = sorted(tiles_for(s) - claimed)  # a tile shared by two municipalities is fetched once
+        plan[s] = sorted(tiles_for(s, a.best) - claimed)  # a tile shared by two municipalities is fetched once
         claimed.update(plan[s])
 
     if a.dry_run:
