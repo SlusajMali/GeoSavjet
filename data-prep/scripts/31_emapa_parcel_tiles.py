@@ -108,8 +108,15 @@ def decode(path, x, y, parts):
 
 def merged(parts):
     from shapely import union_all
-    from shapely.geometry import mapping
-    return [{"type": "Feature", "properties": props, "geometry": mapping(union_all(gs))} for props, gs in parts.values()]
+    from shapely.geometry import MultiPolygon, Polygon, mapping
+    out = []
+    for props, gs in parts.values():
+        u = union_all(gs)
+        polys = [g for g in getattr(u, "geoms", [u]) if isinstance(g, Polygon) and not g.is_empty]  # drop stray lines/points
+        if not polys:
+            continue
+        out.append({"type": "Feature", "properties": props, "geometry": mapping(polys[0] if len(polys) == 1 else MultiPolygon(polys))})
+    return out
 
 
 def read_session():
@@ -129,7 +136,7 @@ def read_session():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--opstina")
-    ap.add_argument("--best", type=int, default=3, help="top N zones per crop per municipality, 0 = all")
+    ap.add_argument("--best", type=int, default=5, help="top N zones per crop per municipality, 0 = all")
     ap.add_argument("--out", type=Path, default=OUT, help="GeoJSON output folder")
     ap.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after M minutes, rerun resumes (0 = no limit)")
     ap.add_argument("--dry-run", action="store_true")
@@ -198,15 +205,16 @@ def main():
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(body)
         # decode only after the municipality's tiles are all on disk
-        parts = {}
+        parts, covered = {}, []
         for x, y in sorted(full[s]):
             t = raw / str(Z) / str(x) / f"{y}.pbf"
             if t.exists():
                 decode(t, x, y, parts)
+                covered.append(f"{x}/{y}")
         feats = merged(parts)
         a.out.mkdir(parents=True, exist_ok=True)
         (a.out / f"{s}.geojson").write_text(
-            json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False, separators=(",", ":")),
+            json.dumps({"type": "FeatureCollection", "coverage": {"z": Z, "tiles": covered}, "features": feats}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8")
         print(f"{s}: {len(feats)} parcels")
 
