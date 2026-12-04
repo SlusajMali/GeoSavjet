@@ -1,5 +1,5 @@
 // "Parcele u ovoj zoni": collapsed fold under the save button of the zone advice popup. Loads on first open, once per municipality.
-import { EMAPA_OPEN, hitLine, loadParcelState, PARCEL_LINK, PARCELS_DOWN, PARCELS_LOADING, PARCELS_NONE, PARCELS_NONE_HINT, parcelsNote } from "../explain/parcelfold";
+import { EMAPA_OPEN, hitLine, loadParcelState, PARCEL_LINK, PARCELS_DOWN, PARCELS_LOADING, PARCELS_NONE, PARCELS_NONE_HINT, PARCELS_PARTIAL, parcelsNote } from "../explain/parcelfold";
 import type { MultiPolygon } from "geojson";
 import { h } from "./dom";
 import { geoCard } from "./geo-card";
@@ -21,7 +21,7 @@ export function parcelFold(slug: string, zone: MultiPolygon): HTMLElement {
         ...s.hits.map((x) => h("div", { class: "pf-row" },
           h("span", { class: "pf-n", text: `Parcela ${x.broj}` }), h("span", { class: "pf-a", text: hitLine(x) }),
           h("span", { class: "pf-l" }, ext(PARCEL_LINK, x.link, `Parcela ${x.broj} na eMapi`)))),
-        ...(parcelsNote(s.hits.length) ? [h("p", { class: "fine", text: parcelsNote(s.hits.length)! })] : []));
+        ...(s.partial ? [h("p", { class: "fine", text: PARCELS_PARTIAL })] : parcelsNote(s.hits.length) ? [h("p", { class: "fine", text: parcelsNote(s.hits.length)! })] : []));
     }, () => {
       const retry = h("button", { class: "btn", text: "Pokušaj ponovo", attrs: { type: "button" } });
       retry.addEventListener("click", load);

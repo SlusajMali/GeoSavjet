@@ -6,10 +6,11 @@ import { dataUrl } from "../data/fetchData";
 import { emapaParcelLink, topParcels, type ParcelHit } from "../analysis/parcels";
 
 type Area = Polygon | MultiPolygon;
-export type ParcelState = { kind: "hits"; hits: ParcelHit[] } | { kind: "none"; link: string };
+export type ParcelState = { kind: "hits"; hits: ParcelHit[]; partial: boolean } | { kind: "none"; link: string };
 
 export const PARCELS_NONE = "Za ovo područje parcele još nemamo.";
 export const PARCELS_NONE_HINT = "Zonu možete provjeriti i direktno na eMapi.";
+export const PARCELS_PARTIAL = "Dio ove zone još nemamo, pa spisak nije potpun.";
 export const PARCELS_LOADING = "Parcele učitavamo.";
 export const PARCELS_DOWN = "Parcele sada ne možemo učitati.";
 /** "Pet najvećih preklapanja sa zonom." for 5; fewer says the real count; one parcel needs no note. */
@@ -29,10 +30,24 @@ export function hitLine(h: Pick<ParcelHit, "overlapHa" | "shareOfZone">): string
   return `${ha} ha, ${pct}% zone`;
 }
 
-const cache = new Map<string, Promise<Feature<Area>[] | null>>();
+interface ParcelFile { feats: Feature<Area>[]; tiles: Set<string> | null }
+const cache = new Map<string, Promise<ParcelFile | null>>();
+
+/** z16 web-mercator tiles ("x/y") that the zone pieces' bounding boxes touch. */
+function zoneTiles(zone: MultiPolygon): string[] {
+  const n = 2 ** 16;
+  const tx = (lng: number) => Math.floor(((lng + 180) / 360) * n);
+  const ty = (lat: number) => Math.floor(((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) * n);
+  const out = new Set<string>();
+  for (const c of zone.coordinates) {
+    const [w, s, e, nn] = bbox({ type: "Polygon", coordinates: [c[0]] });
+    for (let x = tx(w); x <= tx(e); x++) for (let y = ty(nn); y <= ty(s); y++) out.add(`${x}/${y}`);
+  }
+  return [...out];
+}
 
 /** One request per municipality; null = no file (404). A network or parse error is not cached, so "Pokušaj ponovo" asks again. */
-function loadFile(slug: string, get: typeof fetch): Promise<Feature<Area>[] | null> {
+function loadFile(slug: string, get: typeof fetch): Promise<ParcelFile | null> {
   let p = cache.get(slug);
   if (!p) {
     p = get(dataUrl(`/data/parcele/${slug}.geojson`)).then(async (r) => {
@@ -40,7 +55,9 @@ function loadFile(slug: string, get: typeof fetch): Promise<Feature<Area>[] | nu
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const fc = (await r.json()) as FeatureCollection;
       if (fc?.type !== "FeatureCollection" || !Array.isArray(fc.features)) throw new Error("bad file");
-      return fc.features as Feature<Area>[];
+      const cov = (fc as { coverage?: { z?: number; tiles?: unknown } }).coverage;
+      const tiles = cov?.z === 16 && Array.isArray(cov.tiles) ? new Set(cov.tiles.map(String)) : null;
+      return { feats: fc.features as Feature<Area>[], tiles };
     });
     p.catch(() => cache.delete(slug));
     cache.set(slug, p);
@@ -50,9 +67,11 @@ function loadFile(slug: string, get: typeof fetch): Promise<Feature<Area>[] | nu
 
 /** Throws on network or parse errors. A server answering 200 with an HTML page (dev fallback for a missing file) fails to parse, so it throws too; only a real 404 means "no file". */
 export async function loadParcelState(slug: string, zone: MultiPolygon, get: typeof fetch = fetch): Promise<ParcelState> {
-  const feats = await loadFile(slug, get);
-  const hits = feats ? topParcels(zone, feats) : [];
-  if (hits.length) return { kind: "hits", hits };
+  const file = await loadFile(slug, get);
+  const zt = file?.tiles ? zoneTiles(zone) : [];
+  const covered = file?.tiles ? zt.filter((t) => file.tiles!.has(t)).length : 0;
+  const hits = file && covered ? topParcels(zone, file.feats) : [];
+  if (hits.length) return { kind: "hits", hits, partial: covered < zt.length };
   const [w, so, e, n] = bbox(zone);
   const link = emapaParcelLink({ lat: (so + n) / 2, lng: (w + e) / 2, zoom: 16 });
   return { kind: "none", link };

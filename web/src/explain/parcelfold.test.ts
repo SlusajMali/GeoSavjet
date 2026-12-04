@@ -11,7 +11,12 @@ const sq = (w: number, s: number, e: number, n: number, broj: string): Feature<P
   geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] },
 });
 const reply = (status: number, body: unknown) => (async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as unknown as typeof fetch;
-const fc = (...features: Feature[]) => ({ type: "FeatureCollection", features });
+// z16 tiles of the 19.0..19.002 x 42.0..42.002 zone: x 36408..36409, y 24 tiles around 42N (computed below)
+const tileOf = (lng: number, lat: number) => { const n = 2 ** 16, r = (lat * Math.PI) / 180; return `${Math.floor(((lng + 180) / 360) * n)}/${Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n)}`; };
+const ZONE_TILES = [...new Set([tileOf(19.0, 42.0), tileOf(19.002, 42.0), tileOf(19.0, 42.002), tileOf(19.002, 42.002)])];
+const fc = (...features: Feature[]) => ({ type: "FeatureCollection", coverage: { z: 16, tiles: [...ZONE_TILES, "1/1"] }, features });
+const fcPart = (...features: Feature[]) => ({ type: "FeatureCollection", coverage: { z: 16, tiles: [ZONE_TILES[0]] }, features });
+const fcNoCov = (...features: Feature[]) => ({ type: "FeatureCollection", features });
 
 beforeEach(clearParcelCache);
 
@@ -37,6 +42,17 @@ describe("loadParcelState", () => {
     expect((await loadParcelState("bar", lZone, reply(200, fc(inBox)))).kind).toBe("none");
     const s = await loadParcelState("bar2", lZone, reply(200, fc(sq(19.0, 42.0, 19.002, 42.002, "big"))));
     if (s.kind === "hits") expect(s.hits[0].shareOfZone).toBeCloseTo(1, 1); else throw new Error("expected hits");
+  });
+  it("coverage: full is a normal list, partial is flagged, none or missing is none", async () => {
+    const p = sq(19.0, 42.0, 19.001, 42.002, "1");
+    const full = await loadParcelState("c1", zone, reply(200, fc(p)));
+    expect(full.kind === "hits" && full.partial).toBe(false);
+    if (ZONE_TILES.length > 1) {
+      const part = await loadParcelState("c2", zone, reply(200, fcPart(p)));
+      expect(part.kind === "hits" && part.partial).toBe(true);
+    }
+    expect((await loadParcelState("c3", zone, reply(200, { ...fc(p), coverage: { z: 16, tiles: ["1/1"] } }))).kind).toBe("none");
+    expect((await loadParcelState("c4", zone, reply(200, fcNoCov(p)))).kind).toBe("none");
   });
   it("404 means no parcels yet, with an emapa link", async () => {
     const s = await loadParcelState("bar", zone, reply(404, ""));

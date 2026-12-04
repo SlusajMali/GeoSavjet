@@ -50,25 +50,33 @@ const ringBox = (r: Ring) => r.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(
 
 /**
  * Parcels by overlap with a zone. `zone` is a MultiPolygon of disjoint convex pieces (zonePolygon's row runs), so a parcel's overlap is the sum of its
- * clips against the pieces beside it. shortcut: only a parcel's outer ring counts (holes ignored), upgrade if tiles show parcels with holes.
+ * clips against the pieces beside it. Each hole is clipped the same way and its area subtracted. Features without Polygon/MultiPolygon coordinates are skipped.
  */
 export function topParcels(zone: MultiPolygon, parcels: Feature<Area>[], n = 5): ParcelHit[] {
   const zoneM2 = area({ type: "Feature", properties: {}, geometry: zone });
   const pieces = zone.coordinates.map((c) => ({ ring: c[0], box: ringBox(c[0]) }));
   const hits: (ParcelHit & { m2: number })[] = [];
   for (const parcel of parcels) {
-    const outers = (parcel.geometry.type === "Polygon" ? [parcel.geometry.coordinates] : parcel.geometry.coordinates).map((c) => c[0]);
-    let m2 = 0, best: { m2: number; ring: Ring } | null = null;
-    for (const outer of outers) {
-      const box = ringBox(outer);
+    const g = parcel.geometry;
+    if (!g || (g.type !== "Polygon" && g.type !== "MultiPolygon") || !Array.isArray(g.coordinates) || !g.coordinates.length) continue;
+    const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    let m2 = 0, best = null as { m2: number; ring: Ring } | null;
+    const overlap = (ring: Ring, onCut?: (cut: Ring, ia: number) => void) => {
+      const box = ringBox(ring);
+      let sum = 0;
       for (const p of pieces) {
         if (p.box[2] < box[0] || p.box[0] > box[2] || p.box[3] < box[1] || p.box[1] > box[3]) continue;
-        const cut = clipConvex(outer, p.ring);
+        const cut = clipConvex(ring, p.ring);
         if (!cut.length) continue;
         const ia = area({ type: "Polygon", coordinates: [[...cut, cut[0]]] });
-        m2 += ia;
-        if (!best || ia > best.m2) best = { m2: ia, ring: cut };
+        sum += ia;
+        onCut?.(cut, ia);
       }
+      return sum;
+    };
+    for (const [outer, ...holes] of polys) {
+      m2 += overlap(outer, (cut, ia) => { if (!best || ia > best.m2) best = { m2: ia, ring: cut }; });
+      for (const hole of holes) m2 -= overlap(hole);
     }
     if (!best || m2 < MIN_OVERLAP_M2) continue;
     const pt = pointOnFeature({ type: "Polygon", coordinates: [[...best.ring, best.ring[0]]] }).geometry.coordinates;

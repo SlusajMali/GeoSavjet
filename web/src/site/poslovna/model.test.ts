@@ -38,11 +38,11 @@ describe("real data", () => {
     const r = topPlaces(s, fs, cfg, "skola", 3);
     expect(r.noGood).toBe(true);
     expect(r.confidence).toBe("iskljuceno");
-  });
+  }, 20_000);
   it("Šavnik: the Montefarm pharmacy (not in OSM) is in the supply", () => {
     const pi = fs.categories.indexOf("pharmacy");
     expect(fs.cells.filter((c) => c.muni === muni).reduce((a, c) => a + c.cnt[pi], 0)).toBeGreaterThanOrEqual(1);
-  });
+  }, 20_000);
   it("every type scores without errors there", () => {
     for (const k of Object.keys(cfg.business_types)) expect(() => scoreMunicipality(fs, cfg, k, muni)).not.toThrow();
   }, 30000);

@@ -44,6 +44,17 @@ describe("topParcels", () => {
     expect(r[0].point.lng).toBeGreaterThan(19.001);
     expect(r[0].link).toContain("https://emapa.me/?s=");
   });
+  it("skips features without polygon geometry", () => {
+    const bad = { type: "Feature", properties: {}, geometry: { type: "GeometryCollection", geometries: [] } } as unknown as Feature<Polygon>;
+    expect(topParcels(zone, [bad, A]).map((h) => h.broj)).toEqual(["A"]);
+  });
+  it("subtracts holes", () => {
+    // parcel 0.002 square with a 0.001 hole inside the zone-covered part: left = 3/4 of the parcel
+    const holed: Polygon = { type: "Polygon", coordinates: [sq(19, 43, 0.002).coordinates[0], [[19.0005, 43.0005], [19.0005, 43.0015], [19.0015, 43.0015], [19.0015, 43.0005], [19.0005, 43.0005]]] };
+    const rect: MultiPolygon = { type: "MultiPolygon", coordinates: [[[[19, 43], [19.002, 43], [19.002, 43.002], [19, 43.002], [19, 43]]]] };
+    const [h] = topParcels(rect, [parcel("H", holed)]);
+    expect(h.shareOfZone).toBeCloseTo(0.75, 2);
+  });
   it("limits to n", () => {
     expect(topParcels(zone, [A, B], 1)).toHaveLength(1);
   });
