@@ -55,3 +55,6 @@ design/previews/shots/
 
 # local Cloudflare dev state
 web/.wrangler/
+
+# orchestrator working state
+.orch/
