@@ -140,7 +140,7 @@ def test_crops_json_frost_blocks_replace_the_late_frost_cap():
         assert f["ref_elev_source"] and f["ref_elev_mark"] in ("O", "S", "procjena"), cid
         assert 0 < f["elev_shift_days_per_100m"] < 10, cid
         assert f["elev_shift_source"] and f["elev_shift_mark"] in ("O", "S", "procjena"), cid
-    assert crops["sljiva"]["frost"]["ref_elev_m"] == 979  # Trnovača, earliest full bloom 30 March (Šebek 2016 Table 1)
+    assert crops["sljiva"]["frost"]["ref_elev_m"] == 876  # mean altitude of the 20 cultivars, mean full bloom 7 April (Šebek 2016 Table 1)
     assert crops["breskva"]["frost"]["ref_elev_m"] == 42  # Plantaže peach orchard (Prenkić et al. 2011)
     assert crops["kajsija"]["frost"]["threshold_c"] == -2.8  # the 10 % kill at full bloom, not the 90 % -5.6 C
     assert crops["breskva"]["frost"]["start"] == [3, 11] and crops["dunja"]["frost"]["start"] == [5, 15]  # full bloom (B5)
