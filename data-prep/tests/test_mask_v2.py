@@ -152,3 +152,114 @@ def test_yard_cells_are_kept_green_cells():
 def test_burn_codes_skips_empty_and_unlisted_codes():
     geoms = {3: series(), 4: gpd.GeoSeries([None], crs=32634), 9: series(cells(0, 0, 1, 1))}
     assert not mv.burn_codes(geoms, mv.PRIORITY, (2, 2), T).any()
+
+
+# ---- Task A3: country mask rasters -------------------------------------------------------------------------------
+
+import importlib.util  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+SCRIPT35 = Path(__file__).resolve().parents[1] / "scripts" / "35_build_mask_v2.py"
+TOWN = "Građevinsko područje naselja - gradske površine"
+VILLAGE = "Građevinsko područje naselja - seoske površine"
+
+
+def _script35():
+    spec = importlib.util.spec_from_file_location("build35", SCRIPT35)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_missing_ppcg_stops(tmp_path):
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit) as e:
+        _script35().main(["--sources", str(tmp_path), "--out", str(out)])
+    assert e.value.code == 2
+    assert not list(tmp_path.rglob("*.tif"))
+
+
+def test_ppcg_without_town_land_stops(tmp_path):
+    gpd.GeoDataFrame({"klasa": [VILLAGE]}, geometry=[cells(0, 0, 2, 2)], crs=32634).to_file(
+        tmp_path / "ppcg_namjena.gpkg", layer="ppcg_namjena")
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit) as e:
+        _script35().main(["--sources", str(tmp_path), "--out", str(out)])
+    assert e.value.code == 2
+    assert not list(tmp_path.rglob("*.tif"))
+
+
+def test_ppcg_split_repairs_geometry():
+    bow = __import__("shapely").geometry.Polygon([(0, 0), (10, 10), (10, 0), (0, 10)])  # self-crossing
+    df = gpd.GeoDataFrame({"klasa": [TOWN, VILLAGE, "Šumske površine"]},
+                          geometry=[bow, cells(0, 0, 1, 1), cells(0, 1, 1, 2)], crs=32634)
+    town, village = mv.ppcg_split(df)
+    assert len(town) == 1 and town.is_valid.all() and town.area.iloc[0] == pytest.approx(50)
+    assert len(village) == 1
+
+
+def test_town_land_keeps_yards():
+    shape = (12, 12)
+    town = series(cells(0, 0, 10, 10))
+    house = box(350000 + 2.5 * 20 - 6, 4700000 - 2.5 * 20 - 6, 350000 + 2.5 * 20 + 6, 4700000 - 2.5 * 20 + 6)
+    garden = cells(2, 3, 5, 6)
+    cl = classes(soft=[garden], houses=[house])
+    yards = pg.yard_cells(cl, shape, T)
+    out = mv.build_reason_raster({2: series(house)}, town, yards, shape, T, green=pg.build_mask(cl, shape, T))
+    assert out.dtype == np.uint8
+    assert out[2, 2] == 7  # the house cell: town land comes before buildings in PRIORITY
+    assert out[2, 3] == 0  # garden cell 14 m from the house: a yard, it stays
+    assert out[2, 4] == 7 and out[3, 3] == 7  # garden cells further away are town land
+    assert out[0, 0] == 7 and out[9, 9] == 7
+    assert out[11, 11] == 0 and out[10, 3] == 0  # outside the town
+    assert (out[:10, :10] != 0).sum() == 99
+
+
+def test_build_reason_raster_priority_and_green():
+    shape = (3, 3)
+    green = np.zeros(shape, dtype=bool)
+    green[0, :] = True
+    sources = {6: series(cells(0, 0, 1, 1)), 5: series(cells(0, 0, 3, 3))}
+    out = mv.build_reason_raster(sources, series(), np.zeros(shape, dtype=bool), shape, T, green=green)
+    assert out[0].tolist() == [6, 1, 1]  # park beats green, green beats road
+    assert out[1].tolist() == [5, 5, 5]
+
+
+def test_cemetery_landuse_is_graveyard():
+    df = polys([{"landuse": "cemetery", "geometry": cells(0, 0, 1, 1)},
+                {"landuse": "religious", "geometry": cells(0, 1, 1, 2)}])
+    green = pg.build_mask(pg.classify(df), (1, 2), T)
+    out = mv.build_reason_raster(mv.osm_reason_geoms(df), series(), np.zeros((1, 2), dtype=bool), (1, 2), T,
+                                 green=green)
+    assert out[0].tolist() == [3, 3]
+
+
+def test_link_roads_take_parent_width():
+    road = LineString([(350000, 4699500), (350200, 4699500)])
+    got = mv.road_buffers(lines([{"highway": "primary_link", "geometry": road},
+                                 {"highway": "tertiary_link", "geometry": road}]))
+    half = [4699500 - g.bounds[1] for g in got]
+    assert np.allclose(half, [4.5, 3.0])
+
+
+def test_waterway_buffers():
+    river = LineString([(350000, 4699500), (350200, 4699500)])
+    got = mv.waterway_buffers(lines([
+        {"waterway": "river", "other_tags": '"width"=>"8"', "geometry": river},
+        {"waterway": "canal", "other_tags": '"width"=>"3,5"', "geometry": river},
+        {"waterway": "river", "geometry": river},  # no width: water polygons and WorldCover cover it
+        {"waterway": "stream", "other_tags": '"width"=>"2"', "geometry": river},
+    ]))
+    assert list(got.index) == [0, 1]
+    assert np.allclose([4699500 - g.bounds[1] for g in got], [4.0, 1.75])
+
+
+def test_protected_reason_and_labels():
+    epa = gpd.GeoDataFrame({"vrsta_zp": ["Nacionalni park", "Strogi rezervat prirode", "Posebni rezervat prirode",
+                                         "Park prirode", "Spomenik prirode", "Predio izuzetnih odlika"]},
+                           geometry=[cells(0, i, 1, i + 1) for i in range(6)], crs=32634)
+    reason, label = mv.protected_split(epa)
+    assert list(reason.index) == [0, 1, 2]
+    assert list(label.index) == [3, 4, 5]
