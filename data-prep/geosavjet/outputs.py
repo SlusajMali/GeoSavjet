@@ -111,13 +111,17 @@ def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[d
     })
 
 
-def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, tuple[str | None, float | None]]) -> None:
-    """nearest: slug -> (municipality with the closest zone, km from this municipality's border to that zone)."""
+def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, tuple[str | None, float | None]],
+                   kind: str | None = None) -> None:
+    """nearest: slug -> (municipality with the closest zone, km from this municipality's border to that zone).
+    kind: class of the target zones ("S1", or "S2" when no municipality has an S1 zone); written as nearest_kind,
+    None where there is no nearest."""
     for slug, (other, km) in nearest.items():
         path = out_dir / crop_id / f"{slug}.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         data["nearest_with_zones"] = other
         data["nearest_zone_km"] = km
+        data["nearest_kind"] = kind if other is not None else None
         # true only when no opština has a zone of this crop (then "nijedna opština" may be said)
         data["no_zones_anywhere"] = all(o is None for o, _ in nearest.values()) and not data["zones"]
         _dump(path, data)
