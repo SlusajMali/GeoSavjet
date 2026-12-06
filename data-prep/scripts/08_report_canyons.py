@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT / "data-prep"))
 from geosavjet import layers, outputs, terrain_traps  # noqa: E402
 from geosavjet.config import load_config  # noqa: E402
 from geosavjet.scoring import score_cells  # noqa: E402
-from geosavjet.zones import GOOD_THRESHOLD, find_zones  # noqa: E402
+from geosavjet.zones import find_zones  # noqa: E402
+GOOD_THRESHOLD = 60.0  # v1 bands of the shipped grids; zones.py moved to v2 classes (B6)
 
 OLD = ROOT / "web" / "public" / "data" / "suitability"
 DEFAULT_OUT = ROOT / "docs" / "reports" / "2026-10-29-canyons.md"

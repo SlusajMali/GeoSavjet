@@ -215,3 +215,29 @@ def score_cells_v2(stack: dict, crop: dict, crop_id: str | None = None):
         none = np.isnan(r).all(axis=0) | masked | (np.nanmin(np.where(np.isnan(r), np.inf, r), axis=0) >= S1_RATING)
         limiting = np.where((limiting == FOREST_CODE) & ~masked, FOREST_CODE, np.where(none, 0, lowest)).astype("uint8")
     return index.astype("float32"), ratings, limiting
+
+
+# FAO classes (Sys 1991 via Azadi & Baghernejad 2018): on the index S1 > 75, S2 50-75, S3 25-50, N < 25;
+# on a single rating S1 >= 85, S2 >= 60, S3 >= 40, N below (the class edges of `rate`)
+CLASS_INDEX_EDGES = (75.0, 50.0, 25.0)
+CLASS_RATING_EDGES = (85.0, 60.0, 40.0)
+
+
+def fao_class(index: np.ndarray, ratings: dict[str, np.ndarray]) -> np.ndarray:
+    """FAO class per cell, uint8: 1 S1, 2 S2, 3 S3, 4 N, 0 no data (NaN index: masked, outside, nothing rated).
+
+    Limitation method: the worst factor sets the class, so the class is the worse of the class of the index and the
+    class of the lowest rating. The index is rounded to a whole number first (as written to the .bin file), so the
+    browser's score and the class agree. NaN ratings drop out; a cell with no rating is classed by its index alone."""
+    idx = np.rint(np.asarray(index, dtype="float64"))
+    s1, s2, s3 = CLASS_INDEX_EDGES
+    with np.errstate(invalid="ignore"):
+        by_index = np.where(idx > s1, 1, np.where(idx >= s2, 2, np.where(idx >= s3, 3, 4)))
+    out = by_index
+    if ratings:
+        r = np.stack([np.asarray(a, dtype="float64") for a in ratings.values()])
+        lowest = np.min(np.where(np.isnan(r), np.inf, r), axis=0)
+        e1, e2, e3 = CLASS_RATING_EDGES
+        by_rating = np.where(lowest >= e1, 1, np.where(lowest >= e2, 2, np.where(lowest >= e3, 3, 4)))
+        out = np.maximum(by_index, by_rating)
+    return np.where(np.isnan(idx), 0, out).astype("uint8")
