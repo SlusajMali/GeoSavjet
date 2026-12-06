@@ -224,6 +224,10 @@ If the owner later obtains Sys 1993 (ResearchGate in his browser), a follow-up t
 - Model: B1 with local limits from B2 sources. Zones = FAO S1 (> 75), S2 shown lighter. No accuracy study.
 - Confirmed by the owner 2026-12-06: village building land labelled, not masked; yards inside town
   building land stay (2026-12-02 rule); NDVI leaves the score; CI used directly (no 16.67 + 0.9 CI conversion).
+- 2026-12-06: slope for all 14 crops is "full score up to 15 deg and zero at 30", linear in between (s1 17.25, s2 21,
+  s3 24), procjena; the sourced slope classes stay in the limits docs.
+- 2026-12-06: R1 (Keserović) fruit elevation bands shifted up for latitude, Hopkins 1 deg = ~120 m: +180 m for the
+  hilly-district crops, +290 m for breskva and kajsija (docs/research/2026-12-06-limits-fruit.md 5.10), procjena.
 
 ## 10. Builder-check answers (2026-12-06, orchestrator's calls unless marked owner)
 
