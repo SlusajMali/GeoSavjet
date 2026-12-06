@@ -119,8 +119,9 @@ def build(daily: dict[str, np.ndarray], dates: np.ndarray, winters: np.ndarray,
             hit = [((tmin[window & (years == y)]) <= LATE_FROST_C).any(axis=0) for y in np.unique(years)]
             out[f"{name}_l{i}"] = np.mean(hit, axis=0)
         for crop_id, spec in frost_specs.items():
-            shift = 0 if not spec[4] else window_shift_days(np.nan_to_num(elev + offset, nan=spec[3]), spec[3], spec[4])
-            out[f"{frost_band(crop_id)}_l{i}"] = _frost_share(tmin, years, day, spec, shift)
+            # days, not degrees: a separate name, so the chill below keeps the temperature shift (bug fixed in c2)
+            days = 0 if not spec[4] else window_shift_days(np.nan_to_num(elev + offset, nan=spec[3]), spec[3], spec[4])
+            out[f"{frost_band(crop_id)}_l{i}"] = _frost_share(tmin, years, day, spec, days)
         season = (months >= 4) & (months <= 10)
         out[f"gdd10_l{i}"] = np.clip(tmean[season] - 10.0, 0.0, None).sum(axis=0) / n_years
         out[f"heat_days_l{i}"] = (tmax >= 35.0).sum(axis=0) / n_years
