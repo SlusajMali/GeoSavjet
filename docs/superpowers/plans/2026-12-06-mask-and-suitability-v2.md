@@ -261,7 +261,7 @@ Each worker writes a table per crop into `docs/research/2026-12-06-limits-<group
 ### Task B7: Build wiring, rebuild and before/after report
 
 **Files:**
-- Modify: `data-prep/scripts/03_build_suitability.py`, `data-prep/geosavjet/layers.py` (`load_mask_v2`, 100 m overview rule), `data-prep/scripts/20_validate_crops.py` (v2 only), `web/scripts/best-areas.ts` (thresholds)
+- Modify: `data-prep/scripts/03_build_suitability.py` (call `score_cells_v2(stack, crop, crop_id=crop_id)`), `data-prep/geosavjet/layers.py` (`load_mask_v2`, 100 m overview rule), `data-prep/scripts/20_validate_crops.py` (v2 only), `data-prep/scripts/08_report_canyons.py` and `data-prep/tests/test_terrain_traps.py` (port to score_cells_v2; found by B4), `web/scripts/best-areas.ts` (thresholds)
 - Create: `docs/reports/suitability-v2-2026-12.md`
 - Test: `data-prep/tests/test_overview_canyon.py` (add mask case)
 
@@ -290,7 +290,7 @@ Skills: design-taste-frontend, impeccable, frontend-design, dataviz (legend), em
 ### Task B9: Browser changes
 
 **Files:**
-- Modify: `web/src/data/suitability.ts` (read `mask_reason`, `mask_label`, `limiting` files; drop `public`, `built`, `frost`), `web/src/ui/popup.ts`, `web/src/explain/templates.ts` (`scoreBand`), `web/src/explain/topzones.ts`, `web/src/explain/advice.ts`, `web/src/map/overlay.ts` (color ramp for 3 classes, dataviz skill, colour-blind safe), `web/src/ui/result.ts` (MIN_HEADLINE stays 10000), the "Kako znamo" texts.
+- Modify: `web/src/data/suitability.ts` (read `mask_reason`, `mask_label`, `limiting` files; drop `public`, `built`, `frost`), `web/src/ui/popup.ts`, `web/src/explain/templates.ts` (`scoreBand`), `web/src/explain/topzones.ts`, `web/src/explain/advice.ts`, `web/src/map/overlay.ts` (color ramp for 3 classes, dataviz skill, colour-blind safe), `web/src/ui/result.ts` (MIN_HEADLINE stays 10000), the "Kako znamo" texts, the "Kako se računa" page `web/src/site/racun-examples.ts` and `web/src/site/racun.css` (still show the old weighted-mean formula; found by B4).
 - Test: matching `*.test.ts` files.
 
 **Interfaces:**
