@@ -4,7 +4,7 @@ import pytest
 
 from geosavjet import terrain_traps as tt
 from geosavjet.config import load_config
-from geosavjet.scoring import score_cells
+from geosavjet.scoring import criterion_layers, score_cells_v2
 
 CFG = load_config()
 CANYON = CFG["canyon"]
@@ -135,16 +135,16 @@ def test_water_is_removed_before_small_patches_are_dropped():
     assert np.nansum(tt.canyon_layer(z, CELL, CANYON, share_water=water)) == 0.0
 
 
-def ideal_cell(crop: dict, **over) -> dict[str, np.ndarray]:
-    """One cropland cell where every crop factor is ideal for `crop`."""
-    # optional ranges (the FAO ECOCROP crops have no elevation, coldest-month or humidity range) get any value
-    mid = lambda key, other=0.0: sum(crop[key]["ideal"]) / 2 if key in crop else other  # noqa: E731
-    base = dict(
-        elevation=mid("elevation", 300.0), slope=3.0, northness=-1.0, ndvi=0.7, cls=40.0,
-        tmin_coldest=crop["tmin_coldest"]["ideal"][0] + 1.0 if "tmin_coldest" in crop else 5.0,
-        tmean_growing=mid("tmean_growing"), precip_annual=mid("precip_annual"), rh_growing=mid("rh_growing", 60.0),
-        share_tree=0.0, share_crop=1.0, share_built=0.0, share_water=0.0,
-    )
+def ideal_cell(crop_id: str, crop: dict, **over) -> dict[str, np.ndarray]:
+    """One open cropland cell where every criterion of `crop` sits in the middle of its ideal range (model v2)."""
+    base = dict(elevation=300.0, slope=3.0, northness=-1.0, cls=40.0, corine=211.0,
+                share_tree=0.0, share_crop=1.0, share_built=0.0, share_water=0.0)
+    for cid, key in criterion_layers(crop, crop_id).items():
+        lim = crop["criteria"][cid]
+        if "ideal" in lim:
+            base["cls" if key == "class" else key] = sum(lim["ideal"]) / 2
+    if "aspect" in crop["criteria"]:
+        base["slope"] = max(base["slope"], 3.0)
     base.update(over)
     out = {k: np.atleast_1d(np.asarray(v, dtype="float64")) for k, v in base.items()}
     out["class"] = out.pop("cls")
@@ -154,13 +154,11 @@ def ideal_cell(crop: dict, **over) -> dict[str, np.ndarray]:
 @pytest.mark.parametrize("crop_id", sorted(CFG["crops"]))
 def test_canyon_cells_have_no_score_for_every_crop(crop_id):
     crop = CFG["crops"][crop_id]
-    canyon, _ = score_cells(ideal_cell(crop, canyon=1.0), crop, CFG["weights"])
-    open_ground, _ = score_cells(ideal_cell(crop, canyon=0.0), crop, CFG["weights"])
-    no_layer, _ = score_cells(ideal_cell(crop), crop, CFG["weights"])
+    score = lambda **over: score_cells_v2(ideal_cell(crop_id, crop, **over), crop, crop_id=crop_id)[0]  # noqa: E731
+    canyon, open_ground, no_layer = score(canyon=1.0), score(canyon=0.0), score()
     assert np.isnan(canyon[0])  # no score at all, not a low one
     assert open_ground[0] >= 95.0 and no_layer[0] == open_ground[0]
-    nodata, _ = score_cells(ideal_cell(crop, canyon=np.nan), crop, CFG["weights"])
-    assert nodata[0] == open_ground[0]  # an unknown canyon value does not remove a score
+    assert score(canyon=np.nan)[0] == open_ground[0]  # an unknown canyon value does not remove a score
 
 
 # ---- Piva rule (owner, 2026-10-30): land within buffer_m of the seeded reservoir is canyon ----

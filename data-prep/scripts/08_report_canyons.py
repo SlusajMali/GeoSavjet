@@ -7,7 +7,8 @@ Every number and every note in the report comes from this script; nothing is edi
   1. 8 named places and 3 extra canyons: share and hectares masked in a 2 km x 2 km window around the point.
   2. Every municipality: canyon hectares and share, and how much land that was GOOD (score >= 60) in the old
      build each crop loses to the mask.
-  3. Kolasin olive after the mask: zone count (Andrijevica pointed at Kolasin because of canyon zones).
+  3. Kolasin olive after the mask: zone count (Andrijevica pointed at Kolasin because of canyon zones), with the
+     model v2 (scoring.score_cells_v2: zones are FAO class S1/S2 cells, mask v2 inside the stack).
   4. Notes: over-masking (every crop that loses more than OVER_SHARE of its old good land), canyon floors near
      the limits, and what is not done yet.
 Takes about 6 minutes.
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT / "data-prep"))
 
 from geosavjet import layers, outputs, terrain_traps  # noqa: E402
 from geosavjet.config import load_config  # noqa: E402
-from geosavjet.scoring import score_cells  # noqa: E402
+from geosavjet.scoring import fao_class, score_cells_v2  # noqa: E402
 from geosavjet.zones import find_zones  # noqa: E402
 GOOD_THRESHOLD = 60.0  # v1 bands of the shipped grids; zones.py moved to v2 classes (B6)
 
@@ -131,19 +132,20 @@ def municipality_rows(cfg: dict, crops: list[str], labels: dict) -> tuple[list[s
 
 
 def kolasin_olive(cfg: dict, canyons: dict) -> tuple[str, int]:
+    """Kolasin olive zones without and with the canyon mask, model v2 (zones = FAO class S1/S2 cells)."""
     window, transform, mask, canyon = canyons["kolasin"]
-    stack, _ = layers.load_stack(20, window=window, with_climate=True)
+    stack, _ = layers.load_stack(20, window=window, with_ndvi=False, with_climate=True, era5=True)
     out, after = [], 0
     for label, with_mask in (("without the mask", False), ("with the mask", True)):
         if with_mask:
             stack["canyon"] = canyon
-        score, factors = score_cells(stack, cfg["crops"]["maslina"], cfg["weights"])
+        score, ratings, limiting = score_cells_v2(stack, cfg["crops"]["maslina"], crop_id="maslina")
         score[~mask] = np.nan
-        zones = find_zones(score, factors, stack["n_clear"], stack["last_day"], mask, transform,
-                           min_area_m2=cfg["min_zone_m2"])
-        good_ha = np.count_nonzero(~np.isnan(score) & (score >= GOOD_THRESHOLD)) * CELL_HA
+        classes = fao_class(score, ratings)
+        zones = find_zones(score, ratings, limiting, mask, transform, min_area_m2=cfg["min_zone_m2"], classes=classes)
+        good_ha = np.count_nonzero(mask & ((classes == 1) | (classes == 2))) * CELL_HA
         out.append(f"- Kolašin olive {label}: {len(zones)} zones of at least {cfg['min_zone_m2']} m², "
-                   f"{good_ha:.2f} ha of good cells in total.")
+                   f"{good_ha:.2f} ha of S1/S2 cells in total (model v2).")
         after = len(zones)
     return "\n".join(out), after
 
