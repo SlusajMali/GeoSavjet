@@ -214,3 +214,80 @@ def test_reservoirs_are_only_supported_on_the_20_m_grid():
         layers.load_canyon(100, layers.Window(0, 0, 10, 10), cfg)
     layer, _ = layers.load_canyon(100, layers.Window(0, 0, 10, 10), _without_reservoirs(cfg))  # no reservoirs: fine
     assert layer.shape == (10, 10)
+
+
+# ---- CHELSA v2.1 1981-2010 base climate (plan 2026-12-06, Task B2) ----
+
+def _synthetic_chelsa(value, elev_mean, ngd10=0.0):
+    """2 x 2 CHELSA cells of 30 arc-seconds over Žabljak, every band at `value`, mean elevation `elev_mean`."""
+    from affine import Affine
+
+    t = Affine(1 / 120, 0, 19.10, 0, -1 / 120, 43.17)
+    full = lambda v: np.full((2, 2), v, dtype="float32")
+    bands = {k: full(value) for k in ("tmin_coldest", "tmean_growing", "gdd10", "precip_annual",
+                                      "precip_apr_oct", "precip_sep")}
+    bands["ngd10"] = full(ngd10)
+    return bands, full(elev_mean), t
+
+
+def _cell_at_zabljak():
+    """One 20 m cell in the middle of the synthetic CHELSA grid, in the raster CRS."""
+    from affine import Affine
+    from pyproj import Transformer
+
+    x, y = Transformer.from_crs("EPSG:4326", layers.CRS, always_xy=True).transform(19.1083, 43.1617)
+    return Affine(20, 0, x - 10, 0, -20, y + 10)
+
+
+def test_load_chelsa_lapse(monkeypatch):
+    # 10 C on a CHELSA cell whose mean elevation is 500 m, read at a 20 m cell at 1500 m: 10 - 6.5 = 3.5 C
+    monkeypatch.setattr(layers, "_chelsa_grids", lambda: _synthetic_chelsa(10.0, 500.0))
+    out = layers.load_chelsa(_cell_at_zabljak(), np.full((1, 1), 1500.0, dtype="float32"))
+    assert set(out) == {"tmin_coldest", "tmean_growing", "gdd10", "precip_annual", "precip_apr_oct", "precip_sep"}
+    assert out["tmin_coldest"][0, 0] == pytest.approx(3.5, abs=1e-4)
+    assert out["tmean_growing"][0, 0] == pytest.approx(3.5, abs=1e-4)
+    for key in ("precip_annual", "precip_apr_oct", "precip_sep"):  # rain is not shifted by elevation
+        assert out[key][0, 0] == pytest.approx(10.0, abs=1e-4)
+
+
+def test_load_chelsa_gdd10_shifts_by_days_above_base(monkeypatch):
+    # first order: every day above 10 C loses 6.5 degree-days per 1000 m; never below 0
+    monkeypatch.setattr(layers, "_chelsa_grids", lambda: _synthetic_chelsa(2000.0, 500.0, ngd10=200.0))
+    out = layers.load_chelsa(_cell_at_zabljak(), np.array([[1500.0]], dtype="float32"))
+    assert out["gdd10"][0, 0] == pytest.approx(2000.0 - 6.5 * 200.0, abs=1e-2)
+    out = layers.load_chelsa(_cell_at_zabljak(), np.array([[3000.0]], dtype="float32"))
+    assert out["gdd10"][0, 0] == 0.0
+
+
+def test_load_chelsa_keeps_missing_values_missing(monkeypatch):
+    # a CHELSA cell without data stays NaN (the criterion drops out later), it is never filled or set to 0
+    bands, elev, t = _synthetic_chelsa(10.0, 500.0)
+    bands["precip_sep"][:] = np.nan
+    monkeypatch.setattr(layers, "_chelsa_grids", lambda: (bands, elev, t))
+    out = layers.load_chelsa(_cell_at_zabljak(), np.array([[1500.0]], dtype="float32"))
+    assert np.isnan(out["precip_sep"][0, 0])
+    assert out["tmin_coldest"][0, 0] == pytest.approx(3.5, abs=1e-4)
+
+
+@pytest.mark.skipif(not (layers.CHELSA_DIR / "chelsa_elev_mean.tif").exists(), reason="run scripts/36_fetch_chelsa.py")
+def test_era5_stack_takes_chelsa_climate_and_shifts_abs_min():
+    window, transform, mask = layers.municipality_window("zabljak", 20)
+    window = layers.Window(window.col_off, window.row_off, 200, 150)
+    stack, transform = layers.load_stack(20, window=window, with_ndvi=False, with_climate=True, era5=True)
+    chelsa = layers.load_chelsa(transform, stack["elevation"])
+    era5 = layers.load_era5(transform, stack["elevation"], layers.load_cold_air(20, window))
+    for key, value in chelsa.items():
+        assert np.array_equal(stack[key], value, equal_nan=True), key
+    expected = era5["abs_min"] + (chelsa["tmin_coldest"] - era5["tmin_coldest"])
+    assert np.allclose(stack["abs_min"], expected, equal_nan=True)
+    assert np.array_equal(stack["chill_portions_p10"], era5["chill_portions_p10"], equal_nan=True)  # ERA5 keeps chill
+
+
+@pytest.mark.skipif(not (layers.CHELSA_DIR / "chelsa_elev_mean.tif").exists(), reason="run scripts/36_fetch_chelsa.py")
+def test_chelsa_grids_have_no_gaps_over_montenegro():
+    # CHELSA covers land and sea here; its empty gdd10 cells (0 days above 10 C on the highest peaks) read 0
+    bands, elev_mean, _ = layers._chelsa_grids()
+    for key, band in bands.items():
+        assert not np.isnan(band).any(), key
+    assert not np.isnan(elev_mean).any()
+    assert (bands["gdd10"][bands["ngd10"] == 0] == 0).all()
