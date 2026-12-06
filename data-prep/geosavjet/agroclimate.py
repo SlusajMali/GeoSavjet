@@ -12,6 +12,9 @@ and per level i: frost_days_l<i>, late_frost_0315_l<i>, late_frost_0401_l<i>, la
 chill_portions_l<i>, chill_portions_p10_l<i>, chill_hours_l<i>, chill_hours_p10_l<i>, gdd10_l<i>,
 heat_days_l<i>, and per crop in `frost_specs` frost_<crop_id>_l<i> (share of years 0..1 with daily Tmin at or
 below the crop's own 10 % bloom-kill temperature inside its own bloom window; crops.json "frost" blocks, 2026-12-06).
+The bloom window moves with the elevation of each level (elev_era5 + offset): elev_shift_days_per_100m days later
+per 100 m (window_shift_days, rounded to whole days) above the elevation where the bloom dates were observed (ref_elev_m), earlier below it (Hopkins' bioclimatic
+law, 2026-12-06).
 """
 import numpy as np
 
@@ -23,7 +26,9 @@ LATE_FROST_END = (6, 30)  # the window ends on 30 June
 LINEAR = ("tmin_coldest", "tmean_growing", "tmean_annual", "abs_min")  # shifted by LAPSE * offset
 LEVELLED = ("frost_days", "late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions", "chill_portions_p10",
             "chill_hours", "chill_hours_p10", "gdd10", "heat_days")
-FrostSpec = tuple[float, tuple[int, int], tuple[int, int]]  # (threshold deg C, start (month, day), end (month, day))
+# (threshold deg C, start (month, day), end (month, day), ref_elev_m, window shift in days per 100 m above ref_elev_m)
+FrostSpec = tuple[float, tuple[int, int], tuple[int, int], float, float]
+_MONTH_START = np.cumsum([0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30])  # day before each month, non-leap year
 
 
 def frost_band(crop_id: str) -> str:
@@ -31,11 +36,25 @@ def frost_band(crop_id: str) -> str:
     return f"frost_{crop_id}"
 
 
-def _frost_share(tmin: np.ndarray, years: np.ndarray, doy_md: np.ndarray, spec: FrostSpec) -> np.ndarray:
-    """Share of years with at least one day inside [start, end] (inclusive) where tmin <= threshold."""
-    threshold, start, end = spec
-    window = (doy_md >= start[0] * 100 + start[1]) & (doy_md <= end[0] * 100 + end[1])
-    hit = [(tmin[window & (years == y)] <= threshold).any(axis=0) for y in np.unique(years)]
+def _day(month, day):
+    """Day of a non-leap year (1 January = 1); 29 February counts as 1 March."""
+    return _MONTH_START[np.asarray(month) - 1] + np.asarray(day)
+
+
+def window_shift_days(level_elev: np.ndarray, ref_elev_m: float, days_per_100m: float) -> np.ndarray:
+    """Whole days the bloom window moves at `level_elev` m: later above ref_elev_m, earlier below (half rounds up)."""
+    return np.floor((level_elev - ref_elev_m) / 100.0 * days_per_100m + 0.5).astype(int)
+
+
+def _frost_share(tmin: np.ndarray, years: np.ndarray, day: np.ndarray, spec: FrostSpec,
+                 shift: np.ndarray | int = 0) -> np.ndarray:
+    """Share of years with at least one day inside [start, end] (inclusive, both moved by `shift` days per place)
+    where tmin <= threshold. day: day of the year of every date (_day)."""
+    threshold, start, end = spec[:3]
+    day = day.reshape((-1,) + (1,) * (tmin.ndim - 1))
+    window = (day >= _day(*start) + shift) & (day <= _day(*end) + shift)
+    frost = window & (tmin <= threshold)
+    hit = [frost[years == y].any(axis=0) for y in np.unique(years)]
     return np.mean(hit, axis=0)
 
 
@@ -65,13 +84,19 @@ def _rh(t: np.ndarray, td: np.ndarray) -> np.ndarray:
 
 
 def build(daily: dict[str, np.ndarray], dates: np.ndarray, winters: np.ndarray,
-          frost_specs: dict[str, FrostSpec] | None = None) -> dict[str, np.ndarray]:
+          frost_specs: dict[str, FrostSpec] | None = None, elev: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """daily {tmean, tmin, tmax, tdew, precip}: (days, H, W) deg C / mm on `dates` (datetime64[D], whole
     calendar years); winters: (years, WINTER_HOURS, H, W) hourly deg C; frost_specs {crop_id: (threshold,
-    start, end)} adds the levelled bands frost_<crop_id>_l<i>. Returns {band: (H, W)}."""
+    start, end, ref_elev_m, days_per_100m)} adds the levelled bands frost_<crop_id>_l<i>, whose window moves with
+    the level elevation elev + LEVELS_M[i] (elev: (H, W) mean elevation of the ERA5 cell, needed when a spec moves;
+    a cell without elevation keeps the window as configured). Returns {band: (H, W)}."""
+    frost_specs = frost_specs or {}
+    if elev is None and any(spec[4] for spec in frost_specs.values()):
+        raise ValueError("frost windows that move with elevation need elev (mean elevation of each ERA5 cell)")
     years = dates.astype("datetime64[Y]").astype(int) + 1970
     months = dates.astype("datetime64[M]").astype(int) % 12 + 1
     doy_md = months * 100 + (dates - dates.astype("datetime64[M]")).astype(int) + 1  # MMDD
+    day = _day(months, doy_md % 100)
     n_years = len(np.unique(years))
     out = {}
     monthly_tmin = np.stack([daily["tmin"][months == m].mean(axis=0) for m in range(1, 13)])
@@ -93,8 +118,9 @@ def build(daily: dict[str, np.ndarray], dates: np.ndarray, winters: np.ndarray,
             window = (doy_md >= start) & (doy_md <= end)
             hit = [((tmin[window & (years == y)]) <= LATE_FROST_C).any(axis=0) for y in np.unique(years)]
             out[f"{name}_l{i}"] = np.mean(hit, axis=0)
-        for crop_id, spec in (frost_specs or {}).items():
-            out[f"{frost_band(crop_id)}_l{i}"] = _frost_share(tmin, years, doy_md, spec)
+        for crop_id, spec in frost_specs.items():
+            shift = 0 if not spec[4] else window_shift_days(np.nan_to_num(elev + offset, nan=spec[3]), spec[3], spec[4])
+            out[f"{frost_band(crop_id)}_l{i}"] = _frost_share(tmin, years, day, spec, shift)
         season = (months >= 4) & (months <= 10)
         out[f"gdd10_l{i}"] = np.clip(tmean[season] - 10.0, 0.0, None).sum(axis=0) / n_years
         out[f"heat_days_l{i}"] = (tmax >= 35.0).sum(axis=0) / n_years
