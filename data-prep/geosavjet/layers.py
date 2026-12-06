@@ -232,6 +232,95 @@ def _resample(a: np.ndarray, src_transform: Affine, src_crs: str, transform: Aff
     return dst
 
 
+CORINE_TIF = DATA_DIR / "raw" / "landcover" / "corine_2018_100m.tif"  # scripts/37_fetch_corine_hwsd.py
+HWSD_DIR = DATA_DIR / "raw" / "soil" / "hwsd2"
+HWSD_TIF = HWSD_DIR / "hwsd_units_me.tif"  # HWSD v2 mapping unit ids, EPSG:4326, 30 arc-seconds, 65535 = none
+HWSD_CSV = HWSD_DIR / "hwsd_units_me.csv"  # one row per unit in Montenegro (hwsd_unit_summary)
+# HWSD v2 WRB2 codes that are not soil (D_WRB2): open water, glaciers, islands, no data. TC (Technosols) is a soil.
+HWSD_NON_SOIL = ("WR", "GG", "IS", "ND")
+
+
+def load_corine(transform: Affine, shape: tuple[int, int]) -> dict[str, np.ndarray]:
+    """CORINE Land Cover 2018 class code (100 m) on any grid, nearest neighbour; NaN outside CORINE coverage, so
+    the rock criterion drops out there instead of reading a class."""
+    dst = np.full(shape, np.nan, dtype="float32")
+    with rasterio.open(CORINE_TIF) as src:
+        reproject(rasterio.band(src, 1), dst, dst_transform=transform, dst_crs=CRS, resampling=Resampling.nearest,
+                  src_nodata=np.nan, dst_nodata=np.nan)
+    return {"corine": dst}
+
+
+def _mode_by_share(values: list, shares: list[float]):
+    """The value whose components hold the largest summed share (first seen wins a tie); None when no value."""
+    totals: dict = {}
+    for v, s in zip(values, shares):
+        if v is not None:
+            totals[v] = totals.get(v, 0.0) + s
+    return max(totals, key=totals.get) if totals else None
+
+
+def hwsd_unit_summary(rows: list[dict]) -> dict[int, dict]:
+    """Per HWSD v2 mapping unit, from its soil components in the top layer D1 (rows of HWSD2_LAYERS):
+    leptosol_share 0..1 (share of components whose WRB reference group is LP, over the listed soil shares;
+    HWSD_NON_SOIL components drop out and a unit of only those gets no summary),
+    caco3_pct (TCARBON_EQ, share-weighted mean of the components that have it; HWSD writes a missing value as a
+    negative number), rootable_depth_class (ROOT_DEPTH 1 deep .. 4 very shallow) and drainage_class (DRAINAGE
+    code) as the class holding the largest share. The unit lists its soils without saying where each one lies."""
+    units: dict[int, list[dict]] = {}
+    for r in rows:
+        if r.get("LAYER") == "D1" and r.get("SHARE") is not None and str(r.get("WRB2") or "") not in HWSD_NON_SOIL:
+            units.setdefault(int(r["HWSD2_SMU_ID"]), []).append(r)
+    out = {}
+    for unit, comps in units.items():
+        shares = [float(c["SHARE"]) for c in comps]
+        total = sum(shares)
+        if total <= 0:
+            continue
+        lep = sum(s for c, s in zip(comps, shares) if str(c.get("WRB2") or "").upper().startswith("LP"))
+        caco3 = [(float(c["TCARBON_EQ"]), s) for c, s in zip(comps, shares)
+                 if c.get("TCARBON_EQ") is not None and float(c["TCARBON_EQ"]) >= 0]
+        weight = sum(s for _, s in caco3)
+        valid = lambda v: v if v is not None and not (isinstance(v, (int, float)) and v < 0) and v != "" else None
+        out[unit] = {
+            "leptosol_share": lep / total,
+            "caco3_pct": sum(v * s for v, s in caco3) / weight if weight > 0 else None,
+            "rootable_depth_class": _mode_by_share([valid(c.get("ROOT_DEPTH")) for c in comps], shares),
+            "drainage_class": _mode_by_share([valid(c.get("DRAINAGE")) for c in comps], shares),
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _hwsd_table() -> dict[int, tuple[float, float, float]]:
+    """unit id -> (leptosol share, CaCO3 %, rootable depth class) from HWSD_CSV; an empty field is NaN."""
+    import csv
+    num = lambda s: float(s) if s not in (None, "") else np.nan
+    with open(HWSD_CSV, encoding="utf-8", newline="") as f:
+        return {int(r["unit"]): (num(r["leptosol_share"]), num(r["caco3_pct"]), num(r["rootable_depth_class"]))
+                for r in csv.DictReader(f)}
+
+
+def load_hwsd(transform: Affine, shape: tuple[int, int]) -> dict[str, np.ndarray]:
+    """HWSD v2 regional soil on any grid (nearest from the 1 km unit raster): hwsd_leptosol (0..1), hwsd_caco3 (%),
+    hwsd_depth_class (1 deep .. 4 very shallow). NaN where no unit, or the unit has no soil rows in the table."""
+    units = np.full(shape, np.nan, dtype="float32")
+    with rasterio.open(HWSD_TIF) as src:
+        band = src.read(1).astype("float32")
+        band[band == src.nodata] = np.nan
+        reproject(band, units, src_transform=src.transform, src_crs=src.crs, dst_transform=transform, dst_crs=CRS,
+                  resampling=Resampling.nearest, src_nodata=np.nan, dst_nodata=np.nan)
+    table = _hwsd_table()
+    out = {k: np.full(shape, np.nan, dtype="float32") for k in ("hwsd_leptosol", "hwsd_caco3", "hwsd_depth_class")}
+    for unit in np.unique(units[np.isfinite(units)]):
+        values = table.get(int(unit))
+        if values is None:
+            continue
+        cells = units == unit
+        for key, v in zip(("hwsd_leptosol", "hwsd_caco3", "hwsd_depth_class"), values):
+            out[key][cells] = v
+    return out
+
+
 def _padded_elevation(resolution: int, window: Window | None, pad: int) -> tuple[np.ndarray, Window, Window, Affine]:
     """Elevation of `window` (None = whole grid) with `pad` cells around it, cut at the grid edge."""
     suffix = "_20m" if resolution == 20 else ""
@@ -315,6 +404,9 @@ def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = N
         chelsa = load_chelsa(transform, stack["elevation"])
         stack["abs_min"] = stack["abs_min"] + (chelsa["tmin_coldest"] - stack["tmin_coldest"])
         stack.update(chelsa)
+        # rock (CORINE 2018 classes 332/333) and the regional soil mix (HWSD v2), Task B3
+        stack.update(load_corine(transform, stack["elevation"].shape))
+        stack.update(load_hwsd(transform, stack["elevation"].shape))
     elif with_climate:
         stack.update(load_climate(transform, stack["elevation"]))
     if resolution == 20:

@@ -291,3 +291,143 @@ def test_chelsa_grids_have_no_gaps_over_montenegro():
         assert not np.isnan(band).any(), key
     assert not np.isnan(elev_mean).any()
     assert (bands["gdd10"][bands["ngd10"] == 0] == 0).all()
+
+
+# ---- CORINE 2018 rock classes and HWSD v2 regional soil (plan 2026-12-06, Task B3) ----
+
+def _hwsd_row(unit, seq, share, wrb4, root=3, drainage="I", caco3=0.0, layer="D1"):
+    return {"HWSD2_SMU_ID": unit, "SEQUENCE": seq, "SHARE": share, "WRB2": wrb4[:2], "WRB4": wrb4,
+            "ROOT_DEPTH": root, "DRAINAGE": drainage, "TCARBON_EQ": caco3, "LAYER": layer}
+
+
+def test_hwsd_leptosol_share():
+    # unit 10535 (data-layers report): Rendzic Leptosol 50 %, Chromic Cambisol 30 %, Chromic Luvisol 15 %,
+    # Lithic Leptosol 5 % -> 0.55 Leptosol
+    rows = [
+        _hwsd_row(10535, 1, 50, "LPrz", root=3, drainage="I", caco3=26.5),
+        _hwsd_row(10535, 2, 30, "CMcr", root=1, drainage="MW", caco3=0.0),
+        _hwsd_row(10535, 3, 15, "LVcr", root=1, drainage="MW", caco3=0.0),
+        _hwsd_row(10535, 4, 5, "LPli", root=4, drainage="I", caco3=0.0),
+        _hwsd_row(10535, 1, 50, "LPrz", caco3=99.0, layer="D2"),  # deeper layers are not read
+    ]
+    out = layers.hwsd_unit_summary(rows)
+    assert set(out) == {10535}
+    unit = out[10535]
+    assert unit["leptosol_share"] == pytest.approx(0.55)
+    assert unit["caco3_pct"] == pytest.approx(0.5 * 26.5)  # share-weighted mean of D1
+    assert unit["rootable_depth_class"] == 3  # class with the largest share: shallow 50 % against deep 45 %
+    assert unit["drainage_class"] == "I"  # imperfect 55 % against moderately well 45 %
+
+
+def test_hwsd_summary_ignores_missing_values():
+    # HWSD marks a missing value with a negative number; it drops out of the mean instead of pulling it down
+    rows = [_hwsd_row(1, 1, 60, "CMdy", root=1, caco3=10.0), _hwsd_row(1, 2, 40, "LVha", root=2, caco3=-9.0)]
+    unit = layers.hwsd_unit_summary(rows)[1]
+    assert unit["caco3_pct"] == pytest.approx(10.0)
+    assert unit["leptosol_share"] == 0.0
+    assert unit["rootable_depth_class"] == 1
+
+
+def _write_tif(path, data, transform, crs, nodata):
+    import rasterio
+    with rasterio.open(path, "w", driver="GTiff", dtype=data.dtype, count=1, width=data.shape[1],
+                       height=data.shape[0], crs=crs, transform=transform, nodata=nodata) as dst:
+        dst.write(data, 1)
+
+
+def _grid_20m(x0, y1, n=5):
+    from affine import Affine
+    return Affine(20, 0, x0, 0, -20, y1), (n, n)
+
+
+def test_load_corine_nearest_and_nan_outside_coverage(tmp_path, monkeypatch):
+    # 2 x 2 cells of 100 m: 332, 333, 231, no coverage. Outside coverage the class is NaN, never 0.
+    from affine import Affine
+    data = np.array([[332, 333], [231, np.nan]], dtype="float32")
+    _write_tif(tmp_path / "corine.tif", data, Affine(100, 0, 500000, 0, -100, 4700000), layers.CRS, np.nan)
+    monkeypatch.setattr(layers, "CORINE_TIF", tmp_path / "corine.tif")
+    t, shape = _grid_20m(500000, 4700000, 10)
+    out = layers.load_corine(t, shape)
+    assert set(out) == {"corine"}
+    c = out["corine"]
+    assert c.shape == shape
+    assert (c[:5, :5] == 332).all() and (c[:5, 5:] == 333).all() and (c[5:, :5] == 231).all()
+    assert np.isnan(c[5:, 5:]).all()
+
+
+def test_load_hwsd_maps_units_and_leaves_no_unit_nan(tmp_path, monkeypatch):
+    # 2 x 2 HWSD cells (EPSG:4326, 30 arc-seconds): a known unit, a unit missing from the table, no data, known
+    from affine import Affine
+    from pyproj import Transformer
+    ids = np.array([[10535, 77], [65535, 10545]], dtype="uint16")
+    t4326 = Affine(1 / 120, 0, 19.0, 0, -1 / 120, 42.5)
+    _write_tif(tmp_path / "units.tif", ids, t4326, "EPSG:4326", 65535)
+    (tmp_path / "units.csv").write_text(
+        "unit,leptosol_share,rootable_depth_class,caco3_pct,drainage_class,cells_me\n"
+        "10535,0.55,3,13.25,I,6465\n10545,0.0,1,,MW,3351\n", encoding="utf-8")
+    monkeypatch.setattr(layers, "HWSD_TIF", tmp_path / "units.tif")
+    monkeypatch.setattr(layers, "HWSD_CSV", tmp_path / "units.csv")
+    layers._hwsd_table.cache_clear()
+    to_utm = Transformer.from_crs("EPSG:4326", layers.CRS, always_xy=True).transform
+    centre = lambda col, row: to_utm(19.0 + (col + 0.5) / 120, 42.5 - (row + 0.5) / 120)
+    out = {}
+    for name, (col, row) in {"known": (0, 0), "absent": (1, 0), "nodata": (0, 1), "deep": (1, 1)}.items():
+        x, y = centre(col, row)
+        out[name] = layers.load_hwsd(Affine(20, 0, x - 10, 0, -20, y + 10), (1, 1))
+    layers._hwsd_table.cache_clear()
+    assert set(out["known"]) == {"hwsd_leptosol", "hwsd_caco3", "hwsd_depth_class"}
+    assert out["known"]["hwsd_leptosol"][0, 0] == pytest.approx(0.55)
+    assert out["known"]["hwsd_caco3"][0, 0] == pytest.approx(13.25)
+    assert out["known"]["hwsd_depth_class"][0, 0] == 3
+    assert out["deep"]["hwsd_leptosol"][0, 0] == 0.0
+    assert np.isnan(out["deep"]["hwsd_caco3"][0, 0])  # empty CaCO3 stays unknown
+    for name in ("absent", "nodata"):
+        for key, a in out[name].items():
+            assert np.isnan(a[0, 0]), (name, key)
+
+
+def _soil_stack(corine):
+    n = len(corine)
+    z = lambda v: np.full((1, n), v, dtype="float32")
+    return {"elevation": z(300.0), "slope": z(5.0), "northness": z(0.0), "class": z(40.0),
+            "share_tree": z(0.0), "share_crop": z(1.0), "share_built": z(0.0), "share_water": z(0.0),
+            "corine": np.array([corine], dtype="float32")}
+
+
+def test_corine_nan_counts_as_missing_and_index_is_not_zero():
+    # orchestrator check: a cell outside CORINE coverage loses the rock criterion (missing_count 1) and keeps the
+    # index of its other criteria, it never reads 0 because of the gap
+    from geosavjet import scoring
+    crop = {"id": "test", "criteria": {
+        "slope": {"ideal": [0, 4], "s1": [0, 8], "s2": [0, 15], "s3": [0, 25], "n": [0, 40]},
+        "rock": {}}}
+    stack = _soil_stack([np.nan, 231.0, 332.0])
+    missing = scoring.missing_count(stack, crop)
+    assert missing.tolist() == [[1, 0, 0]]
+    index, ratings, _ = scoring.score_cells_v2(stack, crop)
+    slope_only = scoring.rate(np.array([5.0]), crop["criteria"]["slope"])[0]
+    assert index[0, 0] == pytest.approx(slope_only, abs=1e-3) and index[0, 0] > 0
+    assert index[0, 1] == pytest.approx(slope_only, abs=1e-3)  # other class rates 100
+    assert index[0, 2] == 0.0  # bare rock 332 = N
+
+
+@pytest.mark.skipif(not (layers.CORINE_TIF.exists() and layers.HWSD_TIF.exists() and layers.HWSD_CSV.exists()),
+                    reason="run scripts/37_fetch_corine_hwsd.py")
+def test_era5_stack_has_corine_and_hwsd():
+    window, _, mask = layers.municipality_window("niksic", 20)
+    window = layers.Window(window.col_off, window.row_off, 300, 200)
+    stack, _ = layers.load_stack(20, window=window, with_ndvi=False, with_climate=True, era5=True)
+    for key in ("corine", "hwsd_leptosol", "hwsd_caco3", "hwsd_depth_class"):
+        assert stack[key].shape == stack["elevation"].shape, key
+    assert np.isfinite(stack["corine"]).mean() > 0.99  # Nikšić lies inside CORINE coverage
+    lep = stack["hwsd_leptosol"][np.isfinite(stack["hwsd_leptosol"])]
+    assert lep.size and (lep >= 0).all() and (lep <= 1).all()
+
+
+def test_hwsd_open_water_is_not_a_soil():
+    # a unit of open water has no soil: no summary, so its cells stay NaN; water inside a soil unit drops out
+    rows = [_hwsd_row(32091, 1, 100, "WR", root=1, drainage=None, caco3=-1.0),
+            _hwsd_row(2, 1, 50, "LPli"), _hwsd_row(2, 2, 50, "WR")]
+    out = layers.hwsd_unit_summary(rows)
+    assert 32091 not in out
+    assert out[2]["leptosol_share"] == 1.0
