@@ -1,7 +1,8 @@
 // Fixed Bosnian templates for the "Najbolja mjesta" list (best-areas mode). Nothing here is AI: the text is
 // put together from the zones' factor breakdowns and compared within the list. A later Claude + RAG call can
 // replace it behind the same functions.
-import type { Confidence } from "../data/suitability";
+import type { Confidence, Criterion, ZoneClass } from "../data/suitability";
+import { classBand, limitingLine, ratingRows } from "./classes";
 import { factorRows, formatArea, scoreBand, type FactorRow } from "./templates";
 
 export interface TopPlaceInput {
@@ -12,6 +13,10 @@ export interface TopPlaceInput {
   confidence: Confidence | null;
   /** where the marker stands; lets a place without a clear lead say where it lies from place 1 */
   anchor?: [lon: number, lat: number];
+  /** model v2: class of the zone (its band is shown), limiting criterion id (null = none) and rating means 0..100 */
+  cls?: ZoneClass | null;
+  limiting?: string | null;
+  ratings?: Record<string, number | null> | null;
 }
 
 export interface TopPlaceText {
@@ -47,7 +52,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 function metaLine(i: TopPlaceInput): string {
-  return [formatArea(i.areaM2), scoreBand(i.meanScore), ...(i.confidence ? [`pouzdanost ${i.confidence}`] : [])].join(" · ");
+  return [formatArea(i.areaM2), (i.cls ? classBand(i.cls) : null) ?? scoreBand(i.meanScore), ...(i.confidence ? [`pouzdanost ${i.confidence}`] : [])].join(" · ");
 }
 
 /** strongest factors and the weakest one, in one sentence; "all good" when no factor falls below "dobro" */
@@ -66,7 +71,7 @@ function body(rows: FactorRow[]): { text: string; allGood: boolean } {
 }
 
 /** What only this place has within the list: the biggest area, the highest score, or a clear lead on one factor. */
-function standout(k: number, items: TopPlaceInput[], rows: FactorRow[][]): string | null {
+function standout(k: number, items: TopPlaceInput[], rows: FactorRow[][], v2 = false): string | null {
   if (items.length < 2) return null;
   const biggest = items.every((o, j) => j === k || o.areaM2 < items[k].areaM2);
   const highest = items.every((o, j) => j === k || Math.round(o.meanScore) < Math.round(items[k].meanScore));
@@ -80,6 +85,7 @@ function standout(k: number, items: TopPlaceInput[], rows: FactorRow[][]): strin
     const margin = row.value - Math.max(...others);
     if (margin >= MIN_LEAD && (!best || margin > best.margin)) best = { row, margin };
   }
+  if (best && v2) return `Najbolje na listi: ${lower(best.row.label)} (${pct(best.row.value)}).`;
   if (best) return `${BEST[best.row.key] ?? "Najbolje"} ${lower(best.row.label)} od svih mjesta na listi (${pct(best.row.value)}).`;
   return k === 0 ? "Najbolji spoj ocjene i veličine na listi." : null;
 }
@@ -89,17 +95,22 @@ function standout(k: number, items: TopPlaceInput[], rows: FactorRow[][]): strin
  * says where it lies from place 1 (straight line) and what it does best, when it does something best. The factor
  * sentence is left out when an earlier place already said the same, and "Svi faktori su u rasponu dobro" is said once.
  */
-export function topPlaceTexts(items: TopPlaceInput[]): TopPlaceText[] {
-  const rows = items.map((i) => (i.factors ? factorRows(i.factors) : []));
+export function topPlaceTexts(items: TopPlaceInput[], criteria?: Criterion[]): TopPlaceText[] {
+  const v2 = items.some((i) => i.cls);
+  const rows = items.map((i) => (i.ratings ? ratingRows(i.ratings, criteria) : i.factors ? factorRows(i.factors) : []));
   const said = new Set<string>();
   let allGoodSaid = false;
   return items.map((i, k) => {
     const parts: string[] = [];
     const a = items[0].anchor, b = i.anchor;
     if (k > 0 && a && b) parts.push(`Leži ${whereFrom(a, b)} (vazdušna udaljenost).`);
-    const lead = standout(k, items, rows);
+    const lead = standout(k, items, rows, v2);
     if (lead) parts.push(lead);
-    if (rows[k].length) {
+    if (v2) {
+      // model v2: the build names the limiting factor of the zone; no line when nothing limits
+      const limit = limitingLine(criteria, i.limiting);
+      if (limit) parts.push(limit);
+    } else if (rows[k].length) {
       const f = body(rows[k]);
       if (!said.has(f.text) && !(f.allGood && allGoodSaid)) parts.push(f.text);
       said.add(f.text);
@@ -113,6 +124,6 @@ export function topPlaceTexts(items: TopPlaceInput[]): TopPlaceText[] {
 }
 
 /** One place on its own (no comparison with a list). */
-export function topPlaceText(i: TopPlaceInput): TopPlaceText {
-  return topPlaceTexts([i])[0];
+export function topPlaceText(i: TopPlaceInput, criteria?: Criterion[]): TopPlaceText {
+  return topPlaceTexts([i], criteria)[0];
 }

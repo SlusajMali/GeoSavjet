@@ -633,7 +633,7 @@ export function createResultView(deps: Deps) {
     const ctx: GeoContext = { crop: cropLabel, municipality: name(slug) };
     const zone = selectedZone?.zone;
     if (selectedZone) ctx.score = Math.round(selectedZone.stat.meanScore);
-    if (zone) ctx.factors = factorRows(zone.factor_means).map((r) => ({ name: r.label, value: `${Math.round(r.value * 100)}% ${r.level}` }));
+    if (zone) ctx.factors = factorRows(zone.factor_means ?? {}).map((r) => ({ name: r.label, value: `${Math.round(r.value * 100)}% ${r.level}` }));
     return ctx;
   }
 

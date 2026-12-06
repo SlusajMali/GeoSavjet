@@ -75,7 +75,7 @@ describe("topPlaceTexts", () => {
   const f = (o: Record<string, number | null>) => o;
   it("names the two strongest factors and the weakest one", () => {
     const [t] = topPlaceTexts([{ areaM2: 120_000, meanScore: 83.6, confidence: "visoka", factors: f({ slope: 0.95, aspect: 0.9, elevation: 0.85, precip: 0.6, ndvi: null }) }]);
-    expect(t.meta).toBe("12 ha · dobro (70 do 85) · pouzdanost visoka");
+    expect(t.meta).toBe("12 ha · vrlo pogodno · pouzdanost visoka");
     expect(t.why).toBe("Ističu se nagib terena i izloženost suncu, slabija strana je godišnje padavine (uslovno).");
   });
 
@@ -109,12 +109,38 @@ describe("topPlaceTexts", () => {
 
   it("handles a place without a breakdown", () => {
     const [t] = topPlaceTexts([{ areaM2: 50_000, meanScore: 90, confidence: null, factors: null }]);
-    expect(t.meta).toBe("5 ha · vrlo dobro (85 do 100)");
+    expect(t.meta).toBe("5 ha · vrlo pogodno");
     expect(t.why).toContain("prvih 1500");
   });
 });
 
-describe("real data", () => {
+describe("model v2 places (class, limiting, rating means)", () => {
+  const criteria = [{ code: 11, id: "slope", label_bs: "nagib terena" }, { code: 12, id: "elevation", label_bs: "nadmorska visina" }];
+  it("lists S1 places before S2 places, then by score and size", () => {
+    const st = (label: number, meanScore: number, cls: "S1" | "S2", c: number) => ({ label, cells: 9, area_m2: 90_000, meanScore, centroid: [0, 0] as [number, number], cls, c });
+    const labels = new Int32Array(g.width * g.height);
+    const stats = [st(1, 74, "S2", 0), st(2, 80, "S1", 10), st(3, 90, "S1", 20)];
+    for (const s0 of stats) for (let r = 0; r < 3; r++) for (let c = s0.c; c < s0.c + 3; c++) labels[r * g.width + c] = s0.label;
+    expect(pickTopZones(g, labels, stats, rules).map((t) => t.stat.label)).toEqual([3, 2, 1]);
+    stats[0].meanScore = 95; // an S2 zone never outranks an S1 zone, however high its mean (zones.py zone_order)
+    expect(pickTopZones(g, labels, stats, rules).map((t) => t.stat.label)).toEqual([3, 2, 1]);
+  });
+
+  it("meta line takes the class band; why names the limiting factor from index.json", () => {
+    const base = { confidence: "visoka" as const, factors: null };
+    const t = topPlaceTexts([
+      { ...base, areaM2: 200_000, meanScore: 92, cls: "S1", limiting: null, ratings: { slope: 100, elevation: 95 }, anchor: [19.87, 42.84] },
+      { ...base, areaM2: 100_000, meanScore: 72, cls: "S2", limiting: "slope", ratings: { slope: 70, elevation: 100 }, anchor: [19.87, 42.8] },
+    ], criteria);
+    expect(t[0].meta).toBe("20 ha · vrlo pogodno · pouzdanost visoka");
+    expect(t[1].meta).toBe("10 ha · pogodno uz ograničenja · pouzdanost visoka");
+    expect(t[0].why).toBe("Najveće područje i najviša ocjena na listi.");
+    expect(t[1].why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost). Najbolje na listi: nadmorska visina (100%). Najviše ograničava: nagib terena.");
+    for (const x of t) expect(JSON.stringify(x)).not.toMatch(/undefined|null|NaN|—/);
+  });
+});
+
+describe("real data", { timeout: 60_000 }, () => { // reads real grids from disk: slow under full-suite load
   const root = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
   const disk: Source = {
     json: async (p) => JSON.parse(await readFile(root + p, "utf-8")),

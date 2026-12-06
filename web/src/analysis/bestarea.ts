@@ -1,7 +1,11 @@
 // Facts about where each crop does best, for GEO's tip on the landing page. Pure maths on the per-municipality summaries
-// (web/public/data/suitability/<crop>/<slug>.json, summary.good_area_ha) plus two numbers the build script reads from the
-// score grids (<slug>.bin.gz): the municipality's land area and the mean score of its good cells. The build script
-// web/scripts/best-areas.ts runs this once and writes the tiny table web/public/data/suitability/best.json.
+// (<suitability folder>/<crop>/<slug>.json; model v2: good_area_ha = summary.s1_area_ha + s2_area_ha) plus two numbers the
+// build script reads from the grids: the municipality's land area and the mean score of its S1 and S2 cells. The build script
+// web/scripts/best-areas.ts runs this once and writes the tiny table <suitability folder>/best.json.
+
+/** The "note" of best.json: what the table is, in one plain line (model v2 has no weights). */
+export const BEST_NOTE =
+  "procjena: po kulturi opština s najviše pogodne površine (FAO klase S1 vrlo pogodno i S2 pogodno uz ograničenja, granice iz izvora za svaku kulturu) i nekoliko činjenica za GEO savjet (largest, score = prosječna ocjena pogodnih ćelija, share = % površine opštine, north, coast, second = druga po površini kad sve ostale navode istu opštinu)";
 
 export interface AreaSummaryRow {
   crop: string;

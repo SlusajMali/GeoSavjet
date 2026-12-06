@@ -63,6 +63,36 @@ describe("limitLine", () => {
   });
 });
 
+describe("limitLine on model v2 zones", () => {
+  const criteria = [{ code: 5, id: "frost", label_bs: "kasni proljećni mraz" }, { code: 11, id: "slope", label_bs: "nagib terena" }, { code: 17, id: "forest", label_bs: "šuma, potrebno krčenje" }];
+  const v2 = (limiting: string | null, cls = "S2", values: Record<string, number | null> = {}) => ({ class: cls, limiting, rating_means: {}, values }) as unknown as Zone;
+  it("names the limiting factor with its label from index.json", () => {
+    expect(limitLine(v2("slope"), {}, criteria)).toBe("Najviše ograničava: nagib terena.");
+    expect(limitLine(v2("forest"), {}, criteria)).toBe("Najviše ograničava: šuma, potrebno krčenje.");
+  });
+  it("adds the late-frost history in years of ten", () => {
+    expect(limitLine(v2("frost", "S2", { late_frost_pct: 28 }), {}, criteria)).toBe("Najviše ograničava: kasni proljećni mraz. U prošlim godinama bio je u 3 od 10 godina.");
+    expect(limitLine(v2("frost", "S2", { late_frost_pct: 2 }), {}, criteria)).toBe("Najviše ograničava: kasni proljećni mraz. U prošlim godinama rijetko se javljao.");
+  });
+  it("S1 without a limit says so; S2 without a limit or without labels says nothing", () => {
+    expect(limitLine(v2(null, "S1"), {}, criteria)).toBe("Nijedan faktor ovdje ne ograničava ocjenu.");
+    expect(limitLine(v2(null, "S2"), {}, criteria)).toBeNull();
+    expect(limitLine(v2("slope"), {})).toBeNull();
+  });
+});
+
+describe("spotLines (FAO bands)", () => {
+  it("says what the point's score means in class words", () => {
+    expect(spotLines(80, null, {})[0]).toBe("Ocjena ove tačke je 80 od 100, vrlo pogodno za sadnju.");
+    expect(spotLines(60, null, {})[0]).toBe("Ocjena ove tačke je 60 od 100, pogodno uz ograničenja.");
+    expect(spotLines(30, null, {})[0]).toBe("Ocjena ove tačke je 30 od 100, manje pogodno, provjerite na terenu.");
+    expect(spotLines(10, null, {})[0]).toBe("Ocjena ove tačke je 10 od 100, nepogodno za sadnju.");
+  });
+  it("the class of the cell wins over the score (worst factor)", () => {
+    expect(spotLines(80, null, {}, 3)[0]).toBe("Ocjena ove tačke je 80 od 100, manje pogodno, provjerite na terenu.");
+  });
+});
+
 describe("waterLine", () => {
   it("rain above evaporation", () => {
     expect(waterLine(day({ days7: [d("2026-12-01", 22, 9)] }))).toBe("Kiša 22 mm, isparavanje 9 mm, zalivanje nije potrebno.");
@@ -89,8 +119,8 @@ describe("riskLine", () => {
 describe("spotLines", () => {
   it("score band and the limiting factor of the spot", () => {
     const l = spotLines(88.4, zone({ ...OK, soil: 0.3 }), crop);
-    expect(l[0]).toBe("Ocjena ove tačke je 88 od 100, vrlo dobar izbor za sadnju.");
+    expect(l[0]).toBe("Ocjena ove tačke je 88 od 100, vrlo pogodno za sadnju.");
     expect(l[1]).toContain("pH tla");
-    expect(spotLines(62, null, crop)[0]).toContain("uz oprez");
+    expect(spotLines(62, null, crop)[0]).toContain("pogodno uz ograničenja");
   });
 });

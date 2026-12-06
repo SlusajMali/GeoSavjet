@@ -16,7 +16,7 @@ describe("racun live example, agriculture", () => {
       const res = zoneFile(crop, slug);
       const z = exampleZone(res.zones);
       expect(Math.abs(z.mean_score - 75)).toBeLessThan(5);
-      const k = agriNumbers(crop, z.factor_means);
+      const k = agriNumbers(crop, z.factor_means ?? {});
       expect(k.P).toBeCloseTo(k.sumWF / k.sumW, 10);
       // the map averages cell scores, the page scores the averaged factors: the two agree within a point or two
       expect(Math.abs(k.O - z.mean_score)).toBeLessThan(3);

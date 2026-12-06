@@ -13,6 +13,26 @@ const breskva: CropConfig = { region: "south", late_frost_cap: { key: "late_fros
 const BAD = /\u2014|undefined|NaN|(^|\s)će\s/;
 const lines = (a: ReturnType<typeof zoneAdvice>) => [a.verdict, a.riskLine, a.watchLine].filter((x): x is string => x !== null);
 
+describe("zoneAdvice on model v2 zones", () => {
+  const v2 = (limiting: string | null, values: Record<string, number | null> = {}, cls = "S2") => ({ class: cls, limiting, rating_means: {}, values }) as unknown as Zone;
+  it("frost line gives the share of years without a fixed date (the bloom window moves with elevation)", () => {
+    const a = zoneAdvice({ cropLabel: "Breskva", cropId: "breskva", score: 60, zone: v2("frost", { late_frost_pct: 34.4 }), crop: { frost: { start: [3, 20] } } });
+    expect(a.riskLine).toBe("Kasni mraz u vrijeme cvjetanja pogađa ovo mjesto u oko 34 % godina, a tada je cvijet osjetljiv. U proljeće pratite prognozu.");
+    expect(a.verdict).toBe("Breskva ovdje: pogodno uz ograničenja.");
+  });
+  it("stony or shallow soil, forest, and a limit without advice text", () => {
+    expect(zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 60, zone: v2("leptosol"), crop: {} }).riskLine).toBe("Zemljište je ovdje plitko ili kamenito. Prije sadnje provjerite dubinu tla na licu mjesta.");
+    expect(zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 60, zone: v2("ph"), crop: {} }).riskLine).toContain("pH tla");
+    expect(zoneAdvice({ cropLabel: "Orah", cropId: "orah", score: 60, zone: v2("forest"), crop: {} }).riskLine).toBe("Ovdje raste šuma, pa bi prije sadnje trebalo krčenje.");
+    expect(zoneAdvice({ cropLabel: "Orah", cropId: "orah", score: 60, zone: v2("gdd"), crop: {} }).riskLine).toBeNull();
+    expect(zoneAdvice({ cropLabel: "Orah", cropId: "orah", score: 90, zone: v2(null, {}, "S1"), crop: {} }).riskLine).toBe("Nema izraženog rizika za ovu kulturu ovdje.");
+  });
+  it("chill uses the v2 criteria limit of the crop", () => {
+    const a = zoneAdvice({ cropLabel: "Breskva", cropId: "breskva", score: 60, zone: v2("chill", { chill_cp_p10: 31.4 }), crop: { criteria: { chill: { ideal: [40, 999] } } } });
+    expect(a.riskLine).toBe("Zime ovdje daju oko 31 hladnih jedinica, a breskva traži bar 40.");
+  });
+});
+
 describe("zoneAdvice", () => {
   it("frost line names the date and share", () => {
     const a = zoneAdvice({ cropLabel: "Breskva", cropId: "breskva", score: 48, zone: zone(OK, { late_frost_0401_pct: 62 }), crop: breskva });
@@ -23,17 +43,19 @@ describe("zoneAdvice", () => {
   it("null zone has no risk line", () => {
     const a = zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 60, zone: null, crop: {} });
     expect(a.riskLine).toBeNull();
-    expect(a.verdict).toContain("srednje");
+    expect(a.verdict).toContain("pogodno uz ograničenja");
   });
   it("all factor means null: no limit and no risk claim", () => {
     const a = zoneAdvice({ cropLabel: "Dunja", cropId: "dunja", score: 60, zone: zone({ frost: null, soil: null }), crop: {} });
     expect(a.riskLine).toBeNull();
-    expect(a.verdict).not.toMatch(/ograničenj|rizik/);
+    // the verdict is the band alone ("uz ograničenja" is the FAO S2 class name, not a claim about a factor)
+    expect(a.verdict).toBe("Dunja ovdje: pogodno uz ograničenja.");
+    expect(a.verdict).not.toMatch(/rizik/);
   });
   it("no risk says so", () => {
     const a = zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 90, zone: zone(OK), crop: {} });
     expect(a.riskLine).toBe("Nema izraženog rizika za ovu kulturu ovdje.");
-    expect(a.verdict).toBe("Maslina ovdje: vrlo dobro (85 do 100).");
+    expect(a.verdict).toBe("Maslina ovdje: vrlo pogodno.");
   });
   it("chill line has both numbers", () => {
     const a = zoneAdvice({ cropLabel: "Breskva", cropId: "breskva", score: 60, zone: zone({ ...OK, chill: 0.3 }, { chill_cp_p10: 31.4 }), crop: breskva });

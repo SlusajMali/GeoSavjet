@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { resolve, sep } from "node:path";
-import { bestByCrop, cropFacts, type CropMuniRow } from "../src/analysis/bestarea.ts";
+import { BEST_NOTE, bestByCrop, cropFacts, type CropMuniRow } from "../src/analysis/bestarea.ts";
 
 function fail(msg: string): never {
   console.error(`best-areas: ${msg}`);
@@ -19,7 +19,6 @@ function fail(msg: string): never {
 const arg = process.argv[2];
 const dir = arg ? resolve(arg) + sep : fileURLToPath(new URL("../public/data/suitability-v2/", import.meta.url));
 const index = JSON.parse(readFileSync(dir + "index.json", "utf-8")) as {
-  status: string;
   crops: { id: string; region: "north" | "south" | "all" }[];
   municipalities: { slug: string; name: string }[];
 };
@@ -63,9 +62,7 @@ const names = Object.fromEntries(index.municipalities.map((m) => [m.slug, m.name
 const best = bestByCrop(rows);
 const facts = cropFacts(rows, Object.fromEntries(index.crops.map((c) => [c.id, c.region])));
 const out = {
-  note:
-    "procjena: po kulturi opština s najviše pogodne površine (best) i nekoliko činjenica za GEO savjet (facts: largest, score = prosječna ocjena pogodnih ćelija, share = % površine opštine, north, coast, second = druga po površini kad sve ostale navode istu opštinu); " +
-    index.status,
+  note: BEST_NOTE,
   best: Object.fromEntries(Object.entries(best).map(([k, v]) => [k, { ...v, name: names[v.municipality] ?? v.municipality }])),
   facts: Object.fromEntries(
     Object.entries(facts).map(([k, list]) => [k, list.map((f) => ({ ...f, name: names[f.municipality] ?? f.municipality }))]),

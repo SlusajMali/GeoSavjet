@@ -9,6 +9,7 @@ import { sparkle } from "../ui/sparkle";
 import { pressGo } from "../ui/press";
 import { prefersReducedMotion } from "../ui/dom";
 import { fetchData } from "../data/fetchData";
+import { suitabilityBase } from "../data/suitability";
 import { CROP_REGION_NOTE } from "../ui/regions";
 
 const q = new URLSearchParams(location.search);
@@ -263,7 +264,7 @@ function nextTip(table: BestTable, crop: string): string {
 }
 let bestP: Promise<BestTable | null> | null = null;
 const loadBest = () =>
-  (bestP ??= fetchData(import.meta.env.BASE_URL + "data/suitability/best.json")
+  (bestP ??= fetchData(suitabilityBase() + "best.json")
     .then((r) => (r.ok ? (r.json() as Promise<BestTable>) : null))
     .catch(() => null));
 let tipOn = false, tipFor: Element | null = null;
