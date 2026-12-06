@@ -185,7 +185,10 @@ def write_nearest(cfg: dict, crops: list[str], out: Path) -> None:
             if path.exists():
                 zones_by_slug[slug] = json.loads(path.read_text(encoding="utf-8"))["zones"]
         has_zones, targets = headline_points(zones_by_slug, cfg["headline_min_zone_m2"])
-        outputs.update_nearest(out, crop_id, nearest_zone_from_border(targets, borders, has_zones))
+        any_s1 = any(z.get("class") == "S1" and z["area_m2"] >= cfg["headline_min_zone_m2"]
+                     for zones in zones_by_slug.values() for z in zones)  # headline_points' own target rule
+        outputs.update_nearest(out, crop_id, nearest_zone_from_border(targets, borders, has_zones),
+                               kind="S1" if any_s1 else "S2")
 
 
 def main(argv: list[str] | None = None) -> None:

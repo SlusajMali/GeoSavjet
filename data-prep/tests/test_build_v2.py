@@ -140,7 +140,7 @@ def test_nearest_uses_s1_headline_zones(tmp_path, monkeypatch):
     borders = {"a": box(0, 0, 1, 1), "b": box(0, 0, 1, 1), "c": box(0, 0, 1, 1)}
     monkeypatch.setattr(mod.layers, "municipality_geometries", lambda: borders)
     seen = {}
-    monkeypatch.setattr(mod.outputs, "update_nearest", lambda o, crop, nearest: seen.update(nearest))
+    monkeypatch.setattr(mod.outputs, "update_nearest", lambda o, crop, nearest, kind=None: seen.update(nearest))
     mod.write_nearest(CFG, ["testvoce"], out)
     assert seen["b"] == (None, None)
     assert seen["a"] == (None, None)  # S2 headline zones of its own: lists them, no nearest

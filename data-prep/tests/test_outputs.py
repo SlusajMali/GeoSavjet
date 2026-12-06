@@ -160,6 +160,16 @@ def test_update_nearest_rewrites_field(tmp_path):
     outputs.update_nearest(tmp_path, "maslina", {"zabljak": (None, None)})
     data = json.loads((tmp_path / "maslina" / "zabljak.json").read_text(encoding="utf-8"))
     assert data["no_zones_anywhere"] is True
+    assert data["nearest_kind"] is None
+
+
+def test_update_nearest_writes_kind_only_with_a_target(tmp_path):
+    write("maslina", "zabljak", np.zeros((2, 2), "float32"), [], tmp_path)
+    write("maslina", "bar", np.zeros((2, 2), "float32"), [], tmp_path)
+    outputs.update_nearest(tmp_path, "maslina", {"zabljak": ("bar", 41.3), "bar": (None, None)}, kind="S2")
+    read = lambda s: json.loads((tmp_path / "maslina" / f"{s}.json").read_text(encoding="utf-8"))
+    assert read("zabljak")["nearest_kind"] == "S2"
+    assert read("bar")["nearest_kind"] is None
 
 
 def test_limiting_file_written(tmp_path):
