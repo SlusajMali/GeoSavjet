@@ -176,6 +176,36 @@ def test_climate_criteria_share_one_slot(tmp_path):
     assert len(crop["criteria"]) == 12  # 9 climate criteria in one CI slot + slope, rock, aspect = 4 slots
 
 
+def test_rejects_cold_and_abs_min_both(tmp_path):
+    # both measure winter cold and both enter the CI: a cold site would be penalised twice (B5 review)
+    lim = _lim([-4, 99], [-5, 99], [-7, 99], [-8, 99], [-10, 99])
+    load_config(_write_with(tmp_path, _v2_crop(cold=lim)))
+    load_config(_write_with(tmp_path, _v2_crop(abs_min=lim)))
+    with pytest.raises(ValueError, match="cold"):
+        load_config(_write_with(tmp_path, _v2_crop(cold=lim, abs_min=lim)))
+
+
+def test_no_real_crop_has_cold_and_abs_min_both():
+    for crop_id, crop in load_config()["crops"].items():
+        assert not {"cold", "abs_min"} <= set(crop.get("criteria", {})), crop_id
+
+
+def test_rejects_frost_criterion_without_a_frost_block(tmp_path):
+    import json
+
+    frost = _lim([0, 0.1], [0, 0.2], [0, 0.4], [0, 0.4], [0, 1.0])
+    load_config(_write_with(tmp_path, _v2_crop(frost=frost)))  # the vine frost block is kept by _write_with
+    cfg = json.loads(_write_with(tmp_path, _v2_crop(frost=frost)).read_text(encoding="utf-8"))
+    del cfg["crops"]["vinova_loza"]["frost"]
+    path = tmp_path / "nofrost.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError, match="frost block"):
+        load_config(path)
+    del cfg["crops"]["vinova_loza"]["criteria"]["frost"]  # no criterion, no block: fine
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    load_config(path)
+
+
 def test_v1_crop_without_criteria_still_loads_during_the_transition(tmp_path):
     # coast and fruit workers convert their crops after the loader lands; B7 makes "criteria" required
     import json

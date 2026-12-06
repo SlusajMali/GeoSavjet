@@ -4,7 +4,15 @@ Date: 2026-12-06. Task B5 (coast worker) of docs/superpowers/plans/2026-12-06-ma
 section 6.3. Every limit below comes from a research report already in the repo (docs/research/2026-12-05-me-coast.md,
 2026-12-05-fao-sys.md, 2026-11-19-new-crops-thresholds.md, data-prep/config/varieties.json) or from our own ERA5-Land
 computation shown in section 1. Marks: **O** = read in the original, **S** = secondary source, abstract or extension
-summary, **procjena** = our choice, with the reason given. A block in crops.json carries the weakest mark of its edges.
+summary, **procjena** = our choice, with the reason given.
+
+**Mark rule** (one rule for all three groups, written once in data-prep/geosavjet/config.py): a block's mark is the
+weakest mark of its three class edges, s1 (85, S1/S2), s2 (60, S2/S3) and s3 (40, S3/N), ranked O > S > procjena; for
+a one-sided block only the limiting side counts. The ideal edge (100) and the outer 0 point (n) do not set the mark;
+when one of them is ours, the block's `source` or `note` says so. A number read in a source but placed in a class by
+our own reading (beyond the class maps fixed in spec 6.3: Keserović povoljno / delimično / nepovoljno, Bienes VF to
+VU), or moved onto a different metric (an event value on a mean layer, a station metric on the ERA5 layer), is
+procjena. A rock class map is always procjena (the 0 / 40 ratings are the project's choice, spec 6.2).
 
 Rating per criterion (scoring.rate, spec 6.1): 100 inside `ideal`, 85 at the `s1` edge (S1/S2), 60 at `s2` (S2/S3),
 40 at `s3` (S3/N), 0 at `n` (outer N limit). A one-sided criterion gets the same wide bound on its open side in every
@@ -74,13 +82,12 @@ ideal, F = S1, SF = S2, U = S3, VU = N. Checked in the PDF (`C:\geosavjet-data\r
 
 | Criterion | ideal | s1 | s2 | s3 | n | Source | Mark |
 |---|---|---|---|---|---|---|---|
-| cold (bio6, C) | >= -4 | >= -5 | >= -7 | >= -7.5 | >= -9 | ideal: Sys et al. 1993 optimum "-4 C and 2 C", quoted by Bienes 2018 p. 76; s1, s2: Bienes Table 4 (p. 87), F >= -5, SF -5 to -7; below -7 Bienes gives U (dry air) or VU (humid air), no temperature, so s3 -7.5 and n -9 are ours. The Sys upper bound 2 C is not used: Bar and Ulcinj (bio6 about 6 C) are the core olive zone (IOC 2012) | ideal S, s1/s2 O, s3/n procjena |
 | abs_min (C) | >= 2 | >= -4 | >= -6 | >= -7.5 | >= -10 | Tuğaç & Sefer 2021, Table 1 (O, January absolute minimum: S1 2 to -4, S2 -4 to -6, S3 -6 to -7.5, N < -7.5); n: olive "generally succumbs at -10 to -12 C" (Mancuso 2000 in Biško et al. 2018, O secondary), low end. Reading "S1 2 to -4" as "no limit above 2" and putting a Turkish station metric on our mean-of-minima layer are ours (me-coast R2) | procjena (edges O, metric fit procjena) |
 | precip (mm/yr) | >= 650 | >= 500 | >= 400 | >= 300 | >= 150 | Bienes Table 4: VF > 650, F >= 500, SF 400-500, U < 400 (O); s3 300 and n 150 from CropSuite olives.inf (Zabel et al. 2025, 300 -> 0.33, 150 -> 0; S). No upper limit: the Montenegrin olive zone averages 1652 mm (IOC 2012, O) and summer drought, not the annual total, limits it (Markoč et al. 2024, O; spec 6.3). Never limits in Montenegro (all cells above about 800 mm) | S |
-| elevation (m) | <= 400 | <= 500 | <= 650 | <= 800 | <= 1000 | ideal: Dalmatian coastal-mountain soils above 400 m are N2 (Bogunović et al. 2009, O); s1: Montenegrin groves "up to the 500 meters above sea level" (Markoč et al. 2024, O); s2, s3: Tuğaç & Sefer 2021 Table 1, S2 550-650, S3 650-800, N > 800 (O); n 1000: no source gives where N ends, ours | procjena (n), rest O |
-| slope (deg) | <= 1.1 | <= 5.7 | <= 8.5 | <= 16.7 | <= 24.2 | Bienes Table 5 (p. 87): VF < 2 %, F 2-10 %, SF 10-15 %, U 15-30 %, VU > 30 % (O). n: 45 % is the GAEZ v4 N class break for olive (Table 6-14, O); rating 0 there is ours. Cross-check Bogunović 2009 (Dalmatia): P1 <= 8 %, P2 8-16 %, P3 16-30 % | procjena (n), rest O |
-| rock (CORINE) | class map | | | | | CORINE 332 bare rock = 0 (N), 333 sparse vegetation = 40 (S3), spec 6.2. Supported by Bienes Table 5: rock outcrops > 15 % VU, 5-15 % U | O |
-| ph (pH H2O) | 7.5-8.1 | 6.5-8.5 | 6.4-8.6 | 5.5-9.0 | 5.0-9.5 | ideal: best olive colluvium pH 7.5-8.1 (Bogunović et al. 2009, O); s1: Bienes Table 8, F 6.5-8.5 (O), and "pH i do 8,5" (Bogunović, O); s3 low: Bienes U 5.5-6.5, VU < 5.5 (O). Bienes has no SF level for pH, so s2 sits 0.1 outside s1 to keep the ramp continuous (ours); high s2/s3/n and low n are ours (SoilGrids never reaches them here) | procjena |
+| elevation (m) | <= 400 | <= 500 | <= 650 | <= 800 | <= 1000 | ideal: Dalmatian coastal-mountain soils above 400 m are N2 (Bogunović et al. 2009, O); s1: Montenegrin groves "up to the 500 meters above sea level" (Markoč et al. 2024, O); s2, s3: Tuğaç & Sefer 2021 Table 1, S2 550-650, S3 650-800, N > 800 (O); n 1000: no source gives where N ends, ours | O (s1-s3; n ours) |
+| slope (deg) | <= 1.1 | <= 5.7 | <= 8.5 | <= 16.7 | <= 24.2 | Bienes Table 5 (p. 87): VF < 2 %, F 2-10 %, SF 10-15 %, U 15-30 %, VU > 30 % (O). n: 45 % is the GAEZ v4 N class break for olive (Table 6-14, O); rating 0 there is ours. Cross-check Bogunović 2009 (Dalmatia): P1 <= 8 %, P2 8-16 %, P3 16-30 % | O (s1-s3; n ours) |
+| rock (CORINE) | class map | | | | | CORINE 332 bare rock = 0 (N), 333 sparse vegetation = 40 (S3), spec 6.2. Supported by Bienes Table 5: rock outcrops > 15 % VU, 5-15 % U | procjena (the class map is ours) |
+| ph (pH H2O) | 6.5-8.1 | 6.4-8.3 | 6.2-8.5 | 5.5-9.0 | 5.0-9.5 | Bienes Table 8: VU < 5.5, U 5.5-6.5 or > 8.5, no SF, F 6.5-8.5 and no VF, so F is the best level (O); ideal 6.5-8.1: Bienes F low end (orchestrator call, B5 review: the old ideal 7.5-8.1 from the best olive colluvium, Bogunović et al. 2009, lies above every Montenegrin SoilGrids cell, p99 7.15, so no cell was ever 100), high end 8.1 Bogunović (O); s2 high 8.5 = Bienes U start (O), "pH i do 8,5" (Bogunović, O); s3 low 5.5 = Bienes U/VU (O). Bienes goes from F straight to U at 6.5; the 100 -> 60 ramp from 6.5 down to 6.2 is ours, so 6.2-6.5 reads S1 or S2 where Bienes says U (0.3 pH more lenient, chosen so the rating does not drop 85 -> 60 inside 0.1 pH); s1 high 8.3, s3 high 9.0 and n are ours (SoilGrids never reaches them here) | procjena |
 
 Not used, with reason:
 - warmth: the olive sources give annual or monthly means (Turkey annual mean S1 15-20, January mean; CropSuite
@@ -96,7 +103,15 @@ Not used, with reason:
 - summer drought: spec asks for it, but no source gives a summer-rain number for olive (me-coast gap); said in
   "Kako znamo" instead.
 
-Rated slots: CI (cold, abs_min, precip) + elevation + slope + rock + ph = 5 (limit 8).
+- cold (bio6): one winter-cold criterion per crop (config loader: cold and abs_min never both, B5 review). Both
+  were used before, so a cold site was penalised twice. Real stack check (100 m, 2026-12-06, Nikšić municipality,
+  5281 basin cells at 590-700 m with slope below 5 degrees): CHELSA bio6 median -2.7 C (p5 -3.0, p95 -2.5) rates 100
+  on the Bienes cold edges, so cold alone leaves the basin S2 (4609 cells) or S3 (672), while abs_min median -14.9 C
+  (p5 -15.5, p95 -14.3) rates 0 and puts every basin cell in N. abs_min is kept: it is the one that sees the cold
+  winters that kill olive in Nikšić. Bienes' cold row is the mean minimum of the coldest month reached one year in
+  four, not the 30-year mean bio6, so its -5 / -7 edges would have been lenient on our layer anyway.
+
+Rated slots: CI (abs_min, precip) + elevation + slope + rock + ph = 5 (limit 8).
 
 ## 3. mandarina (Satsuma / unshiu on Poncirus): source family mixed (Neretva and Herzegovina + GAEZ + ECOCROP)
 
@@ -106,7 +121,7 @@ Not the CropSuite citrus file (tropical sweet orange, 26 C optimum, 2300 mm; fao
 |---|---|---|---|---|---|---|---|
 | abs_min (C) | >= -6.5 | >= -8.0 | >= -9.5 | >= -12.5 | >= -14.5 | Td = -10: unshiu on Poncirus "mogu bez oštećenja izdržati mraz i do minus 10 C", below that skeletal branches and whole trees die (Rotim, Popović & Čuljak 2021, O); Tk = -14.5: Metković January 1985, most trees lost (Kaleb 2014, O). Translated with the section 1 rule | procjena (event values O, translation procjena) |
 | slope (deg) | <= 1.1 | <= 4.6 | <= 9.1 | <= 16.7 | <= 24.2 | GAEZ v4 Table 6-14, Perennials 2 (olive and citrus), rain-fed: 0-8 % S1, 8-16 % S1/S2, 16-30 % S2/N, 30-45 % N, > 45 % N (O). Mixed classes read as the lower class (8-16 % = S2, 16-30 % = S3). ideal < 2 % borrowed from the olive VF level (procjena); n = 45 % class break, rating 0 there is ours | procjena (ideal, n), rest O |
-| rock (CORINE) | class map | | | | | spec 6.2; Herzegovina: avoid shallow, very stony soils (Rotim & Čuljak 2014, O) | O |
+| rock (CORINE) | class map | | | | | spec 6.2; Herzegovina: avoid shallow, very stony soils (Rotim & Čuljak 2014, O) | procjena (the class map is ours) |
 | ph (pH H2O) | 6.5-7.5 | 6.0-8.2 | 5.8-8.25 | 5.5-8.3 | 5.2-8.5 | ideal: pH 6.5-7.5 (Intrigliolo et al. 1998 in Gluhić 2006, O); s1 low 6.0: ECOCROP 718 optimal minimum (varieties.json, O); s1 high 8.2: productive Neretva orchards on pH 8.10, 8.20, 8.18 (Gluhić 2006, O); s3: ECOCROP absolute 5.5-8.3 (O); s2 and n are ours. Above 8.3 the risk is active lime on the Poncirus rootstock (chlorosis; Kaleb 2014, Rotim & Čuljak 2014, O) | procjena |
 
 Not used, with reason:
@@ -165,7 +180,7 @@ Rated slots: CI (abs_min) + slope + rock + ph = 4.
 
 ## 6. What changes against v1 (for the build report)
 
-- maslina gains cold, abs_min, rock and ph; loses warmth, humidity and the annual-rain upper limit; slope is much
+- maslina gains abs_min, rock and ph; loses warmth, humidity and the annual-rain upper limit; slope is much
   stricter (S1 to 5.7 degrees, N beyond 16.7) because both the Bienes and the Dalmatian classes say so. 85 % of
   Montenegrin groves are on hillsides and terraces (IOC 2012, Markoč 2024), which the DEM cannot tell from bare slopes:
   expect most coastal groves in S2/S3 with "nagib" as the limiting factor. Owner call (me-coast R5).
