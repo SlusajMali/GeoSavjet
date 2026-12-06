@@ -11,25 +11,11 @@ def test_loads_seven_crops_plus_the_seven_ecocrop_crops():
     assert set(load_config()["crops"]) == CROPS | ECOCROP
 
 
-def test_every_crop_has_climate_ranges():
-    # transition (Task B5): only crops still on the v1 shape; B7 makes "criteria" required and drops this test
+def test_every_crop_has_criteria_with_a_source():
     for crop_id, crop in load_config()["crops"].items():
-        if "criteria" in crop:
-            continue
-        keys = ("tmin_coldest", "tmean_growing", "precip_annual", "rh_growing") if crop_id in CROPS else ("tmean_growing", "precip_annual")
-        for key in keys:
-            assert key in crop, f"{crop_id} lacks {key}"
-
-
-def test_ecocrop_crops_are_marked_and_invent_no_humidity():
-    # elevation ranges came in 2026-11-19 (procjena, docs/research/2026-11-19-new-crops-thresholds.md)
-    for crop_id, crop in load_config()["crops"].items():
-        if "criteria" in crop:
-            continue
-        assert (crop.get("basis") == "ecocrop") == (crop_id in ECOCROP), crop_id
-        if crop_id in ECOCROP:
-            assert not {"rh_growing", "tmin_coldest"} & set(crop), crop_id
-            assert "elevation" in crop, crop_id
+        assert crop.get("criteria"), crop_id
+        for cid, lim in crop["criteria"].items():
+            assert lim["source"].strip() and lim["mark"] in ("O", "S", "procjena"), f"{crop_id}.{cid}"
 
 
 def test_no_global_weights_any_more():
@@ -206,8 +192,8 @@ def test_rejects_frost_criterion_without_a_frost_block(tmp_path):
     load_config(path)
 
 
-def test_v1_crop_without_criteria_still_loads_during_the_transition(tmp_path):
-    # coast and fruit workers convert their crops after the loader lands; B7 makes "criteria" required
+def test_rejects_a_crop_without_criteria(tmp_path):
+    # Task B7: the v1 shape (ideal/ok ranges) is gone, every crop gives "criteria"
     import json
     from geosavjet.config import CONFIG_PATH
 
@@ -218,7 +204,15 @@ def test_v1_crop_without_criteria_still_loads_during_the_transition(tmp_path):
                                    "precip_annual": {"ideal": [400, 1200], "ok": [300, 2000]}}
     path = tmp_path / "v1.json"
     path.write_text(json.dumps(cfg), encoding="utf-8")
-    assert "criteria" not in load_config(path)["crops"]["vinova_loza"]
+    with pytest.raises(ValueError, match="criteria"):
+        load_config(path)
+
+
+def test_v1_module_names_are_gone():
+    from geosavjet import config
+
+    for name in ("_check_v1", "_check_range", "RANGE_KEYS", "OPTIONAL_RANGE_KEYS", "FROST_KEYS"):
+        assert not hasattr(config, name), name
 
 
 def test_min_zone_m2_is_in_config_and_at_least_one_cell():
