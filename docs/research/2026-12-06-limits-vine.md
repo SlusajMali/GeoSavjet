@@ -131,6 +131,8 @@ Frost block (the band B1 builds), changed in this task (orchestrator call):
 
 ### 3.4 slope (terrain), degrees (one-sided, lo 0)
 
+**Sources said** the table below; replaced 2026-12-06 by the owner's rule (Vasilije: "full score up to 15 deg and zero at 30"): crops.json now has ideal 0-15, s1 0-17.25, s2 0-21, s3 0-24, n 0-30 for all 14 crops, so the rating falls linearly from 100 at 15 deg to 0 at 30 deg (85 / 60 / 40 at the edges); block mark procjena. The table is kept for the agronomist.
+
 | Range | Value | Source | Mark |
 |---|---|---|---|
 | ideal | 0-6.8 | B4: "> 12 % is not suitable for mechanization" (12 % = 6.8 deg). B4's lower bound of 2 % is not used: flat Ćemovsko polje is the core vineyard (M4, M7) | O |
@@ -222,7 +224,8 @@ zemlje na samoj parceli, podzemnu vodu ni male hladne udoline."
 1. warmth: ideal low edge 17, s1 high 23, s2 low 13.5, s3 high 25, n 10-27.
 2. abs_min: the whole block (event values put on the mean layer with the coast rule).
 3. frost: whole block (fruit classes applied to vine), LT50 -1.2 C as kill threshold, coincident s2/s3 edge.
-4. slope: s1 degree reading of B5, s3 24.2 (fruit bonitet), n 30.
+4. slope: the owner's rule (2026-12-06): 100 to 15 deg, 0 at 30 deg (s1 17.25, s2 21, s3 24). Sources said
+   6.8 / 12 / 20 / 24.2 / 30 (3.4).
 5. elevation: n 1300, and the class reading of the M2 contours (s1 550, s2 650, s3 800).
 6. aspect: all edges past the ideal; SW and SE not told apart.
 7. ph: s1 high 8.5, s2 both edges, s3 high 9.0, n 4.0-10.0.

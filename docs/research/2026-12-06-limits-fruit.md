@@ -106,6 +106,8 @@ sourced, the event definition is not identical.
 
 ### 4.2 Slope (terrain), degrees
 
+**Sources said** the table below; replaced 2026-12-06 by the owner's rule (Vasilije: "full score up to 15 deg and zero at 30"): crops.json now has ideal 0-15, s1 0-17.25, s2 0-21, s3 0-24, n 0-30 for all 14 crops, so the rating falls linearly from 100 at 15 deg to 0 at 30 deg (85 / 60 / 40 at the edges); block mark procjena. The table is kept for the agronomist.
+
 | Range | Value | Source | Mark |
 |---|---|---|---|
 | ideal | 0-4.6 | R11 ideal 4-8 % (8 % = 4.6 deg); flat land 0-3 % carries no limitation code in R13 | O |
@@ -118,8 +120,8 @@ Block mark: **procjena** (mark rule: the S3/N edge 24.2 is a sourced number plac
 s1 and s2 are O.
 
 This is stricter than the v1 profiles (owner note 2026-11-05: ideal to 15 deg, zero at 25 deg, plum 18 / 30).
-A 15 deg hillside now rates about 65 (S2, "uz ograničenja": machinery is hard there, R11) instead of 100. That is a
-visible change for the owner to confirm.
+A 15 deg hillside would rate about 65 (S2, "uz ograničenja": machinery is hard there, R11) instead of 100. The
+owner did not confirm it: his rule (above) rates 15 deg at 100.
 
 ### 4.3 Rock (soil): CORINE 2018
 
@@ -152,10 +154,13 @@ Ranges are [lo, hi]. "open" = the same bound on every range (one-sided criterion
 
 Block marks in crops.json follow the mark rule above (B5 review 2026-12-06): frost O; slope, rock, leptosol
 procjena (4.2-4.4); ph procjena for every crop (the s2 / s3 edges are C5 steps, or s1 / s2 are C4 thirds; the
-note names the O edges); elevation procjena for jabuka, sljiva, kruska, tresnja and orah (the low S2/S3 edge at
--10 m is C6, only the upper edges are O), and for breskva and kajsija (s2 625 is the larger of the two warm-district
-tops, 540 Južnobački and 625 Južnobanatski, the lenient pick, not the C1 median); elevation O for dunja and lijeska
-(open low end, upper edges O).
+note names the O edges); elevation procjena for all nine since the latitude shift (5.10). Before the shift:
+procjena for jabuka, sljiva, kruska, tresnja and orah (the low S2/S3 edge at -10 m is C6, only the upper edges are
+O), and for breskva and kajsija (s2 625 is the larger of the two warm-district tops, 540 Južnobački and 625
+Južnobanatski, the lenient pick, not the C1 median); O for dunja and lijeska (open low end, upper edges O).
+
+The elevation rows below are R1 before the latitude shift (5.10 has the shifted values), and the slope rows point
+to 4.2, which the owner's slope rule replaced.
 
 ### 5.1 jabuka
 
@@ -303,6 +308,46 @@ classes top out at > 950 mm, R8, and every Montenegrin cell is wetter; ECOCROP's
 wrongly exclude most of the country). Summer water, the real limit (Belgrade study, 2026-11-19 note), has no layer.
 Elevation (R1) is the only climate proxy. SoilGrids cells under pH 5.8 (acid brown soils of the north) rate 40-85.
 
+### 5.10 Latitude shift of the R1 elevation bands (owner decision 2026-12-06)
+
+The per-crop elevation rows above are R1 as read, **before** this shift; crops.json carries the shifted values.
+R1's bands come from Serbian districts about 1.5 to 2.4 degrees north of Montenegro's fruit land. Hopkins'
+bioclimatic law equates 1 degree of latitude with about 400 ft, about 120 m, of elevation (Hopkins 1918/1920 as quoted
+in Richardson et al. 2019, *Applications in Plant Sciences*, doi:10.1002/aps3.1228). The owner chose to move the R1
+bands up by that amount.
+
+Shift = (mean centroid latitude of the districts a crop's bands came from - 42.8 N, the middle of Montenegro's fruit
+land) x 120 m, rounded to 10 m. District centroids: geoBoundaries gbOpen SRB ADM1 (25 districts, OpenStreetMap /
+Wambacher, 2017), simplified polygons, centroid computed in EPSG:3035 and read back in degrees (file
+`C:\geosavjet-data\raw\boundaries\srb-adm1\srb_adm1.geojson`).
+
+| District group (C1) | Districts, centroid latitude | Mean | Shift |
+|---|---|---|---|
+| hilly (jabuka, sljiva, kruska, dunja, tresnja, orah, lijeska) | Mačvanski 44.559, Kolubarski 44.311, Pomoravski 43.988 N | 44.286 N | (44.286 - 42.8) x 120 = 178 -> **+180 m** |
+| warm (breskva, kajsija) | Južnobački 45.399, Južnobanatski 45.006 N | 45.203 N | (45.203 - 42.8) x 120 = 288 -> **+290 m** |
+
+dunja and lijeska have a single R1 band set with no district values; the C1 hilly districts are used for them.
+Every edge moves except the open low edges (-10 m stay). Ideal and n edges move with the band (C2 and C3 are read off
+the shifted band). Every elevation block is now procjena, with source "R1 bands shifted up <x> m for latitude (Hopkins
+1 deg = ~120 m; owner decision 2026-12-06)" in front of the R1 citation; the unshifted edges are in each block's note.
+
+| Crop | R1 districts | Shift (m) | ideal | s1 | s2 | s3 | n |
+|---|---|---|---|---|---|---|---|
+| jabuka | hilly | +180 | 200-400 -> 380-580 | 100-500 -> 280-680 | -10-800 -> -10-980 | -10-800 -> -10-980 | -10-1300 -> -10-1480 |
+| sljiva | hilly | +180 | 200-400 -> 380-580 | 100-500 -> 280-680 | -10-1292 -> -10-1472 | -10-1292 -> -10-1472 | -10-1792 -> -10-1972 |
+| kruska | hilly | +180 | 230-410 -> 410-590 | 140-500 -> 320-680 | -10-800 -> -10-980 | -10-800 -> -10-980 | -10-1300 -> -10-1480 |
+| dunja | hilly | +180 | -10-375 -> -10-555 | -10-500 -> -10-680 | -10-700 -> -10-880 | -10-700 -> -10-880 | -10-1200 -> -10-1380 |
+| tresnja | hilly | +180 | 260-420 -> 440-600 | 180-500 -> 360-680 | -10-800 -> -10-980 | -10-800 -> -10-980 | -10-1300 -> -10-1480 |
+| orah | hilly | +180 | 225-375 -> 405-555 | 150-450 -> 330-630 | -10-650 -> -10-830 | -10-650 -> -10-830 | -10-1150 -> -10-1330 |
+| lijeska | hilly | +180 | -10-525 -> -10-705 | -10-700 -> -10-880 | -10-1000 -> -10-1180 | -10-1000 -> -10-1180 | -10-1500 -> -10-1680 |
+| breskva | warm | +290 | -10-337.5 -> -10-627.5 | -10-450 -> -10-740 | -10-625 -> -10-915 | -10-625 -> -10-915 | -10-1125 -> -10-1415 |
+| kajsija | warm | +290 | -10-337.5 -> -10-627.5 | -10-450 -> -10-740 | -10-625 -> -10-915 | -10-625 -> -10-915 | -10-1125 -> -10-1415 |
+
+Effects to expect: the low S1 edges of jabuka, sljiva, kruska, tresnja and orah move from 100-180 m to 280-360 m, so
+valley floors between those heights drop from S1 to S2 on elevation (the C6 cold-air reason; frost already counts
+it). Two edges are district tops, not climate borders: sljiva 1292 (Pomoravski maximum, R1 never says nepovoljno) and
+breskva / kajsija 625 (Južnobanatski maximum); they were shifted too, as the brief asked.
+
 ## 6. Left out, and why
 
 | Criterion | Why not used for these crops |
@@ -333,9 +378,10 @@ Elevation (R1) is the only climate proxy. SoilGrids cells under pH 5.8 (acid bro
 3. Frost thresholds: dunja -2.2 C (apple/pear analogue), orah -2.0 C (generic); sljiva -2.2 C is S.
 4. Elevation: every ideal range (C2), every outer 0 point (C3: N border + 500 m), the S2 low side extended to sea
    level (jabuka, kruska, sljiva, orah), cherry's low nepovoljno softened to S2, open low end for breskva and kajsija,
-   use of the warm districts for breskva and kajsija, the median-district choice. No latitude shift was applied
-   (Montenegro is about 2 degrees south of the R1 districts; me-fruit suggests about +100 m, unsourced).
-5. Slope: reading of R13's > 45 % class as N (S3/N edge 24.2 deg) and the outer 0 at 30 deg; block marked procjena.
+   use of the warm districts for breskva and kajsija, the median-district choice, and the latitude shift of every
+   bounded edge (+180 m hilly, +290 m warm; owner decision 2026-12-06, 5.10).
+5. Slope: the owner's rule (2026-12-06): 100 to 15 deg, 0 at 30 deg, linear in between (s1 17.25, s2 21, s3 24).
+   Sources said 4.6 / 8.5 / 16.7 / 24.2 (4.2).
 6. Rock: the CORINE class map (332 = 0, 333 = 40).
 7. Leptosol: all five edges (soft rating: 85 at a share of 0.8, 60 at 1.0).
 8. pH: s2, s3, n of jabuka, sljiva, dunja, breskva (C5 steps); low-side s2-n of kruska; s1, s2, n of tresnja,
