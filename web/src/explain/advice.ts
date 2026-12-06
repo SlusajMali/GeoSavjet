@@ -31,12 +31,14 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
   switch (kind) {
     case "frost": {
       const key = frostKeyOf(crop);
+      // model v2: the crop's own bloom window, which moves with elevation, so no fixed date is named
+      if (!key && value !== null) return `Kasni mraz u vrijeme cvjetanja pogađa ovo mjesto u oko ${Math.round(value)} % godina, a tada je cvijet osjetljiv. U proljeće pratite prognozu.`;
       return value === null || !key
         ? "Kasni mraz je ograničenje ovdje. U proljeće pratite prognozu."
         : `Kasni mraz poslije ${frostDate(key)} pogađa ovo mjesto u oko ${Math.round(value)} % godina, a tada je cvijet osjetljiv. U proljeće pratite prognozu.`;
     }
     case "chill": {
-      const need = crop.chill_portions_p10?.ideal[0];
+      const need = crop.chill_portions_p10?.ideal[0] ?? crop.criteria?.chill?.ideal?.[0];
       return value === null || need === undefined
         ? ""
         : `Zime ovdje daju oko ${Math.round(value)} hladnih jedinica, a ${k} traži bar ${need}.`;
@@ -45,6 +47,12 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
       return NEWER_NO_WATER_ADVICE.has(cropId) ? "" : "Pratite savjet za zalijevanje u Mojoj parceli."; // the limit itself is named under "Šta ograničava ocjenu"
     case "soil":
       return `pH tla je izvan idealnog raspona za ${za}. Prije sadnje ga izmjerite uzorkom.`;
+    case "stone":
+      return "Zemljište je ovdje plitko ili kamenito. Prije sadnje provjerite dubinu tla na licu mjesta.";
+    case "forest":
+      return "Ovdje raste šuma, pa bi prije sadnje trebalo krčenje.";
+    case "other":
+      return ""; // named under "Šta ograničava ocjenu" (explain/resultadvice limitLine), no advice of its own
     case "slope":
       return `Teren je strmiji nego što je idealno za ${za}. Provjerite pristup i nagib na licu mjesta.`;
     case "elevation":

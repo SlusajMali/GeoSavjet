@@ -69,7 +69,8 @@ export function agriNumbers(cropId: string, means: Record<string, number | null>
 
 export function agriSteps(cropId: string, cropLabel: string, muniName: string, res: Meta): Step[] {
   const z = exampleZone(res.zones);
-  const k = agriNumbers(cropId, z.factor_means);
+  const fm = z.factor_means ?? {}; // v1 zones only: the page still explains the v1 weighted mean (B9b reworks it)
+  const k = agriNumbers(cropId, fm);
   const rank = res.zones.indexOf(z) + 1;
   const ha = n(z.area_m2 / 10000, 1);
   const weightedRows = k.rows.filter((r) => r.w > 0);
@@ -77,7 +78,7 @@ export function agriSteps(cropId: string, cropLabel: string, muniName: string, r
   const tagOf = (key: string) => (key === "soil" ? "procjena" : "stvarni podaci") as Bar["tag"];
   const fBars = (hot?: string, only?: readonly string[]): Bar[] =>
     k.rows.map((r) => ({ key: r.key, label: r.label, value: r.f, num: n(r.f, 2), tag: tagOf(r.key), state: r.key === hot ? "hot" : only && !only.includes(r.key) ? "dim" : undefined }));
-  const capList = CAPS.filter((c) => z.factor_means[c] !== null && z.factor_means[c] !== undefined);
+  const capList = CAPS.filter((c) => fm[c] !== null && fm[c] !== undefined);
   const capLabels = k.rows.filter((r) => (capList as readonly string[]).includes(r.key)).map((r) => r.label.toLowerCase());
   const minRow = k.rows.find((r) => r.key === k.minKey)!;
   const gains = weightedRows.map((r) => ({ ...r, g: k.gain[r.key] })).sort((a, b) => b.g - a.g);
@@ -95,7 +96,7 @@ export function agriSteps(cropId: string, cropLabel: string, muniName: string, r
     total: { label: "Težinski prosjek P", value: k.P, digits: 3, tag: "procjena" },
   };
   const s3: Panel = {
-    eq: `<var>M</var><span class="op">=</span>min(${capList.map((c) => (c === k.minKey ? v(n(z.factor_means[c]!, 3), c) : n(z.factor_means[c]!, 3))).join(";&nbsp;")})<span class="op">=</span>${v(n(k.M, 3))}`,
+    eq: `<var>M</var><span class="op">=</span>min(${capList.map((c) => (c === k.minKey ? v(n(fm[c]!, 3), c) : n(fm[c]!, 3))).join(";&nbsp;")})<span class="op">=</span>${v(n(k.M, 3))}`,
     bars: fBars(k.minKey, capList),
     total: { label: "Najslabija karika M", value: k.M, digits: 3, tag: "stvarni podaci" },
   };

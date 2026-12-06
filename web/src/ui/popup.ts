@@ -1,7 +1,7 @@
 import type { CropConfig } from "../analysis/advice";
 import type { Zone } from "../data/suitability";
 import type { MultiPolygon } from "geojson";
-import { confidenceText, ECOCROP_LABELS, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, noScoreText, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
+import { confidenceText, factorRows, formatArea, IN_RANGE, LAND_COVER_NOTE, noScoreText, scoreBand, formatDay, frostCapText, frostZoneText, zoneLabels } from "../explain/templates";
 import { weekAdvice, zoneAdvice } from "../explain/advice";
 import { limitLine, spotLines } from "../explain/resultadvice";
 import type { Outlook } from "../map/api";
@@ -152,7 +152,7 @@ function zoneWhy(i: ZoneCardInput): HTMLElement {
     return fold("Zašto ova ocjena", ...body);
   }
   const rows = h("div", { class: "fac" });
-  for (const row of factorRows(i.zone.factor_means, ECOCROP_LABELS.has(i.cropLabel)).sort((a, b) => a.value - b.value)) {
+  for (const row of factorRows(i.zone.factor_means ?? {}).sort((a, b) => a.value - b.value)) {
     const full = row.value >= IN_RANGE;
     const bar = h("i");
     bar.style.width = `${Math.round(row.value * 100)}%`;

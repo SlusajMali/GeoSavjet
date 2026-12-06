@@ -64,10 +64,14 @@ export function scoreAt(g: GridInfo, scores: Uint8Array, lon: number, lat: numbe
  * The build decides "good" on the same rounded scores, so both find the same zones.
  */
 export function labelZones(g: GridInfo, scores: Uint8Array, threshold: number, blockCells = 0): { labels: Int32Array; count: number } {
+  return labelCells(g, (i) => scores[i] !== NODATA && scores[i] >= threshold, blockCells);
+}
+
+/** labelZones with any test for a "good" cell (model v2: class S1 or S2, analysis/classes.ts labelClassZones). */
+export function labelCells(g: GridInfo, good: (i: number) => boolean, blockCells = 0): { labels: Int32Array; count: number } {
   const { width, height } = g;
   const labels = new Int32Array(width * height);
   const stack = new Int32Array(width * height);
-  const good = (i: number) => scores[i] !== NODATA && scores[i] >= threshold;
   const b = blockCells > 0 ? blockCells : Math.max(width, height) + 1;
   let count = 0;
 

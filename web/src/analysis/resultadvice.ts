@@ -44,8 +44,11 @@ export function weekWater(d: ParcelDay): { rainMm: number; et0Mm: number; dry: b
   return { rainMm, et0Mm, dry: rainMm < et0Mm && d.irrigation.kind !== "offseason" };
 }
 
-/** Whole years out of ten with late frost in this zone (zone mean of the % of years); null when the zone or the figure is missing. */
-export function frostYearsOfTen(zone: Zone | null, crop: CropConfig): { key: string; years: number } | null {
+/** Whole years out of ten with late frost in this zone (zone mean of the % of years); null when the zone or the figure is missing.
+ * Model v2: late_frost_pct (the crop's own bloom window, moved by elevation), key null. */
+export function frostYearsOfTen(zone: Zone | null, crop: CropConfig): { key: string | null; years: number } | null {
+  const v2 = zone?.values?.late_frost_pct;
+  if (zone?.class !== undefined) return typeof v2 === "number" ? { key: null, years: Math.round(v2 / 10) } : null;
   const key = frostKeyOf(crop);
   const pct = key ? zone?.values?.[`${key}_pct`] : undefined;
   return key && typeof pct === "number" ? { key, years: Math.round(pct / 10) } : null;

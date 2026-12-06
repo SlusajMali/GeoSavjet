@@ -30,6 +30,25 @@ describe("pickMainRisk", () => {
   });
 });
 
+describe("pickMainRisk on model v2 zones (limiting = criterion id of the build)", () => {
+  const v2 = (limiting: string | null, cls: "S1" | "S2" = "S2", values: Record<string, number | null> = {}): Zone =>
+    ({ class: cls, limiting, rating_means: { slope: 70 }, values }) as unknown as Zone;
+  it("maps the limiting criterion to its advice kind and keeps the id", () => {
+    expect(pickMainRisk(v2("frost", "S2", { late_frost_pct: 34 }), {})).toEqual({ kind: "frost", value: 34, id: "frost" });
+    expect(pickMainRisk(v2("chill", "S2", { chill_cp_p10: 31 }), {})).toEqual({ kind: "chill", value: 31, id: "chill" });
+    const kinds = ["chill_hours", "precip", "precip_season", "ph", "rock", "leptosol", "slope", "elevation", "aspect", "forest", "cold", "abs_min", "warmth", "gdd", "summer", "precip_sep", "humidity"]
+      .map((id) => pickMainRisk(v2(id), {}).kind);
+    expect(kinds).toEqual(["chill", "water", "water", "soil", "stone", "stone", "slope", "elevation", "aspect", "forest", "other", "other", "other", "other", "other", "other", "other"]);
+  });
+  it("an S1 zone without a limit has no risk; an S2 zone without one is unknown (no claim either way)", () => {
+    expect(pickMainRisk(v2(null, "S1"), {})).toEqual({ kind: "none", value: null });
+    expect(pickMainRisk(v2(null, "S2"), {})).toEqual({ kind: "unknown", value: null });
+  });
+  it("never reads the v1 factor means or late-frost cap of a v2 zone", () => {
+    expect(pickMainRisk(v2("slope"), breskva).kind).toBe("slope");
+  });
+});
+
 const day = (date: string, o: Partial<AgroDay> = {}): AgroDay => ({ date, minC: 8, maxC: 20, rainMm: 0, et0Mm: 2, sunshineS: 0, radiationMJ: 0, past: false, ...o });
 describe("workDays", () => {
   it("keeps dry, frost-free, not hot days", () => {

@@ -44,4 +44,8 @@ describe("frostYearsOfTen", () => {
   const zone = { values: { late_frost_0401_pct: 28 } } as unknown as Zone;
   it("rounds to years of ten", () => expect(frostYearsOfTen(zone, { late_frost_0401: {} })).toEqual({ key: "late_frost_0401", years: 3 }));
   it("null without zone", () => expect(frostYearsOfTen(null, { late_frost_0401: {} })).toBeNull());
+  it("model v2: the crop's own frost band in late_frost_pct, no window key", () => {
+    const z = { class: "S2", limiting: "frost", values: { late_frost_pct: 46 } } as unknown as Zone;
+    expect(frostYearsOfTen(z, {})).toEqual({ key: null, years: 5 });
+  });
 });

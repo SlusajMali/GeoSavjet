@@ -24,6 +24,9 @@ export interface TopZone {
   bbox: [number, number, number, number];
 }
 
+/** S1 before S2; zones without a class (v1 files) all rank the same. */
+const classRank = (s: ZoneStats) => (s.cls === "S2" ? 1 : 0);
+
 /** Rank key: mean score plus a small bonus for size (log scale), so tenths of a point between tiny patches do not bury a large area. */
 export function rankKey(s: ZoneStats, rules = TOP_RULES): number {
   return s.meanScore + rules.sizeBonusPerDecade * Math.log10(Math.max(s.area_m2, 10_000) / 10_000);
@@ -31,6 +34,7 @@ export function rankKey(s: ZoneStats, rules = TOP_RULES): number {
 
 /**
  * The best places of one municipality for the numbered list: zones ranked by mean score plus a small size bonus (`rankKey`),
+ * model v2 S1 zones always before S2 zones (zones.py zone_order),
  * with a minimum size and a minimum distance between markers. The marker stands on a real zone cell (a curved
  * zone's centre of mass can lie outside the zone). Pure function, no DOM, so it can move to the backend.
  */
@@ -38,7 +42,7 @@ export function pickTopZones(g: GridInfo, labels: Int32Array, stats: ZoneStats[]
   let pool = stats.filter((s) => s.area_m2 >= rules.minAreaM2);
   if (pool.length < rules.count) pool = stats.filter((s) => s.area_m2 >= rules.fallbackMinAreaM2);
   if (!pool.length) return [];
-  pool = [...pool].sort((a, b) => rankKey(b, rules) - rankKey(a, rules) || b.area_m2 - a.area_m2 || a.label - b.label);
+  pool = [...pool].sort((a, b) => classRank(a) - classRank(b) || rankKey(b, rules) - rankKey(a, rules) || b.area_m2 - a.area_m2 || a.label - b.label);
 
   // one pass over the grid: centre of mass (in cells), nearest member cell to it, and the bounding box, for pooled zones only
   const wanted = new Map<number, number>(); // label -> slot

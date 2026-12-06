@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { bestAreaTip, bestByCrop, cropFacts, factTip, fmtHa, whereIn, type CropFact, type CropMuniRow } from "./bestarea";
+import { BEST_NOTE, bestAreaTip, bestByCrop, cropFacts, factTip, fmtHa, whereIn, type CropFact, type CropMuniRow } from "./bestarea";
+
+describe("BEST_NOTE (best.json copy, model v2)", () => {
+  it("says what the table is in one plain line, without weights", () => {
+    expect(BEST_NOTE).not.toMatch(/težin|privremen/);
+    expect(BEST_NOTE).toMatch(/S1/);
+    expect(BEST_NOTE).toMatch(/S2/);
+    expect(BEST_NOTE.split("\n")).toHaveLength(1);
+  });
+});
 
 describe("bestByCrop", () => {
   it("picks the municipality with the largest suitable area per crop", () => {

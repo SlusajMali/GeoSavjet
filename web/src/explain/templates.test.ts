@@ -1,11 +1,8 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   CANNOT_SEE,
   scoreBand,
   confidenceText,
-  ECOCROP_LABELS,
   frostCapText,
   frostZoneText,
   factorRows,
@@ -55,10 +52,6 @@ describe("land cover labels (owner decision 2026-11-10)", () => {
     expect(factorRows({ elevation: 1, landcover: 0.35 }).map((r) => r.key)).toEqual(["elevation"]);
   });
 
-  it("marks the slope of ECOCROP crops as a provisional limit without a source", () => {
-    expect(factorRows({ slope: 0.9 }, true)[0].label).toBe("Nagib terena (privremena granica, nije iz izvora)");
-    expect(factorRows({ slope: 0.9 })[0].label).toBe("Nagib terena");
-  });
 
   it("flags trees from 30 % of the zone and says the threshold and the share", () => {
     expect(zoneLabels({ tree_share: 0.29 })).toEqual([]);
@@ -98,7 +91,7 @@ describe("summaryLine", () => {
 
   it("writes the line the user approved, for 3 zones", () => {
     expect(summaryLine({ ...base, count: 3 })).toBe(
-      "3 područja pogodna za vinovu lozu u opštini Bar. Najbolje: 12 ha, dobro (70 do 85)",
+      "3 područja pogodna za vinovu lozu u opštini Bar. Najbolje: 12 ha, vrlo pogodno",
     );
   });
 
@@ -154,17 +147,6 @@ describe("noZonesLine", () => {
   });
 });
 
-describe("ECOCROP_LABELS", () => {
-  it("lists exactly the ECOCROP crops of the shipped index (kajsija and lijeska hidden since 2026-11-26)", () => {
-    const index = JSON.parse(
-      readFileSync(fileURLToPath(new URL("../../public/data/suitability/index.json", import.meta.url)), "utf-8"),
-    ) as { crops: { label: string; basis?: string }[]; coming_soon?: { label: string; basis?: string }[] };
-    const all = index.crops.filter((c) => c.basis === "ecocrop").map((c) => c.label).sort();
-    expect([...ECOCROP_LABELS].sort()).toEqual(all);
-    expect((index.coming_soon ?? []).map((c) => c.label)).toEqual(["Kajsija", "Lijeska"]);
-  });
-});
-
 describe("late-frost cap texts", () => {
   it("says why a point scores 50 and how often late frost hits", () => {
     expect(frostCapText(62, 50, "late_frost_0401")).toBe(
@@ -180,8 +162,29 @@ describe("late-frost cap texts", () => {
 });
 
 describe("scoreBand", () => {
-  it("maps scores to bands at the edges", () => {
-    expect([100, 85, 84.6, 70, 55, 54].map(scoreBand)).toEqual([
-      "vrlo dobro (85 do 100)", "vrlo dobro (85 do 100)", "vrlo dobro (85 do 100)", "dobro (70 do 85)", "srednje (55 do 70)", "slabo (ispod 55)"]);
+  it("maps scores to the FAO class bands at the edges (more cases in classes.test.ts)", () => {
+    expect([100, 76, 75, 50, 49, 25, 24].map(scoreBand)).toEqual([
+      "vrlo pogodno", "vrlo pogodno", "pogodno uz ograničenja", "pogodno uz ograničenja", "manje pogodno", "manje pogodno", "nepogodno"]);
+  });
+});
+
+describe("noZonesLine with nearest_kind (model v2)", () => {
+  const base = { cropId: "maslina", municipality: "Žabljak", nearest: "Nikšić", nearestKm: 12.3 };
+  it("names the class of the nearest zone when the data has it", () => {
+    expect(noZonesLine({ ...base, nearestKind: "S1" })).toBe(
+      "U opštini Žabljak nema područja pogodnih za maslinu. Najbliže vrlo pogodno područje je u opštini Nikšić, oko 12 km od granice opštine Žabljak do središta tog područja (vazdušna udaljenost, ne po putu).");
+    expect(noZonesLine({ ...base, nearestKind: "S2" })).toContain("Najbliže područje pogodno uz ograničenja je u opštini Nikšić, oko 12 km");
+    expect(noZonesLine({ ...base, nearestKm: null, nearestKind: "S2" })).toBe(
+      "U opštini Žabljak nema područja pogodnih za maslinu. Najbliže područje pogodno uz ograničenja je u opštini Nikšić.");
+  });
+  it("keeps the old line without nearest_kind", () => {
+    expect(noZonesLine({ ...base, nearestKind: null })).toBe(noZonesLine(base));
+  });
+});
+
+describe("summaryLine with the class of the best zone", () => {
+  it("takes the band from the class when given", () => {
+    expect(summaryLine({ cropId: "jabuka", municipality: "Berane", count: 2, bestAreaM2: 50000, bestScore: 90, bestClass: "S2" })).toBe(
+      "2 područja pogodna za jabuku u opštini Berane. Najbolje: 5 ha, pogodno uz ograničenja");
   });
 });

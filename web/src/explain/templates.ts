@@ -19,8 +19,6 @@ const CROP_AFTER_ZA: Record<string, string> = {
   mandarina: "mandarinu",
 };
 
-/** Crops scored only on global FAO ECOCROP ranges (crops.json "basis": "ecocrop"); must match the shipped index.json (test). */
-export const ECOCROP_LABELS: ReadonlySet<string> = new Set(["Trešnja", "Orah", "Smokva", "Nar", "Mandarina"]);
 export function cropAfterZa(cropId: string): string {
   return CROP_AFTER_ZA[cropId] ?? cropId;
 }
@@ -53,12 +51,16 @@ export interface SummaryInput {
   count: number;
   bestAreaM2: number;
   bestScore: number;
+  /** model v2: class of the best zone; its band wins over the score band */
+  bestClass?: "S1" | "S2" | null;
 }
+
+const ZONE_BAND = { S1: "vrlo pogodno", S2: "pogodno uz ograničenja" } as const;
 
 export function summaryLine(i: SummaryInput): string {
   return (
     `${zonesPhrase(i.count)} za ${cropAfterZa(i.cropId)} u opštini ${i.municipality}. ` +
-    `Najbolje: ${formatArea(i.bestAreaM2)}, ${scoreBand(i.bestScore)}`
+    `Najbolje: ${formatArea(i.bestAreaM2)}, ${i.bestClass ? ZONE_BAND[i.bestClass] : scoreBand(i.bestScore)}`
   );
 }
 
@@ -70,6 +72,13 @@ export interface NoZonesInput {
   nearestKm?: number | null;
   /** true only when the data says no opština has a zone of this crop (no_zones_anywhere) */
   noneAnywhere?: boolean;
+  /** model v2: class of the nearest zone (nearest_kind); absent or null keeps the plain "pogodno područje" */
+  nearestKind?: "S1" | "S2" | null;
+}
+
+/** "Najbliže pogodno područje", or with the class of the nearest zone (model v2). */
+function nearestPhrase(kind: "S1" | "S2" | null | undefined): string {
+  return kind === "S1" ? "Najbliže vrlo pogodno područje" : kind === "S2" ? "Najbliže područje pogodno uz ograničenja" : "Najbliže pogodno područje";
 }
 
 function kmPhrase(km: number): string {
@@ -81,9 +90,11 @@ export function noZonesLine(i: NoZonesInput): string {
   const head = `U opštini ${i.municipality} nema područja pogodnih za ${cropAfterZa(i.cropId)}`;
   if (!i.nearest && i.noneAnywhere) return `${head}, a nijedna opština nema pogodnih područja za ovu kulturu.`;
   if (!i.nearest) return `${head}. Najbližu opštinu sa pogodnim područjima nismo uspjeli odrediti.`;
-  if (i.nearestKm == null) return `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`;
+  if (i.nearestKm == null) {
+    return i.nearestKind ? `${head}. ${nearestPhrase(i.nearestKind)} je u opštini ${i.nearest}.` : `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`;
+  }
   return (
-    `${head}. Najbliže pogodno područje je u opštini ${i.nearest}, ${kmPhrase(i.nearestKm)} od granice opštine ` +
+    `${head}. ${nearestPhrase(i.nearestKind)} je u opštini ${i.nearest}, ${kmPhrase(i.nearestKm)} od granice opštine ` +
     `${i.municipality} do središta tog područja (vazdušna udaljenost, ne po putu).`
   );
 }
@@ -108,10 +119,14 @@ const FACTORS: [key: string, label: string][] = [
   ["ndvi", "Stanje vegetacije (satelit)"],
 ];
 
-/** Score band shown instead of an exact number: validation only separates bands, not single points. */
+/**
+ * Band shown instead of an exact number: the FAO class of the index (model v2, scoring.py CLASS_INDEX_EDGES): S1 above 75,
+ * S2 from 50, S3 from 25, N below, on the rounded score as the build. A cell's real class can be lower (worst factor):
+ * where the class file is loaded, explain/classes classBand wins.
+ */
 export function scoreBand(score: number): string {
   const s = Math.round(score);
-  return s >= 85 ? "vrlo dobro (85 do 100)" : s >= 70 ? "dobro (70 do 85)" : s >= 55 ? "srednje (55 do 70)" : "slabo (ispod 55)";
+  return s > 75 ? "vrlo pogodno" : s >= 50 ? "pogodno uz ograničenja" : s >= 25 ? "manje pogodno" : "nepogodno";
 }
 
 /** A point without a score: a building or public green says so in one line (a building wins), everything else lists what it can be. */
@@ -148,15 +163,12 @@ export function frostZoneText(pct: number, minShare: number, maxScore: number, k
   return `Kasni mraz poslije ${frostDate(key)}: u oko ${Math.round(pct)} % godina. Gdje pogađa u ${Math.round(minShare * 100)} % godina ili više, ocjena je ograničena na ${maxScore}.`;
 }
 
-/** ECOCROP crops have no sourced slope limit; they reuse the provisional 0-15 / 0-25 degree range of the northern fruit. */
-export const ECOCROP_SLOPE_LABEL = "Nagib terena (privremena granica, nije iz izvora)";
-
-export function factorRows(means: Record<string, number | null>, ecocrop = false): FactorRow[] {
+/** v1 factor means (0..1) as labelled rows; model v2 zones use explain/classes ratingRows. */
+export function factorRows(means: Record<string, number | null>): FactorRow[] {
   const rows: FactorRow[] = [];
-  for (const [key, name] of FACTORS) {
+  for (const [key, label] of FACTORS) {
     const value = means[key];
     if (value === null || value === undefined) continue;
-    const label = ecocrop && key === "slope" ? ECOCROP_SLOPE_LABEL : name;
     rows.push({ key, label, value, level: value >= 0.8 ? "dobro" : value >= 0.5 ? "uslovno" : "slabo" });
   }
   return rows;

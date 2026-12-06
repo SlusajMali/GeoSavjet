@@ -1,4 +1,5 @@
-import type { Zone } from "../data/suitability";
+import type { Zone, ZoneClass } from "../data/suitability";
+import { zoneClass } from "./classes";
 import type { MultiPolygon } from "geojson";
 import { utmToLonLat, type GridInfo, type LonLat } from "./grid";
 
@@ -8,11 +9,14 @@ export interface ZoneStats {
   area_m2: number;
   meanScore: number;
   centroid: LonLat;
+  /** model v2 (zoneStats with the class grid): S1 or S2 by the rule of the build */
+  cls?: ZoneClass;
 }
 
-/** Size, mean score and centre of every labelled zone (index 0 = label 1). */
-export function zoneStats(g: GridInfo, scores: Uint8Array, labels: Int32Array, count: number): ZoneStats[] {
+/** Size, mean score and centre of every labelled zone (index 0 = label 1); with the class grid (model v2) also its class. */
+export function zoneStats(g: GridInfo, scores: Uint8Array, labels: Int32Array, count: number, classes?: Uint8Array): ZoneStats[] {
   const cells = new Float64Array(count + 1);
+  const s1Cells = new Float64Array(count + 1);
   const sumScore = new Float64Array(count + 1);
   const sumRow = new Float64Array(count + 1);
   const sumCol = new Float64Array(count + 1);
@@ -22,6 +26,7 @@ export function zoneStats(g: GridInfo, scores: Uint8Array, labels: Int32Array, c
     const row = (i / g.width) | 0;
     cells[l]++;
     sumScore[l] += scores[i];
+    if (classes && classes[i] === 1) s1Cells[l]++;
     sumRow[l] += row;
     sumCol[l] += i - row * g.width;
   }
@@ -29,12 +34,14 @@ export function zoneStats(g: GridInfo, scores: Uint8Array, labels: Int32Array, c
   for (let l = 1; l <= count; l++) {
     const x = g.x0 + (sumCol[l] / cells[l] + 0.5) * g.cell_m;
     const y = g.y1 - (sumRow[l] / cells[l] + 0.5) * g.cell_m;
+    const cls = classes ? { cls: zoneClass(sumScore[l] / cells[l], s1Cells[l], cells[l]) } : {};
     out.push({
       label: l,
       cells: cells[l],
       area_m2: cells[l] * g.cell_m * g.cell_m,
       meanScore: Math.round((sumScore[l] / cells[l]) * 10) / 10,
       centroid: utmToLonLat(x, y),
+      ...cls,
     });
   }
   return out;
