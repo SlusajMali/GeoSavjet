@@ -202,6 +202,31 @@ def test_index_lists_14_crops_none_coming_soon_25_municipalities(tmp_path):
     assert idx["status"] == "privremene težine, čeka potvrdu agronoma"
 
 
+def test_index_lists_the_criteria_in_code_order_with_forest(tmp_path):
+    from geosavjet.scoring import CRITERION_CODES, FOREST_CODE
+    outputs.write_index(tmp_path, load_config())
+    crit = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))["criteria"]
+    want = sorted([*CRITERION_CODES.items(), ("forest", FOREST_CODE)], key=lambda kv: kv[1])
+    assert [(c["id"], c["code"]) for c in crit] == want  # every code the .limiting files can hold, none twice
+    assert {"code": FOREST_CODE, "id": "forest", "label_bs": "šuma, potrebno krčenje"} in crit
+    assert all(c["label_bs"] and c["label_bs"] == c["label_bs"].lower() for c in crit)  # read after "Najviše ograničava:"
+    assert "zrak" not in " ".join(c["label_bs"] for c in crit)
+
+
+def test_index_has_no_basis_field(tmp_path):
+    outputs.write_index(tmp_path, load_config())
+    idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert not any("basis" in c for c in idx["crops"] + idx["coming_soon"])  # model v2: every crop has sourced limits
+
+
+def test_write_index_only_criteria_keeps_the_rest(tmp_path):
+    (tmp_path / "index.json").write_text(json.dumps({"status": "x", "crops": [{"id": "a", "basis": "ecocrop"}],
+                                                     "coming_soon": [], "municipalities": []}), encoding="utf-8")
+    outputs.update_index_criteria(tmp_path)
+    idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert idx["status"] == "x" and idx["crops"] == [{"id": "a"}] and idx["criteria"][0]["code"] == 1
+
+
 def test_canyon_file_is_0_open_1_canyon_255_no_data(tmp_path):
     canyon = np.array([[0.0, 1.0, 1.0], [np.nan, 0.0, 1.0]], dtype="float32")
     inside = np.array([[True, True, True], [True, True, False]])
