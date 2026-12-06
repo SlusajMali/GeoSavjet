@@ -1,4 +1,8 @@
-"""Cut the finished suitability results with the public green mask (geosavjet/public_green.py). Nothing is scored again.
+"""RETIRED for v2 (2026-12-06): do not run. public_green.recut_zones and move_centres now use the v2 classes (zones from 50,
+S1 before S2), so this v1 cut of the shipped 60/40 grids no longer matches their zone JSONs; in v2 public green is part of
+the mask built by 35_build_mask_v2.py. Kept until the swap (task B10).
+
+Cut the finished suitability results with the public green mask (geosavjet/public_green.py). Nothing is scored again.
 
 Reads the copy made before the first cut (BACKUP, made here when it does not exist, never overwritten) and writes
 into web/public/data/suitability in place; nothing is deleted, so a second run gives the same files.

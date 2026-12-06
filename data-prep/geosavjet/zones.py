@@ -1,7 +1,6 @@
 """Group S1 and S2 cells into zones, give each a class and its limiting factor, rank them and say how sure we are
 (model v2, plan 2026-12-06 Task B6)."""
 import math
-from collections import Counter
 
 import numpy as np
 from affine import Affine
@@ -65,7 +64,7 @@ def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2
     A cell belongs to a zone when scoring.fao_class(score, ratings) is 1 or 2: its index ROUNDED to a whole number (as
     written to the .bin file) is at least 50 and none of its ratings is below 60. Each zone gets `class` "S1" when
     its mean index is above 75 and at least half its cells are S1, else "S2"; `limiting`, the criterion id of the
-    most frequent limiting code in the zone (None when that is 0, nothing below S1; "forest" for the forest cap);
+    most frequent limiting code in the zone (0 = no limit is never counted; an S2 zone with no coded cell names its lowest mean rating; None only for S1 zones without a limit; "forest" for the forest cap);
     `confidence` (_confidence) from its size, `missing` (per-cell count of criteria dropped for missing data) and
     `leptosol` (HWSD unit Leptosol share, zone mean). `rating_means` holds the zone mean of each rating (0..100).
     block_cells > 0 splits zones at block edges (label_blocks). Zones smaller than `min_area_m2` are left out (ids
@@ -119,8 +118,14 @@ def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2
         code = None
         if limiting is not None:
             inside = labels[r, c] == i + 1
-            counts = Counter(np.asarray(limiting)[r, c][inside].tolist())
-            code = max(sorted(counts), key=lambda k: counts[k])  # most frequent; a tie goes to the lower code
+            counts = np.bincount(np.asarray(limiting)[r, c][inside].astype(np.int64), minlength=1)
+            counts[0] = 0  # 0 = no limit below S1: never outvotes a real limit
+            code = int(counts.argmax()) if counts.any() else None  # most frequent real code; tie -> lower code
+        zone_class = "S1" if mean_score[i] > S1_THRESHOLD and s1_share[i] >= 0.5 else "S2"
+        lim_name = CODE_NAMES.get(code) if code else None
+        if lim_name is None and zone_class == "S2":  # S2 by the product of many near-S1 ratings: name the lowest one
+            low = {k: v[i] for k, v in rmeans.items() if not math.isnan(v[i])}
+            lim_name = min(low, key=low.get) if low else None
         miss = float(extra["missing"][i]) if "missing" in extra else 0.0
         lept = float(extra["leptosol"][i]) if "leptosol" in extra else math.nan
         zones.append({
@@ -128,8 +133,8 @@ def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2
             "area_m2": int(cells[i]) * cell_m * cell_m,
             "mean_score": round(float(mean_score[i]), 1),
             "max_score": round(float(max_score[i]), 1),
-            "class": "S1" if mean_score[i] > S1_THRESHOLD and s1_share[i] >= 0.5 else "S2",
-            "limiting": CODE_NAMES.get(code) if code else None,
+            "class": zone_class,
+            "limiting": lim_name,
             "centroid_lonlat": [round(float(lon[i]), 5), round(float(lat[i]), 5)],
             "bbox_lonlat": [round(west, 5), round(south, 5), round(east, 5), round(north, 5)],
             "confidence": _confidence(int(cells[i]), 0.0 if math.isnan(miss) else miss, lept),
