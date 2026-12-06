@@ -220,3 +220,20 @@ def test_zone_values_are_raw_means_without_gaps():
     z = run(score, values={"chill_cp_p10": chill})[0]
     assert z["values"] == {"chill_cp_p10": round((40 + 50 + 50) / 3, 1)}
     assert "values" not in run(score)[0]
+
+
+def test_given_classes_decide_the_zone_cells():
+    # Task B7: the build computes fao_class once and passes the same grid to find_zones and write_municipality
+    score = grid([(1, 6, 1, 6)])
+    classes = np.where(score > 0, 1, 4).astype("uint8")
+    classes[1:6, 1:3] = 3  # the caller's grid says S3 here: those cells are no zone cells, whatever the score
+    zones = run(score, classes=classes)
+    assert [z["cells"] for z in zones] == [15]
+
+
+def test_given_classes_must_match_the_grid():
+    import pytest
+
+    score = grid([(1, 6, 1, 6)])
+    with pytest.raises(ValueError, match="shape"):
+        run(score, classes=np.ones((3, 3), "uint8"))

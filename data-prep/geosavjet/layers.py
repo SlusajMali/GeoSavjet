@@ -386,11 +386,57 @@ def load_plantations(transform: Affine, shape: tuple[int, int]) -> np.ndarray | 
                      dtype="uint8").astype(bool)
 
 
+MASK_V2_DIR = DATA_DIR / "derived" / "mask_v2"  # scripts/35_build_mask_v2.py: reason_20m.tif, label_20m.tif
+
+
+def _mask_v2_path(name: str) -> Path:
+    path = MASK_V2_DIR / name
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: run data-prep/scripts/35_build_mask_v2.py first (mask v2, plan "
+                                "2026-12-06 Task A3); the crop build never runs without the mask")
+    return path
+
+
+def load_mask_v2(transform: Affine, window: Window | None) -> dict[str, np.ndarray]:
+    """Mask v2 for one window of the 20 m grid: mask_reason (uint8, 0 = not masked, else mask_v2.REASONS code) and
+    mask_label (uint8, 0 = none, else mask_v2.LABELS code; a label never masks). `transform` must be the window's
+    transform on the mask grid (the terrain_20m.tif grid), else ValueError: a shifted mask would cut the wrong cells."""
+    out = {}
+    for key, name in (("mask_reason", "reason_20m.tif"), ("mask_label", "label_20m.tif")):
+        with rasterio.open(_mask_v2_path(name)) as src:
+            win = window if window is not None else Window(0, 0, src.width, src.height)
+            expected = window_transform(win, src.transform)
+            if not expected.almost_equals(transform, precision=1e-6):
+                raise ValueError(f"{name}: window transform {tuple(transform)[:6]} is not on the mask grid "
+                                 f"{tuple(expected)[:6]}")
+            out[key] = src.read(1, window=win).astype("uint8")
+    return out
+
+
+def overview_mask(window: Window | None = None, band_rows: int = 160) -> np.ndarray:
+    """100 m cells that mask v2 removes on the overview map: True when at least 13 of the 25 cells of 20 m inside
+    the 100 m cell have a mask reason (the 13-of-25 rule of the canyon overview, terrain_traps.block_canyon).
+
+    `window` is in cells of the 100 m grid (None = the whole country); the mask grid has the 100 m grid's origin
+    and 5 times its cells. Read `band_rows` rows of 100 m cells at a time."""
+    with rasterio.open(_mask_v2_path("reason_20m.tif")) as src:
+        full = Window(0, 0, src.width // 5, src.height // 5)
+        win = window if window is not None else full
+        out = np.zeros((int(win.height), int(win.width)), dtype=bool)
+        for r in range(0, int(win.height), band_rows):
+            h = min(band_rows, int(win.height) - r)
+            band = Window(5 * int(win.col_off), 5 * (int(win.row_off) + r), 5 * int(win.width), 5 * h)
+            masked = (src.read(1, window=band) > 0).astype("float32")
+            out[r:r + h] = terrain_traps.block_canyon(masked)
+    return out
+
+
 def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = None,
                with_ndvi: bool = True, with_climate: bool = False, era5: bool = False) -> tuple[dict[str, np.ndarray], Affine]:
     """All layers for one grid (resolution 20 or 100 m), optionally one window of it. With era5=True the climate
     is ERA5-Land 1991-2020 with frost, chill and warmth (load_era5) plus SoilGrids (load_soil), as the crop model
-    uses since 2026-11-18; without it WorldClim 1960-1990 (load_climate, still used by the solar model)."""
+    uses since 2026-11-18; without it WorldClim 1960-1990 (load_climate, still used by the solar model). At 20 m the
+    stack also holds mask_reason and mask_label (load_mask_v2)."""
     suffix = "_20m" if resolution == 20 else ""
     stack, transform = _read(f"terrain{suffix}", _TERRAIN, window)
     stack.update(_read(f"landcover{suffix}", _LANDCOVER, window)[0])
@@ -413,6 +459,9 @@ def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = N
         urban = load_urban(transform, stack["elevation"].shape)
         if urban is not None:
             stack["urban"] = urban
+        # mask v2 (Task B7): scoring.score_cells_v2 gives no index where mask_reason > 0; the 100 m overview uses
+        # overview_mask instead
+        stack.update(load_mask_v2(transform, window))
     return stack, transform
 
 

@@ -135,6 +135,13 @@ def _applies(cid: str, lim: dict, stack: dict) -> np.ndarray | None:
     return where
 
 
+def criterion_layers(crop: dict, crop_id: str | None = None) -> dict[str, str]:
+    """{criterion id: stack key} the crop's criteria read (frost -> frost_<crop_id>). The build checks every key is in
+    the stack before scoring, because score_cells_v2 itself treats an absent layer as missing data."""
+    crop_id = crop_id or crop.get("id")
+    return {cid: _layer(cid, crop_id) for cid in _criteria(crop)}
+
+
 def _criteria(crop: dict) -> dict:
     crit = crop.get("criteria", {})
     unknown = set(crit) - set(CRITERIA)

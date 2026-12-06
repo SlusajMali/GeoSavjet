@@ -431,3 +431,67 @@ def test_hwsd_open_water_is_not_a_soil():
     out = layers.hwsd_unit_summary(rows)
     assert 32091 not in out
     assert out[2]["leptosol_share"] == 1.0
+
+
+# ---- mask v2 (plan 2026-12-06 Task B7): reason and label rasters read into the stack ----
+
+def _mask_tifs(tmp_path, reason, label=None):
+    import rasterio
+    from rasterio.transform import from_origin
+
+    t = from_origin(365000.0, 4800000.0, 20, 20)
+    for name, a in (("reason_20m.tif", reason), ("label_20m.tif", reason * 0 if label is None else label)):
+        with rasterio.open(tmp_path / name, "w", driver="GTiff", width=a.shape[1], height=a.shape[0], count=1,
+                           dtype="uint8", crs=layers.CRS, transform=t) as dst:
+            dst.write(a.astype("uint8"), 1)
+    return t
+
+
+def test_load_mask_v2_reads_the_window(tmp_path, monkeypatch):
+    reason = np.arange(60, dtype="uint8").reshape(6, 10) % 9
+    label = (reason + 1) % 7
+    t = _mask_tifs(tmp_path, reason, label)
+    monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path)
+    win = layers.Window(2, 1, 5, 3)
+    out = layers.load_mask_v2(layers.window_transform(win, t), win)
+    assert set(out) == {"mask_reason", "mask_label"}
+    assert out["mask_reason"].dtype == np.uint8 and out["mask_label"].dtype == np.uint8
+    assert np.array_equal(out["mask_reason"], reason[1:4, 2:7])
+    assert np.array_equal(out["mask_label"], label[1:4, 2:7])
+
+
+def test_load_mask_v2_refuses_a_window_on_another_grid(tmp_path, monkeypatch):
+    t = _mask_tifs(tmp_path, np.zeros((6, 10), "uint8"))
+    monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path)
+    win = layers.Window(2, 1, 5, 3)
+    with pytest.raises(ValueError, match="grid"):
+        layers.load_mask_v2(layers.window_transform(win, t) @ layers.Affine.translation(0.5, 0), win)
+
+
+def test_load_mask_v2_missing_file_stops_with_the_script_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path / "none")
+    with pytest.raises(FileNotFoundError, match="35_build_mask_v2"):
+        layers.load_mask_v2(layers.Affine.identity(), layers.Window(0, 0, 2, 2))
+
+
+@pytest.mark.parametrize("masked, expected", [(13, True), (12, False)])
+def test_overview_mask_majority(tmp_path, monkeypatch, masked, expected):
+    reason = np.zeros((10, 15), "uint8")  # 2 x 3 cells of 100 m
+    block = np.zeros(25, "uint8")
+    block[:masked] = 6
+    reason[5:10, 5:10] = block.reshape(5, 5)  # 100 m cell (1, 1)
+    reason[0:5, 0:5] = 2  # 100 m cell (0, 0) fully masked
+    _mask_tifs(tmp_path, reason)
+    monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path)
+    out = layers.overview_mask()
+    assert out.shape == (2, 3) and out.dtype == bool
+    assert out[1, 1] == expected and out[0, 0]
+    assert int(out.sum()) == 1 + expected
+    assert np.array_equal(layers.overview_mask(band_rows=1), out)  # band size does not change the result
+    assert np.array_equal(layers.overview_mask(layers.Window(1, 1, 2, 1)), out[1:2, 1:3])
+
+
+def test_load_stack_20m_carries_the_mask_v2():
+    stack, _ = layers.load_stack(20, window=layers.Window(4000, 6000, 40, 30), with_ndvi=False)
+    assert stack["mask_reason"].shape == stack["elevation"].shape
+    assert stack["mask_reason"].dtype == np.uint8 and stack["mask_label"].dtype == np.uint8

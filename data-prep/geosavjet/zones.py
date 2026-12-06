@@ -58,7 +58,7 @@ def label_blocks(good: np.ndarray, block_cells: int = 0) -> tuple[np.ndarray, in
 def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2: int = 0, block_cells: int = 0,
                flags: dict[str, np.ndarray] | None = None, values: dict[str, np.ndarray] | None = None,
                missing: np.ndarray | None = None, leptosol: np.ndarray | None = None,
-               cell_m: int = 20) -> list[dict]:
+               cell_m: int = 20, classes: np.ndarray | None = None) -> list[dict]:
     """Connected cells (4-neighbour) inside `mask` of FAO class S1 or S2, S1 zones first.
 
     A cell belongs to a zone when scoring.fao_class(score, ratings) is 1 or 2: its index ROUNDED to a whole number (as
@@ -72,8 +72,13 @@ def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2
     `flags` (name -> boolean grid) adds, per zone, the share 0..1 of its cells where the flag is set, under that
     name (e.g. tree_share: WorldCover tree cover; osm_plantation_share: inside an OSM orchard or vineyard).
     `values` (name -> raw layer) adds the zone mean of each layer under "values", NaN cells left out (e.g. chill_cp_p10
-    for the variety check in the popup, web/src/explain/varieties.ts)."""
-    classes = fao_class(score, ratings)
+    for the variety check in the popup, web/src/explain/varieties.ts).
+    `classes` (uint8 grid of scoring.fao_class) is used as given when passed, so the build computes the classes once
+    and the class file it writes holds exactly the cells these zones were found on; otherwise it is computed here."""
+    if classes is None:
+        classes = fao_class(score, ratings)
+    elif np.shape(classes) != np.shape(score):
+        raise ValueError(f"classes shape {np.shape(classes)} differs from the score shape {np.shape(score)}")
     good = mask & ((classes == 1) | (classes == 2))
     labels, n = label_blocks(good, block_cells)
     if n == 0:
