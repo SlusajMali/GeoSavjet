@@ -409,7 +409,11 @@ def load_mask_v2(transform: Affine, window: Window | None) -> dict[str, np.ndarr
             if not expected.almost_equals(transform, precision=1e-6):
                 raise ValueError(f"{name}: window transform {tuple(transform)[:6]} is not on the mask grid "
                                  f"{tuple(expected)[:6]}")
-            out[key] = src.read(1, window=win).astype("uint8")
+            arr = src.read(1, window=win).astype("uint8")
+            if arr.shape != (int(win.height), int(win.width)):
+                raise ValueError(f"{name}: read {arr.shape} cells for a window of {(int(win.height), int(win.width))}; "
+                                 "the mask grid is smaller than the 20 m grid")
+            out[key] = arr
     return out
 
 
@@ -418,9 +422,14 @@ def overview_mask(window: Window | None = None, band_rows: int = 160) -> np.ndar
     the 100 m cell have a mask reason (the 13-of-25 rule of the canyon overview, terrain_traps.block_canyon).
 
     `window` is in cells of the 100 m grid (None = the whole country); the mask grid has the 100 m grid's origin
-    and 5 times its cells. Read `band_rows` rows of 100 m cells at a time."""
-    with rasterio.open(_mask_v2_path("reason_20m.tif")) as src:
-        full = Window(0, 0, src.width // 5, src.height // 5)
+    and 5 times its cells (ValueError otherwise, as in overview_canyon). Read `band_rows` rows of 100 m cells at a
+    time."""
+    with rasterio.open(RASTER_DIR / "terrain.tif") as coarse, rasterio.open(_mask_v2_path("reason_20m.tif")) as src:
+        aligned = (coarse.transform.c == src.transform.c and coarse.transform.f == src.transform.f
+                   and src.width == 5 * coarse.width and src.height == 5 * coarse.height)
+        if not aligned:
+            raise ValueError("the mask v2 grid must have the origin of the 100 m grid and 5 times its cells")
+        full = Window(0, 0, coarse.width, coarse.height)
         win = window if window is not None else full
         out = np.zeros((int(win.height), int(win.width)), dtype=bool)
         for r in range(0, int(win.height), band_rows):

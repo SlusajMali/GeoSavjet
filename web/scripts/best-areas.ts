@@ -1,5 +1,6 @@
 // Writes <suitability folder>/best.json: for each crop, the municipality with the largest suitable area
-// (FAO classes S1 + S2 of the model v2 summaries: s1_area_ha + s2_area_ha) and a short list of facts for GEO's rotating tip
+// (FAO classes S1 + S2 of the model v2 summaries: s1_area_ha + s2_area_ha; a folder without <slug>.class.bin.gz or those
+// two summary fields is refused with an error, there is no score cut as a fallback) and a short list of facts for GEO's rotating tip
 // (largest area, best mean score of the good land, largest share of the municipality, north and coast alternatives).
 // Land area and mean score come from the score grids (<slug>.bin.gz: uint8 0..100, 255 = outside the municipality).
 // The landing page reads this small table instead of downloading 161 summaries and grids. Re-run after every suitability rebuild.
@@ -10,9 +11,10 @@ import { fileURLToPath } from "node:url";
 import { resolve, sep } from "node:path";
 import { bestByCrop, cropFacts, type CropMuniRow } from "../src/analysis/bestarea.ts";
 
-/** FAO class edges on the index: S1 above 75, S2 from 50 (data-prep/geosavjet/zones.py); the grid stores
- * rounded scores. Suitable land = S1 + S2, so the score cut here is the S2 edge. */
-const S2 = 50;
+function fail(msg: string): never {
+  console.error(`best-areas: ${msg}`);
+  process.exit(1);
+}
 
 const arg = process.argv[2];
 const dir = arg ? resolve(arg) + sep : fileURLToPath(new URL("../public/data/suitability-v2/", import.meta.url));
@@ -33,18 +35,19 @@ for (const c of index.crops) {
     };
     const grid = gunzipSync(readFileSync(f + ".bin.gz"));
     // the class file (worst factor counts too) decides which cells are S1/S2; the score alone cannot tell
-    const cls = existsSync(f + ".class.bin.gz") ? gunzipSync(readFileSync(f + ".class.bin.gz")) : null;
+    if (!existsSync(f + ".class.bin.gz")) fail(`${f}.class.bin.gz is missing: not a model v2 build (no score >= 50 fallback)`);
+    const cls = gunzipSync(readFileSync(f + ".class.bin.gz"));
+    if (cls.length !== grid.length) fail(`${f}.class.bin.gz has ${cls.length} cells, ${f}.bin.gz has ${grid.length}`);
     let land = 0, good = 0, sum = 0;
     for (let i = 0; i < grid.length; i++) {
       const v = grid[i];
       if (v === 255) continue;
       land++;
-      if (cls ? cls[i] === 1 || cls[i] === 2 : v >= S2) { good++; sum += v; }
+      if (cls[i] === 1 || cls[i] === 2) { good++; sum += v; }
     }
     const s = j.summary;
-    const suitable = s && (s.s1_area_ha != null || s.s2_area_ha != null)
-      ? Math.round(((s.s1_area_ha ?? 0) + (s.s2_area_ha ?? 0)) * 100) / 100
-      : undefined;
+    if (s?.s1_area_ha == null || s.s2_area_ha == null) fail(`${f}.json has no summary.s1_area_ha / s2_area_ha: not a model v2 build`);
+    const suitable = Math.round((s.s1_area_ha + s.s2_area_ha) * 100) / 100;
     const cellHa = (j.cell_m * j.cell_m) / 10000;
     rows.push({
       crop: c.id,

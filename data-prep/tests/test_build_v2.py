@@ -114,6 +114,14 @@ def test_build_refuses_the_shipped_folder(tmp_path):
     assert "suitability-v2" in str(err.value.code)
 
 
+def test_build_refuses_a_folder_inside_the_shipped_one(tmp_path):
+    mod = _load_script()
+    for sub in (mod.SHIPPED / "x", mod.SHIPPED / "x" / "y"):
+        with pytest.raises(SystemExit) as err:
+            mod.main(["--out", str(sub), "--crop", "maslina", "--municipality", "bar"])
+        assert "suitability-v2" in str(err.value.code)
+
+
 def test_default_out_is_the_v2_folder():
     mod = _load_script()
     assert mod.DEFAULT_OUT.name == "suitability-v2" and mod.DEFAULT_OUT != mod.SHIPPED
@@ -135,4 +143,25 @@ def test_nearest_uses_s1_headline_zones(tmp_path, monkeypatch):
     monkeypatch.setattr(mod.outputs, "update_nearest", lambda o, crop, nearest: seen.update(nearest))
     mod.write_nearest(CFG, ["testvoce"], out)
     assert seen["b"] == (None, None)
-    assert seen["a"][0] == "b" and seen["c"][0] == "b"  # an S2-only municipality still points at S1 land
+    assert seen["a"] == (None, None)  # S2 headline zones of its own: lists them, no nearest
+    assert seen["c"][0] == "b"  # a municipality without zones points at S1 land
+
+
+def test_excluded_municipality_has_limiting_zero(tmp_path, monkeypatch):
+    mod = _load_script()
+    cfg = {**CFG, "crops": {"testvoce": {**CROP, "exclude_municipalities": ["selo"]}}}
+    inside = np.ones(SHAPE, bool)
+    inside[:, -1] = False
+    stack = fake_stack()
+    score, limiting, classes, zones = mod.score_crop(stack, cfg, "testvoce", "selo", inside, T, {}, 0)
+    ok = inside & ~np.isnan(score)
+    assert (score[ok] == 0).all() and (limiting[ok] == 0).all() and (classes[ok] == 4).all() and zones == []
+
+
+def test_build_stops_when_a_layer_is_all_nan_inside_the_municipality(tmp_path, monkeypatch):
+    mod = _load_script()
+    st = fake_stack(frost_testvoce=np.full(SHAPE, np.nan, "float32"))
+    with pytest.raises(SystemExit) as err:
+        run_municipality(mod, monkeypatch, tmp_path, stack=st)
+    assert "frost_testvoce" in str(err.value.code) and "NaN" in str(err.value.code)
+    assert not (tmp_path / "testvoce").exists() and not (tmp_path / "index.json").exists()

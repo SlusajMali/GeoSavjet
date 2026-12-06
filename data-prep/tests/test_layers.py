@@ -440,6 +440,10 @@ def _mask_tifs(tmp_path, reason, label=None):
     from rasterio.transform import from_origin
 
     t = from_origin(365000.0, 4800000.0, 20, 20)
+    coarse = np.zeros((reason.shape[0] // 5, reason.shape[1] // 5), "uint8")  # terrain.tif stand-in, 100 m grid
+    with rasterio.open(tmp_path / "terrain.tif", "w", driver="GTiff", width=coarse.shape[1], height=coarse.shape[0],
+                       count=1, dtype="uint8", crs=layers.CRS, transform=from_origin(365000.0, 4800000.0, 100, 100)) as dst:
+        dst.write(coarse, 1)
     for name, a in (("reason_20m.tif", reason), ("label_20m.tif", reason * 0 if label is None else label)):
         with rasterio.open(tmp_path / name, "w", driver="GTiff", width=a.shape[1], height=a.shape[0], count=1,
                            dtype="uint8", crs=layers.CRS, transform=t) as dst:
@@ -468,6 +472,14 @@ def test_load_mask_v2_refuses_a_window_on_another_grid(tmp_path, monkeypatch):
         layers.load_mask_v2(layers.window_transform(win, t) @ layers.Affine.translation(0.5, 0), win)
 
 
+def test_load_mask_v2_refuses_a_window_beyond_the_mask(tmp_path, monkeypatch):
+    t = _mask_tifs(tmp_path, np.zeros((6, 10), "uint8"))
+    monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path)
+    win = layers.Window(2, 1, 5, 9)  # 9 rows from row 1, the mask has 6
+    with pytest.raises(ValueError, match="smaller"):
+        layers.load_mask_v2(layers.window_transform(win, t), win)
+
+
 def test_load_mask_v2_missing_file_stops_with_the_script_name(tmp_path, monkeypatch):
     monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path / "none")
     with pytest.raises(FileNotFoundError, match="35_build_mask_v2"):
@@ -483,12 +495,27 @@ def test_overview_mask_majority(tmp_path, monkeypatch, masked, expected):
     reason[0:5, 0:5] = 2  # 100 m cell (0, 0) fully masked
     _mask_tifs(tmp_path, reason)
     monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path)
+    monkeypatch.setattr(layers, "RASTER_DIR", tmp_path)
     out = layers.overview_mask()
     assert out.shape == (2, 3) and out.dtype == bool
     assert out[1, 1] == expected and out[0, 0]
     assert int(out.sum()) == 1 + expected
     assert np.array_equal(layers.overview_mask(band_rows=1), out)  # band size does not change the result
     assert np.array_equal(layers.overview_mask(layers.Window(1, 1, 2, 1)), out[1:2, 1:3])
+
+
+def test_overview_mask_refuses_a_misaligned_mask_grid(tmp_path, monkeypatch):
+    _mask_tifs(tmp_path, np.zeros((10, 15), "uint8"))
+    (tmp_path / "terrain.tif").unlink()
+    import rasterio
+    from rasterio.transform import from_origin
+    with rasterio.open(tmp_path / "terrain.tif", "w", driver="GTiff", width=3, height=2, count=1, dtype="uint8",
+                       crs=layers.CRS, transform=from_origin(365040.0, 4800000.0, 100, 100)) as dst:  # shifted origin
+        dst.write(np.zeros((2, 3), "uint8"), 1)
+    monkeypatch.setattr(layers, "MASK_V2_DIR", tmp_path)
+    monkeypatch.setattr(layers, "RASTER_DIR", tmp_path)
+    with pytest.raises(ValueError, match="origin"):
+        layers.overview_mask()
 
 
 def test_load_stack_20m_carries_the_mask_v2():

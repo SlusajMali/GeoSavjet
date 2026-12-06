@@ -154,32 +154,38 @@ def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2
     return zones
 
 
-def headline_points(zones_by_slug: dict[str, list[dict]], min_area_m2: float) -> dict[str, list[tuple[float, float]]]:
-    """Zone centres (EPSG:32634 metres) per municipality for nearest_zone_from_border (spec 10.3): S1 zones of at
-    least min_area_m2 (headline_min_zone_m2, the 1 ha rule). Only when no municipality has one, S2 zones of that size
-    count instead, so "nearest" points to S1 land whenever the crop has any."""
-    def pick(cls: str) -> dict[str, list[tuple[float, float]]]:
+def headline_points(zones_by_slug: dict[str, list[dict]], min_area_m2: float
+                    ) -> tuple[set[str], dict[str, list[tuple[float, float]]]]:
+    """(has_zones, targets) for nearest_zone_from_border (spec 10.3). has_zones: municipalities with any S1 or S2 zone
+    of at least min_area_m2 (headline_min_zone_m2, the 1 ha rule); they never get a "nearest". targets: zone centres
+    (EPSG:32634 metres) per municipality that "nearest" points at: S1 zones of that size; only when no municipality has
+    one, the S2 zones of that size, so "nearest" points to S1 land whenever the crop has any."""
+    def pick(classes: tuple[str, ...]) -> dict[str, list[tuple[float, float]]]:
         return {slug: [TO_UTM.transform(*z["centroid_lonlat"]) for z in zones
-                       if z.get("class") == cls and z["area_m2"] >= min_area_m2]
+                       if z.get("class") in classes and z["area_m2"] >= min_area_m2]
                 for slug, zones in zones_by_slug.items()}
 
-    s1 = pick("S1")
-    return s1 if any(s1.values()) else pick("S2")
+    anyzone = pick(("S1", "S2"))
+    s1 = pick(("S1",))
+    return {k for k, v in anyzone.items() if v}, (s1 if any(s1.values()) else anyzone)
 
 
 def nearest_zone_from_border(zone_points: dict[str, list[tuple[float, float]]],
-                             borders: dict) -> dict[str, tuple[str | None, float | None]]:
+                             borders: dict, has_zones: set[str] | None = None
+                             ) -> dict[str, tuple[str | None, float | None]]:
     """For each municipality without zones: the municipality that holds the zone closest to its border, and that
     distance in km (straight line, from the border to the zone centre; 0 never happens, a zone lies in its own
-    municipality). zone_points: slug -> zone centres (EPSG:32634 metres) of the zones that count (1 ha rule);
-    borders: slug -> shapely geometry in the same CRS. (None, None) for a municipality with zones, and for every
-    municipality when no one has zones."""
+    municipality). zone_points: slug -> target zone centres (EPSG:32634 metres, 1 ha rule); borders: slug -> shapely
+    geometry in the same CRS; has_zones: municipalities that count as having zones (default: those with a point in
+    zone_points). (None, None) for a municipality with zones, and for every municipality when there is no target."""
     import shapely  # local import: only the build needs it
 
     with_zones = {k: np.asarray(v, dtype=float) for k, v in zone_points.items() if len(v)}
+    if has_zones is None:
+        has_zones = set(with_zones)
     out: dict[str, tuple[str | None, float | None]] = {}
     for slug in zone_points:
-        if slug in with_zones or not with_zones:
+        if slug in has_zones or not with_zones:
             out[slug] = (None, None)
             continue
         best: tuple[str | None, float] = (None, math.inf)
