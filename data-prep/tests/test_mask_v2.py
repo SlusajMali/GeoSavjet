@@ -79,7 +79,7 @@ def test_road_buffer_rail_and_unparsable_width():
 def test_monastery_is_label_not_reason():
     df = polys([{"amenity": "monastery", "geometry": cells(0, 0, 2, 2)}])
     reason = mv.burn_codes(mv.osm_reason_geoms(df), mv.PRIORITY, (2, 2), T)
-    label = mv.burn_codes(mv.osm_label_geoms(df), tuple(mv.LABELS), (2, 2), T)
+    label = mv.burn_codes(mv.osm_label_geoms(df), mv.LABEL_ORDER, (2, 2), T)
     assert not reason.any()
     assert (label == 5).all()
 
@@ -263,3 +263,46 @@ def test_protected_reason_and_labels():
     reason, label = mv.protected_split(epa)
     assert list(reason.index) == [0, 1, 2]
     assert list(label.index) == [3, 4, 5]
+
+
+ROAD = LineString([(350000, 4699500), (350200, 4699500)])
+
+
+def test_road_buffer_skips_tunnels_and_covered_ways():
+    got = mv.road_buffers(lines([
+        {"highway": "primary", "other_tags": '"tunnel"=>"yes"', "geometry": ROAD},
+        {"highway": "residential", "other_tags": '"tunnel"=>"building_passage"', "geometry": ROAD},
+        {"highway": "track", "other_tags": '"tunnel"=>"culvert"', "geometry": ROAD},
+        {"railway": "rail", "other_tags": '"tunnel"=>"yes"', "geometry": ROAD},
+        {"highway": "service", "other_tags": '"covered"=>"yes"', "geometry": ROAD},
+        {"highway": "secondary", "other_tags": '"tunnel"=>"no","covered"=>"no"', "geometry": ROAD},
+    ]))
+    assert len(got) == 1 and 4699500 - got.iloc[0].bounds[1] == pytest.approx(3.25)
+
+
+def test_road_buffer_width_is_clipped():
+    got = mv.road_buffers(lines([{"highway": "primary", "other_tags": '"width"=>"500"', "geometry": ROAD}]))
+    assert 4699500 - got.iloc[0].bounds[1] == pytest.approx(16.0)
+
+
+def test_road_buffer_non_unique_index():
+    df = lines([{"highway": "path", "geometry": ROAD},
+                {"highway": "secondary", "geometry": ROAD},
+                {"highway": "track", "other_tags": '"width"=>"10"', "geometry": ROAD}])
+    df.index = [7, 7, 7]
+    got = mv.road_buffers(df)
+    assert np.allclose([4699500 - g.bounds[1] for g in got], [3.25, 6.0])
+
+
+def test_military_no_is_not_institution():
+    df = polys([{"military": "no", "geometry": cells(0, 0, 1, 1)},
+                {"military": "none", "geometry": cells(0, 1, 1, 2)},
+                {"military": "yes", "geometry": cells(0, 2, 1, 3)}])
+    assert mv.burn_codes(mv.osm_reason_geoms(df), mv.PRIORITY, (1, 3), T)[0].tolist() == [0, 0, 4]
+
+
+def test_label_order_is_fixed_first_match():
+    assert mv.LABEL_ORDER == (1, 2, 3, 4, 5, 6)
+    assert mv.LABEL_ORDER == tuple(mv.LABELS)
+    geoms = {c: series(cells(0, 0, 1, 1)) for c in (5, 3, 6)}
+    assert mv.burn_codes(geoms, mv.LABEL_ORDER, (1, 1), T)[0, 0] == 3

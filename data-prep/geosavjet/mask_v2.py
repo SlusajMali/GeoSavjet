@@ -19,6 +19,7 @@ REASONS = {1: "javno_zelenilo", 2: "zgrade", 3: "groblje_crkva", 4: "ustanova_te
 PRIORITY = (6, 7, 3, 4, 1, 2, 5)
 LABELS = {1: "seosko_gradjevinsko", 2: "park_prirode_spomenik", 3: "emerald", 4: "potencijalno_zasticeno",
           5: "manastir", 6: "zona_izvorista"}
+LABEL_ORDER = tuple(LABELS)  # burn order of the label codes: the first one covering a cell wins
 
 # carriageway width in metres per OSM highway class (mask-sources 1.4 class medians; motorway/trunk/primary = 2 lanes
 # x 3.5 m, lane width procjena). The buffer is half the width plus 1 m (Zakon o putevima Član 2 tač. 31).
@@ -27,6 +28,8 @@ ROAD_WIDTH_M = {"motorway": 7.0, "trunk": 7.0, "primary": 7.0, "secondary": 4.5,
 RAIL_WIDTH_M = 3.0  # procjena
 RAILWAYS = ("rail", "narrow_gauge", "light_rail")  # tracks in use; abandoned, disused and razed lines are not cut
 ROAD_EDGE_M = 1.0
+ROAD_MAX_WIDTH_M = 30.0  # a larger OSM width tag is taken as a mistake and clipped (procjena)
+UNDERGROUND = ("yes", "building_passage", "culvert")  # tunnel=*: the land above stays
 
 # spec 5.1 item 1. amenity=monastery is a label (many monasteries farm), never a reason. landuse=cemetery and
 # landuse=religious are graveyards and church grounds too (orchestrator, 2026-12-06), not public green.
@@ -73,8 +76,9 @@ def _matches(df: pd.DataFrame, tags: dict[str, tuple[str, ...]]) -> pd.Series:
 
 def osm_reason_geoms(df_polys: gpd.GeoDataFrame) -> dict[int, gpd.GeoSeries]:
     """Codes 3 (graveyard, church grounds) and 4 (institution or technical land: schools, hospitals, airports, any
-    military=*, brownfield, works, power plants and substations) from OSM polygons."""
-    institution = _matches(df_polys, INSTITUTION_TECHNICAL) | (_tag(df_polys, "military") != "")
+    military=* except no/none, brownfield, works, power plants and substations) from OSM polygons."""
+    military = ~_tag(df_polys, "military").isin(("", "no", "none"))
+    institution = _matches(df_polys, INSTITUTION_TECHNICAL) | military
     return {3: df_polys.geometry[_matches(df_polys, GRAVES_CHURCH)], 4: df_polys.geometry[institution]}
 
 
@@ -92,13 +96,15 @@ def _width(df: pd.DataFrame) -> pd.Series:
 
 def road_buffers(lines: gpd.GeoDataFrame) -> gpd.GeoSeries:
     """Road and railway lines buffered by half their width plus ROAD_EDGE_M. The width comes from a numeric OSM
-    `width` tag, else from ROAD_WIDTH_M (RAIL_WIDTH_M for railways); a *_link takes its parent class. Highway
-    classes outside ROAD_WIDTH_M (paths, footways, ...) are not buffered. Keeps the index of the buffered lines."""
+    `width` tag (at most ROAD_MAX_WIDTH_M), else from ROAD_WIDTH_M (RAIL_WIDTH_M for railways); a *_link takes its
+    parent class. Highway classes outside ROAD_WIDTH_M (paths, footways, ...), tunnels and covered ways are not
+    buffered. The index of the result is the row position in `lines`."""
+    lines = lines.reset_index(drop=True)  # OSM extracts concatenated by the caller can repeat index values
     # a *_link road (slip road, ramp) has the width of its parent class
     default = _tag(lines, "highway").str.replace(r"_link$", "", regex=True).map(ROAD_WIDTH_M)
     default = default.where(default.notna(), _tag(lines, "railway").isin(RAILWAYS).map({True: RAIL_WIDTH_M}))
-    keep = default.notna()
-    width = _width(lines).where(keep).fillna(default)[keep]
+    keep = default.notna() & ~_tag(lines, "tunnel").isin(UNDERGROUND) & (_tag(lines, "covered") != "yes")
+    width = _width(lines).clip(upper=ROAD_MAX_WIDTH_M).fillna(default)[keep]
     return gpd.GeoSeries(lines.geometry[keep].buffer(width.to_numpy() / 2 + ROAD_EDGE_M), crs=lines.crs)
 
 
