@@ -175,6 +175,63 @@ def load_soil(transform: Affine, shape: tuple[int, int]) -> dict[str, np.ndarray
     return out
 
 
+CHELSA_DIR = DATA_DIR / "raw" / "climate" / "chelsa"  # scripts/36_fetch_chelsa.py
+CHELSA_CRS = "EPSG:4326"
+_CHELSA_TEMPERATURES = ("tmin_coldest", "tmean_growing")
+
+
+def _chelsa_read(name: str) -> tuple[np.ndarray, Affine]:
+    with rasterio.open(CHELSA_DIR / f"chelsa_{name}.tif") as src:
+        return src.read(1).astype("float32"), src.transform
+
+
+@lru_cache(maxsize=1)
+def _chelsa_grids() -> tuple[dict[str, np.ndarray], np.ndarray, Affine]:
+    """CHELSA v2.1 1981-2010 over Montenegro (30 arc-seconds, EPSG:4326, physical units, NaN = no data) as the
+    model keys, the days above 10 C (ngd10, for the gdd10 elevation shift) and the mean Copernicus DEM elevation
+    per CHELSA cell. Missing values stay NaN, so a criterion without data drops out instead of reading 0."""
+    get = lambda name: _chelsa_read(name)[0]
+    elev_mean, transform = _chelsa_read("elev_mean")
+    tas = [get(f"tas_{m:02d}") for m in range(4, 11)]
+    pr = [get(f"pr_{m:02d}") for m in range(1, 13)]
+    bands = {
+        "tmin_coldest": get("bio6"),  # mean daily minimum of the coldest month
+        "tmean_growing": np.mean(tas, axis=0),  # April-October mean
+        "gdd10": get("gdd10"),  # heat sum above 10 C, whole year
+        "ngd10": get("ngd10"),  # days above 10 C
+    }
+    # CHELSA leaves gdd10 empty on the highest peaks (Prokletije, about 2350 m) where it counts 0 days above 10 C;
+    # the heat sum there is 0, not unknown
+    bands["gdd10"] = np.where(np.isnan(bands["gdd10"]) & (bands["ngd10"] == 0), 0.0, bands["gdd10"])
+    bands |= {
+        "precip_annual": np.sum(pr, axis=0),
+        "precip_apr_oct": np.sum(pr[3:10], axis=0),
+        "precip_sep": pr[8],
+    }
+    return bands, _fill_nan(elev_mean), transform
+
+
+def load_chelsa(transform: Affine, elevation: np.ndarray) -> dict[str, np.ndarray]:
+    """CHELSA climate on any grid, bilinear from the 1 km cells. Temperatures are shifted by LAPSE from the mean
+    elevation of their CHELSA cell to the cell's own elevation (as load_climate); gdd10 by LAPSE times the days
+    above 10 C (first order: each such day gains or loses the same degrees), never below 0. Rain is not shifted."""
+    bands, elev_mean, src_transform = _chelsa_grids()
+    get = lambda a: _resample(a, src_transform, CHELSA_CRS, transform, elevation.shape)
+    delta = LAPSE * (elevation - get(elev_mean))
+    out = {name: get(a) for name, a in bands.items()}
+    for name in _CHELSA_TEMPERATURES:
+        out[name] = out[name] + delta
+    out["gdd10"] = np.clip(out["gdd10"] + out.pop("ngd10") * delta, 0.0, None)
+    return out
+
+
+def _resample(a: np.ndarray, src_transform: Affine, src_crs: str, transform: Affine, shape) -> np.ndarray:
+    dst = np.full(shape, np.nan, dtype="float32")
+    reproject(a.astype("float32"), dst, src_transform=src_transform, src_crs=src_crs, dst_transform=transform,
+              dst_crs=CRS, resampling=Resampling.bilinear, src_nodata=np.nan, dst_nodata=np.nan)
+    return dst
+
+
 def _padded_elevation(resolution: int, window: Window | None, pad: int) -> tuple[np.ndarray, Window, Window, Affine]:
     """Elevation of `window` (None = whole grid) with `pad` cells around it, cut at the grid edge."""
     suffix = "_20m" if resolution == 20 else ""
@@ -253,6 +310,11 @@ def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = N
     if with_climate and era5:
         stack.update(load_soil(transform, stack["elevation"].shape))
         stack.update(load_era5(transform, stack["elevation"], load_cold_air(resolution, window)))
+        # CHELSA 1981-2010 at 1 km is the base climate (plan 2026-12-06); ERA5-Land keeps frost and chill. The
+        # mean yearly minimum moves with the CHELSA - ERA5 coldest-month difference (spec 10.4, procjena).
+        chelsa = load_chelsa(transform, stack["elevation"])
+        stack["abs_min"] = stack["abs_min"] + (chelsa["tmin_coldest"] - stack["tmin_coldest"])
+        stack.update(chelsa)
     elif with_climate:
         stack.update(load_climate(transform, stack["elevation"]))
     if resolution == 20:
