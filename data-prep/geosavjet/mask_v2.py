@@ -12,6 +12,8 @@ import pandas as pd
 from affine import Affine
 from rasterio.features import rasterize
 
+from geosavjet import public_green as pg
+
 REASONS = {1: "javno_zelenilo", 2: "zgrade", 3: "groblje_crkva", 4: "ustanova_tehnicko", 5: "put_pruga",
            6: "nacionalni_park_rezervat", 7: "gradsko_gradjevinsko", 8: "satelit_voda_izgradjeno"}
 PRIORITY = (6, 7, 3, 4, 1, 2, 5)
@@ -26,8 +28,9 @@ RAIL_WIDTH_M = 3.0  # procjena
 RAILWAYS = ("rail", "narrow_gauge", "light_rail")  # tracks in use; abandoned, disused and razed lines are not cut
 ROAD_EDGE_M = 1.0
 
-# spec 5.1 item 1. amenity=monastery is a label (many monasteries farm), never a reason.
-GRAVES_CHURCH = {"amenity": ("grave_yard", "place_of_worship")}
+# spec 5.1 item 1. amenity=monastery is a label (many monasteries farm), never a reason. landuse=cemetery and
+# landuse=religious are graveyards and church grounds too (orchestrator, 2026-12-06), not public green.
+GRAVES_CHURCH = {"amenity": ("grave_yard", "place_of_worship"), "landuse": ("cemetery", "religious")}
 INSTITUTION_TECHNICAL = {
     "amenity": ("school", "kindergarten", "university", "college", "hospital", "clinic", "prison", "police",
                 "fire_station", "townhall", "marketplace", "bus_station", "parking", "fuel"),
@@ -37,6 +40,14 @@ INSTITUTION_TECHNICAL = {
     "power": ("substation", "plant", "switchgear", "generator"),
 }
 MONASTERY = {"amenity": ("monastery",)}
+WATERWAYS = ("river", "canal")  # spec 5.1 item 4; streams, drains and ditches are not cut
+
+# EPA registry (data.gov.me) categories, field vrsta_zp. Spec 5.1 item 5 and 5.2.
+NP_RESERVE = ("Nacionalni park", "Strogi rezervat prirode", "Posebni rezervat prirode")
+PARK_MONUMENT = ("Park prirode", "Spomenik prirode", "Predio izuzetnih odlika")
+# PPCG 2040 ppcg_namjena classes (eMapa field Pravilnik, written as klasa by 34_fetch_mask_sources.py)
+TOWN_LAND = "Građevinsko područje naselja - gradske površine"
+VILLAGE_LAND = "Građevinsko područje naselja - seoske površine"
 
 
 def _tag(df: pd.DataFrame, key: str) -> pd.Series:
@@ -81,9 +92,10 @@ def _width(df: pd.DataFrame) -> pd.Series:
 
 def road_buffers(lines: gpd.GeoDataFrame) -> gpd.GeoSeries:
     """Road and railway lines buffered by half their width plus ROAD_EDGE_M. The width comes from a numeric OSM
-    `width` tag, else from ROAD_WIDTH_M (RAIL_WIDTH_M for railways). Highway classes outside ROAD_WIDTH_M (paths,
-    footways, links, ...) are not buffered. Keeps the index of the buffered lines."""
-    default = _tag(lines, "highway").map(ROAD_WIDTH_M)
+    `width` tag, else from ROAD_WIDTH_M (RAIL_WIDTH_M for railways); a *_link takes its parent class. Highway
+    classes outside ROAD_WIDTH_M (paths, footways, ...) are not buffered. Keeps the index of the buffered lines."""
+    # a *_link road (slip road, ramp) has the width of its parent class
+    default = _tag(lines, "highway").str.replace(r"_link$", "", regex=True).map(ROAD_WIDTH_M)
     default = default.where(default.notna(), _tag(lines, "railway").isin(RAILWAYS).map({True: RAIL_WIDTH_M}))
     keep = default.notna()
     width = _width(lines).where(keep).fillna(default)[keep]
@@ -102,3 +114,46 @@ def burn_codes(geoms_by_code: dict[int, gpd.GeoSeries], order: tuple[int, ...], 
     if not shapes:
         return np.zeros(shape, dtype="uint8")
     return rasterize(shapes, out_shape=shape, transform=transform, fill=0, dtype="uint8")
+
+
+def waterway_buffers(lines: gpd.GeoDataFrame) -> gpd.GeoSeries:
+    """River and canal lines with a numeric OSM `width`, buffered by half of it. Untagged lines are left out: the
+    wide rivers are mapped as water polygons, which WorldCover water already removes."""
+    width = _width(lines)
+    keep = _tag(lines, "waterway").isin(WATERWAYS) & width.notna()
+    return gpd.GeoSeries(lines.geometry[keep].buffer(width[keep].to_numpy() / 2), crs=lines.crs)
+
+
+def protected_split(epa: gpd.GeoDataFrame) -> tuple[gpd.GeoSeries, gpd.GeoSeries]:
+    """(reason 6, label 2) from the EPA registry: national parks and strict or special reserves are masked; parks of
+    nature, natural monuments and outstanding landscapes are only labelled."""
+    kind = epa["vrsta_zp"].astype("object").fillna("")
+    return epa.geometry[kind.isin(NP_RESERVE)], epa.geometry[kind.isin(PARK_MONUMENT)]
+
+
+def _repair(geoms: gpd.GeoSeries) -> gpd.GeoSeries:
+    """make_valid, keeping only the area parts (a self-crossing ring can come back with stray lines)."""
+    valid = geoms.make_valid()
+    return valid.where(valid.geom_type.isin(["Polygon", "MultiPolygon"]), valid.buffer(0))
+
+
+def ppcg_split(ppcg: gpd.GeoDataFrame) -> tuple[gpd.GeoSeries, gpd.GeoSeries]:
+    """(town building land, village building land) from PPCG ppcg_namjena, geometries repaired."""
+    klasa = ppcg["klasa"].astype("object").fillna("")
+    return _repair(ppcg.geometry[klasa == TOWN_LAND]), _repair(ppcg.geometry[klasa == VILLAGE_LAND])
+
+
+def build_reason_raster(sources: dict[int, gpd.GeoSeries], town_land: gpd.GeoSeries, yards: np.ndarray,
+                        shape: tuple[int, int], transform: Affine, green: np.ndarray | None = None) -> np.ndarray:
+    """uint8 reason codes (0 = none), first code of PRIORITY wins. `sources` holds polygons per code (2 buildings and
+    built land use, 3, 4, 5 road/rail/river buffers, 6); `town_land` is code 7 except on `yards` (house yards stay,
+    2026-12-02 rule); `green` is public_green.build_mask on the same grid (code 1)."""
+    by_code = {c: pg._burn(g, shape, transform) for c, g in sources.items() if c in PRIORITY and c != 7}
+    by_code[7] = pg._burn(town_land, shape, transform) & ~yards
+    if green is not None:
+        by_code[1] = by_code[1] | green if 1 in by_code else green
+    out = np.zeros(shape, dtype="uint8")
+    for code in reversed(PRIORITY):  # later writes win, so the first code of PRIORITY goes last
+        if code in by_code:
+            out[by_code[code]] = code
+    return out
