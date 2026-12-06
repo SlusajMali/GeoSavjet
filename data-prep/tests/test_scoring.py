@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from geosavjet.scoring import (CRITERIA, CRITERION_CODES, hard_mask, missing_count, rate, score_cells_v2,
+from geosavjet.scoring import (CRITERIA, CRITERION_CODES, FOREST_CODE, hard_mask, missing_count, rate, score_cells_v2,
                                sqrt_index)
 
 LIM = {"ideal": [10, 20], "s1": [8, 22], "s2": [6, 24], "s3": [4, 26], "n": [2, 28]}
@@ -123,12 +123,14 @@ def test_all_ideal_cell_scores_100():
 
 
 def test_climate_goes_into_ci_first_then_the_land_index():
-    # warmth 15 -> 92.5 and rain 85: CI = 85 x sqrt(0.925); land index = min(CI, slope 85) x sqrt(other)
+    # warmth 15 -> 92.5, rain 700 -> 85, slope 20 -> 60: CI = 85 x sqrt(0.925) = 81.75, land = 60 x sqrt(0.8175)
     cr = crop(precip=lim([800, 1000], [700, 1100], [600, 1200], [500, 1300], [400, 1400]))
-    st = stack(tmean_growing=15.0, precip_annual=700.0, slope=15.0)
-    ci = 85 * np.sqrt(0.925)
-    expected = min(ci, 85.0) * np.sqrt(max(ci, 85.0) / 100 * 1.0)
-    assert index(st, cr) == pytest.approx(expected, abs=1e-4)
+    st = stack(tmean_growing=15.0, precip_annual=700.0, slope=20.0)
+    s, ratings, _ = score_cells_v2(st, cr)
+    assert [ratings[c][0] for c in ("warmth", "precip", "slope")] == pytest.approx([92.5, 85.0, 60.0])
+    assert float(s[0]) == pytest.approx(54.2496, abs=0.001)
+    flat = float(sqrt_index([np.array([92.5]), np.array([85.0]), np.array([60.0])])[0])
+    assert flat == pytest.approx(53.2024, abs=0.001) and abs(float(s[0]) - flat) > 1.0
 
 
 def test_missing_layer_is_not_zero():
@@ -153,6 +155,23 @@ def test_limiting_code_is_min_rating():
 def test_limiting_counts_single_climate_criteria_not_ci():
     _, _, limiting = score_cells_v2(stack(tmean_growing=9.0), CROP)
     assert limiting[0] == CRITERION_CODES["warmth"]
+
+
+def test_limiting_is_0_where_no_rating_is_below_s1():
+    assert score_cells_v2(stack(), CROP)[2][0] == 0  # all 100
+    assert score_cells_v2(stack(slope=15.0), CROP)[2][0] == 0  # lowest rating 85
+    _, ratings, limiting = score_cells_v2(stack(slope=17.0), CROP)
+    assert ratings["slope"][0] == pytest.approx(75.0) and limiting[0] == CRITERION_CODES["slope"]
+    assert score_cells_v2(stack(slope=14.0), CROP)[2][0] == 0  # 100 inside s1
+
+
+def test_limiting_tie_goes_to_first_criterion_and_masked_cell_is_0():
+    st = stack(tmean_growing=[12.0, 12.0], slope=[20.0, 20.0], mask_reason=[0.0, 3.0])
+    s, ratings, limiting = score_cells_v2(st, CROP)
+    assert ratings["warmth"][0] == ratings["slope"][0] == 60.0
+    assert list(CRITERION_CODES).index("warmth") < list(CRITERION_CODES).index("slope")
+    assert limiting.tolist() == [CRITERION_CODES["warmth"], 0]
+    assert not np.isnan(s[0]) and np.isnan(s[1])
 
 
 def test_limiting_is_0_where_nothing_was_rated_or_masked():
@@ -259,3 +278,14 @@ def test_built_up_cells_are_nan(share):
 
 def test_osm_urban_mask_removes_a_cell_worldcover_calls_cropland():
     assert np.isnan(index(stack(urban=1.0), CROP))
+
+
+def test_forest_cap_that_binds_is_the_limiting_code():
+    cr = dict(crop(), forest_cap={"class": 10, "max_score": 55})
+    s, _, limiting = score_cells_v2(stack(cls=10.0, share_tree=1.0, share_crop=0.0), cr)
+    assert float(s[0]) == pytest.approx(55.0) and limiting[0] == FOREST_CODE == 17
+    assert FOREST_CODE not in CRITERION_CODES.values()
+    _, _, limiting = score_cells_v2(stack(), cr)  # open cropland, cap not in play
+    assert limiting[0] == 0
+    _, _, limiting = score_cells_v2(stack(cls=10.0, share_tree=1.0, share_crop=0.0, slope=30.0), cr)
+    assert limiting[0] == CRITERION_CODES["slope"]  # index already below the cap

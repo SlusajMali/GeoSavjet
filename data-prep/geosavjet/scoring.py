@@ -47,6 +47,8 @@ CRITERIA: dict[str, tuple[str, str]] = {
     "ph": ("ph_h2o", "soil"),
 }
 CRITERION_CODES: dict[str, int] = {cid: i for i, cid in enumerate(CRITERIA, start=1)}  # 0 = none
+FOREST_CODE = 17  # forest: tree cover needs clearing (limiting code where the forest cap binds)
+S1_RATING = 85.0  # a cell whose lowest rating is at or above this has no class-relevant limit
 
 # rating at each class edge from the inside out: ideal, S1/S2, S2/S3, S3/N, outer N
 _EDGES = (("ideal", 100.0), ("s1", 85.0), ("s2", 60.0), ("s3", 40.0), ("n", 0.0))
@@ -178,7 +180,8 @@ def score_cells_v2(stack: dict, crop: dict, crop_id: str | None = None):
 
     index is NaN where hard_mask, mask v2 (`mask_reason` > 0) or canyon (`canyon` == 1) removes the cell, and
     where no criterion has data. limiting is the CRITERION_CODES code of the lowest rating over all criteria used
-    (single climate criteria, not CI); 0 where nothing was rated or the cell is masked. `crop_id` (or `id` in the
+    (single climate criteria, not CI); 0 where nothing was rated, the cell is masked, or its lowest rating is
+    >= 85 (FAO S1: no class-relevant limit); FOREST_CODE where the forest cap lowers the index. `crop_id` (or `id` in the
     crop) names the per-crop late-frost band frost_<crop_id>."""
     crop_id = crop_id or crop.get("id")
     ratings = _rate_all(stack, crop, crop_id)
@@ -191,7 +194,8 @@ def score_cells_v2(stack: dict, crop: dict, crop_id: str | None = None):
 
     forest = crop.get("forest_cap")
     if forest is not None:
-        index = np.where(stack["class"] == forest["class"], np.minimum(index, forest["max_score"]), index)
+        capped = (stack["class"] == forest["class"]) & (index > forest["max_score"])
+        index = np.where(capped, forest["max_score"], index)
 
     masked = hard_mask(stack)
     if "mask_reason" in stack:
@@ -201,10 +205,13 @@ def score_cells_v2(stack: dict, crop: dict, crop_id: str | None = None):
     index = np.where(masked, np.nan, index)
 
     limiting = np.zeros(shape, dtype="uint8")
+    if forest is not None:
+        limiting = np.where(capped, FOREST_CODE, 0).astype("uint8")
     if ratings:
         ids = sorted(ratings, key=CRITERION_CODES.get)  # a tie goes to the first criterion in CRITERIA order
         r = np.stack([ratings[c] for c in ids])
         codes = np.array([CRITERION_CODES[c] for c in ids], dtype="uint8")
         lowest = codes[np.argmin(np.where(np.isnan(r), np.inf, r), axis=0)]
-        limiting = np.where(np.isnan(r).all(axis=0) | masked, 0, lowest).astype("uint8")
+        none = np.isnan(r).all(axis=0) | masked | (np.nanmin(np.where(np.isnan(r), np.inf, r), axis=0) >= S1_RATING)
+        limiting = np.where((limiting == FOREST_CODE) & ~masked, FOREST_CODE, np.where(none, 0, lowest)).astype("uint8")
     return index.astype("float32"), ratings, limiting
