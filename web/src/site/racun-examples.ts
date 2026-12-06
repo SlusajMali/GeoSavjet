@@ -1,6 +1,6 @@
 // Step builders for the live example on racun.html (racun-scrolly.ts draws them). Each one takes the app's own published
 // data and returns the steps with every number computed here, so the page can never drift from the map.
-import { weights as CROP_WEIGHTS, crops as CROPS } from "../../../data-prep/config/crops.json";
+import { crops as CROPS } from "../../../data-prep/config/crops.json";
 import { factorRows } from "../explain/templates";
 import type { MunicipalityResult, Zone } from "../data/suitability";
 import { fmt, type Bar, type Panel, type Step } from "./racun-scrolly";
@@ -36,13 +36,19 @@ export interface AgriNumbers {
   gain: Record<string, number>;
 }
 
+/** Weights of the v1 weighted mean that built the shipped grids (data-prep/config/crops.json "weights" up to
+ * a2eeee9). Config v2 has no weights (plan 2026-12-06); this page explains the shipped v1 grids until Task B9 reworks it. */
+const CROP_WEIGHTS: Record<string, number> = {
+  elevation: 0.21, slope: 0.21, aspect: 0.13, ndvi: 0.09, precip: 0.13, humidity: 0.08, frost: 0.07, chill: 0.03, gdd: 0.02, soil: 0.03,
+};
+
 /** The formula of data-prep/geosavjet/scoring.py on one zone's factor means: O = 100 · Σwf/Σw · min(caps). */
 export function agriNumbers(cropId: string, means: Record<string, number | null>): AgriNumbers {
   const crop = (CROPS as Record<string, { sun: string }>)[cropId];
   if (!crop) throw new Error(`Nepoznata kultura ${cropId}`);
   const rows: AgriNumbers["rows"] = [];
   for (const r of factorRows(means)) {
-    const w = (CROP_WEIGHTS as Record<string, number>)[r.key] ?? 0;
+    const w = CROP_WEIGHTS[r.key] ?? 0;
     if (r.key === "aspect" && crop.sun !== "south") continue;
     rows.push({ key: r.key, label: r.label, f: r.value, w });
   }
