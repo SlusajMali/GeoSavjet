@@ -72,7 +72,8 @@ def test_frost_share_per_crop():
     tmin[dates == np.datetime64("2002-04-20")] = -3.0  # late frost in 2002, nothing in 2003
     daily = {"tmin": tmin, "tmax": tmin + 10.0, "tmean": tmin + 5.0, "tdew": tmin, "precip": np.full((n, 1, 2), 2.0)}
     winters = np.full((3, ac.WINTER_HOURS, 1, 2), 30.0)
-    specs = {"a": (-2.0, (3, 1), (6, 30)), "b": (-2.0, (4, 15), (6, 30)), "c": (-4.0, (3, 1), (6, 30))}
+    specs = {"a": (-2.0, (3, 1), (6, 30), 0.0, 0.0), "b": (-2.0, (4, 15), (6, 30), 0.0, 0.0),
+             "c": (-4.0, (3, 1), (6, 30), 0.0, 0.0)}  # rate 0: the window does not move with elevation
     out = ac.build(daily, dates, winters, frost_specs=specs)
     mid = ac.LEVELS_M.index(0)
     np.testing.assert_allclose(out[f"frost_a_l{mid}"], 2 / 3, rtol=1e-6)
@@ -81,6 +82,40 @@ def test_frost_share_per_crop():
     # 1500 m higher is 9.75 deg C colder, so tmin 5 - 9.75 < -4 every day: every year has frost for every crop
     np.testing.assert_allclose(out[f"frost_c_l{len(ac.LEVELS_M) - 1}"], 1.0)
     assert ac.frost_band("a") == "frost_a"
+
+
+def test_window_shift_500_m_above_reference_is_16_to_17_days():
+    assert ac.window_shift_days(np.array([1000.0]), 500.0, 3.3)[0] in (16, 17)
+    assert ac.window_shift_days(np.array([0.0]), 500.0, 3.3)[0] in (-16, -17)
+    assert ac.window_shift_days(np.array([500.0]), 500.0, 3.3)[0] == 0
+
+
+def test_frost_window_shifts_with_elevation():
+    """Three ERA5 cells at 1000, 500 (= ref_elev_m) and 0 m, read at their own elevation (offset 0)."""
+    dates = np.arange(np.datetime64("2001-01-01"), np.datetime64("2004-01-01"))
+    n = len(dates)
+    tmin = np.full((n, 1, 3), 5.0)
+    tmin[dates == np.datetime64("2001-03-30")] = -3.0  # on the configured start day
+    tmin[dates == np.datetime64("2002-04-17")] = -3.0  # start + 18 days: inside the window at every height
+    tmin[dates == np.datetime64("2003-03-20")] = -3.0  # start - 10 days: only where the window moves earlier
+    daily = {"tmin": tmin, "tmax": tmin + 10.0, "tmean": tmin + 5.0, "tdew": tmin, "precip": np.full((n, 1, 3), 2.0)}
+    winters = np.full((3, ac.WINTER_HOURS, 1, 3), 30.0)
+    specs = {"p": (-2.0, (3, 30), (6, 30), 500.0, 3.3)}
+    elev = np.array([[1000.0, 500.0, 0.0]])
+    out = ac.build(daily, dates, winters, frost_specs=specs, elev=elev)
+    share = out[f"frost_p_l{ac.LEVELS_M.index(0)}"][0]
+    # 1000 m: window from 15/16 April, so the 30 March frost no longer counts; 0 m: window from 13/14 March
+    np.testing.assert_allclose(share, [1 / 3, 2 / 3, 1.0], rtol=1e-6)
+
+
+def test_frost_window_shift_needs_elevation():
+    dates = np.arange(np.datetime64("2001-01-01"), np.datetime64("2002-01-01"))
+    n = len(dates)
+    tmin = np.full((n, 1, 1), 5.0)
+    daily = {"tmin": tmin, "tmax": tmin, "tmean": tmin, "tdew": tmin, "precip": tmin}
+    with pytest.raises(ValueError, match="elev"):
+        ac.build(daily, dates, np.full((1, ac.WINTER_HOURS, 1, 1), 30.0),
+                 frost_specs={"p": (-2.0, (3, 30), (6, 30), 500.0, 3.3)})
 
 
 def test_crop_frost_bands_found_in_era5_grid_without_frost_days():
@@ -101,5 +136,11 @@ def test_crops_json_frost_blocks_replace_the_late_frost_cap():
         assert f["mark"] in ("O", "S", "procjena") and f["window_mark"] in ("O", "S", "procjena"), cid
         assert f["source"] and f["window_source"] and -6.0 < f["threshold_c"] <= 0.0, cid
         assert tuple(f["start"]) < tuple(f["end"]), cid
+        assert isinstance(f["ref_elev_m"], (int, float)) and 0 <= f["ref_elev_m"] < 2500, cid
+        assert f["ref_elev_source"] and f["ref_elev_mark"] in ("O", "S", "procjena"), cid
+        assert 0 < f["elev_shift_days_per_100m"] < 10, cid
+        assert f["elev_shift_source"] and f["elev_shift_mark"] in ("O", "S", "procjena"), cid
+    assert crops["sljiva"]["frost"]["ref_elev_m"] == 979  # Trnovača, earliest full bloom 30 March (Šebek 2016 Table 1)
+    assert crops["breskva"]["frost"]["ref_elev_m"] == 42  # Plantaže peach orchard (Prenkić et al. 2011)
     assert crops["kajsija"]["frost"]["threshold_c"] == -2.8  # the 10 % kill at full bloom, not the 90 % -5.6 C
     assert crops["breskva"]["frost"]["start"] == [3, 11] and crops["dunja"]["frost"]["start"] == [5, 15]  # full bloom (B5)
