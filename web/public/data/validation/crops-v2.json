@@ -11,67 +11,67 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.884,
-      "auc_area": 0.878,
-      "good_poly": 0.891,
-      "good_area": 0.967,
-      "weak_area": 0.019,
-      "bg_good_poly": 0.235,
-      "bg_good_area": 0.318,
-      "bg_weak_area": 0.116,
-      "lift_poly": 3.791,
-      "lift_area": 3.04,
+      "auc_poly": 0.871,
+      "auc_area": 0.885,
+      "good_poly": 0.907,
+      "good_area": 0.978,
+      "weak_area": 0.013,
+      "bg_good_poly": 0.249,
+      "bg_good_area": 0.292,
+      "bg_weak_area": 0.11,
+      "lift_poly": 3.637,
+      "lift_area": 3.349,
       "ci95": {
        "auc_poly": [
-        0.861,
-        0.909
+        0.816,
+        0.911
        ],
        "auc_area": [
-        0.81,
-        0.908
+        0.77,
+        0.933
        ],
        "good_area": [
-        0.624,
+        0.839,
         0.999
        ],
        "lift_poly": [
-        3.478,
-        4.22
+        3.046,
+        4.238
        ],
        "lift_area": [
-        3.03,
-        3.218
+        2.521,
+        4.64
        ]
       },
-      "n_polygons": 29,
-      "n_cells": 32825,
-      "ha_scored": 1313.0,
+      "n_polygons": 34,
+      "n_cells": 50208,
+      "ha_scored": 2008.3,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.858,
-       "auc_area": 0.759,
-       "bg_good_area": 0.435,
-       "lift_area": 2.224,
+       "auc_poly": 0.847,
+       "auc_area": 0.798,
+       "bg_good_area": 0.357,
+       "lift_area": 2.74,
        "ci95": {
         "auc_poly": [
-         0.814,
-         0.897
+         0.784,
+         0.9
         ],
         "auc_area": [
-         0.704,
-         0.842
+         0.68,
+         0.907
         ],
         "good_area": [
-         0.6,
+         0.848,
          0.999
         ],
         "lift_poly": [
-         3.504,
-         5.851
+         3.248,
+         5.777
         ],
         "lift_area": [
-         2.196,
-         2.922
+         2.059,
+         5.638
         ]
        }
       }
@@ -89,11 +89,11 @@
       "lift_area": 3.539,
       "ci95": {
        "auc_poly": [
-        0.843,
-        0.925
+        0.839,
+        0.924
        ],
        "auc_area": [
-        0.856,
+        0.854,
         0.969
        ],
        "good_area": [
@@ -102,11 +102,11 @@
        ],
        "lift_poly": [
         3.434,
-        3.931
+        3.93
        ],
        "lift_area": [
         3.37,
-        3.985
+        3.987
        ]
       },
       "n_polygons": 8,
@@ -120,11 +120,11 @@
        "lift_area": 6.147,
        "ci95": {
         "auc_poly": [
-         0.863,
-         0.963
+         0.864,
+         0.966
         ],
         "auc_area": [
-         0.892,
+         0.896,
          0.967
         ],
         "good_area": [
@@ -136,74 +136,74 @@
          14.678
         ],
         "lift_area": [
-         4.76,
-         17.856
+         4.775,
+         18.058
         ]
        }
       }
      },
      "centar": {
-      "auc_poly": 0.886,
-      "auc_area": 0.877,
-      "good_poly": 0.879,
-      "good_area": 0.968,
-      "weak_area": 0.019,
-      "bg_good_poly": 0.231,
-      "bg_good_area": 0.319,
-      "bg_weak_area": 0.116,
-      "lift_poly": 3.798,
-      "lift_area": 3.03,
+      "auc_poly": 0.868,
+      "auc_area": 0.884,
+      "good_poly": 0.903,
+      "good_area": 0.979,
+      "weak_area": 0.012,
+      "bg_good_poly": 0.252,
+      "bg_good_area": 0.293,
+      "bg_weak_area": 0.11,
+      "lift_poly": 3.589,
+      "lift_area": 3.346,
       "ci95": {
        "auc_poly": [
-        0.853,
-        0.915
+        0.791,
+        0.919
        ],
        "auc_area": [
-        0.794,
-        0.906
+        0.772,
+        0.929
        ],
        "good_area": [
-        0.545,
+        0.847,
         1.0
        ],
        "lift_poly": [
-        3.324,
-        4.404
+        2.834,
+        4.438
        ],
        "lift_area": [
-        3.022,
-        3.088
+        2.527,
+        4.652
        ]
       },
-      "n_polygons": 20,
-      "n_cells": 32144,
-      "ha_scored": 1285.8,
+      "n_polygons": 25,
+      "n_cells": 49527,
+      "ha_scored": 1981.1,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.833,
-       "auc_area": 0.755,
-       "bg_good_area": 0.441,
-       "lift_area": 2.196,
+       "auc_poly": 0.822,
+       "auc_area": 0.796,
+       "bg_good_area": 0.36,
+       "lift_area": 2.721,
        "ci95": {
         "auc_poly": [
-         0.776,
-         0.884
+         0.737,
+         0.887
         ],
         "auc_area": [
-         0.672,
-         0.823
+         0.691,
+         0.908
         ],
         "good_area": [
-         0.539,
+         0.846,
          1.0
         ],
         "lift_poly": [
-         2.865,
-         5.016
+         2.72,
+         5.026
         ],
         "lift_area": [
-         2.191,
-         2.318
+         2.064,
+         5.808
         ]
        }
       }
@@ -248,23 +248,23 @@
     }
    },
    "classes": {
-    "n_plant_cells": 32825,
+    "n_plant_cells": 50208,
     "n_polygons": 34,
     "classes": {
      "S1": {
-      "plant_share": 0.965,
+      "plant_share": 0.977,
       "bg_share": 0.257
      },
      "S2": {
-      "plant_share": 0.002,
+      "plant_share": 0.001,
       "bg_share": 0.035
      },
      "S3": {
-      "plant_share": 0.019,
+      "plant_share": 0.013,
       "bg_share": 0.088
      },
      "N": {
-      "plant_share": 0.014,
+      "plant_share": 0.009,
       "bg_share": 0.62
      }
     }
@@ -272,11 +272,10 @@
    "cells_outside_domain": {
     "canyon": 0,
     "excluded": 716,
-    "mask_v2": 18514,
+    "mask_v2": 1131,
     "mask_v2_by_reason": {
-     "2": 3,
-     "5": 476,
-     "7": 18035
+     "2": 4,
+     "5": 1127
     },
     "total": 52055
    },
@@ -361,133 +360,133 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.814,
-      "auc_area": 0.626,
-      "good_poly": 0.855,
-      "good_area": 0.838,
-      "weak_area": 0.071,
-      "bg_good_poly": 0.303,
-      "bg_good_area": 0.664,
-      "bg_weak_area": 0.159,
-      "lift_poly": 2.824,
-      "lift_area": 1.262,
+      "auc_poly": 0.909,
+      "auc_area": 0.73,
+      "good_poly": 0.937,
+      "good_area": 0.793,
+      "weak_area": 0.076,
+      "bg_good_poly": 0.274,
+      "bg_good_area": 0.452,
+      "bg_weak_area": 0.209,
+      "lift_poly": 3.42,
+      "lift_area": 1.755,
       "ci95": {
        "auc_poly": [
-        0.739,
-        0.877
+        0.879,
+        0.938
        ],
        "auc_area": [
-        0.548,
-        0.913
+        0.658,
+        0.867
        ],
        "good_area": [
-        0.819,
-        0.961
+        0.707,
+        0.892
        ],
        "lift_poly": [
-        2.137,
-        3.634
+        3.084,
+        3.731
        ],
        "lift_area": [
-        1.209,
-        3.787
+        1.41,
+        3.195
        ]
       },
-      "n_polygons": 18,
-      "n_cells": 3894,
-      "ha_scored": 155.8,
+      "n_polygons": 51,
+      "n_cells": 8324,
+      "ha_scored": 333.0,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.803,
-       "auc_area": 0.443,
-       "bg_good_area": 0.83,
-       "lift_area": 1.01,
+       "auc_poly": 0.902,
+       "auc_area": 0.656,
+       "bg_good_area": 0.509,
+       "lift_area": 1.558,
        "ci95": {
         "auc_poly": [
-         0.721,
-         0.876
+         0.866,
+         0.932
         ],
         "auc_area": [
-         0.343,
-         0.898
+         0.518,
+         0.88
         ],
         "good_area": [
-         0.819,
-         0.949
+         0.704,
+         0.893
         ],
         "lift_poly": [
-         2.14,
-         4.597
+         3.34,
+         4.54
         ],
         "lift_area": [
-         0.959,
-         5.0
+         1.169,
+         3.823
         ]
        }
       }
      },
      "primorje": {
-      "auc_poly": 0.814,
-      "auc_area": 0.626,
-      "good_poly": 0.855,
-      "good_area": 0.838,
-      "weak_area": 0.071,
-      "bg_good_poly": 0.303,
-      "bg_good_area": 0.664,
-      "bg_weak_area": 0.159,
-      "lift_poly": 2.824,
-      "lift_area": 1.262,
+      "auc_poly": 0.909,
+      "auc_area": 0.73,
+      "good_poly": 0.937,
+      "good_area": 0.793,
+      "weak_area": 0.076,
+      "bg_good_poly": 0.274,
+      "bg_good_area": 0.452,
+      "bg_weak_area": 0.209,
+      "lift_poly": 3.42,
+      "lift_area": 1.755,
       "ci95": {
        "auc_poly": [
-        0.739,
-        0.877
+        0.878,
+        0.937
        ],
        "auc_area": [
-        0.55,
-        0.907
+        0.66,
+        0.861
        ],
        "good_area": [
-        0.82,
-        0.952
+        0.707,
+        0.889
        ],
        "lift_poly": [
-        2.138,
-        3.577
+        3.075,
+        3.737
        ],
        "lift_area": [
-        1.208,
-        3.741
+        1.423,
+        3.158
        ]
       },
-      "n_polygons": 18,
-      "n_cells": 3894,
-      "ha_scored": 155.8,
+      "n_polygons": 51,
+      "n_cells": 8324,
+      "ha_scored": 333.0,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.803,
-       "auc_area": 0.443,
-       "bg_good_area": 0.83,
-       "lift_area": 1.01,
+       "auc_poly": 0.902,
+       "auc_area": 0.656,
+       "bg_good_area": 0.509,
+       "lift_area": 1.558,
        "ci95": {
         "auc_poly": [
-         0.716,
-         0.875
+         0.865,
+         0.933
         ],
         "auc_area": [
-         0.345,
-         0.902
+         0.517,
+         0.881
         ],
         "good_area": [
-         0.819,
-         0.952
+         0.709,
+         0.893
         ],
         "lift_poly": [
-         2.103,
+         3.334,
          4.541
         ],
         "lift_area": [
-         0.96,
-         4.972
+         1.163,
+         3.817
         ]
        }
       }
@@ -495,23 +494,23 @@
     }
    },
    "classes": {
-    "n_plant_cells": 3894,
+    "n_plant_cells": 8324,
     "n_polygons": 63,
     "classes": {
      "S1": {
-      "plant_share": 0.587,
+      "plant_share": 0.573,
       "bg_share": 0.198
      },
      "S2": {
-      "plant_share": 0.252,
+      "plant_share": 0.22,
       "bg_share": 0.152
      },
      "S3": {
-      "plant_share": 0.071,
+      "plant_share": 0.076,
       "bg_share": 0.175
      },
      "N": {
-      "plant_share": 0.091,
+      "plant_share": 0.131,
       "bg_share": 0.476
      }
     }
@@ -519,54 +518,33 @@
    "cells_outside_domain": {
     "canyon": 0,
     "excluded": 529,
-    "mask_v2": 4673,
+    "mask_v2": 243,
     "mask_v2_by_reason": {
-     "5": 139,
-     "7": 4528,
-     "2": 6
+     "2": 22,
+     "5": 221
     },
     "total": 9096
    },
-   "false_negatives_n": 2,
+   "false_negatives_n": 1,
    "false_negatives_top": [
     {
-     "osm": "r16657635",
+     "osm": "w1423041871",
      "opstina": "bar",
-     "ha": 52.33,
-     "lat": 42.08666,
-     "lon": 19.14164,
+     "ha": 0.69,
+     "lat": 42.09727,
+     "lon": 19.12642,
      "crop": "maslina",
-     "score_full": 22.6,
-     "elev_m": 222,
-     "slope_deg": 26.6,
+     "score_full": 39.6,
+     "elev_m": 178,
+     "slope_deg": 23.6,
      "limiting": "slope",
      "ratings": {
-      "abs_min": 89.8,
+      "abs_min": 90.7,
       "precip": 100.0,
       "elevation": 100.0,
-      "slope": 24.3,
+      "slope": 42.3,
       "rock": 100.0,
-      "ph": 95.1
-     }
-    },
-    {
-     "osm": "r15982365",
-     "opstina": "bar",
-     "ha": 24.1,
-     "lat": 42.10653,
-     "lon": 19.12089,
-     "crop": "maslina",
-     "score_full": 48.5,
-     "elev_m": 251,
-     "slope_deg": 22.3,
-     "limiting": "slope",
-     "ratings": {
-      "abs_min": 89.4,
-      "precip": 100.0,
-      "elevation": 100.0,
-      "slope": 51.3,
-      "rock": 100.0,
-      "ph": 100.0
+      "ph": 98.2
      }
     }
    ]
@@ -585,133 +563,133 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.855,
-      "auc_area": 0.847,
-      "good_poly": 0.688,
-      "good_area": 0.666,
-      "weak_area": 0.032,
-      "bg_good_poly": 0.152,
-      "bg_good_area": 0.159,
-      "bg_weak_area": 0.041,
-      "lift_poly": 4.542,
-      "lift_area": 4.196,
+      "auc_poly": 0.863,
+      "auc_area": 0.862,
+      "good_poly": 0.717,
+      "good_area": 0.709,
+      "weak_area": 0.271,
+      "bg_good_poly": 0.147,
+      "bg_good_area": 0.147,
+      "bg_weak_area": 0.421,
+      "lift_poly": 4.879,
+      "lift_area": 4.806,
       "ci95": {
        "auc_poly": [
-        0.836,
-        0.873
+        0.844,
+        0.88
        ],
        "auc_area": [
-        0.822,
-        0.87
+        0.834,
+        0.886
        ],
        "good_area": [
-        0.583,
-        0.742
+        0.63,
+        0.783
        ],
        "lift_poly": [
-        4.101,
-        5.007
+        4.437,
+        5.342
        ],
        "lift_area": [
-        3.618,
-        4.793
+        4.036,
+        5.742
        ]
       },
-      "n_polygons": 275,
-      "n_cells": 1852,
-      "ha_scored": 74.1,
+      "n_polygons": 306,
+      "n_cells": 2147,
+      "ha_scored": 85.9,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.791,
-       "auc_area": 0.784,
-       "bg_good_area": 0.235,
-       "lift_area": 2.831,
+       "auc_poly": 0.803,
+       "auc_area": 0.805,
+       "bg_good_area": 0.218,
+       "lift_area": 3.256,
        "ci95": {
         "auc_poly": [
-         0.768,
-         0.814
+         0.78,
+         0.825
         ],
         "auc_area": [
-         0.756,
-         0.811
+         0.771,
+         0.84
         ],
         "good_area": [
-         0.589,
-         0.748
+         0.623,
+         0.781
         ],
         "lift_poly": [
-         2.709,
-         3.278
+         2.931,
+         3.469
         ],
         "lift_area": [
-         2.477,
-         3.224
+         2.728,
+         3.95
         ]
        }
       }
      },
      "sjever": {
-      "auc_poly": 0.855,
-      "auc_area": 0.847,
-      "good_poly": 0.688,
-      "good_area": 0.666,
-      "weak_area": 0.032,
-      "bg_good_poly": 0.152,
-      "bg_good_area": 0.159,
-      "bg_weak_area": 0.041,
-      "lift_poly": 4.542,
-      "lift_area": 4.196,
+      "auc_poly": 0.863,
+      "auc_area": 0.862,
+      "good_poly": 0.717,
+      "good_area": 0.709,
+      "weak_area": 0.271,
+      "bg_good_poly": 0.147,
+      "bg_good_area": 0.147,
+      "bg_weak_area": 0.421,
+      "lift_poly": 4.879,
+      "lift_area": 4.806,
       "ci95": {
        "auc_poly": [
-        0.837,
-        0.873
+        0.843,
+        0.88
        ],
        "auc_area": [
-        0.825,
-        0.87
+        0.835,
+        0.887
        ],
        "good_area": [
-        0.59,
-        0.742
+        0.63,
+        0.781
        ],
        "lift_poly": [
-        4.11,
-        4.998
+        4.435,
+        5.314
        ],
        "lift_area": [
-        3.662,
-        4.769
+        4.048,
+        5.753
        ]
       },
-      "n_polygons": 275,
-      "n_cells": 1852,
-      "ha_scored": 74.1,
+      "n_polygons": 306,
+      "n_cells": 2147,
+      "ha_scored": 85.9,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.791,
-       "auc_area": 0.784,
-       "bg_good_area": 0.235,
-       "lift_area": 2.831,
+       "auc_poly": 0.803,
+       "auc_area": 0.805,
+       "bg_good_area": 0.218,
+       "lift_area": 3.256,
        "ci95": {
         "auc_poly": [
-         0.768,
-         0.812
+         0.78,
+         0.825
         ],
         "auc_area": [
-         0.756,
-         0.811
+         0.772,
+         0.839
         ],
         "good_area": [
-         0.581,
-         0.746
+         0.633,
+         0.783
         ],
         "lift_poly": [
-         2.715,
-         3.26
+         2.917,
+         3.48
         ],
         "lift_area": [
-         2.446,
-         3.233
+         2.741,
+         3.958
         ]
        }
       }
@@ -719,35 +697,34 @@
     }
    },
    "classes": {
-    "n_plant_cells": 1852,
+    "n_plant_cells": 2147,
     "n_polygons": 313,
     "classes": {
      "S1": {
-      "plant_share": 0.031,
+      "plant_share": 0.027,
       "bg_share": 0.006
      },
      "S2": {
-      "plant_share": 0.635,
+      "plant_share": 0.682,
       "bg_share": 0.133
      },
      "S3": {
-      "plant_share": 0.032,
-      "bg_share": 0.048
+      "plant_share": 0.271,
+      "bg_share": 0.301
      },
      "N": {
-      "plant_share": 0.302,
-      "bg_share": 0.813
+      "plant_share": 0.02,
+      "bg_share": 0.56
      }
     }
    },
    "cells_outside_domain": {
     "canyon": 6,
     "excluded": 15,
-    "mask_v2": 317,
+    "mask_v2": 22,
     "mask_v2_by_reason": {
-     "7": 297,
      "2": 3,
-     "5": 5,
+     "5": 7,
      "6": 12
     },
     "total": 2190
@@ -771,7 +748,9 @@
       "elevation": 35.1,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 100.0
+      "ph": 100.0,
+      "chill": null,
+      "warmth": 100.0
      }
     },
     {
@@ -791,7 +770,9 @@
       "elevation": 49.3,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 100.0
+      "ph": 100.0,
+      "chill": null,
+      "warmth": 100.0
      }
     },
     {
@@ -811,7 +792,9 @@
       "elevation": 41.7,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 100.0
+      "ph": 100.0,
+      "chill": null,
+      "warmth": 100.0
      }
     },
     {
@@ -831,7 +814,9 @@
       "elevation": 44.3,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 100.0
+      "ph": 100.0,
+      "chill": null,
+      "warmth": 100.0
      }
     },
     {
@@ -851,7 +836,9 @@
       "elevation": 47.9,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 90.0
+      "ph": 90.0,
+      "chill": null,
+      "warmth": 100.0
      }
     },
     {
@@ -871,7 +858,9 @@
       "elevation": 47.9,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 100.0
+      "ph": 100.0,
+      "chill": null,
+      "warmth": 100.0
      }
     },
     {
@@ -880,18 +869,20 @@
      "ha": 0.64,
      "lat": 43.45456,
      "lon": 19.21492,
-     "crop": "jabuka",
-     "score_full": 30.3,
+     "crop": "sljiva",
+     "score_full": 33.9,
      "elev_m": 1101,
      "slope_deg": 8.0,
-     "limiting": "elevation",
+     "limiting": "frost",
      "ratings": {
-      "frost": 100.0,
+      "frost": 40.0,
       "slope": 100.0,
-      "elevation": 30.3,
+      "elevation": 71.7,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 100.0
+      "ph": 100.0,
+      "chill": null,
+      "summer": 100.0
      }
     },
     {
@@ -911,7 +902,9 @@
       "elevation": 37.4,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 94.0
+      "ph": 94.0,
+      "chill": null,
+      "warmth": 100.0
      }
     }
    ]
@@ -928,199 +921,199 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.663,
-      "auc_area": 0.559,
-      "good_poly": 0.686,
-      "good_area": 0.688,
-      "weak_area": 0.238,
-      "bg_good_poly": 0.494,
-      "bg_good_area": 0.633,
-      "bg_weak_area": 0.058,
-      "lift_poly": 1.389,
-      "lift_area": 1.086,
+      "auc_poly": 0.676,
+      "auc_area": 0.601,
+      "good_poly": 0.808,
+      "good_area": 0.783,
+      "weak_area": 0.165,
+      "bg_good_poly": 0.521,
+      "bg_good_area": 0.618,
+      "bg_weak_area": 0.066,
+      "lift_poly": 1.551,
+      "lift_area": 1.267,
       "ci95": {
        "auc_poly": [
-        0.643,
-        0.682
+        0.664,
+        0.688
        ],
        "auc_area": [
-        0.513,
-        0.594
+        0.57,
+        0.629
        ],
        "good_area": [
-        0.453,
-        0.896
+        0.598,
+        0.926
        ],
        "lift_poly": [
-        1.343,
-        1.443
+        1.511,
+        1.592
        ],
        "lift_area": [
-        0.866,
-        1.271
+        1.084,
+        1.439
        ]
       },
-      "n_polygons": 309,
-      "n_cells": 10836,
-      "ha_scored": 433.4,
+      "n_polygons": 524,
+      "n_cells": 16566,
+      "ha_scored": 662.6,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.73,
-       "auc_area": 0.649,
-       "bg_good_area": 0.644,
-       "lift_area": 1.068,
+       "auc_poly": 0.757,
+       "auc_area": 0.7,
+       "bg_good_area": 0.598,
+       "lift_area": 1.309,
        "ci95": {
         "auc_poly": [
-         0.712,
-         0.75
+         0.744,
+         0.768
         ],
         "auc_area": [
-         0.568,
-         0.717
+         0.646,
+         0.74
         ],
         "good_area": [
-         0.455,
-         0.893
+         0.593,
+         0.924
         ],
         "lift_poly": [
-         1.333,
-         1.486
+         1.615,
+         1.769
         ],
         "lift_area": [
-         0.934,
-         1.188
+         1.159,
+         1.486
         ]
        }
       }
      },
      "primorje": {
-      "auc_poly": 0.603,
-      "auc_area": 0.54,
-      "good_poly": 0.961,
-      "good_area": 0.732,
-      "weak_area": 0.256,
-      "bg_good_poly": 0.691,
-      "bg_good_area": 0.677,
-      "bg_weak_area": 0.061,
-      "lift_poly": 1.392,
-      "lift_area": 1.081,
+      "auc_poly": 0.648,
+      "auc_area": 0.591,
+      "good_poly": 0.975,
+      "good_area": 0.816,
+      "weak_area": 0.174,
+      "bg_good_poly": 0.628,
+      "bg_good_area": 0.646,
+      "bg_weak_area": 0.069,
+      "lift_poly": 1.553,
+      "lift_area": 1.263,
       "ci95": {
        "auc_poly": [
-        0.581,
-        0.626
+        0.636,
+        0.661
        ],
        "auc_area": [
-        0.488,
-        0.58
+        0.559,
+        0.617
        ],
        "good_area": [
-        0.471,
-        0.971
+        0.588,
+        0.969
        ],
        "lift_poly": [
-        1.349,
-        1.441
+        1.514,
+        1.592
        ],
        "lift_area": [
-        0.856,
-        1.261
+        1.061,
+        1.428
        ]
       },
-      "n_polygons": 216,
-      "n_cells": 10063,
-      "ha_scored": 402.5,
+      "n_polygons": 429,
+      "n_cells": 15764,
+      "ha_scored": 630.6,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.698,
-       "auc_area": 0.637,
-       "bg_good_area": 0.69,
-       "lift_area": 1.061,
+       "auc_poly": 0.746,
+       "auc_area": 0.694,
+       "bg_good_area": 0.625,
+       "lift_area": 1.304,
        "ci95": {
         "auc_poly": [
-         0.675,
-         0.722
+         0.731,
+         0.76
         ],
         "auc_area": [
-         0.547,
-         0.714
+         0.638,
+         0.739
         ],
         "good_area": [
-         0.47,
-         0.972
+         0.604,
+         0.969
         ],
         "lift_poly": [
-         1.337,
-         1.483
+         1.62,
+         1.776
         ],
         "lift_area": [
-         0.93,
-         1.185
+         1.16,
+         1.478
         ]
        }
       }
      },
      "centar": {
-      "auc_poly": 0.801,
-      "auc_area": 0.797,
-      "good_poly": 0.046,
-      "good_area": 0.119,
+      "auc_poly": 0.8,
+      "auc_area": 0.8,
+      "good_poly": 0.056,
+      "good_area": 0.143,
       "weak_area": 0.0,
-      "bg_good_poly": 0.037,
-      "bg_good_area": 0.065,
-      "bg_weak_area": 0.01,
-      "lift_poly": 1.26,
-      "lift_area": 1.825,
+      "bg_good_poly": 0.04,
+      "bg_good_area": 0.074,
+      "bg_weak_area": 0.013,
+      "lift_poly": 1.39,
+      "lift_area": 1.94,
       "ci95": {
        "auc_poly": [
-        0.782,
-        0.819
+        0.781,
+        0.818
        ],
        "auc_area": [
-        0.765,
-        0.825
+        0.768,
+        0.832
        ],
        "good_area": [
-        0.008,
-        0.239
+        0.036,
+        0.267
        ],
        "lift_poly": [
-        0.326,
-        2.377
+        0.532,
+        2.335
        ],
        "lift_area": [
-        0.319,
-        3.728
+        0.713,
+        3.67
        ]
       },
-      "n_polygons": 93,
-      "n_cells": 773,
-      "ha_scored": 30.9,
+      "n_polygons": 95,
+      "n_cells": 802,
+      "ha_scored": 32.1,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.805,
-       "auc_area": 0.807,
-       "bg_good_area": 0.058,
-       "lift_area": 2.068,
+       "auc_poly": 0.804,
+       "auc_area": 0.81,
+       "bg_good_area": 0.069,
+       "lift_area": 2.073,
        "ci95": {
         "auc_poly": [
-         0.788,
-         0.822
+         0.787,
+         0.821
         ],
         "auc_area": [
-         0.776,
-         0.835
+         0.779,
+         0.839
         ],
         "good_area": [
-         0.009,
-         0.236
+         0.033,
+         0.261
         ],
         "lift_poly": [
-         0.42,
-         2.783
+         0.52,
+         2.578
         ],
         "lift_area": [
-         0.435,
-         5.621
+         0.781,
+         4.805
         ]
        }
       }
@@ -1128,23 +1121,23 @@
     }
    },
    "classes": {
-    "n_plant_cells": 10836,
+    "n_plant_cells": 16566,
     "n_polygons": 587,
     "classes": {
      "S1": {
-      "plant_share": 0.586,
+      "plant_share": 0.686,
       "bg_share": 0.309
      },
      "S2": {
-      "plant_share": 0.102,
+      "plant_share": 0.097,
       "bg_share": 0.116
      },
      "S3": {
-      "plant_share": 0.238,
+      "plant_share": 0.165,
       "bg_share": 0.065
      },
      "N": {
-      "plant_share": 0.074,
+      "plant_share": 0.052,
       "bg_share": 0.509
      }
     }
@@ -1152,15 +1145,16 @@
    "cells_outside_domain": {
     "canyon": 8,
     "excluded": 795,
-    "mask_v2": 5952,
+    "mask_v2": 222,
     "mask_v2_by_reason": {
-     "2": 4,
-     "5": 97,
-     "7": 5851
+     "1": 4,
+     "2": 40,
+     "5": 177,
+     "7": 1
     },
     "total": 17591
    },
-   "false_negatives_n": 14,
+   "false_negatives_n": 12,
    "false_negatives_top": [
     {
      "osm": "w1228861485",
@@ -1179,47 +1173,8 @@
       "elevation": 100.0,
       "rock": 40.4,
       "leptosol": null,
-      "ph": 91.9
-     }
-    },
-    {
-     "osm": "w1278821609",
-     "opstina": "bar",
-     "ha": 3.93,
-     "lat": 42.09728,
-     "lon": 19.13628,
-     "crop": "breskva",
-     "score_full": 17.7,
-     "elev_m": 197,
-     "slope_deg": 27.1,
-     "limiting": "slope",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 19.0,
-      "elevation": 100.0,
-      "rock": 80.0,
-      "leptosol": null,
-      "ph": 98.4
-     }
-    },
-    {
-     "osm": "w1274090922",
-     "opstina": "bar",
-     "ha": 3.12,
-     "lat": 42.08183,
-     "lon": 19.14939,
-     "crop": "breskva",
-     "score_full": 16.2,
-     "elev_m": 207,
-     "slope_deg": 27.6,
-     "limiting": "slope",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 16.2,
-      "elevation": 100.0,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 99.6
+      "ph": 91.9,
+      "chill": 100.0
      }
     },
     {
@@ -1239,7 +1194,8 @@
       "elevation": 38.7,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 96.7
+      "ph": 96.7,
+      "chill": null
      }
     },
     {
@@ -1249,7 +1205,7 @@
      "lat": 42.83374,
      "lon": 18.93047,
      "crop": "breskva",
-     "score_full": 20.5,
+     "score_full": 20.2,
      "elev_m": 633,
      "slope_deg": 1.4,
      "limiting": "frost",
@@ -1259,7 +1215,8 @@
       "elevation": 99.3,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 97.2
+      "ph": 97.2,
+      "chill": 97.7
      }
     },
     {
@@ -1269,7 +1226,7 @@
      "lat": 42.73288,
      "lon": 19.12428,
      "crop": "breskva",
-     "score_full": 20.3,
+     "score_full": 20.2,
      "elev_m": 836,
      "slope_deg": 13.7,
      "limiting": "frost",
@@ -1279,7 +1236,8 @@
       "elevation": 71.3,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 96.8
+      "ph": 96.8,
+      "chill": 98.3
      }
     },
     {
@@ -1289,7 +1247,7 @@
      "lat": 42.72644,
      "lon": 19.11351,
      "crop": "breskva",
-     "score_full": 20.9,
+     "score_full": 20.7,
      "elev_m": 801,
      "slope_deg": 2.4,
      "limiting": "frost",
@@ -1299,7 +1257,8 @@
       "elevation": 76.3,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 95.9
+      "ph": 95.9,
+      "chill": 98.4
      }
     },
     {
@@ -1309,7 +1268,7 @@
      "lat": 42.73006,
      "lon": 19.10499,
      "crop": "breskva",
-     "score_full": 20.4,
+     "score_full": 20.2,
      "elev_m": 785,
      "slope_deg": 3.5,
      "limiting": "frost",
@@ -1319,7 +1278,50 @@
       "elevation": 78.5,
       "rock": 100.0,
       "leptosol": null,
-      "ph": 95.7
+      "ph": 95.7,
+      "chill": 98.2
+     }
+    },
+    {
+     "osm": "w1290635737",
+     "opstina": "niksic",
+     "ha": 0.66,
+     "lat": 42.83827,
+     "lon": 18.91737,
+     "crop": "breskva",
+     "score_full": 21.1,
+     "elev_m": 630,
+     "slope_deg": 1.3,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 21.6,
+      "slope": 100.0,
+      "elevation": 99.6,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 97.3,
+      "chill": 97.8
+     }
+    },
+    {
+     "osm": "w1459402573",
+     "opstina": "niksic",
+     "ha": 0.64,
+     "lat": 42.7311,
+     "lon": 19.09546,
+     "crop": "breskva",
+     "score_full": 20.0,
+     "elev_m": 773,
+     "slope_deg": 3.3,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 23.0,
+      "slope": 100.0,
+      "elevation": 80.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 96.3,
+      "chill": 98.0
      }
     }
    ]
@@ -1644,7 +1646,7 @@
     "share_within_1": 1.0
    }
   },
-  "seconds": 3567
+  "seconds": 1191
  },
  "negative_check_over_1500m": {
   "maslina": {
