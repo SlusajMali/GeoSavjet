@@ -137,7 +137,7 @@ Rules: national parks (all 5) and kat strogi/posebni rezervat from `epa_protecte
 **Interfaces:**
 - Produces: per crop in crops.json `"frost": {"threshold_c": <10 % kill at full bloom>, "start": [month, day], "end": [month, day], "source": "...", "mark": "O|S|procjena"}`; `agroclimate.build(..., frost_specs: dict[str, tuple[float, tuple[int, int], tuple[int, int]]])` adds levelled bands `frost_<crop_id>` = share of years 1991-2020 with daily Tmin <= threshold inside the window; `layers.load_era5` returns them under the same names.
 
-Windows and thresholds come from varieties.json and the research: breskva from 1 March (Prenkić et al. 2011), dunja from 1 May, kajsija -5.6 C is the 90 % value and is NOT the threshold (use the 10 % value). The late_frost_cap entries are removed from crops.json and `scoring.py`.
+Windows and thresholds come from varieties.json and the research: breskva from 11 March (full bloom, Prenkić et al. 2011), dunja from 15 May (full bloom), kajsija -5.6 C is the 90 % value and is NOT the threshold (use the 10 % value). The late_frost_cap entries are removed from crops.json and `scoring.py`.
 
 - [ ] **Step 1: Write failing test** `test_frost_share_per_crop`: synthetic 3 years of daily Tmin, one year with -3 C on 10 March, one with -3 C on 20 April; spec A (-2 C, 1 Mar-30 Jun) -> 2/3; spec B (-2 C, 15 Apr-30 Jun) -> 1/3; spec C (-4 C, 1 Mar-30 Jun) -> 0.
 - [ ] **Step 2: Run** `pytest data-prep/tests/test_agroclimate.py -q`. Expected: FAIL.

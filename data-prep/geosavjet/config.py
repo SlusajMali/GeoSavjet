@@ -5,6 +5,17 @@ scoring.rate: nested ranges ideal in s1 in s2 in s3 in n (each [lo, hi]), or "cl
 (author year, table/page) and a "mark" (O read in the original, S seen in a summary, procjena our estimate); optional
 "above_m" (the criterion applies only above that elevation). The crop also names its "source_family" and carries a
 "kako_znamo" text. The global weights are gone (no weighted mean in v2).
+Mark rule (one rule for every crop group, B5 review 2026-12-06): a block's "mark" is the weakest mark of its three
+class edges, s1 (85, S1/S2), s2 (60, S2/S3) and s3 (40, S3/N), ranked O > S > procjena; for a one-sided block only the
+edges on the limiting side count. The ideal edge (100) and the outer n edge (0) do not set the mark; when one of them
+is ours, the source or "note" says so. A number read in a source but placed in a class by our own reading (beyond
+the class maps fixed in spec 6.3: Keserović povoljno / delimično / nepovoljno, Bienes VF to VU), or moved onto a
+different metric (an event value on a mean layer, a station metric on the ERA5 layer), is procjena. A rock class map
+is always procjena (the CORINE 332 = 0 / 333 = 40 ratings are the project's choice, spec 6.2). The same rule stands
+in docs/research/2026-12-06-limits-{fruit,coast,vine}.md.
+Winter cold is one criterion per crop: "cold" (CHELSA bio6) or "abs_min" (mean yearly minimum), never both, since both
+enter the climate index and a cold site would be counted twice. "criteria.frost" needs the crop's "frost" block (it
+names the frost_<crop> band); a frost block without the criterion is allowed.
 Transition: a crop without "criteria" is still checked on the v1 shape below (ideal/ok ranges) until every crop
 group is converted; Task B7 makes "criteria" required and removes the v1 checks.
 """
@@ -93,6 +104,10 @@ def _check_criteria(crop_id: str, crop: dict) -> None:
         raise ValueError(f"{crop_id}: unknown criterion ids {sorted(unknown)}, known: {list(scoring.CRITERIA)}")
     for cid, lim in crit.items():
         _check_limit(f"{crop_id}.criteria.{cid}", cid, lim)
+    if "cold" in crit and "abs_min" in crit:
+        raise ValueError(f"{crop_id}: give one winter-cold criterion (cold or abs_min), not both")
+    if "frost" in crit and not isinstance(crop.get("frost"), dict):
+        raise ValueError(f"{crop_id}: criteria.frost needs the crop's frost block (threshold and window of frost_{crop_id})")
     groups = [scoring.CRITERIA[cid][1] for cid in crit]
     slots = sum(g != "climate" for g in groups) + ("climate" in groups)
     if slots > MAX_SLOTS:

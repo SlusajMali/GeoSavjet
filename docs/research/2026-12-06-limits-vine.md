@@ -5,9 +5,16 @@ docs/superpowers/specs/2026-12-06-mask-and-suitability-v2-design.md section 6.3.
 Status: privremene granice, čeka potvrdu agronoma.
 
 Marks: **O** = number read in the original source (by the research worker who wrote the cited report); **S** = seen
-only in a summary or secondary citation; **procjena** = our reading or convention, reason given. A block's mark is the
-weakest mark of its class edges (the 85 / 60 / 40 points of the rating); the `note` of each block in crops.json says
-which edges are sourced and which are ours.
+only in a summary or secondary citation; **procjena** = our reading or convention, reason given. The `note` of each
+block in crops.json says which edges are sourced and which are ours.
+
+**Mark rule** (one rule for all three groups, written once in data-prep/geosavjet/config.py): a block's mark is the
+weakest mark of its three class edges, s1 (85, S1/S2), s2 (60, S2/S3) and s3 (40, S3/N), ranked O > S > procjena; for
+a one-sided block only the limiting side counts. The ideal edge (100) and the outer 0 point (n) do not set the mark;
+when one of them is ours, the block's `source` or `note` says so. A number read in a source but placed in a class by
+our own reading (beyond the class maps fixed in spec 6.3: Keserović povoljno / delimično / nepovoljno, Bienes VF to
+VU), or moved onto a different metric (an event value on a mean layer, a station metric on the ERA5 layer), is
+procjena. A rock class map is always procjena (the 0 / 40 ratings are the project's choice, spec 6.2).
 
 Rating scale (scoring.rate, plan B4): 100 inside `ideal`, 85 at the `s1` edge, 60 at `s2`, 40 at `s3`, 0 at `n`,
 linear in between. Open sides carry the same wide bound in every range (elevation -100 m, slope 0, abs_min 99 C,
@@ -76,15 +83,27 @@ side does the work in the north and at height.
 
 | Range | Value | Source | Mark |
 |---|---|---|---|
-| ideal | >= -10 | Podgorica absolute minimum 1961-1990 -9.6 C, where Vranac thrives (JAN22); rounded | procjena |
-| s1 | >= -14 | Vranac winter buds "can freeze at -14 to -16 C" (JAN22 citing Mijatović & Jovanović-Cvetković 2014): damage starts | S |
-| s2 | >= -16 | same, lower end | S |
-| s3 | >= -17.8 | TAMU class "Tender" (Cabernet Sauvignon), critical range starts at 0 F = -17.8 C | S |
-| n | >= -22.2 | TAMU "Tender" lower end -8 F = -22.2 C | S |
+| ideal | >= -10.5 | Td + 3.5 (Td reached in fewer than 1 winter in 10) | procjena |
+| s1 | >= -12 | Td + 2.0 (Td reached in 1 winter in 5) | procjena |
+| s2 | >= -13.5 | Td + 0.5 (Td reached in 2 winters in 5) | procjena |
+| s3 | >= -20.2 | Tk + 2.0 (Tk reached in 1 winter in 5) | procjena |
+| n | >= -22.2 | Tk (Tk reached in every second winter) | procjena |
 
-Block mark: **S**. Chosen instead of `cold` (tmin_coldest): the vine sources give absolute hardiness, not a
-coldest-month mean (spec 10.4). M4: winter cold is not limiting in the zoned area (minima -0.3 to -8.0 C); this
-criterion acts only in the north and on high ground.
+Td = -14 C: Vranac winter buds "can freeze at -14 to -16 C" (JAN22 citing Mijatović & Jovanović-Cvetković 2014, S):
+damage starts at the upper end. Tk = -22.2 C: TAMU class "Tender", critical range 0 to -8 F (-17.8 to -22.2 C), lower
+end (S). Both are single-event values; the `abs_min` layer is the mean of the yearly minima, so they go through the
+coast group's event-to-mean rule (limits-coast section 1: Td + 3.5 / + 2.0 / + 0.5, Tk + 2.0, Tk, with the margins
+measured on the ERA5-Land yearly minima), as spec 10.4 asks. The v1-style values (-14 / -16 / -17.8 / -22.2 straight
+on the mean layer, ideal -10 from the 1961-1990 Podgorica record minimum, a third metric) were 2 to 2.5 C too lenient
+against that rule (B5 review).
+
+The TAMU "Tender" class is Cabernet Sauvignon. Merlot and Syrah, both grown here, are "Very tender" (5 to -5 F, -15 to
+-20.6 C; varieties.json varieties[21-22]); s3 and n follow the Cabernet class, so they are lenient for those two
+cultivars.
+
+Block mark: **procjena** (event values S, the translation to the mean layer ours, spec 10.4). Chosen instead of `cold`
+(tmin_coldest): the vine sources give absolute hardiness, not a coldest-month mean (spec 10.4). M4: winter cold is not
+limiting in the zoned area (minima -0.3 to -8.0 C); this criterion acts only in the north and on high ground.
 
 ### 3.3 frost (climate, CI), share of years with a kill frost after full bloom, 0..1
 
@@ -133,7 +152,8 @@ terraces are not visible in our layers.
 | s3 | <= 800 | M2: Podgorica oases up to the 700-800 m contours; B1 Serbian limit 800 m | O (M2), S (B1 rule) |
 | n | <= 1300 | limits-fruit convention C3 (N border + 500 m) | procjena |
 
-Block mark: **O** (the class reading of the zoning contours is ours). The legal northern region (Nikšić, Bijelo
+Block mark: **procjena** (the numbers are O, but placing the zoning contours into S1 / S2 / S3 is our reading; mark
+rule above). The legal northern region (Nikšić, Bijelo
 Polje; M1) has no zoning boundaries; this profile treats it on elevation, warmth and cold like any other place.
 
 ### 3.6 aspect (terrain), northness, only above 350 m (`above_m` 350) (one-sided, lo -1)
@@ -200,10 +220,10 @@ zemlje na samoj parceli, podzemnu vodu ni male hladne udoline."
 ## 6. Values marked procjena (for the agronomist)
 
 1. warmth: ideal low edge 17, s1 high 23, s2 low 13.5, s3 high 25, n 10-27.
-2. abs_min: ideal edge -10.
+2. abs_min: the whole block (event values put on the mean layer with the coast rule).
 3. frost: whole block (fruit classes applied to vine), LT50 -1.2 C as kill threshold, coincident s2/s3 edge.
 4. slope: s1 degree reading of B5, s3 24.2 (fruit bonitet), n 30.
-5. elevation: n 1300.
+5. elevation: n 1300, and the class reading of the M2 contours (s1 550, s2 650, s3 800).
 6. aspect: all edges past the ideal; SW and SE not told apart.
 7. ph: s1 high 8.5, s2 both edges, s3 high 9.0, n 4.0-10.0.
 8. rock: class ratings 0 / 40.

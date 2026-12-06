@@ -174,8 +174,9 @@ The builder fills the per-crop tables from the research files; every row cites t
 - mandarina: Neretva values: -10 C no damage on Poncirus, below -10 C branch death, -14.5 C tree kill; pH 8.1-8.2
   fine; groundwater at least 1 m down. Not the CropSuite citrus file (tropical orange).
 - smokva, nar: hardiness values moved to the same "mean yearly minimum" metric as mandarina (me-coast).
-- breskva: late-frost window starts 1 March (full bloom 11-19 March at Plantaže, Prenkić et al. 2011).
-- dunja: late-frost window moves to May (bloom mid-May).
+- breskva: late-frost window starts 11 March, the earliest full bloom (full bloom 11-19 March at Plantaže, Prenkić et
+  al. 2011).
+- dunja: late-frost window starts 15 May (full bloom mid-May).
 - kajsija: full-bloom 90 % kill -5.6 C (Penn State/WSU table), not -4.4 C.
 - lijeska: no strict Jan-Mar female-flower cap at -3/-5 C (Ilić et al. 2025).
 - All fruit: late-frost classes from the Serbian zoning (Keserović et al.): damage in < 20 % of years = S1, 20-40 % =
@@ -228,7 +229,7 @@ If the owner later obtains Sys 1993 (ResearchGate in his browser), a follow-up t
 
 1. Late frost: per crop, the layer counts the years with Tmin at or below that crop's sourced 10 % kill temperature at
    full bloom (varieties.json, corrected kajsija -5.6 C at 90 % is a different stage and is not the threshold), inside
-   that crop's bloom window (breskva from 1 March, dunja May, others as sourced). Classes from Keserović: < 20 % of
+   that crop's bloom window (breskva from 11 March, dunja from 15 May, both at full bloom, others as sourced). Classes from Keserović: < 20 % of
    years S1, 20-40 % S2, > 40 % N. This needs a new ERA5-Land export (23_export_era5_land.py + agroclimate.build), a
    separate task before config v2. late_frost_cap is dropped: the frost criterion inside the index replaces it.
 2. Crops (owner): kajsija and lijeska get v2 limits and are built and shown again; all 14 crops are built.

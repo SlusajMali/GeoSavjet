@@ -5,8 +5,15 @@ Crops: jabuka, sljiva, kruska, dunja, breskva, tresnja, kajsija, orah, lijeska.
 Status: privremene granice, čeka potvrdu agronoma.
 
 Marks: **O** = number read in the original source; **S** = seen only in a summary or secondary citation;
-**procjena** = our reading or convention, reason given. A block's mark refers to its class edges (the 85 / 60 / 40
-points); where the ideal range or the outer 0 point is a convention, the block's `source` text says so.
+**procjena** = our reading or convention, reason given.
+
+**Mark rule** (one rule for all three groups, written once in data-prep/geosavjet/config.py): a block's mark is the
+weakest mark of its three class edges, s1 (85, S1/S2), s2 (60, S2/S3) and s3 (40, S3/N), ranked O > S > procjena; for
+a one-sided block only the limiting side counts. The ideal edge (100) and the outer 0 point (n) do not set the mark;
+when one of them is ours, the block's `source` or `note` says so. A number read in a source but placed in a class by
+our own reading (beyond the class maps fixed in spec 6.3: Keserović povoljno / delimično / nepovoljno, Bienes VF to
+VU), or moved onto a different metric (an event value on a mean layer, a station metric on the ERA5 layer), is
+procjena. A rock class map is always procjena (the 0 / 40 ratings are the project's choice, spec 6.2).
 
 Rating scale (scoring.rate, plan B4): 100 inside `ideal`, 85 at the `s1` edge, 60 at `s2`, 40 at `s3`, 0 at `n`,
 linear in between. Units are those of the stack keys.
@@ -107,6 +114,9 @@ sourced, the event definition is not identical.
 | s3 | 0-24.2 | R13 last bounded class 31-45 % "steep" (45 % = 24.2 deg); > 45 % very steep = N (our reading) | O (number), procjena (class reading) |
 | n | 0-30 | C3 | procjena |
 
+Block mark: **procjena** (mark rule: the S3/N edge 24.2 is a sourced number placed in a class by our reading); ideal,
+s1 and s2 are O.
+
 This is stricter than the v1 profiles (owner note 2026-11-05: ideal to 15 deg, zero at 25 deg, plum 18 / 30).
 A 15 deg hillside now rates about 65 (S2, "uz ograničenja": machinery is hard there, R11) instead of 100. That is a
 visible change for the owner to confirm.
@@ -120,20 +130,32 @@ CORINE's 25 ha minimum unit hides small rocky patches (said in Kako znamo of the
 
 ### 4.4 Leptosol (soil): HWSD v2 share, rated only where >= 0.8
 
+A soft rating (spec 6.2), not a limit that kills the cell: Leptosol is the Rmin of the square-root index wherever it
+is the lowest rating, and the same HWSD unit (>= 80 % Leptosol) already caps confidence at srednja (spec 10.6), so a
+hard rating would count the shallow soil twice. B5 review and orchestrator call 2026-12-06.
+
 | Range | Value (share) | Source | Mark |
 |---|---|---|---|
-| ideal | 0-0.6 | never rated (gate 0.8), keeps the ranges nested | procjena |
-| s1 | 0-0.7 | same | procjena |
-| s2 | 0-0.8 | a unit 80 % Leptosol still has a fifth of deeper soils: S2/S3 edge | procjena |
-| s3 | 0-1.0 | a unit that is all Leptosol (< 50 cm, DL) against fruit trees needing about 1 m (R11): S3/N edge | procjena |
+| ideal | 0-0.5 | below half Leptosol the unit is mostly deeper soil; never rated (gate 0.8), keeps the ranges nested | procjena |
+| s1 | 0-0.8 | a unit 80 % Leptosol still has a fifth of deeper soils: S1/S2 edge (85) | procjena |
+| s2 | 0-1.0 | a unit that is all Leptosol (< 50 cm, DL) against fruit trees needing about 1 m (R11): S2/S3 edge (60) | procjena |
+| s3 | 0-1.05 | outside the possible values | procjena |
 | n | 0-1.1 | outside the possible values | procjena |
 
-Rating: 60 at 0.8, 50 at 0.9, 40 at 1.0. The numbers are procjena; the facts behind them (R11 depth about 1 m,
-Leptosol < 50 cm) are O.
+Rating: 85 at 0.8, about 72 at 0.9, 60 at 1.0. The numbers are procjena; the facts behind them (R11 depth about 1 m,
+Leptosol < 50 cm) are O. A field inside such a unit can still be deep (colluvium, valley floors), which the 1 km unit
+cannot show; Kako znamo names it ("stvarnu dubinu zemlje na vašoj njivi").
 
 ## 5. Per-crop tables
 
 Ranges are [lo, hi]. "open" = the same bound on every range (one-sided criterion).
+
+Block marks in crops.json follow the mark rule above (B5 review 2026-12-06): frost O; slope, rock, leptosol
+procjena (4.2-4.4); ph procjena for every crop (the s2 / s3 edges are C5 steps, or s1 / s2 are C4 thirds; the
+note names the O edges); elevation procjena for jabuka, sljiva, kruska, tresnja and orah (the low S2/S3 edge at
+-10 m is C6, only the upper edges are O), and for breskva and kajsija (s2 625 is the larger of the two warm-district
+tops, 540 Južnobački and 625 Južnobanatski, the lenient pick, not the C1 median); elevation O for dunja and lijeska
+(open low end, upper edges O).
 
 ### 5.1 jabuka
 
@@ -297,7 +319,7 @@ Elevation (R1) is the only climate proxy. SoilGrids cells under pH 5.8 (acid bro
 - sljiva: "Visine i godine sa mrazom u cvjetanju uzeli smo iz zvanične rejonizacije voćarstva Srbije, a početak cvjetanja iz mjerenja domaćih sorti šljive na sjeveru Crne Gore. Nagib i kiselost zemlje daju hrvatske smjernice za voćnjake. Kasnije sorte cvjetaju i do dvije sedmice poslije, pa mraz njih rjeđe pogađa nego što karta pokazuje."
 - kruska: "Visine i godine sa mrazom u cvjetanju uzeli smo iz zvanične rejonizacije voćarstva Srbije, a granicu za krečnu zemlju iz hrvatskog istraživanja žutila kruške. Temperaturu na kojoj cvijet strada daju američke tablice za voćnjake. Ne vidimo koliko aktivnog kreča ima vaša zemlja ni na kojoj je podlozi sadnica."
 - dunja: "Visine smo uzeli iz zvanične rejonizacije voćarstva Srbije, a dunja cvjeta tek sredinom maja, pa je kasni mraz rijetko pogađa. Za dunju nismo našli domaći izvor, pa temperaturu na kojoj cvijet strada uzimamo od jabuke i kruške. Ne vidimo koliko kreča ima vaša zemlja, a dunja ga slabo podnosi."
-- breskva: "Breskva u Podgorici cvjeta od 11. do 19. marta, to je izmjereno u zasadima Plantaža, pa mraz brojimo od tada. Visine smo uzeli iz zvanične rejonizacije voćarstva Srbije, za njene toplije krajeve. Ne vidimo male mrazne uvale na vašem imanju ni vodu za navodnjavanje."
+- breskva: "Breskva je u Podgorici u punom cvjetu od 11. do 19. marta, to je izmjereno u zasadima Plantaža, pa mraz brojimo od tada. Visine smo uzeli iz zvanične rejonizacije voćarstva Srbije, za njene toplije krajeve. Ne vidimo male mrazne uvale na vašem imanju ni vodu za navodnjavanje."
 - tresnja: "Visine i godine sa mrazom u cvjetanju uzeli smo iz zvanične rejonizacije voćarstva Srbije, a kiselost zemlje iz FAO pregleda za trešnju. Datum cvjetanja trešnje u Crnoj Gori nije izmjeren, pa mraz brojimo od 15. aprila. Ne vidimo grad, sortu ni podlogu koju ćete saditi."
 - kajsija: "Visine smo uzeli iz zvanične rejonizacije voćarstva Srbije, za njene toplije krajeve, a kiselost zemlje iz FAO pregleda za kajsiju. Kajsija cvjeta rano, otprilike kad i breskva, pa mraz brojimo od 11. marta, a datum za Crnu Goru nije izmjeren. Ne vidimo male mrazne uvale na vašem imanju."
 - orah: "Visine i godine sa mrazom uzeli smo iz zvanične rejonizacije voćarstva Srbije, a kiselost zemlje iz FAO pregleda za orah. Mladi listovi i cvjetovi oraha stradaju na oko -2 °C; tu granicu još provjeravamo. Stari orasi rastu i više nego što karta pokazuje, ali karta govori o novom zasadu."
@@ -313,8 +335,8 @@ Elevation (R1) is the only climate proxy. SoilGrids cells under pH 5.8 (acid bro
    level (jabuka, kruska, sljiva, orah), cherry's low nepovoljno softened to S2, open low end for breskva and kajsija,
    use of the warm districts for breskva and kajsija, the median-district choice. No latitude shift was applied
    (Montenegro is about 2 degrees south of the R1 districts; me-fruit suggests about +100 m, unsourced).
-5. Slope: reading of R13's > 45 % class as N (S3/N edge 24.2 deg) and the outer 0 at 30 deg.
+5. Slope: reading of R13's > 45 % class as N (S3/N edge 24.2 deg) and the outer 0 at 30 deg; block marked procjena.
 6. Rock: the CORINE class map (332 = 0, 333 = 40).
-7. Leptosol: all five edges.
+7. Leptosol: all five edges (soft rating: 85 at a share of 0.8, 60 at 1.0).
 8. pH: s2, s3, n of jabuka, sljiva, dunja, breskva (C5 steps); low-side s2-n of kruska; s1, s2, n of tresnja,
    kajsija, orah, lijeska (C4 thirds).
