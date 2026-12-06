@@ -192,6 +192,16 @@ def test_above_m_criterion_skipped_low():
     assert high_north == 0.0
 
 
+def test_below_m_criterion_skipped_high_and_not_missing():
+    aspect = lim([-1, -0.5], [-1, 0], [-1, 0.3], [-1, 0.6], [-1, 1], below_m=900)
+    high_north = index(stack(elevation=1200.0, northness=1.0, slope=15.0), crop(aspect=aspect))
+    assert high_north == pytest.approx(index(stack(elevation=1200.0, northness=1.0, slope=15.0), CROP))
+    _, ratings, _ = score_cells_v2(stack(elevation=1200.0, northness=1.0), crop(aspect=aspect))
+    assert np.isnan(ratings["aspect"][0])
+    assert missing_count(stack(elevation=1200.0, northness=1.0), crop(aspect=aspect))[0] == 0
+    assert index(stack(elevation=500.0, northness=1.0, slope=15.0), crop(aspect=aspect)) == 0.0
+
+
 def test_aspect_is_left_out_on_flat_ground():
     aspect = lim([-1, -0.5], [-1, 0], [-1, 0.3], [-1, 0.6], [-1, 1])
     flat = index(stack(northness=1.0, slope=1.0), crop(aspect=aspect))
