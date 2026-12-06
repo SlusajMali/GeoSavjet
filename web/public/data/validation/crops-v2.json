@@ -1,0 +1,1666 @@
+{
+ "groups": {
+  "vinova_loza": {
+   "label": "Vinogradi (vinova loza)",
+   "crops": [
+    "vinova_loza"
+   ],
+   "polygons_osm": 34,
+   "ha_osm": 2949.3,
+   "by_region": {},
+   "models": {
+    "full": {
+     "all": {
+      "auc_poly": 0.884,
+      "auc_area": 0.878,
+      "good_poly": 0.891,
+      "good_area": 0.967,
+      "weak_area": 0.019,
+      "bg_good_poly": 0.235,
+      "bg_good_area": 0.318,
+      "bg_weak_area": 0.116,
+      "lift_poly": 3.791,
+      "lift_area": 3.04,
+      "ci95": {
+       "auc_poly": [
+        0.861,
+        0.909
+       ],
+       "auc_area": [
+        0.81,
+        0.908
+       ],
+       "good_area": [
+        0.624,
+        0.999
+       ],
+       "lift_poly": [
+        3.478,
+        4.22
+       ],
+       "lift_area": [
+        3.03,
+        3.218
+       ]
+      },
+      "n_polygons": 29,
+      "n_cells": 32825,
+      "ha_scored": 1313.0,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.858,
+       "auc_area": 0.759,
+       "bg_good_area": 0.435,
+       "lift_area": 2.224,
+       "ci95": {
+        "auc_poly": [
+         0.814,
+         0.897
+        ],
+        "auc_area": [
+         0.704,
+         0.842
+        ],
+        "good_area": [
+         0.6,
+         0.999
+        ],
+        "lift_poly": [
+         3.504,
+         5.851
+        ],
+        "lift_area": [
+         2.196,
+         2.922
+        ]
+       }
+      }
+     },
+     "primorje": {
+      "auc_poly": 0.883,
+      "auc_area": 0.936,
+      "good_poly": 1.0,
+      "good_area": 0.998,
+      "weak_area": 0.002,
+      "bg_good_poly": 0.273,
+      "bg_good_area": 0.282,
+      "bg_weak_area": 0.117,
+      "lift_poly": 3.665,
+      "lift_area": 3.539,
+      "ci95": {
+       "auc_poly": [
+        0.843,
+        0.925
+       ],
+       "auc_area": [
+        0.856,
+        0.969
+       ],
+       "good_area": [
+        0.998,
+        1.0
+       ],
+       "lift_poly": [
+        3.434,
+        3.931
+       ],
+       "lift_area": [
+        3.37,
+        3.985
+       ]
+      },
+      "n_polygons": 8,
+      "n_cells": 601,
+      "ha_scored": 24.0,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.919,
+       "auc_area": 0.954,
+       "bg_good_area": 0.162,
+       "lift_area": 6.147,
+       "ci95": {
+        "auc_poly": [
+         0.863,
+         0.963
+        ],
+        "auc_area": [
+         0.892,
+         0.967
+        ],
+        "good_area": [
+         0.998,
+         1.0
+        ],
+        "lift_poly": [
+         5.185,
+         14.678
+        ],
+        "lift_area": [
+         4.76,
+         17.856
+        ]
+       }
+      }
+     },
+     "centar": {
+      "auc_poly": 0.886,
+      "auc_area": 0.877,
+      "good_poly": 0.879,
+      "good_area": 0.968,
+      "weak_area": 0.019,
+      "bg_good_poly": 0.231,
+      "bg_good_area": 0.319,
+      "bg_weak_area": 0.116,
+      "lift_poly": 3.798,
+      "lift_area": 3.03,
+      "ci95": {
+       "auc_poly": [
+        0.853,
+        0.915
+       ],
+       "auc_area": [
+        0.794,
+        0.906
+       ],
+       "good_area": [
+        0.545,
+        1.0
+       ],
+       "lift_poly": [
+        3.324,
+        4.404
+       ],
+       "lift_area": [
+        3.022,
+        3.088
+       ]
+      },
+      "n_polygons": 20,
+      "n_cells": 32144,
+      "ha_scored": 1285.8,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.833,
+       "auc_area": 0.755,
+       "bg_good_area": 0.441,
+       "lift_area": 2.196,
+       "ci95": {
+        "auc_poly": [
+         0.776,
+         0.884
+        ],
+        "auc_area": [
+         0.672,
+         0.823
+        ],
+        "good_area": [
+         0.539,
+         1.0
+        ],
+        "lift_poly": [
+         2.865,
+         5.016
+        ],
+        "lift_area": [
+         2.191,
+         2.318
+        ]
+       }
+      }
+     },
+     "sjever": {
+      "auc_poly": 0.855,
+      "auc_area": 0.855,
+      "good_poly": 0.25,
+      "good_area": 0.25,
+      "weak_area": 0.175,
+      "bg_good_poly": 0.003,
+      "bg_good_area": 0.003,
+      "bg_weak_area": 0.021,
+      "lift_poly": 80.645,
+      "lift_area": 80.645,
+      "ci95": {
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
+      },
+      "n_polygons": 1,
+      "n_cells": 80,
+      "ha_scored": 3.2,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
+      "vs_farmland": {
+       "auc_poly": 0.884,
+       "auc_area": 0.884,
+       "bg_good_area": 0.001,
+       "lift_area": 178.483,
+       "ci95": {
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
+       }
+      }
+     }
+    }
+   },
+   "classes": {
+    "n_plant_cells": 32825,
+    "n_polygons": 34,
+    "classes": {
+     "S1": {
+      "plant_share": 0.965,
+      "bg_share": 0.257
+     },
+     "S2": {
+      "plant_share": 0.002,
+      "bg_share": 0.035
+     },
+     "S3": {
+      "plant_share": 0.019,
+      "bg_share": 0.088
+     },
+     "N": {
+      "plant_share": 0.014,
+      "bg_share": 0.62
+     }
+    }
+   },
+   "cells_outside_domain": {
+    "canyon": 0,
+    "excluded": 716,
+    "mask_v2": 18514,
+    "mask_v2_by_reason": {
+     "2": 3,
+     "5": 476,
+     "7": 18035
+    },
+    "total": 52055
+   },
+   "false_negatives_n": 3,
+   "false_negatives_top": [
+    {
+     "osm": "w1446322067",
+     "opstina": "niksic",
+     "ha": 22.4,
+     "lat": 42.72896,
+     "lon": 19.11477,
+     "crop": "vinova_loza",
+     "score_full": 24.0,
+     "elev_m": 801,
+     "slope_deg": 2.1,
+     "limiting": "elevation",
+     "ratings": {
+      "warmth": 89.1,
+      "abs_min": 54.8,
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 40.1,
+      "aspect": 43.6,
+      "ph": 100.0,
+      "rock": 100.0
+     }
+    },
+    {
+     "osm": "w1446321949",
+     "opstina": "niksic",
+     "ha": 18.44,
+     "lat": 42.72568,
+     "lon": 19.1057,
+     "crop": "vinova_loza",
+     "score_full": 28.4,
+     "elev_m": 782,
+     "slope_deg": 2.0,
+     "limiting": "elevation",
+     "ratings": {
+      "warmth": 90.0,
+      "abs_min": 55.3,
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 42.3,
+      "aspect": 67.1,
+      "ph": 100.0,
+      "rock": 100.0
+     }
+    },
+    {
+     "osm": "w233445540",
+     "opstina": "kolasin",
+     "ha": 3.62,
+     "lat": 42.72433,
+     "lon": 19.35054,
+     "crop": "vinova_loza",
+     "score_full": 28.9,
+     "elev_m": 319,
+     "slope_deg": 24.7,
+     "limiting": "slope",
+     "ratings": {
+      "warmth": 100.0,
+      "abs_min": 65.4,
+      "frost": 100.0,
+      "slope": 38.2,
+      "elevation": 100.0,
+      "aspect": 2.4,
+      "ph": 100.0,
+      "rock": 100.0
+     }
+    }
+   ]
+  },
+  "maslina": {
+   "label": "Maslinjaci (maslina)",
+   "crops": [
+    "maslina"
+   ],
+   "polygons_osm": 63,
+   "ha_osm": 364.1,
+   "by_region": {},
+   "models": {
+    "full": {
+     "all": {
+      "auc_poly": 0.814,
+      "auc_area": 0.626,
+      "good_poly": 0.855,
+      "good_area": 0.838,
+      "weak_area": 0.071,
+      "bg_good_poly": 0.303,
+      "bg_good_area": 0.664,
+      "bg_weak_area": 0.159,
+      "lift_poly": 2.824,
+      "lift_area": 1.262,
+      "ci95": {
+       "auc_poly": [
+        0.739,
+        0.877
+       ],
+       "auc_area": [
+        0.548,
+        0.913
+       ],
+       "good_area": [
+        0.819,
+        0.961
+       ],
+       "lift_poly": [
+        2.137,
+        3.634
+       ],
+       "lift_area": [
+        1.209,
+        3.787
+       ]
+      },
+      "n_polygons": 18,
+      "n_cells": 3894,
+      "ha_scored": 155.8,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.803,
+       "auc_area": 0.443,
+       "bg_good_area": 0.83,
+       "lift_area": 1.01,
+       "ci95": {
+        "auc_poly": [
+         0.721,
+         0.876
+        ],
+        "auc_area": [
+         0.343,
+         0.898
+        ],
+        "good_area": [
+         0.819,
+         0.949
+        ],
+        "lift_poly": [
+         2.14,
+         4.597
+        ],
+        "lift_area": [
+         0.959,
+         5.0
+        ]
+       }
+      }
+     },
+     "primorje": {
+      "auc_poly": 0.814,
+      "auc_area": 0.626,
+      "good_poly": 0.855,
+      "good_area": 0.838,
+      "weak_area": 0.071,
+      "bg_good_poly": 0.303,
+      "bg_good_area": 0.664,
+      "bg_weak_area": 0.159,
+      "lift_poly": 2.824,
+      "lift_area": 1.262,
+      "ci95": {
+       "auc_poly": [
+        0.739,
+        0.877
+       ],
+       "auc_area": [
+        0.55,
+        0.907
+       ],
+       "good_area": [
+        0.82,
+        0.952
+       ],
+       "lift_poly": [
+        2.138,
+        3.577
+       ],
+       "lift_area": [
+        1.208,
+        3.741
+       ]
+      },
+      "n_polygons": 18,
+      "n_cells": 3894,
+      "ha_scored": 155.8,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.803,
+       "auc_area": 0.443,
+       "bg_good_area": 0.83,
+       "lift_area": 1.01,
+       "ci95": {
+        "auc_poly": [
+         0.716,
+         0.875
+        ],
+        "auc_area": [
+         0.345,
+         0.902
+        ],
+        "good_area": [
+         0.819,
+         0.952
+        ],
+        "lift_poly": [
+         2.103,
+         4.541
+        ],
+        "lift_area": [
+         0.96,
+         4.972
+        ]
+       }
+      }
+     }
+    }
+   },
+   "classes": {
+    "n_plant_cells": 3894,
+    "n_polygons": 63,
+    "classes": {
+     "S1": {
+      "plant_share": 0.587,
+      "bg_share": 0.198
+     },
+     "S2": {
+      "plant_share": 0.252,
+      "bg_share": 0.152
+     },
+     "S3": {
+      "plant_share": 0.071,
+      "bg_share": 0.175
+     },
+     "N": {
+      "plant_share": 0.091,
+      "bg_share": 0.476
+     }
+    }
+   },
+   "cells_outside_domain": {
+    "canyon": 0,
+    "excluded": 529,
+    "mask_v2": 4673,
+    "mask_v2_by_reason": {
+     "5": 139,
+     "7": 4528,
+     "2": 6
+    },
+    "total": 9096
+   },
+   "false_negatives_n": 2,
+   "false_negatives_top": [
+    {
+     "osm": "r16657635",
+     "opstina": "bar",
+     "ha": 52.33,
+     "lat": 42.08666,
+     "lon": 19.14164,
+     "crop": "maslina",
+     "score_full": 22.6,
+     "elev_m": 222,
+     "slope_deg": 26.6,
+     "limiting": "slope",
+     "ratings": {
+      "abs_min": 89.8,
+      "precip": 100.0,
+      "elevation": 100.0,
+      "slope": 24.3,
+      "rock": 100.0,
+      "ph": 95.1
+     }
+    },
+    {
+     "osm": "r15982365",
+     "opstina": "bar",
+     "ha": 24.1,
+     "lat": 42.10653,
+     "lon": 19.12089,
+     "crop": "maslina",
+     "score_full": 48.5,
+     "elev_m": 251,
+     "slope_deg": 22.3,
+     "limiting": "slope",
+     "ratings": {
+      "abs_min": 89.4,
+      "precip": 100.0,
+      "elevation": 100.0,
+      "slope": 51.3,
+      "rock": 100.0,
+      "ph": 100.0
+     }
+    }
+   ]
+  },
+  "voce_sjever": {
+   "label": "Voćnjaci bez oznake, sjever (najbolja od jabuke, šljive, kruške, dunje)",
+   "crops": [
+    "jabuka",
+    "sljiva",
+    "kruska",
+    "dunja"
+   ],
+   "polygons_osm": 313,
+   "ha_osm": 87.4,
+   "by_region": {},
+   "models": {
+    "full": {
+     "all": {
+      "auc_poly": 0.855,
+      "auc_area": 0.847,
+      "good_poly": 0.688,
+      "good_area": 0.666,
+      "weak_area": 0.032,
+      "bg_good_poly": 0.152,
+      "bg_good_area": 0.159,
+      "bg_weak_area": 0.041,
+      "lift_poly": 4.542,
+      "lift_area": 4.196,
+      "ci95": {
+       "auc_poly": [
+        0.836,
+        0.873
+       ],
+       "auc_area": [
+        0.822,
+        0.87
+       ],
+       "good_area": [
+        0.583,
+        0.742
+       ],
+       "lift_poly": [
+        4.101,
+        5.007
+       ],
+       "lift_area": [
+        3.618,
+        4.793
+       ]
+      },
+      "n_polygons": 275,
+      "n_cells": 1852,
+      "ha_scored": 74.1,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.791,
+       "auc_area": 0.784,
+       "bg_good_area": 0.235,
+       "lift_area": 2.831,
+       "ci95": {
+        "auc_poly": [
+         0.768,
+         0.814
+        ],
+        "auc_area": [
+         0.756,
+         0.811
+        ],
+        "good_area": [
+         0.589,
+         0.748
+        ],
+        "lift_poly": [
+         2.709,
+         3.278
+        ],
+        "lift_area": [
+         2.477,
+         3.224
+        ]
+       }
+      }
+     },
+     "sjever": {
+      "auc_poly": 0.855,
+      "auc_area": 0.847,
+      "good_poly": 0.688,
+      "good_area": 0.666,
+      "weak_area": 0.032,
+      "bg_good_poly": 0.152,
+      "bg_good_area": 0.159,
+      "bg_weak_area": 0.041,
+      "lift_poly": 4.542,
+      "lift_area": 4.196,
+      "ci95": {
+       "auc_poly": [
+        0.837,
+        0.873
+       ],
+       "auc_area": [
+        0.825,
+        0.87
+       ],
+       "good_area": [
+        0.59,
+        0.742
+       ],
+       "lift_poly": [
+        4.11,
+        4.998
+       ],
+       "lift_area": [
+        3.662,
+        4.769
+       ]
+      },
+      "n_polygons": 275,
+      "n_cells": 1852,
+      "ha_scored": 74.1,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.791,
+       "auc_area": 0.784,
+       "bg_good_area": 0.235,
+       "lift_area": 2.831,
+       "ci95": {
+        "auc_poly": [
+         0.768,
+         0.812
+        ],
+        "auc_area": [
+         0.756,
+         0.811
+        ],
+        "good_area": [
+         0.581,
+         0.746
+        ],
+        "lift_poly": [
+         2.715,
+         3.26
+        ],
+        "lift_area": [
+         2.446,
+         3.233
+        ]
+       }
+      }
+     }
+    }
+   },
+   "classes": {
+    "n_plant_cells": 1852,
+    "n_polygons": 313,
+    "classes": {
+     "S1": {
+      "plant_share": 0.031,
+      "bg_share": 0.006
+     },
+     "S2": {
+      "plant_share": 0.635,
+      "bg_share": 0.133
+     },
+     "S3": {
+      "plant_share": 0.032,
+      "bg_share": 0.048
+     },
+     "N": {
+      "plant_share": 0.302,
+      "bg_share": 0.813
+     }
+    }
+   },
+   "cells_outside_domain": {
+    "canyon": 6,
+    "excluded": 15,
+    "mask_v2": 317,
+    "mask_v2_by_reason": {
+     "7": 297,
+     "2": 3,
+     "5": 5,
+     "6": 12
+    },
+    "total": 2190
+   },
+   "false_negatives_n": 11,
+   "false_negatives_top": [
+    {
+     "osm": "w459815501",
+     "opstina": "pljevlja",
+     "ha": 2.37,
+     "lat": 43.46625,
+     "lon": 19.12519,
+     "crop": "jabuka",
+     "score_full": 35.1,
+     "elev_m": 1041,
+     "slope_deg": 8.6,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 35.1,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 100.0
+     }
+    },
+    {
+     "osm": "w1208512455",
+     "opstina": "pljevlja",
+     "ha": 2.07,
+     "lat": 43.50129,
+     "lon": 18.91555,
+     "crop": "jabuka",
+     "score_full": 33.8,
+     "elev_m": 980,
+     "slope_deg": 18.4,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 69.6,
+      "elevation": 49.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 100.0
+     }
+    },
+    {
+     "osm": "w459404579",
+     "opstina": "pljevlja",
+     "ha": 1.05,
+     "lat": 43.42468,
+     "lon": 19.22076,
+     "crop": "jabuka",
+     "score_full": 41.7,
+     "elev_m": 987,
+     "slope_deg": 8.1,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 41.7,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 100.0
+     }
+    },
+    {
+     "osm": "w460075626",
+     "opstina": "pljevlja",
+     "ha": 0.95,
+     "lat": 43.43823,
+     "lon": 19.20149,
+     "crop": "jabuka",
+     "score_full": 44.3,
+     "elev_m": 983,
+     "slope_deg": 8.7,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 44.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 100.0
+     }
+    },
+    {
+     "osm": "w1504011438",
+     "opstina": "pluzine",
+     "ha": 0.76,
+     "lat": 43.11918,
+     "lon": 18.8154,
+     "crop": "jabuka",
+     "score_full": 45.3,
+     "elev_m": 982,
+     "slope_deg": 12.2,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 99.6,
+      "elevation": 47.9,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 90.0
+     }
+    },
+    {
+     "osm": "w460075627",
+     "opstina": "pljevlja",
+     "ha": 0.67,
+     "lat": 43.43564,
+     "lon": 19.20164,
+     "crop": "jabuka",
+     "score_full": 47.9,
+     "elev_m": 981,
+     "slope_deg": 9.3,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 47.9,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 100.0
+     }
+    },
+    {
+     "osm": "w459398628",
+     "opstina": "pljevlja",
+     "ha": 0.64,
+     "lat": 43.45456,
+     "lon": 19.21492,
+     "crop": "jabuka",
+     "score_full": 30.3,
+     "elev_m": 1101,
+     "slope_deg": 8.0,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 30.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 100.0
+     }
+    },
+    {
+     "osm": "w1444536428",
+     "opstina": "pluzine",
+     "ha": 0.64,
+     "lat": 43.11784,
+     "lon": 18.82947,
+     "crop": "jabuka",
+     "score_full": 36.3,
+     "elev_m": 1012,
+     "slope_deg": 3.8,
+     "limiting": "elevation",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 100.0,
+      "elevation": 37.4,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 94.0
+     }
+    }
+   ]
+  },
+  "voce_jug": {
+   "label": "Voćnjaci bez oznake, primorje i centar (najbolja od masline i breskve)",
+   "crops": [
+    "maslina",
+    "breskva"
+   ],
+   "polygons_osm": 587,
+   "ha_osm": 704.3,
+   "by_region": {},
+   "models": {
+    "full": {
+     "all": {
+      "auc_poly": 0.663,
+      "auc_area": 0.559,
+      "good_poly": 0.686,
+      "good_area": 0.688,
+      "weak_area": 0.238,
+      "bg_good_poly": 0.494,
+      "bg_good_area": 0.633,
+      "bg_weak_area": 0.058,
+      "lift_poly": 1.389,
+      "lift_area": 1.086,
+      "ci95": {
+       "auc_poly": [
+        0.643,
+        0.682
+       ],
+       "auc_area": [
+        0.513,
+        0.594
+       ],
+       "good_area": [
+        0.453,
+        0.896
+       ],
+       "lift_poly": [
+        1.343,
+        1.443
+       ],
+       "lift_area": [
+        0.866,
+        1.271
+       ]
+      },
+      "n_polygons": 309,
+      "n_cells": 10836,
+      "ha_scored": 433.4,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.73,
+       "auc_area": 0.649,
+       "bg_good_area": 0.644,
+       "lift_area": 1.068,
+       "ci95": {
+        "auc_poly": [
+         0.712,
+         0.75
+        ],
+        "auc_area": [
+         0.568,
+         0.717
+        ],
+        "good_area": [
+         0.455,
+         0.893
+        ],
+        "lift_poly": [
+         1.333,
+         1.486
+        ],
+        "lift_area": [
+         0.934,
+         1.188
+        ]
+       }
+      }
+     },
+     "primorje": {
+      "auc_poly": 0.603,
+      "auc_area": 0.54,
+      "good_poly": 0.961,
+      "good_area": 0.732,
+      "weak_area": 0.256,
+      "bg_good_poly": 0.691,
+      "bg_good_area": 0.677,
+      "bg_weak_area": 0.061,
+      "lift_poly": 1.392,
+      "lift_area": 1.081,
+      "ci95": {
+       "auc_poly": [
+        0.581,
+        0.626
+       ],
+       "auc_area": [
+        0.488,
+        0.58
+       ],
+       "good_area": [
+        0.471,
+        0.971
+       ],
+       "lift_poly": [
+        1.349,
+        1.441
+       ],
+       "lift_area": [
+        0.856,
+        1.261
+       ]
+      },
+      "n_polygons": 216,
+      "n_cells": 10063,
+      "ha_scored": 402.5,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.698,
+       "auc_area": 0.637,
+       "bg_good_area": 0.69,
+       "lift_area": 1.061,
+       "ci95": {
+        "auc_poly": [
+         0.675,
+         0.722
+        ],
+        "auc_area": [
+         0.547,
+         0.714
+        ],
+        "good_area": [
+         0.47,
+         0.972
+        ],
+        "lift_poly": [
+         1.337,
+         1.483
+        ],
+        "lift_area": [
+         0.93,
+         1.185
+        ]
+       }
+      }
+     },
+     "centar": {
+      "auc_poly": 0.801,
+      "auc_area": 0.797,
+      "good_poly": 0.046,
+      "good_area": 0.119,
+      "weak_area": 0.0,
+      "bg_good_poly": 0.037,
+      "bg_good_area": 0.065,
+      "bg_weak_area": 0.01,
+      "lift_poly": 1.26,
+      "lift_area": 1.825,
+      "ci95": {
+       "auc_poly": [
+        0.782,
+        0.819
+       ],
+       "auc_area": [
+        0.765,
+        0.825
+       ],
+       "good_area": [
+        0.008,
+        0.239
+       ],
+       "lift_poly": [
+        0.326,
+        2.377
+       ],
+       "lift_area": [
+        0.319,
+        3.728
+       ]
+      },
+      "n_polygons": 93,
+      "n_cells": 773,
+      "ha_scored": 30.9,
+      "p_auc_poly_le_05": 0.0,
+      "vs_farmland": {
+       "auc_poly": 0.805,
+       "auc_area": 0.807,
+       "bg_good_area": 0.058,
+       "lift_area": 2.068,
+       "ci95": {
+        "auc_poly": [
+         0.788,
+         0.822
+        ],
+        "auc_area": [
+         0.776,
+         0.835
+        ],
+        "good_area": [
+         0.009,
+         0.236
+        ],
+        "lift_poly": [
+         0.42,
+         2.783
+        ],
+        "lift_area": [
+         0.435,
+         5.621
+        ]
+       }
+      }
+     }
+    }
+   },
+   "classes": {
+    "n_plant_cells": 10836,
+    "n_polygons": 587,
+    "classes": {
+     "S1": {
+      "plant_share": 0.586,
+      "bg_share": 0.309
+     },
+     "S2": {
+      "plant_share": 0.102,
+      "bg_share": 0.116
+     },
+     "S3": {
+      "plant_share": 0.238,
+      "bg_share": 0.065
+     },
+     "N": {
+      "plant_share": 0.074,
+      "bg_share": 0.509
+     }
+    }
+   },
+   "cells_outside_domain": {
+    "canyon": 8,
+    "excluded": 795,
+    "mask_v2": 5952,
+    "mask_v2_by_reason": {
+     "2": 4,
+     "5": 97,
+     "7": 5851
+    },
+    "total": 17591
+   },
+   "false_negatives_n": 14,
+   "false_negatives_top": [
+    {
+     "osm": "w1228861485",
+     "opstina": "kotor",
+     "ha": 90.43,
+     "lat": 42.35977,
+     "lon": 18.72344,
+     "crop": "breskva",
+     "score_full": 37.9,
+     "elev_m": 245,
+     "slope_deg": 9.5,
+     "limiting": "rock",
+     "ratings": {
+      "frost": 96.2,
+      "slope": 99.4,
+      "elevation": 100.0,
+      "rock": 40.4,
+      "leptosol": null,
+      "ph": 91.9
+     }
+    },
+    {
+     "osm": "w1278821609",
+     "opstina": "bar",
+     "ha": 3.93,
+     "lat": 42.09728,
+     "lon": 19.13628,
+     "crop": "breskva",
+     "score_full": 17.7,
+     "elev_m": 197,
+     "slope_deg": 27.1,
+     "limiting": "slope",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 19.0,
+      "elevation": 100.0,
+      "rock": 80.0,
+      "leptosol": null,
+      "ph": 98.4
+     }
+    },
+    {
+     "osm": "w1274090922",
+     "opstina": "bar",
+     "ha": 3.12,
+     "lat": 42.08183,
+     "lon": 19.14939,
+     "crop": "breskva",
+     "score_full": 16.2,
+     "elev_m": 207,
+     "slope_deg": 27.6,
+     "limiting": "slope",
+     "ratings": {
+      "frost": 100.0,
+      "slope": 16.2,
+      "elevation": 100.0,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 99.6
+     }
+    },
+    {
+     "osm": "w1459413705",
+     "opstina": "niksic",
+     "ha": 1.58,
+     "lat": 42.7477,
+     "lon": 19.0924,
+     "crop": "breskva",
+     "score_full": 14.0,
+     "elev_m": 931,
+     "slope_deg": 2.1,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 22.9,
+      "slope": 100.0,
+      "elevation": 38.7,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 96.7
+     }
+    },
+    {
+     "osm": "w1290635722",
+     "opstina": "niksic",
+     "ha": 0.96,
+     "lat": 42.83374,
+     "lon": 18.93047,
+     "crop": "breskva",
+     "score_full": 20.5,
+     "elev_m": 633,
+     "slope_deg": 1.4,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 20.8,
+      "slope": 100.0,
+      "elevation": 99.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 97.2
+     }
+    },
+    {
+     "osm": "w1458591778",
+     "opstina": "niksic",
+     "ha": 0.93,
+     "lat": 42.73288,
+     "lon": 19.12428,
+     "crop": "breskva",
+     "score_full": 20.3,
+     "elev_m": 836,
+     "slope_deg": 13.7,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 25.7,
+      "slope": 91.3,
+      "elevation": 71.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 96.8
+     }
+    },
+    {
+     "osm": "w1458593452",
+     "opstina": "niksic",
+     "ha": 0.88,
+     "lat": 42.72644,
+     "lon": 19.11351,
+     "crop": "breskva",
+     "score_full": 20.9,
+     "elev_m": 801,
+     "slope_deg": 2.4,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 24.4,
+      "slope": 100.0,
+      "elevation": 76.3,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 95.9
+     }
+    },
+    {
+     "osm": "w1458593450",
+     "opstina": "niksic",
+     "ha": 0.75,
+     "lat": 42.73006,
+     "lon": 19.10499,
+     "crop": "breskva",
+     "score_full": 20.4,
+     "elev_m": 785,
+     "slope_deg": 3.5,
+     "limiting": "frost",
+     "ratings": {
+      "frost": 23.5,
+      "slope": 100.0,
+      "elevation": 78.5,
+      "rock": 100.0,
+      "leptosol": null,
+      "ph": 95.7
+     }
+    }
+   ]
+  },
+  "jabuka": {
+   "label": "Voćnjak jabuke",
+   "crops": [
+    "jabuka"
+   ],
+   "polygons_osm": 1,
+   "ha_osm": 0.1,
+   "by_region": {},
+   "models": {
+    "full": {
+     "all": {
+      "auc_poly": 0.878,
+      "auc_area": 0.878,
+      "good_poly": 0.0,
+      "good_area": 0.0,
+      "weak_area": 0.0,
+      "bg_good_poly": 0.043,
+      "bg_good_area": 0.043,
+      "bg_weak_area": 0.005,
+      "lift_poly": 0.0,
+      "lift_area": 0.0,
+      "ci95": {
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
+      },
+      "n_polygons": 1,
+      "n_cells": 3,
+      "ha_scored": 0.1,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
+      "vs_farmland": {
+       "auc_poly": 0.842,
+       "auc_area": 0.842,
+       "bg_good_area": 0.093,
+       "lift_area": 0.0,
+       "ci95": {
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
+       }
+      }
+     },
+     "sjever": {
+      "auc_poly": 0.878,
+      "auc_area": 0.878,
+      "good_poly": 0.0,
+      "good_area": 0.0,
+      "weak_area": 0.0,
+      "bg_good_poly": 0.043,
+      "bg_good_area": 0.043,
+      "bg_weak_area": 0.005,
+      "lift_poly": 0.0,
+      "lift_area": 0.0,
+      "ci95": {
+       "auc_poly": null,
+       "auc_area": null,
+       "good_area": null,
+       "lift_poly": null,
+       "lift_area": null
+      },
+      "n_polygons": 1,
+      "n_cells": 3,
+      "ha_scored": 0.1,
+      "p_auc_poly_le_05": null,
+      "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
+      "vs_farmland": {
+       "auc_poly": 0.842,
+       "auc_area": 0.842,
+       "bg_good_area": 0.093,
+       "lift_area": 0.0,
+       "ci95": {
+        "auc_poly": null,
+        "auc_area": null,
+        "good_area": null,
+        "lift_poly": null,
+        "lift_area": null
+       }
+      }
+     }
+    }
+   },
+   "classes": {
+    "n_plant_cells": 3,
+    "n_polygons": 1,
+    "classes": {
+     "S1": {
+      "plant_share": 0.0,
+      "bg_share": 0.0
+     },
+     "S2": {
+      "plant_share": 0.0,
+      "bg_share": 0.043
+     },
+     "S3": {
+      "plant_share": 0.0,
+      "bg_share": 0.005
+     },
+     "N": {
+      "plant_share": 1.0,
+      "bg_share": 0.952
+     }
+    }
+   },
+   "cells_outside_domain": {
+    "canyon": 0,
+    "excluded": 0,
+    "mask_v2": 0,
+    "mask_v2_by_reason": {},
+    "total": 3
+   },
+   "false_negatives_n": 0,
+   "false_negatives_top": []
+  }
+ },
+ "meta": {
+  "date": "2026-12-06",
+  "model": "v2 (FAO ocjena po kriterijumu, indeks kvadratnog korijena, klase S1-N; plan 2026-12-06)",
+  "suitability_folder": "C:\\Users\\Korisnik\\Desktop\\Projects\\geosavjet\\web\\public\\data\\suitability-v2",
+  "osm_extract": "montenegro-latest.osm.pbf",
+  "osm_counts": [
+   {
+    "landuse": "orchard",
+    "group": "jabuka",
+    "n": 1,
+    "ha": 0.1
+   },
+   {
+    "landuse": "orchard",
+    "group": "maslina",
+    "n": 63,
+    "ha": 364.1
+   },
+   {
+    "landuse": "orchard",
+    "group": "skip_citrus",
+    "n": 1,
+    "ha": 0.0
+   },
+   {
+    "landuse": "orchard",
+    "group": "skip_outside",
+    "n": 17,
+    "ha": 2.2
+   },
+   {
+    "landuse": "orchard",
+    "group": "voce_jug",
+    "n": 587,
+    "ha": 704.3
+   },
+   {
+    "landuse": "orchard",
+    "group": "voce_sjever",
+    "n": 313,
+    "ha": 87.4
+   },
+   {
+    "landuse": "vineyard",
+    "group": "vinova_loza",
+    "n": 34,
+    "ha": 2949.3
+   }
+  ],
+  "regions": {
+   "primorje": [
+    "bar",
+    "budva",
+    "herceg_novi",
+    "kotor",
+    "tivat",
+    "ulcinj"
+   ],
+   "centar": [
+    "cetinje",
+    "danilovgrad",
+    "niksic",
+    "podgorica",
+    "tuzi",
+    "zeta"
+   ],
+   "sjever": "sve ostale opštine"
+  },
+  "classes": {
+   "pogodno": [
+    "S1",
+    "S2"
+   ],
+   "manje_pogodno": [
+    "S3"
+   ],
+   "index_edges": [
+    75,
+    50,
+    25
+   ]
+  },
+  "background_per_opstina": 40000,
+  "bootstrap": 2000,
+  "seed": 20261110,
+  "models": {
+   "full": "model v2: FAO ocjena po kriterijumu i indeks kvadratnog korijena; maska v2, tvrda maska i kanjoni bez indeksa"
+  },
+  "climate": "CHELSA 1981-2010 (osnova), ERA5-Land 1991-2020 (mraz, hlađenje)",
+  "published_grid_check": {
+   "andrijevica": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "bar": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "berane": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "bijelo_polje": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "budva": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "danilovgrad": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "gusinje": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "herceg_novi": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "kolasin": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "kotor": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "mojkovac": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "niksic": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "petnjica": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "plav": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "pljevlja": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "pluzine": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "podgorica": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "rozaje": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "tivat": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "tuzi": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "ulcinj": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   },
+   "zeta": {
+    "cells": 1,
+    "max_abs_diff": 0.0,
+    "share_within_1": 1.0
+   }
+  },
+  "seconds": 3567
+ },
+ "negative_check_over_1500m": {
+  "maslina": {
+   "cells_over_1500m": 214920,
+   "share_index_s2_or_better": 0.0,
+   "share_index_s3": 0.0
+  },
+  "breskva": {
+   "cells_over_1500m": 214920,
+   "share_index_s2_or_better": 0.0,
+   "share_index_s3": 0.0
+  },
+  "vinova_loza": {
+   "cells_over_1500m": 214920,
+   "share_index_s2_or_better": 0.0,
+   "share_index_s3": 0.0
+  }
+ }
+}
