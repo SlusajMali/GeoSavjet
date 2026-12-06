@@ -150,12 +150,17 @@ def ppcg_split(ppcg: gpd.GeoDataFrame) -> tuple[gpd.GeoSeries, gpd.GeoSeries]:
 
 
 def build_reason_raster(sources: dict[int, gpd.GeoSeries], town_land: gpd.GeoSeries, yards: np.ndarray,
-                        shape: tuple[int, int], transform: Affine, green: np.ndarray | None = None) -> np.ndarray:
+                        shape: tuple[int, int], transform: Affine, green: np.ndarray | None = None,
+                        plantations: gpd.GeoSeries | None = None) -> np.ndarray:
     """uint8 reason codes (0 = none), first code of PRIORITY wins. `sources` holds polygons per code (2 buildings and
     built land use, 3, 4, 5 road/rail/river buffers, 6); `town_land` is code 7 except on `yards` (house yards stay,
-    2026-12-02 rule); `green` is public_green.build_mask on the same grid (code 1)."""
+    2026-12-02 rule) and on `plantations` (OSM vineyards and orchards, owner 2026-12-06: they stay rated); `green` is
+    public_green.build_mask on the same grid (code 1). Only code 7 gives way to a plantation: any other reason on the
+    cell stays."""
     by_code = {c: pg._burn(g, shape, transform) for c, g in sources.items() if c in PRIORITY and c != 7}
     by_code[7] = pg._burn(town_land, shape, transform) & ~yards
+    if plantations is not None and len(plantations):
+        by_code[7] &= ~pg._burn(plantations, shape, transform)
     if green is not None:
         by_code[1] = by_code[1] | green if 1 in by_code else green
     out = np.zeros(shape, dtype="uint8")
@@ -163,3 +168,12 @@ def build_reason_raster(sources: dict[int, gpd.GeoSeries], town_land: gpd.GeoSer
         if code in by_code:
             out[by_code[code]] = code
     return out
+
+
+def plantation_kept_cells(town_land: gpd.GeoSeries, plantations: gpd.GeoSeries, yards: np.ndarray, reason: np.ndarray,
+                          shape: tuple[int, int], transform: Affine) -> np.ndarray:
+    """Cells that town land would have masked (code 7) and the plantation rule keeps: town land and plantation, not a
+    yard, and no reason left on them in `reason`."""
+    if not len(plantations):
+        return np.zeros(shape, dtype=bool)
+    return pg._burn(town_land, shape, transform) & pg._burn(plantations, shape, transform) & ~yards & (reason == 0)

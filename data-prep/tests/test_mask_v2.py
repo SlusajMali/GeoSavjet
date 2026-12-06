@@ -431,3 +431,27 @@ def test_bands_do_not_change_the_result():
     whole, banded = run(6), run(1)
     assert whole[0][2, 2] == 0 and whole[0][3, 2] == 7  # the yard next to the house stays, further garden does not
     assert np.array_equal(whole[0], banded[0]) and np.array_equal(whole[1], banded[1])
+
+
+def test_plantation_in_town_land_stays_gradable():
+    shape = (6, 6)
+    town = series(cells(0, 0, 6, 6))
+    plant = series(cells(0, 0, 4, 4))
+    sources = {2: series(cells(1, 1, 2, 2)), 5: series(cells(2, 2, 3, 3)), 6: series(cells(3, 3, 4, 4))}
+    out = mv.build_reason_raster(sources, town, np.zeros(shape, dtype=bool), shape, T, plantations=plant)
+    assert out[0, 0] == 0  # plantation on town land: gradable
+    assert out[1, 1] == 2 and out[2, 2] == 5  # building and road keep their reason
+    assert out[3, 3] == 6  # national park keeps its reason
+    assert out[5, 5] == 7 and out[0, 5] == 7 and out[4, 0] == 7  # other town land stays removed
+    base = mv.build_reason_raster(sources, town, np.zeros(shape, dtype=bool), shape, T)
+    assert base[0, 0] == 7  # without plantations nothing changes
+
+
+def test_plantation_cells_kept_in_town_counts_only_cells_left_free():
+    shape = (6, 6)
+    town = series(cells(0, 0, 6, 6))
+    plant = series(cells(0, 0, 2, 2))
+    yards = np.zeros(shape, dtype=bool)
+    yards[0, 0] = True  # a yard cell is kept by the yard rule, not by the plantation rule
+    reason = mv.build_reason_raster({2: series(cells(1, 1, 2, 2))}, town, yards, shape, T, plantations=plant)
+    assert mv.plantation_kept_cells(town, plant, yards, reason, shape, T).sum() == 2  # (0,1) and (1,0)

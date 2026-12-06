@@ -116,17 +116,23 @@ def ha(cells: int) -> float:
 
 
 def burn_band(r0: int, h: int, width: int, transform: Affine, classes: dict, sources: dict, town: gpd.GeoSeries,
-              labels: dict) -> tuple[np.ndarray, np.ndarray, Affine, shapely.Polygon]:
-    """(reason, label, band transform, picking area) for rows r0..r0+h-1 of the grid `transform`, `width` wide."""
+              labels: dict, plantations: gpd.GeoSeries | None = None
+              ) -> tuple[np.ndarray, np.ndarray, Affine, shapely.Polygon, np.ndarray]:
+    """(reason, label, band transform, picking area, plantation cells kept on town land) for rows r0..r0+h-1 of the
+    grid `transform`, `width` wide."""
     shape = (h, width)
     t = transform * Affine.translation(0, r0)
     area = shapely.box(t.c - MARGIN_M, t.f + t.e * h - MARGIN_M, t.c + t.a * width + MARGIN_M, t.f + MARGIN_M)
     hard, candidates, yards = pg._green_parts({k: pick(v, area) for k, v in classes.items()}, shape, t)
     green = hard | (candidates & ~yards)  # build_mask and yard_cells in one pass
-    reason = mv.build_reason_raster({c: pick(g, area) for c, g in sources.items()}, pick(town, area), yards,
-                                    shape, t, green=green)
+    town_here = pick(town, area)
+    plant_here = pick(plantations, area) if plantations is not None else None
+    reason = mv.build_reason_raster({c: pick(g, area) for c, g in sources.items()}, town_here, yards, shape, t,
+                                    green=green, plantations=plant_here)
+    kept = (mv.plantation_kept_cells(town_here, plant_here, yards, reason, shape, t) if plant_here is not None
+            else np.zeros(shape, dtype=bool))
     label = mv.burn_codes({c: pick(g, area) for c, g in labels.items()}, mv.LABEL_ORDER, shape, t)
-    return reason, label, t, area
+    return reason, label, t, area, kept
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -193,13 +199,14 @@ def main(argv: list[str] | None = None) -> None:
     reason_sum = np.zeros(256, dtype="int64")
     label_sum = np.zeros(256, dtype="int64")
     park_sum = np.zeros(len(parks) + 1, dtype="int64")
-    crop_np = plant_np = 0
+    crop_np = plant_np = kept_town = 0
     with rasterio.open(partial["reason"], "w", **meta) as r_out, rasterio.open(partial["label"], "w", **meta) as l_out, \
             rasterio.open(LANDCOVER) as lc:
         for r0 in range(0, height, args.band_rows):
             h = min(args.band_rows, height - r0)
             shape = (h, width)
-            reason, label, t, area = burn_band(r0, h, width, transform, classes, sources, town, labels)
+            reason, label, t, area, kept = burn_band(r0, h, width, transform, classes, sources, town, labels,
+                                                     plantations)
             window = Window(0, r0, width, h)
             r_out.write(reason, 1, window=window)
             l_out.write(label, 1, window=window)
@@ -207,6 +214,7 @@ def main(argv: list[str] | None = None) -> None:
             inside = pg._burn([country], shape, t)
             reason_sum += np.bincount(reason[inside], minlength=256)
             label_sum += np.bincount(label[inside], minlength=256)
+            kept_town += int(np.count_nonzero(kept & inside))
             masked6 = (reason == 6) & inside
             if masked6.any():
                 crop_np += int(np.count_nonzero(masked6 & (lc.read(1, window=window) == CROPLAND)))
@@ -234,6 +242,8 @@ def main(argv: list[str] | None = None) -> None:
         "national_park_ha": {name: ha(park_sum[i]) for i, name in enumerate(parks["nazivzpd"], 1)},
         "np_cost": {"worldcover_cropland_ha": ha(crop_np), "osm_vineyard_orchard_ha": ha(plant_np),
                     "note": "hectares removed by reason 6 (national parks and reserves)"},
+        "plantations_kept_in_town_ha": ha(kept_town),
+        "plantations_kept_note": "OSM vineyard/orchard cells on town building land that stay gradable (owner, 2026-12-06)",
         "sources": counts,
         "seconds": round(time.time() - t0),
     }
