@@ -69,23 +69,31 @@ def _http_json(url: str, params: dict) -> dict:
 
 
 def wfs_pages(base: str, type_name: str, page: int = 300, fetcher=None, sort_by: str = "id") -> gpd.GeoDataFrame:
-    """All features of one WFS layer as EPSG:4326, read in pages of `page` until a short page arrives.
+    """All features of one WFS layer as EPSG:4326, read in pages of `page` until an empty page arrives or the total
+    reaches the server's numberMatched (a server may cap `count`, so a short page does not end the layer).
 
-    WIS GeoServer views have no primary key, so paging needs an explicit sortBy (all WIS layers carry `id`)."""
+    WIS GeoServer views have no primary key, so paging needs an explicit sortBy (all WIS layers carry `id`). Rows
+    repeating an `id` are dropped; exits if the count then differs from numberMatched."""
     fetch = fetcher or _http_json
-    feats, start = [], 0
+    feats, matched = [], None
     while True:
         params = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": type_name,
                   "outputFormat": "application/json", "srsName": "EPSG:4326", "sortBy": sort_by,
-                  "count": page, "startIndex": start}
-        batch = fetch(base, params).get("features", [])
+                  "count": page, "startIndex": len(feats)}
+        reply = fetch(base, params)
+        batch = reply.get("features", [])
         feats.extend(batch)
-        if len(batch) < page:
+        if isinstance(reply.get("numberMatched"), int):  # GeoServer may answer "unknown"
+            matched = reply["numberMatched"]
+        if not batch or (matched is not None and len(feats) >= matched):
             break
-        start += page
-    if not feats:
-        return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
-    return gpd.GeoDataFrame.from_features(feats, crs="EPSG:4326")
+    gdf = (gpd.GeoDataFrame.from_features(feats, crs="EPSG:4326") if feats
+           else gpd.GeoDataFrame(geometry=[], crs="EPSG:4326"))
+    if "id" in gdf:
+        gdf = gdf[gdf["id"].isna() | ~gdf.duplicated(subset="id")].reset_index(drop=True)
+    if matched is not None and len(gdf) != matched:
+        raise SystemExit(f"WFS {type_name}: dobijeno {len(gdf)} objekata, server javlja {matched}: ništa nije upisano.")
+    return gdf
 
 
 def _write(gdf: gpd.GeoDataFrame, path: Path, layer: str | None = None) -> None:
@@ -152,6 +160,8 @@ def fetch_ppcg(out: Path) -> gpd.GeoDataFrame:
         for wait in (5, 30, None):
             try:
                 r = requests.get(url, headers=headers, timeout=120)
+                if r.status_code >= 500:
+                    r.raise_for_status()  # retried like a connection error; the last one propagates
                 break
             except requests.exceptions.RequestException:
                 if wait is None:
@@ -172,6 +182,8 @@ def fetch_ppcg(out: Path) -> gpd.GeoDataFrame:
     if not feats:
         raise SystemExit("eMapa ppcg_namjena vratila 0 objekata: ništa nije upisano.")
     gdf = gpd.GeoDataFrame.from_features(feats, crs="EPSG:4326")
+    if "Pravilnik" not in gdf:
+        raise SystemExit(f"PPCG odgovor nema kolonu Pravilnik (kolone: {', '.join(gdf.columns)}): ništa nije upisano.")
     gdf = gpd.GeoDataFrame({"klasa": gdf["Pravilnik"]}, geometry=gdf.geometry, crs="EPSG:4326").to_crs(CRS)
     missing = [t for t in TOWN if t not in set(gdf["klasa"])]
     if missing:
