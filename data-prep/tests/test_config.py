@@ -123,9 +123,10 @@ def test_rejects_bad_rock_classes(tmp_path, classes):
         load_config(_write_with(tmp_path, _v2_crop(rock={"classes": classes, "source": "CORINE 2018", "mark": "S"})))
 
 
+@pytest.mark.parametrize("gate", ["above_m", "below_m"])
 @pytest.mark.parametrize("above", ["350", True, float("nan"), None])
-def test_rejects_bad_above_m(tmp_path, above):
-    lim = _lim([-1, 0], [-1, 0.2], [-1, 0.4], [-1, 0.6], [-1, 1], above_m=above)
+def test_rejects_bad_above_m(tmp_path, above, gate):
+    lim = _lim([-1, 0], [-1, 0.2], [-1, 0.4], [-1, 0.6], [-1, 1], **{gate: above})
     with pytest.raises(ValueError):
         load_config(_write_with(tmp_path, _v2_crop(aspect=lim)))
 

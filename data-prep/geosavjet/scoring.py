@@ -130,13 +130,17 @@ def _layer(cid: str, crop_id: str | None) -> str:
 
 def _applies(cid: str, lim: dict, stack: dict) -> np.ndarray | None:
     """Where the criterion applies at all (None = everywhere). Outside, it is left out, not rated and not missing:
-    aspect on flat ground, a criterion with `above_m` below that elevation, HWSD below LEPTOSOL_MIN Leptosol."""
+    aspect on flat ground, a criterion with `above_m` below / `below_m` above that elevation, HWSD below LEPTOSOL_MIN
+    Leptosol."""
     where = None
     if cid == "aspect" and "slope" in stack:
         where = np.asarray(stack["slope"]) >= FLAT_DEG
     if "above_m" in lim:
         high = np.asarray(stack["elevation"]) > lim["above_m"]
         where = high if where is None else where & high
+    if "below_m" in lim:
+        low = np.asarray(stack["elevation"]) < lim["below_m"]
+        where = low if where is None else where & low
     if cid == "leptosol" and "hwsd_leptosol" in stack:
         mostly = np.asarray(stack["hwsd_leptosol"]) >= LEPTOSOL_MIN
         where = mostly if where is None else where & mostly
@@ -174,7 +178,7 @@ def _rate_all(stack: dict, crop: dict, crop_id: str | None) -> dict[str, np.ndar
 
 def missing_count(stack: dict, crop: dict, crop_id: str | None = None) -> np.ndarray:
     """Per cell, how many of the crop's criteria dropped out for missing data (layer NaN or absent), for the
-    confidence (spec 10.6). A criterion left out by design (flat aspect, above_m, little Leptosol) is not missing."""
+    confidence (spec 10.6). A criterion left out by design (flat aspect, above_m, below_m, little Leptosol) is not missing."""
     crop_id = crop_id or crop.get("id")
     out = np.zeros(np.shape(stack["elevation"]), dtype="uint8")
     for cid, lim in _criteria(crop).items():
