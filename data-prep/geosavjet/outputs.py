@@ -7,6 +7,7 @@ import numpy as np
 from affine import Affine
 
 from geosavjet import layers
+from geosavjet.scoring import CRITERION_CODES, FOREST_CODE
 
 NODATA = 255
 MAX_ZONES_IN_JSON = 1500  # zone_count still reports the true total (of the zones that pass the minimum size)
@@ -122,15 +123,57 @@ def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, tuple[str | N
         _dump(path, data)
 
 
+# Plain farmer words (Bosnian, ijekavica, lower case) for each limiting code, read in the zone popup after
+# "Najviše ograničava:". Every criterion of scoring.CRITERIA needs one (test); "forest" is FOREST_CODE.
+CRITERION_LABELS_BS: dict[str, str] = {
+    "cold": "zimske temperature",
+    "abs_min": "najjači zimski mraz",
+    "warmth": "temperatura u sezoni rasta",
+    "gdd": "toplota tokom sezone",
+    "frost": "kasni proljećni mraz",
+    "chill": "zimsko hlađenje",
+    "precip": "godišnje padavine",
+    "precip_season": "padavine od aprila do oktobra",
+    "precip_sep": "kiša u septembru",
+    "humidity": "vlažnost vazduha",
+    "slope": "nagib terena",
+    "elevation": "nadmorska visina",
+    "aspect": "okrenutost prema suncu",
+    "rock": "goli kamen",
+    "leptosol": "plitko, kamenito zemljište",
+    "ph": "kiselost zemljišta",
+    "chill_hours": "sati zimske hladnoće",
+    "summer": "ljetne temperature",
+    "forest": "šuma, potrebno krčenje",
+}
+
+
+def criteria_index() -> list[dict]:
+    """[{code, id, label_bs}] in code order: every non-zero code a <crop>/<slug>.limiting.bin.gz cell can hold
+    (scoring.CRITERION_CODES plus FOREST_CODE "forest"), so the browser can name the limiting factor."""
+    pairs = sorted([*CRITERION_CODES.items(), ("forest", FOREST_CODE)], key=lambda kv: kv[1])
+    return [{"code": code, "id": cid, "label_bs": CRITERION_LABELS_BS[cid]} for cid, code in pairs]
+
+
 def write_index(out_dir: Path, config: dict) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     _dump(out_dir / "index.json", {
         "status": config["status"],
-        # basis "ecocrop": global FAO ECOCROP ranges, not validated in Montenegro (the page says so)
-        "crops": [{"id": k, "label": v["label"], "region": v["region"], **({"basis": v["basis"]} if "basis" in v else {})}
+        "crops": [{"id": k, "label": v["label"], "region": v["region"]}
                   for k, v in config["crops"].items() if v.get("status") != "uskoro"],
         # shown in the crop grid as "uskoro"; no data is built for them (owner decision 2026-11-19)
-        "coming_soon": [{"id": k, "label": v["label"], **({"basis": v["basis"]} if "basis" in v else {})}
+        "coming_soon": [{"id": k, "label": v["label"]}
                         for k, v in config["crops"].items() if v.get("status") == "uskoro"],
         "municipalities": [{"slug": s, "name": n} for s, n in sorted(layers.municipality_slugs().items())],
+        "criteria": criteria_index(),
     })
+
+
+def update_index_criteria(out_dir: Path) -> None:
+    """Rewrite only `criteria` in an existing index.json (and drop the v1 "basis" field), leaving the grids alone."""
+    path = out_dir / "index.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for c in data.get("crops", []) + data.get("coming_soon", []):
+        c.pop("basis", None)
+    data["criteria"] = criteria_index()
+    _dump(path, data)

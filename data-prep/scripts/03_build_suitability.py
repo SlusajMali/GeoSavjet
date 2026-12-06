@@ -189,6 +189,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--no-overview", action="store_true")
     ap.add_argument("--nearest-only", action="store_true",
                     help="only rewrite nearest_with_zones / nearest_zone_km in the existing files of --out")
+    ap.add_argument("--index-only", action="store_true",
+                    help="only rewrite the criteria list in the existing index.json of --out (no grids are built)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
                     help="new or empty folder to write into; a relative path is resolved against the current "
                          "working directory (default: web/public/data/suitability-v2 in the repo; the shipped "
@@ -202,6 +204,12 @@ def main(argv: list[str] | None = None) -> None:
     if out == SHIPPED.resolve() or out.is_relative_to(SHIPPED.resolve()):
         sys.exit(f"error: {args.out} holds the shipped grids; the v2 build writes into a new folder such as "
                  f"{DEFAULT_OUT} (the orchestrator swaps the folders after the owner's preview)")
+
+    if args.index_only:
+        if not (args.out / "index.json").exists():
+            sys.exit(f"error: {args.out / 'index.json'} does not exist; --index-only updates a built folder")
+        outputs.update_index_criteria(args.out)
+        return
 
     if not args.overwrite and not args.nearest_only:
         try:

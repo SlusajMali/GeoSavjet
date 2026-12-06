@@ -165,3 +165,17 @@ def test_build_stops_when_a_layer_is_all_nan_inside_the_municipality(tmp_path, m
         run_municipality(mod, monkeypatch, tmp_path, stack=st)
     assert "frost_testvoce" in str(err.value.code) and "NaN" in str(err.value.code)
     assert not (tmp_path / "testvoce").exists() and not (tmp_path / "index.json").exists()
+
+
+def test_index_only_rewrites_criteria_and_builds_nothing(tmp_path):
+    mod = _load_script()
+    (tmp_path / "index.json").write_text(json.dumps({"status": "s", "crops": [], "coming_soon": [],
+                                                     "municipalities": []}), encoding="utf-8")
+    mod.main(["--index-only", "--out", str(tmp_path)])
+    idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert idx["criteria"] and sorted(p.name for p in tmp_path.iterdir()) == ["index.json"]
+
+
+def test_index_only_needs_an_existing_index(tmp_path):
+    with pytest.raises(SystemExit):
+        _load_script().main(["--index-only", "--out", str(tmp_path)])
