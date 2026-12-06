@@ -45,9 +45,13 @@ CRITERIA: dict[str, tuple[str, str]] = {
     "rock": ("corine", "soil"),
     "leptosol": ("hwsd_leptosol", "soil"),
     "ph": ("ph_h2o", "soil"),
+    # added in c2 (2026-12-06), after ph so the codes 1-16 of the earlier builds keep their meaning
+    "chill_hours": ("chill_hours_p10", "climate"),  # hours 0-7.2 C, 1 Nov-28 Feb, 9 winters in 10 (ERA5-Land)
+    "summer": ("tmean_summer", "climate"),  # June-August mean (CHELSA)
 }
-CRITERION_CODES: dict[str, int] = {cid: i for i, cid in enumerate(CRITERIA, start=1)}  # 0 = none
 FOREST_CODE = 17  # forest: tree cover needs clearing (limiting code where the forest cap binds)
+# 0 = none; the criteria in CRITERIA order, skipping FOREST_CODE (17 was taken before chill_hours and summer came)
+CRITERION_CODES: dict[str, int] = {cid: i if i < FOREST_CODE else i + 1 for i, cid in enumerate(CRITERIA, start=1)}
 S1_RATING = 85.0  # a cell whose lowest rating is at or above this has no class-relevant limit
 
 # rating at each class edge from the inside out: ideal, S1/S2, S2/S3, S3/N, outer N
@@ -73,7 +77,9 @@ def hard_mask(layers: dict[str, np.ndarray]) -> np.ndarray:
 def rate(x: np.ndarray, lim: dict) -> np.ndarray:
     """FAO rating 0..100 of `x` against nested class limits `lim` (`ideal`, `s1`, `s2`, `s3`, `n`, each [lo, hi]):
     100 inside ideal, linear to 85 at the s1 edge, 60 at s2, 40 at s3, 0 at n, 0 outside n; NaN stays NaN.
-    With `classes` in `lim` (rock), x is a class code: the map gives the rating, every other class 100."""
+    With `classes` in `lim` (rock), x is a class code: the map gives the rating, every other class 100.
+    With `floor` in `lim`, no rating falls below it (plum frost, owner decision 2026-12-06: frost alone never makes
+    land N, so its floor is 40, the S3/N edge)."""
     x = np.asarray(x, dtype="float64")
     if "classes" in lim:
         out = np.full(x.shape, 100.0)
@@ -93,6 +99,8 @@ def rate(x: np.ndarray, lim: dict) -> np.ndarray:
         if hi[i] > hi[i - 1]:
             m = (x > hi[i - 1]) & (x <= hi[i])
             out[m] = vals[i] + (hi[i] - x[m]) / (hi[i] - hi[i - 1]) * (vals[i - 1] - vals[i])
+    if "floor" in lim:
+        out = np.maximum(out, float(lim["floor"]))
     out[np.isnan(x)] = np.nan
     return out
 

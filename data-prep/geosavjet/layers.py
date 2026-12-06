@@ -107,7 +107,7 @@ def load_climate(transform: Affine, elevation: np.ndarray) -> dict[str, np.ndarr
 
 ERA5_TIF = DATA_DIR / "raw" / "climate" / "era5_agroclimate.tif"  # scripts/23_export_era5_land.py
 # levelled indices the crop model reads (geosavjet/agroclimate.py has them all)
-ERA5_LEVELLED = ("late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10")
+ERA5_LEVELLED = ("late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions_p10", "chill_hours_p10", "gdd10")
 ERA5_DIRECT = ("rh_growing",)
 # Cold-air pooling (owner task 2026-11-18, privremeno, čeka potvrdu agronoma): on clear spring nights cold air
 # collects in hollows and valley floors, a few degrees below the open slope (Geiger, The Climate near the
@@ -177,7 +177,7 @@ def load_soil(transform: Affine, shape: tuple[int, int]) -> dict[str, np.ndarray
 
 CHELSA_DIR = DATA_DIR / "raw" / "climate" / "chelsa"  # scripts/36_fetch_chelsa.py
 CHELSA_CRS = "EPSG:4326"
-_CHELSA_TEMPERATURES = ("tmin_coldest", "tmean_growing")
+_CHELSA_TEMPERATURES = ("tmin_coldest", "tmean_growing", "tmean_summer")
 
 
 def _chelsa_read(name: str) -> tuple[np.ndarray, Affine]:
@@ -197,6 +197,7 @@ def _chelsa_grids() -> tuple[dict[str, np.ndarray], np.ndarray, Affine]:
     bands = {
         "tmin_coldest": get("bio6"),  # mean daily minimum of the coldest month
         "tmean_growing": np.mean(tas, axis=0),  # April-October mean
+        "tmean_summer": np.mean(tas[2:5], axis=0),  # June-August mean (c2: plum summer heat, Krpina 2004)
         "gdd10": get("gdd10"),  # heat sum above 10 C, whole year
         "ngd10": get("ngd10"),  # days above 10 C
     }

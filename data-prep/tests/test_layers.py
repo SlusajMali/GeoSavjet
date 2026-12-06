@@ -224,7 +224,7 @@ def _synthetic_chelsa(value, elev_mean, ngd10=0.0):
 
     t = Affine(1 / 120, 0, 19.10, 0, -1 / 120, 43.17)
     full = lambda v: np.full((2, 2), v, dtype="float32")
-    bands = {k: full(value) for k in ("tmin_coldest", "tmean_growing", "gdd10", "precip_annual",
+    bands = {k: full(value) for k in ("tmin_coldest", "tmean_growing", "tmean_summer", "gdd10", "precip_annual",
                                       "precip_apr_oct", "precip_sep")}
     bands["ngd10"] = full(ngd10)
     return bands, full(elev_mean), t
@@ -243,9 +243,11 @@ def test_load_chelsa_lapse(monkeypatch):
     # 10 C on a CHELSA cell whose mean elevation is 500 m, read at a 20 m cell at 1500 m: 10 - 6.5 = 3.5 C
     monkeypatch.setattr(layers, "_chelsa_grids", lambda: _synthetic_chelsa(10.0, 500.0))
     out = layers.load_chelsa(_cell_at_zabljak(), np.full((1, 1), 1500.0, dtype="float32"))
-    assert set(out) == {"tmin_coldest", "tmean_growing", "gdd10", "precip_annual", "precip_apr_oct", "precip_sep"}
+    assert set(out) == {"tmin_coldest", "tmean_growing", "tmean_summer", "gdd10", "precip_annual", "precip_apr_oct",
+                        "precip_sep"}
     assert out["tmin_coldest"][0, 0] == pytest.approx(3.5, abs=1e-4)
     assert out["tmean_growing"][0, 0] == pytest.approx(3.5, abs=1e-4)
+    assert out["tmean_summer"][0, 0] == pytest.approx(3.5, abs=1e-4)
     for key in ("precip_annual", "precip_apr_oct", "precip_sep"):  # rain is not shifted by elevation
         assert out[key][0, 0] == pytest.approx(10.0, abs=1e-4)
 

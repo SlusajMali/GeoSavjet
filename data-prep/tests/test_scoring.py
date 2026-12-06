@@ -109,7 +109,7 @@ def test_criteria_ids_groups_and_codes():
     assert need <= set(CRITERIA)
     assert {g for _, g in CRITERIA.values()} == {"climate", "terrain", "soil"}
     assert list(CRITERION_CODES) == list(CRITERIA)
-    assert list(CRITERION_CODES.values()) == list(range(1, len(CRITERIA) + 1))
+    assert list(CRITERION_CODES.values()) == [c for c in range(1, len(CRITERIA) + 2) if c != FOREST_CODE]
     assert CRITERIA["cold"] == ("tmin_coldest", "climate") and CRITERIA["rock"] == ("corine", "soil")
 
 
@@ -313,3 +313,32 @@ def test_fao_class_nan():
     # NaN index -> 0 (no data / masked); a NaN rating drops out; no rating at all -> the index alone
     assert fao_class(index, ratings).tolist() == [0, 2, 1]
     assert fao_class(np.array([30.0]), {}).tolist() == [3]
+
+
+def test_floor_keeps_a_rating_from_falling_below_it():
+    """Owner decision 2026-12-06 (c2): plum frost alone never makes land N; a criterion `floor` is the lowest rating."""
+    limits = {"ideal": [0, 0.1], "s1": [0, 0.2], "s2": [0, 0.4], "s3": [0, 0.4], "n": [0, 1.0], "floor": 40}
+    r = rate(np.array([0.05, 0.3, 0.45, 0.9, 1.5, np.nan]), limits)
+    assert r[0] == 100.0 and r[1] == pytest.approx(72.5)
+    assert r[2] == 40.0 and r[3] == 40.0 and r[4] == 40.0  # far past the N edge: 40, not 0
+    assert np.isnan(r[5])
+    without = rate(np.array([0.9]), {k: v for k, v in limits.items() if k != "floor"})
+    assert without[0] == pytest.approx(40.0 * (1.0 - 0.9) / 0.6)
+
+
+def test_plum_frost_far_past_the_n_edge_rates_40_and_is_s3_not_n():
+    from geosavjet.config import load_config
+    plum = load_config()["crops"]["sljiva"]
+    assert plum["criteria"]["frost"]["floor"] == 40
+    crop = {"criteria": {"frost": plum["criteria"]["frost"]}}
+    index, ratings, _ = score_cells_v2(stack(frost_sljiva=0.95), crop, "sljiva")
+    assert ratings["frost"][0] == 40.0
+    assert fao_class(index, ratings)[0] == 3
+
+
+def test_new_criteria_keep_the_old_codes_and_never_take_the_forest_code():
+    assert CRITERION_CODES["rock"] == 14 and CRITERION_CODES["ph"] == 16
+    assert CRITERIA["chill_hours"] == ("chill_hours_p10", "climate")
+    assert CRITERIA["summer"] == ("tmean_summer", "climate")
+    assert FOREST_CODE not in CRITERION_CODES.values()
+    assert len(set(CRITERION_CODES.values())) == len(CRITERIA)
