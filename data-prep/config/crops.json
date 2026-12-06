@@ -30,17 +30,212 @@
   "ecocrop_note": "2026-11-19, procjena, nije provjereno u Crnoj Gori: trešnja, kajsija, orah, lijeska, smokva, nar and mandarina have no OSM plantations and no hectares per opština to check against (MONSTAT census 2024 gives only national totals). Ranges follow docs/research/2026-11-19-new-crops-thresholds.md section 2. elevation and tmean_growing (April-September mean) are procjena set to the distribution the research documents (the ECOCROP absolute ranges, for example smokva 4-38 C, never limited anything); lijeska keeps the ECOCROP warmth range (the research gives none). abs_min is the mean of the yearly lowest daily Tmin (ERA5-Land 1991-2020), so a single-event hardiness is translated with a margin of about 4-5 C (procjena, not yet checked on station data): mandarina -2 / -5 (Satsuma -8 C crop loss, about -10 C tree survival, Croatian sources), orah -20 / -26 (dormant walnut -25 to -30 C, Central European sources; the old ECOCROP -10 was for Persian cultivars). smokva (ideal -9.4 Rutgers shoot damage, ok -12 ECOCROP tree) and nar (ideal -11.1, ok -13.9, UGA) keep the sourced single-event values WITHOUT the margin: with the research margin (smokva -4 / -8, nar -6 / -10) the build of 2026-11-19 gave no zones in Podgorica and Danilovgrad, where a commercial fig orchard (Podgorica) and pomegranate plantings (Golubovci, Jelenak) are documented; ERA5-Land reads the Zeta-Bjelopavlići plain cold (mean yearly minimum about -9 C at Podgorica, -11 C near Danilovgrad), so the margin is dropped for these two (procjena, until station data are read). Warmth (April-September) keeps both off the Cetinje and Nikšić plateaus. abs_min is a cap factor and the trapezoid reaches 0 at the ok edge, so below it the score is 0 (the hard winter-hardiness cap). trešnja, kajsija and lijeska have no cold range (no wood hardiness source; apricot dormant buds -33 C). Late frost: see late_frost_cap_note; kajsija uses the new 15 March window (late_frost_0315). chill: the low and high end of the cited cultivar range as ok and ideal (trešnja 30-70, kajsija 52-72, orah 38-72 CP, varieties.json). precip_annual and ph_h2o stay ECOCROP (weighted only). Not modelled: hazel bloom frost (January-March, one Iranian study only), summer water for lijeska and mandarina. slope is NOT from a source: the provisional orchard limits of jabuka, kruška and dunja (ideal 0-15, ok 0-25 degrees), privremeno, čeka potvrdu agronoma.",
   "crops": {
     "vinova_loza": {
-      "label": "Vinova loza", "region": "all", "sun": "south",
-      "elevation": {"ideal": [0, 500], "ok": [-10, 700]},
-      "slope": {"ideal": [0, 15], "ok": [0, 25]},
-      "tmin_coldest": {"ideal": [-3, 99], "ok": [-7, 99]},
-      "tmean_growing": {"ideal": [15, 21], "ok": [12, 24]},
-      "precip_annual": {"ideal": [400, 1200], "ok": [300, 2000]},
-      "rh_growing": {"ideal": [40, 70], "ok": [30, 80]},
-      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
-      "frost": {"threshold_c": -1.2, "start": [3, 27], "end": [6, 30], "source": "Ferguson et al. 2014: Hc,min -1.2 C, hardiness (LT50) of green tissue after budbreak, the same for every V. vinifera cultivar (docs/research/2026-11-19-grape-white.md); no 10 % kill value found, so the LT50 stands in", "mark": "procjena", "window_source": "Vranac (about 70 % of the vineyard area) bud activation in Podgorica 27 March-2 April 2016 and 2-9 April 2015 (JAN22 in docs/research/2026-11-19-grape-dark.md); window ends 30 June as in config v1", "window_mark": "S"},
-      "gdd10": {"ideal": [1111, 2222], "ok": [850, 2700]},
-      "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
+      "label": "Vinova loza",
+      "region": "all",
+      "sun": "south",
+      "frost": {
+        "threshold_c": -1.2,
+        "start": [
+          5,
+          15
+        ],
+        "end": [
+          6,
+          30
+        ],
+        "source": "Ferguson et al. 2014: Hc,min -1.2 C, LT50 of green tissue after budbreak, the same for every V. vinifera cultivar (docs/research/2026-11-19-grape-white.md); an LT50, not the 10 % kill the other crops use: no 10 % value found, so the LT50 stands in (procjena)",
+        "mark": "procjena",
+        "window_source": "starts at full bloom: Vranac flowering 15-23 May in Podgorica 2015-2016 (JAN22 in docs/research/2026-11-19-grape-dark.md); ends 30 June as in config v1",
+        "window_mark": "S"
+      },
+      "criteria": {
+        "warmth": {
+          "ideal": [
+            17,
+            22
+          ],
+          "s1": [
+            15,
+            23
+          ],
+          "s2": [
+            13.5,
+            24
+          ],
+          "s3": [
+            12,
+            25
+          ],
+          "n": [
+            10,
+            27
+          ],
+          "source": "April-October mean: hi 22 Savić & Vukotić 2018 (Podgorica 21.1-22.0 C) and Fernandes et al. 2024 (21.5 C CHELSA); s1 lo 15 and s2 hi 24 Omazić et al. 2024 Croatian zones; s3 lo 12 Fernandes et al. 2024 citing Schultz & Jones; docs/research/2026-12-06-limits-vine.md 3.1",
+          "mark": "procjena",
+          "note": "edges ideal hi, s1 lo, s2 hi, s3 lo O; rest procjena"
+        },
+        "abs_min": {
+          "ideal": [
+            -10,
+            99
+          ],
+          "s1": [
+            -14,
+            99
+          ],
+          "s2": [
+            -16,
+            99
+          ],
+          "s3": [
+            -17.8,
+            99
+          ],
+          "n": [
+            -22.2,
+            99
+          ],
+          "source": "Vranac buds freeze at -14 to -16 C (JAN22 citing Mijatović & Jovanović-Cvetković 2014); TAMU class Tender -17.8 to -22.2 C; ideal -10 from Podgorica absolute minimum -9.6 C; docs/research/2026-12-06-limits-vine.md 3.2",
+          "mark": "S",
+          "note": "ideal procjena"
+        },
+        "frost": {
+          "ideal": [
+            0,
+            0.1
+          ],
+          "s1": [
+            0,
+            0.2
+          ],
+          "s2": [
+            0,
+            0.4
+          ],
+          "s3": [
+            0,
+            0.4
+          ],
+          "n": [
+            0,
+            1.0
+          ],
+          "source": "Keserović et al. (Rejonizacija voćarske proizvodnje, Novi Sad / MPŠV RS) frost classes < 20 % / 20-40 % / > 40 % of years, fruit zoning applied to vine; no S3 so s3 = s2; docs/research/2026-12-06-limits-vine.md 3.3",
+          "mark": "procjena",
+          "note": "fruit classes used for vine"
+        },
+        "slope": {
+          "ideal": [
+            0,
+            6.8
+          ],
+          "s1": [
+            0,
+            12
+          ],
+          "s2": [
+            0,
+            20
+          ],
+          "s3": [
+            0,
+            24.2
+          ],
+          "n": [
+            0,
+            30
+          ],
+          "source": "Jurišić et al. 2013 > 12 % not for mechanization (6.8 deg); Rotim et al. 2017 most Herzegovina vineyards on 5-12; Stefanova et al. 2020 vines on 1-20 deg; s3 FBiH bonitet 45 % (24.2 deg); n 30 fruit convention; docs/research/2026-12-06-limits-vine.md 3.4",
+          "mark": "procjena",
+          "note": "ideal, s1, s2 O; s3, n procjena"
+        },
+        "elevation": {
+          "ideal": [
+            -100,
+            400
+          ],
+          "s1": [
+            -100,
+            550
+          ],
+          "s2": [
+            -100,
+            650
+          ],
+          "s3": [
+            -100,
+            800
+          ],
+          "n": [
+            -100,
+            1300
+          ],
+          "source": "Savić & Vukotić 2018 intensive vineyards up to 400 m; MPŠV 2017 zoning draft contours 450-550 m, Jadransko zaleđe and Podgorica oases 650-800 m; Serbian 800 m rule (Milišić 2024); n 1300 convention; docs/research/2026-12-06-limits-vine.md 3.5",
+          "mark": "O",
+          "note": "class reading of the contours ours; n procjena"
+        },
+        "aspect": {
+          "ideal": [
+            -1,
+            -0.71
+          ],
+          "s1": [
+            -1,
+            -0.38
+          ],
+          "s2": [
+            -1,
+            0
+          ],
+          "s3": [
+            -1,
+            0.5
+          ],
+          "n": [
+            -1,
+            1
+          ],
+          "above_m": 350,
+          "source": "Savić & Vukotić 2018: above about 350 m only slopes facing south or south-west (northness <= -0.71); outer classes ours; docs/research/2026-12-06-limits-vine.md 3.6",
+          "mark": "procjena",
+          "note": "ideal O, rest procjena"
+        },
+        "ph": {
+          "ideal": [
+            6.6,
+            8.1
+          ],
+          "s1": [
+            5.6,
+            8.5
+          ],
+          "s2": [
+            5.3,
+            8.8
+          ],
+          "s3": [
+            5.0,
+            9.0
+          ],
+          "n": [
+            4.0,
+            10.0
+          ],
+          "source": "Stefanova et al. 2020 pH 6.6-7.5 good; Perović & Radulović Ćemovsko polje vineyard pH 8.10; Jurišić et al. 2013 pH > 5.6 required, < 5.0 unsuitable; spec 6.3 ok to at least 8.5; docs/research/2026-12-06-limits-vine.md 3.7",
+          "mark": "procjena",
+          "note": "ideal, s1 lo, s3 lo O; rest procjena"
+        },
+        "rock": {
+          "classes": {
+            "332": 0,
+            "333": 40
+          },
+          "source": "spec 2026-12-06 6.2 CORINE 332 = N, 333 = S3; MPŠV 2017 draft excludes bare karst; docs/research/2026-12-06-limits-vine.md 3.8",
+          "mark": "procjena"
+        }
+      },
+      "source_family": "mixed",
+      "kako_znamo": "Granice za lozu uzeli smo iz domaćih izvora: nacrta rejonizacije vinogorja iz 2017. godine, ogleda sa Vrancem na devet lokacija i analize zemljišta na Ćemovskom polju, a gdje oni ćute, iz susjednih zemalja. Krečnjačka i kamenita zemlja ovdje je dobra za lozu, pa je ne kažnjavamo, a vinogradi se uglavnom penju do 500 ili 550 metara. Iznad oko 350 metara gledamo da li je padina okrenuta jugu, jer tamo loza kasnije kreće i teže sazrijeva. Ne vidimo dubinu zemlje na samoj parceli, podzemnu vodu ni male hladne udoline."
     },
     "maslina": {
       "label": "Maslina", "region": "south", "sun": "south",
