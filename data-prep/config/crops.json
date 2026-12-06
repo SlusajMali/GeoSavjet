@@ -50,6 +50,7 @@
       "precip_annual": {"ideal": [400, 1200], "ok": [300, 2000]},
       "rh_growing": {"ideal": [40, 70], "ok": [30, 80]},
       "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -1.2, "start": [3, 27], "end": [6, 30], "source": "Ferguson et al. 2014: Hc,min -1.2 C, hardiness (LT50) of green tissue after budbreak, the same for every V. vinifera cultivar (docs/research/2026-11-19-grape-white.md); no 10 % kill value found, so the LT50 stands in", "mark": "procjena", "window_source": "Vranac (about 70 % of the vineyard area) bud activation in Podgorica 27 March-2 April 2016 and 2-9 April 2015 (JAN22 in docs/research/2026-11-19-grape-dark.md); window ends 30 June as in config v1", "window_mark": "S"},
       "gdd10": {"ideal": [1111, 2222], "ok": [850, 2700]},
       "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
@@ -71,6 +72,7 @@
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
       "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
       "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.2, "start": [4, 15], "end": [6, 30], "source": "Penn State Extension, Orchard frost: critical temperatures (WSU EB0419): apple full bloom 10 % kill 28 F = -2.2 C (90 % 25 F); varieties.json vt_frost; docs/research/2026-12-05-me-fruit.md R9", "mark": "O", "window_source": "15 April kept from config v1 (late_frost_0415); no Montenegrin apple bloom date (docs/research/2026-12-05-me-fruit.md gap 8); window ends 30 June as in config v1", "window_mark": "procjena"},
       "chill_portions_p10": {"ideal": [50, 999], "ok": [30, 999]},
       "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
@@ -83,6 +85,7 @@
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
       "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
       "late_frost_0401": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.2, "start": [3, 26], "end": [6, 30], "source": "prune full bloom 10 % kill -2.2 C (90 % -3.9 C), Iowa/Purdue summary, not in the Penn State table (docs/research/2026-12-05-me-fruit.md 2.2)", "mark": "S", "window_source": "north Montenegro autochthonous plums at 601-1180 m: first bloom 26 March (Trnovača) to 12 April, full bloom 30 March-18 April, 2010-2013 (docs/research/2026-12-05-me-fruit.md R2 Table 1); window ends 30 June as in config v1", "window_mark": "O"},
       "chill_portions_p10": {"ideal": [55, 999], "ok": [30, 999]},
       "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
@@ -95,6 +98,7 @@
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
       "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
       "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.2, "start": [4, 15], "end": [6, 30], "source": "Penn State Extension (WSU EB0419): pear (Bartlett) full bloom 10 % kill 28 F = -2.2 C (90 % 24 F); varieties.json vt_frost; docs/research/2026-12-05-me-fruit.md R9", "mark": "O", "window_source": "15 April kept from config v1; autochthonous pears in Upper Polimlje first flower 26 April-5 May (varieties.json kruska note_mne), no bloom date for commercial cultivars; window ends 30 June as in config v1", "window_mark": "procjena"},
       "chill_portions_p10": {"ideal": [44, 999], "ok": [30, 999]},
       "ph_h2o": {"ideal": [5.5, 7.0], "ok": [4.5, 8.0]}
     },
@@ -106,7 +110,8 @@
       "tmean_growing": {"ideal": [14, 20], "ok": [12, 23]},
       "precip_annual": {"ideal": [600, 1600], "ok": [450, 2400]},
       "rh_growing": {"ideal": [45, 75], "ok": [30, 85]},
-      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]}
+      "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.2, "start": [5, 1], "end": [6, 30], "source": "no quince bloom-kill value found; the apple and pear full bloom 10 % kill 28 F = -2.2 C (Penn State, WSU EB0419, docs/research/2026-12-05-me-fruit.md R9) is used for this pome fruit", "mark": "procjena", "window_source": "bloom typically mid-May (Milošević 1996, cited in Milošević et al. 2025, docs/research/2026-12-05-me-fruit.md R10); window from 1 May (spec 6.3); window ends 30 June as in config v1", "window_mark": "O"}
     },
     "breskva": {
       "label": "Breskva", "region": "south", "sun": "south",
@@ -117,9 +122,9 @@
       "precip_annual": {"ideal": [500, 1400], "ok": [350, 2200]},
       "rh_growing": {"ideal": [40, 70], "ok": [30, 82]},
       "late_frost_0401": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.8, "start": [3, 1], "end": [6, 30], "source": "Penn State Extension (WSU EB0419): peach full bloom 10 % kill 27 F = -2.8 C (90 % 24 F = -4.4 C); varieties.json gives -2.2 to -2.8 C for full bloom to petal fall; docs/research/2026-12-05-me-fruit.md R9", "mark": "O", "window_source": "Plantaže, Podgorica, 8 cultivars 2005-2008: first bloom 5-11 March, full bloom 11-19 March (Prenkić, Odalović, Radunović 2011, docs/research/2026-12-05-me-fruit.md R4); window ends 30 June as in config v1", "window_mark": "O"},
       "chill_portions_p10": {"ideal": [40, 999], "ok": [8, 999]},
-      "ph_h2o": {"ideal": [6.0, 7.5], "ok": [5.0, 8.5]},
-      "late_frost_cap": {"key": "late_frost_0401", "min_share": 0.5, "max_score": 50}
+      "ph_h2o": {"ideal": [6.0, 7.5], "ok": [5.0, 8.5]}
     },
     "tresnja": {
       "label": "Trešnja", "region": "all", "sun": "neutral", "basis": "ecocrop",
@@ -130,8 +135,8 @@
       "precip_annual": {"ideal": [500, 900], "ok": [300, 1500]},
       "ph_h2o": {"ideal": [5.5, 6.5], "ok": [4.5, 7]},
       "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.2, "start": [4, 15], "end": [6, 30], "source": "Penn State Extension (WSU EB0419): sweet cherry first and full bloom 10 % kill 28 F = -2.2 C (90 % 25 F); varieties.json vt_frost; docs/research/2026-12-05-me-fruit.md R9", "mark": "O", "window_source": "15 April kept from config v1; no Montenegrin cherry bloom date (docs/research/2026-12-05-me-fruit.md gap 8); window ends 30 June as in config v1", "window_mark": "procjena"},
       "chill_portions_p10": {"ideal": [70, 999], "ok": [30, 999]},
-      "late_frost_cap": {"key": "late_frost_0415", "min_share": 0.3, "max_score": 50},
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "kajsija": {
@@ -142,8 +147,8 @@
       "precip_annual": {"ideal": [900, 1300], "ok": [800, 1470]},
       "ph_h2o": {"ideal": [6.5, 7], "ok": [5, 8]},
       "late_frost_0315": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": -2.8, "start": [3, 1], "end": [6, 30], "source": "Penn State Extension (WSU EB0419): apricot full bloom 10 % kill 27 F = -2.8 C; -5.6 C is the 90 % value and is not the threshold (docs/research/2026-12-05-me-fruit.md R9, 2.7)", "mark": "O", "window_source": "docs/research/2026-12-05-me-fruit.md recommendation 2: apricot on the same March window as peach (Podgorica peach full bloom 11-19 March); Belgrade apricot full bloom about 25 March (Milatović et al.); window ends 30 June as in config v1", "window_mark": "procjena"},
       "chill_portions_p10": {"ideal": [72, 999], "ok": [52, 999]},
-      "late_frost_cap": {"key": "late_frost_0315", "min_share": 0.3, "max_score": 50},
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "orah": {
@@ -155,8 +160,8 @@
       "ph_h2o": {"ideal": [5.5, 6.5], "ok": [4.5, 8.3]},
       "abs_min": {"ideal": [-20, 99], "ok": [-26, 99]},
       "late_frost_0415": {"ideal": [0, 0.1], "ok": [0, 0.5]},
+      "frost": {"threshold_c": 0.0, "start": [4, 15], "end": [6, 30], "source": "ECOCROP 2315: open buds, flowers and leaves will not tolerate frost (varieties.json orah ecocrop_killing_note), read as Tmin <= 0 C; no 10 % kill value found", "mark": "procjena", "window_source": "15 April kept from config v1; Montenegro: minus temperatures every April damage early genotypes, late-leafing BP42 and BP44 leaf 5-6 May (Jaćimović et al. 2020, docs/research/2026-12-05-me-fruit.md R17); window ends 30 June as in config v1", "window_mark": "S"},
       "chill_portions_p10": {"ideal": [72, 999], "ok": [38, 999]},
-      "late_frost_cap": {"key": "late_frost_0415", "min_share": 0.3, "max_score": 50},
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "lijeska": {

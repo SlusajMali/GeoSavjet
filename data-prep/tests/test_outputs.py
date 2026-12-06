@@ -162,7 +162,7 @@ def test_index_lists_12_crops_kajsija_and_lijeska_coming_soon_25_municipalities(
     # kajsija and lijeska are hidden again (owner decision 2026-11-26); the other 5 FAO ECOCROP crops stay selectable
     assert [c["id"] for c in idx["coming_soon"]] == ["kajsija", "lijeska"]
     assert sum(c.get("basis") == "ecocrop" for c in idx["crops"]) == 5
-    assert [c["id"] for c in idx["crops"] if "late_frost_cap" in c] == ["breskva", "tresnja", "orah"]
+    assert not any("late_frost_cap" in c for c in idx["crops"])  # dropped 2026-12-06, per-crop frost blocks instead
     assert {"slug": "zeta", "name": "Zeta"} in idx["municipalities"]
     assert idx["crops"][0].keys() >= {"id", "label", "region"}
     assert idx["status"] == "privremene težine, čeka potvrdu agronoma"
