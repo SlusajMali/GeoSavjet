@@ -84,6 +84,18 @@ def test_zone_limiting_is_most_frequent_code():
     assert run(score)[0]["limiting"] is None  # nothing limits: code 0
 
 
+def test_zone_limit_code_zero_never_outvotes_a_real_limit():
+    score = grid([(1, 4, 1, 4)], value=70.0)  # 9 cells, S2
+    lim = np.zeros(score.shape, "uint8")
+    lim[1, 1:4] = CRITERION_CODES["slope"]  # 3 of 9 cells, 6 cells 0
+    assert run(score, limiting=lim)[0]["limiting"] == "slope"
+
+
+def test_s2_zone_without_coded_cell_names_its_lowest_rating():
+    score = grid([(1, 4, 1, 4)], value=60.0)  # S2 from the product of near-S1 ratings, no cell coded
+    assert run(score)[0]["limiting"] == "elevation"  # 90 < 95
+
+
 def test_zone_clipped_to_mask():
     mask = np.ones((20, 20), bool)
     mask[:, 10:] = False
