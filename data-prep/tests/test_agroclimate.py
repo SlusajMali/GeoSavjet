@@ -102,4 +102,4 @@ def test_crops_json_frost_blocks_replace_the_late_frost_cap():
         assert f["source"] and f["window_source"] and -6.0 < f["threshold_c"] <= 0.0, cid
         assert tuple(f["start"]) < tuple(f["end"]), cid
     assert crops["kajsija"]["frost"]["threshold_c"] == -2.8  # the 10 % kill at full bloom, not the 90 % -5.6 C
-    assert crops["breskva"]["frost"]["start"] == [3, 1] and crops["dunja"]["frost"]["start"] == [5, 1]
+    assert crops["breskva"]["frost"]["start"] == [3, 11] and crops["dunja"]["frost"]["start"] == [5, 15]  # full bloom (B5)
