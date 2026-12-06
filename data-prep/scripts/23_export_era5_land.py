@@ -5,7 +5,9 @@ exists is never downloaded again). Output: DATA_DIR/raw/climate/era5_agroclimate
 grid (0.1 degree, EPSG:4326, 23 x 21 cells), bands described in geosavjet/agroclimate.py (normals, frost,
 chill, warmth; each index at the elevation levels LEVELS_M, see there) plus elev_era5, the mean
 Copernicus DEM elevation (terrain.tif, 100 m) inside each ERA5 cell, so layers.load_climate can correct for
-local elevation. Old climate files (climate_1km.tif) are left as they are.
+local elevation. Old climate files (climate_1km.tif) are left as they are. Per-crop late-frost bands
+frost_<crop_id>_l<i> (2026-12-06) come from the "frost" blocks in config/crops.json: share of the years with daily
+Tmin at or below the crop's 10 % bloom-kill temperature inside its bloom window.
 
 Sources: ECMWF/ERA5_LAND/DAILY_AGGR (2 m temperature mean, min, max; dewpoint; precipitation) and
 ECMWF/ERA5_LAND/HOURLY (2 m temperature, 1 November to end of February, for the chill models).
@@ -31,6 +33,7 @@ sys.path.insert(0, str(ROOT / "data-prep"))
 load_dotenv(ROOT / ".env")
 
 from geosavjet import agroclimate  # noqa: E402
+from geosavjet.config import load_config  # noqa: E402
 from geosavjet.layers import DATA_DIR, RASTER_DIR  # noqa: E402
 
 CACHE = DATA_DIR / "raw" / "climate" / "era5"
@@ -127,10 +130,25 @@ def era5_elevation() -> np.ndarray:
     return dst
 
 
+def frost_specs(cfg: dict) -> dict[str, agroclimate.FrostSpec]:
+    """{crop_id: (threshold_c, start, end)} from the crops' "frost" blocks (hidden "uskoro" crops included)."""
+    specs = {}
+    for crop_id, crop in cfg["crops"].items():
+        f = crop.get("frost")
+        if f is None:
+            continue
+        start, end = tuple(f["start"]), tuple(f["end"])
+        if not (start < end and f.get("source") and f.get("mark") in ("O", "S", "procjena")):
+            raise ValueError(f"{crop_id}: frost block needs start before end, a source and mark O, S or procjena")
+        specs[crop_id] = (float(f["threshold_c"]), start, end)
+    return specs
+
+
 def main() -> None:
     ee.Initialize(project=os.environ["EE_PROJECT"])
     daily, dates, winters = download()
-    bands = agroclimate.build(daily, dates, winters)
+    specs = frost_specs(load_config())
+    bands = agroclimate.build(daily, dates, winters, frost_specs=specs)
     bands["elev_era5"] = era5_elevation()
     bands["precip_ratio"] = precip_ratio()
     names = list(bands)
@@ -147,6 +165,12 @@ def main() -> None:
         if n.endswith(mid) or "_l" not in n:
             v = bands[n]
             print(f"  {n:24s} {np.nanmin(v):8.2f} .. {np.nanmax(v):8.2f}")
+    land = np.isfinite(bands["elev_era5"])  # ERA5 cells with Copernicus DEM land (terrain.tif) inside
+    print(f"late-frost share per crop, mean of {int(land.sum())} ERA5 cells at their own elevation (no cold-air pooling):")
+    for crop_id, (t, start, end) in specs.items():
+        v = bands[f"{agroclimate.frost_band(crop_id)}{mid}"][land]
+        print(f"  {crop_id:12s} Tmin <= {t:5.1f} C, {start[1]:02d}.{start[0]:02d}.-{end[1]:02d}.{end[0]:02d}.:"
+              f" {np.nanmean(v):.3f} (min {np.nanmin(v):.2f}, max {np.nanmax(v):.2f})")
 
 
 if __name__ == "__main__":

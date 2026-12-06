@@ -62,3 +62,44 @@ def test_era5_layers_on_land_mountain_vs_lowland():
     assert out["kolasin"]["late_frost_0415"] > out["zeta"]["late_frost_0415"] + 0.2
     assert out["kolasin"]["gdd10"] < out["zeta"]["gdd10"] - 500
     assert 4.5 < out["kolasin"]["ph_h2o"] < 8.5
+
+
+def test_frost_share_per_crop():
+    dates = np.arange(np.datetime64("2001-01-01"), np.datetime64("2004-01-01"))
+    n = len(dates)
+    tmin = np.full((n, 1, 2), 5.0)
+    tmin[dates == np.datetime64("2001-03-10")] = -3.0  # early-bloom frost in 2001
+    tmin[dates == np.datetime64("2002-04-20")] = -3.0  # late frost in 2002, nothing in 2003
+    daily = {"tmin": tmin, "tmax": tmin + 10.0, "tmean": tmin + 5.0, "tdew": tmin, "precip": np.full((n, 1, 2), 2.0)}
+    winters = np.full((3, ac.WINTER_HOURS, 1, 2), 30.0)
+    specs = {"a": (-2.0, (3, 1), (6, 30)), "b": (-2.0, (4, 15), (6, 30)), "c": (-4.0, (3, 1), (6, 30))}
+    out = ac.build(daily, dates, winters, frost_specs=specs)
+    mid = ac.LEVELS_M.index(0)
+    np.testing.assert_allclose(out[f"frost_a_l{mid}"], 2 / 3, rtol=1e-6)
+    np.testing.assert_allclose(out[f"frost_b_l{mid}"], 1 / 3, rtol=1e-6)
+    np.testing.assert_allclose(out[f"frost_c_l{mid}"], 0.0)
+    # 1500 m higher is 9.75 deg C colder, so tmin 5 - 9.75 < -4 every day: every year has frost for every crop
+    np.testing.assert_allclose(out[f"frost_c_l{len(ac.LEVELS_M) - 1}"], 1.0)
+    assert ac.frost_band("a") == "frost_a"
+
+
+def test_crop_frost_bands_found_in_era5_grid_without_frost_days():
+    from geosavjet.layers import era5_crop_frost_bands
+    names = ["frost_days_l0", "frost_days_l1", "frost_jabuka_l0", "frost_jabuka_l1", "frost_vinova_loza_l0",
+             "late_frost_0415_l0", "gdd10_l0"]
+    assert era5_crop_frost_bands(names) == ("frost_jabuka", "frost_vinova_loza")
+
+
+def test_crops_json_frost_blocks_replace_the_late_frost_cap():
+    from geosavjet.config import load_config
+    crops = load_config()["crops"]
+    assert not any("late_frost_cap" in c for c in crops.values())
+    with_frost = {cid for cid, c in crops.items() if "frost" in c}
+    assert with_frost == {"vinova_loza", "jabuka", "sljiva", "kruska", "dunja", "breskva", "tresnja", "kajsija", "orah"}
+    for cid in with_frost:
+        f = crops[cid]["frost"]
+        assert f["mark"] in ("O", "S", "procjena") and f["window_mark"] in ("O", "S", "procjena"), cid
+        assert f["source"] and f["window_source"] and -6.0 < f["threshold_c"] <= 0.0, cid
+        assert tuple(f["start"]) < tuple(f["end"]), cid
+    assert crops["kajsija"]["frost"]["threshold_c"] == -2.8  # the 10 % kill at full bloom, not the 90 % -5.6 C
+    assert crops["breskva"]["frost"]["start"] == [3, 1] and crops["dunja"]["frost"]["start"] == [5, 1]

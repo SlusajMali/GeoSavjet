@@ -132,10 +132,17 @@ def _from_era5(band: np.ndarray, src_transform: Affine, transform: Affine, shape
     return dst
 
 
+def era5_crop_frost_bands(bands) -> tuple[str, ...]:
+    """Per-crop late-frost bands (agroclimate.frost_band, 2026-12-06) present in the ERA5 grid, without the level
+    suffix; frost_days is the yearly frost-day count, not a crop band."""
+    return tuple(sorted(n[:-3] for n in bands if n.startswith("frost_") and n.endswith("_l0") and n != "frost_days_l0"))
+
+
 def load_era5(transform: Affine, elevation: np.ndarray, cold_air: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """ERA5-Land 1991-2020 on any grid, corrected for the cell's elevation against the mean elevation of its
     ERA5 cell (agroclimate.py: linear bands shifted by LAPSE, levelled indices read at the cell's offset).
-    `cold_air` (0..1) makes the late-frost indices colder in hollows (POOL_DROP_C)."""
+    `cold_air` (0..1) makes the late-frost indices colder in hollows (POOL_DROP_C); the per-crop late-frost shares
+    frost_<crop_id> come back under that name, pooled the same way."""
     bands, src_transform = _era5_grids()
     get = lambda name: _from_era5(bands[name], src_transform, transform, elevation.shape)
     offset = elevation - get("elev_era5")
@@ -149,8 +156,8 @@ def load_era5(transform: Affine, elevation: np.ndarray, cold_air: np.ndarray | N
               dst_transform=transform, dst_crs=CRS, resampling=Resampling.bilinear)
     out["precip_annual"] = precip * get("precip_ratio")
     pooled = offset if cold_air is None else offset + np.nan_to_num(cold_air) * POOL_DROP_C / -agroclimate.LAPSE
-    for name in ERA5_LEVELLED:
-        at = pooled if name.startswith("late_frost") else offset
+    for name in ERA5_LEVELLED + era5_crop_frost_bands(bands):
+        at = pooled if name.startswith(("late_frost", "frost_")) else offset
         out[name] = agroclimate.blend([get(f"{name}_l{i}") for i in range(len(agroclimate.LEVELS_M))], at)
     return out
 
