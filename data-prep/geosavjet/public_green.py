@@ -91,14 +91,32 @@ def _distance(cells: np.ndarray, transform: Affine, geoms: gpd.GeoSeries) -> np.
     return out
 
 
-def build_mask(classes: dict[str, gpd.GeoSeries], shape: tuple[int, int], transform: Affine) -> np.ndarray:
-    """True on public green, one value per cell (cell centre rule)."""
+def _green_parts(classes: dict[str, gpd.GeoSeries], shape: tuple[int, int],
+                 transform: Affine) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(hard, candidates, yards): always-public cells, the grass/garden and apartment-ring cells that may be public,
+    and the candidate cells kept as house yards."""
     hard = _burn(classes["hard"], shape, transform)
     soft = _burn(classes["soft"], shape, transform) & ~hard
-    soft[soft] = _distance(soft, transform, classes["houses"]) >= YARD_M
-    ring = _burn(classes["apartments"].buffer(APARTMENT_RING_M), shape, transform) & ~hard & ~soft
-    ring[ring] = _distance(ring, transform, classes["apartments"]) <= _distance(ring, transform, classes["houses"])
-    return hard | soft | ring
+    soft_yard = soft.copy()
+    soft_yard[soft] = _distance(soft, transform, classes["houses"]) < YARD_M
+    ring = _burn(classes["apartments"].buffer(APARTMENT_RING_M), shape, transform) & ~hard & ~(soft & ~soft_yard)
+    ring_yard = ring.copy()
+    ring_yard[ring] = _distance(ring, transform, classes["apartments"]) > _distance(ring, transform, classes["houses"])
+    # a grass yard inside an apartment ring is cut when the apartment block is nearer than the house
+    yards = (soft_yard & ~(ring & ~ring_yard)) | ring_yard
+    return hard, soft | ring, yards
+
+
+def yard_cells(classes: dict[str, gpd.GeoSeries], shape: tuple[int, int], transform: Affine) -> np.ndarray:
+    """True on house yards: grass or garden cells within YARD_M of a house, and apartment-ring cells nearer a house
+    than an apartment block. Town building land (mask v2) keeps these cells too."""
+    return _green_parts(classes, shape, transform)[2]
+
+
+def build_mask(classes: dict[str, gpd.GeoSeries], shape: tuple[int, int], transform: Affine) -> np.ndarray:
+    """True on public green, one value per cell (cell centre rule)."""
+    hard, candidates, yards = _green_parts(classes, shape, transform)
+    return hard | (candidates & ~yards)
 
 
 def block_majority(mask: np.ndarray, k: int = 5) -> np.ndarray:
