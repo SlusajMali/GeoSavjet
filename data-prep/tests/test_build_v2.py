@@ -179,3 +179,22 @@ def test_index_only_rewrites_criteria_and_builds_nothing(tmp_path):
 def test_index_only_needs_an_existing_index(tmp_path):
     with pytest.raises(SystemExit):
         _load_script().main(["--index-only", "--out", str(tmp_path)])
+
+
+def test_zone_values_carry_chill_hours_and_summer_for_crops_rated_on_them(tmp_path, monkeypatch):
+    mod = _load_script()
+    crit = {**CROP["criteria"], "chill_hours": lim([800, 5000], [600, 5000], [400, 5000], [200, 5000], [0, 5000]),
+            "summer": lim([18, 26], [16, 28], [14, 30], [12, 32], [10, 35])}
+    monkeypatch.setitem(CFG["crops"], "testvoce", {**CROP, "criteria": crit})
+    stack = fake_stack(chill_hours_p10=np.full(SHAPE, 1000.0, "float32"), tmean_summer=np.full(SHAPE, 22.0, "float32"))
+    run_municipality(mod, monkeypatch, tmp_path, stack)
+    values = json.loads((tmp_path / "testvoce" / "selo.json").read_text(encoding="utf-8"))["zones"][0]["values"]
+    assert values["chill_hours_p10"] == pytest.approx(1000.0) and values["summer_c"] == pytest.approx(22.0)
+    assert values["chill_cp_p10"] == pytest.approx(50.0)
+
+
+def test_zone_values_leave_out_chill_hours_and_summer_without_those_criteria(tmp_path, monkeypatch):
+    mod = _load_script()
+    run_municipality(mod, monkeypatch, tmp_path)
+    values = json.loads((tmp_path / "testvoce" / "selo.json").read_text(encoding="utf-8"))["zones"][0]["values"]
+    assert "chill_hours_p10" not in values and "summer_c" not in values

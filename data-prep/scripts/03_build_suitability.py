@@ -12,7 +12,8 @@ removes the cell. Each municipality gets <slug>/mask_reason.bin.gz and <slug>/ma
 a cell the hard mask removes without a mask v2 reason gets reason 8 ("satelit_voda_izgradjeno").
 Each crop and municipality gets <crop>/<slug>.bin.gz (index), .limiting.bin.gz (criterion code of the lowest rating),
 .class.bin.gz and .json (zones of class S1/S2, S1 first, with limiting factor, confidence and rating means; the zone
-"values" hold chill_cp_p10 and, for crops with a frost block, late_frost_pct from the crop's own frost_<crop> band).
+"values" hold chill_cp_p10 and, for crops with a frost block, late_frost_pct from the crop's own frost_<crop> band;
+chill_hours_p10 and summer_c for crops rated on chill_hours or summer).
 The build stops (exit code 1, nothing written for that municipality) when a layer a crop needs is not in the stack, e.g.
 frost_<crop> missing from the ERA5 file because scripts/23_export_era5_land.py was not re-run.
 Zones smaller than min_zone_m2 (config/crops.json) are left out of the zone lists and counts.
@@ -126,6 +127,11 @@ def score_crop(stack: dict, cfg: dict, crop_id: str, slug: str, mask: np.ndarray
     values = {"chill_cp_p10": stack["chill_portions_p10"]}  # variety check in the popup
     if crop.get("frost"):
         values["late_frost_pct"] = stack[f"frost_{crop_id}"] * 100  # the crop's own frost window, popup line
+    criteria = crop.get("criteria", {})
+    if "chill_hours" in criteria:
+        values["chill_hours_p10"] = stack["chill_hours_p10"]  # winter chill hours, 9 winters in 10 (popup)
+    if "summer" in criteria:
+        values["summer_c"] = stack["tmean_summer"]  # June-August mean, C (popup)
     zones = find_zones(score, ratings, limiting, mask, transform, min_area_m2=cfg["min_zone_m2"],
                        block_cells=block_cells, flags=flags, values=values,
                        missing=scoring.missing_count(stack, crop, crop_id), leptosol=stack["hwsd_leptosol"],
