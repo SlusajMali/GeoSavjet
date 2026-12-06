@@ -144,3 +144,21 @@ def test_crops_json_frost_blocks_replace_the_late_frost_cap():
     assert crops["breskva"]["frost"]["ref_elev_m"] == 42  # Plantaže peach orchard (Prenkić et al. 2011)
     assert crops["kajsija"]["frost"]["threshold_c"] == -2.8  # the 10 % kill at full bloom, not the 90 % -5.6 C
     assert crops["breskva"]["frost"]["start"] == [3, 11] and crops["dunja"]["frost"]["start"] == [5, 15]  # full bloom (B5)
+
+
+def test_chill_does_not_move_with_the_frost_window_shift():
+    """Regression (c2, 2026-12-06): the per-crop frost loop reused the name `shift` for the window shift in days, so
+    the chill indices were computed on winters moved by that many degrees. Chill must not depend on frost_specs."""
+    dates = np.arange(np.datetime64("2001-01-01"), np.datetime64("2002-01-01"))
+    n = len(dates)
+    tmin = np.full((n, 1, 2), 5.0)
+    daily = {"tmin": tmin, "tmax": tmin + 10.0, "tmean": tmin + 5.0, "tdew": tmin, "precip": np.full((n, 1, 2), 2.0)}
+    hours = np.arange(ac.WINTER_HOURS)
+    winters = (6.0 + 4.0 * np.sin(2 * np.pi * (hours % 24) / 24.0))[None, :, None, None] * np.ones((1, 1, 1, 2))
+    elev = np.array([[0.0, 1200.0]])
+    plain = ac.build(daily, dates, winters, elev=elev)
+    specs = {"p": (-2.0, (3, 30), (6, 30), 500.0, 3.3)}  # window moves -16 / +23 days at the two cells
+    shifted = ac.build(daily, dates, winters, frost_specs=specs, elev=elev)
+    for name in ("chill_portions", "chill_portions_p10", "chill_hours", "chill_hours_p10"):
+        for i in range(len(ac.LEVELS_M)):
+            np.testing.assert_allclose(shifted[f"{name}_l{i}"], plain[f"{name}_l{i}"], err_msg=f"{name}_l{i}")
