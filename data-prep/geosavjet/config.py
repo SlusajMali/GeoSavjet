@@ -16,8 +16,7 @@ in docs/research/2026-12-06-limits-{fruit,coast,vine}.md.
 Winter cold is one criterion per crop: "cold" (CHELSA bio6) or "abs_min" (mean yearly minimum), never both, since both
 enter the climate index and a cold site would be counted twice. "criteria.frost" needs the crop's "frost" block (it
 names the frost_<crop> band); a frost block without the criterion is allowed.
-Transition: a crop without "criteria" is still checked on the v1 shape below (ideal/ok ranges) until every crop
-group is converted; Task B7 makes "criteria" required and removes the v1 checks.
+Every crop must give "criteria" (Task B7 removed the v1 ideal/ok ranges and their checks).
 """
 import json
 import math
@@ -32,27 +31,17 @@ SOURCE_FAMILIES = {"FAO-Sys", "regional", "mixed"}
 MAX_SLOTS = 8  # terrain + soil criteria + one slot for the climate index (spec 6.1 rule 7)
 LIMIT_KEYS = set(CLASS_RANGES) | {"source", "mark", "above_m", "note"}
 ROCK_KEYS = {"classes", "source", "mark", "note"}
-# v1 (until B7)
-RANGE_KEYS = ("slope", "tmean_growing", "precip_annual")
-# optional per crop (2026-11-18): late frost (one of the windows in FROST_KEYS; 15 March added 2026-11-19 for kajsija), safe winter chill, warmth sum, soil pH;
-# elevation, humidity and cold became optional for the FAO ECOCROP crops, which give no source for them; cold is
-# either the coldest-month mean minimum (tmin_coldest) or the yearly absolute minimum against a sourced hardiness
-# (abs_min), never both
-OPTIONAL_RANGE_KEYS = ("elevation", "tmin_coldest", "abs_min", "rh_growing",
-                       "late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10", "ph_h2o")
-FROST_KEYS = ("late_frost_0315", "late_frost_0401", "late_frost_0415")
+# v1 range names (ideal/ok, removed in Task B7): a crop that still carries one is refused, so no stale range is
+# silently ignored
+_V1_LEFTOVERS = ("slope", "elevation", "tmean_growing", "precip_annual", "tmin_coldest", "abs_min", "rh_growing",
+                 "late_frost_0315", "late_frost_0401", "late_frost_0415", "chill_portions_p10", "gdd10", "ph_h2o",
+                 "late_frost_cap")
 REGIONS = {"north", "south", "all"}
 SUN = {"south", "neutral"}
 CELL_M2 = 20 * 20  # one 20 m x 20 m cell; a zone cannot be smaller than this
 MAX_RESERVOIR_BUFFER_M = 1000  # the window margin grows with the buffer; 1 km is the canyon radius used today
 RESERVOIR_KEYS = {"name", "seed_lon", "seed_lat", "buffer_m", "water_share"}
 PROVISIONAL = "privremene težine, čeka potvrdu agronoma"
-
-
-def _check_range(crop_id: str, name: str, spec: dict) -> None:
-    ideal, ok = spec["ideal"], spec["ok"]
-    if not (ok[0] <= ideal[0] <= ideal[1] <= ok[1]):
-        raise ValueError(f"{crop_id}.{name}: ideal {ideal} must lie inside ok {ok}")
 
 
 def _number(x) -> bool:
@@ -112,7 +101,7 @@ def _check_criteria(crop_id: str, crop: dict) -> None:
     slots = sum(g != "climate" for g in groups) + ("climate" in groups)
     if slots > MAX_SLOTS:
         raise ValueError(f"{crop_id}: {slots} rated slots (terrain + soil + 1 climate index), at most {MAX_SLOTS}")
-    stale = set(crop) & (set(RANGE_KEYS) | set(OPTIONAL_RANGE_KEYS))
+    stale = set(crop) & set(_V1_LEFTOVERS)
     if stale:
         raise ValueError(f"{crop_id}: v1 ranges {sorted(stale)} next to criteria; the v2 crop keeps only criteria")
     if crop.get("source_family") not in SOURCE_FAMILIES:
@@ -121,19 +110,6 @@ def _check_criteria(crop_id: str, crop: dict) -> None:
     text = crop.get("kako_znamo")
     if not isinstance(text, str) or not text.strip():
         raise ValueError(f"{crop_id}.kako_znamo must be a non-empty Bosnian text")
-
-
-def _check_v1(crop_id: str, crop: dict) -> None:
-    """v1 shape (ideal/ok ranges), kept for crops not yet converted; removed in Task B7."""
-    for key in RANGE_KEYS:
-        _check_range(crop_id, key, crop[key])
-    for key in OPTIONAL_RANGE_KEYS:
-        if key in crop:
-            _check_range(crop_id, key, crop[key])
-    if sum(k in crop for k in FROST_KEYS) > 1:
-        raise ValueError(f"{crop_id}: give one late-frost window, not both")
-    if "tmin_coldest" in crop and "abs_min" in crop:
-        raise ValueError(f"{crop_id}: give one cold range (tmin_coldest or abs_min), not both")
 
 
 def _check_canyon(canyon) -> None:
@@ -196,10 +172,9 @@ def load_config(path: Path | None = None) -> dict:
     for crop_id, crop in cfg["crops"].items():
         if crop["region"] not in REGIONS or crop["sun"] not in SUN:
             raise ValueError(f"{crop_id}: bad region or sun value")
-        if "criteria" in crop:
-            _check_criteria(crop_id, crop)
-        else:
-            _check_v1(crop_id, crop)
+        if "criteria" not in crop:
+            raise ValueError(f"{crop_id}: every crop needs 'criteria' (FAO class limits); the v1 ideal/ok ranges are gone")
+        _check_criteria(crop_id, crop)
         if crop.get("status", "aktivno") not in ("aktivno", "uskoro"):
             raise ValueError(f"{crop_id}: status must be 'aktivno' or 'uskoro'")
         forest = crop.get("forest_cap")
