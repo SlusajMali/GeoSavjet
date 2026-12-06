@@ -114,8 +114,7 @@ def write_index(out_dir: Path, config: dict) -> None:
     _dump(out_dir / "index.json", {
         "status": config["status"],
         # basis "ecocrop": global FAO ECOCROP ranges, not validated in Montenegro (the page says so)
-        "crops": [{"id": k, "label": v["label"], "region": v["region"], **({"basis": v["basis"]} if "basis" in v else {}),
-                   **({"late_frost_cap": v["late_frost_cap"]} if "late_frost_cap" in v else {})}
+        "crops": [{"id": k, "label": v["label"], "region": v["region"], **({"basis": v["basis"]} if "basis" in v else {})}
                   for k, v in config["crops"].items() if v.get("status") != "uskoro"],
         # shown in the crop grid as "uskoro"; no data is built for them (owner decision 2026-11-19)
         "coming_soon": [{"id": k, "label": v["label"], **({"basis": v["basis"]} if "basis" in v else {})}

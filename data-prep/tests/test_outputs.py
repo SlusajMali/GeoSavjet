@@ -155,13 +155,12 @@ def test_frost_cap_file_holds_the_share_only_where_the_cap_lowered_the_score(tmp
     assert back.tolist() == [[62, 0], [0, 0]]
 
 
-def test_index_lists_12_crops_kajsija_and_lijeska_coming_soon_25_municipalities(tmp_path):
+def test_index_lists_14_crops_none_coming_soon_25_municipalities(tmp_path):
     outputs.write_index(tmp_path, load_config())
     idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
-    assert len(idx["crops"]) == 12 and len(idx["municipalities"]) == 25
-    # kajsija and lijeska are hidden again (owner decision 2026-11-26); the other 5 FAO ECOCROP crops stay selectable
-    assert [c["id"] for c in idx["coming_soon"]] == ["kajsija", "lijeska"]
-    assert sum(c.get("basis") == "ecocrop" for c in idx["crops"]) == 5
+    assert len(idx["crops"]) == 14 and len(idx["municipalities"]) == 25
+    # kajsija and lijeska get v2 limits and are shown again (owner, spec 2026-12-06 section 10.2)
+    assert idx["coming_soon"] == []
     assert not any("late_frost_cap" in c for c in idx["crops"])  # dropped 2026-12-06, per-crop frost blocks instead
     assert {"slug": "zeta", "name": "Zeta"} in idx["municipalities"]
     assert idx["crops"][0].keys() >= {"id", "label", "region"}
