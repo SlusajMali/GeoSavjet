@@ -306,3 +306,128 @@ def test_label_order_is_fixed_first_match():
     assert mv.LABEL_ORDER == tuple(mv.LABELS)
     geoms = {c: series(cells(0, 0, 1, 1)) for c in (5, 3, 6)}
     assert mv.burn_codes(geoms, mv.LABEL_ORDER, (1, 1), T)[0, 0] == 3
+
+
+# ---- review fixes for scripts/35 ---------------------------------------------------------------------------------
+
+def _footprints(rows):
+    return gpd.GeoDataFrame({"sources": [[{"dataset": d} for d in ds] if ds else None for ds, _ in rows]},
+                            geometry=[g for _, g in rows], crs=32634)
+
+
+def test_overture_houses_leave_out_osm_and_odd_sizes():
+    house = box(0, 0, 10, 10)  # 100 m2
+    df = _footprints([(["OpenStreetMap"], house), (["Microsoft ML Buildings"], house),
+                      (["Microsoft ML Buildings", "OpenStreetMap"], house), (["Google Open Buildings"], house),
+                      (["Microsoft ML Buildings"], box(0, 0, 5, 5)), (["Microsoft ML Buildings"], box(0, 0, 30, 30)),
+                      (None, house)])
+    assert list(_script35().overture_houses(df).index) == [1, 3, 6]
+
+
+def test_read_overture_keeps_sources(tmp_path):
+    path = tmp_path / "b.parquet"
+    _footprints([(["OpenStreetMap"], cells(0, 0, 1, 1)), (["Microsoft ML Buildings"], cells(0, 1, 1, 2)),
+                 (["OpenStreetMap"], box(0, 0, 10, 10))]).to_crs(4326).to_parquet(path)
+    got = _script35().read_overture(path, (350000, 4699000, 351000, 4700000))
+    assert got.crs.to_epsg() == 32634 and [s[0]["dataset"] for s in got["sources"]] == [
+        "OpenStreetMap", "Microsoft ML Buildings"]
+
+
+def test_read_ppcg_reprojects(tmp_path):
+    gpd.GeoDataFrame({"klasa": [TOWN]}, geometry=[cells(0, 0, 2, 2)], crs=32634).to_crs(4326).to_file(
+        tmp_path / "ppcg_namjena.gpkg", layer="ppcg_namjena")
+    town, _ = _script35().read_ppcg(tmp_path)
+    assert town.crs.to_epsg() == 32634 and town.area.iloc[0] == pytest.approx(1600, rel=1e-3)
+
+
+def _world(tmp_path, monkeypatch, polys_n=1, lines_n=1, overture_n=1):
+    """scripts/35 with every input replaced by a 6 x 6 synthetic one"""
+    import rasterio
+
+    m = _script35()
+    grid, cover, pbf, parquet = (tmp_path / n for n in ("terrain.tif", "cover.tif", "x.pbf", "b.parquet"))
+    for path in (grid, cover):
+        with rasterio.open(path, "w", driver="GTiff", dtype="uint8", count=1, width=6, height=6, crs="EPSG:32634",
+                           transform=T) as dst:
+            dst.write(np.full((6, 6), 40, dtype="uint8"), 1)
+    pbf.touch(), parquet.touch()
+    src = tmp_path / "sources"
+    src.mkdir()
+    gpd.GeoDataFrame({"klasa": [TOWN]}, geometry=[cells(0, 0, 2, 2)], crs=32634).to_file(
+        src / "ppcg_namjena.gpkg", layer="ppcg_namjena")
+    gpd.GeoDataFrame({"vrsta_zp": ["Park prirode"], "nazivzpd": ["x"]}, geometry=[cells(5, 5, 6, 6)],
+                     crs=32634).to_file(src / "epa_protected.gpkg")
+    for name in ("wis_emerald", "wis_potential", "wis_water_protection"):
+        gpd.GeoDataFrame({"a": [1]}, geometry=[cells(4, 4, 5, 5)], crs=32634).to_file(src / f"{name}.gpkg")
+    gpd.GeoDataFrame({"a": [1]}, geometry=[cells(3, 3, 4, 4)], crs=32634).to_file(tmp_path / "plant.gpkg")
+    for name, value in (("PBF", pbf), ("OVERTURE", parquet), ("GRID", grid), ("LANDCOVER", cover)):
+        monkeypatch.setattr(m, name, value)
+    monkeypatch.setattr(m.layers, "PLANTATIONS", tmp_path / "plant.gpkg")
+    monkeypatch.setattr(m.layers, "municipality_geometries", lambda: {"a": cells(0, 0, 6, 6)})
+    full = ["leisure", "landuse", "building", "amenity", "tourism", "shop", "office", "aeroway", "military",
+            "man_made", "other_tags"]
+    p = gpd.GeoDataFrame([{**dict.fromkeys(full), "amenity": "school", "geometry": cells(2, 2, 3, 3)}],
+                         geometry="geometry", crs=32634)
+    li = lines([{"highway": "track", "geometry": LineString([(350000, 4699910), (350120, 4699910)])}])
+    ov = _footprints([(["Microsoft ML Buildings"], cells(1, 4, 2, 5))])
+    monkeypatch.setattr(m, "read_osm_polygons", lambda path: p.iloc[:polys_n])
+    monkeypatch.setattr(m, "read_osm_lines", lambda path: li.iloc[:lines_n])
+    monkeypatch.setattr(m, "read_overture", lambda path, bounds: ov.iloc[:overture_n])
+    return m, ["--sources", str(src), "--out", str(tmp_path / "out")]
+
+
+def test_build_writes_both_rasters(tmp_path, monkeypatch):
+    m, argv = _world(tmp_path, monkeypatch)
+    m.main(argv)
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["label_20m.tif", "reason_20m.tif", "report.json"]
+
+
+@pytest.mark.parametrize("empty", ["polys_n", "lines_n", "overture_n"])
+def test_empty_building_or_road_input_stops(tmp_path, monkeypatch, capsys, empty):
+    m, argv = _world(tmp_path, monkeypatch, **{empty: 0})
+    with pytest.raises(SystemExit) as e:
+        m.main(argv)
+    assert e.value.code == 2 and not (tmp_path / "out").exists()
+    assert "empty" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("locked", ["label", "reason"])
+def test_failed_replace_keeps_partials_and_never_updates_reason_alone(tmp_path, monkeypatch, capsys, locked):
+    m, argv = _world(tmp_path, monkeypatch)
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "reason_20m.tif").write_bytes(b"old reason")
+    (out / "label_20m.tif").write_bytes(b"old label")
+    real = Path.replace
+
+    def replace(self, target):
+        if Path(target).name == f"{locked}_20m.tif":
+            raise PermissionError("locked")
+        return real(self, target)
+
+    monkeypatch.setattr(Path, "replace", replace)
+    with pytest.raises(SystemExit) as e:
+        m.main(argv)
+    assert e.value.code != 0
+    assert (out / "reason_20m.tif").read_bytes() == b"old reason"
+    assert (out / "reason_20m.partial.tif").exists()
+    assert (out / "label_20m.partial.tif").exists() == (locked == "label")
+    assert not (out / "report.json").exists()
+    err = capsys.readouterr().err
+    assert f"{locked}_20m.tif" in err and "partial" in err
+
+
+def test_bands_do_not_change_the_result():
+    m = _script35()
+    house = box(350000 + 2.5 * 20 - 6, 4700000 - 1.5 * 20 - 6, 350000 + 2.5 * 20 + 6, 4700000 - 1.5 * 20 + 6)
+    cl = classes(soft=[cells(2, 1, 5, 5)], houses=[house])  # house in row 1, garden from row 2
+    sources = {2: series(house), 5: series(cells(5, 0, 6, 6))}
+    town, labels = series(cells(0, 0, 4, 6)), {1: series(cells(0, 3, 6, 6))}
+
+    def run(rows):
+        parts = [m.burn_band(r0, min(rows, 6 - r0), 6, T, cl, sources, town, labels) for r0 in range(0, 6, rows)]
+        return [np.vstack([p[i] for p in parts]) for i in (0, 1)]
+
+    whole, banded = run(6), run(1)
+    assert whole[0][2, 2] == 0 and whole[0][3, 2] == 7  # the yard next to the house stays, further garden does not
+    assert np.array_equal(whole[0], banded[0]) and np.array_equal(whole[1], banded[1])
