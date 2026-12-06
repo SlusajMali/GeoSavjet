@@ -1,17 +1,5 @@
 {
   "status": "privremene težine, čeka potvrdu agronoma",
-  "weights": {
-    "elevation": 0.21,
-    "slope": 0.21,
-    "aspect": 0.13,
-    "ndvi": 0.09,
-    "precip": 0.13,
-    "humidity": 0.08,
-    "frost": 0.07,
-    "chill": 0.03,
-    "gdd": 0.02,
-    "soil": 0.03
-  },
   "agroclimate_note": "2026-11-18, privremene težine, čeka potvrdu agronoma: frost, chill, gdd and soil are weighted factors only, never caps; the older six were scaled by 0.85 to make room (not tuned to the OSM plantations). Species values come from data-prep/config/varieties.json (sources and verbatim quotes there). frost = share of the years 1991-2020 with Tmin <= -2 C after 1 April (late_frost_0401, plum and peach bloom earlier) or 15 April (late_frost_0415); -2 C is about the 10 % bud kill at full bloom (WSU, varieties.json: apple -2.2 C); the probability ranges (ideal at most 1 year in 10, zero at 5 in 10) are ours. chill = Chill Portions (Dynamic Model) reached in 9 of 10 winters (10th percentile); ideal lower bounds from varieties.json: apple 50 (Golden Delicious, Gala), pear 44 (43.9-49.2, Spanish cultivars), plum 55 (one prune cultivar, procjena), peach 40 (our choice inside the cited 8-75 cultivar range, ok from 8); ok bounds 30 are ours; quince (hours only), vine and olive have no CP value, so no chill range. gdd = growing degree days base 10 C, April-October (Winkler index), vine only, regions Ia to V of Jones et al. 2010 (Am. J. Enol. Vitic. 61: 313-326): ideal 1111-2222, ok 850-2700. soil = SoilGrids pH (modelled, niska pouzdanost): ideal peach 6.0-7.5 (UF/IFAS, izvor), apple, pear, plum and vine 5.5-7.0 (UF/IFAS generic fruit crops, procjena); ok one pH unit wider (ours); quince and olive have no sourced pH, so no soil range.",
   "min_zone_m2": 2000,
   "headline_min_zone_m2": 10000,
@@ -140,7 +128,7 @@
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "kajsija": {
-      "status": "uskoro", "label": "Kajsija", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "label": "Kajsija", "region": "all", "sun": "neutral", "basis": "ecocrop",
       "elevation": {"ideal": [100, 700], "ok": [-10, 900]},
       "slope": {"ideal": [0, 15], "ok": [0, 25]},
       "tmean_growing": {"ideal": [16, 22], "ok": [13, 25]},
@@ -165,7 +153,7 @@
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "lijeska": {
-      "status": "uskoro", "label": "Lijeska", "region": "all", "sun": "neutral", "basis": "ecocrop",
+      "label": "Lijeska", "region": "all", "sun": "neutral", "basis": "ecocrop",
       "elevation": {"ideal": [200, 800], "ok": [-10, 1000]},
       "slope": {"ideal": [0, 15], "ok": [0, 25]},
       "tmean_growing": {"ideal": [10, 24], "ok": [5, 35]},

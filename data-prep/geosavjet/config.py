@@ -1,11 +1,27 @@
-"""Load and validate the crop configuration (weights and ranges)."""
+"""Load and validate the crop configuration.
+
+Config v2 (plan 2026-12-06 Task B5): each crop gives "criteria", {criterion id: FAO class limits}, read by
+scoring.rate: nested ranges ideal in s1 in s2 in s3 in n (each [lo, hi]), or "classes" for rock, plus a "source"
+(author year, table/page) and a "mark" (O read in the original, S seen in a summary, procjena our estimate); optional
+"above_m" (the criterion applies only above that elevation). The crop also names its "source_family" and carries a
+"kako_znamo" text. The global weights are gone (no weighted mean in v2).
+Transition: a crop without "criteria" is still checked on the v1 shape below (ideal/ok ranges) until every crop
+group is converted; Task B7 makes "criteria" required and removes the v1 checks.
+"""
 import json
 import math
 from pathlib import Path
 
+from geosavjet import scoring
+
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "crops.json"
-# land cover, elevation, slope, cold and warmth also cap the score (see scoring.py)
-WEIGHT_KEYS = {"elevation", "slope", "aspect", "ndvi", "precip", "humidity", "frost", "chill", "gdd", "soil"}
+CLASS_RANGES = ("ideal", "s1", "s2", "s3", "n")  # inside out, each range inside the next
+MARKS = {"O", "S", "procjena"}
+SOURCE_FAMILIES = {"FAO-Sys", "regional", "mixed"}
+MAX_SLOTS = 8  # terrain + soil criteria + one slot for the climate index (spec 6.1 rule 7)
+LIMIT_KEYS = set(CLASS_RANGES) | {"source", "mark", "above_m", "note"}
+ROCK_KEYS = {"classes", "source", "mark", "note"}
+# v1 (until B7)
 RANGE_KEYS = ("slope", "tmean_growing", "precip_annual")
 # optional per crop (2026-11-18): late frost (one of the windows in FROST_KEYS; 15 March added 2026-11-19 for kajsija), safe winter chill, warmth sum, soil pH;
 # elevation, humidity and cold became optional for the FAO ECOCROP crops, which give no source for them; cold is
@@ -30,6 +46,79 @@ def _check_range(crop_id: str, name: str, spec: dict) -> None:
 
 def _number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _check_limit(where: str, cid: str, lim) -> None:
+    """One criterion's class limits (see the module text)."""
+    if not isinstance(lim, dict):
+        raise ValueError(f"{where} must be an object, got {lim!r}")
+    allowed = ROCK_KEYS if cid == "rock" else LIMIT_KEYS
+    if set(lim) - allowed:
+        raise ValueError(f"{where} has unknown keys {sorted(set(lim) - allowed)}, allowed: {sorted(allowed)}")
+    for key in ("source", "mark"):
+        if key not in lim:
+            raise ValueError(f"{where} needs a {key}")
+    if not isinstance(lim["source"], str) or not lim["source"].strip():
+        raise ValueError(f"{where}.source must be a non-empty text (author year, table/page), got {lim['source']!r}")
+    if lim["mark"] not in MARKS:
+        raise ValueError(f"{where}.mark must be one of {sorted(MARKS)}, got {lim['mark']!r}")
+    if cid == "rock":
+        classes = lim.get("classes")
+        if not isinstance(classes, dict) or not classes:
+            raise ValueError(f"{where}.classes must be a non-empty map of CORINE class -> rating, got {classes!r}")
+        for code, value in classes.items():
+            if not _number(value) or not 0 <= value <= 100:
+                raise ValueError(f"{where}.classes[{code!r}] must be a rating 0..100, got {value!r}")
+        return
+    prev = None
+    for name in CLASS_RANGES:
+        if name not in lim:
+            raise ValueError(f"{where} needs the range {name}")
+        r = lim[name]
+        if not (isinstance(r, list) and len(r) == 2 and all(_number(v) for v in r) and r[0] <= r[1]):
+            raise ValueError(f"{where}.{name} must be [lo, hi] with finite numbers and lo <= hi, got {r!r}")
+        if prev is not None and not (r[0] <= prev[1][0] and prev[1][1] <= r[1]):
+            raise ValueError(f"{where}: {prev[0]} {prev[1]} must lie inside {name} {r}")
+        prev = (name, r)
+    if "above_m" in lim and not _number(lim["above_m"]):
+        raise ValueError(f"{where}.above_m must be a number of metres, got {lim['above_m']!r}")
+
+
+def _check_criteria(crop_id: str, crop: dict) -> None:
+    crit = crop["criteria"]
+    if not isinstance(crit, dict) or not crit:
+        raise ValueError(f"{crop_id}.criteria must be a non-empty object")
+    unknown = set(crit) - set(scoring.CRITERIA)
+    if unknown:
+        raise ValueError(f"{crop_id}: unknown criterion ids {sorted(unknown)}, known: {list(scoring.CRITERIA)}")
+    for cid, lim in crit.items():
+        _check_limit(f"{crop_id}.criteria.{cid}", cid, lim)
+    groups = [scoring.CRITERIA[cid][1] for cid in crit]
+    slots = sum(g != "climate" for g in groups) + ("climate" in groups)
+    if slots > MAX_SLOTS:
+        raise ValueError(f"{crop_id}: {slots} rated slots (terrain + soil + 1 climate index), at most {MAX_SLOTS}")
+    stale = set(crop) & (set(RANGE_KEYS) | set(OPTIONAL_RANGE_KEYS))
+    if stale:
+        raise ValueError(f"{crop_id}: v1 ranges {sorted(stale)} next to criteria; the v2 crop keeps only criteria")
+    if crop.get("source_family") not in SOURCE_FAMILIES:
+        raise ValueError(f"{crop_id}.source_family must be one of {sorted(SOURCE_FAMILIES)}, "
+                         f"got {crop.get('source_family')!r}")
+    text = crop.get("kako_znamo")
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError(f"{crop_id}.kako_znamo must be a non-empty Bosnian text")
+
+
+def _check_v1(crop_id: str, crop: dict) -> None:
+    """v1 shape (ideal/ok ranges), kept for crops not yet converted; removed in Task B7."""
+    for key in RANGE_KEYS:
+        _check_range(crop_id, key, crop[key])
+    for key in OPTIONAL_RANGE_KEYS:
+        if key in crop:
+            _check_range(crop_id, key, crop[key])
+    if sum(k in crop for k in FROST_KEYS) > 1:
+        raise ValueError(f"{crop_id}: give one late-frost window, not both")
+    if "tmin_coldest" in crop and "abs_min" in crop:
+        raise ValueError(f"{crop_id}: give one cold range (tmin_coldest or abs_min), not both")
 
 
 def _check_canyon(canyon) -> None:
@@ -83,11 +172,8 @@ def _check_reservoirs(reservoirs) -> None:
 
 def load_config(path: Path | None = None) -> dict:
     cfg = json.loads((path or CONFIG_PATH).read_text(encoding="utf-8"))
-    weights = cfg["weights"]
-    if set(weights) != WEIGHT_KEYS:
-        raise ValueError(f"weights must be exactly {sorted(WEIGHT_KEYS)}, got {sorted(weights)}")
-    if abs(sum(weights.values()) - 1.0) > 1e-9:
-        raise ValueError(f"weights must sum to 1, got {sum(weights.values())}")
+    if "weights" in cfg:
+        raise ValueError("top-level 'weights' are gone in config v2 (no weighted mean); give per-crop criteria")
     min_zone = cfg.get("min_zone_m2")
     if not isinstance(min_zone, int) or isinstance(min_zone, bool) or min_zone < CELL_M2:
         raise ValueError(f"min_zone_m2 must be a whole number of at least {CELL_M2} (one cell), got {min_zone!r}")
@@ -95,24 +181,12 @@ def load_config(path: Path | None = None) -> dict:
     for crop_id, crop in cfg["crops"].items():
         if crop["region"] not in REGIONS or crop["sun"] not in SUN:
             raise ValueError(f"{crop_id}: bad region or sun value")
-        for key in RANGE_KEYS:
-            _check_range(crop_id, key, crop[key])
-        for key in OPTIONAL_RANGE_KEYS:
-            if key in crop:
-                _check_range(crop_id, key, crop[key])
-        if sum(k in crop for k in FROST_KEYS) > 1:
-            raise ValueError(f"{crop_id}: give one late-frost window, not both")
-        if "tmin_coldest" in crop and "abs_min" in crop:
-            raise ValueError(f"{crop_id}: give one cold range (tmin_coldest or abs_min), not both")
+        if "criteria" in crop:
+            _check_criteria(crop_id, crop)
+        else:
+            _check_v1(crop_id, crop)
         if crop.get("status", "aktivno") not in ("aktivno", "uskoro"):
             raise ValueError(f"{crop_id}: status must be 'aktivno' or 'uskoro'")
-        cap = crop.get("late_frost_cap")
-        if cap is not None and (cap.get("key") not in FROST_KEYS
-                                or not 0 < cap.get("min_share", -1) <= 1 or not 0 <= cap.get("max_score", -1) < 100):
-            raise ValueError(f"{crop_id}: late_frost_cap needs key late_frost_0315/0401/0415, 0 < min_share <= 1, "
-                             "0 <= max_score < 100")
-        if cap is not None and cap["key"] not in crop:
-            raise ValueError(f"{crop_id}: late_frost_cap key {cap['key']} must be the crop's own late-frost window")
         forest = crop.get("forest_cap")
         if forest is not None and not 0 <= forest.get("max_score", -1) < 100:
             raise ValueError(f"{crop_id}: forest_cap needs 0 <= max_score < 100")
