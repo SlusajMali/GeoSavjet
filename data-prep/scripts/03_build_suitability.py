@@ -57,24 +57,34 @@ def needed_layers(crop_id: str, crop: dict) -> set[str]:
     return keys
 
 
-def check_layers(stack: dict, cfg: dict, crops: list[str], where: str) -> None:
-    """Stop the build (exit code 1) when a crop needs a layer the stack does not have. score_cells_v2 would treat it
-    as missing data and score without it, which must never happen silently for a whole layer."""
+def check_layers(stack: dict, cfg: dict, crops: list[str], where: str, inside: np.ndarray | None = None) -> None:
+    """Stop the build (exit code 1) when a crop needs a layer the stack does not have, or has only as NaN everywhere
+    inside `inside` (the municipality mask; a band a failed export left empty). score_cells_v2 would treat it as
+    missing data and score without it, which must never happen silently for a whole layer."""
     for crop_id in crops:
-        absent = sorted(needed_layers(crop_id, cfg["crops"][crop_id]) - set(stack))
+        needed = needed_layers(crop_id, cfg["crops"][crop_id])
+        absent = sorted(needed - set(stack))
         if absent:
             sys.exit(f"error: {where}: crop {crop_id} needs layer(s) {absent} that the stack does not have; nothing "
                      "more was written. A frost_<crop> band comes from data-prep/scripts/23_export_era5_land.py: "
                      "re-run it after a crop's frost block changes.")
+        if inside is not None and inside.any():
+            empty = sorted(k for k in needed
+                           if np.issubdtype(np.asarray(stack[k]).dtype, np.floating)
+                           and np.isnan(np.asarray(stack[k])[inside]).all())
+            if empty:
+                sys.exit(f"error: {where}: crop {crop_id}: layer(s) {empty} have no data (all NaN) inside the "
+                         "municipality; nothing more was written. Re-run the export that makes them "
+                         "(e.g. data-prep/scripts/23_export_era5_land.py).")
 
 
 def build_overview(cfg: dict, crops: list[str], out: Path) -> None:
     """100 m score per crop; cells outside every municipality, canyon cells and mask v2 cells (13 of 25 cells of
     20 m each) are 'no data'."""
     stack, transform = layers.load_stack(100, with_ndvi=False, with_climate=True, era5=True)
-    check_layers(stack, cfg, crops, "overview")
     masks = layers.municipality_masks(stack["elevation"].shape, transform)
     inside = np.any(list(masks.values()), axis=0)
+    check_layers(stack, cfg, crops, "overview", inside)
     canyon = layers.overview_canyon(cfg["canyon"])
     masked = layers.overview_mask()
     print(f"overview canyon cells: {int(canyon.sum())}, mask v2 cells: {int(masked.sum())}")
@@ -109,7 +119,9 @@ def score_crop(stack: dict, cfg: dict, crop_id: str, slug: str, mask: np.ndarray
     score, ratings, limiting = scoring.score_cells_v2(stack, crop, crop_id=crop_id)
     score[~mask] = np.nan
     if slug in crop.get("exclude_municipalities", []):
-        score[mask & ~np.isnan(score)] = 0.0  # research 2026-11-19: not growable here (class N, no zones)
+        excluded = mask & ~np.isnan(score)
+        score[excluded] = 0.0  # research 2026-11-19: not growable here (class N, no zones)
+        limiting[excluded] = 0  # the exclusion is the reason, not a soil or terrain factor ("isključeno za ovu kulturu")
     classes = scoring.fao_class(score, ratings)  # once: the zones and the class file use the same grid
     values = {"chill_cp_p10": stack["chill_portions_p10"]}  # variety check in the popup
     if crop.get("frost"):
@@ -128,7 +140,7 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
     for slug in slugs:
         window, transform, mask = layers.municipality_window(slug, 20)
         stack, _ = layers.load_stack(20, window=window, with_ndvi=False, with_climate=True, era5=True)
-        check_layers(stack, cfg, crops, slug)
+        check_layers(stack, cfg, crops, slug, mask)
         canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
         canyon_ha = outputs.write_canyon(slug, canyon, mask, out)
         stack["canyon"] = canyon.astype("float16").astype("float32")
@@ -154,9 +166,10 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
 
 
 def write_nearest(cfg: dict, crops: list[str], out: Path) -> None:
-    """For each municipality without headline zones of a crop: the closest zone of at least headline_min_zone_m2 (the
-    1 ha rule of the browser) in any other municipality, measured from this municipality's border to the zone centre.
-    S1 zones count first; S2 zones only when no municipality has an S1 zone (zones.headline_points, spec 10.3).
+    """For each municipality without any S1 or S2 headline zone of a crop (zone of at least headline_min_zone_m2, the
+    1 ha rule of the browser): the closest target zone in any other municipality, measured from this municipality's
+    border to the zone centre. Targets are S1 zones; S2 zones only when no municipality has an S1 zone
+    (zones.headline_points, spec 10.3). A municipality with only S2 zones lists them and gets no nearest.
     Reads the written <crop>/<slug>.json files, so it also runs alone (--nearest-only) after a build."""
     borders = layers.municipality_geometries()
     for crop_id in crops:
@@ -165,8 +178,8 @@ def write_nearest(cfg: dict, crops: list[str], out: Path) -> None:
             path = out / crop_id / f"{slug}.json"
             if path.exists():
                 zones_by_slug[slug] = json.loads(path.read_text(encoding="utf-8"))["zones"]
-        points = headline_points(zones_by_slug, cfg["headline_min_zone_m2"])
-        outputs.update_nearest(out, crop_id, nearest_zone_from_border(points, borders))
+        has_zones, targets = headline_points(zones_by_slug, cfg["headline_min_zone_m2"])
+        outputs.update_nearest(out, crop_id, nearest_zone_from_border(targets, borders, has_zones))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -185,7 +198,8 @@ def main(argv: list[str] | None = None) -> None:
                          "deleted; files of municipalities or crops no longer built stay as they are)")
     args = ap.parse_args(argv)
 
-    if args.out.resolve() == SHIPPED.resolve():
+    out = args.out.resolve()
+    if out == SHIPPED.resolve() or out.is_relative_to(SHIPPED.resolve()):
         sys.exit(f"error: {args.out} holds the shipped grids; the v2 build writes into a new folder such as "
                  f"{DEFAULT_OUT} (the orchestrator swaps the folders after the owner's preview)")
 
@@ -201,10 +215,10 @@ def main(argv: list[str] | None = None) -> None:
         write_nearest(cfg, crops, args.out)
         return
     slugs = [args.municipality] if args.municipality else sorted(layers.municipality_slugs())
-    outputs.write_index(args.out, cfg)
     if not args.no_overview and not args.municipality:
         build_overview(cfg, crops, args.out)
     build_municipalities(cfg, crops, slugs, args.out)
+    outputs.write_index(args.out, cfg)  # last: a run that stops on a missing layer leaves no index.json behind
 
 
 if __name__ == "__main__":

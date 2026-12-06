@@ -184,14 +184,28 @@ def zone(cls, area_m2, lonlat=(19.0, 42.5)):
 
 def test_headline_points_s1_first_then_s2_only_when_no_s1_anywhere():
     by_slug = {"a": [zone("S2", 20_000)], "b": [zone("S1", 20_000), zone("S1", 5_000)], "c": []}
-    pts = headline_points(by_slug, 10_000)
-    # "a" has only an S2 zone while "b" has an S1 zone of at least 1 ha: "a" counts as without zones
+    has, pts = headline_points(by_slug, 10_000)
+    # "a" has only an S2 zone: it has zones, but "nearest" targets S1 land only while any municipality has S1
+    assert has == {"a", "b"}
     assert {k: len(v) for k, v in pts.items()} == {"a": 0, "b": 1, "c": 0}
     no_s1 = {"a": [zone("S2", 20_000)], "b": [zone("S1", 5_000), zone("S2", 5_000)]}
-    pts = headline_points(no_s1, 10_000)
+    has, pts = headline_points(no_s1, 10_000)
+    assert has == {"a"}
     assert {k: len(v) for k, v in pts.items()} == {"a": 1, "b": 0}  # no S1 of 1 ha anywhere: S2 of 1 ha count
     x, y = pts["a"][0]
     assert 300_000 < x < 800_000 and 4_600_000 < y < 4_800_000  # EPSG:32634 metres
+
+
+def test_nearest_s2_only_municipality_gets_none_zero_zone_municipality_points_at_s1():
+    borders = {"s2only": box(0, 0, 10_000, 10_000), "s1": box(10_000, 0, 20_000, 10_000),
+               "none": box(-10_000, 0, 0, 10_000)}
+    by_slug = {"s2only": [zone("S2", 20_000, (19.0, 42.5))], "s1": [zone("S1", 20_000, (19.1, 42.5))], "none": []}
+    has, _ = headline_points(by_slug, 10_000)
+    targets = {"s2only": [], "s1": [(15_000, 5_000)], "none": []}
+    res = nearest_zone_from_border(targets, borders, has)
+    assert res["s2only"] == (None, None)  # has its own S2 zones: no nearest
+    assert res["s1"] == (None, None)
+    assert res["none"][0] == "s1" and res["none"][1] == 15.0
 
 
 def test_block_cells_split_one_large_area():
