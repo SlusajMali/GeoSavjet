@@ -94,7 +94,7 @@ def grid():
 
 def listed(q):
     full = np.ones(q.shape)
-    return find_zones(pg.as_scores(q), {"slope": full * 0.7}, full * 9, full * 20000, q != 255, T,
+    return find_zones(pg.as_scores(q), {"slope": full * 90.0}, np.full(q.shape, 11, "uint8"), q != 255, T,
                       min_area_m2=2000, block_cells=20)
 
 
@@ -109,8 +109,8 @@ def test_recut_splits_a_zone_and_keeps_the_rest():
     whole = next(z for z in zones if z["cells"] == 16)
     assert {**whole, "id": 0} == {**next(z for z in before if z["cells"] == 16), "id": 0}
     piece = next(z for z in zones if z["cells"] == 15)
-    assert piece["factor_means"] == {"slope": 0.7} and piece["mean_score"] == 80.0 and piece["confidence"] == "srednja"
-    assert piece["newest_image_day"] == 20000 and piece["mean_n_clear"] == 9.0
+    assert piece["rating_means"] == {"slope": 90.0} and piece["mean_score"] == 80.0 and piece["confidence"] == "srednja"
+    assert piece["limiting"] == "slope" and piece["class"] == "S1"
 
 
 def test_recut_without_a_cut_changes_nothing():

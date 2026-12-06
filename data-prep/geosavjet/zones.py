@@ -1,27 +1,40 @@
-"""Group good cells into zones, rank them and say how sure we are."""
+"""Group S1 and S2 cells into zones, give each a class and its limiting factor, rank them and say how sure we are
+(model v2, plan 2026-12-06 Task B6)."""
 import math
+from collections import Counter
 
 import numpy as np
 from affine import Affine
 from pyproj import Transformer
 from scipy import ndimage
 
+from geosavjet.scoring import CRITERION_CODES, FOREST_CODE, fao_class
+
 LEVELS = ["visoka", "srednja", "niska"]
-GOOD_THRESHOLD = 60.0  # a cell with at least this score is "good"
-WEAK_THRESHOLD = 40.0  # 40 to 59.9: "manje pogodno" (second tier, drawn paler, never listed as a zone)
+# FAO classes on the final index (Sys 1991 via Azadi & Baghernejad 2018): S1 > 75, S2 50-75, S3 25-50, N < 25.
+# Zones are cells of class S1 or S2 (scoring.fao_class: the worst factor counts too), so they start at 50.
+S1_THRESHOLD = 75.0
+S2_THRESHOLD = 50.0
+S3_THRESHOLD = 25.0
+LEPTOSOL_CAP = 0.8  # a zone whose HWSD unit is at least this share Leptosol is at most "srednja" (spec 10.6)
+CODE_NAMES = {**{code: cid for cid, code in CRITERION_CODES.items()}, FOREST_CODE: "forest"}
 _TO_LONLAT = Transformer.from_crs("EPSG:32634", "EPSG:4326", always_xy=True)
 TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32634", always_xy=True)
 
 
-def _confidence(cells: int, mean_n_clear: float) -> str:
-    step = 0
-    if cells < 25:
-        step += 1
-    if cells < 5:
-        step += 1
-    if mean_n_clear < 5:
-        step += 1
-    return LEVELS[min(step, 2)]
+def _confidence(cells: int, missing_mean: float, leptosol_share: float) -> str:
+    """The lowest of three (spec 10.6): zone size (under 25 cells srednja, under 5 niska), criteria dropped for
+    missing data (zone mean rounded: 0 visoka, 1 srednja, 2 or more niska), and a mostly-Leptosol HWSD unit (at
+    most srednja). n_clear no longer counts: it belongs to NDVI, which left the score."""
+    size = (cells < 25) + (cells < 5)
+    missing = min(math.floor(float(missing_mean or 0.0) + 0.5), 2)
+    lept = 1 if (leptosol_share is not None and not math.isnan(leptosol_share) and leptosol_share >= LEPTOSOL_CAP) else 0
+    return LEVELS[min(max(size, missing, lept), 2)]
+
+
+def zone_order(z: dict) -> tuple:
+    """Sort key: S1 zones before S2, then mean index x area, largest first."""
+    return (0 if z.get("class") == "S1" else 1, -z["mean_score"] * z["area_m2"])
 
 
 def label_blocks(good: np.ndarray, block_cells: int = 0) -> tuple[np.ndarray, int]:
@@ -43,20 +56,26 @@ def label_blocks(good: np.ndarray, block_cells: int = 0) -> tuple[np.ndarray, in
     return lab[keep_r][:, keep_c], n
 
 
-def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
-               threshold: float = GOOD_THRESHOLD, cell_m: int = 20, min_area_m2: int = 0,
-               flags: dict[str, np.ndarray] | None = None, block_cells: int = 0,
-               values: dict[str, np.ndarray] | None = None) -> list[dict]:
-    """Connected cells (4-neighbour) inside `mask` with score >= threshold, best first.
+def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2: int = 0, block_cells: int = 0,
+               flags: dict[str, np.ndarray] | None = None, values: dict[str, np.ndarray] | None = None,
+               missing: np.ndarray | None = None, leptosol: np.ndarray | None = None,
+               cell_m: int = 20) -> list[dict]:
+    """Connected cells (4-neighbour) inside `mask` of FAO class S1 or S2, S1 zones first.
 
-    A cell is good when its score ROUNDED to a whole number (as written to the .bin file) reaches the threshold, so
-    the browser finds exactly the same zones from the file. block_cells > 0 splits zones at block edges (label_blocks).
-    Zones smaller than `min_area_m2` are left out (ids and ranks count only the zones that stay).
+    A cell belongs to a zone when scoring.fao_class(score, ratings) is 1 or 2: its index ROUNDED to a whole number (as
+    written to the .bin file) is at least 50 and none of its ratings is below 60. Each zone gets `class` "S1" when
+    its mean index is above 75 and at least half its cells are S1, else "S2"; `limiting`, the criterion id of the
+    most frequent limiting code in the zone (None when that is 0, nothing below S1; "forest" for the forest cap);
+    `confidence` (_confidence) from its size, `missing` (per-cell count of criteria dropped for missing data) and
+    `leptosol` (HWSD unit Leptosol share, zone mean). `rating_means` holds the zone mean of each rating (0..100).
+    block_cells > 0 splits zones at block edges (label_blocks). Zones smaller than `min_area_m2` are left out (ids
+    and ranks count only the zones that stay).
     `flags` (name -> boolean grid) adds, per zone, the share 0..1 of its cells where the flag is set, under that
     name (e.g. tree_share: WorldCover tree cover; osm_plantation_share: inside an OSM orchard or vineyard).
     `values` (name -> raw layer) adds the zone mean of each layer under "values", NaN cells left out (e.g. chill_cp_p10
     for the variety check in the popup, web/src/explain/varieties.ts)."""
-    good = mask & ~np.isnan(score) & (np.rint(np.nan_to_num(score, nan=-1.0)) >= threshold)
+    classes = fao_class(score, ratings)
+    good = mask & ((classes == 1) | (classes == 2))
     labels, n = label_blocks(good, block_cells)
     if n == 0:
         return []
@@ -65,8 +84,7 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
     cells = ndimage.sum(ones, labels, idx)
     mean_score = ndimage.mean(np.nan_to_num(score), labels, idx)
     max_score = ndimage.maximum(np.nan_to_num(score), labels, idx)
-    mean_clear = ndimage.mean(np.nan_to_num(n_clear), labels, idx)
-    newest = ndimage.maximum(np.nan_to_num(last_day), labels, idx)
+    s1_share = ndimage.sum((classes == 1).astype(float), labels, idx) / cells
     rc = np.array(ndimage.center_of_mass(ones, labels, idx))
     xs = transform.c + (rc[:, 1] + 0.5) * transform.a
     ys = transform.f + (rc[:, 0] + 0.5) * transform.e
@@ -76,6 +94,7 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
     def means(grids: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
         out = {}
         for name, f in grids.items():
+            f = np.asarray(f, dtype="float64")
             valid = (~np.isnan(f)).astype(float)
             total = ndimage.sum(np.nan_to_num(f), labels, idx)
             count = ndimage.sum(valid, labels, idx)
@@ -83,8 +102,9 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
                 out[name] = np.where(count > 0, total / count, np.nan)
         return out
 
-    fmeans = means(factors)
+    rmeans = means(ratings)
     vmeans = means(values or {})
+    extra = means({k: v for k, v in (("missing", missing), ("leptosol", leptosol)) if v is not None})
     fshares = {name: ndimage.sum(np.asarray(f, dtype=float), labels, idx) / cells for name, f in (flags or {}).items()}
 
     zones = []
@@ -96,25 +116,45 @@ def find_zones(score, factors, n_clear, last_day, mask, transform: Affine,
         y_north, y_south = transform.f + r.start * transform.e, transform.f + r.stop * transform.e
         west, south = _TO_LONLAT.transform(x_west, y_south)
         east, north = _TO_LONLAT.transform(x_east, y_north)
+        code = None
+        if limiting is not None:
+            inside = labels[r, c] == i + 1
+            counts = Counter(np.asarray(limiting)[r, c][inside].tolist())
+            code = max(sorted(counts), key=lambda k: counts[k])  # most frequent; a tie goes to the lower code
+        miss = float(extra["missing"][i]) if "missing" in extra else 0.0
+        lept = float(extra["leptosol"][i]) if "leptosol" in extra else math.nan
         zones.append({
             "cells": int(cells[i]),
             "area_m2": int(cells[i]) * cell_m * cell_m,
             "mean_score": round(float(mean_score[i]), 1),
             "max_score": round(float(max_score[i]), 1),
+            "class": "S1" if mean_score[i] > S1_THRESHOLD and s1_share[i] >= 0.5 else "S2",
+            "limiting": CODE_NAMES.get(code) if code else None,
             "centroid_lonlat": [round(float(lon[i]), 5), round(float(lat[i]), 5)],
             "bbox_lonlat": [round(west, 5), round(south, 5), round(east, 5), round(north, 5)],
-            "confidence": _confidence(int(cells[i]), float(mean_clear[i])),
-            "newest_image_day": float(newest[i]) if newest[i] > 0 else None,
-            "mean_n_clear": round(float(mean_clear[i]), 1),
-            "factor_means": {k: (None if math.isnan(v[i]) else round(float(v[i]), 3)) for k, v in fmeans.items()},
+            "confidence": _confidence(int(cells[i]), 0.0 if math.isnan(miss) else miss, lept),
+            "rating_means": {k: (None if math.isnan(v[i]) else round(float(v[i]), 1)) for k, v in rmeans.items()},
             **{k: round(float(v[i]), 2) for k, v in fshares.items()},
             **({"values": {k: (None if math.isnan(v[i]) else round(float(v[i]), 1)) for k, v in vmeans.items()}}
                if values else {}),
         })
-    zones.sort(key=lambda z: z["mean_score"] * z["area_m2"], reverse=True)
+    zones.sort(key=zone_order)
     for rank, z in enumerate(zones, 1):
         z["id"] = rank
     return zones
+
+
+def headline_points(zones_by_slug: dict[str, list[dict]], min_area_m2: float) -> dict[str, list[tuple[float, float]]]:
+    """Zone centres (EPSG:32634 metres) per municipality for nearest_zone_from_border (spec 10.3): S1 zones of at
+    least min_area_m2 (headline_min_zone_m2, the 1 ha rule). Only when no municipality has one, S2 zones of that size
+    count instead, so "nearest" points to S1 land whenever the crop has any."""
+    def pick(cls: str) -> dict[str, list[tuple[float, float]]]:
+        return {slug: [TO_UTM.transform(*z["centroid_lonlat"]) for z in zones
+                       if z.get("class") == cls and z["area_m2"] >= min_area_m2]
+                for slug, zones in zones_by_slug.items()}
+
+    s1 = pick("S1")
+    return s1 if any(s1.values()) else pick("S2")
 
 
 def nearest_zone_from_border(zone_points: dict[str, list[tuple[float, float]]],

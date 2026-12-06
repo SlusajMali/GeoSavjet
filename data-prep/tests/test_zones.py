@@ -2,7 +2,9 @@ import numpy as np
 from shapely.geometry import box
 from rasterio.transform import from_origin
 
-from geosavjet.zones import find_zones, nearest_zone_from_border
+from geosavjet.scoring import CRITERION_CODES
+from geosavjet.zones import (S1_THRESHOLD, S2_THRESHOLD, S3_THRESHOLD, _confidence, find_zones, headline_points,
+                             nearest_zone_from_border)
 
 T = from_origin(365000.0, 4750000.0, 20, 20)
 
@@ -14,16 +16,72 @@ def grid(blobs, shape=(20, 20), value=80.0):
     return s
 
 
-def run(score, mask=None, n_clear=10.0, factors=None, **kwargs):
+def run(score, mask=None, ratings=None, limiting=None, **kwargs):
     mask = np.ones(score.shape, bool) if mask is None else mask
-    f = factors or {"elevation": np.ones(score.shape), "slope": np.ones(score.shape)}
-    return find_zones(score, f, np.full(score.shape, n_clear), np.full(score.shape, 20690.0), mask, T, **kwargs)
+    r = {"elevation": np.full(score.shape, 90.0), "slope": np.full(score.shape, 95.0)} if ratings is None else ratings
+    lim = np.zeros(score.shape, "uint8") if limiting is None else limiting
+    return find_zones(score, r, lim, mask, T, **kwargs)
+
+
+def test_thresholds():
+    assert (S1_THRESHOLD, S2_THRESHOLD, S3_THRESHOLD) == (75.0, 50.0, 25.0)
 
 
 def test_two_blobs_two_zones():
     zones = run(grid([(1, 6, 1, 6), (10, 13, 10, 13)]))
     assert [z["cells"] for z in zones] == [25, 9]  # ranked by score x area
     assert zones[0]["area_m2"] == 25 * 400 and zones[0]["mean_score"] == 80.0
+    assert [z["class"] for z in zones] == ["S1", "S1"]
+
+
+def test_s2_zone_listed_when_no_s1():
+    zones = run(grid([(1, 6, 1, 6)], value=60.0))
+    assert len(zones) == 1 and zones[0]["class"] == "S2"
+
+
+def test_s1_ranks_first():
+    score = grid([(10, 20, 0, 20)], value=60.0)  # 200 cells of S2
+    score[1:3, 1:3] = 90.0  # 4 cells of S1
+    zones = run(score)
+    assert [(z["id"], z["class"], z["cells"]) for z in zones] == [(1, "S1", 4), (2, "S2", 200)]
+
+
+def test_no_zone_below_50():
+    assert run(grid([(1, 6, 1, 6)], value=49.0)) == []
+
+
+def test_zone_excludes_class3_cells():
+    # index 60 everywhere, but in the left half the slope rating is 45 (S3): the worst factor sets the class, so
+    # those cells are S3 and never part of a zone
+    score = grid([(1, 6, 1, 11)], value=60.0)
+    slope = np.full(score.shape, 95.0)
+    slope[:, :6] = 45.0
+    zones = run(score, ratings={"slope": slope})
+    assert len(zones) == 1 and zones[0]["cells"] == 5 * 5  # columns 6..10 only
+
+
+def test_zone_class_s1_needs_mean_above_75_and_half_s1_cells():
+    score = grid([(1, 3, 1, 6)], value=90.0)  # 10 cells, index S1
+    slope = np.full(score.shape, 95.0)
+    slope[1:3, 1:4] = 70.0  # 6 of 10 cells are S2 by their worst rating
+    assert run(score, ratings={"slope": slope})[0]["class"] == "S2"
+    slope[2, 1:4] = 95.0  # now 3 of 10 are S2, 7 of 10 S1
+    assert run(score, ratings={"slope": slope})[0]["class"] == "S1"
+    # mean index 76.0 with every cell S1 is S1; a zone of index 76 and 70 cells (mean 73) is S2
+    mixed = grid([(1, 2, 1, 3)], value=76.0)
+    assert run(mixed)[0]["class"] == "S1"
+    mixed[1, 2] = 70.0
+    assert run(mixed)[0]["class"] == "S2"
+
+
+def test_zone_limiting_is_most_frequent_code():
+    score = grid([(1, 3, 1, 6)])  # 10 cells
+    lim = np.zeros(score.shape, "uint8")
+    lim[1, 1:5] = CRITERION_CODES["slope"]  # 4 cells
+    lim[2, 1:4] = CRITERION_CODES["ph"]  # 3 cells, 3 cells 0
+    z = run(score, limiting=lim)[0]
+    assert z["limiting"] == "slope"
+    assert run(score)[0]["limiting"] is None  # nothing limits: code 0
 
 
 def test_zone_clipped_to_mask():
@@ -37,22 +95,25 @@ def test_small_zone_low_confidence():
     assert run(grid([(1, 3, 1, 3)]))[0]["confidence"] == "niska"
 
 
-def test_low_n_clear_lowers_confidence():
+def test_confidence_missing_layers():
+    assert _confidence(100, 0.0, 0.0) == "visoka"
+    assert _confidence(100, 1.2, 0.0) == "srednja"
+    assert _confidence(100, 1.6, 0.0) == "niska"  # rounds to 2
+    assert _confidence(100, 0.0, 0.9) == "srednja"  # mostly Leptosol: at most srednja
+    assert _confidence(100, 0.0, 0.79) == "visoka"
+    assert _confidence(10, 0.0, 0.9) == "srednja"  # lowest of the three, not their sum
+    assert _confidence(4, 0.0, 0.9) == "niska"
+
+
+def test_confidence_from_missing_and_leptosol_grids():
     big = grid([(1, 11, 1, 11)])  # 100 cells
-    assert run(big, n_clear=10.0)[0]["confidence"] == "visoka"
-    assert run(big, n_clear=2.0)[0]["confidence"] == "srednja"
-
-
-def test_empty_when_nothing_above_threshold():
-    assert run(grid([(1, 6, 1, 6)], value=50.0)) == []
-
-
-def test_zone_fields():
-    z = run(grid([(1, 6, 1, 6)]))[0]
-    assert set(z) >= {"id", "centroid_lonlat", "bbox_lonlat", "newest_image_day", "mean_n_clear", "factor_means"}
-    lon, lat = z["centroid_lonlat"]
-    assert 18.0 < lon < 20.5 and 41.5 < lat < 43.7
-    assert z["newest_image_day"] == 20690.0 and z["factor_means"]["elevation"] == 1.0
+    assert run(big)[0]["confidence"] == "visoka"
+    missing = np.zeros(big.shape, "uint8")
+    missing[1:11, 1:7] = 2  # 60 cells with 2 missing -> mean 1.2
+    assert run(big, missing=missing)[0]["confidence"] == "srednja"
+    lept = np.full(big.shape, 0.9, dtype="float32")
+    lept[0, 0] = np.nan
+    assert run(big, leptosol=lept)[0]["confidence"] == "srednja"
 
 
 def test_find_zones_drops_zones_below_min_area():
@@ -67,6 +128,15 @@ def test_zone_exactly_at_min_area_is_kept():
     score = grid([(10, 12, 10, 13)])  # 6 cells = 2400 m2
     assert len(run(score, min_area_m2=2400)) == 1
     assert run(score, min_area_m2=2401) == []
+
+
+def test_zone_fields():
+    z = run(grid([(1, 6, 1, 6)]))[0]
+    assert set(z) >= {"id", "class", "limiting", "confidence", "centroid_lonlat", "bbox_lonlat", "rating_means"}
+    assert "mean_n_clear" not in z and "newest_image_day" not in z  # n_clear left confidence with NDVI
+    lon, lat = z["centroid_lonlat"]
+    assert 18.0 < lon < 20.5 and 41.5 < lat < 43.7
+    assert z["rating_means"] == {"elevation": 90.0, "slope": 95.0}
 
 
 def test_zone_flags_are_shares_of_the_zone_cells():
@@ -96,6 +166,22 @@ def test_nearest_none_when_no_zones_anywhere():
     assert nearest_zone_from_border({"a": []}, {"a": box(0, 0, 1, 1)}) == {"a": (None, None)}
 
 
+def zone(cls, area_m2, lonlat=(19.0, 42.5)):
+    return {"class": cls, "area_m2": area_m2, "centroid_lonlat": list(lonlat)}
+
+
+def test_headline_points_s1_first_then_s2_only_when_no_s1_anywhere():
+    by_slug = {"a": [zone("S2", 20_000)], "b": [zone("S1", 20_000), zone("S1", 5_000)], "c": []}
+    pts = headline_points(by_slug, 10_000)
+    # "a" has only an S2 zone while "b" has an S1 zone of at least 1 ha: "a" counts as without zones
+    assert {k: len(v) for k, v in pts.items()} == {"a": 0, "b": 1, "c": 0}
+    no_s1 = {"a": [zone("S2", 20_000)], "b": [zone("S1", 5_000), zone("S2", 5_000)]}
+    pts = headline_points(no_s1, 10_000)
+    assert {k: len(v) for k, v in pts.items()} == {"a": 1, "b": 0}  # no S1 of 1 ha anywhere: S2 of 1 ha count
+    x, y = pts["a"][0]
+    assert 300_000 < x < 800_000 and 4_600_000 < y < 4_800_000  # EPSG:32634 metres
+
+
 def test_block_cells_split_one_large_area():
     # one 20 x 20 good square, blocks of 8 cells: rows/cols 0-7, 8-15, 16-19 -> 3 x 3 = 9 zones
     zones = run(grid([(0, 20, 0, 20)]), block_cells=8)
@@ -109,8 +195,8 @@ def test_block_cells_zero_keeps_one_zone():
 
 
 def test_rounded_score_counts_as_good():
-    # 59.6 is written to the file as 60, so the browser calls it good: the build must agree
-    zones = run(grid([(2, 5, 2, 5)], value=59.6))
+    # 49.6 is written to the file as 50, so the browser calls it S2: the build must agree
+    zones = run(grid([(2, 5, 2, 5)], value=49.6))
     assert len(zones) == 1 and zones[0]["cells"] == 9
 
 

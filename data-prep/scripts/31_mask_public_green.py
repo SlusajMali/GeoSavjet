@@ -26,7 +26,8 @@ sys.path.insert(0, str(ROOT / "data-prep"))
 
 from geosavjet import allcrops, layers, outputs, public_green as pg  # noqa: E402
 from geosavjet.config import load_config, visible_crops  # noqa: E402
-from geosavjet.zones import GOOD_THRESHOLD, TO_UTM, WEAK_THRESHOLD, nearest_zone_from_border  # noqa: E402
+from geosavjet.zones import TO_UTM, nearest_zone_from_border  # noqa: E402
+GOOD_THRESHOLD, WEAK_THRESHOLD = 60.0, 40.0  # v1 bands of the shipped grids; zones.py moved to v2 classes (B6)
 
 OUT = ROOT / "web" / "public" / "data" / "suitability"
 BACKUP = layers.DATA_DIR / "derived" / "suitability-before-public-green-2026-12-02"

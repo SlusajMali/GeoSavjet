@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from geosavjet.scoring import (CRITERIA, CRITERION_CODES, FOREST_CODE, hard_mask, missing_count, rate, score_cells_v2,
-                               sqrt_index)
+from geosavjet.scoring import (CRITERIA, CRITERION_CODES, FOREST_CODE, fao_class, hard_mask, missing_count, rate,
+                               score_cells_v2, sqrt_index)
 
 LIM = {"ideal": [10, 20], "s1": [8, 22], "s2": [6, 24], "s3": [4, 26], "n": [2, 28]}
 
@@ -289,3 +289,27 @@ def test_forest_cap_that_binds_is_the_limiting_code():
     assert limiting[0] == 0
     _, _, limiting = score_cells_v2(stack(cls=10.0, share_tree=1.0, share_crop=0.0, slope=30.0), cr)
     assert limiting[0] == CRITERION_CODES["slope"]  # index already below the cap
+
+
+def test_single_N_criterion_gives_N():
+    # FAO limitation method: the worst factor sets the class. Index 45 (S3 by the index alone) from strong others,
+    # but one rating of 33 is below the S3/N edge 40 -> N
+    index = np.array([45.0])
+    assert fao_class(index, {"slope": np.array([90.0]), "ph": np.array([33.0])}).tolist() == [4]
+
+
+def test_fao_class_index_and_rating_edges():
+    index = np.array([80.0, 80.0, 80.0, 75.4, 60.0, 30.0, 10.0, 80.0])
+    low = np.array([90.0, 84.0, 59.0, 100.0, 100.0, 100.0, 100.0, 39.9])
+    out = fao_class(index, {"slope": low})
+    assert out.dtype == np.uint8
+    # 75.4 is written to the file as 75, which is S2 (S1 is > 75)
+    assert out.tolist() == [1, 2, 3, 2, 2, 3, 4, 4]
+
+
+def test_fao_class_nan():
+    index = np.array([np.nan, 80.0, 80.0])
+    ratings = {"slope": np.array([90.0, np.nan, np.nan]), "ph": np.array([90.0, 70.0, np.nan])}
+    # NaN index -> 0 (no data / masked); a NaN rating drops out; no rating at all -> the index alone
+    assert fao_class(index, ratings).tolist() == [0, 2, 1]
+    assert fao_class(np.array([30.0]), {}).tolist() == [3]

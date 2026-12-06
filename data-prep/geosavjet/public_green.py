@@ -15,7 +15,7 @@ from rasterio.features import rasterize
 
 from geosavjet import layers
 from geosavjet.outputs import MAX_ZONES_IN_JSON, NODATA
-from geosavjet.zones import _TO_LONLAT, GOOD_THRESHOLD, TO_UTM, find_zones, label_blocks
+from geosavjet.zones import _TO_LONLAT, LEVELS, S2_THRESHOLD, TO_UTM, find_zones, label_blocks, zone_order
 
 PBF = layers.DATA_DIR / "raw" / "osm" / "montenegro-latest.osm.pbf"
 LEISURE = ("park", "garden", "pitch", "playground", "sports_centre", "stadium", "track", "recreation_ground",
@@ -139,46 +139,43 @@ def _key(z: dict) -> tuple:
 
 
 def zones_of(q: np.ndarray, transform: Affine, min_area_m2: int, block_cells: int,
-             factors: dict | None = None, n_clear=None, last_day=None) -> list[dict]:
-    """find_zones on a shipped grid (rounded scores, the ones the browser labels)."""
-    none = np.zeros(q.shape)
-    return find_zones(as_scores(q), factors or {}, none if n_clear is None else n_clear,
-                      none if last_day is None else last_day, q != NODATA, transform,
-                      min_area_m2=min_area_m2, block_cells=block_cells)
+             values: dict | None = None) -> list[dict]:
+    """find_zones on a shipped grid (rounded scores, the ones the browser labels), by the index alone: the shipped
+    grid has no ratings. `values` carries the zone number grid ("zone") used to match pieces to their zone."""
+    return find_zones(as_scores(q), {}, None, q != NODATA, transform,
+                      min_area_m2=min_area_m2, block_cells=block_cells, values=values)
 
 
 def recut_zones(old_q: np.ndarray, new_q: np.ndarray, listed: list[dict], transform: Affine,
                 min_area_m2: int, block_cells: int) -> tuple[list[dict], int]:
     """(zones for the JSON, true number of zones) after the cut. An uncut zone keeps every value. A piece of a cut
-    zone gets its own size, scores, centre, box and confidence, and keeps the factor means, shares and values of the
-    zone it came from. A zone the build did not list (over MAX_ZONES_IN_JSON) has no factor means, so its pieces
-    stay unlisted."""
-    labels, n = label_blocks((old_q != NODATA) & (old_q >= GOOD_THRESHOLD), block_cells)
+    zone gets its own size, scores, centre, box and class, the lower of its own and its zone's confidence, and keeps
+    the limiting factor, rating means, shares and values of the zone it came from. A zone the build did not list
+    (over MAX_ZONES_IN_JSON) is not matched, so its pieces stay unlisted. Classes come from the index alone here."""
+    labels, _ = label_blocks((old_q != NODATA) & (old_q >= S2_THRESHOLD), block_cells)
     number = {"zone": labels.astype("float64")}
     parents: dict[int, dict] = {}
     by_key = {_key(z): z for z in listed}
     for z in zones_of(old_q, transform, min_area_m2, block_cells, number):
         if _key(z) in by_key:
-            parents[int(z["factor_means"]["zone"])] = by_key[_key(z)]
+            parents[int(z["values"]["zone"])] = by_key[_key(z)]
     if len(parents) != len(listed):
         raise ValueError(f"{len(listed)} zones in the JSON, {len(parents)} of them found in the grid")
-    clear, day = np.zeros(n + 1), np.zeros(n + 1)
-    for label, z in parents.items():
-        clear[label], day[label] = z["mean_n_clear"], z["newest_image_day"] or 0
-    pieces = zones_of(new_q, transform, min_area_m2, block_cells, number, clear[labels], day[labels])
+    pieces = zones_of(new_q, transform, min_area_m2, block_cells, number)
     out = []
     for p in pieces:
-        parent = parents.get(int(p["factor_means"]["zone"]))
+        parent = parents.get(int(p["values"]["zone"]))
         if parent is None:
             continue
         if p["cells"] == parent["cells"]:
             out.append(dict(parent))
             continue
-        z = {**parent, **{k: p[k] for k in ("cells", "area_m2", "mean_score", "centroid_lonlat", "bbox_lonlat", "confidence")}}
+        z = {**parent, **{k: p[k] for k in ("cells", "area_m2", "mean_score", "centroid_lonlat", "bbox_lonlat", "class")}}
+        z["confidence"] = LEVELS[max(LEVELS.index(p["confidence"]), LEVELS.index(parent["confidence"]))]
         z["max_score"] = min(p["max_score"], parent["max_score"])
         out.append(z)
     out.sort(key=lambda z: z["id"])  # equal products keep the order of the build
-    out.sort(key=lambda z: z["mean_score"] * z["area_m2"], reverse=True)
+    out.sort(key=zone_order)
     out = out[:MAX_ZONES_IN_JSON]
     for rank, z in enumerate(out, 1):
         z["id"] = rank
@@ -196,9 +193,9 @@ def move_centres(zones: list[dict], mask: np.ndarray, new_q: np.ndarray, transfo
     stuck = [z for z in zones if mask[cell_of(z["centroid_lonlat"], transform)]]
     if not stuck:
         return 0
-    labels, _ = label_blocks((new_q != NODATA) & (new_q >= GOOD_THRESHOLD), block_cells)
+    labels, _ = label_blocks((new_q != NODATA) & (new_q >= S2_THRESHOLD), block_cells)
     number = {"zone": labels.astype("float64")}
-    found = {_key(z): int(z["factor_means"]["zone"]) for z in zones_of(new_q, transform, 0, block_cells, number)}
+    found = {_key(z): int(z["values"]["zone"]) for z in zones_of(new_q, transform, 0, block_cells, number)}
     for z in stuck:
         row, col = cell_of(z["centroid_lonlat"], transform)
         r, c = np.nonzero(labels == found[_key(z)])

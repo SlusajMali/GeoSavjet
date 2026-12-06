@@ -7,7 +7,6 @@ import numpy as np
 from affine import Affine
 
 from geosavjet import layers
-from geosavjet.zones import GOOD_THRESHOLD, WEAK_THRESHOLD
 
 NODATA = 255
 MAX_ZONES_IN_JSON = 1500  # zone_count still reports the true total (of the zones that pass the minimum size)
@@ -44,6 +43,19 @@ def _dump(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def _write_uint8(path: Path, grid: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(np.asarray(grid, dtype="uint8").tobytes(), compresslevel=9, mtime=0))
+
+
+def write_reasons(slug: str, reason: np.ndarray, label: np.ndarray, out_dir: Path) -> None:
+    """<slug>/mask_reason.bin.gz and <slug>/mask_label.bin.gz (uint8, same grid as the scores): why a cell is
+    masked (0 = not masked) and which label applies to a cell that stays (0 = none), so a click on a cell without a
+    score can say why. They replace public.bin.gz and built.bin.gz of the v1 public-green cut."""
+    _write_uint8(out_dir / slug / "mask_reason.bin.gz", reason)
+    _write_uint8(out_dir / slug / "mask_label.bin.gz", label)
+
+
 def write_canyon(slug: str, canyon: np.ndarray, inside: np.ndarray, out_dir: Path, cell_m: int = 20) -> float:
     """<slug>/canyon.bin.gz, uint8: 0 = open, 1 = canyon ("nepristupačno"), 255 = no data or outside the
     municipality. Returns the canyon area inside the municipality in hectares."""
@@ -58,26 +70,36 @@ def write_canyon(slug: str, canyon: np.ndarray, inside: np.ndarray, out_dir: Pat
 
 def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[dict],
                        transform: Affine, out_dir: Path, cell_m: int = 20,
-                       canyon_area_ha: float | None = None, zone_block_cells: int = 0) -> None:
-    """<crop>/<slug>.bin.gz (uint8 scores, 255 = none) and <crop>/<slug>.json (grid info, zones, summary).
+                       canyon_area_ha: float | None = None, zone_block_cells: int = 0, *,
+                       limiting: np.ndarray, classes: np.ndarray) -> None:
+    """<crop>/<slug>.bin.gz (uint8 scores, 255 = none), <crop>/<slug>.limiting.bin.gz (uint8 scoring.CRITERION_CODES
+    code of the lowest rating, 0 = none or no index), <crop>/<slug>.class.bin.gz (uint8 FAO class from
+    scoring.fao_class: 1 S1, 2 S2, 3 S3, 4 N, 0 no data) and <crop>/<slug>.json (grid info, zones, summary).
 
-    `zones` are the zones that pass the minimum size; good_area_ha counts every good cell, also those in smaller zones.
-    good_area_ha uses GOOD_THRESHOLD and assumes the caller already set `score` to NaN outside the municipality.
-    canyon_area_ha (from write_canyon) is the land marked "nepristupačno"; None when no canyon layer was built."""
+    The class file lets the browser draw and label zones exactly as the build found them: a zone cell is S1 or S2 by
+    the worst factor, which the score file alone cannot tell. `zones` are the zones that pass the minimum size;
+    s1/s2/s3_area_ha count every cell of that class, also those in smaller zones, and assume the caller already set
+    `score` to NaN outside the municipality. canyon_area_ha (from write_canyon) is the land marked "nepristupačno";
+    None when no canyon layer was built."""
     height, width = score.shape
     write_bin(out_dir / crop_id / f"{slug}.bin.gz", score)
+    known = ~np.isnan(score)
+    _write_uint8(out_dir / crop_id / f"{slug}.limiting.bin.gz", np.where(known, limiting, 0))
+    cls = np.where(known, classes, 0).astype("uint8")
+    _write_uint8(out_dir / crop_id / f"{slug}.class.bin.gz", cls)
     best = zones[0] if zones else None
-    q = encode_scores(score)  # the same whole numbers the browser reads, so both count the same cells
-    good_cells = int(np.count_nonzero((q != NODATA) & (q >= GOOD_THRESHOLD)))
-    weak_cells = int(np.count_nonzero((q != NODATA) & (q >= WEAK_THRESHOLD) & (q < GOOD_THRESHOLD)))
+    ha = cell_m * cell_m / 10000
     _dump(out_dir / crop_id / f"{slug}.json", {
         "crop": crop_id, "municipality": slug, "crs": layers.CRS,
         "x0": transform.c, "y1": transform.f, "cell_m": cell_m, "width": width, "height": height,
         "zone_block_cells": zone_block_cells,
         "summary": {
             "zone_count": len(zones),
-            "good_area_ha": round(good_cells * cell_m * cell_m / 10000, 2),
-            "less_suitable_area_ha": round(weak_cells * cell_m * cell_m / 10000, 2),
+            "zone_count_s1": sum(z.get("class") == "S1" for z in zones),
+            "zone_count_s2": sum(z.get("class") == "S2" for z in zones),
+            "s1_area_ha": round(int(np.count_nonzero(cls == 1)) * ha, 2),
+            "s2_area_ha": round(int(np.count_nonzero(cls == 2)) * ha, 2),
+            "s3_area_ha": round(int(np.count_nonzero(cls == 3)) * ha, 2),
             "best_area_ha": round(best["area_m2"] / 10000, 1) if best else None,
             "best_score": best["mean_score"] if best else None,
             "canyon_area_ha": None if canyon_area_ha is None else round(canyon_area_ha, 2),
@@ -86,15 +108,6 @@ def write_municipality(crop_id: str, slug: str, score: np.ndarray, zones: list[d
         "nearest_zone_km": None,
         "zones": zones[:MAX_ZONES_IN_JSON],
     })
-
-
-def write_frost_cap(crop_id: str, slug: str, share: np.ndarray, capped: np.ndarray, out_dir: Path) -> None:
-    """<crop>/<slug>.frost.bin.gz (uint8, same grid as the scores): late-frost share in % of years where the
-    late-frost cap lowered the score, 0 elsewhere, so the browser can say why a point scores 50."""
-    pct = np.where(capped, np.clip(np.rint(np.nan_to_num(share) * 100), 1, 100), 0).astype("uint8")
-    path = out_dir / crop_id / f"{slug}.frost.bin.gz"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(gzip.compress(pct.tobytes(), compresslevel=9, mtime=0))
 
 
 def update_nearest(out_dir: Path, crop_id: str, nearest: dict[str, tuple[str | None, float | None]]) -> None:
