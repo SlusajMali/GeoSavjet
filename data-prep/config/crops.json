@@ -44,12 +44,17 @@
     },
     "maslina": {
       "label": "Maslina", "region": "south", "sun": "south",
-      "elevation": {"ideal": [0, 400], "ok": [-10, 600]},
-      "slope": {"ideal": [0, 20], "ok": [0, 25]},
-      "tmin_coldest": {"ideal": [2, 99], "ok": [-2, 99]},
-      "tmean_growing": {"ideal": [17, 24], "ok": [14, 27]},
-      "precip_annual": {"ideal": [500, 1400], "ok": [300, 2200]},
-      "rh_growing": {"ideal": [40, 72], "ok": [30, 85]}
+      "criteria": {
+        "cold": {"ideal": [-4, 99], "s1": [-5, 99], "s2": [-7, 99], "s3": [-7.5, 99], "n": [-9, 99], "source": "ideal -4: Sys et al. 1993 optimum '-4 C and 2 C' quoted by Bienes et al. 2018 p. 76; s1 -5, s2 -7: Bienes Table 4 p. 87 (F >= -5, SF -5 to -7); below -7 Bienes rates by air humidity only, so s3 -7.5 and n -9 are ours; Sys upper bound 2 C not used (Bar, Ulcinj bio6 about 6 C are the core olive zone, IOC 2012)", "mark": "procjena", "note": "edges: ideal S, s1/s2 O, s3/n procjena"},
+        "abs_min": {"ideal": [2, 99], "s1": [-4, 99], "s2": [-6, 99], "s3": [-7.5, 99], "n": [-10, 99], "source": "Tuğaç & Sefer 2021, Table 1, January absolute minimum: S1 2 to -4, S2 -4 to -6, S3 -6 to -7.5, N < -7.5; n -10: olive 'generally succumbs at -10 to -12 C' (Mancuso 2000 in Biško et al. 2018); the Turkish station metric put on our mean-of-yearly-minima layer (me-coast R2)", "mark": "procjena", "note": "edges O, metric fit procjena"},
+        "precip": {"ideal": [650, 9999], "s1": [500, 9999], "s2": [400, 9999], "s3": [300, 9999], "n": [150, 9999], "source": "Bienes et al. 2018, Table 4 p. 87: VF > 650 mm, F >= 500, SF 400-500, U < 400; s3 300 and n 150 from CropSuite olives.inf (Zabel et al. 2025); no upper limit: Montenegrin olive zone 1652 mm (IOC 2012), summer drought limits olive, not the annual total (Markoč et al. 2024)", "mark": "S", "note": "edges: ideal/s1/s2 O, s3/n S"},
+        "elevation": {"ideal": [-100, 400], "s1": [-100, 500], "s2": [-100, 650], "s3": [-100, 800], "n": [-100, 1000], "source": "ideal 400: Dalmatian coastal-mountain soils above 400 m are N2 (Bogunović et al. 2009); s1 500: Montenegrin groves 'up to the 500 meters' (Markoč et al. 2024); s2 650, s3 800: Tuğaç & Sefer 2021 Table 1 (S2 550-650, S3 650-800, N > 800); n 1000 ours", "mark": "procjena", "note": "edges: ideal..s3 O, n procjena"},
+        "slope": {"ideal": [0, 1.1], "s1": [0, 5.7], "s2": [0, 8.5], "s3": [0, 16.7], "n": [0, 24.2], "source": "Bienes et al. 2018, Table 5 p. 87: VF < 2 %, F 2-10 %, SF 10-15 %, U 15-30 %, VU > 30 % (= 1.1, 5.7, 8.5, 16.7 degrees); n 45 % (24.2 degrees) is the GAEZ v4 Table 6-14 N class break, rating 0 there is ours", "mark": "procjena", "note": "edges: ideal..s3 O, n procjena"},
+        "rock": {"classes": {"332": 0, "333": 40}, "source": "CORINE 2018 332 bare rock = N, 333 sparsely vegetated = S3 (spec 6.2); Bienes et al. 2018 Table 5: rock outcrops > 15 % VU, 5-15 % U", "mark": "O"},
+        "ph": {"ideal": [7.5, 8.1], "s1": [6.5, 8.5], "s2": [6.4, 8.6], "s3": [5.5, 9.0], "n": [5.0, 9.5], "source": "ideal 7.5-8.1: best olive colluvium (Bogunović et al. 2009); s1 6.5-8.5: Bienes et al. 2018 Table 8 F, and 'pH i do 8,5' (Bogunović); s3 low 5.5: Bienes U 5.5-6.5, VU < 5.5; s2 0.1 outside s1 (Bienes has no SF level for pH), high s3/n and low n ours (SoilGrids never reaches them here)", "mark": "procjena", "note": "edges: ideal/s1/s3 low O, rest procjena"}
+      },
+      "source_family": "mixed",
+      "kako_znamo": "Granice za maslinu uzeli smo iz španske tabele za maslinu bez navodnjavanja (Bienes i saradnici, 2018) i uskladili ih sa Crnom Gorom, Dalmacijom i Hercegovinom: naši zasadi idu do oko 500 metara, a obilna zimska kiša maslini ne smeta. Ocjenu najviše spuštaju jaki zimski mrazevi, nagib, visina, kamenjar i kiselo tlo. Ne vidimo terase, dubinu zemlje na samoj parceli ni hladne vrtače, pa stara terasa na strmini može biti bolja nego što karta kaže, a ljeti zna biti suša, pa zalivanje pomaže."
     },
     "jabuka": {
       "label": "Jabuka", "region": "north", "sun": "neutral",
@@ -182,33 +187,39 @@
     },
     "smokva": {
       "label": "Smokva", "region": "all", "sun": "neutral", "basis": "ecocrop",
-      "elevation": {"ideal": [-10, 300], "ok": [-10, 500]},
-      "slope": {"ideal": [0, 15], "ok": [0, 25]},
-      "tmean_growing": {"ideal": [20, 26], "ok": [17, 28]},
-      "precip_annual": {"ideal": [700, 1500], "ok": [300, 2700]},
-      "ph_h2o": {"ideal": [6, 7], "ok": [4.3, 8.6]},
-      "abs_min": {"ideal": [-9.4, 99], "ok": [-12, 99]},
+      "criteria": {
+        "abs_min": {"ideal": [-5.9, 99], "s1": [-7.4, 99], "s2": [-8.9, 99], "s3": [-10.0, 99], "n": [-12.0, 99], "source": "Td -9.4: 'winter temperatures do not drop below 15 F' (Rutgers, varieties.json rutgers_fig); Tk -12: 'Dormant mature trees may tolerate -12 C' (ECOCROP 1071); event values put on the mean-of-yearly-minima layer with the ERA5-Land 1991-2020 margins (docs/research/2026-12-06-limits-coast.md section 1)", "mark": "procjena", "note": "event values O/S, translation procjena"},
+        "slope": {"ideal": [0, 1.1], "s1": [0, 5.7], "s2": [0, 8.5], "s3": [0, 16.7], "n": [0, 24.2], "source": "Bienes et al. 2018, Table 5 p. 87: VF < 2 %, F 2-10 %, SF 10-15 %, U 15-30 %, VU > 30 % (= 1.1, 5.7, 8.5, 16.7 degrees); n 45 % (24.2 degrees) is the GAEZ v4 Table 6-14 N class break, rating 0 there is ours; olive classes by analogy: fig 'prati maslinu i vinovu lozu i konkurira na iste površine' (Čmelik et al. 2010)", "mark": "procjena"},
+        "rock": {"classes": {"332": 0, "333": 40}, "source": "CORINE 2018 332 = N, 333 = S3 (spec 6.2), olive analogy (Čmelik et al. 2010)", "mark": "procjena"},
+        "ph": {"ideal": [6.0, 7.0], "s1": [5.4, 7.5], "s2": [4.9, 8.1], "s3": [4.3, 8.6], "n": [3.7, 9.1], "source": "ECOCROP 1071: optimal 6-7 = ideal, absolute 4.3-8.6 = S3/N edge; s1 high 7.5: 'pH of 6-7.5' (Rutgers); s1 low, s2 = thirds of the gap, n one third beyond (ours)", "mark": "procjena", "note": "edges: ideal/s3/s1 high O, rest procjena"}
+      },
+      "source_family": "mixed",
+      "kako_znamo": "Smokvu ograničava zima: mladi izdanci stradaju na oko minus 9 stepeni, odraslo stablo ne podnosi mnogo ispod minus 12, i karta pokazuje koliko često takva zima dolazi. Nagib i kamenjar ocjenjujemo kao kod masline, jer smokva kod nas raste na istoj zemlji. Za smokvu nema izmjerenih granica ni u Crnoj Gori ni u susjedstvu, pa su ovo procjene po američkim i FAO izvorima.",
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "nar": {
       "label": "Nar", "region": "all", "sun": "neutral", "basis": "ecocrop",
-      "elevation": {"ideal": [-10, 250], "ok": [-10, 450]},
-      "slope": {"ideal": [0, 15], "ok": [0, 25]},
-      "tmean_growing": {"ideal": [21, 27], "ok": [18, 29]},
-      "precip_annual": {"ideal": [900, 1200], "ok": [400, 4200]},
-      "ph_h2o": {"ideal": [6.5, 7.5], "ok": [5.8, 8.5]},
-      "abs_min": {"ideal": [-11.1, 99], "ok": [-13.9, 99]},
+      "criteria": {
+        "abs_min": {"ideal": [-7.6, 99], "s1": [-9.1, 99], "s2": [-10.6, 99], "s3": [-13.0, 99], "n": [-15.0, 99], "source": "Td -11.1: 'Most pomegranate cultivars are hardy down to 12 degrees F' (UGA, varieties.json uga_pom); Tk -15: plants do not survive long below -15 C (review PMC8397415, docs/research/2026-11-19-new-crops-thresholds.md); event values on the mean-of-yearly-minima layer with the ERA5-Land margins (docs/research/2026-12-06-limits-coast.md section 1)", "mark": "procjena", "note": "Td O/S, Tk S, translation procjena"},
+        "slope": {"ideal": [0, 1.1], "s1": [0, 5.7], "s2": [0, 8.5], "s3": [0, 16.7], "n": [0, 24.2], "source": "Bienes et al. 2018, Table 5 p. 87: VF < 2 %, F 2-10 %, SF 10-15 %, U 15-30 %, VU > 30 % (= 1.1, 5.7, 8.5, 16.7 degrees); n 45 % (24.2 degrees) is the GAEZ v4 Table 6-14 N class break, rating 0 there is ours; olive classes by analogy: lower Krka model rates olive, fig and pomegranate on the same land criteria (Tomić et al. 2015)", "mark": "procjena"},
+        "rock": {"classes": {"332": 0, "333": 40}, "source": "CORINE 2018 332 = N, 333 = S3 (spec 6.2), olive analogy (Tomić et al. 2015)", "mark": "procjena"},
+        "ph": {"ideal": [6.5, 7.2], "s1": [6.3, 7.5], "s2": [6.0, 8.0], "s3": [5.8, 8.5], "n": [5.5, 8.8], "source": "ideal 6.5-7.2: where ECOCROP 1829 optimal 6.5-7.5 and UGA 'grow best in a soil pH range of 5.5 to 7.2' agree; s1 high 7.5 ECOCROP optimal; s3 5.8-8.5 ECOCROP absolute; thirds and n ours (n low 5.5 keeps UGA's lower value above 0)", "mark": "procjena", "note": "edges: ideal/s3 O, rest procjena"}
+      },
+      "source_family": "mixed",
+      "kako_znamo": "Nar ograničava zima: većina sorti podnosi oko minus 11 stepeni, a ispod minus 15 biljka ne opstaje dugo, pa karta pokazuje koliko često takva zima dolazi. Kasni mraz ne gledamo, jer nar kod Bara cvjeta dva do tri mjeseca. Nagib i kamenjar ocjenjujemo kao kod masline, a pošto za nar nema izmjerenih granica u našem kraju, ovo su procjene po američkim i FAO izvorima.",
       "forest_cap": {"class": 10, "max_score": 55}
     },
     "mandarina": {
       "label": "Mandarina", "region": "all", "sun": "neutral", "basis": "ecocrop",
       "exclude_municipalities": ["cetinje"],
-      "elevation": {"ideal": [-10, 150], "ok": [-10, 300]},
-      "slope": {"ideal": [0, 15], "ok": [0, 25]},
-      "tmean_growing": {"ideal": [20, 26], "ok": [18, 28]},
-      "precip_annual": {"ideal": [1200, 1800], "ok": [300, 4000]},
-      "ph_h2o": {"ideal": [6, 6.8], "ok": [5.5, 8.3]},
-      "abs_min": {"ideal": [-2, 99], "ok": [-5, 99]},
+      "criteria": {
+        "abs_min": {"ideal": [-6.5, 99], "s1": [-8.0, 99], "s2": [-9.5, 99], "s3": [-12.5, 99], "n": [-14.5, 99], "source": "Td -10: unshiu on Poncirus 'mogu bez oštećenja izdržati mraz i do minus 10 C', below it skeletal branches and trees die (Rotim, Popović & Čuljak 2021); Tk -14.5: Metković January 1985 orchard loss (Kaleb 2014); event values put on the mean-of-yearly-minima layer with the ERA5-Land 1991-2020 margins (ideal Td+3.5, s1 Td+2, s2 Td+0.5, s3 Tk+2, n Tk; docs/research/2026-12-06-limits-coast.md section 1)", "mark": "procjena", "note": "event values O, translation procjena"},
+        "slope": {"ideal": [0, 1.1], "s1": [0, 4.6], "s2": [0, 9.1], "s3": [0, 16.7], "n": [0, 24.2], "source": "GAEZ v4 Table 6-14, Perennials 2 (olive and citrus), rain-fed: 0-8 % S1, 8-16 % S1/S2, 16-30 % S2/N, > 30 % N (= 4.6, 9.1, 16.7 degrees), mixed classes read as the lower class; ideal < 2 % borrowed from the olive VF level, n 45 % (24.2 degrees) GAEZ class break with rating 0 ours", "mark": "procjena", "note": "edges: s1..s3 O, ideal/n procjena"},
+        "rock": {"classes": {"332": 0, "333": 40}, "source": "CORINE 2018 332 bare rock = N, 333 sparsely vegetated = S3 (spec 6.2); Herzegovina: avoid shallow, very stony soils (Rotim & Čuljak 2014)", "mark": "O"},
+        "ph": {"ideal": [6.5, 7.5], "s1": [6.0, 8.2], "s2": [5.8, 8.25], "s3": [5.5, 8.3], "n": [5.2, 8.5], "source": "ideal 6.5-7.5: Intrigliolo et al. 1998 in Gluhić 2006; s1 low 6.0: ECOCROP 718 optimal minimum; s1 high 8.2: Neretva orchards on pH 8.10-8.20 (Gluhić 2006); s3 5.5-8.3: ECOCROP 718 absolute range; s2 and n ours; above 8.3 active lime gives Poncirus chlorosis (Kaleb 2014, Rotim & Čuljak 2014)", "mark": "procjena", "note": "edges: ideal/s1/s3 O, s2/n procjena"}
+      },
+      "source_family": "mixed",
+      "kako_znamo": "Za mandarinu unšiu na podlozi Poncirus oslanjamo se na iskustvo iz doline Neretve: do minus 10 stepeni stablo ne strada, ispod toga stradaju grane, a na minus 14,5 stepeni propali su cijeli zasadi 1985. godine. Karta pokazuje koliko često takva zima dolazi na svakom mjestu, a nagib, kamenjar i kiselost tla dodatno spuštaju ocjenu. Ne vidimo zaklon od bure, podzemnu vodu ni teško i zaslanjeno tlo, a mandarina traži zaklonjen položaj, ocjedito tlo i zalivanje ljeti.",
       "forest_cap": {"class": 10, "max_score": 55}
     }
   }
