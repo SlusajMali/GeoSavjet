@@ -369,3 +369,38 @@ def test_rejects_nan_and_inf_in_canyon_thresholds(tmp_path, key, bad):
     path.write_text(json.dumps(cfg), encoding="utf-8")  # json writes NaN / Infinity, which json.loads reads back
     with pytest.raises(ValueError):
         load_config(path)
+
+
+def test_accepts_a_floor_and_the_new_heat_and_chill_criteria(tmp_path):
+    crop = _v2_crop(
+        frost=_lim([0, 0.1], [0, 0.2], [0, 0.4], [0, 0.4], [0, 1.0], floor=40),
+        chill_hours=_lim([680, 99999], [680, 99999], [600, 99999], [500, 99999], [400, 99999]),
+        summer=_lim([-99, 19.5], [-99, 20], [-99, 21], [-99, 22], [-99, 25.25]),
+    )
+    crop["criteria"].pop("warmth")
+    cfg = load_config(_write_with(tmp_path, crop))
+    assert cfg["crops"]["vinova_loza"]["criteria"]["frost"]["floor"] == 40
+
+
+@pytest.mark.parametrize("floor", [0, 85, 120, "40", None])
+def test_rejects_a_floor_outside_0_to_85(tmp_path, floor):
+    crop = _v2_crop(frost=_lim([0, 0.1], [0, 0.2], [0, 0.4], [0, 0.4], [0, 1.0], floor=floor))
+    with pytest.raises(ValueError, match="floor"):
+        load_config(_write_with(tmp_path, crop))
+
+
+def test_c2_heat_chill_criteria_and_apricot_frost_in_crops_json():
+    crops = load_config()["crops"]
+    assert {"chill", "warmth"} <= set(crops["jabuka"]["criteria"]) and {"chill", "warmth"} <= set(crops["kruska"]["criteria"])
+    assert {"chill", "summer"} <= set(crops["sljiva"]["criteria"])
+    for cid in ("tresnja", "kajsija", "breskva"):
+        assert "chill" in crops[cid]["criteria"], cid
+    for cid in ("dunja", "orah", "lijeska"):
+        assert "chill_hours" in crops[cid]["criteria"], cid
+    assert crops["jabuka"]["criteria"]["warmth"]["s1"][1] == 19.5  # Krpina 2004: vegetation mean 14.5-19.5 C
+    assert crops["lijeska"]["criteria"]["chill_hours"]["s1"][0] == 680  # Di Lena et al. 2022
+    assert crops["kajsija"]["frost"]["start"] == [3, 4] and crops["kajsija"]["frost"]["start"] != crops["breskva"]["frost"]["start"]
+    for c in crops.values():
+        for cid in ("chill", "chill_hours", "warmth", "summer"):
+            if cid in c["criteria"]:
+                assert c["criteria"][cid]["mark"] in ("S", "procjena") and c["criteria"][cid]["source"].strip(), cid

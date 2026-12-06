@@ -3,7 +3,8 @@
 Config v2 (plan 2026-12-06 Task B5): each crop gives "criteria", {criterion id: FAO class limits}, read by
 scoring.rate: nested ranges ideal in s1 in s2 in s3 in n (each [lo, hi]), or "classes" for rock, plus a "source"
 (author year, table/page) and a "mark" (O read in the original, S seen in a summary, procjena our estimate); optional
-"above_m" (the criterion applies only above that elevation). The crop also names its "source_family" and carries a
+"above_m" (the criterion applies only above that elevation) and "floor" (the lowest rating the criterion can give,
+0 < floor < 85; plum frost, owner decision 2026-12-06). The crop also names its "source_family" and carries a
 "kako_znamo" text. The global weights are gone (no weighted mean in v2).
 Mark rule (one rule for every crop group, B5 review 2026-12-06): a block's "mark" is the weakest mark of its three
 class edges, s1 (85, S1/S2), s2 (60, S2/S3) and s3 (40, S3/N), ranked O > S > procjena; for a one-sided block only the
@@ -29,7 +30,7 @@ CLASS_RANGES = ("ideal", "s1", "s2", "s3", "n")  # inside out, each range inside
 MARKS = {"O", "S", "procjena"}
 SOURCE_FAMILIES = {"FAO-Sys", "regional", "mixed"}
 MAX_SLOTS = 8  # terrain + soil criteria + one slot for the climate index (spec 6.1 rule 7)
-LIMIT_KEYS = set(CLASS_RANGES) | {"source", "mark", "above_m", "note"}
+LIMIT_KEYS = set(CLASS_RANGES) | {"source", "mark", "above_m", "note", "floor"}
 ROCK_KEYS = {"classes", "source", "mark", "note"}
 # v1 range names (ideal/ok, removed in Task B7): a crop that still carries one is refused, so no stale range is
 # silently ignored
@@ -82,6 +83,9 @@ def _check_limit(where: str, cid: str, lim) -> None:
         prev = (name, r)
     if "above_m" in lim and not _number(lim["above_m"]):
         raise ValueError(f"{where}.above_m must be a number of metres, got {lim['above_m']!r}")
+    if "floor" in lim and not (_number(lim["floor"]) and 0 < lim["floor"] < 85):
+        raise ValueError(f"{where}.floor must be a rating above 0 and below 85 (the lowest rating the criterion "
+                         f"can give), got {lim['floor']!r}")
 
 
 def _check_criteria(crop_id: str, crop: dict) -> None:
