@@ -16,7 +16,7 @@ describe("distance copy", () => {
     ];
     for (const f of files) {
       readFileSync(f, "utf8").split("\n").forEach((line, i) => {
-        if (/ne po putu|vazdušna udaljenost/i.test(line) && !line.includes("Zašto je udaljenost vazdušna, a ne po putu?")) hits.push(`${f}:${i + 1}`);
+        if (/ne po putu|vazdušna udaljenost/i.test(line)) hits.push(`${f}:${i + 1}`);
       });
     }
     expect(hits).toEqual([]);

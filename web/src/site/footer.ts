@@ -69,7 +69,7 @@ const LEGAL: FootLink[] = [
 ];
 
 const SOURCES =
-  "OpenStreetMap, Copernicus DEM, Sentinel-2, ESA WorldCover, GHSL, WorldPop, MONSTAT, WorldClim, ERA5-Land, SoilGrids, FAO ECOCROP, JRC Global Surface Water, ZHMS, JP Morsko dobro, PVGIS, Open-Meteo, EOX";
+  "OpenStreetMap, Copernicus DEM, Sentinel-2, ESA WorldCover, GHSL, WorldPop, MONSTAT, WorldClim, CHELSA, ERA5-Land, CORINE Land Cover, HWSD, SoilGrids, FAO ECOCROP, JRC Global Surface Water, ZHMS, JP Morsko dobro, PVGIS, Open-Meteo, EOX";
 
 /** "/" and "/index.html" are the same page; a query or hash on either side is ignored */
 export const samePath = (a: string, b: string) => {

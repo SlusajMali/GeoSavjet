@@ -18,7 +18,7 @@ export const SECTION_COPY: Record<GeoSection, SectionCopy> = {
   poslovna: {
     sec: "sec-poslovna",
     lede: "Pitajte kako alat bira mjesto za lokal, odakle su podaci o stanovništvu i konkurenciji i šta karta ne vidi.",
-    starters: ["Kako se računa ocjena lokacije?", "Zašto je udaljenost vazdušna, a ne po putu?", "Šta alat ne vidi kod izbora lokala?"],
+    starters: ["Kako se računa ocjena lokacije?", "Kako se mjeri udaljenost?", "Šta alat ne vidi kod izbora lokala?"],
   },
   solarni: {
     sec: "sec-solarni",
