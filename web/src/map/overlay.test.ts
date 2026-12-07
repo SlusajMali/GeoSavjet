@@ -48,3 +48,41 @@ describe("scoresToRgba", () => {
     expect(px[15]).toBe(0);
   });
 });
+
+describe("class ramp (model v2)", () => {
+  it("is the live v1 colours: orange vrlo pogodno, light blue uz ograničenja, deep blue manje pogodno", async () => {
+    const { CLASS_RAMP, RAMP } = await import("./overlay");
+    const hex = (c: readonly number[]) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+    expect(hex(CLASS_RAMP[1])).toBe("#FC8A63");
+    expect(hex(CLASS_RAMP[2])).toBe("#3FA9DA");
+    expect(hex(CLASS_RAMP[3])).toBe("#2A5DA8");
+    // the same colours as the v1 score ramp, so the owner sees one scale
+    const v1 = RAMP.map(([, c]) => hex(c));
+    for (const k of [1, 2, 3] as const) expect(v1).toContain(hex(CLASS_RAMP[k]));
+  });
+
+  it("leaves nepogodno, no data and masked cells without colour", async () => {
+    const { classColor } = await import("./overlay");
+    for (const c of [0, 4, 255]) expect(classColor(c)[3]).toBe(0);
+    for (const c of [1, 2, 3]) expect(classColor(c)[3]).toBeGreaterThan(0);
+  });
+
+  it("paints a class grid, highlights the selected zone and fades the others", async () => {
+    const { classesToRgba, classColor } = await import("./overlay");
+    const classes = Uint8Array.from([1, 2, 3, 4]);
+    const labels = Int32Array.from([1, 2, 0, 0]);
+    const plain = classesToRgba(classes, labels, 0);
+    expect(Array.from(plain.slice(0, 4))).toEqual(classColor(1));
+    expect(Array.from(plain.slice(8, 12))).toEqual(classColor(3));
+    expect(plain[15]).toBe(0);
+    const picked = classesToRgba(classes, labels, 2);
+    expect(picked[3]).toBeLessThan(plain[3]);
+    expect(Array.from(picked.slice(4, 8))).not.toEqual(Array.from(plain.slice(4, 8)));
+  });
+
+  it("gives a CSS colour per class for the legend and the rating bars", async () => {
+    const { classCss } = await import("./overlay");
+    expect(classCss(1)).toBe("#FC8A63");
+    expect(classCss(4)).toBeNull();
+  });
+});

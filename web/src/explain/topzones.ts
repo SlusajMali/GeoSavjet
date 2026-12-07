@@ -2,7 +2,7 @@
 // put together from the zones' factor breakdowns and compared within the list. A later Claude + RAG call can
 // replace it behind the same functions.
 import type { Confidence, Criterion, ZoneClass } from "../data/suitability";
-import { classBand, limitingLine, ratingRows } from "./classes";
+import { classBand, limitingLine, limitShown, ratingRows } from "./classes";
 import { factorRows, formatArea, scoreBand, type FactorRow } from "./templates";
 
 export interface TopPlaceInput {
@@ -108,7 +108,7 @@ export function topPlaceTexts(items: TopPlaceInput[], criteria?: Criterion[]): T
     if (lead) parts.push(lead);
     if (v2) {
       // model v2: the build names the limiting factor of the zone; no line when nothing limits
-      const limit = limitingLine(criteria, i.limiting);
+      const limit = limitShown({ class: i.cls ?? undefined, limiting: i.limiting, rating_means: i.ratings ?? undefined }) ? limitingLine(criteria, i.limiting) : null;
       if (limit) parts.push(limit);
     } else if (rows[k].length) {
       const f = body(rows[k]);

@@ -3,7 +3,7 @@ import { pickMainRisk, type CropConfig, type RiskKind } from "../analysis/advice
 import type { ParcelDay } from "../analysis/parcelday";
 import { frostYearsOfTen, weekRisk, weekWater } from "../analysis/resultadvice";
 import type { Criterion, Zone } from "../data/suitability";
-import { limitingLine } from "./classes";
+import { limitingLine, limitShown } from "./classes";
 import { frostPct } from "./agroforecast";
 import { formatArea, frostDate, scoreBand } from "./templates";
 import { dateList } from "./warnings";
@@ -86,6 +86,7 @@ export function waterLine(d: ParcelDay): string {
  * one (or without the labels) says nothing. */
 function limitLineV2(zone: Zone, criteria: Criterion[] | undefined): string | null {
   if (!zone.limiting) return zone.class === "S1" ? "Nijedan faktor ovdje ne ograničava ocjenu." : null;
+  if (!limitShown(zone)) return null; // owner rule 2026-12-07: rated 85 or more in a vrlo pogodno zone is no real limit
   const line = limitingLine(criteria, zone.limiting);
   if (!line) return null;
   const pct = zone.values?.late_frost_pct;
