@@ -151,10 +151,10 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
         canyon_ha = outputs.write_canyon(slug, canyon, mask, out)
         stack["canyon"] = canyon.astype("float16").astype("float32")
         outputs.write_reasons(slug, *mask_reasons(stack, mask), out)
-        # labels only, never a score change (owner decision 2026-11-10): WorldCover tree cover (class 10) and
-        # OSM orchards / vineyards; each zone gets the share of its cells with the flag
+        # zone labels: WorldCover tree cover (class 10) and OSM orchards / vineyards; each zone gets the share of
+        # its cells with the flag
         flags = {"tree_share": stack["class"] == 10}
-        plantations = layers.load_plantations(transform, mask.shape)
+        plantations = stack.get("plantation")  # load_stack read it for the forest cap
         if plantations is not None:
             flags["osm_plantation_share"] = plantations
         scores = []

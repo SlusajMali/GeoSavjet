@@ -21,10 +21,11 @@
     ]
   },
   "hidden_note": "2026-11-19, owner decision (evening): the 7 FAO ECOCROP crops are built and selectable again, with the regional limits of docs/research/2026-11-19-new-crops-thresholds.md (v1; the v2 limits are in the docs named in v2_note). A crop with \"status\": \"uskoro\" would keep its profile without being built; none has it today. Morning reason for hiding them: on global ranges alone lijeska came out good on 727 384 ha and kajsija on 563 544 ha; the old grids are kept in C:\\geosavjet-data\\derived\\suitability-uskoro-2026-11-19.",
-  "forest_cap_note": "procjena, odluka vlasnika 2026-11-20: šuma nije pogodno zemljište bez krčenja; samo za 7 kultura bez ucrtanih zasada u CG. trešnja, kajsija, orah, lijeska, smokva, nar and mandarina carry forest_cap: a cell whose dominant ESA WorldCover class is tree cover (10) scores at most max_score 49, the top of S3 under the v2 bands (S1 > 75, S2 50-75, S3 25-50, N < 25), so a forest cell is never S2 and never forms a zone (zones start at 50, spec 10.3). Under v1 the cap was 55, below the old good threshold 60; under the v2 bands 55 would be S2 (B5 review 2026-12-06). The original 7 crops have no forest cap: their mapped olive groves and orchards read as trees on WorldCover (92 % of OSM olive-grove cells).",
+  "forest_cap_note": "procjena, odluka vlasnika 2026-12-07: šuma je za svaku kulturu manje pogodna, potrebno je krčenje. Ovo važi za svih 14 kultura i zamjenjuje odluku od 2026-11-20, kad je važilo samo za 7 kultura bez ucrtanih zasada. Postojeći zasadi se ne diraju: ćelija u OSM voćnjaku, vinogradu ili maslinjaku, ili na CORINE 2018 trajnim zasadima (221, 222, 223), zadržava svoju ocjenu, jer satelit WorldCover te zasade vidi kao drveće. Technical: every crop carries forest_cap; a cell whose dominant ESA WorldCover class is tree cover (10) scores at most max_score 49, the top of S3 under the v2 bands (S1 > 75, S2 50-75, S3 25-50, N < 25), so a forest cell is never S2 and never forms a zone; cells inside OSM plantations (layers.load_plantations) or on CORINE 221/222/223 are exempt (scoring.score_cells_v2).",
   "v2_note": "Config v2 (2026-12-06, privremene granice, čeka potvrdu agronoma): every crop is rated on FAO class limits in its \"criteria\" (scoring.rate, square-root index, FAO classes; docs/superpowers/specs/2026-12-06-mask-and-suitability-v2-design.md section 6). Each limit, its source and its mark are explained in docs/research/2026-12-06-limits-fruit.md (jabuka, sljiva, kruska, dunja, breskva, tresnja, kajsija, orah, lijeska), docs/research/2026-12-06-limits-coast.md (maslina, mandarina, smokva, nar) and docs/research/2026-12-06-limits-vine.md (vinova loza); the mark rule is in data-prep/geosavjet/config.py. Climate: CHELSA v2.1 1981-2010 (cold, warmth, precipitation) and ERA5-Land 1991-2020 (late frost, mean yearly minimum shifted to CHELSA); soil: SoilGrids pH, HWSD v2, CORINE 2018. The v1 notes (weights, caps, ECOCROP ranges, slope widening, climate source) were replaced by this note on 2026-12-06 and stay in git history.",
   "crops": {
     "vinova_loza": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Vinova loza",
       "region": "all",
       "sun": "south",
@@ -234,6 +235,7 @@
       "kako_znamo": "Granice za lozu uzeli smo iz domaćih izvora: nacrta rejonizacije vinogorja iz 2017. godine, ogleda sa Vrancem na devet lokacija i analize zemljišta na Ćemovskom polju, a gdje oni ćute, iz susjednih zemalja. Krečnjačka i kamenita zemlja ovdje je dobra za lozu, pa je ne kažnjavamo, a vinogradi se uglavnom penju do 500 ili 550 metara. Iznad oko 350 metara gledamo da li je padina okrenuta jugu, jer tamo loza kasnije kreće i teže sazrijeva. Ne vidimo dubinu zemlje na samoj parceli, podzemnu vodu ni male hladne udoline."
     },
     "maslina": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Maslina", "region": "south", "sun": "south",
       "criteria": {
         "abs_min": {"ideal": [2, 99], "s1": [-4, 99], "s2": [-6, 99], "s3": [-7.5, 99], "n": [-10, 99], "source": "Tuğaç & Sefer 2021, Table 1, January absolute minimum: S1 2 to -4, S2 -4 to -6, S3 -6 to -7.5, N < -7.5; n -10: olive 'generally succumbs at -10 to -12 C' (Mancuso 2000 in Biško et al. 2018); the Turkish station metric put on our mean-of-yearly-minima layer (me-coast R2)", "mark": "procjena", "note": "edges O, metric fit procjena; the only winter-cold criterion of maslina (cold dropped, B5 review 2026-12-06: on the real stack it keeps every Nikšić basin cell in N, bio6 alone would leave it S2/S3)"},
@@ -247,6 +249,7 @@
       "kako_znamo": "Granice za maslinu uzeli smo iz španske tabele za maslinu bez navodnjavanja i uskladili ih sa Crnom Gorom, Dalmacijom i Hercegovinom: naši zasadi idu do oko 500 metara, a obilna zimska kiša maslini ne smeta. Ocjenu najviše spuštaju jaki zimski mrazevi, nagib, visina, kamenjar i kiselo tlo. Ne vidimo terase, dubinu zemlje na samoj parceli ni hladne vrtače, pa stara terasa na strmini može biti bolja nego što karta kaže, a ljeti zna biti suša, pa zalivanje pomaže."
     },
     "jabuka": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Jabuka", "region": "north", "sun": "neutral",
       "source_family": "mixed",
       "kako_znamo": "Visine i godine sa mrazom u cvjetanju uzeli smo iz zvanične rejonizacije voćarstva Srbije, jer za Crnu Goru takva studija ne postoji. Temperaturu na kojoj cvijet strada daju američke tablice za voćnjake, a nagib i kiselost zemlje hrvatske smjernice za voćnjake. Ne vidimo grad, stvarnu dubinu zemlje na vašoj njivi ni sortu i podlogu koju ćete saditi.",
@@ -263,6 +266,7 @@
       }
     },
     "sljiva": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Šljiva", "region": "north", "sun": "neutral",
       "source_family": "mixed",
       "kako_znamo": "Visine i godine sa mrazom u cvjetanju uzeli smo iz zvanične rejonizacije voćarstva Srbije, a početak cvjetanja iz mjerenja domaćih sorti šljive na sjeveru Crne Gore. Nagib i kiselost zemlje daju hrvatske smjernice za voćnjake. Kasnije sorte cvjetaju i do dvije sedmice poslije, pa mraz njih rjeđe pogađa nego što karta pokazuje.",
@@ -279,6 +283,7 @@
       }
     },
     "kruska": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Kruška", "region": "north", "sun": "neutral",
       "source_family": "mixed",
       "kako_znamo": "Visine i godine sa mrazom u cvjetanju uzeli smo iz zvanične rejonizacije voćarstva Srbije, a granicu za krečnu zemlju iz hrvatskog istraživanja žutila kruške. Temperaturu na kojoj cvijet strada daju američke tablice za voćnjake. Ne vidimo koliko aktivnog kreča ima vaša zemlja ni na kojoj je podlozi sadnica.",
@@ -295,6 +300,7 @@
       }
     },
     "dunja": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Dunja", "region": "north", "sun": "neutral",
       "source_family": "mixed",
       "kako_znamo": "Visine smo uzeli iz zvanične rejonizacije voćarstva Srbije, a dunja cvjeta tek sredinom maja, pa je kasni mraz rijetko pogađa. Za dunju nismo našli domaći izvor, pa temperaturu na kojoj cvijet strada uzimamo od jabuke i kruške. Ne vidimo koliko kreča ima vaša zemlja, a dunja ga slabo podnosi.",
@@ -310,6 +316,7 @@
       }
     },
     "breskva": {
+      "forest_cap": {"class": 10, "max_score": 49},
       "label": "Breskva", "region": "south", "sun": "south",
       "source_family": "mixed",
       "kako_znamo": "Breskva je u Podgorici u punom cvjetu od 11. do 19. marta, to je izmjereno u zasadima Plantaža, pa mraz brojimo od tada. Visine smo uzeli iz zvanične rejonizacije voćarstva Srbije, za njene toplije krajeve. Ne vidimo male mrazne uvale na vašem imanju ni vodu za navodnjavanje.",
