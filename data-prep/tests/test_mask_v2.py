@@ -340,7 +340,7 @@ def test_read_ppcg_reprojects(tmp_path):
     assert town.crs.to_epsg() == 32634 and town.area.iloc[0] == pytest.approx(1600, rel=1e-3)
 
 
-def _world(tmp_path, monkeypatch, polys_n=1, lines_n=1, overture_n=1):
+def _world(tmp_path, monkeypatch, polys_n=2, lines_n=1, overture_n=1):
     """scripts/35 with every input replaced by a 6 x 6 synthetic one"""
     import rasterio
 
@@ -360,13 +360,21 @@ def _world(tmp_path, monkeypatch, polys_n=1, lines_n=1, overture_n=1):
     for name in ("wis_emerald", "wis_potential", "wis_water_protection"):
         gpd.GeoDataFrame({"a": [1]}, geometry=[cells(4, 4, 5, 5)], crs=32634).to_file(src / f"{name}.gpkg")
     gpd.GeoDataFrame({"a": [1]}, geometry=[cells(3, 3, 4, 4)], crs=32634).to_file(tmp_path / "plant.gpkg")
+    corine = tmp_path / "corine.tif"
+    with rasterio.open(corine, "w", driver="GTiff", dtype="float32", count=1, width=6, height=6, crs="EPSG:32634",
+                       transform=T, nodata=np.nan) as dst:
+        c = np.full((6, 6), 312, dtype="float32")  # forest
+        c[0, 0] = 231  # pasture on town land
+        dst.write(c, 1)
     for name, value in (("PBF", pbf), ("OVERTURE", parquet), ("GRID", grid), ("LANDCOVER", cover)):
         monkeypatch.setattr(m, name, value)
+    monkeypatch.setattr(m.layers, "CORINE_TIF", corine)
     monkeypatch.setattr(m.layers, "PLANTATIONS", tmp_path / "plant.gpkg")
     monkeypatch.setattr(m.layers, "municipality_geometries", lambda: {"a": cells(0, 0, 6, 6)})
     full = ["leisure", "landuse", "building", "amenity", "tourism", "shop", "office", "aeroway", "military",
             "man_made", "other_tags"]
-    p = gpd.GeoDataFrame([{**dict.fromkeys(full), "amenity": "school", "geometry": cells(2, 2, 3, 3)}],
+    p = gpd.GeoDataFrame([{**dict.fromkeys(full), "amenity": "school", "geometry": cells(2, 2, 3, 3)},
+                          {**dict.fromkeys(full), "landuse": "farmland", "geometry": cells(1, 0, 2, 1)}],
                          geometry="geometry", crs=32634)
     li = lines([{"highway": "track", "geometry": LineString([(350000, 4699910), (350120, 4699910)])}])
     ov = _footprints([(["Microsoft ML Buildings"], cells(1, 4, 2, 5))])
@@ -455,3 +463,39 @@ def test_plantation_cells_kept_in_town_counts_only_cells_left_free():
     yards[0, 0] = True  # a yard cell is kept by the yard rule, not by the plantation rule
     reason = mv.build_reason_raster({2: series(cells(1, 1, 2, 2))}, town, yards, shape, T, plantations=plant)
     assert mv.plantation_kept_cells(town, plant, yards, reason, shape, T).sum() == 2  # (0,1) and (1,0)
+
+
+def test_corine_farmland_is_the_agricultural_classes():
+    corine = np.array([[211, 222, 231, 244], [112, 142, 312, np.nan]], dtype="float32")
+    assert mv.corine_farmland(corine).tolist() == [[True, True, True, True], [False, False, False, False]]
+
+
+def test_farmland_on_town_land_stays_gradable():
+    shape = (6, 6)
+    town = series(cells(0, 0, 6, 6))
+    farm = np.zeros(shape, dtype=bool)
+    farm[:4, :4] = True
+    sources = {2: series(cells(1, 1, 2, 2)), 4: series(cells(0, 3, 1, 4)), 5: series(cells(2, 2, 3, 3)),
+               6: series(cells(3, 3, 4, 4))}
+    out = mv.build_reason_raster(sources, town, np.zeros(shape, dtype=bool), shape, T, farmland=farm)
+    assert out[0, 0] == 0  # a field on town land: gradable
+    assert out[1, 1] == 2 and out[0, 3] == 4 and out[2, 2] == 5 and out[3, 3] == 6  # every other reason stays
+    assert out[5, 5] == 7 and out[0, 5] == 7  # town land that is no field stays removed
+    kept = mv.town_kept_cells(town, farm, np.zeros(shape, dtype=bool), out, shape, T)
+    assert kept.sum() == 16 - 4  # field cells on town land left free: not the building, institution, road, park
+
+
+def test_build_keeps_corine_and_osm_farmland_on_town_land(tmp_path, monkeypatch):
+    import json
+
+    import rasterio
+
+    m, argv = _world(tmp_path, monkeypatch)
+    m.main(argv)
+    with rasterio.open(tmp_path / "out" / "reason_20m.tif") as src:
+        reason = src.read(1)
+    assert reason[0, 0] == 0  # CORINE pasture on town land
+    assert reason[1, 0] == 0  # OSM landuse=farmland on town land
+    assert reason[0, 1] == 7 and reason[1, 1] == 7  # town land under forest stays removed
+    report = json.loads((tmp_path / "out" / "report.json").read_text(encoding="utf-8"))
+    assert report["farmland_kept_in_town_ha"] == 0.1  # 2 cells of 400 m2 (rounded to 0.1 ha)

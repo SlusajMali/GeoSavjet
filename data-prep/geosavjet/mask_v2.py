@@ -51,6 +51,12 @@ PARK_MONUMENT = ("Park prirode", "Spomenik prirode", "Predio izuzetnih odlika")
 # PPCG 2040 ppcg_namjena classes (eMapa field Pravilnik, written as klasa by 34_fetch_mask_sources.py)
 TOWN_LAND = "Građevinsko područje naselja - gradske površine"
 VILLAGE_LAND = "Građevinsko područje naselja - seoske površine"
+# Farmland that stays gradable on town land (owner, 2026-12-07: "the very obvious lands for planting that can be seen
+# must be graded"): CORINE 2018 agricultural areas (classes 211-244; the CORINE minimum mapping unit is 25 ha, so these
+# are whole fields, never a garden between houses) and OSM landuse=farmland. Built cells inside them are still removed
+# by the build's satellite check (reason 8: built-up share or OSM urban area).
+CORINE_FARMLAND = (200, 300)  # class codes from 200 up to, not including, 300
+OSM_FARMLAND = {"landuse": ("farmland",)}
 
 
 def _tag(df: pd.DataFrame, key: str) -> pd.Series:
@@ -149,18 +155,32 @@ def ppcg_split(ppcg: gpd.GeoDataFrame) -> tuple[gpd.GeoSeries, gpd.GeoSeries]:
     return _repair(ppcg.geometry[klasa == TOWN_LAND]), _repair(ppcg.geometry[klasa == VILLAGE_LAND])
 
 
+def corine_farmland(corine: np.ndarray) -> np.ndarray:
+    """True where the CORINE class is an agricultural area (CORINE_FARMLAND); NaN (no coverage) is False."""
+    c = np.nan_to_num(np.asarray(corine, dtype="float64"), nan=0.0)
+    return (c >= CORINE_FARMLAND[0]) & (c < CORINE_FARMLAND[1])
+
+
+def osm_farmland_geoms(df_polys: gpd.GeoDataFrame) -> gpd.GeoSeries:
+    """OSM landuse=farmland polygons (OSM_FARMLAND)."""
+    return df_polys.geometry[_matches(df_polys, OSM_FARMLAND)]
+
+
 def build_reason_raster(sources: dict[int, gpd.GeoSeries], town_land: gpd.GeoSeries, yards: np.ndarray,
                         shape: tuple[int, int], transform: Affine, green: np.ndarray | None = None,
-                        plantations: gpd.GeoSeries | None = None) -> np.ndarray:
+                        plantations: gpd.GeoSeries | None = None, farmland: np.ndarray | None = None) -> np.ndarray:
     """uint8 reason codes (0 = none), first code of PRIORITY wins. `sources` holds polygons per code (2 buildings and
     built land use, 3, 4, 5 road/rail/river buffers, 6); `town_land` is code 7 except on `yards` (house yards stay,
-    2026-12-02 rule) and on `plantations` (OSM vineyards and orchards, owner 2026-12-06: they stay rated); `green` is
-    public_green.build_mask on the same grid (code 1). Only code 7 gives way to a plantation: any other reason on the
-    cell stays."""
+    2026-12-02 rule), on `plantations` (OSM vineyards and orchards, owner 2026-12-06: they stay rated) and on the
+    `farmland` cells (bool grid: CORINE agricultural areas and OSM farmland, owner 2026-12-07); `green` is
+    public_green.build_mask on the same grid (code 1). Only code 7 gives way to a plantation or a field: any other
+    reason on the cell stays."""
     by_code = {c: pg._burn(g, shape, transform) for c, g in sources.items() if c in PRIORITY and c != 7}
     by_code[7] = pg._burn(town_land, shape, transform) & ~yards
     if plantations is not None and len(plantations):
         by_code[7] &= ~pg._burn(plantations, shape, transform)
+    if farmland is not None:
+        by_code[7] &= ~farmland
     if green is not None:
         by_code[1] = by_code[1] | green if 1 in by_code else green
     out = np.zeros(shape, dtype="uint8")
@@ -176,4 +196,11 @@ def plantation_kept_cells(town_land: gpd.GeoSeries, plantations: gpd.GeoSeries, 
     yard, and no reason left on them in `reason`."""
     if not len(plantations):
         return np.zeros(shape, dtype=bool)
-    return pg._burn(town_land, shape, transform) & pg._burn(plantations, shape, transform) & ~yards & (reason == 0)
+    return town_kept_cells(town_land, pg._burn(plantations, shape, transform), yards, reason, shape, transform)
+
+
+def town_kept_cells(town_land: gpd.GeoSeries, keep: np.ndarray, yards: np.ndarray, reason: np.ndarray,
+                    shape: tuple[int, int], transform: Affine) -> np.ndarray:
+    """Cells that town land would have masked (code 7) and the bool grid `keep` lets stay: town land and `keep`, not a
+    yard, and no reason left on them in `reason`."""
+    return pg._burn(town_land, shape, transform) & keep & ~yards & (reason == 0)
