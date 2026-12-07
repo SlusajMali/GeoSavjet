@@ -121,16 +121,16 @@ describe("noZonesLine", () => {
     );
   });
 
-  it("gives the straight-line distance from the border to the nearest zone when the data has it", () => {
+  it("gives the straight-line distance to the nearest zone once, when the data has it", () => {
     expect(noZonesLine({ cropId: "breskva", municipality: "Bijelo Polje", nearest: "Kolašin", nearestKm: 23.4 })).toBe(
       "U opštini Bijelo Polje nema područja pogodnih za breskvu. Najbliže pogodno područje je u opštini Kolašin, " +
-        "oko 23 km od granice opštine Bijelo Polje do središta tog područja (vazdušna udaljenost, ne po putu).",
+        "oko 23 km vazdušnom linijom.",
     );
     expect(noZonesLine({ cropId: "maslina", municipality: "Cetinje", nearest: "Bar", nearestKm: 2.46 })).toContain(
-      "oko 2,5 km od granice",
+      "oko 2,5 km vazdušnom linijom.",
     );
     expect(noZonesLine({ cropId: "maslina", municipality: "Cetinje", nearest: "Bar", nearestKm: 0.4 })).toContain(
-      "manje od 1 km od granice",
+      "manje od 1 km vazdušnom linijom.",
     );
   });
 
@@ -172,7 +172,7 @@ describe("noZonesLine with nearest_kind (model v2)", () => {
   const base = { cropId: "maslina", municipality: "Žabljak", nearest: "Nikšić", nearestKm: 12.3 };
   it("names the class of the nearest zone when the data has it", () => {
     expect(noZonesLine({ ...base, nearestKind: "S1" })).toBe(
-      "U opštini Žabljak nema područja pogodnih za maslinu. Najbliže vrlo pogodno područje je u opštini Nikšić, oko 12 km od granice opštine Žabljak do središta tog područja (vazdušna udaljenost, ne po putu).");
+      "U opštini Žabljak nema područja pogodnih za maslinu. Najbliže vrlo pogodno područje je u opštini Nikšić, oko 12 km vazdušnom linijom.");
     expect(noZonesLine({ ...base, nearestKind: "S2" })).toContain("Najbliže područje pogodno uz ograničenja je u opštini Nikšić, oko 12 km");
     expect(noZonesLine({ ...base, nearestKm: null, nearestKind: "S2" })).toBe(
       "U opštini Žabljak nema područja pogodnih za maslinu. Najbliže područje pogodno uz ograničenja je u opštini Nikšić.");

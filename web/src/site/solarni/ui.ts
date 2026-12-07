@@ -99,9 +99,9 @@ const SLIDERS: SliderDef[] = [
   { id: "slope", label: "Najveći nagib", min: 0, max: 15, step: 1, quick: true, read: (k) => k.maxSlopeDeg, write: (k, v) => (k.maxSlopeDeg = v), show: (v) => `${v}°` },
   { id: "area", label: "Najmanja površina", min: 3, max: 60, step: 1, quick: true, read: (k) => k.minHa, write: (k, v) => (k.minHa = v), show: (v) => `${v} ha` },
   { id: "yield", label: "Najmanji prinos", min: 1000, max: 1450, step: 10, quick: false, read: (k) => k.minYield, write: (k, v) => (k.minYield = v), show: (v) => `${thou(v)} kWh po kWp`, hint: "Procjena modela za panel nagnut 30° prema jugu." },
-  { id: "grid", label: "Najdalji dalekovod", min: 250, max: 16500, step: 250, quick: true, read: (k) => k.maxGridM ?? 16500, write: (k, v) => (k.maxGridM = v >= 16500 ? null : v), show: (v) => (v >= 16500 ? "bez ograničenja" : km(v)), hint: "Računamo samo dalekovode od 35 kV naviše i trafostanice, ne i vodove za domaćinstva. Vazdušna udaljenost, ne po putu. Vidimo upisane vodove, ne i slobodnu snagu." },
+  { id: "grid", label: "Najdalji dalekovod", min: 250, max: 16500, step: 250, quick: true, read: (k) => k.maxGridM ?? 16500, write: (k, v) => (k.maxGridM = v >= 16500 ? null : v), show: (v) => (v >= 16500 ? "bez ograničenja" : km(v)), hint: "Računamo samo dalekovode od 35 kV naviše i trafostanice, ne i vodove za domaćinstva. Udaljenost mjerimo vazdušnom linijom. Vidimo upisane vodove, ne i slobodnu snagu." },
   { id: "elev", label: "Najveća nadmorska visina", min: 0, max: 1800, step: 50, quick: false, read: (k) => k.maxElevM, write: (k, v) => (k.maxElevM = v), show: (v) => `${thou(v)} m` },
-  { id: "road", label: "Najdalji put", min: 100, max: 6500, step: 100, quick: false, read: (k) => k.maxRoadM ?? 6500, write: (k, v) => (k.maxRoadM = v >= 6500 ? null : v), show: (v) => (v >= 6500 ? "bez ograničenja" : km(v)), hint: "Vazdušna udaljenost, ne po putu." },
+  { id: "road", label: "Najdalji put", min: 100, max: 6500, step: 100, quick: false, read: (k) => k.maxRoadM ?? 6500, write: (k, v) => (k.maxRoadM = v >= 6500 ? null : v), show: (v) => (v >= 6500 ? "bez ograničenja" : km(v)), hint: "Udaljenost mjerimo vazdušnom linijom." },
 ];
 
 function sliderHtml(d: SliderDef, k: Constraints): string {
@@ -434,7 +434,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
     const html = `<div class="mi"><div class="mi-g">${iconSvg(icon, slug)}<b class="mi-n mono">${names.length}</b></div>
       <div class="mi-t"><b>${names.length % 10 >= 2 && names.length % 10 <= 4 && (names.length % 100 < 12 || names.length % 100 > 14) ? "opštine" : "opština"}</b><span>${preview ? "pregled, " : ""}${esc(scope)}</span></div></div>
       ${list.length ? `<p class="pl-unit" aria-hidden="true">kWh po kWp godišnje</p>` : ""}<ol class="pl-list" aria-label="Tri predložena mjesta">${rows}</ol>
-      ${list.length ? `<p class="meta">${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km jedno od drugog (vazdušna udaljenost, ne po putu).` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
+      ${list.length ? `<p class="meta">${k.muni === null && scopeIdx === null ? `Tri mjesta u cijeloj zemlji su najmanje ${COUNTRY_MIN_GAP_M / 1000} km vazdušnom linijom jedno od drugog.` : "Zadržite pokazivač na opštini da vidite njena tri mjesta."}</p>` : ""}`;
     const el = $("places");
     if (el.dataset.h !== html) {
       el.dataset.h = html;
@@ -548,7 +548,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
       const n = nearestPlace(s.lat, s.lon);
       place = n.place;
       sel.value = place.name;
-      nt = `Najbliže mjesto s PVGIS serijom je ${esc(place.name)}, oko ${dec(n.km, 0)} km od odabranog mjesta (vazdušna udaljenost, ne po putu). `;
+      nt = `Najbliže mjesto s PVGIS serijom je ${esc(place.name)}, oko ${dec(n.km, 0)} km vazdušnom linijom od odabranog mjesta. `;
     }
     $("monthchart").innerHTML = monthlySvg(place);
     $("monthtext").innerHTML = `${nt}Ukupno ${thou(place.E_y)} kWh po kWp godišnje. Ovo je PVGIS, evropski model zasnovan na satelitskim snimcima, a ne mjerenje, i ne vrijedi tačno za vašu parcelu.${s ? ` Naš model za odabrano mjesto: ${thou(s.kwhPerKwp)} kWh po kWp godišnje.` : ""}`;
@@ -622,7 +622,7 @@ export function initSolarTool(data: SolarData, _shell?: Shell, opts?: { onRoof()
         hexLine = rs
           ? `Šestougao ne ispunjava uslove: ${rs.filter((r) => r !== "muni").map((r) => REASON_TEXT[r]).slice(0, 3).join("; ") || "druga opština"}.`
           : scored.has(p.cellId) ? `Šestougao ispunjava vaše uslove, ocjena ${scored.get(p.cellId)!.score} od 100.` : "";
-        if (c.roadM !== null && c.gridM !== null) hexLine += ` Put oko ${c.roadM < 100 ? "manje od 100 m" : km(Math.round(c.roadM / 10) * 10)}, dalekovod oko ${c.gridM < 100 ? "manje od 100 m" : km(Math.round(c.gridM / 10) * 10)} (vazdušna udaljenost, ne po putu).`;
+        if (c.roadM !== null && c.gridM !== null) hexLine += ` Put oko ${c.roadM < 100 ? "manje od 100 m" : km(Math.round(c.roadM / 10) * 10)}, dalekovod oko ${c.gridM < 100 ? "manje od 100 m" : km(Math.round(c.gridM / 10) * 10)}, vazdušnom linijom.`;
       }
     }
     const wx = p.wx;

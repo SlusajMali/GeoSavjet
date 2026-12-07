@@ -32,7 +32,7 @@ describe("explainPlace", () => {
     expect(e.headline).toContain("izabrana ćelija");
     expect(e.lines.every((l) => l.label === "stvarni podaci" || l.label === "procjena")).toBe(true);
     expect(e.lines.find((l) => l.text.startsWith("Ambulante"))?.info).toBe(true);
-    expect(e.lines.some((l) => l.text.includes("3 apoteke") && l.text.includes("vazdušna udaljenost"))).toBe(true);
+    expect(e.lines.some((l) => l.text.includes("3 apoteke") && l.text.includes("vazdušnom linijom") && !l.text.includes("po putu"))).toBe(true);
   });
 
   it("škola talks about children, never about profit", () => {
