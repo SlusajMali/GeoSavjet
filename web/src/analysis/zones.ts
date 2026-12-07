@@ -71,6 +71,12 @@ export function matchListedZone(stat: ZoneStats, zones: Zone[]): Zone | null {
   return best;
 }
 
+/** Model v2: the build decides a zone's class on the unrounded index, the browser on rounded scores, so near the 75 edge they
+ * can differ. Where a listed zone matches, its class wins (zone card verdict, top list words and the S1-first order agree). */
+export function preferListedClass(stats: ZoneStats[], zones: Zone[]): void {
+  for (const s of stats) s.cls = matchListedZone(s, zones)?.class ?? s.cls;
+}
+
 /** The real outline of one zone: its cells as row-run rectangles kept as separate small polygons on purpose (topParcels clips each parcel against only the ones beside it). Not the bounding box, which a zone fills only about two thirds. */
 export function zonePolygon(g: GridInfo, labels: Int32Array, label: number): MultiPolygon {
   const coordinates: MultiPolygon["coordinates"] = [];

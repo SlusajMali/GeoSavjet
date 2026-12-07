@@ -5,7 +5,7 @@
 
 /** The "note" of best.json: what the table is, in one plain line (model v2 has no weights). */
 export const BEST_NOTE =
-  "procjena: po kulturi opština s najviše pogodne površine (FAO klase S1 vrlo pogodno i S2 pogodno uz ograničenja, granice iz izvora za svaku kulturu) i nekoliko činjenica za GEO savjet (largest, score = prosječna ocjena pogodnih ćelija, share = % površine opštine, north, coast, second = druga po površini kad sve ostale navode istu opštinu)";
+  "procjena: po kulturi opština s najviše pogodne površine (vrlo pogodno i pogodno uz ograničenja, granice iz izvora za svaku kulturu) i nekoliko činjenica za GEO savjet (largest, score = prosječna ocjena pogodnih ćelija, share = % površine opštine, north, coast, second = druga po površini kad sve ostale navode istu opštinu)";
 
 export interface AreaSummaryRow {
   crop: string;

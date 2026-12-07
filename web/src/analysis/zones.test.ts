@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { loadMunicipality, type Source, type Zone } from "../data/suitability";
 import { labelZones, type GridInfo } from "./grid";
 import area from "@turf/area";
-import { matchListedZone, zonePolygon, zoneStats } from "./zones";
+import { matchListedZone, preferListedClass, zonePolygon, zoneStats } from "./zones";
 
 const root = fileURLToPath(new URL("../../public/data/suitability/", import.meta.url));
 const disk: Source = {
@@ -43,6 +43,14 @@ describe("matchListedZone", () => {
   it("does not match a zone that is far away or a very different size", () => {
     expect(matchListedZone(stat, [zone(1, 100, [19.3, 42.0])])).toBeNull();
     expect(matchListedZone(stat, [zone(2, 400, [19.2, 42.0])])).toBeNull();
+  });
+
+  it("takes the class of the matching listed zone (the build decides on the unrounded index), else keeps the browser class", () => {
+    const near = { ...stat, cls: "S1" as const };
+    const far = { ...stat, label: 2, centroid: [19.5, 42.5] as [number, number], cls: "S1" as const };
+    const stats = [near, far];
+    preferListedClass(stats, [{ ...zone(5, 100, [19.2, 42.0]), class: "S2" }]);
+    expect(stats.map((s) => s.cls)).toEqual(["S2", "S1"]);
   });
 });
 

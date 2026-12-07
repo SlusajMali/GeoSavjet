@@ -57,6 +57,8 @@ export interface CellGrids {
   reason?: Uint8Array;
   /** <slug>/mask_label.bin.gz */
   label?: Uint8Array;
+  /** <slug>/canyon.bin.gz, 1 = canyon */
+  canyon?: Uint8Array;
 }
 
 export interface CellFacts {
@@ -70,6 +72,8 @@ export interface CellFacts {
   reason: number;
   /** mask label code 1-6 (0 = none) */
   label: number;
+  /** an inaccessible canyon (no score) */
+  canyon: boolean;
 }
 
 /** Everything the grids say about the clicked cell; null outside the grid. A grid that is not loaded reads as 0. */
@@ -84,5 +88,6 @@ export function cellFacts(g: GridInfo, grids: CellGrids, lon: number, lat: numbe
     limiting: grids.limiting?.[i] ?? 0,
     reason: grids.reason?.[i] ?? 0,
     label: grids.label?.[i] ?? 0,
+    canyon: grids.canyon?.[i] === 1,
   };
 }
