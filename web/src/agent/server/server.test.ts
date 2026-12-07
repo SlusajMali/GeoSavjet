@@ -608,7 +608,7 @@ describe("tone per section", () => {
   });
   it("the validation paragraphs of the method documents state the check plainly (agri and solar), with at most one hedge", () => {
     const dir = resolve(import.meta.dirname, "../../../../backend/data/own_docs");
-    for (const [file, marker, numbers] of [["metod_poljoprivreda.md", "provjera modela, koliko je ocjena tačna", ["0,82", "34"]], ["metod_solarni.md", "provjera modela, koliko je procjena tačna", ["3,7", "PVGIS"]]] as const) {
+    for (const [file, marker, numbers] of [["metod_poljoprivreda.md", "provjera modela, koliko je ocjena tačna", ["0,864", "34", "0,920"]], ["metod_solarni.md", "provjera modela, koliko je procjena tačna", ["3,7", "PVGIS"]]] as const) {
       const para = readFileSync(resolve(dir, file), "utf8").split("\n").find((l) => l.includes(marker));
       expect(para, file).toBeTruthy();
       for (const n of numbers) expect(para).toContain(n);
