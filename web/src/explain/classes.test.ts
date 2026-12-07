@@ -123,7 +123,14 @@ describe("cellText (point card content, no layout)", () => {
     expect(cellText({ ...base, score: 80 }, CRITERIA).band).toBe("vrlo pogodno");
   });
 
-  it("a cell without score and without reason (sea, lake, canyon, outside) keeps the general line", () => {
+  it("a canyon cell (canyon.bin.gz) says so instead of the general line", () => {
+    const t = cellText({ ...base, canyon: true }, CRITERIA);
+    expect(t.title).toBe("Ovdje nema ocjene za sadnju");
+    expect(t.text).toBe("Nepristupačan kanjon.");
+    expect(t.band).toBeNull();
+  });
+
+  it("a cell without score and without reason (sea, lake, outside) keeps the general line", () => {
     const t = cellText(base, CRITERIA);
     expect(t.title).toBe("Za ovu tačku nema procjene");
     expect(t.band).toBeNull();

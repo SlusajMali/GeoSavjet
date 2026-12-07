@@ -92,6 +92,19 @@ describe.skipIf(!existsSync(root + "index.json"))("real v2 build (podgorica)", {
     expect(t.band).toBeNull();
   });
 
+  it("reads the canyon grid with the masks; a canyon cell has no score and says so; a missing canyon file is no error", async () => {
+    const m = await loadMunicipalityV2(disk, "vinova_loza", "podgorica");
+    const mask = await loadMaskV2(disk, "podgorica", m.width * m.height);
+    const i = mask.canyon!.findIndex((v) => v === 1);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(m.scores[i]).toBe(NODATA);
+    const row = Math.floor(i / m.width);
+    const [lon, lat] = cellToLonLat(m, row, i - row * m.width);
+    expect(cellFacts(m, { ...m, ...mask }, lon, lat)!.canyon).toBe(true);
+    const noCanyon: Source = { ...disk, bytes: (p) => (p.endsWith("canyon.bin.gz") ? Promise.reject(new Error("404")) : disk.bytes(p)) };
+    expect((await loadMaskV2(noCanyon, "podgorica", m.width * m.height)).canyon).toBeUndefined();
+  });
+
   it("finds every crop excluded in a municipality (crops.json exclude_municipalities) from the data alone", async () => {
     const crops = (await import("../../../data-prep/config/crops.json")).default.crops as Record<string, { exclude_municipalities?: string[] }>;
     const pairs = Object.entries(crops).flatMap(([crop, c]) => (c.exclude_municipalities ?? []).map((slug) => [crop, slug] as const));

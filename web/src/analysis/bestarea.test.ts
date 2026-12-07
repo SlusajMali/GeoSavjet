@@ -6,8 +6,8 @@ import { BEST_NOTE, bestAreaTip, bestByCrop, cropFacts, factTip, fmtHa, whereIn,
 describe("BEST_NOTE (best.json copy, model v2)", () => {
   it("says what the table is in one plain line, without weights", () => {
     expect(BEST_NOTE).not.toMatch(/težin|privremen/);
-    expect(BEST_NOTE).toMatch(/S1/);
-    expect(BEST_NOTE).toMatch(/S2/);
+    expect(BEST_NOTE).not.toMatch(/S[123]|FAO/);
+    expect(BEST_NOTE).toMatch(/vrlo pogodno i pogodno uz ograničenja/);
     expect(BEST_NOTE.split("\n")).toHaveLength(1);
   });
 });

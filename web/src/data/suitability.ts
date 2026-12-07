@@ -172,9 +172,10 @@ export async function loadMunicipalityV2(source: Source, crop: string, slug: str
 
 /** <slug>/mask_reason.bin.gz (why a cell has no score, codes 1-8, 0 = not masked) and <slug>/mask_label.bin.gz
  * (label of a cell that stays, codes 1-6, 0 = none), same grid as the scores. Texts: explain/classes.ts. */
-export async function loadMaskV2(source: Source, slug: string, cells: number): Promise<{ reason: Uint8Array; label: Uint8Array }> {
-  const [reason, label] = await Promise.all([grid(source, `${slug}/mask_reason.bin.gz`, cells), grid(source, `${slug}/mask_label.bin.gz`, cells)]);
-  return { reason, label };
+export async function loadMaskV2(source: Source, slug: string, cells: number): Promise<{ reason: Uint8Array; label: Uint8Array; canyon?: Uint8Array }> {
+  const [reason, label, canyon] = await Promise.all([grid(source, `${slug}/mask_reason.bin.gz`, cells), grid(source, `${slug}/mask_label.bin.gz`, cells),
+    grid(source, `${slug}/canyon.bin.gz`, cells).catch(() => undefined)]); // <slug>/canyon.bin.gz: 1 = canyon cell; optional, the card falls back to the general line
+  return { reason, label, canyon };
 }
 
 /** v1 only (removed in B10; model v2 has no frost cap file). <crop>/<slug>.frost.bin.gz: late frost in % of years where the late-frost cap lowered the score, 0 elsewhere. */

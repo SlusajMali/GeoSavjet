@@ -4,7 +4,7 @@ import type { CropConfig } from "../analysis/advice";
 import { geometryBounds, type Bounds } from "../analysis/bounds";
 import { cornersLonLat, labelZones, lonLatToCell, NODATA } from "../analysis/grid";
 import { pickTopZones, type TopZone } from "../analysis/topzones";
-import { matchListedZone, zonePolygon, zoneStats, type ZoneStats } from "../analysis/zones";
+import { matchListedZone, preferListedClass, zonePolygon, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
 import { isV2Result, loadClassGrids, loadFrostCap, loadBuilt, loadMaskV2, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
@@ -105,7 +105,7 @@ export function createResultView(deps: Deps) {
   let publicGrid: Uint8Array | null = null; // 1 = public green, cut out of the scores
   let builtGrid: Uint8Array | null = null; // 1 = building or built-up land, cut out of the scores
   /** model v2 grids (class, limiting, mask reason and label); null on a v1 result */
-  let v2: { classes: Uint8Array; limiting: Uint8Array; reason?: Uint8Array; label?: Uint8Array; excluded: boolean } | null = null;
+  let v2: { classes: Uint8Array; limiting: Uint8Array; reason?: Uint8Array; label?: Uint8Array; canyon?: Uint8Array; excluded: boolean } | null = null;
   let labels: Int32Array = new Int32Array(0);
   let stats: ZoneStats[] = [];
   let cropLabel = "";
@@ -379,8 +379,8 @@ export function createResultView(deps: Deps) {
       selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw);
     } else if (v2) {
       selectedZone = null;
-      const f = cellFacts(result, { scores: result.scores, classes: v2.classes, limiting: v2.limiting, reason: v2.reason, label: v2.label }, ll.lng, ll.lat);
-      const text = cellText({ cropLabel, score: f?.score ?? null, cls: f?.cls ?? 0, limiting: f?.limiting ?? 0, reason: f?.reason ?? 0, label: f?.label ?? 0, excluded: v2.excluded, why: excludedWhy(cropId) }, deps.index.criteria);
+      const f = cellFacts(result, { scores: result.scores, ...v2 }, ll.lng, ll.lat);
+      const text = cellText({ cropLabel, score: f?.score ?? null, cls: f?.cls ?? 0, limiting: f?.limiting ?? 0, reason: f?.reason ?? 0, label: f?.label ?? 0, canyon: f?.canyon, excluded: v2.excluded, why: excludedWhy(cropId) }, deps.index.criteria);
       showCard(pointCardV2({ place: name(slug), cropId, text, score: f?.score ?? null, cls: f?.cls ?? 0,
         panel: mode === "parcel" ? { crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, spot: { lon: ll.lng, lat: ll.lat },
           onSave: () => { const id = saveParcel(cropId, slug, ll.lng, ll.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } } : undefined }, closeCard));
@@ -490,7 +490,7 @@ export function createResultView(deps: Deps) {
       isV2 ? loadMaskV2(deps.source, slugIn, cells).catch(() => null) : Promise.resolve(null),
     ]);
     if (hooks.cancelled() || my !== gen) return false;
-    v2 = classGrids ? { ...classGrids, reason: mask?.reason, label: mask?.label, excluded: isExcluded(classGrids.classes, classGrids.limiting) } : null;
+    v2 = classGrids ? { ...classGrids, reason: mask?.reason, label: mask?.label, canyon: mask?.canyon, excluded: isExcluded(classGrids.classes, classGrids.limiting) } : null;
     result = data;
     frostCap = cap;
     frostGrid = grid && grid.length === data.width * data.height ? grid : null;
@@ -503,6 +503,7 @@ export function createResultView(deps: Deps) {
     const zoned = v2 ? labelClassZones(result, v2.classes, result.zone_block_cells ?? 0) : labelZones(result, result.scores, GOOD, result.zone_block_cells ?? 0);
     labels = zoned.labels;
     stats = zoneStats(result, result.scores, labels, zoned.count, v2?.classes);
+    if (v2) preferListedClass(stats, result.zones);
     hooks.stage(1);
 
     const big = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2);

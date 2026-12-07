@@ -70,13 +70,13 @@ describe("cellFacts", () => {
   };
   it("reads every grid at the clicked cell", () => {
     const [lon, lat] = cellToLonLat(g, 0, 0);
-    expect(cellFacts(g, grids, lon, lat)).toEqual({ score: 80, cls: 2, limiting: 11, reason: 0, label: 3 });
+    expect(cellFacts(g, grids, lon, lat)).toEqual({ score: 80, cls: 2, limiting: 11, reason: 0, label: 3, canyon: false });
     const [lon2, lat2] = cellToLonLat(g, 0, 1);
-    expect(cellFacts(g, grids, lon2, lat2)).toEqual({ score: null, cls: 0, limiting: 0, reason: 6, label: 0 });
+    expect(cellFacts(g, grids, lon2, lat2)).toEqual({ score: null, cls: 0, limiting: 0, reason: 6, label: 0, canyon: false });
   });
   it("is null outside the grid and treats missing mask grids as 0", () => {
     expect(cellFacts(g, grids, 10, 10)).toBeNull();
     const [lon, lat] = cellToLonLat(g, 0, 2);
-    expect(cellFacts(g, { scores: grids.scores }, lon, lat)).toEqual({ score: 40, cls: 0, limiting: 0, reason: 0, label: 0 });
+    expect(cellFacts(g, { scores: grids.scores }, lon, lat)).toEqual({ score: 40, cls: 0, limiting: 0, reason: 0, label: 0, canyon: false });
   });
 });

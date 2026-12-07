@@ -117,6 +117,8 @@ export interface CellInput {
   excluded: boolean;
   /** excludedWhy of the crop, the line under the excluded title */
   why?: string | null;
+  /** canyon.bin.gz says 1 */
+  canyon?: boolean;
 }
 
 export interface CellText {
@@ -137,6 +139,7 @@ export interface CellText {
 export function cellText(i: CellInput, criteria: Criterion[] | undefined): CellText {
   const reason = MASK_REASONS[i.reason];
   if (reason) return { title: "Ovdje nema ocjene za sadnju", text: `${capital(reason)}.`, lines: [], band: null };
+  if (i.canyon) return { title: "Ovdje nema ocjene za sadnju", text: "Nepristupačan kanjon.", lines: [], band: null };
   if (i.excluded) return { title: `${i.cropLabel}: ${EXCLUDED_LINE}.`, text: i.why ?? null, lines: [], band: null };
   if (i.score === null) {
     const none = noScoreText(false);

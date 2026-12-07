@@ -39,24 +39,39 @@ describe("FAO class of a place (scoring.py fao_class)", () => {
   });
 });
 
+describe("racun example zone guards", () => {
+  const zone = (id: number, limiting: string | undefined, means: Record<string, number | null>) =>
+    ({ id, class: "S2", mean_score: 60, limiting, rating_means: means }) as unknown as Parameters<typeof exampleZone>[0][number];
+  it("never picks a zone held down by forest (the forest cap is not in the page maths) or a zone without ratings", () => {
+    const z = exampleZone([zone(1, "forest", { slope: 90 }), zone(2, undefined, {}), zone(3, "slope", { slope: 70, ph: 90 })]);
+    expect(z?.id).toBe(3);
+    expect(exampleZone([zone(1, "forest", { slope: 90 })])).toBeUndefined();
+    expect(exampleZone([])).toBeUndefined();
+  });
+  it("throws (the page shows its not-loaded state) when no zone can be explained", () => {
+    expect(() => agriNumbersV2("jabuka", { leptosol: null })).toThrow();
+    expect(() => agriSteps("jabuka", "Jabuka", "Bar", { zones: [] } as unknown as Parameters<typeof agriSteps>[3], [])).toThrow();
+  });
+});
+
 describe.skipIf(!hasV2)("racun live example, agriculture (model v2 files)", () => {
   const criteria = v2File("index.json").criteria;
   it("rebuilds the published zone index from its rating means and finds its class and limit", () => {
     for (const [crop, slug] of [["vinova_loza", "podgorica"], ["jabuka", "bijelo_polje"], ["maslina", "bar"], ["vinova_loza", "kolasin"]]) {
       const res = v2File(`${crop}/${slug}.json`);
       const z = exampleZone(res.zones);
-      const k = agriNumbersV2(crop, z.rating_means ?? {});
+      const k = agriNumbersV2(crop, z!.rating_means ?? {});
       // the map averages cell indices, the page indexes the averaged ratings: the two agree within a few points
-      expect(Math.abs(k.index - z.mean_score)).toBeLessThan(3);
-      expect(k.cls === 1 ? "S1" : "S2").toBe(z.class);
-      if (k.ratingClass > 1) expect(k.minKey).toBe(z.limiting);
+      expect(Math.abs(k.index - z!.mean_score)).toBeLessThan(3);
+      expect(k.cls === 1 ? "S1" : "S2").toBe(z!.class);
+      if (k.ratingClass > 1) expect(k.minKey).toBe(z!.limiting);
       const steps = agriSteps(crop, crop, slug, res, criteria);
       expect(steps).toHaveLength(6);
       expect(JSON.stringify(steps)).not.toMatch(/undefined|NaN|—|S[123]|težin|prag 60/);
     }
   });
   it("picks a zone where the worst factor lowers the class when the file has one", () => {
-    const z = exampleZone(v2File("jabuka/bijelo_polje.json").zones);
+    const z = exampleZone(v2File("jabuka/bijelo_polje.json").zones)!;
     expect(z.class).toBe("S2");
     expect(z.mean_score).toBeGreaterThan(75);
   });

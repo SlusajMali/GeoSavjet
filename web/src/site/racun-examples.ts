@@ -74,6 +74,7 @@ export function agriNumbersV2(cropId: string, means: Record<string, number | nul
     .filter((e): e is [string, number] => typeof e[1] === "number" && e[0] in GROUP)
     .map(([key, r]) => ({ key, r, group: GROUP[key] }));
   const { climate, land, index } = landIndex(rows);
+  if (!rows.length) throw new Error("zone has no ratings"); // argMin needs at least one
   const climateRows = rows.filter((r) => r.group === "climate");
   const min = argMin(rows);
   const indexClass = classOfIndex(index);
@@ -95,19 +96,22 @@ export function agriNumbersV2(cropId: string, means: Record<string, number | nul
 }
 
 /** The listed zone the page explains: one where the worst factor lowers the class below what the index says (the method in one
- * example), else the first zone with a limiting factor, else the first zone. */
-export function exampleZone(zones: Zone[]): Zone {
+ * example), else the first zone with a limiting factor, else the first zone. Zones held down by forest (the cap is not in the
+ * page maths) and zones without ratings are skipped; undefined when none is left. */
+export function exampleZone(zones: Zone[]): Zone | undefined {
+  const ok = zones.filter((z) => z.limiting !== "forest" && Object.values(z.rating_means ?? {}).some((r) => typeof r === "number"));
   const lowLimit = (z: Zone) => !!z.limiting && (z.rating_means?.[z.limiting] ?? 100) < 85; // the averaged ratings show the same class
-  return zones.find((z) => z.class === "S2" && Math.round(z.mean_score) > INDEX_EDGES[0] && lowLimit(z))
-    ?? zones.find((z) => z.class === "S2" && lowLimit(z))
-    ?? zones.find((z) => z.limiting)
-    ?? zones[0];
+  return ok.find((z) => z.class === "S2" && Math.round(z.mean_score) > INDEX_EDGES[0] && lowLimit(z))
+    ?? ok.find((z) => z.class === "S2" && lowLimit(z))
+    ?? ok.find((z) => z.limiting)
+    ?? ok[0];
 }
 
 const word = (c: number) => classBand(c) ?? "bez ocjene";
 
 export function agriSteps(cropId: string, cropLabel: string, muniName: string, res: Meta, criteria: Criterion[] | undefined): Step[] {
   const z = exampleZone(res.zones);
+  if (!z) throw new Error(`no zone to explain in ${cropId}/${muniName}`); // the page shows its not-loaded state
   const k = agriNumbersV2(cropId, z.rating_means ?? {});
   const rank = res.zones.indexOf(z) + 1;
   const name = (key: string) => (key === "climate" ? "Klima" : capital(criterionLabel(criteria, key) ?? key));
