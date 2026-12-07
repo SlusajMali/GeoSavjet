@@ -155,6 +155,9 @@ async function grid(source: Source, path: string, cells: number): Promise<Uint8A
   return out;
 }
 
+/** The class grid alone (neighbouring municipalities need no limiting grid). */
+export const loadClasses = (source: Source, crop: string, slug: string, cells: number) => grid(source, `${crop}/${slug}.class.bin.gz`, cells);
+
 /** The class and limiting grids of a model v2 build, for a result already loaded (cells = width * height). */
 export async function loadClassGrids(source: Source, crop: string, slug: string, cells: number): Promise<{ classes: Uint8Array; limiting: Uint8Array }> {
   const [classes, limiting] = await Promise.all([

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { geometryBounds } from "./bounds";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { geometryBounds, neighbourSlugs } from "./bounds";
 
 describe("geometryBounds", () => {
   it("returns west, south, east, north of a polygon", () => {
@@ -16,5 +18,20 @@ describe("geometryBounds", () => {
       ],
     };
     expect(geometryBounds(multi)).toEqual([19, 42, 20.4, 43.2]);
+  });
+});
+
+describe("neighbourSlugs", () => {
+  const b = JSON.parse(readFileSync(fileURLToPath(new URL("../../public/data/boundaries.json", import.meta.url)), "utf8"));
+  it("lists the municipalities whose borders touch the chosen one, from the outlines", () => {
+    const pg = neighbourSlugs(b, "podgorica");
+    expect(pg).toEqual(expect.arrayContaining(["tuzi", "zeta", "danilovgrad", "cetinje", "kolasin"]));
+    expect(pg).not.toContain("podgorica");
+    expect(pg).not.toContain("ulcinj");
+    expect(pg).not.toContain("pljevlja");
+    expect(neighbourSlugs(b, "pljevlja")).toEqual(expect.arrayContaining(["zabljak", "bijelo_polje"]));
+  });
+  it("is symmetric", () => {
+    for (const f of b.features) for (const n of neighbourSlugs(b, f.properties.slug)) expect(neighbourSlugs(b, n)).toContain(f.properties.slug);
   });
 });

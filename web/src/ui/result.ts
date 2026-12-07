@@ -1,17 +1,17 @@
 import { Map as MapLibreMap, Marker, type GeoJSONSourceSpecification, type ImageSource } from "maplibre-gl";
 import { crops as CROP_CONFIG } from "../../../data-prep/config/crops.json";
 import type { CropConfig } from "../analysis/advice";
-import { geometryBounds, type Bounds } from "../analysis/bounds";
+import { geometryBounds, neighbourSlugs, type Bounds } from "../analysis/bounds";
 import { cornersLonLat, labelZones, lonLatToCell, NODATA } from "../analysis/grid";
 import { pickTopZones, type TopZone } from "../analysis/topzones";
 import { matchListedZone, preferListedClass, zonePolygon, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
-import { isV2Result, loadClassGrids, loadFrostCap, loadBuilt, loadMaskV2, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
+import { isV2Result, loadClasses, loadClassGrids, loadFrostCap, loadBuilt, loadMaskV2, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { cellFacts, isExcluded, labelClassZones, mainLimiting } from "../analysis/classes";
 import { whereIn, whomAcc } from "../analysis/bestarea";
-import { cellText, classAreaLine, criterionLabel, EXCLUDED_LINE, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
-import { classCss, classesToRgba } from "../map/overlay";
+import { cellText, classAreaLine, classBand, criterionLabel, EXCLUDED_LINE, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
+import { classCss, classesToRgba, NEIGHBOUR_ALPHA } from "../map/overlay";
 import { suitableShare } from "../analysis/resultadvice";
 import { cropAfterZa, factorRows, nearKm, noZonesLine } from "../explain/templates";
 import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
@@ -204,6 +204,7 @@ export function createResultView(deps: Deps) {
     setSatellite(m, prefs.sat, mode === "parcel");
     m.setMaxZoom(mode === "parcel" ? parcelMaxZoom() : 22); // parcel maps stop where the imagery still looks clear
     if (m.getLayer("scores")) m.setLayoutProperty("scores", "visibility", prefs.zones && !empty ? "visible" : "none");
+    for (const n of nbs) if (m.getLayer(`nb-${n.slug}`)) m.setLayoutProperty(`nb-${n.slug}`, "visibility", prefs.zones && !empty ? "visible" : "none");
     for (const id of ["muni-line", "muni-sel-line", "muni-near-line"]) m.setLayoutProperty(id, "visibility", prefs.borders ? "visible" : "none");
   }
 
@@ -376,7 +377,20 @@ export function createResultView(deps: Deps) {
     const raw = cell ? result.scores[cell.row * result.width + cell.col] : NODATA;
     const label = cell ? labels[cell.row * result.width + cell.col] : 0;
     const weather = raw === NODATA || mode !== "parcel" ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat); // only the parcel block reads it
-    if (label > 0) {
+    const own = cell && v2 ? v2.classes[cell.row * result.width + cell.col] : 0;
+    const nb = v2 && label === 0 && !(own >= 1 && own <= 4) ? neighbourAt(ll) : null;
+    if (nb) {
+      // a neighbouring municipality's land: its class in words and the way there, for the same crop
+      selectedZone = null;
+      const band = classBand(nb.cls);
+      const content = pointCardV2({ place: name(nb.slug), cropId, text: { title: `${cropLabel}: ${band}`, text: null, lines: [], band }, score: null, cls: nb.cls }, closeCard);
+      const go = h("button", { class: "btn", text: `Pogledaj ${whomAcc(nb.slug, name(nb.slug))}`, attrs: { type: "button" } });
+      go.onclick = () => deps.onChangeMunicipality(nb.slug);
+      content.querySelector(".pp-lim")?.append(go);
+      showCard(content);
+      void paint(0);
+      flyToCard(e.lngLat);
+    } else if (label > 0) {
       selectZone(label, e.lngLat, undefined, raw === NODATA ? null : raw);
     } else if (v2) {
       selectedZone = null;
@@ -477,6 +491,7 @@ export function createResultView(deps: Deps) {
     const my = ++gen; // a timed-out older search must not overwrite a newer one
     closeCard();
     closeNoZones(false);
+    clearNeighbours();
     clearTopMarkers();
     const cap = deps.index.crops.find((c) => c.id === cropIn)?.late_frost_cap ?? null;
     const [data] = await Promise.all([loadMunicipality(deps.source, cropIn, slugIn), ensureMap()]);
@@ -549,6 +564,7 @@ export function createResultView(deps: Deps) {
       openNoZones();
       return;
     }
+    if (v2) void drawNeighbours(gen);
     const ms = coarse ? 1000 : 1400;
     m.fitBounds(target, { padding: 40, duration: ms, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
     // the numbered places land with the map; the timer covers a flight that ends without a moveend
@@ -578,6 +594,49 @@ export function createResultView(deps: Deps) {
       nearestBtn.onclick = () => deps.onChangeMunicipality(s);
     }
     if (v2) buildNoZones(i);
+  }
+
+  /** neighbouring municipalities (owner, 2026-12-07): their graded land, faint, loaded once the chosen one is on screen */
+  let nbs: { slug: string; grid: MunicipalityResult; classes: Uint8Array; url: string }[] = [];
+  async function drawNeighbours(run: number) {
+    const crop = cropId;
+    await Promise.all(neighbourSlugs(deps.boundaries, slug).map(async (s) => {
+      try {
+        const g = await loadMunicipality(deps.source, crop, s);
+        if (run !== gen || !isV2Result(g)) return;
+        const classes = await loadClasses(deps.source, crop, s, g.width * g.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = g.width;
+        canvas.height = g.height;
+        canvas.getContext("2d")!.putImageData(new ImageData(classesToRgba(classes, g.scores, new Int32Array(0), 0, NEIGHBOUR_ALPHA), g.width, g.height), 0, 0);
+        const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok));
+        if (!blob || run !== gen || !map) return;
+        const url = URL.createObjectURL(blob);
+        const id = `nb-${s}`;
+        map.addSource(id, { type: "image", url, coordinates: cornersLonLat(g) });
+        map.addLayer({ id, type: "raster", source: id, layout: { visibility: prefs.zones ? "visible" : "none" },
+          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, map.getLayer("scores") ? "scores" : "muni-line"); // under the chosen one
+        nbs.push({ slug: s, grid: g, classes, url });
+      } catch { /* a neighbour that does not load stays blank; the chosen municipality is not affected */ }
+    }));
+  }
+  function clearNeighbours() {
+    for (const n of nbs) {
+      const id = `nb-${n.slug}`;
+      if (map?.getLayer(id)) map.removeLayer(id);
+      if (map?.getSource(id)) map.removeSource(id);
+      URL.revokeObjectURL(n.url);
+    }
+    nbs = [];
+  }
+  /** the classed neighbour cell under a point (class 1-4), or null */
+  function neighbourAt(ll: { lng: number; lat: number }) {
+    for (const n of nbs) {
+      const c = lonLatToCell(n.grid, ll.lng, ll.lat);
+      const cls = c ? n.classes[c.row * n.grid.width + c.col] : 0;
+      if (cls >= 1 && cls <= 4) return { slug: n.slug, cls };
+    }
+    return null;
   }
 
   // the no-zone window: built behind the clouds, opened by reveal()

@@ -385,7 +385,7 @@
 .adv-foot .adv-credit{flex:1 1 100%;margin:0}
 /* no-zone window (approved screen v2-nema-zona): centred over the dimmed map, the left panel steps aside until it closes */
 .res.nz-open .res-grid{grid-template-columns:minmax(0,1fr)}
-.res.nz-open .info{display:none}
+.res.nz-open .info,.res.nz-open .maplibregl-marker.tag{display:none}
 .nz{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(2,7,10,.55);overscroll-behavior:contain}
 .nz-w{width:min(460px,100%);padding:30px 32px 26px;background:#0D1D27;border:1px solid var(--edge);border-radius:8px;color:var(--ink)}
 .nz-w h3{font-size:24px;line-height:1.3;font-weight:500;text-wrap:balance;overflow-wrap:anywhere}
@@ -395,8 +395,8 @@
 .nz-near small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}
 .nz-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:24px}
 .nz-act .btn{margin:0}
-.nz-link{padding:6px 0;font:inherit;font-size:15.5px;color:var(--sky);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:transparent;transition:text-decoration-color .15s ease}
-@media (hover:hover) and (pointer:fine){.nz-link:hover{text-decoration-color:currentColor}}
+.nz-w .nz-link{padding:6px 0;font:inherit;font-size:15.5px;color:#4CC3FF;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:transparent;transition:text-decoration-color .15s ease}
+@media (hover:hover) and (pointer:fine){.nz-w .nz-link:hover{text-decoration-color:currentColor}}
 .nz-link:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .nz-w .kz{margin-top:14px}
 @media (max-width:900px){.res.nz-open .mapx{height:max(560px,calc(100svh - var(--band-h) - 40px))}}

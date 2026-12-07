@@ -18,3 +18,21 @@ export function geometryBounds(geometry: PolygonGeometry): Bounds {
       }
   return b;
 }
+
+const TOUCH_DEG = 0.003; // about 300 m: the outlines are simplified, so shared borders meet within this, not exactly
+
+const vertices = (g: PolygonGeometry) => ((g.type === "Polygon" ? [g.coordinates] : g.coordinates) as number[][][][]).flat(2);
+
+/** Slugs of the municipalities whose outline touches the chosen one (a vertex of each within TOUCH_DEG). */
+export function neighbourSlugs(b: { features: { properties: { slug: string }; geometry: PolygonGeometry }[] }, slug: string): string[] {
+  const me = b.features.find((f) => f.properties.slug === slug);
+  if (!me) return [];
+  const [w, s, e, n] = geometryBounds(me.geometry);
+  const mine = vertices(me.geometry);
+  return b.features.filter((f) => {
+    if (f === me) return false;
+    const [w2, s2, e2, n2] = geometryBounds(f.geometry);
+    if (w2 > e + TOUCH_DEG || e2 < w - TOUCH_DEG || s2 > n + TOUCH_DEG || n2 < s - TOUCH_DEG) return false;
+    return vertices(f.geometry).some(([x, y]) => mine.some(([a, c]) => Math.abs(a - x) < TOUCH_DEG && Math.abs(c - y) < TOUCH_DEG));
+  }).map((f) => f.properties.slug);
+}
