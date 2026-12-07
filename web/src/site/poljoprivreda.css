@@ -175,6 +175,7 @@
 .pp-sec{margin-top:24px}
 /* model v2: the limit and the cell lines sit plainly under the verdict (approved screens v2-zona-s1, v2-izrezano) */
 .pp-lim p{margin-top:12px}
+.pp-lim>.btn{margin-top:14px} /* neighbour card "Pogledaj ...": same air under the heading as above "Kako znamo" (b9d) */
 .pp-sec p{margin-top:10px}
 .pp-label{display:inline-block;margin:0;padding:0 0 4px;border-bottom:1px solid;font-size:15px;font-weight:600;line-height:1.3}
 .pp-green{color:var(--pp-green);border-color:rgba(111,224,162,.6)}
