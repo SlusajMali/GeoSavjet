@@ -12,7 +12,7 @@ import { Scorer } from "../site/poslovna/scorer";
 import type { BodySeries } from "../analysis/waterstatus";
 import { parseFeatures, type RawSolarFeatures, type SolarConfig } from "../analysis/solar";
 import { fetchData } from "../data/fetchData";
-import { browserSource, loadIndex } from "../data/suitability";
+import { browserSource, isV2Result, loadIndex } from "../data/suitability";
 
 document.documentElement.classList.add("js");
 
@@ -39,7 +39,7 @@ if (agriHost && seg === "poljoprivreda") {
   const index = loadIndex(src);
   mountScrolly(agriHost, {
     title: "Račun na primjeru, korak po korak",
-    intro: "Izaberite kulturu i opštinu. Dok spuštate stranicu, brojevi jednog stvarnog područja ulaze u formulu jedan po jedan, a desno se vidi kako svaki pomjera ocjenu.",
+    intro: "Izaberite kulturu i opštinu. Dok spuštate stranicu, ocjene jednog stvarnog područja ulaze u formulu jedna po jedna, a desno se vidi kako svaka pomjera indeks i klasu.",
     examples: [
       { id: "vinova_loza/podgorica", label: "Vinova loza, Podgorica" },
       { id: "jabuka/bijelo_polje", label: "Jabuka, Bijelo Polje" },
@@ -50,7 +50,8 @@ if (agriHost && seg === "poljoprivreda") {
       const [ix, res] = await Promise.all([index, src.json(`${crop}/${slug}.json`) as Promise<Parameters<typeof agriSteps>[3]>]);
       const label = ix.crops.find((c) => c.id === crop)?.label ?? crop;
       const muni = ix.municipalities.find((m) => m.slug === slug)?.name ?? slug;
-      return agriSteps(crop, label, muni, res);
+      if (!isV2Result(res)) throw new Error("the live example explains model v2 (B10 swaps the data folder)");
+      return agriSteps(crop, label, muni, res, ix.criteria);
     },
   });
 }

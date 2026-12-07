@@ -1,8 +1,8 @@
 // Step builders for the live example on racun.html (racun-scrolly.ts draws them). Each one takes the app's own published
 // data and returns the steps with every number computed here, so the page can never drift from the map.
 import { crops as CROPS } from "../../../data-prep/config/crops.json";
-import { factorRows } from "../explain/templates";
-import type { MunicipalityResult, Zone } from "../data/suitability";
+import { classBand, criterionLabel, ratingClass as ratingClassOf } from "../explain/classes";
+import type { Criterion, MunicipalityResult, Zone } from "../data/suitability";
 import { fmt, type Bar, type Panel, type Step } from "./racun-scrolly";
 import { bandOf, e2sfcaParts, presenceParts, presenceVector, PRESENCE_FEATURES, scoreMunicipality, topPlaces, typeOf, type FeatureSet, type LocationConfig, type Place, type ScoredCell, type TopResult } from "../analysis/location";
 import { presenceWho } from "../explain/location";
@@ -11,158 +11,212 @@ import { statusAt, type BodySeries, type Status } from "../analysis/waterstatus"
 import { aspectName, KWP_PER_HA, ramp, summarizeMunicipality, topSites, type SolarConfig, type SolarFactors, type SolarFeatureSet, type SolarSite } from "../analysis/solar";
 
 const n = fmt;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const v = (x: number | string, from?: string) => `<b class="nv"${from ? ` data-from="${from}"` : ""}>${x}</b>`;
-const CAPS = ["elevation", "slope", "cold", "warmth"] as const;
-const PRAG = 60;
 
-type Meta = Omit<MunicipalityResult, "scores"> & { summary: MunicipalityResult["summary"] & { good_area_ha?: number; less_suitable_area_ha?: number; canyon_area_ha?: number } };
+type Meta = Omit<MunicipalityResult, "scores">;
 
-/** The listed zone whose score is closest to 75, the middle of the "pogodno" band: it shows what costs it points. */
-export function exampleZone(zones: Zone[]): Zone {
-  let best = zones[0];
-  for (const z of zones) if (Math.abs(z.mean_score - 75) < Math.abs(best.mean_score - 75)) best = z;
-  return best;
+// ---- Pametna poljoprivreda, model v2 (data-prep/geosavjet/scoring.py score_cells_v2 and fao_class) ----
+
+/** Group of every criterion, as scoring.py CRITERIA: climate ratings first fold into one climate index. */
+const GROUP: Record<string, "climate" | "terrain" | "soil"> = {
+  cold: "climate", abs_min: "climate", warmth: "climate", gdd: "climate", frost: "climate", chill: "climate", precip: "climate",
+  precip_season: "climate", precip_sep: "climate", humidity: "climate", chill_hours: "climate", summer: "climate",
+  slope: "terrain", elevation: "terrain", aspect: "terrain",
+  rock: "soil", leptosol: "soil", ph: "soil",
+};
+const INDEX_EDGES = [75, 50, 25] as const; // scoring.py CLASS_INDEX_EDGES: S1 above 75, S2 from 50, S3 from 25
+
+/** scoring.py sqrt_index: the lowest rating times the square root of the product of the other ratings / 100. */
+export function sqrtIndex(ratings: number[]): number | null {
+  if (!ratings.length) return null;
+  const min = Math.min(...ratings);
+  const rest = [...ratings];
+  rest.splice(rest.indexOf(min), 1);
+  return min * Math.sqrt(rest.reduce((a, r) => a * (r / 100), 1));
 }
 
-export interface AgriNumbers {
-  rows: { key: string; label: string; f: number; w: number }[];
-  sumW: number;
-  sumWF: number;
-  P: number;
-  M: number;
+/** Class 1-4 of an index, rounded first as the build writes it. */
+export function classOfIndex(index: number): 1 | 2 | 3 | 4 {
+  const i = Math.round(index);
+  return i > INDEX_EDGES[0] ? 1 : i >= INDEX_EDGES[1] ? 2 : i >= INDEX_EDGES[2] ? 3 : 4;
+}
+
+export interface AgriNumbersV2 {
+  rows: { key: string; r: number; group: "climate" | "terrain" | "soil" }[];
+  climate: { keys: string[]; minKey: string | null; index: number | null };
+  /** land index inputs: "climate" (the climate index) plus every terrain and soil rating */
+  land: { key: string; r: number }[];
+  landMinKey: string;
+  index: number;
+  indexClass: 1 | 2 | 3 | 4;
+  /** criterion with the lowest single rating (climate ones counted one by one, as the build's limiting code) */
   minKey: string;
-  O: number;
-  /** points the score would gain if this one weighted factor were ideal (1), others unchanged */
+  ratingClass: 1 | 2 | 3 | 4;
+  /** the worse of the two */
+  cls: 1 | 2 | 3 | 4;
+  /** index if this one rating were 100, the others unchanged */
   gain: Record<string, number>;
 }
 
-/** Weights of the v1 weighted mean that built the shipped grids (data-prep/config/crops.json "weights" up to
- * a2eeee9). Config v2 has no weights (plan 2026-12-06); this page explains the shipped v1 grids until Task B9 reworks it. */
-const CROP_WEIGHTS: Record<string, number> = {
-  elevation: 0.21, slope: 0.21, aspect: 0.13, ndvi: 0.09, precip: 0.13, humidity: 0.08, frost: 0.07, chill: 0.03, gdd: 0.02, soil: 0.03,
-};
-
-/** The formula of data-prep/geosavjet/scoring.py on one zone's factor means: O = 100 · Σwf/Σw · min(caps). */
-export function agriNumbers(cropId: string, means: Record<string, number | null>): AgriNumbers {
-  const crop = (CROPS as Record<string, { sun: string }>)[cropId];
-  if (!crop) throw new Error(`Nepoznata kultura ${cropId}`);
-  const rows: AgriNumbers["rows"] = [];
-  for (const r of factorRows(means)) {
-    const w = CROP_WEIGHTS[r.key] ?? 0;
-    if (r.key === "aspect" && crop.sun !== "south") continue;
-    rows.push({ key: r.key, label: r.label, f: r.value, w });
-  }
-  const weighted = rows.filter((r) => r.w > 0);
-  const sumW = weighted.reduce((a, r) => a + r.w, 0);
-  const sumWF = weighted.reduce((a, r) => a + r.w * r.f, 0);
-  const P = sumWF / sumW;
-  let minKey: string = CAPS[0];
-  let M = Infinity;
-  for (const k of CAPS) {
-    const f = means[k];
-    if (f !== null && f !== undefined && f < M) [M, minKey] = [f, k];
-  }
-  const gain: Record<string, number> = {};
-  for (const r of weighted) gain[r.key] = (100 * M * r.w * (1 - r.f)) / sumW;
-  return { rows, sumW, sumWF, P, M, minKey, O: 100 * P * M, gain };
+function landIndex(rows: AgriNumbersV2["rows"]): { climate: number | null; land: { key: string; r: number }[]; index: number } {
+  const climate = sqrtIndex(rows.filter((r) => r.group === "climate").map((r) => r.r));
+  const land = [...(climate === null ? [] : [{ key: "climate", r: climate }]), ...rows.filter((r) => r.group !== "climate").map((r) => ({ key: r.key, r: r.r }))];
+  return { climate, land, index: sqrtIndex(land.map((x) => x.r)) ?? 0 };
 }
 
-export function agriSteps(cropId: string, cropLabel: string, muniName: string, res: Meta): Step[] {
+const argMin = <T extends { key: string; r: number }>(xs: T[]) => xs.reduce((a, x) => (x.r < a.r ? x : a), xs[0]);
+
+/** The v2 maths on one zone's rating means (0..100 per criterion; null = left out, as the build leaves it out). */
+export function agriNumbersV2(cropId: string, means: Record<string, number | null>): AgriNumbersV2 {
+  if (!(CROPS as Record<string, unknown>)[cropId]) throw new Error(`Nepoznata kultura ${cropId}`);
+  const rows = Object.entries(means)
+    .filter((e): e is [string, number] => typeof e[1] === "number" && e[0] in GROUP)
+    .map(([key, r]) => ({ key, r, group: GROUP[key] }));
+  const { climate, land, index } = landIndex(rows);
+  const climateRows = rows.filter((r) => r.group === "climate");
+  const min = argMin(rows);
+  const indexClass = classOfIndex(index);
+  const ratingClass = ratingClassOf(min.r);
+  const gain: Record<string, number> = {};
+  for (const r of rows) gain[r.key] = landIndex(rows.map((x) => (x.key === r.key ? { ...x, r: 100 } : x))).index - index;
+  return {
+    rows,
+    climate: { keys: climateRows.map((r) => r.key), minKey: climateRows.length ? argMin(climateRows).key : null, index: climate },
+    land,
+    landMinKey: argMin(land).key,
+    index,
+    indexClass,
+    minKey: min.key,
+    ratingClass,
+    cls: Math.max(indexClass, ratingClass) as 1 | 2 | 3 | 4,
+    gain,
+  };
+}
+
+/** The listed zone the page explains: one where the worst factor lowers the class below what the index says (the method in one
+ * example), else the first zone with a limiting factor, else the first zone. */
+export function exampleZone(zones: Zone[]): Zone {
+  const lowLimit = (z: Zone) => !!z.limiting && (z.rating_means?.[z.limiting] ?? 100) < 85; // the averaged ratings show the same class
+  return zones.find((z) => z.class === "S2" && Math.round(z.mean_score) > INDEX_EDGES[0] && lowLimit(z))
+    ?? zones.find((z) => z.class === "S2" && lowLimit(z))
+    ?? zones.find((z) => z.limiting)
+    ?? zones[0];
+}
+
+const word = (c: number) => classBand(c) ?? "bez ocjene";
+
+export function agriSteps(cropId: string, cropLabel: string, muniName: string, res: Meta, criteria: Criterion[] | undefined): Step[] {
   const z = exampleZone(res.zones);
-  const fm = z.factor_means ?? {}; // v1 zones only: the page still explains the v1 weighted mean (B9b reworks it)
-  const k = agriNumbers(cropId, fm);
+  const k = agriNumbersV2(cropId, z.rating_means ?? {});
   const rank = res.zones.indexOf(z) + 1;
-  const ha = n(z.area_m2 / 10000, 1);
-  const weightedRows = k.rows.filter((r) => r.w > 0);
-  const maxW = Math.max(...weightedRows.map((r) => r.w));
-  const tagOf = (key: string) => (key === "soil" ? "procjena" : "stvarni podaci") as Bar["tag"];
-  const fBars = (hot?: string, only?: readonly string[]): Bar[] =>
-    k.rows.map((r) => ({ key: r.key, label: r.label, value: r.f, num: n(r.f, 2), tag: tagOf(r.key), state: r.key === hot ? "hot" : only && !only.includes(r.key) ? "dim" : undefined }));
-  const capList = CAPS.filter((c) => fm[c] !== null && fm[c] !== undefined);
-  const capLabels = k.rows.filter((r) => (capList as readonly string[]).includes(r.key)).map((r) => r.label.toLowerCase());
+  const name = (key: string) => (key === "climate" ? "Klima" : capital(criterionLabel(criteria, key) ?? key));
+  const low = (key: string) => name(key).toLowerCase();
+  const tagOf = (key: string): Bar["tag"] => (key === "ph" || key === "leptosol" ? "procjena" : "stvarni podaci");
+  const bar = (key: string, r: number, state?: Bar["state"]): Bar => ({ key, label: name(key), value: r / 100, num: n(r, 1), tag: tagOf(key), state });
+  const prod = (xs: { key: string; r: number }[], skip: string | null) => {
+    const rest = [...xs];
+    const at = rest.findIndex((x) => x.key === skip);
+    if (at >= 0) rest.splice(at, 1);
+    return rest.length ? rest.map((x) => n(x.r / 100, 2)).join("<span class=\"op\">·</span>") : "1";
+  };
+  const climRows = k.rows.filter((r) => r.group === "climate");
+  const climMin = k.climate.minKey;
+  const climMinR = climRows.find((r) => r.key === climMin)?.r;
+  const landMin = k.land.find((x) => x.key === k.landMinKey)!;
   const minRow = k.rows.find((r) => r.key === k.minKey)!;
-  const gains = weightedRows.map((r) => ({ ...r, g: k.gain[r.key] })).sort((a, b) => b.g - a.g);
+  const gains = k.rows.map((r) => ({ ...r, g: k.gain[r.key] })).sort((a, b) => b.g - a.g);
   const top = gains[0];
   const sum = res.summary;
+  const s1ha = sum.s1_area_ha ?? 0;
+  const s2ha = sum.s2_area_ha ?? 0;
+  const s3ha = sum.s3_area_ha ?? 0;
 
-  const s1: Panel = {
-    eq: `<var>O</var><span class="op">=</span>100<span class="op">·</span><var>P</var><span class="op">·</span><var>M</var>`,
-    bars: fBars(),
+  const p1: Panel = {
+    eq: `<var>R</var><span class="op">=</span>0…100`,
+    bars: [...k.rows].sort((a, b) => a.r - b.r).map((r) => bar(r.key, r.r)),
     total: { label: "Osobina u računu", value: k.rows.length, digits: 0, tag: "stvarni podaci" },
   };
-  const s2: Panel = {
-    eq: `<var>P</var><span class="op">=</span><span class="frac"><span>${v(n(k.sumWF, 3))}</span><span>${v(n(k.sumW, 2))}</span></span><span class="op">=</span>${v(n(k.P, 3))}`,
-    bars: weightedRows.map((r) => ({ key: r.key, label: r.label, raw: `${n(r.w, 2)} · ${n(r.f, 2)}`, value: (r.w * r.f) / maxW, num: n(r.w * r.f, 3), tag: "procjena" as const })),
-    total: { label: "Težinski prosjek P", value: k.P, digits: 3, tag: "procjena" },
+  const p2: Panel = {
+    eq: climMin === null
+      ? `<var>K</var><span class="op">=</span>nema klimatskih ocjena`
+      : `<var>K</var><span class="op">=</span>${v(n(climMinR!, 1), climMin)}<span class="op">·</span>√(${prod(climRows, climMin)})<span class="op">=</span>${v(n(k.climate.index!, 1))}`,
+    bars: k.rows.map((r) => bar(r.key, r.r, r.group !== "climate" ? "dim" : r.key === climMin ? "hot" : undefined)),
+    total: { label: "Klima, jedan broj K", value: k.climate.index ?? 0, digits: 1, tag: "stvarni podaci" },
   };
-  const s3: Panel = {
-    eq: `<var>M</var><span class="op">=</span>min(${capList.map((c) => (c === k.minKey ? v(n(fm[c]!, 3), c) : n(fm[c]!, 3))).join(";&nbsp;")})<span class="op">=</span>${v(n(k.M, 3))}`,
-    bars: fBars(k.minKey, capList),
-    total: { label: "Najslabija karika M", value: k.M, digits: 3, tag: "stvarni podaci" },
+  const p3: Panel = {
+    eq: `<var>I</var><span class="op">=</span>${v(n(landMin.r, 1), landMin.key)}<span class="op">·</span>√(${prod(k.land, landMin.key)})<span class="op">=</span>${v(n(k.index, 1))}`,
+    bars: k.land.map((x) => bar(x.key, x.r, x.key === landMin.key ? "hot" : undefined)),
+    mark: { at: INDEX_EDGES[0] / 100, label: "75" },
+    total: { label: "Indeks mjesta", value: k.index, digits: 1, tag: "procjena" },
   };
-  const s4: Panel = {
-    eq: `<var>O</var><span class="op">=</span>100<span class="op">·</span>${v(n(k.P, 3), "P")}<span class="op">·</span>${v(n(k.M, 3), "M")}<span class="op">=</span>${v(n(k.O, 1))}`,
+  const p4: Panel = {
+    eq: `klasa<span class="op">=</span>lošija od (${v(word(k.indexClass))}; ${v(word(k.ratingClass), k.minKey)})<span class="op">=</span>${v(word(k.cls))}`,
     bars: [
-      { key: "P", label: "Prosjek P", value: k.P, num: n(k.P, 3), tag: "procjena" },
-      { key: "M", label: "Najslabija karika M", value: k.M, num: n(k.M, 3), tag: "stvarni podaci" },
-      { key: "O", label: "Ocjena / 100", value: k.O / 100, num: n(k.O / 100, 3), tag: "procjena", state: "hot" },
+      { key: "I", label: "Indeks mjesta", raw: word(k.indexClass), value: k.index / 100, num: n(k.index, 1), tag: "procjena" },
+      { key: k.minKey, label: `Najniža ocjena: ${low(k.minKey)}`, raw: word(k.ratingClass), value: minRow.r / 100, num: n(minRow.r, 1), tag: tagOf(k.minKey), state: k.ratingClass > k.indexClass ? "hot" : undefined },
     ],
-    mark: { at: PRAG / 100, label: "prag 60" },
-    total: { label: "Ocjena područja", value: k.O, digits: 1, tag: "procjena" },
+    total: { label: "Klasa", value: k.index, digits: 1, tag: "procjena" },
   };
   const maxGain = Math.max(...gains.map((g) => g.g), 0.1);
-  const s5: Panel = {
-    eq: `<var>O</var><span class="op">=</span>${v(n(k.O, 1))}<span class="op">+</span>${v(n(top.g, 1), top.key)}<span class="op">=</span>${v(n(k.O + top.g, 1))}`,
-    bars: gains.map((g) => ({ key: g.key, label: g.label, raw: `sada ${n(g.f, 2)}`, value: g.g / maxGain, num: `+${n(g.g, 1)}`, tag: "procjena", state: g.key === top.key ? "hot" : undefined })),
-    total: { label: `Da je „${top.label.toLowerCase()}” idealno`, value: k.O + top.g, digits: 1, tag: "procjena" },
+  const p5: Panel = {
+    eq: `<var>I</var><span class="op">=</span>${v(n(k.index, 1))}<span class="op">+</span>${v(n(top.g, 1), top.key)}<span class="op">=</span>${v(n(k.index + top.g, 1))}`,
+    bars: gains.map((g) => ({ key: g.key, label: name(g.key), raw: `sada ${n(g.r, 1)}`, value: g.g / maxGain, num: `+${n(g.g, 1)}`, tag: "procjena" as const, state: g.key === top.key ? "hot" : undefined })),
+    total: { label: `Da je „${low(top.key)}” 100`, value: k.index + top.g, digits: 1, tag: "procjena" },
   };
   const list = res.zones.slice(0, 5);
   if (!list.includes(z)) list.push(z);
-  const s6: Panel = {
-    eq: `${v(n(sum.zone_count, 0))}&nbsp;područja<span class="op">·</span>${v(n(sum.good_area_ha ?? 0, 0))}&nbsp;ha`,
+  const p6: Panel = {
+    eq: `${v(n(s1ha, 0))}&nbsp;ha<span class="op">+</span>${v(n(s2ha, 0))}&nbsp;ha`,
     bars: list.map((x) => ({
       key: `z${x.id}`,
-      label: x === z ? `${res.zones.indexOf(x) + 1}. područje, naše` : `${res.zones.indexOf(x) + 1}. područje`,
-      raw: `${n(x.area_m2 / 10000, 1)} ha`,
+      label: `${res.zones.indexOf(x) + 1}. područje${x === z ? ", naše" : ""}`,
+      raw: `${n(x.area_m2 / 10000, 1)} ha, ${x.class === "S1" ? "vrlo pogodno" : "pogodno uz ograničenja"}`,
       value: x.mean_score / 100,
       num: n(x.mean_score, 1),
-      tag: "procjena",
+      tag: "procjena" as const,
       state: x === z ? "hot" : undefined,
     })),
-    mark: { at: PRAG / 100, label: "prag 60" },
-    total: { label: `Pogodno u opštini ${muniName}`, value: sum.good_area_ha ?? 0, digits: 0, unit: "ha", tag: "procjena" },
+    mark: { at: INDEX_EDGES[0] / 100, label: "75" },
+    total: { label: `Pogodno u opštini ${muniName}`, value: s1ha + s2ha, digits: 0, unit: "ha", tag: "procjena" },
   };
+
+  const limitSay = k.ratingClass > k.indexClass
+    ? `Indeks sam bi dao „${word(k.indexClass)}”, ali najniža pojedinačna ocjena, ${low(k.minKey)} sa ${n(minRow.r, 1)}, pada ispod granice od ${minRow.r < 60 ? (minRow.r < 40 ? 40 : 60) : 85}, pa je mjesto <strong>${word(k.cls)}</strong>. Jedna slaba strana se ne može nadoknaditi drugima.`
+    : `Ovdje se obje strane slažu: indeks daje „${word(k.indexClass)}”, a najniža ocjena, ${low(k.minKey)} sa ${n(minRow.r, 1)}, ne spušta klasu. Mjesto je <strong>${word(k.cls)}</strong>.`;
 
   return [
     {
       title: "Jedno stvarno područje",
-      html: `<p>${cropLabel}, opština ${muniName}: područje od ${ha} ha, ${rank}. po ocjeni od ${n(res.zones.length, 0)} koje karta nabraja. Uzeli smo jedno iz sredine pogodnih, sa ocjenom oko 75, jer se na njemu vidi šta košta bodove.</p><p>Desno je svaka osobina mjesta već pretvorena u broj od 0 do 1, kao prosjek svih ćelija od 20 m u području. Duža traka znači da osobina kulturi više odgovara.</p>`,
-      panel: s1,
+      html: `<p>${cropLabel}, opština ${muniName}: područje od ${n(z.area_m2 / 10000, 1)} ha, ${rank}. na listi od ${n(res.zones.length, 0)} koje karta nabraja. Izabrali smo ga jer se na njemu vidi cijeli račun, i indeks i najslabija strana.</p><p>Desno je svaka osobina mjesta već pretvorena u ocjenu od 0 do 100, kao prosjek svih ćelija od 20 m u području. 100 znači da je osobina u idealnom rasponu za ovu kulturu.</p>`,
+      panel: p1,
     },
     {
-      title: "Svaka osobina sa svojom težinom",
-      html: `<p>Svaki broj se pomnoži težinom, koliko nam je ta osobina važna, pa se sve sabere i podijeli zbirom težina. Visina i nagib nose najviše, po ${n(maxW, 2)}, a toplotna suma najmanje.</p><p>Zbir je ${n(k.sumWF, 3)}, zbir težina ${n(k.sumW, 2)}, pa je prosjek <strong>${n(k.P, 3)}</strong>. Težine su privremene, čeka potvrdu agronoma.</p>`,
-      panel: s2,
+      title: "Klima u jedan broj",
+      html: climMin === null
+        ? `<p>Ova kultura ovdje nema klimatskih ocjena, pa klima ne ulazi u račun.</p>`
+        : `<p>Klimatske ocjene se prvo spoje u jedan broj: uzme se najniža, ${low(climMin)} sa ${n(climMinR!, 1)}, i pomnoži korijenom proizvoda ostalih, svaka podijeljena sa 100.</p><p>Tako najslabija klimatska strana vodi, a ostale je samo malo spuštaju. Ovdje je klima <strong>${n(k.climate.index!, 1)}</strong>.</p>`,
+      panel: p2,
     },
     {
-      title: "Najslabija karika",
-      html: `<p>Četiri osobine, ${capLabels.join(", ")}, ne ulaze samo u prosjek, nego i postavljaju plafon. Najmanja od njih množi cijeli prosjek.</p><p>Ovdje je najslabija „${minRow.label.toLowerCase()}”, sa ${n(k.M, 3)}${k.M >= 0.995 ? ", što je skoro puna jedinica, pa plafon gotovo ništa ne oduzima" : `, pa ocjena može biti najviše ${n(100 * k.M, 0)} od 100`}.</p>`,
-      panel: s3,
+      title: "Indeks mjesta",
+      html: `<p>Isto pravilo ide još jednom, sad za klimu zajedno sa terenom i zemljištem: najniža ocjena, ${low(landMin.key)} sa ${n(landMin.r, 1)}, puta korijen proizvoda ostalih.</p><p>Indeks je <strong>${n(k.index, 1)}</strong>. U objavljenom fajlu karte ovo područje ima ${n(z.mean_score, 1)}. Karta računa svaku ćeliju posebno pa uzme prosjek, a mi ovdje računamo iz prosjeka ocjena, pa se brojevi mogu malo razlikovati.</p>`,
+      panel: p3,
     },
     {
-      title: "Ocjena područja",
-      html: `<p>Sto puta prosjek puta najslabija karika daje <strong>${n(k.O, 1)}</strong>. Od 60 naviše mjesto je pogodno, pa je ovo područje pogodno.</p><p>U objavljenom fajlu karte ovo područje ima ${n(z.mean_score, 1)}. Karta prvo računa svaku ćeliju posebno pa uzme prosjek, a mi ovdje računamo iz prosjeka osobina, zato se brojevi mogu razlikovati u decimali.</p>`,
-      panel: s4,
+      title: "Klasa po najslabijoj strani",
+      html: `<p>Klasa se gleda dva puta. Po indeksu: iznad 75 je vrlo pogodno, od 50 pogodno uz ograničenja, od 25 manje pogodno. Po najnižoj pojedinačnoj ocjeni: od 85 vrlo pogodno, od 60 pogodno uz ograničenja, od 40 manje pogodno. Važi lošija od te dvije.</p><p>${limitSay}</p>`,
+      panel: p4,
     },
     {
-      title: "Šta pomjera rezultat",
-      html: `<p>Koliko bi bodova područje dobilo kad bi samo jedna osobina bila idealna, a sve ostalo isto? Najviše bi dodala „${top.label.toLowerCase()}”: sa ${n(top.f, 2)} na 1 ocjena bi skočila za ${n(top.g, 1)}, na ${n(k.O + top.g, 1)}.</p><p>Osobina koja već ima 1 ne može ništa da doda, a osobina sa malom težinom malo pomjera ocjenu čak i kad je slaba.</p>`,
-      panel: s5,
+      title: "Šta najviše ograničava",
+      html: `<p>Na karti piše „Najviše ograničava” uz osobinu sa najnižom ocjenom. Desno je koliko bi indeks porastao kad bi samo ta jedna osobina bila idealna, a sve ostalo isto.</p><p>Najviše bi dodala ${low(top.key)}: sa ${n(top.r, 1)} na 100 indeks bi skočio za ${n(top.g, 1)}, na ${n(k.index + top.g, 1)}. Osobina koja već ima 100 ne može ništa da doda.</p>`,
+      panel: p5,
     },
     {
       title: "Od ćelija do opštine",
-      html: `<p>Ćelije od 60 naviše koje se dodiruju čine područje, najmanje 2000 m², najviše 16 ha. U opštini ${muniName} takvih područja ima ${n(sum.zone_count, 0)}, a pogodnog zemljišta ukupno ${n(sum.good_area_ha ?? 0, 0)} ha${sum.less_suitable_area_ha ? `, uz još ${n(sum.less_suitable_area_ha, 0)} ha manje pogodnog (od 40 do 59)` : ""}.</p><p>Najbolje područje ima ${n(res.zones[0].mean_score, 1)}, naš primjer je ${rank}. po redu. Karta nabraja najviše ${n(res.zones.length, 0)} najboljih, ostala pogodna zemlja ulazi samo u ukupnu površinu.</p>`,
-      panel: s6,
+      html: `<p>Susjedne ćelije koje su vrlo pogodne ili pogodne uz ograničenja čine područje, nikad veće od bloka od 400 × 400 m. Područje je vrlo pogodno kad mu je prosječni indeks iznad 75 i kad je bar polovina ćelija vrlo pogodna.</p><p>U opštini ${muniName} je vrlo pogodno ${n(s1ha, 0)} ha, pogodno uz ograničenja ${n(s2ha, 0)} ha i manje pogodno ${n(s3ha, 0)} ha. Područja ima ${n(sum.zone_count, 0)}, karta nabraja najviše ${n(res.zones.length, 0)}, prvo vrlo pogodna.</p>`,
+      panel: p6,
     },
   ];
 }

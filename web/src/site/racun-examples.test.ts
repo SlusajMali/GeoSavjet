@@ -1,39 +1,64 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { agriNumbers, agriSteps, exampleZone, solarNumbers, solarSteps } from "./racun-examples";
+import { agriNumbersV2, agriSteps, classOfIndex, exampleZone, solarNumbers, solarSteps, sqrtIndex } from "./racun-examples";
 import { parseFeatures, siteScore } from "../analysis/solar";
 import { e2sfcaNumbers, presenceNumbers, presenceSteps, e2sfcaSteps, waterNumbers, waterSteps } from "./racun-examples";
 import { addStreets, addSupply, decodeFeatures, scoreMunicipality } from "../analysis/location";
 import { readingAt } from "../analysis/waterstatus";
 
-const zoneFile = (crop: string, slug: string) =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/suitability/${crop}/${slug}.json`, import.meta.url)), "utf8"));
+const v2File = (path: string) =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/suitability-v2/${path}`, import.meta.url)), "utf8"));
+const hasV2 = existsSync(fileURLToPath(new URL("../../public/data/suitability-v2/index.json", import.meta.url)));
 
-describe("racun live example, agriculture", () => {
-  it("recomputes the published zone score from its factor means", () => {
-    for (const [crop, slug] of [["vinova_loza", "podgorica"], ["jabuka", "bijelo_polje"], ["maslina", "bar"]]) {
-      const res = zoneFile(crop, slug);
+describe("square-root index (scoring.py sqrt_index)", () => {
+  it("is the lowest rating times the root of the other ratings / 100", () => {
+    expect(sqrtIndex([100, 100])).toBe(100);
+    expect(sqrtIndex([80])).toBe(80);
+    expect(sqrtIndex([80, 90, 50])).toBeCloseTo(50 * Math.sqrt(0.8 * 0.9), 10);
+    // a tied minimum leaves the product once
+    expect(sqrtIndex([60, 60])).toBeCloseTo(60 * Math.sqrt(0.6), 10);
+    expect(sqrtIndex([])).toBeNull();
+  });
+});
+
+describe("FAO class of a place (scoring.py fao_class)", () => {
+  it("is the worse of the index class and the lowest-rating class", () => {
+    expect(classOfIndex(76)).toBe(1);
+    expect(classOfIndex(75)).toBe(2);
+    expect(classOfIndex(50)).toBe(2);
+    expect(classOfIndex(49)).toBe(3);
+    expect(classOfIndex(24)).toBe(4);
+    const k = agriNumbersV2("jabuka", { frost: 100, slope: 99.2, elevation: 83.4, rock: 100, leptosol: null, ph: 98.7, chill: 100, warmth: 100 });
+    expect(k.climate.index).toBe(100);
+    expect(k.index).toBeCloseTo(83.4 * Math.sqrt(0.992 * 0.987), 8);
+    expect(k.indexClass).toBe(1);
+    expect(k.minKey).toBe("elevation");
+    expect(k.ratingClass).toBe(2);
+    expect(k.cls).toBe(2);
+  });
+});
+
+describe.skipIf(!hasV2)("racun live example, agriculture (model v2 files)", () => {
+  const criteria = v2File("index.json").criteria;
+  it("rebuilds the published zone index from its rating means and finds its class and limit", () => {
+    for (const [crop, slug] of [["vinova_loza", "podgorica"], ["jabuka", "bijelo_polje"], ["maslina", "bar"], ["vinova_loza", "kolasin"]]) {
+      const res = v2File(`${crop}/${slug}.json`);
       const z = exampleZone(res.zones);
-      expect(Math.abs(z.mean_score - 75)).toBeLessThan(5);
-      const k = agriNumbers(crop, z.factor_means ?? {});
-      expect(k.P).toBeCloseTo(k.sumWF / k.sumW, 10);
-      // the map averages cell scores, the page scores the averaged factors: the two agree within a point or two
-      expect(Math.abs(k.O - z.mean_score)).toBeLessThan(3);
-      expect(agriSteps(crop, crop, slug, res)).toHaveLength(6);
+      const k = agriNumbersV2(crop, z.rating_means ?? {});
+      // the map averages cell indices, the page indexes the averaged ratings: the two agree within a few points
+      expect(Math.abs(k.index - z.mean_score)).toBeLessThan(3);
+      expect(k.cls === 1 ? "S1" : "S2").toBe(z.class);
+      if (k.ratingClass > 1) expect(k.minKey).toBe(z.limiting);
+      const steps = agriSteps(crop, crop, slug, res, criteria);
+      expect(steps).toHaveLength(6);
+      expect(JSON.stringify(steps)).not.toMatch(/undefined|NaN|—|S[123]|težin|prag 60/);
     }
   });
-
-  it("follows the formula on a hand-checked case", () => {
-    const k = agriNumbers("jabuka", { elevation: 1, slope: 0.5, cold: 1, warmth: 0.8, precip: 1, ndvi: 0.5, aspect: 0.2, humidity: null, frost: null, chill: null, gdd: null, soil: null });
-    // jabuka has no aspect factor; weights elevation .21, slope .21, precip .13, ndvi .09
-    expect(k.sumW).toBeCloseTo(0.64, 10);
-    expect(k.sumWF).toBeCloseTo(0.21 + 0.105 + 0.13 + 0.045, 10);
-    expect(k.M).toBe(0.5);
-    expect(k.minKey).toBe("slope");
-    expect(k.O).toBeCloseTo((100 * 0.49) / 0.64 * 0.5, 8);
-    expect(k.gain.elevation).toBe(0);
-    expect(k.gain.slope).toBeCloseTo((100 * 0.5 * 0.21 * 0.5) / 0.64, 8);
+  it("picks a zone where the worst factor lowers the class when the file has one", () => {
+    const z = exampleZone(v2File("jabuka/bijelo_polje.json").zones);
+    expect(z.class).toBe("S2");
+    expect(z.mean_score).toBeGreaterThan(75);
   });
 });
 
