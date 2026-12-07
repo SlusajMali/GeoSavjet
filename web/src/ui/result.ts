@@ -8,11 +8,12 @@ import { matchListedZone, preferListedClass, zonePolygon, zoneStats, type ZoneSt
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
 import { isV2Result, loadClassGrids, loadFrostCap, loadBuilt, loadMaskV2, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
-import { cellFacts, isExcluded, labelClassZones } from "../analysis/classes";
-import { cellText, classAreaLine, EXCLUDED_LINE, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
+import { cellFacts, isExcluded, labelClassZones, mainLimiting } from "../analysis/classes";
+import { whereIn, whomAcc } from "../analysis/bestarea";
+import { cellText, classAreaLine, criterionLabel, EXCLUDED_LINE, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
 import { classCss, classesToRgba } from "../map/overlay";
 import { suitableShare } from "../analysis/resultadvice";
-import { cropAfterZa, factorRows, noZonesLine } from "../explain/templates";
+import { cropAfterZa, factorRows, nearKm, noZonesLine } from "../explain/templates";
 import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Place } from "../map/api";
@@ -475,6 +476,7 @@ export function createResultView(deps: Deps) {
     section.hidden = false; // the map needs a visible container to get its size
     const my = ++gen; // a timed-out older search must not overwrite a newer one
     closeCard();
+    closeNoZones(false);
     clearTopMarkers();
     const cap = deps.index.crops.find((c) => c.id === cropIn)?.late_frost_cap ?? null;
     const [data] = await Promise.all([loadMunicipality(deps.source, cropIn, slugIn), ensureMap()]);
@@ -544,6 +546,7 @@ export function createResultView(deps: Deps) {
     m.resize();
     if (empty) {
       m.fitBounds(COUNTRY, { padding: 28, animate: false });
+      openNoZones();
       return;
     }
     const ms = coarse ? 1000 : 1400;
@@ -558,8 +561,8 @@ export function createResultView(deps: Deps) {
   }
 
   /**
-   * The no-zone case (owner, 2026-12-07): today the left panel says it, with the nearest municipality that has zones. The centred
-   * window over the map (task b8b, still being drawn) plugs in here, and only here.
+   * The no-zone case (owner, 2026-12-07). The left panel says it, with the nearest municipality that has zones. Model v2 also
+   * builds the centred window (approved screen v2-nema-zona); reveal() opens it, and closing it brings the left panel back.
    */
   function showNoZones(i: { cropId: string; cropLabel: string; municipality: string; nearestSlug: string | null }) {
     const summary = $("#res-sum");
@@ -574,6 +577,69 @@ export function createResultView(deps: Deps) {
       nearestBtn.textContent = `Pogledaj opštinu ${name(s)}`;
       nearestBtn.onclick = () => deps.onChangeMunicipality(s);
     }
+    if (v2) buildNoZones(i);
+  }
+
+  // the no-zone window: built behind the clouds, opened by reveal()
+  let nz: HTMLElement | null = null;
+  function buildNoZones(i: { cropId: string; cropLabel: string; nearestSlug: string | null }) {
+    const s = i.nearestSlug;
+    const limit = criterionLabel(deps.index.criteria, mainLimiting(v2!.classes, v2!.limiting));
+    const why = v2!.excluded
+      ? [h("p", { text: `${i.cropLabel}: ${EXCLUDED_LINE}.` }), ...(excludedWhy(i.cropId) ? [h("p", { text: excludedWhy(i.cropId)! })] : [])]
+      : limit ? [h("p", { text: `Najviše ograničava ${limit}.` })] : [];
+    const km = result?.nearest_zone_km;
+    const near = s
+      ? [h("p", { class: "nz-l", text: "Najbliža opština sa zonama" }),
+        h("p", { class: "nz-near", text: km == null ? name(s) : `${name(s)}, ${nearKm(km)}` }, ...(km == null ? [] : [h("small", { text: "vazdušnom linijom" })]))]
+      : [h("p", { text: result?.no_zones_anywhere ? "Nijedna opština nema zona za ovu kulturu." : "Najbližu opštinu sa zonama nismo uspjeli odrediti." })];
+    const pick = s ? h("button", { class: "btn", text: `Izaberi ${whomAcc(s, name(s))}`, attrs: { type: "button" } }) : null;
+    if (pick) pick.onclick = () => deps.onChangeMunicipality(s!);
+    const back = h("button", { class: "nz-link", text: "Promijeni opštinu", attrs: { type: "button" } });
+    back.onclick = () => ($('#res-info [data-back="opstina"]') as HTMLAnchorElement).click(); // the panel's own link: same route back
+    const place = whereIn(slug, name(slug));
+    nz = h("div", { class: "nz", attrs: { hidden: "" } },
+      h("div", { class: "nz-w", attrs: { role: "dialog", "aria-modal": "true", "aria-labelledby": "nz-h", "aria-describedby": "nz-d" } },
+        h("h3", { attrs: { id: "nz-h" }, text: `${place.charAt(0).toUpperCase()}${place.slice(1)} nema zona za ${cropAfterZa(i.cropId)}.` }),
+        h("div", { attrs: { id: "nz-d" } }, ...why),
+        ...near,
+        h("div", { class: "nz-act" }, ...(pick ? [pick] : []), back),
+        kakoZnamo("agri-v2", kakoCrop(i.cropId))));
+    nz.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); closeNoZones(true); return; }
+      if (e.key !== "Tab") return;
+      const f = [...nz!.querySelectorAll<HTMLElement>("button, a[href]")].filter((x) => x.offsetParent !== null);
+      const [first, last] = [f[0], f[f.length - 1]];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    section.classList.add("nz-open");
+    $("#res-map-box").append(nz);
+  }
+
+  /** enter: scrim fades, window from 0.97 at the centre, 200 ms ease-out; reduced motion keeps the fade only */
+  function openNoZones() {
+    if (!nz || !nz.hidden) return;
+    nz.hidden = false;
+    const w = nz.firstElementChild as HTMLElement;
+    nz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT });
+    w.animate(prefersReducedMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "scale(1)" }], { duration: 200, easing: EASE_OUT });
+    (w.querySelector<HTMLElement>(".btn") ?? w.querySelector<HTMLElement>(".nz-link"))?.focus({ preventScroll: true });
+  }
+
+  /** exit is quicker (140 ms); the left panel with the same message comes back and takes the focus */
+  function closeNoZones(animate: boolean) {
+    const el = nz;
+    if (!el) return;
+    nz = null;
+    const done = () => {
+      el.remove();
+      section.classList.remove("nz-open");
+      map?.resize();
+      if (animate) $("#h-rezultat").focus({ preventScroll: true });
+    };
+    if (!animate || el.hidden) { done(); return; }
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE_OUT, fill: "forwards" }).finished.then(done, done);
   }
 
   /** the place name in the verdict: a late answer of the previous municipality must not paint over the new one */

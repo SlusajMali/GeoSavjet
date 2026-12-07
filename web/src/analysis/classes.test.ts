@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cellFacts, classShare, isExcluded, labelClassZones, zoneClass } from "./classes";
+import { cellFacts, classShare, isExcluded, labelClassZones, mainLimiting, zoneClass } from "./classes";
 import { cellToLonLat, type GridInfo } from "./grid";
 import { zoneStats } from "./zones";
 
@@ -78,5 +78,14 @@ describe("cellFacts", () => {
     expect(cellFacts(g, grids, 10, 10)).toBeNull();
     const [lon, lat] = cellToLonLat(g, 0, 2);
     expect(cellFacts(g, { scores: grids.scores }, lon, lat)).toEqual({ score: 40, cls: 0, limiting: 0, reason: 0, label: 0, canyon: false });
+  });
+});
+
+describe("mainLimiting", () => {
+  it("is the limiting code on the most classed cells, ignoring unclassed cells and 'nothing limits'", () => {
+    const classes = Uint8Array.from([3, 4, 4, 3, 0, 255, 255, 1]);
+    const limiting = Uint8Array.from([2, 2, 11, 0, 11, 11, 11, 0]);
+    expect(mainLimiting(classes, limiting)).toBe(2);
+    expect(mainLimiting(Uint8Array.from([1, 0]), Uint8Array.from([0, 5]))).toBe(0);
   });
 });
