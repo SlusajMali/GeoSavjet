@@ -7,8 +7,10 @@ import { VARIETY_NOTE } from "./varieties";
 import { ADVISOR_NOTE, IRRIGATION_LIMITS } from "./warnings";
 import { HEAVY_RAIN_MM, STORM_GUST_KMH } from "../mail/danger";
 
-export type PanelId = "agri-popup" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "obavjestenja" | "solarni" | "voda" | "poslovna";
-export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[] }
+export type PanelId = "agri-popup" | "agri-v2" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "obavjestenja" | "solarni" | "voda" | "poslovna";
+export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[];
+  /** link to the method page under the credits */
+  method?: string }
 
 const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se jednom na sat", url: "https://open-meteo.com/" };
 const ENSEMBLE = { text: "ECMWF IFS ansambl (preko Open-Meteo): vjerovatnoća mraza po noćima", url: "https://open-meteo.com/en/docs/ensemble-api" };
@@ -39,6 +41,37 @@ export const SOURCES: Record<PanelId, PanelSources> = {
       { text: "SoilGrids 2.0 (ISRIC, CC BY 4.0): Poggio i saradnici 2021, SOIL 7: 217-240.", url: "https://soilgrids.org/" },
       OSM,
     ],
+  },
+  // model v2 suitability (approved screen design/pencil/img/v2-kako-znamo-*.png); replaces "agri-popup" at the B10 swap
+  "agri-v2": {
+    sources: [
+      { text: "CHELSA: klima 1981-2010, 1 km", url: "https://chelsa-climate.org/" },
+      { text: "ERA5-Land: kasni mraz i zimska hladnoća, 1991-2020", url: "https://cds.climate.copernicus.eu/" },
+      { text: "Copernicus DEM: teren, nagib i okrenutost, 30 m", url: "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model" },
+      { text: "CORINE 2018: goli kamen i kamenjar", url: "https://land.copernicus.eu/en/products/corine-land-cover" },
+      { text: "HWSD v2: tipična tla ovog kraja", url: "https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/harmonized-world-soil-database-v20/en/" },
+      { text: "SoilGrids: kiselost zemljišta, modelirano", url: "https://soilgrids.org/" },
+      { text: "ESA WorldCover: šuma, njive i naselja, 10 m", url: "https://esa-worldcover.org/" },
+      { text: "Prostorni plan Crne Gore (PPCG): gradsko i seosko građevinsko zemljište, preko eMape", url: "https://emapa.me/" },
+      { text: "OpenStreetMap i Overture: zgrade, putevi, groblja i ustanove", url: "https://www.openstreetmap.org/" },
+      { text: "Registar zaštićenih područja (EPA): nacionalni parkovi, rezervati i parkovi prirode", url: "https://epa.org.me/" },
+      OPEN_METEO,
+      { text: "Parcele: Uprava za nekretnine, do njih dolazimo preko eMape (emapa.me), uz dozvolu kompanije TELETEH DOO. Podaci su od 20.11.2026, pa kasnije promjene ne vidimo", url: "https://emapa.me/" },
+    ],
+    confidence: "Ocjena je procjena iz karata i satelitskih snimaka, ne mjerenje na vašoj parceli. Granice su privremene i čekaju potvrdu agronoma. Zelenilo sa satelita ne ulazi u ocjenu, jer pokazuje šta danas raste, a ne kakvo je zemljište. Njega pratite u Mojoj parceli. Površina parcele u spisku je preklop parcele sa zonom, ne cijela parcela. Vlasnike ne prikazujemo, oni se vide samo na eMapi.",
+    cannotSee: ["Dubinu zemlje na samoj parceli", "Kamen na površinama manjim od 25 ha", "Bunare i navodnjavanje", "Podzemnu vodu", "Male hladne udoline i mrazne džepove"],
+    credits: [
+      { text: "Klima: CHELSA (CC0)." },
+      { text: "Pokrivač zemljišta: CORINE Land Cover 2018, Copernicus Land Monitoring Service." },
+      { text: "Tla: HWSD v2, FAO i IIASA, CC BY-NC-SA 3.0 IGO." },
+      { text: "SoilGrids 2.0 (ISRIC, CC BY 4.0)." },
+      { text: "Contains modified Copernicus Climate Change Service information 1991-2020." },
+      DEM_CREDIT,
+      { text: "Karta: OpenStreetMap (ODbL).", url: "https://www.openstreetmap.org/copyright" },
+      OPEN_METEO_CREDIT,
+      { text: "Sadrži modifikovane Copernicus Sentinel-2 podatke." },
+    ],
+    method: "/racun.html?s=poljoprivreda",
   },
   "mp-danas": {
     sources: [OPEN_METEO, ENSEMBLE, { text: "Sentinel-2 L2A (Microsoft Planetary Computer): zone zelenila po kvadratima od 20 m, kad je ucrtana granica parcele", url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" }],
