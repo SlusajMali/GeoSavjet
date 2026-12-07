@@ -11,36 +11,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.871,
-      "auc_area": 0.885,
+      "auc_poly": 0.864,
+      "auc_area": 0.878,
       "good_poly": 0.907,
       "good_area": 0.978,
       "weak_area": 0.013,
-      "bg_good_poly": 0.249,
-      "bg_good_area": 0.292,
-      "bg_weak_area": 0.11,
-      "lift_poly": 3.637,
-      "lift_area": 3.349,
+      "bg_good_poly": 0.259,
+      "bg_good_area": 0.306,
+      "bg_weak_area": 0.149,
+      "lift_poly": 3.498,
+      "lift_area": 3.192,
       "ci95": {
        "auc_poly": [
-        0.816,
-        0.911
+        0.81,
+        0.903
        ],
        "auc_area": [
-        0.77,
-        0.933
+        0.76,
+        0.923
        ],
        "good_area": [
-        0.839,
+        0.855,
         0.999
        ],
        "lift_poly": [
-        3.046,
-        4.238
+        2.946,
+        4.045
        ],
        "lift_area": [
-        2.521,
-        4.64
+        2.439,
+        4.351
        ]
       },
       "n_polygons": 34,
@@ -48,65 +48,65 @@
       "ha_scored": 2008.3,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.847,
-       "auc_area": 0.798,
-       "bg_good_area": 0.357,
-       "lift_area": 2.74,
+       "auc_poly": 0.83,
+       "auc_area": 0.79,
+       "bg_good_area": 0.383,
+       "lift_area": 2.556,
        "ci95": {
         "auc_poly": [
-         0.784,
-         0.9
+         0.768,
+         0.882
         ],
         "auc_area": [
-         0.68,
-         0.907
+         0.674,
+         0.889
         ],
         "good_area": [
-         0.848,
+         0.85,
          0.999
         ],
         "lift_poly": [
-         3.248,
-         5.777
+         2.993,
+         5.05
         ],
         "lift_area": [
-         2.059,
-         5.638
+         1.981,
+         4.795
         ]
        }
       }
      },
      "primorje": {
-      "auc_poly": 0.883,
-      "auc_area": 0.936,
+      "auc_poly": 0.878,
+      "auc_area": 0.93,
       "good_poly": 1.0,
       "good_area": 0.998,
       "weak_area": 0.002,
-      "bg_good_poly": 0.273,
-      "bg_good_area": 0.282,
-      "bg_weak_area": 0.117,
-      "lift_poly": 3.665,
-      "lift_area": 3.539,
+      "bg_good_poly": 0.278,
+      "bg_good_area": 0.287,
+      "bg_weak_area": 0.186,
+      "lift_poly": 3.598,
+      "lift_area": 3.482,
       "ci95": {
        "auc_poly": [
-        0.839,
-        0.924
+        0.838,
+        0.918
        ],
        "auc_area": [
-        0.854,
-        0.969
+        0.85,
+        0.962
        ],
        "good_area": [
         0.998,
         1.0
        ],
        "lift_poly": [
-        3.434,
-        3.93
+        3.388,
+        3.837
        ],
        "lift_area": [
-        3.37,
-        3.987
+        3.328,
+        3.889
        ]
       },
       "n_polygons": 8,
@@ -114,65 +114,65 @@
       "ha_scored": 24.0,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.919,
-       "auc_area": 0.954,
-       "bg_good_area": 0.162,
-       "lift_area": 6.147,
+       "auc_poly": 0.914,
+       "auc_area": 0.947,
+       "bg_good_area": 0.168,
+       "lift_area": 5.927,
        "ci95": {
         "auc_poly": [
-         0.864,
-         0.966
+         0.857,
+         0.963
         ],
         "auc_area": [
-         0.896,
-         0.967
+         0.89,
+         0.963
         ],
         "good_area": [
          0.998,
          1.0
         ],
         "lift_poly": [
-         5.185,
-         14.678
+         5.016,
+         13.753
         ],
         "lift_area": [
-         4.775,
-         18.058
+         4.623,
+         16.867
         ]
        }
       }
      },
      "centar": {
-      "auc_poly": 0.868,
-      "auc_area": 0.884,
+      "auc_poly": 0.86,
+      "auc_area": 0.878,
       "good_poly": 0.903,
       "good_area": 0.979,
       "weak_area": 0.012,
-      "bg_good_poly": 0.252,
-      "bg_good_area": 0.293,
-      "bg_weak_area": 0.11,
-      "lift_poly": 3.589,
-      "lift_area": 3.346,
+      "bg_good_poly": 0.263,
+      "bg_good_area": 0.307,
+      "bg_weak_area": 0.149,
+      "lift_poly": 3.428,
+      "lift_area": 3.188,
       "ci95": {
        "auc_poly": [
-        0.791,
-        0.919
+        0.784,
+        0.91
        ],
        "auc_area": [
-        0.772,
-        0.929
+        0.761,
+        0.923
        ],
        "good_area": [
-        0.847,
+        0.85,
         1.0
        ],
        "lift_poly": [
-        2.834,
-        4.438
+        2.707,
+        4.187
        ],
        "lift_area": [
-        2.527,
-        4.652
+        2.41,
+        4.343
        ]
       },
       "n_polygons": 25,
@@ -180,45 +180,45 @@
       "ha_scored": 1981.1,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.822,
-       "auc_area": 0.796,
-       "bg_good_area": 0.36,
-       "lift_area": 2.721,
+       "auc_poly": 0.802,
+       "auc_area": 0.787,
+       "bg_good_area": 0.386,
+       "lift_area": 2.537,
        "ci95": {
         "auc_poly": [
-         0.737,
-         0.887
+         0.723,
+         0.864
         ],
         "auc_area": [
-         0.691,
-         0.908
+         0.669,
+         0.882
         ],
         "good_area": [
-         0.846,
+         0.847,
          1.0
         ],
         "lift_poly": [
-         2.72,
-         5.026
+         2.503,
+         4.259
         ],
         "lift_area": [
-         2.064,
-         5.808
+         1.961,
+         4.797
         ]
        }
       }
      },
      "sjever": {
-      "auc_poly": 0.855,
-      "auc_area": 0.855,
+      "auc_poly": 0.851,
+      "auc_area": 0.851,
       "good_poly": 0.25,
       "good_area": 0.25,
       "weak_area": 0.175,
       "bg_good_poly": 0.003,
       "bg_good_area": 0.003,
-      "bg_weak_area": 0.021,
-      "lift_poly": 80.645,
-      "lift_area": 80.645,
+      "bg_weak_area": 0.027,
+      "lift_poly": 81.967,
+      "lift_area": 81.967,
       "ci95": {
        "auc_poly": null,
        "auc_area": null,
@@ -232,10 +232,10 @@
       "p_auc_poly_le_05": null,
       "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
-       "auc_poly": 0.884,
-       "auc_area": 0.884,
+       "auc_poly": 0.883,
+       "auc_area": 0.883,
        "bg_good_area": 0.001,
-       "lift_area": 178.483,
+       "lift_area": 204.654,
        "ci95": {
         "auc_poly": null,
         "auc_area": null,
@@ -253,7 +253,7 @@
     "classes": {
      "S1": {
       "plant_share": 0.977,
-      "bg_share": 0.257
+      "bg_share": 0.264
      },
      "S2": {
       "plant_share": 0.001,
@@ -261,11 +261,11 @@
      },
      "S3": {
       "plant_share": 0.013,
-      "bg_share": 0.088
+      "bg_share": 0.116
      },
      "N": {
       "plant_share": 0.009,
-      "bg_share": 0.62
+      "bg_share": 0.585
      }
     }
    },
@@ -288,7 +288,7 @@
      "lat": 42.72896,
      "lon": 19.11477,
      "crop": "vinova_loza",
-     "score_full": 24.0,
+     "score_full": 24.9,
      "elev_m": 801,
      "slope_deg": 2.1,
      "limiting": "elevation",
@@ -298,7 +298,7 @@
       "frost": 100.0,
       "slope": 100.0,
       "elevation": 40.1,
-      "aspect": 43.6,
+      "aspect": 47.9,
       "ph": 100.0,
       "rock": 100.0
      }
@@ -310,7 +310,7 @@
      "lat": 42.72568,
      "lon": 19.1057,
      "crop": "vinova_loza",
-     "score_full": 28.4,
+     "score_full": 29.4,
      "elev_m": 782,
      "slope_deg": 2.0,
      "limiting": "elevation",
@@ -320,7 +320,7 @@
       "frost": 100.0,
       "slope": 100.0,
       "elevation": 42.3,
-      "aspect": 67.1,
+      "aspect": 74.7,
       "ph": 100.0,
       "rock": 100.0
      }
@@ -332,7 +332,7 @@
      "lat": 42.72433,
      "lon": 19.35054,
      "crop": "vinova_loza",
-     "score_full": 28.9,
+     "score_full": 29.1,
      "elev_m": 319,
      "slope_deg": 24.7,
      "limiting": "slope",
@@ -342,7 +342,7 @@
       "frost": 100.0,
       "slope": 38.2,
       "elevation": 100.0,
-      "aspect": 2.4,
+      "aspect": 40.0,
       "ph": 100.0,
       "rock": 100.0
      }
@@ -360,36 +360,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.909,
-      "auc_area": 0.73,
-      "good_poly": 0.937,
-      "good_area": 0.793,
-      "weak_area": 0.076,
-      "bg_good_poly": 0.274,
-      "bg_good_area": 0.452,
-      "bg_weak_area": 0.209,
-      "lift_poly": 3.42,
-      "lift_area": 1.755,
+      "auc_poly": 0.92,
+      "auc_area": 0.777,
+      "good_poly": 0.981,
+      "good_area": 0.905,
+      "weak_area": 0.05,
+      "bg_good_poly": 0.325,
+      "bg_good_area": 0.502,
+      "bg_weak_area": 0.232,
+      "lift_poly": 3.018,
+      "lift_area": 1.805,
       "ci95": {
        "auc_poly": [
-        0.879,
-        0.938
+        0.894,
+        0.944
        ],
        "auc_area": [
-        0.658,
-        0.867
+        0.702,
+        0.901
        ],
        "good_area": [
-        0.707,
-        0.892
+        0.842,
+        0.974
        ],
        "lift_poly": [
-        3.084,
-        3.731
+        2.788,
+        3.222
        ],
        "lift_area": [
-        1.41,
-        3.195
+        1.457,
+        2.97
        ]
       },
       "n_polygons": 51,
@@ -397,65 +397,65 @@
       "ha_scored": 333.0,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.902,
-       "auc_area": 0.656,
-       "bg_good_area": 0.509,
-       "lift_area": 1.558,
+       "auc_poly": 0.908,
+       "auc_area": 0.688,
+       "bg_good_area": 0.521,
+       "lift_area": 1.738,
        "ci95": {
         "auc_poly": [
-         0.866,
-         0.932
+         0.874,
+         0.936
         ],
         "auc_area": [
-         0.518,
-         0.88
+         0.544,
+         0.91
         ],
         "good_area": [
-         0.704,
-         0.893
+         0.842,
+         0.976
         ],
         "lift_poly": [
-         3.34,
-         4.54
+         3.329,
+         4.372
         ],
         "lift_area": [
-         1.169,
-         3.823
+         1.293,
+         3.98
         ]
        }
       }
      },
      "primorje": {
-      "auc_poly": 0.909,
-      "auc_area": 0.73,
-      "good_poly": 0.937,
-      "good_area": 0.793,
-      "weak_area": 0.076,
-      "bg_good_poly": 0.274,
-      "bg_good_area": 0.452,
-      "bg_weak_area": 0.209,
-      "lift_poly": 3.42,
-      "lift_area": 1.755,
+      "auc_poly": 0.92,
+      "auc_area": 0.777,
+      "good_poly": 0.981,
+      "good_area": 0.905,
+      "weak_area": 0.05,
+      "bg_good_poly": 0.325,
+      "bg_good_area": 0.502,
+      "bg_weak_area": 0.232,
+      "lift_poly": 3.018,
+      "lift_area": 1.805,
       "ci95": {
        "auc_poly": [
-        0.878,
-        0.937
+        0.893,
+        0.944
        ],
        "auc_area": [
-        0.66,
-        0.861
+        0.705,
+        0.896
        ],
        "good_area": [
-        0.707,
-        0.889
+        0.847,
+        0.974
        ],
        "lift_poly": [
-        3.075,
-        3.737
+        2.777,
+        3.221
        ],
        "lift_area": [
-        1.423,
-        3.158
+        1.477,
+        2.957
        ]
       },
       "n_polygons": 51,
@@ -463,30 +463,30 @@
       "ha_scored": 333.0,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.902,
-       "auc_area": 0.656,
-       "bg_good_area": 0.509,
-       "lift_area": 1.558,
+       "auc_poly": 0.908,
+       "auc_area": 0.688,
+       "bg_good_area": 0.521,
+       "lift_area": 1.738,
        "ci95": {
         "auc_poly": [
-         0.865,
-         0.933
+         0.873,
+         0.936
         ],
         "auc_area": [
-         0.517,
-         0.881
+         0.543,
+         0.91
         ],
         "good_area": [
-         0.709,
-         0.893
+         0.843,
+         0.975
         ],
         "lift_poly": [
-         3.334,
-         4.541
+         3.309,
+         4.368
         ],
         "lift_area": [
-         1.163,
-         3.817
+         1.284,
+         3.958
         ]
        }
       }
@@ -498,20 +498,20 @@
     "n_polygons": 63,
     "classes": {
      "S1": {
-      "plant_share": 0.573,
-      "bg_share": 0.198
+      "plant_share": 0.682,
+      "bg_share": 0.219
      },
      "S2": {
-      "plant_share": 0.22,
-      "bg_share": 0.152
+      "plant_share": 0.223,
+      "bg_share": 0.178
      },
      "S3": {
-      "plant_share": 0.076,
-      "bg_share": 0.175
+      "plant_share": 0.05,
+      "bg_share": 0.193
      },
      "N": {
-      "plant_share": 0.131,
-      "bg_share": 0.476
+      "plant_share": 0.045,
+      "bg_share": 0.409
      }
     }
    },
@@ -525,29 +525,8 @@
     },
     "total": 9096
    },
-   "false_negatives_n": 1,
-   "false_negatives_top": [
-    {
-     "osm": "w1423041871",
-     "opstina": "bar",
-     "ha": 0.69,
-     "lat": 42.09727,
-     "lon": 19.12642,
-     "crop": "maslina",
-     "score_full": 39.6,
-     "elev_m": 178,
-     "slope_deg": 23.6,
-     "limiting": "slope",
-     "ratings": {
-      "abs_min": 90.7,
-      "precip": 100.0,
-      "elevation": 100.0,
-      "slope": 42.3,
-      "rock": 100.0,
-      "ph": 98.2
-     }
-    }
-   ]
+   "false_negatives_n": 0,
+   "false_negatives_top": []
   },
   "voce_sjever": {
    "label": "Voćnjaci bez oznake, sjever (najbolja od jabuke, šljive, kruške, dunje)",
@@ -563,36 +542,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.863,
-      "auc_area": 0.862,
-      "good_poly": 0.717,
-      "good_area": 0.709,
-      "weak_area": 0.271,
-      "bg_good_poly": 0.147,
-      "bg_good_area": 0.147,
-      "bg_weak_area": 0.421,
-      "lift_poly": 4.879,
-      "lift_area": 4.806,
+      "auc_poly": 0.834,
+      "auc_area": 0.833,
+      "good_poly": 0.961,
+      "good_area": 0.957,
+      "weak_area": 0.025,
+      "bg_good_poly": 0.481,
+      "bg_good_area": 0.531,
+      "bg_weak_area": 0.072,
+      "lift_poly": 1.997,
+      "lift_area": 1.8,
       "ci95": {
        "auc_poly": [
-        0.844,
-        0.88
+        0.816,
+        0.851
        ],
        "auc_area": [
-        0.834,
-        0.886
+        0.805,
+        0.859
        ],
        "good_area": [
-        0.63,
-        0.783
+        0.931,
+        0.978
        ],
        "lift_poly": [
-        4.437,
-        5.342
+        1.911,
+        2.089
        ],
        "lift_area": [
-        4.036,
-        5.742
+        1.684,
+        1.93
        ]
       },
       "n_polygons": 306,
@@ -600,65 +579,65 @@
       "ha_scored": 85.9,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.803,
-       "auc_area": 0.805,
-       "bg_good_area": 0.218,
-       "lift_area": 3.256,
+       "auc_poly": 0.758,
+       "auc_area": 0.762,
+       "bg_good_area": 0.658,
+       "lift_area": 1.455,
        "ci95": {
         "auc_poly": [
-         0.78,
-         0.825
+         0.734,
+         0.782
         ],
         "auc_area": [
-         0.771,
-         0.84
+         0.724,
+         0.799
         ],
         "good_area": [
-         0.623,
-         0.781
+         0.931,
+         0.976
         ],
         "lift_poly": [
-         2.931,
-         3.469
+         1.499,
+         1.631
         ],
         "lift_area": [
-         2.728,
-         3.95
+         1.355,
+         1.575
         ]
        }
       }
      },
      "sjever": {
-      "auc_poly": 0.863,
-      "auc_area": 0.862,
-      "good_poly": 0.717,
-      "good_area": 0.709,
-      "weak_area": 0.271,
-      "bg_good_poly": 0.147,
-      "bg_good_area": 0.147,
-      "bg_weak_area": 0.421,
-      "lift_poly": 4.879,
-      "lift_area": 4.806,
+      "auc_poly": 0.834,
+      "auc_area": 0.833,
+      "good_poly": 0.961,
+      "good_area": 0.957,
+      "weak_area": 0.025,
+      "bg_good_poly": 0.481,
+      "bg_good_area": 0.531,
+      "bg_weak_area": 0.072,
+      "lift_poly": 1.997,
+      "lift_area": 1.8,
       "ci95": {
        "auc_poly": [
-        0.843,
-        0.88
+        0.815,
+        0.851
        ],
        "auc_area": [
-        0.835,
-        0.887
+        0.805,
+        0.861
        ],
        "good_area": [
-        0.63,
-        0.781
+        0.931,
+        0.977
        ],
        "lift_poly": [
-        4.435,
-        5.314
+        1.909,
+        2.083
        ],
        "lift_area": [
-        4.048,
-        5.753
+        1.687,
+        1.93
        ]
       },
       "n_polygons": 306,
@@ -666,30 +645,30 @@
       "ha_scored": 85.9,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.803,
-       "auc_area": 0.805,
-       "bg_good_area": 0.218,
-       "lift_area": 3.256,
+       "auc_poly": 0.758,
+       "auc_area": 0.762,
+       "bg_good_area": 0.658,
+       "lift_area": 1.455,
        "ci95": {
         "auc_poly": [
-         0.78,
-         0.825
+         0.733,
+         0.782
         ],
         "auc_area": [
-         0.772,
-         0.839
+         0.722,
+         0.799
         ],
         "good_area": [
-         0.633,
-         0.783
+         0.933,
+         0.977
         ],
         "lift_poly": [
-         2.917,
-         3.48
+         1.498,
+         1.632
         ],
         "lift_area": [
-         2.741,
-         3.958
+         1.359,
+         1.573
         ]
        }
       }
@@ -701,20 +680,20 @@
     "n_polygons": 313,
     "classes": {
      "S1": {
-      "plant_share": 0.027,
-      "bg_share": 0.006
+      "plant_share": 0.632,
+      "bg_share": 0.13
      },
      "S2": {
-      "plant_share": 0.682,
-      "bg_share": 0.133
+      "plant_share": 0.325,
+      "bg_share": 0.271
      },
      "S3": {
-      "plant_share": 0.271,
-      "bg_share": 0.301
+      "plant_share": 0.025,
+      "bg_share": 0.079
      },
      "N": {
-      "plant_share": 0.02,
-      "bg_share": 0.56
+      "plant_share": 0.019,
+      "bg_share": 0.52
      }
     }
    },
@@ -729,182 +708,28 @@
     },
     "total": 2190
    },
-   "false_negatives_n": 11,
+   "false_negatives_n": 1,
    "false_negatives_top": [
     {
-     "osm": "w459815501",
+     "osm": "w460214254",
      "opstina": "pljevlja",
-     "ha": 2.37,
-     "lat": 43.46625,
-     "lon": 19.12519,
-     "crop": "jabuka",
-     "score_full": 35.1,
-     "elev_m": 1041,
-     "slope_deg": 8.6,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 100.0,
-      "elevation": 35.1,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 100.0,
-      "chill": null,
-      "warmth": 100.0
-     }
-    },
-    {
-     "osm": "w1208512455",
-     "opstina": "pljevlja",
-     "ha": 2.07,
-     "lat": 43.50129,
-     "lon": 18.91555,
-     "crop": "jabuka",
-     "score_full": 33.8,
-     "elev_m": 980,
-     "slope_deg": 18.4,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 69.6,
-      "elevation": 49.3,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 100.0,
-      "chill": null,
-      "warmth": 100.0
-     }
-    },
-    {
-     "osm": "w459404579",
-     "opstina": "pljevlja",
-     "ha": 1.05,
-     "lat": 43.42468,
-     "lon": 19.22076,
-     "crop": "jabuka",
-     "score_full": 41.7,
-     "elev_m": 987,
-     "slope_deg": 8.1,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 100.0,
-      "elevation": 41.7,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 100.0,
-      "chill": null,
-      "warmth": 100.0
-     }
-    },
-    {
-     "osm": "w460075626",
-     "opstina": "pljevlja",
-     "ha": 0.95,
-     "lat": 43.43823,
-     "lon": 19.20149,
-     "crop": "jabuka",
-     "score_full": 44.3,
-     "elev_m": 983,
-     "slope_deg": 8.7,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 100.0,
-      "elevation": 44.3,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 100.0,
-      "chill": null,
-      "warmth": 100.0
-     }
-    },
-    {
-     "osm": "w1504011438",
-     "opstina": "pluzine",
-     "ha": 0.76,
-     "lat": 43.11918,
-     "lon": 18.8154,
-     "crop": "jabuka",
-     "score_full": 45.3,
-     "elev_m": 982,
-     "slope_deg": 12.2,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 99.6,
-      "elevation": 47.9,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 90.0,
-      "chill": null,
-      "warmth": 100.0
-     }
-    },
-    {
-     "osm": "w460075627",
-     "opstina": "pljevlja",
-     "ha": 0.67,
-     "lat": 43.43564,
-     "lon": 19.20164,
-     "crop": "jabuka",
-     "score_full": 47.9,
-     "elev_m": 981,
-     "slope_deg": 9.3,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 100.0,
-      "elevation": 47.9,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 100.0,
-      "chill": null,
-      "warmth": 100.0
-     }
-    },
-    {
-     "osm": "w459398628",
-     "opstina": "pljevlja",
-     "ha": 0.64,
-     "lat": 43.45456,
-     "lon": 19.21492,
+     "ha": 0.52,
+     "lat": 43.39379,
+     "lon": 19.15916,
      "crop": "sljiva",
-     "score_full": 33.9,
-     "elev_m": 1101,
-     "slope_deg": 8.0,
-     "limiting": "frost",
+     "score_full": 37.0,
+     "elev_m": 737,
+     "slope_deg": 24.3,
+     "limiting": "slope",
      "ratings": {
-      "frost": 40.0,
-      "slope": 100.0,
-      "elevation": 71.7,
+      "frost": 94.9,
+      "slope": 37.9,
+      "elevation": 100.0,
       "rock": 100.0,
       "leptosol": null,
       "ph": 100.0,
-      "chill": null,
+      "chill": 100.0,
       "summer": 100.0
-     }
-    },
-    {
-     "osm": "w1444536428",
-     "opstina": "pluzine",
-     "ha": 0.64,
-     "lat": 43.11784,
-     "lon": 18.82947,
-     "crop": "jabuka",
-     "score_full": 36.3,
-     "elev_m": 1012,
-     "slope_deg": 3.8,
-     "limiting": "elevation",
-     "ratings": {
-      "frost": 100.0,
-      "slope": 100.0,
-      "elevation": 37.4,
-      "rock": 100.0,
-      "leptosol": null,
-      "ph": 94.0,
-      "chill": null,
-      "warmth": 100.0
      }
     }
    ]
@@ -921,36 +746,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.676,
+      "auc_poly": 0.675,
       "auc_area": 0.601,
-      "good_poly": 0.808,
-      "good_area": 0.783,
-      "weak_area": 0.165,
-      "bg_good_poly": 0.521,
-      "bg_good_area": 0.618,
-      "bg_weak_area": 0.066,
-      "lift_poly": 1.551,
-      "lift_area": 1.267,
+      "good_poly": 0.821,
+      "good_area": 0.818,
+      "weak_area": 0.139,
+      "bg_good_poly": 0.554,
+      "bg_good_area": 0.655,
+      "bg_weak_area": 0.079,
+      "lift_poly": 1.481,
+      "lift_area": 1.249,
       "ci95": {
        "auc_poly": [
-        0.664,
+        0.663,
         0.688
        ],
        "auc_area": [
-        0.57,
+        0.572,
         0.629
        ],
        "good_area": [
-        0.598,
-        0.926
+        0.621,
+        0.957
        ],
        "lift_poly": [
-        1.511,
-        1.592
+        1.445,
+        1.517
        ],
        "lift_area": [
-        1.084,
-        1.439
+        1.071,
+        1.407
        ]
       },
       "n_polygons": 524,
@@ -958,30 +783,30 @@
       "ha_scored": 662.6,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.757,
-       "auc_area": 0.7,
-       "bg_good_area": 0.598,
-       "lift_area": 1.309,
+       "auc_poly": 0.756,
+       "auc_area": 0.701,
+       "bg_good_area": 0.601,
+       "lift_area": 1.361,
        "ci95": {
         "auc_poly": [
          0.744,
          0.768
         ],
         "auc_area": [
-         0.646,
+         0.649,
          0.74
         ],
         "good_area": [
-         0.593,
-         0.924
+         0.62,
+         0.957
         ],
         "lift_poly": [
-         1.615,
-         1.769
+         1.629,
+         1.783
         ],
         "lift_area": [
-         1.159,
-         1.486
+         1.209,
+         1.536
         ]
        }
       }
@@ -989,34 +814,34 @@
      "primorje": {
       "auc_poly": 0.648,
       "auc_area": 0.591,
-      "good_poly": 0.975,
-      "good_area": 0.816,
-      "weak_area": 0.174,
-      "bg_good_poly": 0.628,
-      "bg_good_area": 0.646,
-      "bg_weak_area": 0.069,
-      "lift_poly": 1.553,
-      "lift_area": 1.263,
+      "good_poly": 0.99,
+      "good_area": 0.852,
+      "weak_area": 0.146,
+      "bg_good_poly": 0.668,
+      "bg_good_area": 0.684,
+      "bg_weak_area": 0.082,
+      "lift_poly": 1.482,
+      "lift_area": 1.245,
       "ci95": {
        "auc_poly": [
-        0.636,
+        0.635,
         0.661
        ],
        "auc_area": [
-        0.559,
+        0.561,
         0.617
        ],
        "good_area": [
-        0.588,
-        0.969
+        0.617,
+        0.997
        ],
        "lift_poly": [
-        1.514,
-        1.592
+        1.447,
+        1.516
        ],
        "lift_area": [
-        1.061,
-        1.428
+        1.043,
+        1.398
        ]
       },
       "n_polygons": 429,
@@ -1024,65 +849,65 @@
       "ha_scored": 630.6,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.746,
-       "auc_area": 0.694,
-       "bg_good_area": 0.625,
-       "lift_area": 1.304,
+       "auc_poly": 0.747,
+       "auc_area": 0.696,
+       "bg_good_area": 0.628,
+       "lift_area": 1.357,
        "ci95": {
         "auc_poly": [
-         0.731,
-         0.76
+         0.732,
+         0.762
         ],
         "auc_area": [
-         0.638,
+         0.64,
          0.739
         ],
         "good_area": [
-         0.604,
-         0.969
+         0.63,
+         0.997
         ],
         "lift_poly": [
-         1.62,
-         1.776
+         1.637,
+         1.793
         ],
         "lift_area": [
-         1.16,
-         1.478
+         1.211,
+         1.529
         ]
        }
       }
      },
      "centar": {
-      "auc_poly": 0.8,
-      "auc_area": 0.8,
+      "auc_poly": 0.797,
+      "auc_area": 0.796,
       "good_poly": 0.056,
       "good_area": 0.143,
       "weak_area": 0.0,
       "bg_good_poly": 0.04,
-      "bg_good_area": 0.074,
+      "bg_good_area": 0.075,
       "bg_weak_area": 0.013,
-      "lift_poly": 1.39,
-      "lift_area": 1.94,
+      "lift_poly": 1.399,
+      "lift_area": 1.904,
       "ci95": {
        "auc_poly": [
-        0.781,
-        0.818
+        0.778,
+        0.816
        ],
        "auc_area": [
-        0.768,
-        0.832
+        0.765,
+        0.827
        ],
        "good_area": [
-        0.036,
-        0.267
+        0.034,
+        0.268
        ],
        "lift_poly": [
-        0.532,
-        2.335
+        0.547,
+        2.369
        ],
        "lift_area": [
-        0.713,
-        3.67
+        0.756,
+        3.541
        ]
       },
       "n_polygons": 95,
@@ -1090,30 +915,30 @@
       "ha_scored": 32.1,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.804,
-       "auc_area": 0.81,
-       "bg_good_area": 0.069,
-       "lift_area": 2.073,
+       "auc_poly": 0.798,
+       "auc_area": 0.801,
+       "bg_good_area": 0.073,
+       "lift_area": 1.959,
        "ci95": {
         "auc_poly": [
-         0.787,
-         0.821
+         0.78,
+         0.814
         ],
         "auc_area": [
-         0.779,
-         0.839
+         0.771,
+         0.829
         ],
         "good_area": [
          0.033,
-         0.261
+         0.262
         ],
         "lift_poly": [
-         0.52,
-         2.578
+         0.494,
+         2.493
         ],
         "lift_area": [
-         0.781,
-         4.805
+         0.779,
+         4.158
         ]
        }
       }
@@ -1125,20 +950,20 @@
     "n_polygons": 587,
     "classes": {
      "S1": {
-      "plant_share": 0.686,
-      "bg_share": 0.309
+      "plant_share": 0.739,
+      "bg_share": 0.325
      },
      "S2": {
-      "plant_share": 0.097,
-      "bg_share": 0.116
+      "plant_share": 0.079,
+      "bg_share": 0.13
      },
      "S3": {
-      "plant_share": 0.165,
-      "bg_share": 0.065
+      "plant_share": 0.139,
+      "bg_share": 0.075
      },
      "N": {
-      "plant_share": 0.052,
-      "bg_share": 0.509
+      "plant_share": 0.043,
+      "bg_share": 0.47
      }
     }
    },
@@ -1337,14 +1162,14 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.878,
-      "auc_area": 0.878,
+      "auc_poly": 0.855,
+      "auc_area": 0.855,
       "good_poly": 0.0,
       "good_area": 0.0,
       "weak_area": 0.0,
-      "bg_good_poly": 0.043,
-      "bg_good_area": 0.043,
-      "bg_weak_area": 0.005,
+      "bg_good_poly": 0.066,
+      "bg_good_area": 0.066,
+      "bg_weak_area": 0.006,
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
@@ -1360,9 +1185,9 @@
       "p_auc_poly_le_05": null,
       "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
-       "auc_poly": 0.842,
-       "auc_area": 0.842,
-       "bg_good_area": 0.093,
+       "auc_poly": 0.792,
+       "auc_area": 0.792,
+       "bg_good_area": 0.14,
        "lift_area": 0.0,
        "ci95": {
         "auc_poly": null,
@@ -1374,14 +1199,14 @@
       }
      },
      "sjever": {
-      "auc_poly": 0.878,
-      "auc_area": 0.878,
+      "auc_poly": 0.855,
+      "auc_area": 0.855,
       "good_poly": 0.0,
       "good_area": 0.0,
       "weak_area": 0.0,
-      "bg_good_poly": 0.043,
-      "bg_good_area": 0.043,
-      "bg_weak_area": 0.005,
+      "bg_good_poly": 0.066,
+      "bg_good_area": 0.066,
+      "bg_weak_area": 0.006,
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
@@ -1397,9 +1222,9 @@
       "p_auc_poly_le_05": null,
       "ci_note": "1 poligon(a), premalo za interval (najmanje 5)",
       "vs_farmland": {
-       "auc_poly": 0.842,
-       "auc_area": 0.842,
-       "bg_good_area": 0.093,
+       "auc_poly": 0.792,
+       "auc_area": 0.792,
+       "bg_good_area": 0.14,
        "lift_area": 0.0,
        "ci95": {
         "auc_poly": null,
@@ -1422,15 +1247,15 @@
      },
      "S2": {
       "plant_share": 0.0,
-      "bg_share": 0.043
+      "bg_share": 0.066
      },
      "S3": {
       "plant_share": 0.0,
-      "bg_share": 0.005
+      "bg_share": 0.006
      },
      "N": {
       "plant_share": 1.0,
-      "bg_share": 0.952
+      "bg_share": 0.928
      }
     }
    },
@@ -1446,7 +1271,7 @@
   }
  },
  "meta": {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "model": "v2 (FAO ocjena po kriterijumu, indeks kvadratnog korijena, klase S1-N; plan 2026-12-06)",
   "suitability_folder": "C:\\Users\\Korisnik\\Desktop\\Projects\\geosavjet\\web\\public\\data\\suitability-v2",
   "osm_extract": "montenegro-latest.osm.pbf",
@@ -1646,21 +1471,21 @@
     "share_within_1": 1.0
    }
   },
-  "seconds": 1191
+  "seconds": 1310
  },
  "negative_check_over_1500m": {
   "maslina": {
-   "cells_over_1500m": 214920,
+   "cells_over_1500m": 215000,
    "share_index_s2_or_better": 0.0,
    "share_index_s3": 0.0
   },
   "breskva": {
-   "cells_over_1500m": 214920,
+   "cells_over_1500m": 215000,
    "share_index_s2_or_better": 0.0,
    "share_index_s3": 0.0
   },
   "vinova_loza": {
-   "cells_over_1500m": 214920,
+   "cells_over_1500m": 215000,
    "share_index_s2_or_better": 0.0,
    "share_index_s3": 0.0
   }
