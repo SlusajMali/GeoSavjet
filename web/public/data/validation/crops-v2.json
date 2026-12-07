@@ -11,36 +11,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.864,
-      "auc_area": 0.878,
+      "auc_poly": 0.916,
+      "auc_area": 0.903,
       "good_poly": 0.907,
       "good_area": 0.978,
       "weak_area": 0.013,
-      "bg_good_poly": 0.259,
-      "bg_good_area": 0.306,
-      "bg_weak_area": 0.149,
-      "lift_poly": 3.498,
-      "lift_area": 3.192,
+      "bg_good_poly": 0.117,
+      "bg_good_area": 0.199,
+      "bg_weak_area": 0.257,
+      "lift_poly": 7.725,
+      "lift_area": 4.926,
       "ci95": {
        "auc_poly": [
-        0.81,
-        0.903
+        0.868,
+        0.947
        ],
        "auc_area": [
-        0.76,
-        0.923
+        0.806,
+        0.947
        ],
        "good_area": [
         0.855,
         0.999
        ],
        "lift_poly": [
-        2.946,
-        4.045
+        5.496,
+        10.793
        ],
        "lift_area": [
-        2.439,
-        4.351
+        3.497,
+        8.652
        ]
       },
       "n_polygons": 34,
@@ -77,36 +77,36 @@
       }
      },
      "primorje": {
-      "auc_poly": 0.878,
-      "auc_area": 0.93,
+      "auc_poly": 0.972,
+      "auc_area": 0.983,
       "good_poly": 1.0,
       "good_area": 0.998,
       "weak_area": 0.002,
-      "bg_good_poly": 0.278,
-      "bg_good_area": 0.287,
-      "bg_weak_area": 0.186,
-      "lift_poly": 3.598,
-      "lift_area": 3.482,
+      "bg_good_poly": 0.051,
+      "bg_good_area": 0.057,
+      "bg_weak_area": 0.416,
+      "lift_poly": 19.458,
+      "lift_area": 17.626,
       "ci95": {
        "auc_poly": [
-        0.838,
-        0.918
+        0.961,
+        0.983
        ],
        "auc_area": [
-        0.85,
-        0.962
+        0.966,
+        0.987
        ],
        "good_area": [
         0.998,
         1.0
        ],
        "lift_poly": [
-        3.388,
-        3.837
+        16.215,
+        24.331
        ],
        "lift_area": [
-        3.328,
-        3.889
+        15.486,
+        25.628
        ]
       },
       "n_polygons": 8,
@@ -143,36 +143,36 @@
       }
      },
      "centar": {
-      "auc_poly": 0.86,
-      "auc_area": 0.878,
+      "auc_poly": 0.9,
+      "auc_area": 0.902,
       "good_poly": 0.903,
       "good_area": 0.979,
       "weak_area": 0.012,
-      "bg_good_poly": 0.263,
-      "bg_good_area": 0.307,
-      "bg_weak_area": 0.149,
-      "lift_poly": 3.428,
-      "lift_area": 3.188,
+      "bg_good_poly": 0.143,
+      "bg_good_area": 0.201,
+      "bg_weak_area": 0.255,
+      "lift_poly": 6.309,
+      "lift_area": 4.88,
       "ci95": {
        "auc_poly": [
-        0.784,
-        0.91
+        0.835,
+        0.94
        ],
        "auc_area": [
-        0.761,
-        0.923
+        0.807,
+        0.945
        ],
        "good_area": [
         0.85,
         1.0
        ],
        "lift_poly": [
-        2.707,
-        4.187
+        4.352,
+        8.896
        ],
        "lift_area": [
-        2.41,
-        4.343
+        3.362,
+        8.451
        ]
       },
       "n_polygons": 25,
@@ -214,11 +214,11 @@
       "good_poly": 0.25,
       "good_area": 0.25,
       "weak_area": 0.175,
-      "bg_good_poly": 0.003,
-      "bg_good_area": 0.003,
-      "bg_weak_area": 0.027,
-      "lift_poly": 81.967,
-      "lift_area": 81.967,
+      "bg_good_poly": 0.0,
+      "bg_good_area": 0.0,
+      "bg_weak_area": 0.029,
+      "lift_poly": 769.231,
+      "lift_area": 769.231,
       "ci95": {
        "auc_poly": null,
        "auc_area": null,
@@ -253,15 +253,15 @@
     "classes": {
      "S1": {
       "plant_share": 0.977,
-      "bg_share": 0.264
+      "bg_share": 0.159
      },
      "S2": {
       "plant_share": 0.001,
-      "bg_share": 0.035
+      "bg_share": 0.009
      },
      "S3": {
       "plant_share": 0.013,
-      "bg_share": 0.116
+      "bg_share": 0.247
      },
      "N": {
       "plant_share": 0.009,
@@ -360,36 +360,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.92,
-      "auc_area": 0.777,
+      "auc_poly": 0.967,
+      "auc_area": 0.868,
       "good_poly": 0.981,
       "good_area": 0.905,
       "weak_area": 0.05,
-      "bg_good_poly": 0.325,
-      "bg_good_area": 0.502,
-      "bg_weak_area": 0.232,
-      "lift_poly": 3.018,
-      "lift_area": 1.805,
+      "bg_good_poly": 0.08,
+      "bg_good_area": 0.179,
+      "bg_weak_area": 0.555,
+      "lift_poly": 12.19,
+      "lift_area": 5.052,
       "ci95": {
        "auc_poly": [
-        0.894,
-        0.944
+        0.954,
+        0.979
        ],
        "auc_area": [
-        0.702,
-        0.901
+        0.825,
+        0.941
        ],
        "good_area": [
         0.842,
         0.974
        ],
        "lift_poly": [
-        2.788,
-        3.222
+        10.295,
+        14.041
        ],
        "lift_area": [
-        1.457,
-        2.97
+        3.64,
+        12.818
        ]
       },
       "n_polygons": 51,
@@ -426,36 +426,36 @@
       }
      },
      "primorje": {
-      "auc_poly": 0.92,
-      "auc_area": 0.777,
+      "auc_poly": 0.967,
+      "auc_area": 0.868,
       "good_poly": 0.981,
       "good_area": 0.905,
       "weak_area": 0.05,
-      "bg_good_poly": 0.325,
-      "bg_good_area": 0.502,
-      "bg_weak_area": 0.232,
-      "lift_poly": 3.018,
-      "lift_area": 1.805,
+      "bg_good_poly": 0.08,
+      "bg_good_area": 0.179,
+      "bg_weak_area": 0.555,
+      "lift_poly": 12.19,
+      "lift_area": 5.052,
       "ci95": {
        "auc_poly": [
-        0.893,
-        0.944
+        0.953,
+        0.979
        ],
        "auc_area": [
-        0.705,
-        0.896
+        0.825,
+        0.939
        ],
        "good_area": [
         0.847,
         0.974
        ],
        "lift_poly": [
-        2.777,
-        3.221
+        10.232,
+        14.012
        ],
        "lift_area": [
-        1.477,
-        2.957
+        3.693,
+        12.769
        ]
       },
       "n_polygons": 51,
@@ -499,15 +499,15 @@
     "classes": {
      "S1": {
       "plant_share": 0.682,
-      "bg_share": 0.219
+      "bg_share": 0.09
      },
      "S2": {
       "plant_share": 0.223,
-      "bg_share": 0.178
+      "bg_share": 0.027
      },
      "S3": {
       "plant_share": 0.05,
-      "bg_share": 0.193
+      "bg_share": 0.473
      },
      "N": {
       "plant_share": 0.045,
@@ -542,36 +542,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.834,
-      "auc_area": 0.833,
+      "auc_poly": 0.915,
+      "auc_area": 0.907,
       "good_poly": 0.961,
       "good_area": 0.957,
       "weak_area": 0.025,
-      "bg_good_poly": 0.481,
-      "bg_good_area": 0.531,
-      "bg_weak_area": 0.072,
-      "lift_poly": 1.997,
-      "lift_area": 1.8,
+      "bg_good_poly": 0.196,
+      "bg_good_area": 0.221,
+      "bg_weak_area": 0.382,
+      "lift_poly": 4.897,
+      "lift_area": 4.332,
       "ci95": {
        "auc_poly": [
-        0.816,
-        0.851
+        0.903,
+        0.926
        ],
        "auc_area": [
-        0.805,
-        0.859
+        0.887,
+        0.924
        ],
        "good_area": [
         0.931,
         0.978
        ],
        "lift_poly": [
-        1.911,
-        2.089
+        4.669,
+        5.145
        ],
        "lift_area": [
-        1.684,
-        1.93
+        4.053,
+        4.643
        ]
       },
       "n_polygons": 306,
@@ -579,65 +579,65 @@
       "ha_scored": 85.9,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.758,
-       "auc_area": 0.762,
-       "bg_good_area": 0.658,
-       "lift_area": 1.455,
+       "auc_poly": 0.764,
+       "auc_area": 0.757,
+       "bg_good_area": 0.649,
+       "lift_area": 1.475,
        "ci95": {
         "auc_poly": [
-         0.734,
-         0.782
+         0.739,
+         0.788
         ],
         "auc_area": [
-         0.724,
-         0.799
+         0.718,
+         0.795
         ],
         "good_area": [
          0.931,
          0.976
         ],
         "lift_poly": [
-         1.499,
-         1.631
+         1.52,
+         1.659
         ],
         "lift_area": [
-         1.355,
-         1.575
+         1.369,
+         1.607
         ]
        }
       }
      },
      "sjever": {
-      "auc_poly": 0.834,
-      "auc_area": 0.833,
+      "auc_poly": 0.915,
+      "auc_area": 0.907,
       "good_poly": 0.961,
       "good_area": 0.957,
       "weak_area": 0.025,
-      "bg_good_poly": 0.481,
-      "bg_good_area": 0.531,
-      "bg_weak_area": 0.072,
-      "lift_poly": 1.997,
-      "lift_area": 1.8,
+      "bg_good_poly": 0.196,
+      "bg_good_area": 0.221,
+      "bg_weak_area": 0.382,
+      "lift_poly": 4.897,
+      "lift_area": 4.332,
       "ci95": {
        "auc_poly": [
-        0.815,
-        0.851
+        0.902,
+        0.927
        ],
        "auc_area": [
-        0.805,
-        0.861
+        0.886,
+        0.926
        ],
        "good_area": [
         0.931,
         0.977
        ],
        "lift_poly": [
-        1.909,
-        2.083
+        4.665,
+        5.128
        ],
        "lift_area": [
-        1.687,
-        1.93
+        4.061,
+        4.638
        ]
       },
       "n_polygons": 306,
@@ -645,30 +645,30 @@
       "ha_scored": 85.9,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.758,
-       "auc_area": 0.762,
-       "bg_good_area": 0.658,
-       "lift_area": 1.455,
+       "auc_poly": 0.764,
+       "auc_area": 0.757,
+       "bg_good_area": 0.649,
+       "lift_area": 1.475,
        "ci95": {
         "auc_poly": [
-         0.733,
-         0.782
+         0.738,
+         0.788
         ],
         "auc_area": [
-         0.722,
-         0.799
+         0.717,
+         0.797
         ],
         "good_area": [
          0.933,
          0.977
         ],
         "lift_poly": [
-         1.498,
-         1.632
+         1.519,
+         1.659
         ],
         "lift_area": [
-         1.359,
-         1.573
+         1.374,
+         1.605
         ]
        }
       }
@@ -680,16 +680,16 @@
     "n_polygons": 313,
     "classes": {
      "S1": {
-      "plant_share": 0.632,
-      "bg_share": 0.13
+      "plant_share": 0.371,
+      "bg_share": 0.039
      },
      "S2": {
-      "plant_share": 0.325,
-      "bg_share": 0.271
+      "plant_share": 0.586,
+      "bg_share": 0.123
      },
      "S3": {
       "plant_share": 0.025,
-      "bg_share": 0.079
+      "bg_share": 0.318
      },
      "N": {
       "plant_share": 0.019,
@@ -717,12 +717,12 @@
      "lat": 43.39379,
      "lon": 19.15916,
      "crop": "sljiva",
-     "score_full": 37.0,
+     "score_full": 35.4,
      "elev_m": 737,
      "slope_deg": 24.3,
      "limiting": "slope",
      "ratings": {
-      "frost": 94.9,
+      "frost": 86.9,
       "slope": 37.9,
       "elevation": 100.0,
       "rock": 100.0,
@@ -746,36 +746,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.675,
-      "auc_area": 0.601,
-      "good_poly": 0.821,
+      "auc_poly": 0.882,
+      "auc_area": 0.831,
+      "good_poly": 0.817,
       "good_area": 0.818,
       "weak_area": 0.139,
-      "bg_good_poly": 0.554,
-      "bg_good_area": 0.655,
-      "bg_weak_area": 0.079,
-      "lift_poly": 1.481,
-      "lift_area": 1.249,
+      "bg_good_poly": 0.166,
+      "bg_good_area": 0.214,
+      "bg_weak_area": 0.52,
+      "lift_poly": 4.912,
+      "lift_area": 3.83,
       "ci95": {
        "auc_poly": [
-        0.663,
-        0.688
+        0.874,
+        0.889
        ],
        "auc_area": [
-        0.572,
-        0.629
+        0.777,
+        0.879
        ],
        "good_area": [
         0.621,
         0.957
        ],
        "lift_poly": [
-        1.445,
-        1.517
+        4.654,
+        5.198
        ],
        "lift_area": [
-        1.071,
-        1.407
+        3.412,
+        4.42
        ]
       },
       "n_polygons": 524,
@@ -783,26 +783,26 @@
       "ha_scored": 662.6,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.756,
+       "auc_poly": 0.755,
        "auc_area": 0.701,
        "bg_good_area": 0.601,
-       "lift_area": 1.361,
+       "lift_area": 1.36,
        "ci95": {
         "auc_poly": [
-         0.744,
-         0.768
+         0.742,
+         0.767
         ],
         "auc_area": [
          0.649,
-         0.74
+         0.739
         ],
         "good_area": [
          0.62,
          0.957
         ],
         "lift_poly": [
-         1.629,
-         1.783
+         1.622,
+         1.777
         ],
         "lift_area": [
          1.209,
@@ -812,36 +812,36 @@
       }
      },
      "primorje": {
-      "auc_poly": 0.648,
-      "auc_area": 0.591,
-      "good_poly": 0.99,
+      "auc_poly": 0.9,
+      "auc_area": 0.832,
+      "good_poly": 0.985,
       "good_area": 0.852,
-      "weak_area": 0.146,
-      "bg_good_poly": 0.668,
-      "bg_good_area": 0.684,
-      "bg_weak_area": 0.082,
-      "lift_poly": 1.482,
-      "lift_area": 1.245,
+      "weak_area": 0.147,
+      "bg_good_poly": 0.198,
+      "bg_good_area": 0.222,
+      "bg_weak_area": 0.545,
+      "lift_poly": 4.973,
+      "lift_area": 3.839,
       "ci95": {
        "auc_poly": [
-        0.635,
-        0.661
+        0.893,
+        0.907
        ],
        "auc_area": [
-        0.561,
-        0.617
+        0.77,
+        0.883
        ],
        "good_area": [
         0.617,
         0.997
        ],
        "lift_poly": [
-        1.447,
-        1.516
+        4.715,
+        5.244
        ],
        "lift_area": [
-        1.043,
-        1.398
+        3.376,
+        4.383
        ]
       },
       "n_polygons": 429,
@@ -849,14 +849,14 @@
       "ha_scored": 630.6,
       "p_auc_poly_le_05": 0.0,
       "vs_farmland": {
-       "auc_poly": 0.747,
+       "auc_poly": 0.745,
        "auc_area": 0.696,
        "bg_good_area": 0.628,
        "lift_area": 1.357,
        "ci95": {
         "auc_poly": [
-         0.732,
-         0.762
+         0.731,
+         0.76
         ],
         "auc_area": [
          0.64,
@@ -867,47 +867,47 @@
          0.997
         ],
         "lift_poly": [
-         1.637,
-         1.793
+         1.629,
+         1.786
         ],
         "lift_area": [
-         1.211,
+         1.21,
          1.529
         ]
        }
       }
      },
      "centar": {
-      "auc_poly": 0.797,
-      "auc_area": 0.796,
+      "auc_poly": 0.799,
+      "auc_area": 0.802,
       "good_poly": 0.056,
       "good_area": 0.143,
       "weak_area": 0.0,
-      "bg_good_poly": 0.04,
-      "bg_good_area": 0.075,
-      "bg_weak_area": 0.013,
-      "lift_poly": 1.399,
-      "lift_area": 1.904,
+      "bg_good_poly": 0.022,
+      "bg_good_area": 0.048,
+      "bg_weak_area": 0.04,
+      "lift_poly": 2.482,
+      "lift_area": 3.004,
       "ci95": {
        "auc_poly": [
-        0.778,
-        0.816
+        0.779,
+        0.818
        ],
        "auc_area": [
-        0.765,
-        0.827
+        0.768,
+        0.837
        ],
        "good_area": [
         0.034,
         0.268
        ],
        "lift_poly": [
-        0.547,
-        2.369
+        1.029,
+        4.825
        ],
        "lift_area": [
-        0.756,
-        3.541
+        1.152,
+        7.733
        ]
       },
       "n_polygons": 95,
@@ -950,16 +950,16 @@
     "n_polygons": 587,
     "classes": {
      "S1": {
-      "plant_share": 0.739,
-      "bg_share": 0.325
+      "plant_share": 0.738,
+      "bg_share": 0.144
      },
      "S2": {
       "plant_share": 0.079,
-      "bg_share": 0.13
+      "bg_share": 0.033
      },
      "S3": {
       "plant_share": 0.139,
-      "bg_share": 0.075
+      "bg_share": 0.354
      },
      "N": {
       "plant_share": 0.043,
@@ -1167,9 +1167,9 @@
       "good_poly": 0.0,
       "good_area": 0.0,
       "weak_area": 0.0,
-      "bg_good_poly": 0.066,
-      "bg_good_area": 0.066,
-      "bg_weak_area": 0.006,
+      "bg_good_poly": 0.046,
+      "bg_good_area": 0.046,
+      "bg_weak_area": 0.026,
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
@@ -1204,9 +1204,9 @@
       "good_poly": 0.0,
       "good_area": 0.0,
       "weak_area": 0.0,
-      "bg_good_poly": 0.066,
-      "bg_good_area": 0.066,
-      "bg_weak_area": 0.006,
+      "bg_good_poly": 0.046,
+      "bg_good_area": 0.046,
+      "bg_weak_area": 0.026,
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
@@ -1247,11 +1247,11 @@
      },
      "S2": {
       "plant_share": 0.0,
-      "bg_share": 0.066
+      "bg_share": 0.046
      },
      "S3": {
       "plant_share": 0.0,
-      "bg_share": 0.006
+      "bg_share": 0.026
      },
      "N": {
       "plant_share": 1.0,
@@ -1471,7 +1471,7 @@
     "share_within_1": 1.0
    }
   },
-  "seconds": 1310
+  "seconds": 1518
  },
  "negative_check_over_1500m": {
   "maslina": {

@@ -1,81 +1,88 @@
 # Suitability v2: before and after (December 2026)
 
-Rebuild of 2026-12-07 night (task C4), from commit 262524e. It replaces the evening build of 2026-12-06 (task C3,
-commit 4a9127f, called "c3" below). New grids are in `web/public/data/suitability-v2`. The c3 grids were moved, not
-deleted, to `C:\geosavjet-data\derived\suitability-v2-c3`. The b7b grids are still in
-`C:\geosavjet-data\derived\suitability-v2-b7b`. The site still serves the old grids in `web/public/data/suitability`
-until you have looked at the preview and given your word.
+Rebuild of 2026-12-07 afternoon (task E2), from commit 0094fb3. It replaces the night build of 2026-12-07 (task C4,
+commit 3c4a2a5, called "c4" below). New grids are in `web/public/data/suitability-v2`. The c4 grids were moved, not
+deleted, to `C:\geosavjet-data\derived\suitability-v2-c4`. The c3 and b7b grids are still in
+`C:\geosavjet-data\derived\suitability-v2-c3` and `suitability-v2-b7b`. The site still serves the old grids in
+`web/public/data/suitability` until you have looked at the preview and given your word.
 
-What changed since c3:
-- **Calibration on real plantations (task D1, your call of 2026-12-07).** Plum frost, plum summer heat and plum height
-  were widened to fit the northern orchards. Olive slope was widened to fit the terraced groves. Frost, chill and heat
-  never push apple, pear, quince, cherry, apricot, walnut, hazel and plum below S2 any more (floor 60). Vine aspect
-  never pushes below S3 (floor 40).
-- **Farmland on town land (task D2).** CORINE and OSM farmland on PPCG town building land is now graded: 10 057.8 ha
-  more land, for example the north of Ćemovsko polje.
-- Plantations on town land (C1) and the chill fix (C2) were already in c3. Section 10 covers the chill fix.
+What changed since c4:
+- **Forest rule for every crop (your call of 2026-12-07).** Forest is now "manje pogodno, potrebno krčenje" for all
+  14 crops. Before, it held for the 7 newer crops only. A cell that ESA WorldCover calls tree cover scores at most 49,
+  the top of S3. So forest is never S1 or S2, and it never forms a zone.
+- **Real plantations keep their grade.** WorldCover sees olive groves, orchards and some vineyards as trees. So the
+  rule skips two kinds of land:
+  - cells inside an OSM vineyard, orchard or olive grove (the same polygons the validation uses);
+  - CORINE 2018 permanent crops: 221 vineyards, 222 fruit orchards and 223 olive groves.
+- **Plum tightened halfway (your call of 2026-12-07, commit dfa5029).** The plum frost S1 edge went from a share of
+  0.62 to 0.5. The plum summer heat floor went from 60 to 40.
+- **Nearest pointer fix (commit 0073fff).** "Nearest zone" now reads every zone from the grids and measures to the
+  zone's edge. It was rerun on the new grids.
+
+The forest rule is by far the bigger change. Nikšić plum shows it: c4 had 144 642 ha of S1 + S2, the plum
+tightening alone gave 142 186 ha, and the forest rule took it to 49 956 ha.
 
 Every number below comes from the built files, from `C:\geosavjet-data\derived\mask_v2\report.json`, or from
-`web/public/data/validation/crops-v2.json`. The validation numbers are for information only: nothing was tuned to the
-AUC. D1 did tune the criteria on the observed plantation cells, so the validation is no longer an independent test.
+`web/public/data/validation/crops-v2.json`. The validation numbers are for information only. Read section 8 before you
+trust them: the forest rule spares exactly the plantations the validation tests.
 
 ## 1. What ran
 
 | Step | Result |
 |---|---|
-| Mask rebuilt by task D2 (farmland on town land stays gradable) | Already done before this build. Town land masked: 25 646.1 ha, was 36 699.0 ha. |
-| ERA5-Land climate grid | Unchanged since c3 (file of 2026-12-06 20:37). The plum frost shares in section 6 still hold. |
-| Full build, 14 crops x 25 municipalities, plus the 100 m overview | Exit 0, no errors, 1 h 13 min at idle priority. Log: `C:\geosavjet-data\derived\build-v2-c4-2026-12-07.log`. |
+| Effect check: plum and olive in Nikšić, Podgorica, Bar and Bijelo Polje | 8 test builds, all exit 0. Folder: `C:\geosavjet-data\derived\e2-check`. |
+| Full build, 14 crops x 25 municipalities, plus the 100 m overview | Exit 0, no errors, 350 crop x municipality lines, 1 h 12 min at idle priority. Log: `C:\geosavjet-data\derived\build-v2-e2-2026-12-07.log`. |
+| Nearest zone pointers, rerun with the fix from commit 0073fff | Exit 0. Log: `C:\geosavjet-data\derived\nearest-v2-e2-2026-12-07.log`. |
 | `best.json` (largest suitable area per crop) | Exit 0. Written from S1 + S2. |
-| Validation against OSM orchards and vineyards | Exit 0. Log: `C:\geosavjet-data\derived\validate-v2-c4-2026-12-07.log`. |
+| Validation against OSM orchards and vineyards | Exit 0. Log: `C:\geosavjet-data\derived\validate-v2-e2-2026-12-07.log`. |
 
-## 2. Hectares per crop, c3 and now
+The mask and the climate grid did not change since c4.
+
+## 2. Hectares per crop, c4 and now
 
 S1 means very suitable, S2 suitable with limits, S3 marginal and N not suitable. The worst single factor sets the class.
 
-This build scores 1 219 628 ha, against 1 210 865 ha in c3. The 8 763 ha gained are farmland on town land.
+This build scores 1 219 628 ha, the same as c4. The forest rule moves land from S1 and S2 to S3. It never makes
+land N, so the N column is the same as in c4 for every crop except plum.
 
-| Crop | S1 ha | S2 ha | S3 ha | N ha | S1+S2 ha | c3 S1+S2 ha | change ha |
+| Crop | S1 ha | S2 ha | S3 ha | N ha | S1+S2 ha | c4 S1+S2 ha | change ha |
 |---|---|---|---|---|---|---|---|
-| Vinova loza | 82 328 | 18 823 | 80 871 | 1 037 606 | 101 151 | 96 351 | +4 800 |
-| Maslina | 24 280 | 26 219 | 37 411 | 1 131 718 | 50 499 | 43 636 | +6 863 |
-| Jabuka | 51 024 | 213 902 | 94 516 | 860 186 | 264 926 | 254 378 | +10 548 |
-| Šljiva | 234 429 | 363 601 | 161 405 | 460 194 | 598 030 | 108 781 | **+489 249** |
-| Kruška | 49 192 | 213 839 | 96 301 | 860 296 | 263 031 | 254 100 | +8 931 |
-| Dunja | 118 364 | 114 207 | 40 525 | 946 532 | 232 571 | 225 845 | +6 726 |
-| Breskva | 70 600 | 56 800 | 22 620 | 1 069 608 | 127 400 | 122 994 | +4 406 |
-| Trešnja | 10 985 | 74 213 | 262 331 | 872 100 | 85 198 | 80 786 | +4 412 |
-| Kajsija | 22 371 | 47 164 | 228 663 | 921 430 | 69 535 | 30 174 | **+39 361** |
-| Orah | 9 337 | 50 992 | 174 005 | 985 295 | 60 329 | 54 181 | +6 148 |
-| Lijeska | 58 915 | 110 425 | 377 741 | 672 546 | 169 340 | 163 303 | +6 037 |
-| Smokva | 22 149 | 7 904 | 92 227 | 1 097 348 | 30 053 | 27 197 | +2 856 |
-| Nar | 25 617 | 14 178 | 139 490 | 1 040 342 | 39 795 | 36 407 | +3 388 |
-| Mandarina | 23 666 | 7 424 | 110 529 | 1 078 009 | 31 090 | 27 998 | +3 092 |
+| Vinova loza | 34 695 | 4 965 | 142 362 | 1 037 606 | 39 660 | 101 151 | **-61 491** |
+| Maslina | 9 429 | 6 502 | 71 980 | 1 131 718 | 15 931 | 50 499 | **-34 568** |
+| Jabuka | 15 541 | 73 285 | 270 617 | 860 186 | 88 826 | 264 926 | **-176 100** |
+| Šljiva | 62 303 | 139 954 | 551 691 | 465 680 | 202 257 | 598 030 | **-395 773** |
+| Kruška | 15 106 | 73 147 | 271 080 | 860 296 | 88 253 | 263 031 | **-174 778** |
+| Dunja | 44 781 | 40 598 | 187 718 | 946 532 | 85 379 | 232 571 | **-147 192** |
+| Breskva | 26 623 | 18 074 | 105 323 | 1 069 608 | 44 697 | 127 400 | **-82 703** |
+| Trešnja | 10 987 | 74 827 | 261 714 | 872 100 | 85 814 | 85 198 | +616 |
+| Kajsija | 22 933 | 47 348 | 227 916 | 921 430 | 70 281 | 69 535 | +746 |
+| Orah | 9 339 | 51 210 | 173 785 | 985 295 | 60 549 | 60 329 | +220 |
+| Lijeska | 59 233 | 110 865 | 376 984 | 672 546 | 170 098 | 169 340 | +758 |
+| Smokva | 22 702 | 8 077 | 91 501 | 1 097 348 | 30 779 | 30 053 | +726 |
+| Nar | 26 198 | 14 324 | 138 763 | 1 040 342 | 40 522 | 39 795 | +727 |
+| Mandarina | 24 247 | 7 570 | 109 802 | 1 078 009 | 31 817 | 31 090 | +727 |
 
 What moved and why:
-- **Plum grew more than fivefold.** S1 went from 0 to 234 429 ha. S1 + S2 is now 49 % of all scored land in the
-  country. The new frost edges, the 22 °C summer edge, the wider height band and the floor of 60 all add up.
-  The biggest gains are Nikšić (28 380 to 144 642 ha), Pljevlja (1 135 to 87 453 ha), Bijelo Polje (2 582 to
-  57 620 ha), Podgorica (5 472 to 38 715 ha) and Plužine (86 to 29 616 ha).
-- **Apricot more than doubled** (30 174 to 69 535 ha). Its frost floor went from 40 to 60, so frost alone now gives S2.
-  Almost all of the gain is S2 (9 946 to 47 164 ha). Nikšić went from 228 to 13 329 ha, Podgorica from 3 223 to
-  10 788 ha and Danilovgrad from 0 to 6 591 ha.
-- **Apple and pear** gained 10 548 and 8 931 ha. Quince, whose criteria did not change, gained 6 726 ha from farmland
-  on town land alone. The rest is the floor of 60 on heat and chill, which turns some warm lowland from S3 into S2.
-  Podgorica gained 2 164 ha of apple, Bar 1 598 ha.
-- **Olive** gained 6 863 ha, mostly on the coast. The slope edges are wider now (S2 up to 26°). Bar went from
-  10 300 to 12 615 ha, Ulcinj from 14 639 to 15 852 ha.
-- **Vine** gained 4 800 ha of S1 + S2, all from farmland on town land (Podgorica +1 596, Danilovgrad +726, Bar +602,
-  Tuzi +567, Zeta +543 ha). Vine S3 grew from 63 249 to 80 871 ha, mostly from the aspect floor of 40: land that
-  aspect alone made N is now S3.
-- **The other crops** gained 2 856 to 6 726 ha, all from farmland on town land. Their criteria did not change.
+- **Plum fell to a third** (598 030 to 202 257 ha). It is now 17 % of all scored land, down from 49 %. Nikšić went from
+  144 642 to 49 956 ha, Pljevlja from 87 453 to 36 600 ha, Cetinje from 51 747 to 13 830 ha, Bijelo Polje from
+  57 620 to 23 956 ha and Podgorica from 38 715 to 9 166 ha. Plum N grew by 5 486 ha: that part is the plum
+  tightening, not the forest rule.
+- **Apple and pear lost two thirds** (264 926 to 88 826 ha and 263 031 to 88 253 ha). Nikšić apple went from 64 645
+  to 24 430 ha, Cetinje from 36 385 to 10 291 ha, Bar from 18 412 to 3 800 ha.
+- **Quince and peach lost close to two thirds.** Quince: 232 571 to 85 379 ha. Peach: 127 400 to 44 697 ha; Cetinje
+  peach went from 25 039 to 6 694 ha.
+- **Vine lost 61 %** (101 151 to 39 660 ha). Ulcinj 16 886 to 6 952 ha, Podgorica 18 656 to 8 768 ha, Bar 12 364 to
+  2 912 ha, Danilovgrad 14 772 to 5 842 ha.
+- **Olive lost 68 %** (50 499 to 15 931 ha). Bar 12 615 to 3 249 ha, Ulcinj 15 852 to 7 000 ha, Kotor 7 009 to
+  1 110 ha, Herceg Novi 5 767 to 891 ha. The mapped olive groves did not lose a single hectare (section 6).
+- **The 7 newer crops gained 220 to 758 ha each.** They already had the forest rule. Now their tree-covered cells on
+  OSM plantations and CORINE 221 to 223 are spared too, mostly in Ulcinj and Bar.
 
 The municipality with the most S1 + S2 land per crop (`best.json`):
 - olive, fig and mandarin: Ulcinj;
-- vine and pomegranate: **Podgorica** (pomegranate: c3 said Ulcinj);
-- apple, **plum**, pear, quince, cherry, **apricot**, walnut and hazel: Nikšić (c3 said Cetinje for plum and Ulcinj
-  for apricot);
-- peach: Cetinje.
+- **peach: Ulcinj** (c4 said Cetinje);
+- vine and pomegranate: Podgorica;
+- apple, plum, pear, quince, cherry, apricot, walnut and hazel: Nikšić.
 
 ## 3. Zones per municipality
 
@@ -86,9 +93,9 @@ the S1 zones in brackets.
 |---|---|---|---|
 | Vinova loza | 12 | Kolašin | Andrijevica, Berane, Bijelo Polje, Gusinje, Mojkovac, Petnjica, Plav, Pljevlja, Plužine, Rožaje, Šavnik, Žabljak |
 | Maslina | 6 | Cetinje, Podgorica, Tuzi, Zeta | Andrijevica, Berane, Bijelo Polje, Danilovgrad, Gusinje, Kolašin, Mojkovac, Nikšić, Petnjica, Plav, Pljevlja, Plužine, Rožaje, Šavnik, Žabljak |
-| Jabuka | 17 | Andrijevica, Gusinje, Mojkovac, Plav, Rožaje, Šavnik, Žabljak, Zeta | - |
-| Šljiva | 24 | Zeta | - |
-| Kruška | 17 | Andrijevica, Gusinje, Mojkovac, Plav, Rožaje, Šavnik, Žabljak, Zeta | - |
+| Jabuka | 17 | Andrijevica, Gusinje, Mojkovac, Plav, Rožaje, Šavnik, Zeta | Žabljak |
+| Šljiva | 23 | Mojkovac | Zeta |
+| Kruška | 17 | Andrijevica, Gusinje, Mojkovac, Plav, Rožaje, Šavnik, Zeta | Žabljak |
 | Dunja | 18 | Andrijevica, Mojkovac, Plav, Rožaje, Šavnik | Gusinje, Žabljak |
 | Breskva | 10 | Danilovgrad, Nikšić | Andrijevica, Berane, Bijelo Polje, Gusinje, Kolašin, Mojkovac, Petnjica, Plav, Pljevlja, Plužine, Rožaje, Šavnik, Žabljak |
 | Trešnja | 16 | Andrijevica, Gusinje, Mojkovac, Plav, Rožaje, Zeta | Plužine, Šavnik, Žabljak (all three excluded by rule) |
@@ -99,70 +106,68 @@ the S1 zones in brackets.
 | Nar | 11 | Nikšić | Andrijevica, Berane, Bijelo Polje, Gusinje, Kolašin, Mojkovac, Petnjica, Plav, Pljevlja, Plužine, Rožaje, Šavnik, Žabljak |
 | Mandarina | 9 | Danilovgrad | Andrijevica, Berane, Bijelo Polje, Cetinje (excluded by rule), Gusinje, Kolašin, Mojkovac, Nikšić, Petnjica, Plav, Pljevlja, Plužine, Rožaje, Šavnik, Žabljak |
 
-Against c3:
-- plum has S1 zones in 24 municipalities (c3: none). Only Zeta has S2 zones alone (9 small ones). Mojkovac, Šavnik
-  and Žabljak now have plum zones;
-- apricot now has S2 zones in 11 more municipalities, among them Danilovgrad (2 941 zones) and Bijelo Polje (1 968);
-- Zeta has apple and pear zones again (9 and 7 small S2 zones; c3: none).
+Against c4:
+- every municipality keeps the same kind of zones as before, with four exceptions:
+  - plum in Mojkovac has only S2 zones now (c4: 660 S1 zones);
+  - plum in Zeta has no zone now (c4: 9 small S2 zones). The page points to Tuzi, 5.6 km away;
+  - apple and pear in Žabljak lost their single small S2 zone. The page points to Plužine, 10.7 km away.
+- Some zone counts went up. Forest cuts large zones into several smaller ones: Nikšić plum went from 15 829 to 19 089
+  zones. In all, there are 480 077 zones, down from 515 600.
 
 | Opština | Vinova loza | Maslina | Jabuka | Šljiva | Kruška | Dunja | Breskva | Trešnja | Kajsija | Orah | Lijeska | Smokva | Nar | Mandarina |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Andrijevica | 0 | 0 | 937 (0) | 3298 (875) | 937 (0) | 535 (0) | 0 | 810 (0) | 241 (0) | 308 (0) | 1339 (392) | 0 | 0 | 0 |
-| Bar | 3046 (1908) | 2379 (659) | 4029 (1038) | 4290 (1393) | 3989 (999) | 3993 (2415) | 4074 (2636) | 3017 (713) | 3115 (2188) | 2520 (406) | 3324 (2184) | 3365 (2716) | 3403 (2274) | 3395 (2776) |
-| Berane | 0 | 0 | 1595 (113) | 4463 (1317) | 1595 (113) | 1117 (113) | 0 | 1146 (72) | 592 (0) | 697 (32) | 2027 (635) | 0 | 0 | 0 |
-| Bijelo Polje | 0 | 0 | 5989 (730) | 10841 (3971) | 5989 (731) | 4569 (730) | 0 | 4697 (700) | 1968 (0) | 2820 (247) | 6692 (2421) | 0 | 0 | 0 |
-| Budva | 931 (469) | 804 (268) | 984 (262) | 1059 (427) | 974 (254) | 1123 (618) | 1143 (700) | 583 (145) | 669 (414) | 479 (16) | 740 (319) | 716 (537) | 753 (601) | 736 (582) |
-| Cetinje | 2480 (1351) | 311 (0) | 6254 (1142) | 8069 (5190) | 6240 (1140) | 4683 (1600) | 4431 (1330) | 6331 (1194) | 5073 (873) | 4520 (1127) | 9931 (4132) | 1797 (838) | 2823 (1156) | 0 |
-| Danilovgrad | 2093 (1329) | 0 | 1845 (511) | 2681 (705) | 1777 (476) | 2254 (1733) | 798 (0) | 3057 (418) | 2941 (0) | 2977 (384) | 3626 (2694) | 38 (0) | 1426 (56) | 463 (0) |
-| Gusinje | 0 | 0 | 253 (0) | 719 (264) | 253 (0) | 0 | 0 | 339 (0) | 0 | 0 | 460 (0) | 0 | 0 | 0 |
-| Herceg Novi | 1166 (734) | 863 (331) | 1411 (292) | 1909 (666) | 1403 (269) | 1425 (741) | 1462 (862) | 410 (29) | 888 (558) | 676 (44) | 1321 (262) | 885 (553) | 1154 (759) | 950 (626) |
-| Kolašin | 185 (0) | 0 | 2699 (552) | 7871 (1541) | 2701 (556) | 2003 (697) | 0 | 721 (42) | 283 (0) | 331 (20) | 1715 (255) | 0 | 0 | 0 |
-| Kotor | 1555 (885) | 934 (459) | 2104 (490) | 2772 (1271) | 2078 (452) | 2170 (1158) | 2048 (952) | 1075 (177) | 1452 (792) | 1002 (167) | 2009 (704) | 867 (789) | 1022 (809) | 922 (793) |
-| Mojkovac | 0 | 0 | 1091 (0) | 2654 (660) | 1091 (0) | 589 (0) | 0 | 770 (0) | 107 (0) | 282 (0) | 1255 (274) | 0 | 0 | 0 |
-| Nikšić | 590 (96) | 0 | 7701 (1138) | 15829 (7563) | 7699 (1143) | 5049 (1202) | 750 (0) | 5913 (820) | 4500 (0) | 4252 (768) | 15569 (3158) | 0 | 44 (0) | 0 |
-| Petnjica | 0 | 0 | 549 (3) | 1822 (510) | 549 (3) | 358 (3) | 0 | 532 (1) | 171 (0) | 257 (0) | 857 (280) | 0 | 0 | 0 |
-| Plav | 0 | 0 | 372 (0) | 2162 (480) | 372 (0) | 77 (0) | 0 | 416 (0) | 20 (0) | 20 (0) | 714 (92) | 0 | 0 | 0 |
-| Pljevlja | 0 | 0 | 4330 (89) | 11418 (4518) | 4330 (89) | 2259 (89) | 0 | 3201 (39) | 456 (0) | 953 (18) | 6435 (1269) | 0 | 0 | 0 |
-| Plužine | 0 | 0 | 688 (73) | 4439 (736) | 688 (73) | 410 (73) | 0 | 0 | 59 (0) | 92 (24) | 1299 (89) | 0 | 0 | 0 |
-| Podgorica | 3658 (2559) | 7 (0) | 3443 (1108) | 6616 (1512) | 3369 (1056) | 3744 (2808) | 1944 (801) | 4831 (1289) | 4837 (611) | 4813 (1465) | 6431 (4233) | 1546 (436) | 3106 (1455) | 2247 (860) |
-| Rožaje | 0 | 0 | 186 (0) | 4059 (520) | 186 (0) | 64 (0) | 0 | 116 (0) | 0 | 9 (0) | 1219 (29) | 0 | 0 | 0 |
-| Šavnik | 0 | 0 | 152 (0) | 2502 (381) | 152 (0) | 25 (0) | 0 | 0 | 4 (0) | 3 (0) | 936 (9) | 0 | 0 | 0 |
-| Tivat | 378 (273) | 304 (104) | 229 (44) | 184 (30) | 223 (41) | 401 (273) | 401 (241) | 90 (11) | 216 (132) | 170 (17) | 217 (71) | 215 (186) | 217 (193) | 217 (189) |
-| Tuzi | 1324 (1096) | 85 (0) | 1082 (227) | 1380 (368) | 1027 (226) | 1461 (1103) | 1251 (808) | 1588 (306) | 1635 (466) | 1482 (337) | 2139 (1335) | 1006 (476) | 1424 (720) | 1139 (650) |
-| Ulcinj | 2162 (1944) | 1929 (1342) | 1135 (151) | 1258 (140) | 1098 (130) | 2242 (1729) | 2245 (1983) | 1995 (88) | 2643 (2509) | 803 (73) | 2673 (1649) | 2697 (2534) | 2698 (2219) | 2698 (2547) |
-| Žabljak | 0 | 0 | 1 (0) | 1333 (8) | 1 (0) | 0 | 0 | 0 | 0 | 0 | 17 (0) | 0 | 0 | 0 |
-| Zeta | 578 (572) | 317 (0) | 9 (0) | 9 (0) | 7 (0) | 578 (523) | 578 (572) | 326 (0) | 679 (661) | 225 (0) | 679 (311) | 679 (667) | 679 (667) | 679 (667) |
+| Andrijevica | 0 | 0 | 814 (0) | 1962 (704) | 814 (0) | 475 (0) | 0 | 810 (0) | 241 (0) | 308 (0) | 1339 (392) | 0 | 0 | 0 |
+| Bar | 2133 (1652) | 2335 (972) | 3063 (916) | 2184 (1160) | 3041 (836) | 3159 (2162) | 3243 (2319) | 3128 (715) | 3239 (2299) | 2609 (405) | 3452 (2207) | 3489 (2832) | 3527 (2382) | 3519 (2892) |
+| Berane | 0 | 0 | 1244 (123) | 2851 (160) | 1244 (123) | 945 (123) | 0 | 1146 (72) | 592 (0) | 697 (32) | 2027 (635) | 0 | 0 | 0 |
+| Bijelo Polje | 0 | 0 | 4704 (826) | 8747 (2673) | 4705 (827) | 3619 (827) | 0 | 4697 (700) | 1968 (0) | 2820 (247) | 6692 (2421) | 0 | 0 | 0 |
+| Budva | 378 (244) | 419 (188) | 581 (198) | 543 (406) | 574 (199) | 656 (373) | 674 (471) | 588 (145) | 674 (416) | 479 (16) | 745 (319) | 721 (541) | 758 (605) | 741 (586) |
+| Cetinje | 1727 (1113) | 186 (0) | 7325 (1394) | 9397 (6802) | 7303 (1385) | 5433 (1850) | 5152 (1589) | 6331 (1194) | 5073 (873) | 4520 (1127) | 9931 (4132) | 1797 (838) | 2823 (1156) | 0 |
+| Danilovgrad | 2529 (2054) | 0 | 2070 (629) | 1735 (771) | 1994 (594) | 3059 (2601) | 1262 (0) | 3057 (418) | 2941 (0) | 2977 (384) | 3626 (2694) | 38 (0) | 1426 (56) | 463 (0) |
+| Gusinje | 0 | 0 | 348 (0) | 531 (348) | 348 (0) | 0 | 0 | 339 (0) | 0 | 0 | 460 (0) | 0 | 0 | 0 |
+| Herceg Novi | 617 (480) | 575 (289) | 842 (221) | 1270 (578) | 840 (207) | 865 (482) | 892 (595) | 412 (29) | 893 (563) | 679 (44) | 1326 (263) | 890 (558) | 1159 (764) | 955 (631) |
+| Kolašin | 30 (0) | 0 | 752 (187) | 2715 (343) | 752 (192) | 378 (234) | 0 | 721 (42) | 283 (0) | 331 (20) | 1716 (255) | 0 | 0 | 0 |
+| Kotor | 1064 (780) | 872 (664) | 1388 (331) | 1561 (950) | 1374 (286) | 1549 (910) | 1379 (797) | 1075 (177) | 1452 (792) | 1002 (167) | 2009 (704) | 867 (789) | 1022 (809) | 922 (793) |
+| Mojkovac | 0 | 0 | 780 (0) | 1597 (0) | 780 (0) | 467 (0) | 0 | 770 (0) | 107 (0) | 282 (0) | 1255 (274) | 0 | 0 | 0 |
+| Nikšić | 334 (79) | 0 | 9121 (1346) | 19089 (8119) | 9121 (1344) | 5751 (1393) | 728 (0) | 5912 (820) | 4499 (0) | 4251 (768) | 15568 (3157) | 0 | 44 (0) | 0 |
+| Petnjica | 0 | 0 | 543 (3) | 1482 (321) | 543 (3) | 373 (3) | 0 | 532 (1) | 171 (0) | 257 (0) | 857 (280) | 0 | 0 | 0 |
+| Plav | 0 | 0 | 425 (0) | 1096 (513) | 425 (0) | 104 (0) | 0 | 418 (0) | 20 (0) | 20 (0) | 716 (93) | 0 | 0 | 0 |
+| Pljevlja | 0 | 0 | 3197 (39) | 8908 (2128) | 3197 (39) | 1531 (39) | 0 | 3199 (39) | 454 (0) | 952 (18) | 6434 (1268) | 0 | 0 | 0 |
+| Plužine | 0 | 0 | 367 (32) | 3259 (181) | 367 (32) | 158 (32) | 0 | 0 | 65 (0) | 101 (26) | 1310 (99) | 0 | 0 | 0 |
+| Podgorica | 4081 (3219) | 9 (0) | 4410 (1798) | 4782 (1421) | 4295 (1725) | 5089 (4120) | 2879 (1160) | 4830 (1289) | 4836 (611) | 4812 (1465) | 6432 (4232) | 1545 (436) | 3105 (1454) | 2246 (859) |
+| Rožaje | 0 | 0 | 112 (0) | 2248 (196) | 112 (0) | 46 (0) | 0 | 116 (0) | 0 | 9 (0) | 1219 (29) | 0 | 0 | 0 |
+| Šavnik | 0 | 0 | 95 (0) | 2151 (211) | 95 (0) | 15 (0) | 0 | 0 | 4 (0) | 3 (0) | 936 (9) | 0 | 0 | 0 |
+| Tivat | 203 (177) | 209 (83) | 71 (20) | 30 (13) | 68 (18) | 217 (164) | 217 (160) | 90 (11) | 216 (132) | 170 (17) | 217 (71) | 215 (186) | 217 (193) | 217 (189) |
+| Tuzi | 1457 (1226) | 95 (0) | 1286 (358) | 1039 (410) | 1221 (356) | 1753 (1380) | 1540 (952) | 1582 (306) | 1629 (460) | 1476 (337) | 2133 (1329) | 1000 (476) | 1418 (715) | 1133 (644) |
+| Ulcinj | 2641 (2514) | 2562 (1944) | 1015 (157) | 326 (77) | 969 (132) | 2679 (2203) | 2683 (2540) | 2044 (88) | 2681 (2536) | 844 (73) | 2711 (1676) | 2735 (2561) | 2736 (2244) | 2736 (2574) |
+| Žabljak | 0 | 0 | 0 | 958 (8) | 0 | 0 | 0 | 0 | 0 | 0 | 17 (0) | 0 | 0 | 0 |
+| Zeta | 680 (668) | 419 (0) | 9 (0) | 0 | 7 (0) | 680 (610) | 680 (668) | 327 (0) | 680 (662) | 227 (0) | 680 (312) | 680 (668) | 680 (668) | 680 (668) |
 
-Where a municipality has no zone, the page points to the nearest S1 zone. Examples:
-- olive in Nikšić: Herceg Novi, 11.6 km from the border (no change);
-- vine in Pljevlja: Nikšić, 53.8 km (c3: Podgorica, 49.2 km);
-- apricot in Gusinje: Tuzi, 37.9 km; in Rožaje: Tuzi, 72.9 km; in Žabljak: Podgorica, 65.6 km;
-- cherry in Plužine (excluded by rule): Nikšić, 9.9 km.
+Where a municipality has no zone, the page points to the nearest S1 zone. The fix measures to the zone's edge now.
+Examples:
+- olive in Nikšić: Herceg Novi, 11.8 km from the border (c4: 11.6 km);
+- vine in Pljevlja: **Podgorica, 54.0 km** (c4: Nikšić, 53.8 km). Before the fix, Podgorica's northern zones fell off
+  the list;
+- apricot in Gusinje: Tuzi, 37.7 km; in Rožaje: Tuzi, 72.7 km; in Žabljak: Podgorica, 65.5 km;
+- cherry in Plužine (excluded by rule): Nikšić, 9.7 km.
 
 ## 4. Land the mask takes out
 
-These hectares count cells inside the 25 municipalities, and a cell has one reason only. Reason 8 covers cells the
-satellite sees as water, built-up land, snow or wetland that none of reasons 1 to 7 already covers.
+The mask did not change since c4, and every number in this table is the same.
 
-| Reason | ha | c3 ha |
-|---|---|---|
-| 1 public green space | 436.4 | 345.8 |
-| 2 buildings | 3 537.4 | 3 154.5 |
-| 3 graveyard, church | 229.2 | 196.2 |
-| 4 institution, technical site | 529.2 | 470.5 |
-| 5 road, railway | 11 319.0 | 10 889.1 |
-| 6 national park, strict or special reserve | 80 619.1 | 80 619.1 |
-| 7 PPCG town building land ("gradske površine") | 25 646.1 | 36 699.0 |
-| 8 satellite: water, built-up, snow or wetland | 13 277.0 | 11 987.9 |
-| total | 135 593.4 | 144 362.1 |
+| Reason | ha |
+|---|---|
+| 1 public green space | 436.4 |
+| 2 buildings | 3 537.4 |
+| 3 graveyard, church | 229.2 |
+| 4 institution, technical site | 529.2 |
+| 5 road, railway | 11 319.0 |
+| 6 national park, strict or special reserve | 80 619.1 |
+| 7 PPCG town building land ("gradske površine") | 25 646.1 |
+| 8 satellite: water, built-up, snow or wetland | 13 277.0 |
+| total | 135 593.4 |
 
-Town land now keeps two kinds of land gradable:
-- **1 336.2 ha** of OSM vineyards and orchards (since c3);
-- **10 057.8 ha** of farmland: CORINE classes 211 to 244 and OSM `landuse=farmland` (new). CORINE maps nothing smaller
-  than 25 ha, so this never frees a single garden between houses.
-
-Reason 7 fell by 11 052.9 ha. Part of the freed land is still masked for another reason, so reasons 1 to 5 and 8 grew.
-Reason 8 grew most (+1 289.1 ha): built-up farmland on town land is still taken out by the satellite check.
+Town land keeps two kinds of land gradable: 1 336.2 ha of OSM vineyards and orchards, and 10 057.8 ha of farmland
+(CORINE classes 211 to 244 and OSM `landuse=farmland`).
 
 Labels only. They are shown in the popup and do not change the class:
 - village building land: 50 516.0 ha;
@@ -172,219 +177,203 @@ Labels only. They are shown in the popup and do not change the class:
 - monastery: 5.3 ha;
 - drinking-water protection zone: 112 415.9 ha.
 
-National parks cost farmland. The national park rule (reason 6) removes **929.8 ha** of land that ESA WorldCover maps
-as cropland, and 0.5 ha of OSM vineyards and orchards. This did not change.
+The national park rule (reason 6) removes **929.8 ha** of land that ESA WorldCover maps as cropland, and 0.5 ha of
+OSM vineyards and orchards.
+
+Forest is not a mask. A forest cell keeps its score, up to 49, and the popup says the land would need clearing.
 
 ## 5. What limits each crop most
 
 The limiting factor is the factor with the lowest rating in a cell. The table counts every scored cell that has a limit.
-"Heat" is the April to October mean for apple, pear and vine, and the June to August mean for plum.
+"Forest" means the forest rule binds: the land would need clearing first.
 
 | Crop | Most frequent limit (ha) | Next |
 |---|---|---|
-| Vinova loza | elevation 616 996 | lowest winter temperature 232 091, slope 190 957, aspect 49 408 |
-| Maslina | lowest winter temperature 1 127 651 | slope 28 285, soil pH 17 587, elevation 16 771 |
-| Jabuka | elevation 794 430 | slope 274 625, heat 72 065, rock 24 988 |
-| Šljiva | slope 413 563 | elevation 381 794, summer heat 100 689, rock 43 336, late frost 14 899 |
-| Kruška | elevation 799 514 | slope 274 508, heat 69 261, rock 24 988 |
-| Dunja | elevation 820 733 | slope 254 126, rock 21 069 |
-| Breskva | elevation 550 165 | late frost 360 198, slope 225 189 |
-| Trešnja | elevation 568 223 | slope 229 813, forest 167 388, soil pH 63 662 |
-| Kajsija | elevation 702 316 | slope 237 822, forest 124 417, late frost 109 888 |
-| Orah | elevation 827 130 | slope 224 543, forest 114 188, winter chill hours 23 212 |
-| Lijeska | elevation 499 476 | forest 307 268, slope 296 027, rock 33 203 |
-| Smokva | lowest winter temperature 1 071 188 | forest 66 317, slope 51 448 |
-| Nar | lowest winter temperature 1 009 326 | forest 86 455, slope 77 027 |
-| Mandarina | lowest winter temperature 976 181 | forest 67 804, slope 60 109 |
+| Vinova loza | elevation 612 664 | lowest winter temperature 229 995, slope 181 433, forest 66 617, aspect 46 394 |
+| Maslina | lowest winter temperature 1 119 256 | forest 41 273, slope 24 395, elevation 15 455 |
+| Jabuka | elevation 693 208 | slope 254 690, forest 181 708, heat 48 530, rock 24 988 |
+| Šljiva | **forest 368 402** | slope 348 865, elevation 261 992, summer heat 83 881, rock 43 336, late frost 41 242 |
+| Kruška | elevation 694 680 | slope 254 747, forest 180 340, heat 48 911, rock 24 988 |
+| Dunja | elevation 766 358 | slope 231 923, forest 152 331, rock 21 069 |
+| Breskva | elevation 542 263 | late frost 338 998, slope 212 256, forest 86 017 |
+| Trešnja | elevation 568 766 | slope 229 855, forest 166 756, soil pH 63 706 |
+| Kajsija | elevation 702 317 | slope 237 981, forest 123 636, late frost 109 943 |
+| Orah | elevation 827 214 | slope 224 545, forest 113 913, winter chill hours 23 398 |
+| Lijeska | elevation 499 491 | forest 306 485, slope 296 148, rock 33 203 |
+| Smokva | lowest winter temperature 1 071 237 | forest 65 555, slope 51 609 |
+| Nar | lowest winter temperature 1 009 327 | forest 85 695, slope 77 185 |
+| Mandarina | lowest winter temperature 976 202 | forest 67 043, slope 60 269 |
 
-"Forest" means WorldCover tree cover where the forest rule for the seven new crops binds: the land would need clearing first.
-
-Against c3:
-- **Plum frost almost stopped limiting:** 553 367 ha in c3, 14 899 ha now. Slope and height now limit plum.
-- **Vine aspect** fell from 147 371 to 49 408 ha because of the floor of 40.
-- **Apricot frost** fell from 190 768 to 109 888 ha because of the floor of 60.
-- **Winter chill** still rarely limits. Chill portions limit 890 ha (plum 828, apricot 62). Chill hours limit walnut on
-  23 212 ha (c3: 31 257) and hazel on 1 427 ha (c3: 3 546).
+Against c4:
+- **Forest is now the most frequent limit for plum** and a top-three limit for apple, pear and quince.
+- **Plum frost limits more again:** 14 899 ha in c4, 41 242 ha now. That is the frost S1 edge of 0.5.
+- Plum summer heat limits less (100 689 to 83 881 ha): forest now binds first on much of that land.
 
 ## 6. Checks you should hear about
 
-**Fig and pomegranate at the documented sites.** Neither crop got a new criterion, so only the mask moved them.
-- **Golubovci (Zeta).** Inside 3 km of the village, 1 210.9 of 1 321.2 scored ha are S1 for both fig and pomegranate
-  (c3: 959.4 of 1 054.3). The gain is farmland on town land.
-- **Podgorica municipality, fig.** S1 1 453.3 ha and S2 2 785.6 ha (c3: 879.6 and 2 065.5). The main limit is still
-  the lowest winter temperature.
-- **Podgorica city.** The 3 km ring is now graded on 171.0 ha (c3: 4.8 ha). Fig there is S2 141.6 ha and S3 29.4 ha.
-  Pomegranate is S1 111.2 ha, S2 30.4 ha and S3 29.4 ha. That is still too little to say much.
-- **Jelenak.** We cannot place it: OSM has no Jelenak in Danilovgrad, only five places of that name in the north.
-  Pažići, the juice-factory village named in the same gov.me source, is the closest point we have:
-  - pomegranate within 3 km of Pažići: S2 896.5 ha, S3 1 233.2 ha, N 176.0 ha (c3: S2 638, S3 1 058, N 174), limited
-    by winter temperature and forest;
-  - fig within 3 km of Pažići: S3 607.1 ha and N 1 698.6 ha (c3: S3 355, N 1 515), all from winter temperature.
-- **Danilovgrad municipality as a whole.** Fig has no S1 (S2 113.6 ha). Pomegranate has 153.6 ha S1.
+**Plantations keep their grade.** The forest rule spares the mapped plantations, and the numbers prove it:
+- **Bar, 59 OSM olive groves (205.8 ha):** S1 115.0, S2 45.6, S3 10.9 and N 11.7 ha. That is exactly c4. Slope is
+  still the main limit (48.0 ha), then soil pH (20.1 ha);
+- **Ulcinj, olive land in the OSM file (155.4 ha):** S1 109.9, S2 28.4, S3 5.6 and N 3.3 ha, exactly c4;
+- **all OSM plantations:** the share of their cells at S2 or better did not move in any group (section 8);
+- **Ćemovsko polje, north end (Podgorica, 1 941.2 ha):** vine S1 1 118.9 ha, S2 3.4, S3 55.1, N 0.2 ha (c4: S1
+  1 169.7, S2 5.6, S3 2.1). About 50 ha of tree cover outside the Plantaže vineyards dropped to S3.
 
-**Terraced coastal olive on town land.** The groves were already graded in c3. Now the slope edges are wider.
-- **Bar.** 59 OSM olive groves cover 205.8 ha:
-  - S1 115.0, S2 45.6, S3 10.9 and N 11.7 ha (c3: S1 101.0, S2 37.6, S3 14.7, N 29.9);
-  - 22.5 ha stay masked for other reasons: 17.0 satellite (reason 8), 3.6 roads, 1.2 buildings, 0.6 graveyard,
-    0.1 public green. No change;
-  - slope is still the main limit (48.0 ha, c3 66.1), then soil pH (20.1 ha). 49 % of the scored cells are steeper than 15°.
-- **Ulcinj.** The olive land in the OSM file covers 155.4 ha in two polygons. S1 109.9, S2 28.4, S3 5.6 and N 3.3 ha
-  (c3: S1 87.8, S2 35.1, S3 10.5, N 13.8). Slope limits 29.7 ha. Half of the scored cells are steeper than 15°.
-- **All OSM olive groves:** 90.5 % of their cells are now S2 or better (c3: 79.3 %).
+**Olive outside the mapped groves.** Bar olive fell from 12 615 to 3 249 ha. The land Bar lost, by CORINE class:
+- 4 840 ha broad-leaved forest (311) and 2 031 ha woodland and shrub (324);
+- **1 716 ha "farmland with natural vegetation" (243) and 516 ha mixed small plots (242).** These are mosaic farm
+  classes. Old olive trees on terraces that OSM has not mapped are likely among them. We cannot tell them apart from
+  forest with the satellite.
 
-**Plantations under the mask.** The validation counts the OSM plantation cells that the mask still takes out. No change from c3:
+CORINE has only 232 ha of olive groves (223) in Bar, and OSM 205.8 ha. If you know more groves in Bar or Ulcinj, they
+are now S3 unless someone maps them in OSM.
+
+**Fig and pomegranate at the documented sites.** These crops had the forest rule already, so little moved.
+- **Golubovci (Zeta), 3 km around the village:** 1 215.8 of 1 321.2 scored ha are S1 for both (c4: 1 210.9).
+- **Podgorica municipality, fig:** S1 1 455.0 ha and S2 2 818.1 ha (c4: 1 453.3 and 2 785.6).
+- **Podgorica city, 3 km ring:** no change. Fig S2 141.6, S3 29.4 ha. Pomegranate S1 111.2, S2 30.4, S3 29.4 ha.
+- **Pažići (Danilovgrad), 3 km ring:** no change. Pomegranate S2 896.5, S3 1 233.2, N 176.0 ha. Fig S3 607.1,
+  N 1 698.6 ha.
+- **Danilovgrad municipality:** no change. Fig has no S1 (S2 113.6 ha). Pomegranate has 153.6 ha S1.
+
+**Plantations under the mask.** No change from c4:
 - vineyards: 1 131 of 52 055 cells (2 %), almost all roads;
 - olive: 243 of 9 096 cells (3 %);
-- southern fruit: 222 of 17 591 cells (1 %), one of them still town land;
+- southern fruit: 222 of 17 591 cells (1 %);
 - northern fruit: 22 of 2 190 cells (1 %).
 
-**Ćemovsko polje, north end (Podgorica).** This is the strip south of the city, up to the Tuzi and Zeta border
-(1 941.2 ha inside Podgorica). It was blank on your Podgorica vine screen.
+**Vine in the Ćemovsko municipalities.** Vine S1: Podgorica 15 166.5 to 7 371.8 ha, Tuzi 7 714.4 to 6 034.0 ha,
+Zeta 4 353.5 to 3 734.4 ha. The flat field itself held (above). Podgorica lost its forested hills.
 
-| | c3 | now |
-|---|---|---|
-| graded | 612.4 ha (only the Plantaže vineyards) | 1 177.6 ha |
-| vine S1 / S2 / S3 / N | 612.4 / 0 / 0 / 0 ha | 1 169.7 / 5.6 / 2.1 / 0.2 ha |
-| still town land (reason 7) | 1 293.3 ha | 591.5 ha, none of it farmland in CORINE |
-| satellite built-up or water (reason 8) | 7.1 ha | 76.1 ha |
-| roads (reason 5) | 28.1 ha | 61.3 ha |
+**Hazel, apricot, cherry and walnut in the lowlands.** These four had the forest rule already.
 
-Vine S1 in the three Ćemovsko municipalities: Podgorica 13 585.7 to 15 166.5 ha, Tuzi 7 148.9 to 7 714.4 ha,
-Zeta 3 811.6 to 4 353.5 ha. Most of the field lies in Tuzi and Zeta. The Podgorica screen now draws neighbouring
-municipalities faintly, so that land is visible there.
-
-**Hazel, apricot, cherry and walnut in the lowlands.** These four have no heat criterion. Their S1 + S2 land below 200 m:
-
-| Crop | S1 + S2 below 200 m | Share of its S1 + S2 | Below 100 m | c3 below 200 m |
+| Crop | S1 + S2 below 200 m | Share of its S1 + S2 | Below 100 m | c4 below 200 m |
 |---|---|---|---|---|
-| Lijeska | 27 381 ha | 16 % | 22 970 ha | 23 674 ha |
-| Kajsija | 27 594 ha | 40 % | 23 220 ha | 17 979 ha |
-| Trešnja | 19 548 ha | 23 % | 15 599 ha | 16 934 ha |
-| Orah | 16 556 ha | 27 % | 12 699 ha | 13 148 ha |
+| Lijeska | 28 019 ha | 16 % | 23 342 ha | 27 381 ha |
+| Kajsija | 28 242 ha | 40 % | 23 598 ha | 27 594 ha |
+| Trešnja | 20 079 ha | 23 % | 15 889 ha | 19 548 ha |
+| Orah | 16 705 ha | 28 % | 12 763 ha | 16 556 ha |
 
-- Lowland land grew for all four, from farmland on town land and the floor of 60 on frost and chill.
-- Apricot grew most in the lowlands (+9 615 ha), but even more in the hills, so its lowland share fell from 60 % to 40 %.
+The small gains are the spared plantations in Ulcinj and Bar.
 
-**Mandarin in Podgorica, Zeta and Tuzi.** Before v2, mandarin had no good or less-suitable land in these three.
+**Mandarin in Podgorica, Zeta and Tuzi.**
 
-| Municipality | S1 ha | S2 ha | c3 S1 ha | c3 S2 ha |
+| Municipality | S1 ha | S2 ha | c4 S1 ha | c4 S2 ha |
 |---|---|---|---|---|
-| Podgorica | 2 788 | 2 827 | 1 745 | 2 550 |
-| Zeta | 3 724 | 23 | 3 215 | 23 |
-| Tuzi | 4 491 | 1 431 | 3 943 | 1 425 |
+| Podgorica | 2 803 | 2 847 | 2 788 | 2 827 |
+| Zeta | 3 734 | 23 | 3 724 | 23 |
+| Tuzi | 4 506 | 1 433 | 4 491 | 1 431 |
 
-Nationally mandarin has 31 090 ha of S1 + S2. Only winter temperature limits it. The gain is farmland on town land.
+Nationally mandarin has 31 817 ha of S1 + S2. Winter temperature limits it most, then forest.
 
 **Plum in the north.** The frost share is how often a frost at or below -2.2 °C fell in the bloom window, 1991 to 2020.
-The window moves with height, and cold-air pooling is included, as in the build. The frost layer did not change, so
-the shares are the c3 ones. The new S1 edge is a share of 0.62. Every northern town lies below it, so frost no longer
-holds plum back near any of them.
+The frost layer did not change, so the shares are the c4 ones. The S1 edge is now a share of 0.5 (c4: 0.62). Berane
+(0.59) and Mojkovac (0.56) lie above it, so their rings lost all S1.
 
-| Town | Frost share | 3 km around the town now | c3 |
+| Town | Frost share | 3 km around the town now | c4 |
 |---|---|---|---|
-| Pljevlja | 0.42 | S1 966, S2 393, S3 133, N 155 ha | S3 1 067, N 216 ha |
-| Bijelo Polje | 0.49 | S1 821, S2 432, S3 292, N 706 ha | S3 1 283, N 805 ha |
-| Berane | 0.59 | S1 1 270, S2 221, S3 102, N 269 ha | S3 1 385, N 307 ha |
-| Rožaje | 0.32 | S1 269, S2 1 352, S3 173, N 434 ha | S2 978, S3 468, N 419 ha |
-| Plav | 0.43 | S1 647, S2 439, S3 303, N 733 ha | S2 30, S3 734, N 903 ha |
-| Gusinje | 0.28 | S1 1 105, S2 328, S3 147, N 1 053 ha | S2 1 302, S3 238, N 1 054 ha |
-| Andrijevica | 0.47 | S1 848, S2 522, S3 306, N 946 ha | S3 1 452, N 1 093 ha |
-| Mojkovac | 0.56 | S1 1 094, S2 532, S3 270, N 452 ha | S3 1 614, N 573 ha |
-| Kolašin | 0.51 | S1 815, S2 761, S3 210, N 408 ha | S3 1 381, N 518 ha |
-| Žabljak | 0.47 | S2 1 089, S3 92, N 737 ha | S3 915, N 619 ha |
-| Šavnik | 0.51 | S1 627, S2 1 036, S3 213, N 735 ha | S3 1 726, N 853 ha |
-| Plužine | 0.48 | S1 249, S2 382, S3 121, N 1 323 ha | S3 670, N 1 397 ha |
-| Petnjica | 0.52 | S1 1 265, S2 551, S3 262, N 433 ha | S3 1 934, N 540 ha |
+| Pljevlja | 0.42 | S1 506, S2 428, S3 556, N 156 ha | S1 966, S2 393, S3 133, N 155 ha |
+| Bijelo Polje | 0.49 | S1 152, S2 286, S3 1 106, N 706 ha | S1 821, S2 432, S3 292, N 706 ha |
+| Berane | 0.59 | S2 955, S3 638, N 269 ha | S1 1 270, S2 221, S3 102, N 269 ha |
+| Rožaje | 0.32 | S1 174, S2 634, S3 987, N 434 ha | S1 269, S2 1 352, S3 173, N 434 ha |
+| Plav | 0.43 | S1 478, S2 134, S3 778, N 733 ha | S1 647, S2 439, S3 303, N 733 ha |
+| Gusinje | 0.28 | S1 797, S2 109, S3 675, N 1 053 ha | S1 1 105, S2 328, S3 147, N 1 053 ha |
+| Andrijevica | 0.47 | S1 367, S2 124, S3 1 185, N 946 ha | S1 848, S2 522, S3 306, N 946 ha |
+| Mojkovac | 0.56 | S2 453, S3 1 443, N 452 ha | S1 1 094, S2 532, S3 270, N 452 ha |
+| Kolašin | 0.51 | S1 38, S2 357, S3 1 392, N 408 ha | S1 815, S2 761, S3 210, N 408 ha |
+| Žabljak | 0.47 | S2 745, S3 435, N 737 ha | S2 1 089, S3 92, N 737 ha |
+| Šavnik | 0.51 | S1 168, S2 641, S3 1 067, N 735 ha | S1 627, S2 1 036, S3 213, N 735 ha |
+| Plužine | 0.48 | S1 12, S2 249, S3 490, N 1 323 ha | S1 249, S2 382, S3 121, N 1 323 ha |
+| Petnjica | 0.52 | S1 280, S2 554, S3 1 244, N 433 ha | S1 1 265, S2 551, S3 262, N 433 ha |
 
 Plum per municipality in the north:
 
-| Municipality | S1 ha | S2 ha | S3 ha | N ha | c3 S1 / S2 ha |
+| Municipality | S1 ha | S2 ha | S3 ha | N ha | c4 S1 / S2 ha |
 |---|---|---|---|---|---|
-| Bijelo Polje | 18 158 | 39 462 | 9 072 | 22 531 | 0 / 2 582 |
-| Berane | 7 574 | 10 975 | 3 529 | 23 228 | 0 / 779 |
-| Pljevlja | 31 286 | 56 167 | 8 334 | 28 422 | 0 / 1 135 |
-| Andrijevica | 3 016 | 5 214 | 2 678 | 21 109 | 0 / 640 |
-| Rožaje | 2 686 | 16 173 | 4 034 | 18 797 | 0 / 2 531 |
-| Mojkovac | 2 710 | 5 168 | 2 839 | 21 705 | 0 / 0 |
+| Bijelo Polje | 5 600 | 18 356 | 42 733 | 22 534 | 18 158 / 39 462 |
+| Berane | 234 | 6 735 | 15 108 | 23 229 | 7 574 / 10 975 |
+| Pljevlja | 7 575 | 29 026 | 59 171 | 28 438 | 31 286 / 56 167 |
+| Andrijevica | 911 | 1 642 | 8 355 | 21 110 | 3 016 / 5 214 |
+| Rožaje | 434 | 7 137 | 15 321 | 18 799 | 2 686 / 16 173 |
+| Mojkovac | 0 | 2 428 | 8 285 | 21 709 | 2 710 / 5 168 |
 
-- These match the D1 test builds of the same six municipalities to the hectare.
-- Nationally, slope and height now limit plum most, not frost (section 5).
-- Nikšić is now the top plum municipality (144 642 ha S1 + S2, of it 77 879 ha S1). Cetinje led in c3.
+Nikšić is still the top plum municipality: 49 956 ha of S1 + S2, of it 23 495 ha S1.
 
 **Apple, pear and plum on the coast.** Their S1 + S2 in the six coastal municipalities:
 
-| Crop | Now | c3 |
+| Crop | Now | c4 |
 |---|---|---|
-| Jabuka | 45 864 ha | 43 023 ha |
-| Kruška | 45 044 ha | 42 784 ha |
-| Šljiva | 49 285 ha | 20 872 ha |
+| Jabuka | 9 544 ha | 45 864 ha |
+| Kruška | 9 396 ha | 45 044 ha |
+| Šljiva | 7 675 ha | 49 285 ha |
 
-- Bar apple: 18 412 ha (S1 5 243, S2 13 170). Its median height is 402 m, and 37 % of it is below 300 m.
-- Coastal plum more than doubled: the summer S1 edge moved from 20 to 22 °C and the floor makes hot land S2 at worst.
-  Bar plum: 18 215 ha, median 440 m, 34 % below 300 m. Kotor 11 959 ha, Herceg Novi 8 930 ha.
+- Bar apple: 3 800 ha (c4: 18 412). Its median height is 353 m, and 44 % of it is below 300 m.
+- Bar plum: 2 345 ha (c4: 18 215), median 667 m, 10 % below 300 m.
+- Podgorica plum: 9 166 ha (c4: 38 715), median 906 m, none below 300 m. The hot lowland plum of c4 is gone.
 
 **Olive in the Nikšić basin.** Excluded as intended. All 206 682 scored ha are N, limited by winter temperature.
-The nearest olive zone is in Herceg Novi, 11.6 km away. No change.
 
-**Where D1 may have made the model too lenient.** D1 listed these risks. In plain words:
-1. **Plum frost is close to switched off in the north.** Plum is now S1 where frost hits the bloom in up to 62 % of
-   years. The source calls more than 40 % "nepovoljno". We followed your word and 2 147 orchard cells in the north.
-   No OSM tag says those orchards are plum.
-2. **Plum in the lowlands.** Podgorica plum grew from 5 472 to 38 715 ha, Bar from 4 839 to 18 215 ha. The floor of
-   60 makes plum S2 even where June to August averages 25 °C. No observed plum orchard backs that.
+**Where D1 may have made the model too lenient.** The c4 list, updated:
+1. **Plum frost in the north.** Plum is S1 where frost hits the bloom in up to 50 % of years (c4: 62 %). The source
+   calls more than 40 % "nepovoljno". No OSM tag says the northern orchards are plum.
+2. **Plum in the lowlands.** Mostly gone: the forest rule and the heat floor of 40 took it out (see above).
 3. **One southern orchard fails on rock.** The 90 ha orchard above Kotor sits on CORINE "sparsely vegetated" land,
-   which rates 40. Lifting that class to 60 would pass it, but would also open all such karst. We left it.
-4. **Apple and pear partly return to the coast.** The floor of 60 on heat lifts warm lowland from S3 to S2.
+   which rates 40. No change.
+4. **Apple and pear on the coast.** Down to about 9 500 ha each. 44 % of Bar apple still lies below 300 m.
 5. **Olive slope up to 26° for S2.** Right for terraces. Generous for steep slopes nobody tends.
 6. **Apple, pear, quince, cherry and walnut keep their height bands.** 32 to 70 % of the northern orchard cells lie
-   above them. If you meant apples at 900 to 1 100 m too, those bands need your call.
+   above them.
 7. **The northern test set is small and untyped:** 306 orchards, 2 147 cells, most in Pljevlja and Plužine.
-8. **The validation now grades its own homework.** D1 set the edges on the same orchard cells the validation uses.
+8. **The validation now grades its own homework twice.** D1 set the edges on the validation's orchard cells, and the
+   forest rule spares exactly those cells (section 8).
 
 ## 7. Flat ranking at the top (saturation)
 
-Some cells reach the full index of 100, because every factor sits inside its ideal range. Inside S1, cells at 100 cannot be told apart.
+Some cells reach the full index of 100, because every factor sits inside its ideal range. Inside S1, cells at 100
+cannot be told apart.
 
-| Crop | Scored cells at 100 | S1 cells at 100 | Municipality with the highest share at 100 | c3 S1 cells at 100 |
+| Crop | Scored cells at 100 | S1 cells at 100 | Municipality with the highest share at 100 | c4 S1 cells at 100 |
 |---|---|---|---|---|
-| Vinova loza | 2.3 % | 34 % | Zeta 82.5 % | 33 % |
+| Vinova loza | 1.3 % | 45 % | Zeta 71.2 % | 34 % |
 | Maslina | 0 % | 0 % | - | 0 % |
-| Jabuka | 0.3 % | 6 % | Podgorica 1.3 % | 7 % |
-| Šljiva | 0.2 % | 1 % | Bar 1.1 % | no S1 |
-| Kruška | 0.3 % | 8 % | Budva 1.4 % | 8 % |
-| Dunja | 4.4 % | 45 % | Ulcinj 31.8 % | 46 % |
-| Breskva | 1.3 % | 23 % | Ulcinj 16.3 % | 24 % |
-| Trešnja | 0.1 % | 13 % | Podgorica 0.7 % | 14 % |
-| Kajsija | 0.3 % | 18 % | Ulcinj 10.7 % | 19 % |
+| Jabuka | 0.1 % | 5 % | Podgorica 0.3 % | 6 % |
+| Šljiva | 0 % | 0 % | Bar 0.2 % | 1 % |
+| Kruška | 0.1 % | 6 % | Podgorica 0.4 % | 8 % |
+| Dunja | 1.5 % | 40 % | Tuzi 15.3 % | 45 % |
+| Breskva | 0.3 % | 16 % | Ulcinj 4.1 % | 23 % |
+| Trešnja | 0.1 % | 13 % | Podgorica 0.7 % | 13 % |
+| Kajsija | 0.3 % | 18 % | Ulcinj 11.4 % | 18 % |
 | Orah | 0.1 % | 18 % | Podgorica 0.9 % | 18 % |
-| Lijeska | 1.5 % | 32 % | Tuzi 15.1 % | 31 % |
-| Smokva | 0.9 % | 51 % | Zeta 33.4 % | 54 % |
-| Nar | 1.4 % | 66 % | Zeta 76.2 % | 67 % |
-| Mandarina | 1.1 % | 57 % | Zeta 60.1 % | 61 % |
+| Lijeska | 1.5 % | 32 % | Tuzi 15.2 % | 32 % |
+| Smokva | 1.0 % | 52 % | Zeta 33.4 % | 51 % |
+| Nar | 1.4 % | 66 % | Zeta 76.4 % | 66 % |
+| Mandarina | 1.1 % | 57 % | Zeta 60.3 % | 57 % |
 
-Little changed. Plum S1 is well spread: only 1 % of its S1 cells sit at 100. In Zeta, the best zone of vine, fig,
-pomegranate and mandarin still averages 100.0. The zone ranking there is then decided by size, not by quality.
+Vine S1 is flatter now: 45 % of its S1 cells sit at 100 (c4: 34 %). The forest rule took the hilly S1 land, which
+scored below 100, and left the flat valley floors, which score 100. In Zeta, the best zone of vine, fig, pomegranate
+and mandarin still averages 100.0, so size, not quality, ranks the zones there.
 
 ## 8. Validation against OSM plantations (information only)
 
-| Group | Polygons in the test | AUC per polygon | Plantation cells S1 / S2 / S3 / N | Background S2 or better | c3 AUC |
-|---|---|---|---|---|---|
-| Vinova loza | 34 | 0.864 [0.810, 0.903] | 97.7 % / 0.1 % / 1.3 % / 0.9 % | 30.6 % | 0.871 [0.816, 0.911] |
-| Maslina | 51 | 0.920 [0.894, 0.944] | 68.2 % / 22.3 % / 5.0 % / 4.5 % | 50.2 % | 0.909 [0.879, 0.938] |
-| Northern fruit | 306 | 0.834 [0.816, 0.851] | 63.2 % / 32.5 % / 2.5 % / 1.9 % | 53.1 % | 0.863 [0.844, 0.880] |
-| Southern fruit | 524 | 0.675 [0.663, 0.688] | 73.9 % / 7.9 % / 13.9 % / 4.3 % | 65.5 % | 0.676 [0.664, 0.688] |
+| Group | Polygons in the test | AUC per polygon | Plantation cells S2 or better | Background S2 or better | Lift | c4 AUC | c4 background | c4 lift |
+|---|---|---|---|---|---|---|---|---|
+| Vinova loza | 34 | 0.916 [0.868, 0.947] | 97.8 % | 19.9 % | 4.93 | 0.864 [0.810, 0.903] | 30.6 % | 3.19 |
+| Maslina | 51 | 0.967 [0.954, 0.979] | 90.5 % | 17.9 % | 5.05 | 0.920 [0.894, 0.944] | 50.2 % | 1.81 |
+| Northern fruit | 306 | 0.915 [0.903, 0.926] | 95.7 % | 22.1 % | 4.33 | 0.834 [0.816, 0.851] | 53.1 % | 1.80 |
+| Southern fruit | 524 | 0.882 [0.874, 0.889] | 81.8 % | 21.4 % | 3.83 | 0.675 [0.663, 0.688] | 65.5 % | 1.25 |
 
-- The test sets are the same as in c3, so the AUCs compare like for like.
-- **Northern fruit hit its target, but the map got less sharp.** 95.7 % of the orchard cells are S2 or better (c3:
-  70.9 %). But 53.1 % of all northern background land is S2 or better too (c3: 14.7 %). The orchards are 1.8 times
-  as likely as the background to be good land; in c3 they were 4.8 times. The group takes the best of apple, plum,
-  pear and quince, and plum now rates half the north as good.
-- Olive gained: 90.5 % of grove cells are S2 or better (c3: 79.3 %), from the wider slope edges.
+- The share of plantation cells at S2 or better is the same as in c4 in every group, to the tenth of a point.
+- The background fell hard: about a fifth of the land is S2 or better now (17.9 to 22.1 %), against 30.6 to 65.5 %
+  in c4.
+  So AUC and lift rose in every group.
+- **Do not read the gain as proof.** The forest rule spares the cells inside OSM plantations, and these are the same
+  polygons the test uses. The plantation side of the test could not get worse by design. The test cannot tell us
+  whether the rule hurts real plantations that OSM has not mapped (see the Bar olive check in section 6).
 
-Plantations that score low:
-- **Vine:** two Nikšić vineyards at about 800 m (22 and 18 ha), limited by elevation, and a 3.6 ha Kolašin plot at 24.7° slope.
-- **Northern fruit:** one 0.5 ha Pljevlja orchard at 24.3° slope. The apple orchards at 980 to 1 100 m are now good
-  through plum.
+Plantations that score low (no change from c4):
+- **Vine:** two Nikšić vineyards at about 800 m (22.4 and 18.4 ha), limited by elevation, and a 3.6 ha Kolašin plot at
+  24.7° slope.
+- **Northern fruit:** one 0.5 ha Pljevlja orchard at 24.3° slope.
 - **Southern fruit:** a 90 ha orchard above Kotor is limited by rock (CORINE "sparsely vegetated"). Peach plots in
   Nikšić are limited by frost.
 - One OSM orchard is tagged as apple (0.1 ha). It is N.
@@ -394,6 +383,11 @@ Above 1 500 m, no olive, peach or vine cell reaches S3 or better.
 ## 9. Your calls in this build, and what is still an estimate
 
 Applied:
+- **New: forest for every crop (2026-12-07).** Tree cover scores at most 49 (top of S3) for all 14 crops. Cells in OSM
+  vineyards, orchards and olive groves, and on CORINE 221, 222 and 223, keep their grade. This replaces the call of
+  2026-11-20 (7 newer crops only).
+- **New: plum tightened halfway (2026-12-07).** Frost S1 edge 0.5 (was 0.62). Summer heat floor 40 (was 60): summer
+  heat alone can now make plum S3.
 - **Slope (2026-12-06):** full score up to 15°, zero at 30°, for 13 crops. Olive is the exception (below).
 - **Northern fruit elevation bands moved up for latitude:**
   - +180 m for apple, plum, pear, quince, cherry, walnut and hazel (hilly Serbian districts);
@@ -402,12 +396,10 @@ Applied:
   (1 336.2 ha).
 - **Farmland on town land (2026-12-07):** CORINE farmland and OSM farmland on town land stay gradable (10 057.8 ha).
   The rest of the town land stays masked.
-- **Frost floor for plum and apricot:** 40 on 2026-12-06, now **60** (2026-12-07). Frost alone gives S2 at worst.
-- **Plum summer heat floor:** 40 on 2026-12-06, now **60** (2026-12-07). Summer heat alone gives S2 at worst.
+- **Frost floor for plum and apricot:** 60 (2026-12-07). Frost alone gives S2 at worst.
 - **Floor 60 for the other fruit (2026-12-07):** frost, chill and heat alone never push apple, pear, quince, cherry,
-  walnut or hazel below S2. No source says these factors kill the tree.
+  walnut or hazel below S2.
 - **Calibrated on the plantations (2026-12-07), marked procjena:**
-  - plum frost: S1 up to a share of 0.62 (was 0.2);
   - plum summer: S1 up to 22 °C (was 20 °C);
   - plum height: S1 from 280 to 1 100 m (was 280 to 680 m);
   - olive slope: S1 up to 20°, S2 up to 26°, N from 35° (was 17.25°, 21° and 30°).
@@ -422,10 +414,11 @@ Applied:
   window undercounts chill where winters freeze.
 
 Still procjena (estimate), waiting for an agronomist:
+- the forest cap of 49 and which land counts as a real plantation (OSM and CORINE 221 to 223 only);
 - slope and elevation edges for every crop;
 - every edge D1 calibrated on the plantations (plum frost, summer and height, olive slope);
 - soil pH, rock and shallow-soil limits;
-- winter-temperature edges of vine, olive, fig, pomegranate and mandarin (the olive edge is not yet shifted by the coast rule);
+- winter-temperature edges of vine, olive, fig, pomegranate and mandarin;
 - frost windows of vine, quince and walnut (walnut threshold -2.0 °C), and the apricot window start of 4 March;
 - the edges of every chill and heat band. The sources give a range or a single value, and we set S1, S2, S3 and N
   from it by a fixed rule;
@@ -433,10 +426,16 @@ Still procjena (estimate), waiting for an agronomist:
 - bloom shift of 2.2 days per 100 m;
 - road and rail widths in the mask.
 
+Open for you:
+- **Mosaic farmland under trees.** Should CORINE 242 and 243 (mixed small plots, farmland with natural vegetation) be
+  spared from the forest rule too? In Bar alone that is 2 232 ha of olive land. It would also spare some real scrub.
+- **The page text.** The crop result still says tree cover "više ne obara ocjenu" (`LAND_COVER_NOTE` in
+  `web/src/explain/templates.ts`). That is no longer true for any crop.
+
 ## 10. Chill values were wrong in every earlier v2 build
 
 A coding mistake in the climate export moved the temperature limits of the chill count. Every chill value in the v2
-builds before c3 was wrong, including b7b. Task C2 fixed it and rebuilt the climate grid. c3 and this build use the
+builds before c3 was wrong, including b7b. Task C2 fixed it and rebuilt the climate grid. c3, c4 and this build use the
 fixed values. In b7b chill was not scored, so no class changed. Only the numbers in the popup were wrong.
 
 The same zones, b7b and c3 (chill portions, the value reached in 9 winters out of 10). This build did not touch the
@@ -450,5 +449,5 @@ climate grid, so the values still hold:
 | Cherry, Pljevlja | 61.5 | 68.2 |
 | Walnut, Nikšić | 61.2 | 77.8 |
 
-With the correct values, every town gets about 59 to 80 chill portions. That is enough for every fruit crop we rate,
-so chill portions limit only 890 ha (plum and apricot). On the coast, summer heat limits apple, not chill.
+With the correct values, every town gets about 59 to 80 chill portions. That is enough for every fruit crop we rate.
+Chill portions limit plum on 163 ha and apricot on 65 ha. On the coast, summer heat limits apple, not chill.
