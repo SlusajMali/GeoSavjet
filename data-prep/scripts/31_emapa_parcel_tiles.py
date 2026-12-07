@@ -4,7 +4,8 @@ Run by the owner AFTER passing emapa's human check in his own browser. Put that 
 Cookie header and exact User-Agent in C:\geosavjet-data\secrets\emapa-session.txt:
     cookie: <header value>
     user-agent: <header value>
-Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--dry-run] [--decode-only]
+Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--suit suitability-v2] [--dry-run] [--decode-only]
+--suit is repeatable: the tiles are the union over the named zone folders (default: v1 suitability).
 Tiles carry no owner data; only Broj_parcele and Površina are kept.
 """
 import argparse, json, math, sys, threading, time
@@ -14,7 +15,7 @@ from pathlib import Path
 Z = 16
 DELAY_S = 1.0
 ROOT = Path(__file__).resolve().parents[2]
-SUIT = ROOT / "web/public/data/suitability"
+DATA = ROOT / "web/public/data"
 OUT = ROOT / "web/public/data/parcele"
 RAW = Path(r"C:\geosavjet-data\raw\emapa-parcele")
 SESSION = Path(r"C:\geosavjet-data\secrets\emapa-session.txt")
@@ -55,11 +56,11 @@ def top_zones(zones):
     return picked
 
 
-def tiles_for(slug, best):
+def tiles_for(slug, best, suits):
     """Tiles touching the top `best` zones per crop (0 = all). Zone files hold only each zone's
     bounding box (a block of the 20-cell grid, about 400 m), not its cells, so the box is the geometry."""
     out = set()
-    for f in SUIT.glob(f"*/{slug}.json"):
+    for f in (g for d in suits for g in (DATA / d).glob(f"*/{slug}.json")):
         zones = json.loads(f.read_text(encoding="utf-8")).get("zones", [])
         if best:
             zones = top_zones(zones)[:best]
@@ -142,11 +143,13 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after M minutes, rerun resumes (0 = no limit)")
     ap.add_argument("--delay", type=float, default=DELAY_S, help="seconds between tile requests (owner allowed 0.25 on 2026-12-04)")
     ap.add_argument("--workers", type=int, default=1, help="requests in flight at once (rate still capped by --delay)")
+    ap.add_argument("--suit", action="append", help="zone folder under web/public/data, repeatable (default suitability)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--decode-only", action="store_true", help="no network: rebuild GeoJSON from cached tiles (newest set)")
     a = ap.parse_args()
+    a.suit = a.suit or ["suitability"]
 
-    slugs = sorted(f["properties"]["slug"] for f in json.loads((SUIT.parent / "boundaries.json").read_text(encoding="utf-8"))["features"])
+    slugs = sorted(f["properties"]["slug"] for f in json.loads((DATA / "boundaries.json").read_text(encoding="utf-8"))["features"])
     if a.opstina:
         slug = a.opstina.lower()
         if slug not in slugs:
@@ -155,15 +158,18 @@ def main():
 
     plan, full, claimed = {}, {}, set()
     for s in slugs:
-        full[s] = tiles_for(s, a.best)
+        full[s] = tiles_for(s, a.best, a.suit)
         plan[s] = sorted(full[s] - claimed)  # a tile shared by two municipalities is fetched once, but decoded for both
         claimed.update(plan[s])
 
     if a.dry_run:
+        sets = sorted(RAW.iterdir()) if RAW.exists() else []  # newest cached set; the live set name needs the session
+        have = (lambda x, y: (sets[-1] / str(Z) / str(x) / f"{y}.pbf").exists()) if sets else (lambda x, y: False)
+        miss = {s: sum(not have(x, y) for x, y in t) for s, t in plan.items()}
         for s, t in plan.items():
-            print(f"{s}: {len(t)} tiles")
-        total = sum(map(len, plan.values()))
-        print(f"total: {total} tiles, ~{total / 60:.0f} min at 1 req/s")
+            print(f"{s}: {len(t)} tiles, {miss[s]} not cached")
+        total, todo = sum(map(len, plan.values())), sum(miss.values())
+        print(f"total: {total} tiles, {todo} not cached in {sets[-1].name if sets else '-'}, ~{todo * a.delay / 60:.0f} min at --delay {a.delay}")
         return
 
     deadline = time.time() + a.max_minutes * 60 if a.max_minutes else None

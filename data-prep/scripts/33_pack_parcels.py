@@ -2,14 +2,14 @@
 
 Full download files (C:/geosavjet-data/derived/parcele-full) win over the best-5 files already in
 web/public/data/parcele; the result is web/public/data/parcele/<slug>.geojson.gz for every municipality.
-Usage: python 33_pack_parcels.py
+Usage: python 33_pack_parcels.py [full download folder, default C:/geosavjet-data/derived/parcele-full]
 """
-import gzip, json
+import gzip, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "web/public/data/parcele"
-FULL = Path("C:/geosavjet-data/derived/parcele-full")
+FULL = Path(sys.argv[1] if len(sys.argv) > 1 else "C:/geosavjet-data/derived/parcele-full")
 LIMIT = 24 * 1024 * 1024  # Cloudflare Pages refuses files over 25 MiB
 
 
