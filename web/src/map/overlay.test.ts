@@ -50,39 +50,47 @@ describe("scoresToRgba", () => {
 });
 
 describe("class ramp (model v2)", () => {
-  it("is the live v1 colours: orange vrlo pogodno, light blue uz ograničenja, deep blue manje pogodno", async () => {
-    const { CLASS_RAMP, RAMP } = await import("./overlay");
-    const hex = (c: readonly number[]) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
-    expect(hex(CLASS_RAMP[1])).toBe("#FC8A63");
-    expect(hex(CLASS_RAMP[2])).toBe("#3FA9DA");
-    expect(hex(CLASS_RAMP[3])).toBe("#2A5DA8");
-    // the same colours as the v1 score ramp, so the owner sees one scale
-    const v1 = RAMP.map(([, c]) => hex(c));
-    for (const k of [1, 2, 3] as const) expect(v1).toContain(hex(CLASS_RAMP[k]));
+  const hex = (c: readonly number[]) => "#" + c.slice(0, 3).map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+  it("is the owner's 5 steps: dark blue, light blue, then vrlo pogodno split by the index into yellow, orange, amber", async () => {
+    const { classColor } = await import("./overlay");
+    expect(hex(classColor(3, 30))).toBe("#2A5DA8");
+    expect(hex(classColor(2, 70))).toBe("#3FA9DA");
+    expect(hex(classColor(1, 76))).toBe("#F2D35B");
+    expect(hex(classColor(1, 84))).toBe("#F2D35B");
+    expect(hex(classColor(1, 85))).toBe("#FC8A63");
+    expect(hex(classColor(1, 94))).toBe("#FC8A63");
+    expect(hex(classColor(1, 95))).toBe("#C25E00");
+    expect(hex(classColor(1, 100))).toBe("#C25E00");
   });
 
   it("leaves nepogodno, no data and masked cells without colour", async () => {
     const { classColor } = await import("./overlay");
-    for (const c of [0, 4, 255]) expect(classColor(c)[3]).toBe(0);
-    for (const c of [1, 2, 3]) expect(classColor(c)[3]).toBeGreaterThan(0);
+    for (const c of [0, 4, 255]) expect(classColor(c, 90)[3]).toBe(0);
+    for (const c of [1, 2, 3]) expect(classColor(c, 90)[3]).toBeGreaterThan(0);
   });
 
-  it("paints a class grid, highlights the selected zone and fades the others", async () => {
+  it("paints a class grid by class and index, highlights the selected zone and fades the others", async () => {
     const { classesToRgba, classColor } = await import("./overlay");
-    const classes = Uint8Array.from([1, 2, 3, 4]);
-    const labels = Int32Array.from([1, 2, 0, 0]);
-    const plain = classesToRgba(classes, labels, 0);
-    expect(Array.from(plain.slice(0, 4))).toEqual(classColor(1));
-    expect(Array.from(plain.slice(8, 12))).toEqual(classColor(3));
+    const classes = Uint8Array.from([1, 2, 3, 4, 1]);
+    const scores = Uint8Array.from([96, 70, 30, 10, 80]);
+    const labels = Int32Array.from([1, 2, 0, 0, 1]);
+    const plain = classesToRgba(classes, scores, labels, 0);
+    expect(Array.from(plain.slice(0, 4))).toEqual(classColor(1, 96));
+    expect(Array.from(plain.slice(8, 12))).toEqual(classColor(3, 30));
+    expect(Array.from(plain.slice(16, 20))).toEqual(classColor(1, 80));
     expect(plain[15]).toBe(0);
-    const picked = classesToRgba(classes, labels, 2);
+    const picked = classesToRgba(classes, scores, labels, 2);
     expect(picked[3]).toBeLessThan(plain[3]);
     expect(Array.from(picked.slice(4, 8))).not.toEqual(Array.from(plain.slice(4, 8)));
   });
 
-  it("gives a CSS colour per class for the legend and the rating bars", async () => {
+  it("gives a CSS colour per class and index for the legend and the rating bars", async () => {
     const { classCss } = await import("./overlay");
-    expect(classCss(1)).toBe("#FC8A63");
-    expect(classCss(4)).toBeNull();
+    expect(classCss(1, 95)).toBe("#C25E00");
+    expect(classCss(1, 90)).toBe("#FC8A63");
+    expect(classCss(1, 0)).toBe("#F2D35B");
+    expect(classCss(2, 70)).toBe("#3FA9DA");
+    expect(classCss(4, 10)).toBeNull();
   });
 });
