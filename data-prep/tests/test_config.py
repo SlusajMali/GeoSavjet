@@ -412,7 +412,9 @@ def test_d1_floors_raised_for_northern_fruit_and_apricot():
     fruit at most to S2 (floor 60); no source says these factors kill the tree."""
     crops = load_config()["crops"]
     assert crops["sljiva"]["criteria"]["frost"]["floor"] == 60
-    assert crops["sljiva"]["criteria"]["summer"]["floor"] == 60
+    # owner 2026-12-07 later: tighten halfway, hot lowland summers may lower plum to S3 again
+    assert crops["sljiva"]["criteria"]["summer"]["floor"] == 40
+    assert crops["sljiva"]["criteria"]["frost"]["s1"][1] == 0.5
     assert crops["kajsija"]["criteria"]["frost"]["floor"] == 60
     for cid in ("jabuka", "kruska", "dunja", "tresnja", "orah", "lijeska"):
         crit = crops[cid]["criteria"]
