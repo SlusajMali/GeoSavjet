@@ -336,14 +336,15 @@ def test_floor_keeps_a_rating_from_falling_below_it():
     assert without[0] == pytest.approx(40.0 * (1.0 - 0.9) / 0.6)
 
 
-def test_plum_frost_far_past_the_n_edge_rates_40_and_is_s3_not_n():
+def test_plum_frost_far_past_the_n_edge_rates_60_and_is_s2():
+    """Owner 2026-12-07 (d1): plum frost floor raised from 40 to 60, so frost alone lowers plum land at most to S2."""
     from geosavjet.config import load_config
     plum = load_config()["crops"]["sljiva"]
-    assert plum["criteria"]["frost"]["floor"] == 40
+    assert plum["criteria"]["frost"]["floor"] == 60
     crop = {"criteria": {"frost": plum["criteria"]["frost"]}}
     index, ratings, _ = score_cells_v2(stack(frost_sljiva=0.95), crop, "sljiva")
-    assert ratings["frost"][0] == 40.0
-    assert fao_class(index, ratings)[0] == 3
+    assert ratings["frost"][0] == 60.0
+    assert fao_class(index, ratings)[0] == 2
 
 
 def test_new_criteria_keep_the_old_codes_and_never_take_the_forest_code():
