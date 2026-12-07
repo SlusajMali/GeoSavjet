@@ -32,17 +32,19 @@ Examples:
 """
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data-prep"))
 
 from geosavjet import allcrops, layers, outputs, scoring  # noqa: E402
 from geosavjet.config import load_config, visible_crops  # noqa: E402
-from geosavjet.zones import find_zones, headline_points, nearest_zone_from_border  # noqa: E402
+from geosavjet.zones import find_zones, nearest_zone_from_border, target_mask  # noqa: E402
 
 SHIPPED = ROOT / "web" / "public" / "data" / "suitability"  # the live v1 grids: never written by this build
 DEFAULT_OUT = ROOT / "web" / "public" / "data" / "suitability-v2"
@@ -174,20 +176,30 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
 def write_nearest(cfg: dict, crops: list[str], out: Path) -> None:
     """For each municipality without any S1 or S2 headline zone of a crop (zone of at least headline_min_zone_m2, the
     1 ha rule of the browser): the closest target zone in any other municipality, measured from this municipality's
-    border to the zone centre. Targets are S1 zones; S2 zones only when no municipality has an S1 zone
-    (zones.headline_points, spec 10.3). A municipality with only S2 zones lists them and gets no nearest.
-    Reads the written <crop>/<slug>.json files, so it also runs alone (--nearest-only) after a build."""
+    border to the zone's nearest cell. Targets are S1 zones; S2 zones only when no municipality has an S1 zone
+    (spec 10.3). A municipality with only S2 zones lists them and gets no nearest. Zones come from the written
+    .class.bin.gz / .bin.gz grids (zones.target_mask), not the JSON zone list, which stops at MAX_ZONES_IN_JSON;
+    so it also runs alone (--nearest-only) after a build."""
     borders = layers.municipality_geometries()
     for crop_id in crops:
-        zones_by_slug = {}
+        s1, anyzone = {}, {}
         for slug in borders:
             path = out / crop_id / f"{slug}.json"
-            if path.exists():
-                zones_by_slug[slug] = json.loads(path.read_text(encoding="utf-8"))["zones"]
-        has_zones, targets = headline_points(zones_by_slug, cfg["headline_min_zone_m2"])
-        any_s1 = any(z.get("class") == "S1" and z["area_m2"] >= cfg["headline_min_zone_m2"]
-                     for zones in zones_by_slug.values() for z in zones)  # headline_points' own target rule
-        outputs.update_nearest(out, crop_id, nearest_zone_from_border(targets, borders, has_zones),
+            if not path.exists():
+                continue
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            w, h, cell = meta["width"], meta["height"], meta["cell_m"]
+            classes = outputs.read_bin(out / crop_id / f"{slug}.class.bin.gz", w, h)
+            score = outputs.read_bin(out / crop_id / f"{slug}.bin.gz", w, h)
+            kw = {"block_cells": meta["zone_block_cells"],
+                  "min_cells": math.ceil(cfg["headline_min_zone_m2"] / cell**2)}
+            for targets, s1_only in ((s1, True), (anyzone, False)):
+                zone = target_mask(classes, score, s1_only=s1_only, **kw)
+                rows, cols = np.nonzero(zone & ~ndimage.binary_erosion(zone))  # the edge cells hold the nearest point
+                targets[slug] = np.column_stack([meta["x0"] + (cols + 0.5) * cell, meta["y1"] - (rows + 0.5) * cell])
+        has_zones = {k for k, v in anyzone.items() if len(v)}
+        any_s1 = any(len(v) for v in s1.values())
+        outputs.update_nearest(out, crop_id, nearest_zone_from_border(s1 if any_s1 else anyzone, borders, has_zones),
                                kind="S1" if any_s1 else "S2")
 
 

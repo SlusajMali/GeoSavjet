@@ -154,30 +154,34 @@ def find_zones(score, ratings, limiting, mask, transform: Affine, *, min_area_m2
     return zones
 
 
-def headline_points(zones_by_slug: dict[str, list[dict]], min_area_m2: float
-                    ) -> tuple[set[str], dict[str, list[tuple[float, float]]]]:
-    """(has_zones, targets) for nearest_zone_from_border (spec 10.3). has_zones: municipalities with any S1 or S2 zone
-    of at least min_area_m2 (headline_min_zone_m2, the 1 ha rule); they never get a "nearest". targets: zone centres
-    (EPSG:32634 metres) per municipality that "nearest" points at: S1 zones of that size; only when no municipality has
-    one, the S2 zones of that size, so "nearest" points to S1 land whenever the crop has any."""
-    def pick(classes: tuple[str, ...]) -> dict[str, list[tuple[float, float]]]:
-        return {slug: [TO_UTM.transform(*z["centroid_lonlat"]) for z in zones
-                       if z.get("class") in classes and z["area_m2"] >= min_area_m2]
-                for slug, zones in zones_by_slug.items()}
-
-    anyzone = pick(("S1", "S2"))
-    s1 = pick(("S1",))
-    return {k for k, v in anyzone.items() if v}, (s1 if any(s1.values()) else anyzone)
+def target_mask(classes: np.ndarray, score: np.ndarray, *, block_cells: int, min_cells: int, s1_only: bool
+                ) -> np.ndarray:
+    """Cells of the zones "nearest" can point at (spec 10.3), rebuilt from the written .class.bin.gz and .bin.gz
+    grids, because the zone list in the JSON stops at MAX_ZONES_IN_JSON: zones as find_zones cuts them (classes 1
+    or 2, label_blocks) of at least min_cells (headline_min_zone_m2, the 1 ha rule); with s1_only, only zones of
+    class S1 by find_zones' rule (mean index above S1_THRESHOLD, at least half the cells S1). score holds the
+    rounded index as written to the .bin file, so a zone whose mean sits within 0.5 of the threshold can differ."""
+    labels, n = label_blocks((classes == 1) | (classes == 2), block_cells)
+    if n == 0:
+        return np.zeros(classes.shape, bool)
+    idx = np.arange(1, n + 1)
+    cells = ndimage.sum(np.ones(classes.shape), labels, idx)
+    keep = cells >= min_cells
+    if s1_only:
+        mean = ndimage.mean(score.astype(float), labels, idx)
+        keep &= (mean > S1_THRESHOLD) & (ndimage.sum(classes == 1, labels, idx) / cells >= 0.5)
+    return np.concatenate([[False], keep])[labels]
 
 
 def nearest_zone_from_border(zone_points: dict[str, list[tuple[float, float]]],
                              borders: dict, has_zones: set[str] | None = None
                              ) -> dict[str, tuple[str | None, float | None]]:
     """For each municipality without zones: the municipality that holds the zone closest to its border, and that
-    distance in km (straight line, from the border to the zone centre; 0 never happens, a zone lies in its own
-    municipality). zone_points: slug -> target zone centres (EPSG:32634 metres, 1 ha rule); borders: slug -> shapely
-    geometry in the same CRS; has_zones: municipalities that count as having zones (default: those with a point in
-    zone_points). (None, None) for a municipality with zones, and for every municipality when there is no target."""
+    distance in km (straight line, from the border to the nearest of the points). zone_points: slug -> target points
+    (EPSG:32634 metres; the build passes the edge cell centres of the target zones, see target_mask); borders:
+    slug -> shapely geometry in the same CRS; has_zones: municipalities that count as having zones (default: those
+    with a point in zone_points). (None, None) for a municipality with zones, and for every municipality when there
+    is no target."""
     import shapely  # local import: only the build needs it
 
     with_zones = {k: np.asarray(v, dtype=float) for k, v in zone_points.items() if len(v)}
@@ -193,5 +197,5 @@ def nearest_zone_from_border(zone_points: dict[str, list[tuple[float, float]]],
             d = float(np.min(shapely.distance(borders[slug], shapely.points(pts))))
             if d < best[1]:
                 best = (other, d)
-        out[slug] = (best[0], round(best[1] / 1000, 1))  # km to the zone centre, not its edge
+        out[slug] = (best[0], round(best[1] / 1000, 1))
     return out
