@@ -109,3 +109,49 @@ describe("neighbour layer (model v2)", () => {
     expect(nb[11]).toBe(0);
   });
 });
+
+describe("class paint speed and edges (review r1-web)", () => {
+  it("paints exactly what classColor gives, for every class and index, plain and with a selected zone", async () => {
+    const { classesToRgba, classColor } = await import("./overlay");
+    const n = 6 * 256;
+    const classes = new Uint8Array(n), scores = new Uint8Array(n), labels = new Int32Array(n);
+    [0, 1, 2, 3, 4, 255].forEach((c, k) => { for (let s = 0; s < 256; s++) { classes[k * 256 + s] = c; scores[k * 256 + s] = s; labels[k * 256 + s] = s % 3; } });
+    const plain = classesToRgba(classes, scores, labels, 0);
+    const picked = classesToRgba(classes, scores, labels, 2);
+    for (let i = 0; i < n; i++) {
+      const c = classColor(classes[i], scores[i]);
+      expect(Array.from(plain.slice(i * 4, i * 4 + 4))).toEqual(c);
+      const want = labels[i] === 2 ? [255, 255, 255, 90] : labels[i] !== 0 ? [c[0], c[1], c[2], Math.round(c[3] * 0.5)] : c;
+      expect(Array.from(picked.slice(i * 4, i * 4 + 4))).toEqual(want);
+    }
+  });
+
+  it("leaves no-data (255) transparent even inside a class", async () => {
+    const { classColor } = await import("./overlay");
+    for (const c of [1, 2, 3]) expect(classColor(c, NODATA)[3]).toBe(0);
+  });
+
+  it("paints 3 M cells in under 120 ms (482 ms before the lookup table)", async () => {
+    const { classesToRgba } = await import("./overlay");
+    const n = 3_000_000;
+    const classes = new Uint8Array(n), scores = new Uint8Array(n), labels = new Int32Array(n);
+    for (let i = 0; i < n; i++) { classes[i] = i % 5; scores[i] = i % 101; labels[i] = i % 7; }
+    classesToRgba(classes, scores, labels, 3); // warm-up
+    const t = performance.now();
+    classesToRgba(classes, scores, labels, 3);
+    expect(performance.now() - t).toBeLessThan(120);
+  });
+});
+
+describe("downsampleClasses (neighbour layer)", () => {
+  it("keeps the centre cell of each k×k block (clamped at the edge), with the same west and north edge and k times the cell size", async () => {
+    const { downsampleClasses } = await import("./overlay");
+    const g = { x0: 1000, y1: 5000, cell_m: 20, width: 5, height: 3 };
+    const classes = Uint8Array.from({ length: 15 }, (_, i) => i);
+    const scores = Uint8Array.from({ length: 15 }, (_, i) => 100 - i);
+    const d = downsampleClasses(g, classes, scores, 2);
+    expect({ x0: d.x0, y1: d.y1, cell_m: d.cell_m, width: d.width, height: d.height }).toEqual({ x0: 1000, y1: 5000, cell_m: 40, width: 3, height: 2 });
+    expect(Array.from(d.classes)).toEqual([6, 8, 9, 11, 13, 14]);
+    expect(Array.from(d.scores)).toEqual([94, 92, 91, 89, 87, 86]);
+  });
+});

@@ -73,6 +73,7 @@ const CLASS_ALPHA = 205; // the v1 ramp's opacity
 export const NEIGHBOUR_ALPHA = Math.round(CLASS_ALPHA * 0.28);
 
 function classRgb(cls: number, score: number) {
+  if (score === NODATA) return undefined; // a masked score never paints, whatever its class says
   let hit: (typeof CLASS_RAMP)[number]["rgb"] | undefined;
   for (const s of CLASS_RAMP) if (s.cls === cls && score >= s.min) hit = s.rgb;
   return hit;
@@ -90,17 +91,49 @@ export function classCss(cls: number, score: number): string | null {
   return c ? "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase() : null;
 }
 
+/** Lookup tables per alpha, index (class << 8) | score, one RGBA word each: plain, and faded for the zones beside a selected one. */
+const luts = new Map<number, [Uint32Array, Uint32Array]>();
+function classLuts(alpha: number): [Uint32Array, Uint32Array] {
+  let hit = luts.get(alpha);
+  if (!hit) {
+    hit = [new Uint32Array(65536), new Uint32Array(65536)];
+    // written as bytes, so the words come out in the platform's own byte order
+    const [plain, dim] = hit.map((t) => new Uint8Array(t.buffer));
+    for (let cls = 1; cls <= 3; cls++) for (let s = 0; s < 256; s++) {
+      const c = classColor(cls, s, alpha), i = ((cls << 8) | s) * 4;
+      plain.set(c, i);
+      dim.set([c[0], c[1], c[2], Math.round(c[3] * DIM_FACTOR)], i);
+    }
+    luts.set(alpha, hit);
+  }
+  return hit;
+}
+
 /** RGBA bytes for a class grid; the zone numbered `selected` gets the highlight, the other zones fade a little. */
 export function classesToRgba(classes: Uint8Array, scores: Uint8Array, labels: Int32Array, selected: number, alpha = CLASS_ALPHA): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(new ArrayBuffer(classes.length * 4));
-  for (let i = 0; i < classes.length; i++) {
-    let c: Rgba;
-    if (selected !== 0 && labels[i] === selected) c = HIGHLIGHT_RGBA;
-    else {
-      c = classColor(classes[i], scores[i], alpha);
-      if (selected !== 0 && labels[i] !== 0) c = [c[0], c[1], c[2], Math.round(c[3] * DIM_FACTOR)];
+  const px = new Uint32Array(out.buffer);
+  const [plain, dim] = classLuts(alpha);
+  const hi = new Uint32Array(new Uint8Array(HIGHLIGHT_RGBA).buffer)[0];
+  if (selected === 0) {
+    for (let i = 0; i < classes.length; i++) px[i] = plain[(classes[i] << 8) | scores[i]];
+  } else {
+    for (let i = 0; i < classes.length; i++) {
+      const l = labels[i], c = (classes[i] << 8) | scores[i];
+      px[i] = l === 0 ? plain[c] : l === selected ? hi : dim[c];
     }
-    out.set(c, i * 4);
   }
   return out;
+}
+
+/** The centre cell of every k×k block, same west and north edge, k times the cell size (the faint neighbour layer and its click test). */
+export function downsampleClasses(g: { x0: number; y1: number; cell_m: number; width: number; height: number }, classes: Uint8Array, scores: Uint8Array, k: number) {
+  const width = Math.ceil(g.width / k), height = Math.ceil(g.height / k);
+  const c = new Uint8Array(width * height), s = new Uint8Array(width * height);
+  for (let r = 0; r < height; r++) for (let q = 0; q < width; q++) {
+    const i = Math.min(r * k + (k >> 1), g.height - 1) * g.width + Math.min(q * k + (k >> 1), g.width - 1); // block centre: no half-block shift
+    c[r * width + q] = classes[i];
+    s[r * width + q] = scores[i];
+  }
+  return { x0: g.x0, y1: g.y1, cell_m: g.cell_m * k, width, height, classes: c, scores: s };
 }
