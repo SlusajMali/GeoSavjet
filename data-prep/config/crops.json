@@ -193,7 +193,8 @@
           "above_m": 350,
           "source": "Savić & Vukotić 2018: above about 350 m only slopes facing south or south-west (northness <= -0.71); outer classes ours; docs/research/2026-12-06-limits-vine.md 3.6",
           "mark": "procjena",
-          "note": "ideal O, rest procjena"
+          "note": "ideal O, rest procjena; floor 40 (S3/N edge): orchestrator call 2026-12-07 on the owner's request to grade obvious farmland (d2-fields report: 22 407 ha of vine land, 723 ha in Podgorica, were N on aspect alone), so a north-facing slope lowers vine land at most to S3, never to N; the source names the good aspects, not a kill",
+          "floor": 40
         },
         "ph": {
           "ideal": [

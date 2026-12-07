@@ -353,3 +353,14 @@ def test_new_criteria_keep_the_old_codes_and_never_take_the_forest_code():
     assert CRITERIA["summer"] == ("tmean_summer", "climate")
     assert FOREST_CODE not in CRITERION_CODES.values()
     assert len(set(CRITERION_CODES.values())) == len(CRITERIA)
+
+
+def test_vine_aspect_alone_never_makes_farmland_n():
+    """Orchestrator 2026-12-07 (d2-fields report): north-facing vine fields were N on aspect alone (22 407 ha);
+    an aspect floor keeps them at S3 at worst."""
+    from geosavjet.config import load_config
+    aspect = load_config()["crops"]["vinova_loza"]["criteria"]["aspect"]
+    crop = {"criteria": {"aspect": aspect}}
+    index, ratings, _ = score_cells_v2(stack(northness=1.0, slope=5.0, elevation=500.0), crop, "vinova_loza")
+    assert ratings["aspect"][0] == 40.0
+    assert fao_class(index, ratings)[0] == 3
