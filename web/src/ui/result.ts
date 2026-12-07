@@ -78,13 +78,14 @@ export function createResultView(deps: Deps) {
   // v1 legend (static HTML) kept for the flag-off page; model v2 swaps in the class rows (approved screen v2-legenda)
   const legendBody = legend.querySelector<HTMLElement>(".lg-b")!;
   const v1Legend = [...legendBody.childNodes].map((n) => n.cloneNode(true));
-  const CLASS_ROWS: [number, string][] = [[1, "vrlo pogodno"], [2, "pogodno uz ograničenja"], [3, "manje pogodno"]];
+  // [class, index] swatches per legend row (overlay CLASS_RAMP): vrlo pogodno shows its orange and yellow steps, its amber top step is "najbolje"
+  const CLASS_ROWS: [[number, number][], string][] = [[[[1, 95]], "najbolje"], [[[1, 85], [1, 0]], "vrlo pogodno"], [[[2, 0]], "pogodno uz ograničenja"], [[[3, 0]], "manje pogodno"]];
   function setLegendBody(v2CropId: string | null) {
     if (!v2CropId) { legendBody.replaceChildren(...v1Legend.map((n) => n.cloneNode(true))); return; }
     legendBody.replaceChildren(
       h("b", { text: `Pogodnost za ${cropAfterZa(v2CropId)}` }),
       h("div", { class: "sw cls mono" },
-        ...CLASS_ROWS.map(([c, t]) => { const i = h("i"); i.style.background = classCss(c)!; return h("span", {}, i, t); }),
+        ...CLASS_ROWS.map(([sw, t]) => h("span", {}, ...sw.map(([c, v]) => { const i = h("i"); i.style.background = classCss(c, v)!; return i; }), t)),
         h("span", {}, h("i", { class: "none" }), "bez boje: nepogodno ili bez ocjene")),
       h("p", { class: "lg-n", text: "Brojevi su najbolja područja. Kliknite bilo gdje na karti da vidite šta tamo najviše ograničava." }),
     );
@@ -176,7 +177,7 @@ export function createResultView(deps: Deps) {
     const canvas = document.createElement("canvas");
     canvas.width = result.width;
     canvas.height = result.height;
-    canvas.getContext("2d")!.putImageData(new ImageData(v2 ? classesToRgba(v2.classes, labels, selected) : scoresToRgba(result.scores, labels, selected), result.width, result.height), 0, 0);
+    canvas.getContext("2d")!.putImageData(new ImageData(v2 ? classesToRgba(v2.classes, result.scores, labels, selected) : scoresToRgba(result.scores, labels, selected), result.width, result.height), 0, 0);
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok));
     if (!blob || seq !== paintSeq) return; // a newer paint started meanwhile: only the latest picture goes on the map
     // two paints can overlap (close card, then select): free the old picture only after MapLibre has had time to decode the new one,
@@ -611,7 +612,7 @@ export function createResultView(deps: Deps) {
 
     const centre = deps.advisory.municipalities[slug]?.centre;
     help.append(
-      h("p", {}, centre ? `Najbliži regionalni centar savjetodavne službe: ${centre} (vazdušna udaljenost, ne po putu). ` : "",
+      h("p", {}, centre ? `Najbliži regionalni centar savjetodavne službe: ${centre}. ` : "",
         h("a", { text: "Aktuelni kontakti za poljoprivredne proizvođače", attrs: { href: deps.advisory.contact_url, target: "_blank", rel: "noopener" } })),
       // official e-cadastre of Uprava za nekretnine (katastar.me is not theirs; checked 2026-11-11)
       h("p", {}, "Podatke o parceli provjerite u ", h("a", { text: "eKatastru Uprave za nekretnine", attrs: { href: "https://www.ekatastar.me/ekatastar-web/", target: "_blank", rel: "noopener" } }), "."),

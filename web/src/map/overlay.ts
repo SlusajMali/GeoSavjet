@@ -56,37 +56,46 @@ export function scoresToRgba(scores: Uint8Array, labels: Int32Array, selected: n
 }
 
 /**
- * Model v2: one colour per FAO class of <crop>/<slug>.class.bin.gz, taken from the live v1 ramp above (owner, 2026-12-07:
- * orange is suitable, blue is worse). Lightness falls with the class, so it reads without colour. Nepogodno (4), no data (0)
- * and masked (255) have no colour. dataviz validator: CVD worst adjacent ΔE 16.8 (protan), normal vision 21.9.
+ * Model v2 (owner, 2026-12-07): dark blue, light blue, then vrlo pogodno (S1) split by the cell's index (score grid, 0..100)
+ * into yellow, orange and amber for the very best. Steps in order, the last that matches wins. Nepogodno (4), no data (0)
+ * and masked (255) have no colour. dataviz validator (dark mode): CVD worst adjacent ΔE 12.3, normal vision 16.1.
+ * WARN accepted by the owner: #2A5DA8 is low contrast on the dark map; the legend and the click card name the class.
  */
-export const CLASS_RAMP: Record<1 | 2 | 3, readonly [number, number, number]> = {
-  1: [252, 138, 99], // #FC8A63 vrlo pogodno
-  2: [63, 169, 218], // #3FA9DA pogodno uz ograničenja
-  3: [42, 93, 168], // #2A5DA8 manje pogodno
-};
+export const CLASS_RAMP: readonly { cls: 1 | 2 | 3; min: number; rgb: readonly [number, number, number] }[] = [
+  { cls: 3, min: 0, rgb: [42, 93, 168] }, // #2A5DA8 manje pogodno
+  { cls: 2, min: 0, rgb: [63, 169, 218] }, // #3FA9DA pogodno uz ograničenja
+  { cls: 1, min: 0, rgb: [242, 211, 91] }, // #F2D35B vrlo pogodno, index below 85
+  { cls: 1, min: 85, rgb: [252, 138, 99] }, // #FC8A63 vrlo pogodno, 85 to 94
+  { cls: 1, min: 95, rgb: [194, 94, 0] }, // #C25E00 najbolje, 95 and up
+];
 const CLASS_ALPHA = 205; // the v1 ramp's opacity
 
-/** Colour of one class code; transparent for every code without a colour. */
-export function classColor(cls: number): Rgba {
-  const c = CLASS_RAMP[cls as 1 | 2 | 3];
+function classRgb(cls: number, score: number) {
+  let hit: (typeof CLASS_RAMP)[number]["rgb"] | undefined;
+  for (const s of CLASS_RAMP) if (s.cls === cls && score >= s.min) hit = s.rgb;
+  return hit;
+}
+
+/** Colour of one cell from its class and index; transparent for every class without a colour. */
+export function classColor(cls: number, score: number): Rgba {
+  const c = classRgb(cls, score);
   return c ? [c[0], c[1], c[2], CLASS_ALPHA] : [0, 0, 0, 0];
 }
 
-/** "#FC8A63" for a class with a colour (legend swatches, rating bars); null for the rest. */
-export function classCss(cls: number): string | null {
-  const c = CLASS_RAMP[cls as 1 | 2 | 3];
+/** "#FC8A63" for a class and index with a colour (legend swatches, rating bars); null for the rest. */
+export function classCss(cls: number, score: number): string | null {
+  const c = classRgb(cls, score);
   return c ? "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase() : null;
 }
 
 /** RGBA bytes for a class grid; the zone numbered `selected` gets the highlight, the other zones fade a little. */
-export function classesToRgba(classes: Uint8Array, labels: Int32Array, selected: number): Uint8ClampedArray<ArrayBuffer> {
+export function classesToRgba(classes: Uint8Array, scores: Uint8Array, labels: Int32Array, selected: number): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(new ArrayBuffer(classes.length * 4));
   for (let i = 0; i < classes.length; i++) {
     let c: Rgba;
     if (selected !== 0 && labels[i] === selected) c = HIGHLIGHT_RGBA;
     else {
-      c = classColor(classes[i]);
+      c = classColor(classes[i], scores[i]);
       if (selected !== 0 && labels[i] !== 0) c = [c[0], c[1], c[2], Math.round(c[3] * DIM_FACTOR)];
     }
     out.set(c, i * 4);

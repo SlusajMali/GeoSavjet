@@ -173,7 +173,7 @@ function zoneWhyV2(i: ZoneCardInput, v2: ZoneV2): HTMLElement {
       const r = row.value * 100;
       const bar = h("i");
       bar.style.width = `${Math.round(r)}%`;
-      bar.style.background = classCss(ratingClass(r)) ?? classCss(3)!;
+      bar.style.background = classCss(ratingClass(r), r) ?? classCss(3, 0)!; // same steps as the map: 85 orange, 95 amber
       rows.append(h("div", { class: "f", attrs: { "data-level": row.level } },
         h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: `${Math.round(r)} od 100` })),
         h("span", { class: "bar" }, bar),
