@@ -24,11 +24,11 @@ export const LOCAL_QUESTIONS: LocalQuestion[] = [
     id: "tezine",
     question: "Odakle ocjena?",
     answer:
-      "Ocjena (0 do 100) miješa šest faktora: nadmorsku visinu, nagib, izloženost suncu, stanje vegetacije sa satelita, padavine i vlažnost. Uz to, zimski minimum, temperatura u sezoni rasta, nadmorska visina i nagib djeluju kao ograničenja, pa najlimitirajući od njih množi ocjenu naniže. Vrsta zemljišta služi samo kao maska, da se izbace izgrađeni, vodeni i neodgovarajući dijelovi. Težine faktora su privremene, čeka potvrdu agronoma.",
+      "Svaka kultura ima svoje granice za svaku osobinu mjesta, od zimskog i kasnog mraza i toplote do nagiba, visine i kiselosti zemljišta, po pravilima FAO procjene zemljišta. Svaka osobina dobije ocjenu od 0 do 100, a najslabija najviše odlučuje, pa iz njih nastaje indeks i klasa: vrlo pogodno, pogodno uz ograničenja, manje pogodno ili nepogodno. Gdje preovladava šuma, mjesto je najviše manje pogodno, jer bi prije sadnje trebalo krčenje, a postojeći zasadi zadržavaju ocjenu. Izgrađeno, voda, putevi i nacionalni parkovi nemaju ocjenu. Granice su privremene i čekaju potvrdu agronoma.",
   },
   {
     id: "prag",
-    question: "Zašto je prag 60?",
-    answer: "Područje se izdvaja kao pogodno kada je ocjena 60 ili veća. To je privremeni prag, čeka potvrdu agronoma.",
+    question: "Kada je mjesto pogodno?",
+    answer: "Indeks iznad 75 je vrlo pogodno, od 50 pogodno uz ograničenja, od 25 manje pogodno, a ispod toga nepogodno. Područje na karti čine susjedne ćelije koje su vrlo pogodne ili pogodne uz ograničenja, ukupno bar 2000 m².",
   },
 ];
