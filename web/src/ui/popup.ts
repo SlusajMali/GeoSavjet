@@ -238,7 +238,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
   const parcels = i.slug && i.zoneShape ? { slug: i.slug, zone: i.zoneShape } : undefined;
   const a = zoneAdvice({ cropLabel: i.cropLabel, cropId: i.cropId, score: i.meanScore, zone: i.zone, crop: i.crop, month: Number(todayInPodgorica().slice(5, 7)) });
   if (i.panel && i.spot && i.onSave) {
-    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop, i.v2?.pointCls), limit: limitLine(i.zone, i.crop, i.v2?.criteria), spot: i.spot, onSave: i.onSave, parcels })
+    const p = advicePanel({ cropId: i.cropId, v2: !!i.v2, doLines: spotLines(i.pointScore ?? i.meanScore, i.zone, i.crop, i.v2?.pointCls), limit: limitLine(i.zone, i.crop, i.v2?.criteria), spot: i.spot, onSave: i.onSave, parcels })
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel} ovdje: ${i.v2 ? pointBandV2(i, i.v2) : scoreBand(i.pointScore ?? i.meanScore)}.` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit), zoneWhy(i), ...(i.zone ? [varietyBlock(i.cropLabel, i.zone)] : []));
   }
   const limitText = limitLine(i.zone, i.crop, i.v2?.criteria);
@@ -269,7 +269,7 @@ export function pointCard(i: { place: string; cropLabel: string; score: number |
   panel?: { cropId: string; crop: CropConfig; spot: { lon: number; lat: number }; onSave: () => boolean } }, onClose: () => void): HTMLElement {
   const none = i.score === null;
   if (i.panel && !none) {
-    const p = advicePanel({ cropId: i.panel.cropId, doLines: spotLines(i.score!, null, i.panel.crop), limit: null, spot: i.panel.spot, onSave: i.panel.onSave });
+    const p = advicePanel({ cropId: i.panel.cropId, v2: false, doLines: spotLines(i.score!, null, i.panel.crop), limit: null, spot: i.panel.spot, onSave: i.panel.onSave });
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: `${i.cropLabel}: ${scoreBand(i.score!)}` }), h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit),
       fold("Zašto ova ocjena", ...(i.frostCap ? [h("p", { class: "fine", text: frostCapText(i.frostCap.pct, i.frostCap.max_score, i.frostCap.key) })] : []),
         h("p", { class: "fine", text: "Ocjena je ispod praga od 60 ili je područje premalo, pa ova tačka nije izdvojena kao pogodno područje. Provjerite na terenu." }), h("p", { class: "fine", text: LAND_COVER_NOTE })));
@@ -297,7 +297,7 @@ export function pointCardV2(i: { place: string; cropId: string; text: CellText; 
   const t = i.text;
   const lines = [...(t.text ? [t.text] : []), ...t.lines].map((x) => h("p", { text: x }));
   if (i.panel && t.band && i.score !== null) {
-    const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.score, null, i.panel.crop, i.cls), limit: null, spot: i.panel.spot, onSave: i.panel.onSave });
+    const p = advicePanel({ cropId: i.cropId, v2: true, doLines: spotLines(i.score, null, i.panel.crop, i.cls), limit: null, spot: i.panel.spot, onSave: i.panel.onSave });
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: t.title }), ...lines, h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit));
   }
   return h("div", { class: "card-in short" }, head(i.place, onClose), h("div", { class: "pp-lim" }, h("h3", { text: t.title }), ...lines), kakoZnamo("agri-v2", kakoCrop(i.cropId)));

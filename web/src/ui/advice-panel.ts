@@ -7,7 +7,7 @@ import { WEATHER_CREDIT } from "../explain/weather";
 import { loadSpotWeek } from "../map/spotweek";
 import { h } from "./dom";
 import { geoCard } from "./geo-card";
-import { kakoZnamo } from "./kakoznamo";
+import { kakoCrop, kakoZnamo } from "./kakoznamo";
 import { parcelFold } from "./parcel-fold";
 import type { MultiPolygon } from "geojson";
 import { latestOnly, STALE } from "./latest";
@@ -29,6 +29,8 @@ const sec = (tone: Tone, title: string, ...body: HTMLElement[]) => h("section", 
 
 export interface AdviceInput {
   cropId: string;
+  /** model v2 data: "Kako znamo" opens the v2 sheet with the crop's own section */
+  v2: boolean;
   doLines: string[];
   /** null when the best zone has no factor breakdown */
   limit: string | null;
@@ -61,5 +63,5 @@ export function advicePanel(i: AdviceInput): { body: HTMLElement[]; foot: HTMLEl
     sec("blue", "Voda ove sedmice", water),
     sec("amber", "Šta ne vidimo", h("p", { text: CANT_SEE_LINE })),
   ];
-  return { body, foot: [saveBlock(i.onSave), ...(i.parcels ? [parcelFold(i.parcels.slug, i.parcels.zone)] : []), kakoZnamo("agri-popup")], credit: h("p", { class: "fine adv-credit", text: WEATHER_CREDIT }) };
+  return { body, foot: [saveBlock(i.onSave), ...(i.parcels ? [parcelFold(i.parcels.slug, i.parcels.zone)] : []), kakoZnamo(i.v2 ? "agri-v2" : "agri-popup", i.v2 ? kakoCrop(i.cropId) : undefined)], credit: h("p", { class: "fine adv-credit", text: WEATHER_CREDIT }) };
 }
