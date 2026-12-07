@@ -85,9 +85,14 @@ jobs:
         run: |
           python data-prep/scripts/12_build_water_json.py
           python data-prep/scripts/16_build_water_extra.py
+          # Written for the layout after the B10 swap: web/public/data/suitability is the served model v2 folder.
+          # 03_build_suitability.py refuses that folder and writes web/public/data/suitability-v2; only after a
+          # successful build (bash -e stops on any error) does the new folder replace the served one. The result
+          # still lands only through the pull request below. Do not run this before B10: it would swap v1 for v2.
           if [ "$SKIP_NDVI" != "true" ]; then
-            rm -rf web/public/data/suitability
             python data-prep/scripts/03_build_suitability.py
+            rm -rf web/public/data/suitability
+            mv web/public/data/suitability-v2 web/public/data/suitability
           fi
 
       - name: Remove the key
@@ -99,6 +104,10 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
+
+      - name: Landing page table best.json for the new suitability folder
+        if: ${{ !inputs.skip_ndvi }}
+        run: node web/scripts/best-areas.ts web/public/data/suitability
 
       - name: Check the site still builds with the new data
         working-directory: web
@@ -119,5 +128,5 @@ jobs:
           body: |
             Automatic monthly refresh (workflow refresh-data). Review the changed files in web/public/data before merging:
             numbers that jump a lot between months usually mean clouds, not a real change.
-            Weights and thresholds are unchanged and still provisional.
+            Crop limits (data-prep/config/crops.json) are unchanged and still provisional.
           labels: data
