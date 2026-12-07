@@ -402,3 +402,7 @@
 .nz-w .kz{margin-top:14px}
 @media (max-width:900px){.res.nz-open .mapx{height:max(560px,calc(100svh - var(--band-h) - 40px))}}
 @media (max-width:600px){.nz{padding:10px}.nz-w{padding:24px 22px 20px}.nz-act .btn{width:100%}}
+/* short cards (masked, canyon, excluded, neighbour) hug their text on desktop (owner 2026-12-07) */
+@media (min-width:901px){.card:has(>.card-in.short){bottom:auto;max-height:calc(100% - 24px)}}
+/* 320-360 px: the map tools wrap to two rows, so the zoom moves below them */
+@media (max-width:360px){.zoom{top:116px}}

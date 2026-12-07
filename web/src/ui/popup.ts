@@ -293,5 +293,5 @@ export function pointCardV2(i: { place: string; cropId: string; text: CellText; 
     const p = advicePanel({ cropId: i.cropId, doLines: spotLines(i.score, null, i.panel.crop, i.cls), limit: null, spot: i.panel.spot, onSave: i.panel.onSave });
     return h("div", { class: "card-in" }, head(i.place, onClose), h("h3", { text: t.title }), ...lines, h("div", { class: "adv" }, ...p.body), h("div", { class: "adv-foot" }, ...p.foot, p.credit));
   }
-  return h("div", { class: "card-in" }, head(i.place, onClose), h("div", { class: "pp-lim" }, h("h3", { text: t.title }), ...lines), kakoZnamo("agri-v2", kakoCrop(i.cropId)));
+  return h("div", { class: "card-in short" }, head(i.place, onClose), h("div", { class: "pp-lim" }, h("h3", { text: t.title }), ...lines), kakoZnamo("agri-v2", kakoCrop(i.cropId)));
 }
