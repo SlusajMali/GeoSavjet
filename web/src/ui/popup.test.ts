@@ -23,3 +23,17 @@ describe("spotWeekLines", () => {
     expect(await spotWeekLines(19, 42, "maslina", () => Promise.reject(new Error("down")))).toBeNull();
   });
 });
+
+describe("ratingBar (zone card factor bars)", () => {
+  it("never shows a number past an edge the colour has not crossed", async () => {
+    const { ratingBar } = await import("./popup");
+    expect(ratingBar(84.6)).toEqual({ label: "84 od 100", color: "#3FA9DA" });
+    expect(ratingBar(94.9)).toEqual({ label: "94 od 100", color: "#FC8A63" });
+    expect(ratingBar(95)).toEqual({ label: "95 od 100", color: "#C25E00" });
+  });
+  it("gives nepogodno a neutral colour, not the manje pogodno blue", async () => {
+    const { ratingBar } = await import("./popup");
+    expect(ratingBar(39.9).color).toBe("var(--muted)");
+    expect(ratingBar(40).color).toBe("#2A5DA8");
+  });
+});

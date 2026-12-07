@@ -8,10 +8,14 @@ import { join } from "node:path";
 describe("distance copy", () => {
   it("never says 'ne po putu' outside the GEO starter question", () => {
     const root = fileURLToPath(new URL("..", import.meta.url));
+    const web = join(root, "..");
     const hits: string[] = [];
-    for (const f of readdirSync(root, { recursive: true }) as string[]) {
-      if (!/\.ts$/.test(f) || f.includes(".omc") || f.endsWith("distance-copy.test.ts")) continue;
-      readFileSync(join(root, f), "utf8").split("\n").forEach((line, i) => {
+    const files = [
+      ...(readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.ts$/.test(f) && !f.includes(".omc") && !f.endsWith("distance-copy.test.ts")).map((f) => join(root, f)),
+      ...readdirSync(web).filter((f) => f.endsWith(".html")).map((f) => join(web, f)), // racun.html, uslovi.html: copy written by hand
+    ];
+    for (const f of files) {
+      readFileSync(f, "utf8").split("\n").forEach((line, i) => {
         if (/ne po putu|vazdušna udaljenost/i.test(line) && !line.includes("Zašto je udaljenost vazdušna, a ne po putu?")) hits.push(`${f}:${i + 1}`);
       });
     }

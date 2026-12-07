@@ -158,6 +158,12 @@ export function varietyBlock(cropLabel: string, zone: Zone): HTMLElement {
 const zoneBandV2 = (i: ZoneCardInput, v2: ZoneV2) => (v2.zoneCls ? classBand(v2.zoneCls) : null) ?? scoreBand(i.meanScore);
 const pointBandV2 = (i: ZoneCardInput, v2: ZoneV2) => (v2.pointCls ? classBand(v2.pointCls) : null) ?? scoreBand(i.pointScore ?? i.meanScore);
 
+/** One factor bar: the map's steps (85 orange, 95 amber) on the unrounded rating, the number rounded down so it never crosses an
+ * edge the colour has not crossed, and a neutral colour for nepogodno (under 40). */
+export function ratingBar(r: number): { label: string; color: string } {
+  return { label: `${Math.floor(r)} od 100`, color: classCss(ratingClass(r), r) ?? "var(--muted)" };
+}
+
 /** "Zašto ova ocjena" of a model v2 zone: point against area, rating bars 0-100 in the class colours, labels, confidence, municipality. */
 function zoneWhyV2(i: ZoneCardInput, v2: ZoneV2): HTMLElement {
   const body: HTMLElement[] = [];
@@ -171,11 +177,12 @@ function zoneWhyV2(i: ZoneCardInput, v2: ZoneV2): HTMLElement {
     const rows = h("div", { class: "fac" });
     for (const row of ratingRows(i.zone.rating_means ?? {}, v2.criteria).sort((a, b) => a.value - b.value)) {
       const r = row.value * 100;
+      const b = ratingBar(r);
       const bar = h("i");
       bar.style.width = `${Math.round(r)}%`;
-      bar.style.background = classCss(ratingClass(r), r) ?? classCss(3, 0)!; // same steps as the map: 85 orange, 95 amber
+      bar.style.background = b.color;
       rows.append(h("div", { class: "f", attrs: { "data-level": row.level } },
-        h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: `${Math.round(r)} od 100` })),
+        h("span", { class: "t" }, h("span", { text: row.label }), h("span", { class: "v mono", text: b.label })),
         h("span", { class: "bar" }, bar),
       ));
     }

@@ -1,3 +1,4 @@
+import { pointInPolygon } from "./cropstatus";
 export type Bounds = [west: number, south: number, east: number, north: number];
 
 interface PolygonGeometry {
@@ -35,4 +36,10 @@ export function neighbourSlugs(b: { features: { properties: { slug: string }; ge
     if (w2 > e + TOUCH_DEG || e2 < w - TOUCH_DEG || s2 > n + TOUCH_DEG || n2 < s - TOUCH_DEG) return false;
     return vertices(f.geometry).some(([x, y]) => mine.some(([a, c]) => Math.abs(a - x) < TOUCH_DEG && Math.abs(c - y) < TOUCH_DEG));
   }).map((f) => f.properties.slug);
+}
+
+/** Point inside a municipality outline: even-odd over every ring, so holes and the parts of a multipolygon both work. */
+export function inGeometry(geometry: PolygonGeometry, lon: number, lat: number): boolean {
+  const rings = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates).flat() as [number, number][][];
+  return rings.filter((r) => pointInPolygon(lon, lat, r)).length % 2 === 1;
 }

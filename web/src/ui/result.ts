@@ -1,8 +1,8 @@
 import { Map as MapLibreMap, Marker, type GeoJSONSourceSpecification, type ImageSource } from "maplibre-gl";
 import { crops as CROP_CONFIG } from "../../../data-prep/config/crops.json";
 import type { CropConfig } from "../analysis/advice";
-import { geometryBounds, neighbourSlugs, type Bounds } from "../analysis/bounds";
-import { cornersLonLat, labelZones, lonLatToCell, NODATA } from "../analysis/grid";
+import { geometryBounds, inGeometry, neighbourSlugs, type Bounds } from "../analysis/bounds";
+import { cornersLonLat, labelZones, lonLatToCell, NODATA, type GridInfo } from "../analysis/grid";
 import { pickTopZones, type TopZone } from "../analysis/topzones";
 import { matchListedZone, preferListedClass, zonePolygon, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
@@ -10,8 +10,8 @@ import type { Advisory, Boundaries } from "../data/extras";
 import { isV2Result, loadClasses, loadClassGrids, loadFrostCap, loadBuilt, loadMaskV2, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { cellFacts, isExcluded, labelClassZones, mainLimiting } from "../analysis/classes";
 import { whereIn, whomAcc } from "../analysis/bestarea";
-import { cellText, classAreaLine, classBand, criterionLabel, EXCLUDED_LINE, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
-import { classCss, classesToRgba, NEIGHBOUR_ALPHA } from "../map/overlay";
+import { cellText, classAreaLine, classBand, EXCLUDED_LINE, limitingLine, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
+import { classCss, classesToRgba, downsampleClasses, NEIGHBOUR_ALPHA } from "../map/overlay";
 import { suitableShare } from "../analysis/resultadvice";
 import { cropAfterZa, factorRows, nearKm, noZonesLine } from "../explain/templates";
 import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
@@ -175,10 +175,12 @@ export function createResultView(deps: Deps) {
   async function paint(selected: number): Promise<void> {
     if (!result || !map) return;
     const seq = ++paintSeq;
+    const t0 = performance.now();
     const canvas = document.createElement("canvas");
     canvas.width = result.width;
     canvas.height = result.height;
     canvas.getContext("2d")!.putImageData(new ImageData(v2 ? classesToRgba(v2.classes, result.scores, labels, selected) : scoresToRgba(result.scores, labels, selected), result.width, result.height), 0, 0);
+    performance.measure("gs-paint", { start: t0 }); // DevTools Performance panel: grid to pixels, main thread
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok));
     if (!blob || seq !== paintSeq) return; // a newer paint started meanwhile: only the latest picture goes on the map
     // two paints can overlap (close card, then select): free the old picture only after MapLibre has had time to decode the new one,
@@ -378,7 +380,9 @@ export function createResultView(deps: Deps) {
     const label = cell ? labels[cell.row * result.width + cell.col] : 0;
     const weather = raw === NODATA || mode !== "parcel" ? undefined : fetchOutlook(e.lngLat.lng, e.lngLat.lat); // only the parcel block reads it
     const own = cell && v2 ? v2.classes[cell.row * result.width + cell.col] : 0;
-    const nb = v2 && label === 0 && !(own >= 1 && own <= 4) ? neighbourAt(ll) : null;
+    // neighbours only where they show, and never inside the chosen municipality (its masked land keeps its own card)
+    const mine = feature(slug);
+    const nb = v2 && prefs.zones && label === 0 && !(own >= 1 && own <= 4) && !(mine && inGeometry(mine.geometry, ll.lng, ll.lat)) ? neighbourAt(ll) : null;
     if (nb) {
       // a neighbouring municipality's land: its class in words and the way there, for the same crop
       selectedZone = null;
@@ -452,6 +456,7 @@ export function createResultView(deps: Deps) {
   }
 
   function closeCard() {
+    closeNoZones(false); // every way back (data-back, crop, municipality) passes here, so the modal never outlives the result
     stopCardWork();
     cancelSpotWeek();
     if (card.hidden) return;
@@ -550,30 +555,36 @@ export function createResultView(deps: Deps) {
     m.fitBounds(COUNTRY, { padding: 28, animate: false });
     await idle(m, 1500);
     if (my !== gen) return false;
+    readyGen = my;
     hooks.stage(4);
     return true;
   }
+  let readyGen = 0; // the last search that finished preparing; a late reveal timer of an older one must not fly
 
   /** the flight from the Montenegro overview to the municipality (design/motion.md 7.9) */
   function reveal() {
     const m = map;
-    if (!m) return;
+    if (!m || readyGen !== gen) return;
+    if (empty) openNoZones(); // hides the left panel, so it goes before the resize
     m.resize();
     if (empty) {
       m.fitBounds(COUNTRY, { padding: 28, animate: false });
-      openNoZones();
       return;
     }
-    if (v2) void drawNeighbours(gen);
     const ms = coarse ? 1000 : 1400;
     m.fitBounds(target, { padding: 40, duration: ms, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
-    // the numbered places land with the map; the timer covers a flight that ends without a moveend
-    if (top.length) {
-      const run = gen;
-      const show = () => { if (run === gen) showTopMarkers(); }; // a newer search owns the markers now
-      m.once("moveend", show);
-      setTimeout(show, ms + 300);
-    }
+    // the numbered places and the neighbours come once the map has landed, so their work never stutters the flight;
+    // the timer covers a flight that ends without a moveend
+    const run = gen;
+    let landed = false;
+    const land = () => {
+      if (landed || run !== gen) return; // a newer search owns the map now
+      landed = true;
+      if (top.length) showTopMarkers();
+      if (v2) void drawNeighbours(run);
+    };
+    m.once("moveend", land);
+    setTimeout(land, ms + 300);
   }
 
   /**
@@ -597,28 +608,38 @@ export function createResultView(deps: Deps) {
   }
 
   /** neighbouring municipalities (owner, 2026-12-07): their graded land, faint, loaded once the chosen one is on screen */
-  let nbs: { slug: string; grid: MunicipalityResult; classes: Uint8Array; url: string }[] = [];
+  // only the 80 m class grid stays for the click test; scores and the zone JSON go once the layer is painted
+  let nbs: { slug: string; grid: GridInfo; classes: Uint8Array; url: string }[] = [];
   async function drawNeighbours(run: number) {
     const crop = cropId;
-    await Promise.all(neighbourSlugs(deps.boundaries, slug).map(async (s) => {
+    const t0 = performance.now();
+    for (const s of neighbourSlugs(deps.boundaries, slug)) { // one at a time: a single 80 m grid in memory, short main-thread steps
       try {
-        const g = await loadMunicipality(deps.source, crop, s);
-        if (run !== gen || !isV2Result(g)) return;
-        const classes = await loadClasses(deps.source, crop, s, g.width * g.height);
+        const full = await loadMunicipality(deps.source, crop, s);
+        if (run !== gen) return;
+        if (!isV2Result(full)) continue;
+        // 4× coarser (80 m): 16× fewer pixels, plenty at 28 % opacity (review r1-web: Kolašin's 7 neighbours were 26 M cells at 20 m)
+        const classes = await loadClasses(deps.source, crop, s, full.width * full.height);
+        if (run !== gen) return;
+        const t1 = performance.now();
+        const g = downsampleClasses(full, classes, full.scores, 4);
         const canvas = document.createElement("canvas");
         canvas.width = g.width;
         canvas.height = g.height;
-        canvas.getContext("2d")!.putImageData(new ImageData(classesToRgba(classes, g.scores, new Int32Array(0), 0, NEIGHBOUR_ALPHA), g.width, g.height), 0, 0);
+        canvas.getContext("2d")!.putImageData(new ImageData(classesToRgba(g.classes, g.scores, new Int32Array(0), 0, NEIGHBOUR_ALPHA), g.width, g.height), 0, 0);
+        performance.measure(`gs-nb-paint-${s}`, { start: t1 });
         const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok));
-        if (!blob || run !== gen || !map) return;
+        if (run !== gen || !map) return;
+        if (!blob) continue;
         const url = URL.createObjectURL(blob);
         const id = `nb-${s}`;
         map.addSource(id, { type: "image", url, coordinates: cornersLonLat(g) });
         map.addLayer({ id, type: "raster", source: id, layout: { visibility: prefs.zones ? "visible" : "none" },
           paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, map.getLayer("scores") ? "scores" : "muni-line"); // under the chosen one
-        nbs.push({ slug: s, grid: g, classes, url });
+        nbs.push({ slug: s, grid: { x0: g.x0, y1: g.y1, cell_m: g.cell_m, width: g.width, height: g.height }, classes: g.classes, url });
       } catch { /* a neighbour that does not load stays blank; the chosen municipality is not affected */ }
-    }));
+    }
+    performance.measure("gs-neighbours", { start: t0 }); // DevTools Performance panel: all neighbours, load to layer
   }
   function clearNeighbours() {
     for (const n of nbs) {
@@ -643,10 +664,10 @@ export function createResultView(deps: Deps) {
   let nz: HTMLElement | null = null;
   function buildNoZones(i: { cropId: string; cropLabel: string; nearestSlug: string | null }) {
     const s = i.nearestSlug;
-    const limit = criterionLabel(deps.index.criteria, mainLimiting(v2!.classes, v2!.limiting));
+    const limit = limitingLine(deps.index.criteria, mainLimiting(v2!.classes, v2!.limiting));
     const why = v2!.excluded
       ? [h("p", { text: `${i.cropLabel}: ${EXCLUDED_LINE}.` }), ...(excludedWhy(i.cropId) ? [h("p", { text: excludedWhy(i.cropId)! })] : [])]
-      : limit ? [h("p", { text: `Najviše ograničava ${limit}.` })] : [];
+      : limit ? [h("p", { text: limit })] : [];
     const km = result?.nearest_zone_km;
     const near = s
       ? [h("p", { class: "nz-l", text: "Najbliža opština sa zonama" }),
@@ -667,12 +688,11 @@ export function createResultView(deps: Deps) {
     nz.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { e.stopPropagation(); closeNoZones(true); return; }
       if (e.key !== "Tab") return;
-      const f = [...nz!.querySelectorAll<HTMLElement>("button, a[href]")].filter((x) => x.offsetParent !== null);
+      const f = [...nz!.querySelectorAll<HTMLElement>("button, a[href]")].filter((x) => x.offsetParent !== null && !x.closest("[inert]")); // the closed "Kako znamo" sheet is inert, not hidden
       const [first, last] = [f[0], f[f.length - 1]];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    section.classList.add("nz-open");
     $("#res-map-box").append(nz);
   }
 
@@ -680,6 +700,7 @@ export function createResultView(deps: Deps) {
   function openNoZones() {
     if (!nz || !nz.hidden) return;
     nz.hidden = false;
+    section.classList.add("nz-open");
     const w = nz.firstElementChild as HTMLElement;
     nz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT });
     w.animate(prefersReducedMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "scale(1)" }], { duration: 200, easing: EASE_OUT });
@@ -693,6 +714,7 @@ export function createResultView(deps: Deps) {
     nz = null;
     const done = () => {
       el.remove();
+      if (nz !== null) return; // a newer search built its own window during the exit: its class and focus stay
       section.classList.remove("nz-open");
       map?.resize();
       if (animate) $("#h-rezultat").focus({ preventScroll: true });
