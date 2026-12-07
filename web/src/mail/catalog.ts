@@ -1,4 +1,4 @@
-// Crop and municipality names the mails may print; must match the shipped suitability/index.json (test in mail.test.ts).
+// Crop and municipality names the mails may print; must match the model v2 index.json (test in mail.test.ts).
 // A subscription with any other id is refused, so no visitor text can reach a mail through these fields.
 export const CROPS: Record<string, string> = {
   vinova_loza: "Vinova loza",
@@ -9,7 +9,9 @@ export const CROPS: Record<string, string> = {
   dunja: "Dunja",
   breskva: "Breskva",
   tresnja: "Trešnja",
+  kajsija: "Kajsija",
   orah: "Orah",
+  lijeska: "Lijeska",
   smokva: "Smokva",
   nar: "Nar",
   mandarina: "Mandarina",

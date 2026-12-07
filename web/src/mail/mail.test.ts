@@ -100,9 +100,13 @@ describe("input", () => {
     expect(ipKey("1.2.3.4")).toBe("1.2.3.4");
   });
   it("has the shipped crops and municipalities", () => {
-    const index = json("../../public/data/suitability/index.json") as { crops: { id: string; label: string }[]; municipalities: { slug: string; name: string }[] };
+    type Index = { crops: { id: string; label: string }[]; municipalities: { slug: string; name: string }[] };
+    // B10 renames suitability-v2 to suitability: then both paths are the same folder and the v1 check can go
+    const index = json("../../public/data/suitability-v2/index.json") as Index;
     expect(CROPS).toEqual(Object.fromEntries(index.crops.map((c) => [c.id, c.label])));
     expect(MUNICIPALITIES).toEqual(Object.fromEntries(index.municipalities.map((m) => [m.slug, m.name])));
+    const v1 = json("../../public/data/suitability/index.json") as Index;
+    expect(CROPS).toMatchObject(Object.fromEntries(v1.crops.map((c) => [c.id, c.label])));
   });
 });
 
