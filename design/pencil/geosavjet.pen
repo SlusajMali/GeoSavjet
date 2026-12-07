@@ -17364,10 +17364,10 @@
               "id": "XQdTv",
               "name": "v2/Tačka",
               "reusable": true,
-              "fill": "#FC734D",
+              "fill": "#05080A",
               "width": 11,
               "height": 11,
-              "stroke": "#FFFFFF",
+              "stroke": "#F0F4F6",
               "strokeWidth": 2
             },
             {
@@ -17712,7 +17712,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/podgorica-vinova-desktop.png?v=2",
+                "url": "img/v2map/podgorica-vinova-desktop.png?v=3",
                 "mode": "stretch"
               },
               "layout": "none",
@@ -18021,7 +18021,7 @@
                   "fill": "#F2F5F7",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "Vrlo pogodno je 12 935 ha opštine, a još 3 474 ha je pogodno uz ograničenja.",
+                  "content": "Vrlo pogodno je 13 586 ha opštine, a još 3 474 ha je pogodno uz ograničenja.",
                   "lineHeight": 1.45,
                   "fontFamily": "$font",
                   "fontSize": 17,
@@ -18222,7 +18222,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/podgorica-vinova-desktop.png?v=2",
+                "url": "img/v2map/podgorica-vinova-desktop.png?v=3",
                 "mode": "stretch"
               },
               "layout": "none",
@@ -19225,7 +19225,7 @@
                       "fill": "#C9D4DB",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "U opštini Podgorica: vrlo pogodno 12 935 ha, pogodno uz ograničenja 3 474 ha, manje pogodno 8 519 ha.",
+                      "content": "U opštini Podgorica: vrlo pogodno 13 586 ha, pogodno uz ograničenja 3 474 ha, manje pogodno 8 519 ha.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 14,
@@ -19331,7 +19331,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/podgorica-vinova-phone.png",
+                "url": "img/v2map/podgorica-vinova-phone.png?v=3",
                 "mode": "cover"
               },
               "layout": "none",
@@ -19591,7 +19591,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/podgorica-vinova-phone.png",
+                "url": "img/v2map/podgorica-vinova-phone.png?v=3",
                 "mode": "cover"
               },
               "layout": "none",
@@ -20564,7 +20564,7 @@
                       "fill": "#C9D4DB",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "U opštini Podgorica: vrlo pogodno 12 935 ha, pogodno uz ograničenja 3 474 ha, manje pogodno 8 519 ha.",
+                      "content": "U opštini Podgorica: vrlo pogodno 13 586 ha, pogodno uz ograničenja 3 474 ha, manje pogodno 8 519 ha.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 14,
@@ -20660,7 +20660,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/kolasin-vinova-desktop.png",
+                "url": "img/v2map/kolasin-vinova-desktop.png?v=3",
                 "mode": "stretch"
               },
               "layout": "none",
@@ -21242,7 +21242,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/pljevlja-vinova-desktop.png",
+                "url": "img/v2map/pljevlja-vinova-desktop.png?v=3",
                 "mode": "stretch"
               },
               "layout": "none",
@@ -21565,7 +21565,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/zabljak-tresnja-desktop.png",
+                "url": "img/v2map/zabljak-tresnja-desktop.png?v=3",
                 "mode": "stretch"
               },
               "layout": "none",
@@ -21901,7 +21901,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/bar-maslina-desktop.png",
+                "url": "img/v2map/bar-maslina-desktop.png?v=3",
                 "mode": "stretch"
               },
               "layout": "none",
@@ -22116,7 +22116,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/kolasin-vinova-phone.png",
+                "url": "img/v2map/kolasin-vinova-phone.png?v=3",
                 "mode": "cover"
               },
               "layout": "none",
@@ -22704,7 +22704,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/pljevlja-vinova-phone.png",
+                "url": "img/v2map/pljevlja-vinova-phone.png?v=3",
                 "mode": "cover"
               },
               "layout": "none",
@@ -23033,7 +23033,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/zabljak-tresnja-phone.png",
+                "url": "img/v2map/zabljak-tresnja-phone.png?v=3",
                 "mode": "cover"
               },
               "layout": "none",
@@ -23375,7 +23375,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "img/v2map/bar-maslina-phone.png",
+                "url": "img/v2map/bar-maslina-phone.png?v=3",
                 "mode": "cover"
               },
               "layout": "none",
@@ -27552,6 +27552,570 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "H2I7M",
+          "x": 9240,
+          "y": 5000,
+          "name": "v2-nema-zona-desktop",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": {
+            "type": "image",
+            "enabled": true,
+            "url": "img/agri-result-bg-desktop.png",
+            "mode": "cover"
+          },
+          "layout": "none",
+          "children": [
+            {
+              "type": "frame",
+              "id": "Wjyp6",
+              "x": 72,
+              "y": 120,
+              "name": "Karta",
+              "clip": true,
+              "width": 1296,
+              "height": 756,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "img/v2map/pljevlja-vinova-wide-desktop.png?v=4",
+                "mode": "stretch"
+              },
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "EPBS3",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Zatamnjenje",
+                  "fill": "#02070A8C",
+                  "width": 1296,
+                  "height": 756
+                },
+                {
+                  "id": "XyOcm",
+                  "type": "ref",
+                  "ref": "C9AB96",
+                  "name": "Legenda",
+                  "x": 958,
+                  "y": 528,
+                  "descendants": {
+                    "IMLdH": {
+                      "content": "Pogodnost za vinovu lozu"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "oSA2H",
+                  "x": 958,
+                  "y": 734,
+                  "name": "Zasluge karte",
+                  "fill": "#000000A0",
+                  "padding": [
+                    3,
+                    6
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gfEvp",
+                      "name": "Zasluge tekst",
+                      "fill": "#F0F4F6",
+                      "content": "Sentinel-2 cloudless by EOX | Granice: OpenStreetMap (ODbL)",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "eoT9q",
+                  "type": "ref",
+                  "ref": "g6PDGB",
+                  "name": "Alati",
+                  "x": 16,
+                  "y": 16
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "U2SE7I",
+              "x": 490,
+              "y": 311,
+              "name": "Prozor bez zona",
+              "width": 460,
+              "fill": "#0D1D27F7",
+              "cornerRadius": 8,
+              "stroke": "#35505E",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                28,
+                32,
+                26,
+                32
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xcx6h",
+                  "name": "Naslov",
+                  "fill": "#F2F5F7",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "U Pljevljima nema zona\nza vinovu lozu.",
+                  "lineHeight": 1.25,
+                  "fontFamily": "$font",
+                  "fontSize": 25
+                },
+                {
+                  "type": "text",
+                  "id": "pzGWd",
+                  "name": "Razlog",
+                  "fill": "#E3E9EE",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Najviše ograničava najjači zimski mraz.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$font",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "B49H9",
+                  "name": "Oznaka Najbliža opština",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    10,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "U66tWt",
+                      "name": "Oznaka tekst",
+                      "fill": "$v2-green",
+                      "content": "Najbliža opština sa zonama",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "YL0wR",
+                      "name": "Podvlaka",
+                      "fill": "$v2-green",
+                      "width": "fill_container",
+                      "height": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ir0Fa",
+                  "name": "Najbliža",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kHzjv",
+                      "name": "Najbliža opština",
+                      "fill": "#F2F5F7",
+                      "content": "Podgorica, 49,2 km",
+                      "fontFamily": "$font",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "e2A5Ew",
+                      "name": "Sitno",
+                      "fill": "#C9D4DB",
+                      "content": "vazdušna udaljenost, ne po putu",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "y0bJL",
+                  "name": "Dugmad",
+                  "gap": 24,
+                  "padding": [
+                    6,
+                    0,
+                    0,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "unzEm",
+                      "name": "Dugme Izaberi Podgoricu",
+                      "fill": "#FC734D",
+                      "cornerRadius": 4,
+                      "padding": [
+                        13,
+                        22
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NSalK",
+                          "name": "Dugme tekst",
+                          "fill": "#02070A",
+                          "content": "Izaberi Podgoricu",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zLgpH",
+                      "name": "Dugme Promijeni opštinu",
+                      "cornerRadius": 4,
+                      "stroke": "#00000000",
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YJRMJ",
+                          "name": "Dugme tekst",
+                          "fill": "$v2-link",
+                          "content": "Promijeni opštinu",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "N7euQd",
+                  "name": "Kako znamo",
+                  "fill": "$v2-link",
+                  "content": "Kako znamo",
+                  "fontFamily": "$font",
+                  "fontSize": 15,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "P6bes",
+          "x": 2940,
+          "y": 6500,
+          "name": "v2-nema-zona-telefon",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#02070A",
+          "layout": "none",
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "sfGHi",
+              "x": 0,
+              "y": 0,
+              "name": "Pozadina",
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "img/agri-result-bg-phone.png",
+                "mode": "cover"
+              },
+              "width": 390,
+              "height": 844
+            },
+            {
+              "type": "frame",
+              "id": "ZSn8b",
+              "x": 16,
+              "y": 104,
+              "name": "Karta",
+              "clip": true,
+              "width": 358,
+              "height": 724,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "img/v2map/pljevlja-vinova-phone.png?v=3",
+                "mode": "cover"
+              },
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "GHIIC",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Zatamnjenje",
+                  "fill": "#02070A8C",
+                  "width": 358,
+                  "height": 724
+                },
+                {
+                  "type": "frame",
+                  "id": "QNUBG",
+                  "x": 12,
+                  "y": 671,
+                  "name": "Legenda dugme",
+                  "fill": "#0B1822F0",
+                  "cornerRadius": 6,
+                  "stroke": "#2E4553",
+                  "strokeWidth": 1,
+                  "gap": 8,
+                  "padding": [
+                    12,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aONog",
+                      "name": "Legenda dugme tekst",
+                      "fill": "#F4F6F8",
+                      "content": "LEGENDA",
+                      "fontFamily": "$mono",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 1.2
+                    },
+                    {
+                      "type": "text",
+                      "id": "XZpBu",
+                      "name": "Legenda plus",
+                      "fill": "#FC734D",
+                      "content": "+",
+                      "fontFamily": "$mono",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "id": "dTgJC",
+                  "type": "ref",
+                  "ref": "g6PDGB",
+                  "name": "Alati",
+                  "x": 12,
+                  "y": 12
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "za7Ml",
+              "x": 24,
+              "y": 265,
+              "name": "Prozor bez zona",
+              "width": 342,
+              "fill": "#0D1D27F7",
+              "cornerRadius": 8,
+              "stroke": "#35505E",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                24,
+                22,
+                22,
+                22
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "oK07j",
+                  "name": "Naslov",
+                  "fill": "#F2F5F7",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "U Pljevljima nema zona za vinovu lozu.",
+                  "lineHeight": 1.25,
+                  "fontFamily": "$font",
+                  "fontSize": 21
+                },
+                {
+                  "type": "text",
+                  "id": "qKG6F",
+                  "name": "Razlog",
+                  "fill": "#E3E9EE",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Najviše ograničava najjači zimski mraz.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$font",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "LWwUs",
+                  "name": "Oznaka Najbliža opština",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    10,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "urmOw",
+                      "name": "Oznaka tekst",
+                      "fill": "$v2-green",
+                      "content": "Najbliža opština sa zonama",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "xBMXu",
+                      "name": "Podvlaka",
+                      "fill": "$v2-green",
+                      "width": "fill_container",
+                      "height": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Cw6PS",
+                  "name": "Najbliža",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jMZ8K",
+                      "name": "Najbliža opština",
+                      "fill": "#F2F5F7",
+                      "content": "Podgorica, 49,2 km",
+                      "fontFamily": "$font",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jAms8",
+                      "name": "Sitno",
+                      "fill": "#C9D4DB",
+                      "content": "vazdušna udaljenost, ne po putu",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HYtcr",
+                  "name": "Dugmad",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    6,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EBV9u",
+                      "name": "Dugme Izaberi Podgoricu",
+                      "width": "fill_container",
+                      "fill": "#FC734D",
+                      "cornerRadius": 4,
+                      "padding": [
+                        13,
+                        22
+                      ],
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "DFv6N",
+                          "name": "Dugme tekst",
+                          "fill": "#02070A",
+                          "content": "Izaberi Podgoricu",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Zp9dU",
+                      "name": "Dugme Promijeni opštinu",
+                      "cornerRadius": 4,
+                      "stroke": "#00000000",
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x8Rew",
+                          "name": "Dugme tekst",
+                          "fill": "$v2-link",
+                          "content": "Promijeni opštinu",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "r7Vlz",
+                  "name": "Kako znamo",
+                  "fill": "$v2-link",
+                  "content": "Kako znamo",
+                  "fontFamily": "$font",
+                  "fontSize": 15,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
@@ -27595,15 +28159,15 @@
     },
     "v2-s1": {
       "type": "color",
-      "value": "#2F8FD6"
+      "value": "#FC8A63"
     },
     "v2-s2": {
       "type": "color",
-      "value": "#9DD0F0"
+      "value": "#3FA9DA"
     },
     "v2-s3": {
       "type": "color",
-      "value": "#D8BE78"
+      "value": "#2A5DA8"
     },
     "v2-link": {
       "type": "color",
@@ -27627,15 +28191,15 @@
     },
     "v2-s1-map": {
       "type": "color",
-      "value": "#2B7EBA"
+      "value": "#DD7C58"
     },
     "v2-s2-map": {
       "type": "color",
-      "value": "#81ACC4"
+      "value": "#3A97BE"
     },
     "v2-s3-map": {
       "type": "color",
-      "value": "#756C45"
+      "value": "#285593"
     }
   },
   "fileToken": "75893fb7-1b9c-4f2a-affa-67d1a693f883"
