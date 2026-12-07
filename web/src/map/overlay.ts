@@ -69,6 +69,8 @@ export const CLASS_RAMP: readonly { cls: 1 | 2 | 3; min: number; rgb: readonly [
   { cls: 1, min: 95, rgb: [194, 94, 0] }, // #C25E00 najbolje, 95 and up
 ];
 const CLASS_ALPHA = 205; // the v1 ramp's opacity
+/** neighbouring municipalities (owner, 2026-12-07): same colours at about 45 %, so the chosen one stays first */
+export const NEIGHBOUR_ALPHA = Math.round(CLASS_ALPHA * 0.45);
 
 function classRgb(cls: number, score: number) {
   let hit: (typeof CLASS_RAMP)[number]["rgb"] | undefined;
@@ -77,9 +79,9 @@ function classRgb(cls: number, score: number) {
 }
 
 /** Colour of one cell from its class and index; transparent for every class without a colour. */
-export function classColor(cls: number, score: number): Rgba {
+export function classColor(cls: number, score: number, alpha = CLASS_ALPHA): Rgba {
   const c = classRgb(cls, score);
-  return c ? [c[0], c[1], c[2], CLASS_ALPHA] : [0, 0, 0, 0];
+  return c ? [c[0], c[1], c[2], alpha] : [0, 0, 0, 0];
 }
 
 /** "#FC8A63" for a class and index with a colour (legend swatches, rating bars); null for the rest. */
@@ -89,13 +91,13 @@ export function classCss(cls: number, score: number): string | null {
 }
 
 /** RGBA bytes for a class grid; the zone numbered `selected` gets the highlight, the other zones fade a little. */
-export function classesToRgba(classes: Uint8Array, scores: Uint8Array, labels: Int32Array, selected: number): Uint8ClampedArray<ArrayBuffer> {
+export function classesToRgba(classes: Uint8Array, scores: Uint8Array, labels: Int32Array, selected: number, alpha = CLASS_ALPHA): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(new ArrayBuffer(classes.length * 4));
   for (let i = 0; i < classes.length; i++) {
     let c: Rgba;
     if (selected !== 0 && labels[i] === selected) c = HIGHLIGHT_RGBA;
     else {
-      c = classColor(classes[i], scores[i]);
+      c = classColor(classes[i], scores[i], alpha);
       if (selected !== 0 && labels[i] !== 0) c = [c[0], c[1], c[2], Math.round(c[3] * DIM_FACTOR)];
     }
     out.set(c, i * 4);

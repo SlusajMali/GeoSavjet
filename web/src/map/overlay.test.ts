@@ -94,3 +94,18 @@ describe("class ramp (model v2)", () => {
     expect(classCss(4, 10)).toBeNull();
   });
 });
+
+describe("neighbour layer (model v2)", () => {
+  it("uses the same class colours at about 45 % of the normal opacity", async () => {
+    const { classesToRgba, NEIGHBOUR_ALPHA } = await import("./overlay");
+    const classes = Uint8Array.from([1, 2, 4]);
+    const scores = Uint8Array.from([96, 70, 10]);
+    const none = new Int32Array(0);
+    const full = classesToRgba(classes, scores, none, 0);
+    const nb = classesToRgba(classes, scores, none, 0, NEIGHBOUR_ALPHA);
+    expect(Array.from(nb.slice(0, 3))).toEqual(Array.from(full.slice(0, 3)));
+    expect(nb[3]).toBe(Math.round(full[3] * 0.45));
+    expect(nb[7]).toBe(NEIGHBOUR_ALPHA);
+    expect(nb[11]).toBe(0);
+  });
+});
