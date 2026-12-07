@@ -9,8 +9,8 @@ A criterion whose layer is missing for a cell drops out of the formula (never co
 how many dropped, for the confidence. The criterion with the lowest rating is the cell's limiting factor.
 
 Kept outside the index: hard masks (hard_mask, mask v2 `mask_reason`), canyon (no score) and the forest cap of the
-crops that carry `forest_cap` (every crop since owner decision 2026-12-07; OSM plantations and CORINE permanent crops
-are exempt). Masked cells are NaN, never 0.
+crops that carry `forest_cap` (every crop since owner decision 2026-12-07; OSM plantations, CORINE permanent crops
+and CORINE 242/243 are exempt). Masked cells are NaN, never 0.
 Removed in v2: the weighted mean and its weights, the elevation/slope/cold/warmth min-cap, late_frost_cap, the NDVI
 factor and the old land-cover factor (owner decision 2026-11-10 already took land cover out of the score).
 """
@@ -215,9 +215,10 @@ def score_cells_v2(stack: dict, crop: dict, crop_id: str | None = None):
     forest = crop.get("forest_cap")
     if forest is not None:
         # owner 2026-12-07: WorldCover calls olive groves and orchards trees; OSM plantations and CORINE permanent
-        # crops (221 vineyards, 222 orchards, 223 olive groves) keep their grade
+        # crops (221 vineyards, 222 orchards, 223 olive groves) keep their grade; owner 2026-12-07 (later): so do 242
+        # mixed small plots and 243 farmland with natural vegetation (old overgrown olive terraces and orchards)
         corine = stack.get("corine", np.nan)
-        planted = (np.nan_to_num(stack.get("plantation", 0.0)) > 0) | ((corine >= 221) & (corine <= 223))
+        planted = (np.nan_to_num(stack.get("plantation", 0.0)) > 0) | np.isin(corine, (221, 222, 223, 242, 243))
         capped = (stack["class"] == forest["class"]) & (index > forest["max_score"]) & ~planted
         index = np.where(capped, forest["max_score"], index)
 
