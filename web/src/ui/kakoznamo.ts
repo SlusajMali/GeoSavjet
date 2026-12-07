@@ -1,6 +1,8 @@
 // "Kako znamo": one link per panel that folds open an inline glass sheet (sources, confidence, what we cannot see, credits).
 // Text lives in explain/sources.ts; this file only renders it.
+import { crops as CROP_CONFIG } from "../../../data-prep/config/crops.json";
 import { SOURCES, type PanelId } from "../explain/sources";
+import { cropAfterZa } from "../explain/templates";
 import { h } from "./dom";
 import "./kakoznamo.css";
 
@@ -9,7 +11,19 @@ let uid = 0;
 const section = (tone: string, title: string, ...body: (Node | string)[]) =>
   h("section", { class: "kz-sec" }, h("h4", { class: `kz-label kz-${tone}`, text: title }), ...body);
 
-export function kakoZnamo(id: PanelId): HTMLElement {
+/** A section only one crop has: where its limits come from (crops.json kako_znamo), shown in the v2 sheet. */
+export interface KakoExtra {
+  title: string;
+  text: string;
+}
+
+/** "Odakle su granice za vinovu lozu" with the crop's own source text; undefined when the config has none. */
+export function kakoCrop(cropId: string): KakoExtra | undefined {
+  const text = (CROP_CONFIG as Record<string, { kako_znamo?: string }>)[cropId]?.kako_znamo;
+  return text ? { title: `Odakle su granice za ${cropAfterZa(cropId)}`, text } : undefined;
+}
+
+export function kakoZnamo(id: PanelId, extra?: KakoExtra): HTMLElement {
   const s = SOURCES[id];
   const sheetId = `kz-sheet-${id}-${++uid}`;
   const root = h("div", { class: "kz" });
@@ -26,9 +40,11 @@ export function kakoZnamo(id: PanelId): HTMLElement {
       h("div", { class: "kz-cols" },
         h("div", {}, section("blue", "Odakle su podaci", sources)),
         h("div", {},
+          ...(extra ? [section("green", extra.title, h("p", { text: extra.text }))] : []),
           section("green", "Koliko smo sigurni", h("p", { text: s.confidence })),
           section("amber", "Šta ovo ne vidi", cannot),
-          section("teal", "Zasluge", h("p", {}, ...s.credits.flatMap((c, i) => [i ? " " : "", c.url ? h("a", { text: c.text, attrs: { href: c.url, target: "_blank", rel: "noopener" } }) : c.text]))))))));
+          section("teal", "Zasluge", h("p", {}, ...s.credits.flatMap((c, i) => [i ? " " : "", c.url ? h("a", { text: c.text, attrs: { href: c.url, target: "_blank", rel: "noopener" } }) : c.text])),
+            ...(s.method ? [h("p", {}, h("a", { text: "Cijeli način računanja", attrs: { href: s.method } }))] : [])))))));
   sheet.inert = true;
 
   const set = (open: boolean) => {

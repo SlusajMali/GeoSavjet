@@ -27,7 +27,8 @@ document.getElementById("page")?.classList.add("opening");
 initGeo();
 
 const params = new URLSearchParams(location.search);
-// dev hooks for screenshots: ?kultura=vinova_loza&opstina=podgorica&korak=izbor|rezultat|nema|parcela|popup|geo|oblaci&napredak=2, ?korak=mojaparcela
+// dev hooks for screenshots: ?kultura=vinova_loza&opstina=podgorica&korak=izbor|rezultat|nema|parcela|popup|geo|oblaci&napredak=2, ?korak=mojaparcela,
+// &korak=rezultat&tacka=<lon>,<lat> opens the card of that point
 const step = params.get("korak");
 
 const choice: { cropId: string | null; slug: string | null; mode: Mode } = { cropId: null, slug: null, mode: "areas" };
@@ -273,6 +274,9 @@ async function boot() {
       if (step === "rezultat" || step === "popup" || step === "geo" || step === "nema" || step === "oblaci") await search("areas");
       if (step === "parcela") await search("parcel");
       if (step === "popup") { await wait(600); result.openBestZone(); }
+      // ?tacka=19.10,42.10: the card of that point (a masked cell, a cell outside the zones), as a click would open it
+      const at = params.get("tacka")?.split(",").map(Number);
+      if (step === "rezultat" && at?.length === 2 && at.every(Number.isFinite)) { await wait(600); result.inspectAt(at[0], at[1]); }
       if (step === "geo") { await wait(600); openGeo(); }
     }
   }

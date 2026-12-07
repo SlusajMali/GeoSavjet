@@ -155,15 +155,19 @@ async function grid(source: Source, path: string, cells: number): Promise<Uint8A
   return out;
 }
 
-/** Scores plus the class and limiting grids of a model v2 build. */
-export async function loadMunicipalityV2(source: Source, crop: string, slug: string): Promise<MunicipalityResultV2> {
-  const base = await loadMunicipality(source, crop, slug);
-  const cells = base.width * base.height;
+/** The class and limiting grids of a model v2 build, for a result already loaded (cells = width * height). */
+export async function loadClassGrids(source: Source, crop: string, slug: string, cells: number): Promise<{ classes: Uint8Array; limiting: Uint8Array }> {
   const [classes, limiting] = await Promise.all([
     grid(source, `${crop}/${slug}.class.bin.gz`, cells),
     grid(source, `${crop}/${slug}.limiting.bin.gz`, cells),
   ]);
-  return { ...base, classes, limiting };
+  return { classes, limiting };
+}
+
+/** Scores plus the class and limiting grids of a model v2 build. */
+export async function loadMunicipalityV2(source: Source, crop: string, slug: string): Promise<MunicipalityResultV2> {
+  const base = await loadMunicipality(source, crop, slug);
+  return { ...base, ...(await loadClassGrids(source, crop, slug, base.width * base.height)) };
 }
 
 /** <slug>/mask_reason.bin.gz (why a cell has no score, codes 1-8, 0 = not masked) and <slug>/mask_label.bin.gz
