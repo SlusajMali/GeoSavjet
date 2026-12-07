@@ -27,7 +27,7 @@ describe("explainSite", () => {
     expect(e.lines.filter((l) => l.label === "stvarni podaci").length).toBeGreaterThanOrEqual(5);
     const dist = e.lines.filter((l) => l.text.includes("Najbliž"));
     expect(dist).toHaveLength(3);
-    for (const l of dist) expect(l.text).toContain("vazdušna udaljenost, ne po putu");
+    for (const l of dist) expect(l.text).toMatch(/, vazdušnom linijom\.$/);
     expect(e.lines.find((l) => l.text.includes("Najbliže naselje"))!.text).toContain("(Zeta)");
   });
   it("formats distances and numbers the Bosnian way", () => {

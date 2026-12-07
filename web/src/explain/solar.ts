@@ -11,7 +11,6 @@ const COVER_LABEL: Record<SolarSite["dominantCover"], string> = {
   crop: "obradivo zemljište (ima drugu namjenu)",
 };
 
-const STRAIGHT = "vazdušna udaljenost, ne po putu";
 
 const CANNOT_SEE = [
   "Zasjenjenje zgradama i drvećem: model vidi samo oblik terena.",
@@ -71,16 +70,16 @@ export function explainSite(site: SolarSite, municipality: string, rank: number)
     label: "stvarni podaci",
   });
   lines.push({
-    text: `Najbliži put: ${approx(site.roadM)} (${STRAIGHT}).`,
+    text: `Najbliži put: ${approx(site.roadM)}, vazdušnom linijom.`,
     label: "stvarni podaci",
   });
   lines.push({
-    text: `Najbliži upisani dalekovod ili trafostanica: ${approx(site.gridM)} (${STRAIGHT}).`,
+    text: `Najbliži upisani dalekovod ili trafostanica: ${approx(site.gridM)}, vazdušnom linijom.`,
     label: "stvarni podaci",
   });
   const where = site.settlementName ? ` (${site.settlementName})` : "";
   lines.push({
-    text: `Najbliže naselje${where}: ${approx(site.settlementM)} (${STRAIGHT}).`,
+    text: `Najbliže naselje${where}: ${approx(site.settlementM)}, vazdušnom linijom.`,
     label: "stvarni podaci",
   });
   const confidence =

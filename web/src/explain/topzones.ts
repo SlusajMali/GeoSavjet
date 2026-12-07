@@ -103,7 +103,7 @@ export function topPlaceTexts(items: TopPlaceInput[], criteria?: Criterion[]): T
   return items.map((i, k) => {
     const parts: string[] = [];
     const a = items[0].anchor, b = i.anchor;
-    if (k > 0 && a && b) parts.push(`Leži ${whereFrom(a, b)} (vazdušna udaljenost).`);
+    if (k > 0 && a && b) parts.push(`Leži ${whereFrom(a, b)}, vazdušnom linijom.`);
     const lead = standout(k, items, rows, v2);
     if (lead) parts.push(lead);
     if (v2) {

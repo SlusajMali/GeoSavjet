@@ -88,9 +88,9 @@ describe("topPlaceTexts", () => {
       { areaM2: 300_000, meanScore: 89, confidence: "visoka", factors: f(good), anchor: [19.84, 42.84] },
     ]);
     expect(texts[0].why).toBe("Najveće područje na listi. Svi faktori su u rasponu „dobro“, najjači su nadmorska visina i zimske temperature.");
-    expect(texts[1].why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost). Najviša prosječna ocjena na listi.");
-    expect(texts[2].why).toMatch(/^Leži 2,\d km istočno od mjesta 1 \(vazdušna udaljenost\)\. Najbolja izloženost suncu od svih mjesta na listi \(97%\)\.$/);
-    expect(texts[3].why).toMatch(/^Leži 2,\d km zapadno od mjesta 1 \(vazdušna udaljenost\)\.$/);
+    expect(texts[1].why).toBe("Leži 4,4 km južno od mjesta 1, vazdušnom linijom. Najviša prosječna ocjena na listi.");
+    expect(texts[2].why).toMatch(/^Leži 2,\d km istočno od mjesta 1, vazdušnom linijom\. Najbolja izloženost suncu od svih mjesta na listi \(97%\)\.$/);
+    expect(texts[3].why).toMatch(/^Leži 2,\d km zapadno od mjesta 1, vazdušnom linijom\.$/);
     expect(texts.filter((t) => t.why.includes("Svi faktori"))).toHaveLength(1);
   });
 
@@ -103,7 +103,7 @@ describe("topPlaceTexts", () => {
   it("tells otherwise equal places apart by where they lie from place 1", () => {
     const same = { areaM2: 300_000, meanScore: 89, confidence: "visoka" as const, factors: f({ elevation: 0.9 }) };
     const [, second] = topPlaceTexts([{ ...same, areaM2: 900_000, anchor: [19.87, 42.84] }, { ...same, anchor: [19.87, 42.8] }, { ...same, anchor: [19.9, 42.84] }]);
-    expect(second.why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost).");
+    expect(second.why).toBe("Leži 4,4 km južno od mjesta 1, vazdušnom linijom.");
     expect(whereFrom([19.87, 42.84], [19.9, 42.87])).toBe("4,1 km sjeveroistočno od mjesta 1");
   });
 
@@ -135,7 +135,7 @@ describe("model v2 places (class, limiting, rating means)", () => {
     expect(t[0].meta).toBe("20 ha · vrlo pogodno · pouzdanost visoka");
     expect(t[1].meta).toBe("10 ha · pogodno uz ograničenja · pouzdanost visoka");
     expect(t[0].why).toBe("Najveće područje i najviša ocjena na listi.");
-    expect(t[1].why).toBe("Leži 4,4 km južno od mjesta 1 (vazdušna udaljenost). Najbolje na listi: nadmorska visina (100%). Najviše ograničava: nagib terena.");
+    expect(t[1].why).toBe("Leži 4,4 km južno od mjesta 1, vazdušnom linijom. Najbolje na listi: nadmorska visina (100%). Najviše ograničava: nagib terena.");
     for (const x of t) expect(JSON.stringify(x)).not.toMatch(/undefined|null|NaN|—/);
   });
 });
@@ -167,6 +167,6 @@ describe("real data", { timeout: 60_000 }, () => { // reads real grids from disk
     console.log(texts.map((t) => `TXT ${t.why}`).join("\n"));
     for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) expect(texts[a].why).not.toBe(texts[b].why);
     expect(texts.filter((t) => t.why.includes("Svi faktori")).length).toBeLessThanOrEqual(1);
-    for (const t of texts.slice(1)) expect(t.why).toMatch(/^Leži \d+(,\d)? km \S+ od mjesta 1 \(vazdušna udaljenost\)\./);
+    for (const t of texts.slice(1)) expect(t.why).toMatch(/^Leži \d+(,\d)? km \S+ od mjesta 1, vazdušnom linijom\./);
   });
 });

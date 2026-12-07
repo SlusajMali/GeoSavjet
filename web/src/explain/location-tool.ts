@@ -89,7 +89,7 @@ export function noGoodText(label: string, muni: string, gated: string | null): s
   return `U opštini ${muni} nijedno mjesto ne prolazi osnovna pravila ili u dosegu nema dovoljno ljudi (vrsta posla: ${label}), pa ovdje ne pokazujemo nijednu lokaciju.`;
 }
 
-export const SPOT_COPY_NOTE = "Krug za brojanje mjesta je vazdušna udaljenost, ne po putu.";
+export const SPOT_COPY_NOTE = "Krug za brojanje mjesta mjerimo vazdušnom linijom.";
 
 export const CANNOT_SEE_GENERAL = [
   "Cijenu i dostupnost lokala ili zemljišta za zakup ili kupovinu.",
@@ -98,7 +98,7 @@ export const CANNOT_SEE_GENERAL = [
   "Sezonske promjene, na primjer turiste ljeti.",
   "Mjesta koja nisu upisana u OpenStreetMap; državne apoteke smo dodali sa spiska Montefarma.",
   "Zaradu: za potrošnju, zakupnine i zatvaranja lokala nema slobodnih podataka, pa za kafić, restoran i market pokazujemo samo koliko mjesto liči na mjesta na kojima takvi lokali već rade.",
-  "Udaljenosti su vazdušne, ne po putu, osim mjera ulične mreže za kafić, restoran i market, koje se mjere hodom ulicama.",
+  "Udaljenosti mjerimo vazdušnom linijom, osim mjera ulične mreže za kafić, restoran i market, koje se mjere hodom ulicama.",
 ];
 
 export const SOURCES: Array<{ what: string; source: string; label: "stvarni podaci" | "procjena" | "demo" }> = [
@@ -149,7 +149,7 @@ export function explainCell(place: Place, typeKey: string, type: BusinessType, m
 export function methodText(type: BusinessType): string {
   const who = type.demand === "kids" ? "djece od 6 do 14 godina" : "stanovnika";
   if (type.model === "e2sfca")
-    return `Koliko ${who} dolazi ${wordsOf(type)[3]} u dosegu od ${kmText(type.reach_m)} (vazdušna udaljenost, ne po putu), po metodu E2SFCA: bliži ljudi i bliža mjesta se broje više. Rang je mjesto šestougla u opštini po tome koliko bi ljudi novo mjesto dijelilo s postojećim; mjesta s manje od ${numText(type.min_demand, 0)} ${type.demand === "kids" ? "djece" : "stanovnika"} u dosegu ne rangiramo.`;
+    return `Koliko ${who} dolazi ${wordsOf(type)[3]} u dosegu od ${kmText(type.reach_m)} vazdušnom linijom, po metodu E2SFCA: bliži ljudi i bliža mjesta se broje više. Rang je mjesto šestougla u opštini po tome koliko bi ljudi novo mjesto dijelilo s postojećim; mjesta s manje od ${numText(type.min_demand, 0)} ${type.demand === "kids" ? "djece" : "stanovnika"} u dosegu ne rangiramo.`;
   if (type.model === "presence")
     return `Koliko šestougao liči na mjesta na kojima ${presenceWho(type)} već rade, po ucrtanim zgradama, ulicama, udaljenosti od centra, smještaju za turiste, stajalištima, kancelarijama, školama, drugim lokalima i parkingu (OpenStreetMap). Težine smo naučili na postojećim lokalima u drugim opštinama. Rang je mjesto šestougla u opštini; konkurencija ga ne obara, a o zaradi ne kaže ništa.`;
   return `Koliko stanovnika u krugu od ${kmText(type.reach_m)} dolazi ${wordsOf(type)[3]} (OpenStreetMap). Rang je mjesto šestougla u opštini, a manje gužve znači viši rang. Ovo je demo: ne kaže ništa o zaradi.`;
@@ -166,7 +166,7 @@ export function percentText(f: number): string {
 /** Texts of the "Izabrano mjesto" panel (click anywhere on the map). */
 export const SPOT = {
   empty: "Kliknite bilo gdje na karti i dobićete rezultat šestougla ispod tačke i broj mjesta u krugu oko nje.",
-  radiusNote: "Krug za brojanje mjesta je vazdušna udaljenost, ne po putu.",
+  radiusNote: "Krug za brojanje mjesta mjerimo vazdušnom linijom.",
   scoreNote: "Rang je rang šestougla ispod tačke, a brojevi u krugu koriste krug koji ste izabrali.",
   noScore: "Za ovu tačku nema ranga, jer je izvan opštine koju ste izabrali ili izvan pripremljenih podataka.",
   loading: "Brojim mjesta u krugu...",

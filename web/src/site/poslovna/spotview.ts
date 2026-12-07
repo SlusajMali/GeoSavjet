@@ -95,7 +95,7 @@ const COSTING_TEXT = { pedestrian: "pješice", auto: "automobilom" } as const;
 
 function renderRoute(rt: RouteView, h: SpotHandlers): HTMLElement {
   const box = el("div", "pl-route");
-  box.append(el("h3", "", "Po putu, ne vazdušnom linijom"));
+  box.append(el("h3", "", "Po putu"));
   const seg = el("div", "pl-seg");
   seg.setAttribute("role", "radiogroup");
   seg.setAttribute("aria-label", "Način kretanja");
@@ -203,7 +203,7 @@ export function renderSpot(box: HTMLElement, v: SpotView, h: SpotHandlers): void
     facts.append(el("p", "pl-hint", SPOT.noPoints));
   } else {
     const comp = r.competitors;
-    const compRow = row(`Konkurenti u krugu od ${r.radius} m`, competitorsText(comp.count), `${nearText(comp.nearestM)}, vazdušna udaljenost`, "stvarni podaci");
+    const compRow = row(`Konkurenti u krugu od ${r.radius} m`, competitorsText(comp.count), `${nearText(comp.nearestM)}, vazdušnom linijom`, "stvarni podaci");
     if (comp.names.length) compRow.append(el("span", "pl-names", comp.names.join(", ")));
     if (comp.byCategory.length > 1) compRow.append(el("span", "pl-names", comp.byCategory.map((c) => `${LAYER_LABEL[c.category] ?? c.category}: ${c.count}`).join(", ")));
     facts.append(compRow);

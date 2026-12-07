@@ -94,8 +94,7 @@ export function noZonesLine(i: NoZonesInput): string {
     return i.nearestKind ? `${head}. ${nearestPhrase(i.nearestKind)} je u opštini ${i.nearest}.` : `${head}. Najbliža opština sa pogodnim područjima: ${i.nearest}.`;
   }
   return (
-    `${head}. ${nearestPhrase(i.nearestKind)} je u opštini ${i.nearest}, ${kmPhrase(i.nearestKm)} od granice opštine ` +
-    `${i.municipality} do središta tog područja (vazdušna udaljenost, ne po putu).`
+    `${head}. ${nearestPhrase(i.nearestKind)} je u opštini ${i.nearest}, ${kmPhrase(i.nearestKm)} vazdušnom linijom.`
   );
 }
 
