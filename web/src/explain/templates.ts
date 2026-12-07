@@ -191,9 +191,9 @@ export function confidenceText(level: "visoka" | "srednja" | "niska"): string {
 /** A zone carries the tree label when at least this share of its cells is WorldCover tree cover. */
 export const TREE_FLAG_SHARE = 0.3;
 
-/** Said on every crop result: why tree cover is a label and no longer lowers the score. */
+/** Said on every crop result: the forest rule (owner 2026-12-07, all 14 crops; plantations and CORINE 221-223, 242, 243 keep their grade). */
 export const LAND_COVER_NOTE =
-  "Sa satelita se zasad drveća ne razlikuje od šume, pa pokrivač zemljišta više ne obara ocjenu, nego ga samo označimo na području.";
+  "Gdje preovladava šuma, mjesto je najviše manje pogodno, jer bi prije sadnje trebalo krčenje. Postojeći voćnjaci, vinogradi i maslinjaci zadržavaju svoju ocjenu, iako ih satelit vidi kao drveće.";
 
 export interface ZoneLabel {
   kind: "trees" | "osm";

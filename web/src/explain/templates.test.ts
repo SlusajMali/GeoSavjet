@@ -74,7 +74,7 @@ describe("land cover labels (owner decision 2026-11-10)", () => {
   });
 
   it("says honestly why land cover no longer lowers the score", () => {
-    expect(LAND_COVER_NOTE).toMatch(/ne razlikuje od šume/);
+    expect(LAND_COVER_NOTE).toMatch(/najviše manje pogodno/);
     expect(LAND_COVER_NOTE).not.toMatch(/\u2014/);
   });
 });

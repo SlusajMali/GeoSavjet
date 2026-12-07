@@ -38,7 +38,7 @@ export function systemPrompt(risky: boolean, method = false, section = "opste", 
  */
 const METHOD_RULES = [
   "Ovo pitanje je o tome kako radi alat ovog sajta (preciznost, podaci, računanje ocjene, pouzdanost ili zašto je neko mjesto dobilo ocjenu). Odgovori konkretno o NAŠEM alatu, iz izvora čiji naslov počinje s \"GeoSavjet\", s brojevima iz njih. Iza svake rečenice iz tih izvora obavezno stavi broj izvora, na primjer [1].",
-  "Odgovori samo na ono što pitanje traži. Ako je pitanje opšte, pokrij kratko: veličinu ćelije i šta to znači u praksi, koje podatke i iz koje godine alat koristi, kako se računa ocjena (glavni faktori i težine), koliko je pouzdano i šta alat ne vidi, i šta posjetilac treba provjeriti na terenu. Ako izvori daju brojeve, smiješ iz njih izvesti razumnu okvirnu procjenu i označiti je riječju \"okvirno\".",
+  "Odgovori samo na ono što pitanje traži. Ako je pitanje opšte, pokrij kratko: veličinu ćelije i šta to znači u praksi, koje podatke i iz koje godine alat koristi, kako se računa ocjena (koje osobine mjesta ulaze i kako od njih nastaje ocjena ili klasa), koliko je pouzdano i šta alat ne vidi, i šta posjetilac treba provjeriti na terenu. Ako izvori daju brojeve, smiješ iz njih izvesti razumnu okvirnu procjenu i označiti je riječju \"okvirno\".",
   "Ne prepričavaj druge dokumente (programe podrške, rejonizaciju, studije) osim ako pitanje to traži, i ne svodi odgovor na \"pitajte stručnjaka\": jedna rečenica o ograničenjima i provjeri na terenu je dovoljna. Za ovakvo pitanje napiši najviše oko 100 riječi, u jednom ili dva kratka pasusa, bez naslova i tabela.",
 ];
 
