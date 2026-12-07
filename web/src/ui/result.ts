@@ -777,6 +777,7 @@ export function createResultView(deps: Deps) {
       const crop0 = (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {};
       const panel = advicePanel({
         cropId,
+        v2: v2 !== null,
         doLines: doLines({ bestRank: 1, bestAreaM2: first.stat.area_m2, bestScore: first.stat.meanScore, zone: matchListedZone(first.stat, result!.zones), crop: crop0 }),
         limit: limitLine(matchListedZone(first.stat, result!.zones), crop0, deps.index.criteria),
         spot: { lon: first.anchor[0], lat: first.anchor[1] },
