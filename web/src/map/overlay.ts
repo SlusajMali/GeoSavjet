@@ -69,8 +69,8 @@ export const CLASS_RAMP: readonly { cls: 1 | 2 | 3; min: number; rgb: readonly [
   { cls: 1, min: 95, rgb: [194, 94, 0] }, // #C25E00 najbolje, 95 and up
 ];
 const CLASS_ALPHA = 205; // the v1 ramp's opacity
-/** neighbouring municipalities (owner, 2026-12-07): same colours at about 45 %, so the chosen one stays first */
-export const NEIGHBOUR_ALPHA = Math.round(CLASS_ALPHA * 0.45);
+/** neighbouring municipalities (owner, 2026-12-07): same colours at about 28 % (b9d: 45 % read as strong as the chosen one on the dark satellite), so the chosen one stays first */
+export const NEIGHBOUR_ALPHA = Math.round(CLASS_ALPHA * 0.28);
 
 function classRgb(cls: number, score: number) {
   let hit: (typeof CLASS_RAMP)[number]["rgb"] | undefined;
