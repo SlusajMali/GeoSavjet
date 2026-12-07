@@ -405,3 +405,36 @@ def test_c2_heat_chill_criteria_and_apricot_frost_in_crops_json():
         for cid in ("chill", "chill_hours", "warmth", "summer"):
             if cid in c["criteria"]:
                 assert c["criteria"][cid]["mark"] in ("S", "procjena") and c["criteria"][cid]["source"].strip(), cid
+
+
+def test_d1_floors_raised_for_northern_fruit_and_apricot():
+    """Owner 2026-12-07 (d1-calib): frost, chill and summer heat alone lower plum, apricot and the other northern
+    fruit at most to S2 (floor 60); no source says these factors kill the tree."""
+    crops = load_config()["crops"]
+    assert crops["sljiva"]["criteria"]["frost"]["floor"] == 60
+    assert crops["sljiva"]["criteria"]["summer"]["floor"] == 60
+    assert crops["kajsija"]["criteria"]["frost"]["floor"] == 60
+    for cid in ("jabuka", "kruska", "dunja", "tresnja", "orah", "lijeska"):
+        crit = crops[cid]["criteria"]
+        for k in ("frost", "chill", "chill_hours", "warmth", "summer"):
+            if k in crit:
+                assert crit[k].get("floor") == 60, f"{cid}.{k}"
+
+
+def test_d1_plum_summer_s1_edge_at_least_22_c():
+    """Owner 2026-12-07: plums grow well in the north; the Pozegaca quality band (S1 <= 20 C) is widened to >= 22 C."""
+    summer = load_config()["crops"]["sljiva"]["criteria"]["summer"]
+    assert summer["s1"][1] >= 22
+    assert "kalibrisano na zasadima (vlasnik 2026-12-07)" in summer["note"]
+
+
+def test_d1_kill_limits_untouched():
+    """Calibration moves quality and yield edges only: olive, fig, pomegranate and citrus winter cold stay."""
+    crops = load_config()["crops"]
+    assert crops["maslina"]["criteria"]["abs_min"]["n"][0] == -10
+    assert crops["maslina"]["criteria"]["abs_min"]["s3"][0] == -7.5
+    assert crops["smokva"]["criteria"]["abs_min"]["n"][0] == -12.0
+    assert crops["mandarina"]["criteria"]["abs_min"]["n"][0] == -14.5
+    assert crops["nar"]["criteria"]["abs_min"]["n"][0] == -15.0
+    for cid in ("maslina", "smokva", "nar", "mandarina"):
+        assert "floor" not in crops[cid]["criteria"]["abs_min"], cid
