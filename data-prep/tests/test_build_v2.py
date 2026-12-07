@@ -127,24 +127,51 @@ def test_default_out_is_the_v2_folder():
     assert mod.DEFAULT_OUT.name == "suitability-v2" and mod.DEFAULT_OUT != mod.SHIPPED
 
 
-def test_nearest_uses_s1_headline_zones(tmp_path, monkeypatch):
+def write_grid_files(out, slug, x0, cells):
+    """A 10 x 10 cell (20 m) municipality grid as the build writes it; its zone list is empty, as when the zones
+    sit past MAX_ZONES_IN_JSON. cells: (row slice, col slice, class, rounded score)."""
+    cls, score = np.zeros((10, 10), "uint8"), np.full((10, 10), 255, "uint8")
+    for rows, cols, c, s in cells:
+        cls[rows, cols], score[rows, cols] = c, s
+    meta = {"x0": x0, "y1": 200.0, "cell_m": 20, "width": 10, "height": 10, "zone_block_cells": 0, "zones": []}
+    (out / "testvoce" / f"{slug}.json").write_text(json.dumps(meta), encoding="utf-8")
+    (out / "testvoce" / f"{slug}.class.bin.gz").write_bytes(gzip.compress(cls.tobytes()))
+    (out / "testvoce" / f"{slug}.bin.gz").write_bytes(gzip.compress(score.tobytes()))
+
+
+def run_nearest(mod, monkeypatch, out, slugs):
     from shapely.geometry import box
 
-    mod = _load_script()
-    out = tmp_path
-    (out / "testvoce").mkdir()
-    zone = lambda cls, lon: {"class": cls, "area_m2": 20000, "centroid_lonlat": [lon, 42.5]}
-    files = {"a": [zone("S2", 19.0)], "b": [zone("S1", 19.5)], "c": []}
-    for slug, zones in files.items():
-        (out / "testvoce" / f"{slug}.json").write_text(json.dumps({"zones": zones}), encoding="utf-8")
-    borders = {"a": box(0, 0, 1, 1), "b": box(0, 0, 1, 1), "c": box(0, 0, 1, 1)}
+    borders = {slug: box(x0, 0, x0 + 200, 200) for slug, x0 in slugs.items()}
     monkeypatch.setattr(mod.layers, "municipality_geometries", lambda: borders)
-    seen = {}
-    monkeypatch.setattr(mod.outputs, "update_nearest", lambda o, crop, nearest, kind=None: seen.update(nearest))
-    mod.write_nearest(CFG, ["testvoce"], out)
+    seen, kinds = {}, []
+    monkeypatch.setattr(mod.outputs, "update_nearest",
+                        lambda o, crop, nearest, kind=None: (seen.update(nearest), kinds.append(kind)))
+    mod.write_nearest(CFG | {"headline_min_zone_m2": 10_000}, ["testvoce"], out)
+    return seen, kinds[0]
+
+
+def test_nearest_points_at_s1_zones_read_from_the_grids(tmp_path, monkeypatch):
+    mod = _load_script()
+    (tmp_path / "testvoce").mkdir()
+    write_grid_files(tmp_path, "a", 1000.0, [(slice(0, 5), slice(0, 5), 2, 60)])  # S2 zone, 1 ha
+    write_grid_files(tmp_path, "b", 2000.0, [(slice(0, 10), slice(0, 10), 1, 90)])  # S1 zone, 4 ha
+    write_grid_files(tmp_path, "c", 0.0, [])
+    seen, kind = run_nearest(mod, monkeypatch, tmp_path, {"a": 1000.0, "b": 2000.0, "c": 0.0})
     assert seen["b"] == (None, None)
     assert seen["a"] == (None, None)  # S2 headline zones of its own: lists them, no nearest
-    assert seen["c"][0] == "b"  # a municipality without zones points at S1 land
+    # c points at b's S1 zone although a's S2 zone is nearer, and although b's zone list in the JSON is empty;
+    # 1.8 km to the zone's nearest cell (x 2010), not 1.9 km to its centre (x 2100)
+    assert seen["c"] == ("b", 1.8) and kind == "S1"
+
+
+def test_nearest_falls_back_to_s2_when_no_s1_anywhere(tmp_path, monkeypatch):
+    mod = _load_script()
+    (tmp_path / "testvoce").mkdir()
+    write_grid_files(tmp_path, "a", 1000.0, [(slice(0, 5), slice(5, 10), 2, 60)])  # S2 zone, nearest cell x 1110
+    write_grid_files(tmp_path, "c", 0.0, [])
+    seen, kind = run_nearest(mod, monkeypatch, tmp_path, {"a": 1000.0, "c": 0.0})
+    assert seen["c"] == ("a", 0.9) and kind == "S2"
 
 
 def test_excluded_municipality_has_limiting_zero(tmp_path, monkeypatch):

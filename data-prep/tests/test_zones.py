@@ -3,8 +3,8 @@ from shapely.geometry import box
 from rasterio.transform import from_origin
 
 from geosavjet.scoring import CRITERION_CODES
-from geosavjet.zones import (S1_THRESHOLD, S2_THRESHOLD, S3_THRESHOLD, _confidence, find_zones, headline_points,
-                             nearest_zone_from_border)
+from geosavjet.zones import (S1_THRESHOLD, S2_THRESHOLD, S3_THRESHOLD, _confidence, find_zones,
+                             nearest_zone_from_border, target_mask)
 
 T = from_origin(365000.0, 4750000.0, 20, 20)
 
@@ -178,29 +178,43 @@ def test_nearest_none_when_no_zones_anywhere():
     assert nearest_zone_from_border({"a": []}, {"a": box(0, 0, 1, 1)}) == {"a": (None, None)}
 
 
-def zone(cls, area_m2, lonlat=(19.0, 42.5)):
-    return {"class": cls, "area_m2": area_m2, "centroid_lonlat": list(lonlat)}
+def blobs(shape=(20, 20)):
+    """classes and rounded scores (as read back from the .class.bin.gz / .bin.gz files)."""
+    cls, score = np.zeros(shape, "uint8"), np.full(shape, 255, "uint8")
+    return cls, score
 
 
-def test_headline_points_s1_first_then_s2_only_when_no_s1_anywhere():
-    by_slug = {"a": [zone("S2", 20_000)], "b": [zone("S1", 20_000), zone("S1", 5_000)], "c": []}
-    has, pts = headline_points(by_slug, 10_000)
-    # "a" has only an S2 zone: it has zones, but "nearest" targets S1 land only while any municipality has S1
-    assert has == {"a", "b"}
-    assert {k: len(v) for k, v in pts.items()} == {"a": 0, "b": 1, "c": 0}
-    no_s1 = {"a": [zone("S2", 20_000)], "b": [zone("S1", 5_000), zone("S2", 5_000)]}
-    has, pts = headline_points(no_s1, 10_000)
-    assert has == {"a"}
-    assert {k: len(v) for k, v in pts.items()} == {"a": 1, "b": 0}  # no S1 of 1 ha anywhere: S2 of 1 ha count
-    x, y = pts["a"][0]
-    assert 300_000 < x < 800_000 and 4_600_000 < y < 4_800_000  # EPSG:32634 metres
+def test_target_mask_s1_zones_of_headline_size_only():
+    cls, score = blobs()
+    cls[0:5, 0:5], score[0:5, 0:5] = 1, 90  # S1 zone, 25 cells = 1 ha at 20 m
+    cls[0:5, 10:15], score[0:5, 10:15] = 2, 60  # S2 zone, 1 ha
+    cls[10:13, 0:3], score[10:13, 0:3] = 1, 90  # S1 but only 9 cells
+    s1 = target_mask(cls, score, block_cells=0, min_cells=25, s1_only=True)
+    assert s1.sum() == 25 and s1[0:5, 0:5].all()
+    both = target_mask(cls, score, block_cells=0, min_cells=25, s1_only=False)
+    assert both.sum() == 50 and both[0:5, 10:15].all() and not both[10:13, 0:3].any()
+
+
+def test_target_mask_uses_the_zone_class_rule_of_find_zones():
+    cls, score = blobs()
+    cls[0:5, 0:5], score[0:5, 0:5] = 1, 75  # mean not above 75: S2 zone
+    cls[10:15, 0:5], score[10:15, 0:5] = 2, 80
+    cls[10:12, 0:5] = 1  # 10 of 25 cells S1: under half, S2 zone
+    assert not target_mask(cls, score, block_cells=0, min_cells=25, s1_only=True).any()
+    assert target_mask(cls, score, block_cells=0, min_cells=25, s1_only=False).sum() == 50
+
+
+def test_target_mask_splits_at_block_edges_like_find_zones():
+    cls, score = blobs()
+    cls[0:10, 0:10], score[0:10, 0:10] = 1, 90  # four 5 x 5 blocks of 25 cells
+    assert target_mask(cls, score, block_cells=5, min_cells=25, s1_only=True).sum() == 100
+    assert not target_mask(cls, score, block_cells=5, min_cells=26, s1_only=True).any()
 
 
 def test_nearest_s2_only_municipality_gets_none_zero_zone_municipality_points_at_s1():
     borders = {"s2only": box(0, 0, 10_000, 10_000), "s1": box(10_000, 0, 20_000, 10_000),
                "none": box(-10_000, 0, 0, 10_000)}
-    by_slug = {"s2only": [zone("S2", 20_000, (19.0, 42.5))], "s1": [zone("S1", 20_000, (19.1, 42.5))], "none": []}
-    has, _ = headline_points(by_slug, 10_000)
+    has = {"s2only", "s1"}
     targets = {"s2only": [], "s1": [(15_000, 5_000)], "none": []}
     res = nearest_zone_from_border(targets, borders, has)
     assert res["s2only"] == (None, None)  # has its own S2 zones: no nearest
