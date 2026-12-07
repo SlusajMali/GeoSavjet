@@ -81,9 +81,13 @@ function nearestPhrase(kind: "S1" | "S2" | null | undefined): string {
   return kind === "S1" ? "Najbliže vrlo pogodno područje" : kind === "S2" ? "Najbliže područje pogodno uz ograničenja" : "Najbliže pogodno područje";
 }
 
+/** "49 km", "2,5 km", "manje od 1 km" */
+export function nearKm(km: number): string {
+  return km < 1 ? "manje od 1 km" : `${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
+}
+
 function kmPhrase(km: number): string {
-  if (km < 1) return "manje od 1 km";
-  return `oko ${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
+  return km < 1 ? nearKm(km) : `oko ${nearKm(km)}`;
 }
 
 export function noZonesLine(i: NoZonesInput): string {

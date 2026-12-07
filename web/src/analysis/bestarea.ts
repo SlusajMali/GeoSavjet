@@ -155,6 +155,13 @@ export function whereIn(slug: string, name: string | undefined): string {
   return LOC[slug] ?? `u opštini ${name ?? slug}`;
 }
 
+/** Municipality names that change in the accusative ("Izaberi Podgoricu"); every other name stays as it is. */
+const ACC: Record<string, string> = { andrijevica: "Andrijevicu", budva: "Budvu", petnjica: "Petnjicu", podgorica: "Podgoricu", zeta: "Zetu" };
+
+export function whomAcc(slug: string, name: string): string {
+  return ACC[slug] ?? name;
+}
+
 /** Hectares rounded to a sensible step and written with a dot between thousands: 34.900 ha. */
 export function fmtHa(v: number): string {
   const step = v >= 1000 ? 100 : v >= 100 ? 10 : 1;

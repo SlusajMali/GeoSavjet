@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BEST_NOTE, bestAreaTip, bestByCrop, cropFacts, factTip, fmtHa, whereIn, type CropFact, type CropMuniRow } from "./bestarea";
+import { BEST_NOTE, bestAreaTip, bestByCrop, cropFacts, factTip, fmtHa, whereIn, whomAcc, type CropFact, type CropMuniRow } from "./bestarea";
 
 describe("BEST_NOTE (best.json copy, model v2)", () => {
   it("says what the table is in one plain line, without weights", () => {
@@ -142,5 +142,16 @@ describe("shipped best.json", () => {
       expect(b.name.length).toBeGreaterThan(0);
       expect(b.good_area_ha).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("whomAcc", () => {
+  it("puts the -a municipality names in the accusative for 'Izaberi ...', the rest stay as they are", () => {
+    expect(whomAcc("podgorica", "Podgorica")).toBe("Podgoricu");
+    expect(whomAcc("andrijevica", "Andrijevica")).toBe("Andrijevicu");
+    expect(whomAcc("zeta", "Zeta")).toBe("Zetu");
+    expect(whomAcc("pljevlja", "Pljevlja")).toBe("Pljevlja");
+    expect(whomAcc("bijelo_polje", "Bijelo Polje")).toBe("Bijelo Polje");
+    expect(whomAcc("niksic", "Nikšić")).toBe("Nikšić");
   });
 });

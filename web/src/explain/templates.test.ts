@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CANNOT_SEE,
+  nearKm,
   scoreBand,
   confidenceText,
   frostCapText,
@@ -186,5 +187,13 @@ describe("summaryLine with the class of the best zone", () => {
   it("takes the band from the class when given", () => {
     expect(summaryLine({ cropId: "jabuka", municipality: "Berane", count: 2, bestAreaM2: 50000, bestScore: 90, bestClass: "S2" })).toBe(
       "2 područja pogodna za jabuku u opštini Berane. Najbolje: 5 ha, pogodno uz ograničenja");
+  });
+});
+
+describe("nearKm (no-zone window)", () => {
+  it("says the distance once, rounded like the panel line", () => {
+    expect(nearKm(49.2)).toBe("49 km");
+    expect(nearKm(2.46)).toBe("2,5 km");
+    expect(nearKm(0.4)).toBe("manje od 1 km");
   });
 });

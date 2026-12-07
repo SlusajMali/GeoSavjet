@@ -37,6 +37,15 @@ export function isExcluded(classes: Uint8Array, limiting: Uint8Array): boolean {
   return any;
 }
 
+/** The limiting code (limiting.bin.gz) on the most classed cells of a municipality, 0 when nothing limits (no-zone window). */
+export function mainLimiting(classes: Uint8Array, limiting: Uint8Array): number {
+  const n = new Map<number, number>();
+  for (let i = 0; i < classes.length; i++) if (isClassed(classes[i]) && limiting[i]) n.set(limiting[i], (n.get(limiting[i]) ?? 0) + 1);
+  let best = 0;
+  for (const [k, c] of n) if (c > (n.get(best) ?? 0)) best = k;
+  return best;
+}
+
 /** Percent (whole number) of the classed cells that are S1 or S2; null when nothing is classed. */
 export function classShare(classes: Uint8Array): number | null {
   let classed = 0;
