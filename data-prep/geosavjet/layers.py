@@ -371,8 +371,8 @@ def load_urban(transform: Affine, shape: tuple[int, int]) -> np.ndarray | None:
 
 def load_plantations(transform: Affine, shape: tuple[int, int]) -> np.ndarray | None:
     """True where a cell centre lies inside an OSM landuse=orchard or landuse=vineyard area (olive groves are
-    orchards with trees=olive_trees), from PLANTATIONS. None when that file does not exist. Used only for the
-    label "Postojeći zasad (OSM)"; it never changes a score."""
+    orchards with trees=olive_trees), from PLANTATIONS. None when that file does not exist. Used for the label
+    "Postojeći zasad (OSM)" and, in the era5 stack, to exempt plantations from the forest cap (owner 2026-12-07)."""
     if not PLANTATIONS.exists():
         return None
     from rasterio.features import rasterize
@@ -463,6 +463,9 @@ def load_stack(resolution: int, ndvi_year: int = 2026, window: Window | None = N
         # rock (CORINE 2018 classes 332/333) and the regional soil mix (HWSD v2), Task B3
         stack.update(load_corine(transform, stack["elevation"].shape))
         stack.update(load_hwsd(transform, stack["elevation"].shape))
+        plantation = load_plantations(transform, stack["elevation"].shape)
+        if plantation is not None:
+            stack["plantation"] = plantation  # exempts OSM plantations from the forest cap (owner 2026-12-07)
     elif with_climate:
         stack.update(load_climate(transform, stack["elevation"]))
     if resolution == 20:

@@ -301,6 +301,23 @@ def test_forest_cap_that_binds_is_the_limiting_code():
     assert limiting[0] == CRITERION_CODES["slope"]  # index already below the cap
 
 
+FOREST = dict(cls=10.0, share_tree=1.0, share_crop=0.0, corine=311.0)  # tree cover outside any plantation
+
+
+def test_forest_cell_outside_plantations_is_capped_at_49():
+    cr = dict(crop(), forest_cap={"class": 10, "max_score": 49})
+    s, _, limiting = score_cells_v2(stack(**FOREST, plantation=0.0), cr)
+    assert float(s[0]) == pytest.approx(49.0) and limiting[0] == FOREST_CODE
+
+
+@pytest.mark.parametrize("over", [dict(plantation=1.0), dict(corine=221.0), dict(corine=222.0), dict(corine=223.0)])
+def test_forest_cell_in_a_plantation_is_not_capped(over):
+    # owner 2026-12-07: OSM olive groves, orchards, vineyards and CORINE permanent crops read as trees on WorldCover
+    cr = dict(crop(), forest_cap={"class": 10, "max_score": 49})
+    s, _, limiting = score_cells_v2(stack(**{**FOREST, **over}), cr)
+    assert float(s[0]) == pytest.approx(100.0) and limiting[0] != FOREST_CODE
+
+
 def test_single_N_criterion_gives_N():
     # FAO limitation method: the worst factor sets the class. Index 45 (S3 by the index alone) from strong others,
     # but one rating of 33 is below the S3/N edge 40 -> N
