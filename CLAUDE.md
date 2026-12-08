@@ -122,7 +122,7 @@
   Moja parcela redesign A built (03430dc + review fixes 47401bf; the NDVI map keeps its live look, owner rule). eMapa
   parcels now cover every S1/S2 zone block (1.726.668 parcels, be5aa7b). Checks green: tsc, 1080 vitest, build (dist 1855
   files, none over 25 MiB), 486 pytest. Cleanup: C:\geosavjet-data\derived 9.2 -> ~4.5 GB (list in
-  C:\geosavjet-data\deleted-2026-12-08.txt); local git bundle in C:\geosavjet-datarchive. NOT deployed: the live site
+  C:\geosavjet-data\deleted-2026-12-08.txt); local git bundle in C:\geosavjet-data\archive. NOT deployed: the live site
   still runs the old model until the owner says "deploy" (cd web; npm run build; npx wrangler pages deploy dist
   --project-name geosavjet). After a verified deploy, suitability-v1-final in derived can go.
 - STATUS 2026-12-08 (morning): suitability model v2 is DONE on feature/v2 (not pushed, not deployed). Final build e4
