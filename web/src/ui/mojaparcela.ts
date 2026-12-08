@@ -10,7 +10,7 @@ import { parcelDay, type ParcelDay } from "../analysis/parcelday";
 import { loadParcelFeed, todayInPodgorica, type ParcelFeed } from "../map/parcel-feed";
 import { ADVISOR_NOTE } from "../explain/warnings";
 import { drawStars } from "./mp-stars";
-import { disposeToday, editOutline, kartaPanel, renderToday, setTodayZones } from "./mp-today";
+import { disposeToday, editOutline, kartaPanel, renderToday } from "./mp-today";
 import { mapAtTop, renderGranica } from "./mp-granica";
 import { foldMore } from "./mp-week";
 import { renderSezona, type StatusState } from "./mp-zones";
@@ -96,13 +96,12 @@ export function mountMojaParcela(root: HTMLElement, deps: MojaParcelaDeps): { op
   function paintParcel() {
     const parcel = current ? store.get(current) : null;
     if (!parcel) return;
-    const map = kartaPanel(granica, parcel), top = mapAtTop(editing, !!parcel.polygon);
+    const map = kartaPanel(granica, parcel, lastStatus), top = mapAtTop(editing, !!parcel.polygon);
     const retry = () => startStatus(parcel);
     renderGranica(granica, parcel, top ? map : null, editing, drawOutline);
     const g = h("div", { class: "mpg" });
     renderGdje(g, lastStatus, !!parcel.polygon, { retry });
     renderSezona(sezona, lastStatus, parcel.polygon, todayInPodgorica(), { retry, map: top ? null : map, gdje: g });
-    setTodayZones(granica, lastStatus);
   }
   function stopStatus() { statusCtl?.abort(); statusCtl = null; statusKey = ""; }
   function startStatus(parcel: SavedParcel) {

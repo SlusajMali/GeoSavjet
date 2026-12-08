@@ -49,22 +49,14 @@ textarea.mpd-in{resize:vertical;min-height:64px;line-height:1.4}
 
 /* Danas report */
 .mpr{padding:20px 28px}
-.mpr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
-.mpr .mpr-verdict{margin-top:10px;margin-bottom:2px;font-size:22px}
 .mpr-sec{margin-top:10px;padding-top:10px;border-top:1px solid var(--mp-rule)}
 .mpr-lb{display:inline-block;padding-bottom:3px;border-bottom:1px solid currentColor;font-size:16px;font-weight:700;color:#4CC3FF}
-.mpr-verdict + .mpr-sec .mpr-lb{color:#FC734D}
 .mpr-p{margin-top:6px;font-size:16px;line-height:1.45;max-width:64ch}
 .mpr-ul{margin:8px 0 0;padding:0;list-style:none;max-width:64ch}
 .mpr-ul li{position:relative;padding-left:22px;margin-top:6px;font-size:16px;line-height:1.5}
 .mpr-ul li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:#FC734D}
 .mpr-src{margin-top:14px}
 .mpr .kz{margin-top:12px}
-.mpr-diary{padding:18px 22px;gap:0}
-.mpr-rows{list-style:none;margin:8px 0 0;padding:0}
-.mpr-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--mp-rule);font-size:16px}
-.mpr-a{text-align:right;font-variant-numeric:tabular-nums}
-.mpr-diary .mp-link{margin-top:14px;align-self:flex-start}
 
 @media (max-width:700px){
   .mpd{grid-template-columns:minmax(0,1fr)}
@@ -75,11 +67,6 @@ textarea.mpd-in{resize:vertical;min-height:64px;line-height:1.4}
   .mpd-two{grid-template-columns:minmax(0,1fr)}
   .mpd .btn{min-height:48px}
   .mpr{padding:24px 20px}
-  .mpr .mpr-verdict{font-size:22px}
-  .mpr-diary{padding:24px 20px}
-  .mpr-row{grid-template-columns:minmax(0,1fr) auto}
-  .mpr-row .mpr-d{grid-column:1 / -1;color:var(--muted);font-size:15px}
-  .mpr-row .mpr-a{grid-column:2}
-  .mpd-tab,.mpr-diary .mp-link,.mpd-row-acts .mp-link{display:inline-flex;align-items:center;min-height:44px}
+  .mpd-tab,.mpd-row-acts .mp-link{display:inline-flex;align-items:center;min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){.mpd .btn,.mpd-tab{transition:none}.mpd .btn:active{transform:none}}

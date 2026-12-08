@@ -131,6 +131,7 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
 
   const setup = () => {
     if (dead) return; // cancelled before the style loaded
+    outlineVis("none"); // here, not at mount: on a map made for the editor the outline layers appear only at idle
     map.addSource("mpe", { type: "geojson", data: empty });
     const only = (k: string) => ["==", ["get", "k"], k] as never;
     map.addLayer({ id: "mpe-fill", type: "fill", source: "mpe", filter: only("fill"), paint: { "fill-color": BLUE, "fill-opacity": 0.2 } });
@@ -144,9 +145,7 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
     } });
     paint();
   };
-  const hasOutline = !!map.getLayer("mp-outline-line");
   const outlineVis = (v: "none" | "visible") => { for (const id of OUTLINE_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", v); };
-  if (hasOutline) outlineVis("none");
   ready(map, setup);
   if (pts.length >= 2) {
     const xs = pts.map((c) => c[0]), ys = pts.map((c) => c[1]);
@@ -200,7 +199,7 @@ export function mountParcelEditor(map: MapLibreMap, opts: EditorOpts): { destroy
       map.getContainer().removeEventListener("keydown", key);
       for (const id of EDIT_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
       if (map.getSource("mpe")) map.removeSource("mpe");
-      if (hasOutline) outlineVis("visible");
+      outlineVis("visible");
       handlers.forEach((x) => x.disable());
       map.setMaxZoom(oldMax);
       map.getCanvas().style.cursor = "";

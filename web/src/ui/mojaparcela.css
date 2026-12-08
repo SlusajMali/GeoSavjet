@@ -68,7 +68,7 @@
 .mp-more{margin-top:16px}
 .mp-more summary{cursor:pointer;list-style:none;width:fit-content}
 .mp-more summary::-webkit-details-marker{display:none}
-.mp-more p{margin-top:12px;max-width:62ch}
+.mp-more p:not(.mp-map-cap){margin-top:12px;max-width:62ch}
 .mp-map{padding:10px;gap:8px}
 .mp-map-frame,.mp-radar-frame{border-radius:6px;overflow:hidden}
 .mp-map-frame{position:relative;aspect-ratio:16/7;background:#0B1822}

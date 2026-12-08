@@ -81,14 +81,6 @@ function paintZones(st: HostState): void {
   }
 }
 
-/** Called by the shell whenever the status loader changes state (loading, error, loaded). */
-export function setTodayZones(host: HTMLElement, status: StatusState): void {
-  const st = hosts.get(host);
-  if (!st) return;
-  st.status = status;
-  paintZones(st);
-}
-
 /** Removes the map and stops the timers; called by the shell's close() and before a different parcel is drawn. */
 export function disposeToday(host: HTMLElement): void {
   clearTimeout(undos.get(host)?.timer);
@@ -242,13 +234,15 @@ function mapPanel(host: HTMLElement, parcel: SavedParcel): HostState {
   return st;
 }
 
-/** The live map panel for this parcel (created once, kept across rerenders and moves); repaints its zones and outline. Needs no forecast. */
-export function kartaPanel(host: HTMLElement, parcel: SavedParcel): HTMLElement {
+/** The live map panel for this parcel (created once, kept across rerenders and moves); repaints its zones and outline
+ * for the satellite status. Called by the shell on every status change (loading, error, loaded). Needs no forecast. */
+export function kartaPanel(host: HTMLElement, parcel: SavedParcel, status: StatusState): HTMLElement {
   let st = hosts.get(host);
   if (st && st.parcelId !== parcel.id) { disposeToday(host); st = undefined; }
   if (!st) { st = mapPanel(host, parcel); hosts.set(host, st); }
   st.parcel = parcel;
-  if (st.edit) return st.mapPanel; // the editor keeps its bare map until it closes
+  st.status = status;
+  if (st.edit) return st.mapPanel; // the editor keeps its bare map until it closes; done() calls this again
   if (st.map) showOutline(st.map, parcel.polygon); // first: it brings the outline fill back, the zone layers then hide it
   paintZones(st);
   return st.mapPanel;
@@ -293,14 +287,14 @@ export async function editOutline(host: HTMLElement, o: { parcel: SavedParcel; s
     o.done(); // repaints the strip and moves the map back; kartaPanel brings the zone squares back
     requestAnimationFrame(() => document.querySelector<HTMLElement>(".mp-edit-btn")?.focus({ preventScroll: true }));
   };
+  setZoneLayer(map, st.frame, null); // the editor draws its own corners on the bare map; queued before the editor, whose setup hides the outline
+  setPlantLayer(map, null, st.year);
   st.edit = mountParcelEditor(map, {
     panel: slot,
     initial: o.parcel.polygon,
     onSave: (p) => { if (!o.store.setPolygon(o.parcel.id, p)) return false; end(); },
     onCancel: end,
   });
-  setZoneLayer(map, st.frame, null); // the editor draws its own corners on the bare map
-  setPlantLayer(map, null, st.year);
   st.legend.hidden = st.yrs.hidden = st.plantLegend.hidden = st.tip.hidden = true;
   st.cap.hidden = true;
   const ed = slot.firstElementChild as HTMLElement;
