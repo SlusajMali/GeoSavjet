@@ -4,7 +4,6 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { plantingView, type PlantingView, type SeasonGrid } from "../analysis/cropstatus";
 import { PLANT_ALL, PLANT_CANT, PLANT_STATES, PLANT_TITLE, plantBestLine, plantSceneLine, plantVerdict, plantWeakLine, ZONE_STATES } from "../explain/cropstatus";
 import { h } from "./dom";
-import { kakoZnamo } from "./kakoznamo";
 import { ZONE_RAMP, type StatusState } from "./mp-zones";
 
 /** A season view ready to draw: the grid and what it says. */
@@ -48,7 +47,7 @@ export function paintCells(cv: HTMLCanvasElement, p: Plant, year: string, cell: 
   g.stroke();
 }
 
-const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("load", fn));
+const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("idle", fn)); // "load" fires once, and isStyleLoaded() is false again while tiles load: wait for the next idle
 
 /** Draws the season cells on the big map (null clears them). */
 export function setPlantLayer(map: MapLibreMap, p: Plant | null, year: string): void {
@@ -80,16 +79,13 @@ export function cellTip(p: Plant, lon: number, lat: number): string | null {
 const yearRow = (years: string[], v: Record<string, number | null>) =>
   h("p", { class: "mpg-yr" }, ...years.map((y) => h("span", {}, y, h("b", { text: dec(v[y]) }))));
 
-/** Fills the "Gdje saditi" panel: advice first, then the numbers per season, then one small map per season. */
-export function renderGdje(panel: HTMLElement, st: StatusState, hasPolygon: boolean, act: { retry(): void; draw(): void }): void {
-  const kids: (HTMLElement | string)[] = [h("h3", { class: "mp-h", attrs: { id: "h-mp-gdje" }, text: PLANT_TITLE })];
+/** Fills the "Gdje saditi" block in the Sezona fold: advice first, then the numbers per season, then one small map per season.
+ * No draw button here: the Granica strip is the one place to draw (redesign A). */
+export function renderGdje(panel: HTMLElement, st: StatusState, hasPolygon: boolean, act: { retry(): void }): void {
+  const kids: (HTMLElement | string)[] = [h("h4", { class: "mpa-sub", attrs: { id: "h-mp-gdje" }, text: PLANT_TITLE })];
   const p = plantOf(st);
   panel.toggleAttribute("aria-busy", st.kind === "loading");
-  if (!hasPolygon) {
-    const b = h("button", { class: "btn ghost", attrs: { type: "button" }, text: "Nacrtaj granicu" });
-    b.addEventListener("click", act.draw);
-    kids.push(h("p", { class: "mpg-state", text: PLANT_STATES.point }), b);
-  } else if (st.kind === "loading") kids.push(h("p", { class: "mpg-state", text: ZONE_STATES.loading.body }));
+  if (!hasPolygon) kids.push(h("p", { class: "mpg-state", text: PLANT_STATES.point })); else if (st.kind === "loading") kids.push(h("p", { class: "mpg-state", text: ZONE_STATES.loading.body }));
   else if (st.kind === "error") {
     const b = h("button", { class: "btn ghost", attrs: { type: "button" }, text: "Pokušaj ponovo" });
     b.addEventListener("click", act.retry);
@@ -113,6 +109,5 @@ export function renderGdje(panel: HTMLElement, st: StatusState, hasPolygon: bool
       multi,
       h("p", { class: "mpg-cant" }, h("b", { text: "Ovo ne vidimo: " }), PLANT_CANT));
   }
-  kids.push(kakoZnamo("mp-sezona"));
   panel.replaceChildren(...kids);
 }

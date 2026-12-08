@@ -7,6 +7,7 @@ import { DROUGHT_LINE, SENTINEL_CREDIT, lastSceneLine, seasonHeadline, SEASON_NO
 import type { LatestScene, ParcelStatus } from "../map/cropstatus-feed";
 import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
+import { foldMore } from "./mp-week";
 import "./mp-zones.css";
 
 type Ring = [number, number][];
@@ -95,7 +96,7 @@ function fieldImage(cls: Uint8Array, w: number, hgt: number, bbox: [number, numb
   return cv.toDataURL("image/png");
 }
 
-const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("load", fn));
+const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("idle", fn)); // "load" fires once, and isStyleLoaded() is false again while tiles load: wait for the next idle
 
 /** Draws or clears the zone layer on a parcel map; the point pin and the blue outline fill give way while squares are shown. */
 export function setZoneLayer(map: MapLibreMap, frame: HTMLElement, view: ZoneView | null, polygon?: Ring): void {
@@ -127,7 +128,8 @@ export function captionText(st: StatusState, view: ZoneView | null, polygon: Rin
 }
 
 // ---- Sezona
-export interface SezonaActions { retry(): void; draw(): void }
+/** `map` is the live parcel map panel when it belongs in Sezona (the parcel has an outline and it is not being edited). */
+export interface SezonaActions { retry(): void; map: HTMLElement | null; /** the filled "Gdje saditi" block (ui/mp-plant renderGdje; mp-plant imports this file) */ gdje: HTMLElement }
 
 const NS = "http://www.w3.org/2000/svg";
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
@@ -177,53 +179,42 @@ const stateNote = (kind: "load" | "dim" | "info", title: string, body = "", ...a
   h("div", { class: `mpz-note n-${kind}`, attrs: kind === "load" ? { "aria-busy": "true" } : {} },
     ...(body ? [h("h4", { text: title }), h("p", { text: body })] : [h("p", { text: title })]), ...actions);
 
-/** Fills #mp-sezona: series panel on the left, zone text or the state card on the right. */
+/** Fills #mp-sezona: lead (verdict, last scene, or the state) and the green series on the right, the live map full width,
+ * then "Više" with the zone text and "Gdje saditi". The "point" note stays visible: it says why there are no zones. */
 export function renderSezona(host: HTMLElement, st: StatusState, polygon: Ring | undefined, today: string, act: SezonaActions): void {
-  const heading = h("h3", { class: "mp-h", attrs: { id: "h-mp-sezona" }, text: SEASON_TITLE });
   const view = st.kind === "ok" ? zoneView(st.status, polygon) : null;
-  const retry = () => h("button", { class: "btn ghost", attrs: { type: "button" }, text: "Pokušaj ponovo" });
-
-  // left: the green series
-  const left = h("div", { class: "mp-glass mp-panel mp-season" }, heading);
-  if (st.kind === "loading") left.append(stateNote("load", ZONE_STATES.loading.title, ZONE_STATES.loading.body));
+  const lead = h("div", { class: "mpa-lead" }, h("h3", { class: "mp-h", attrs: { id: "h-mp-sezona" }, text: SEASON_TITLE }));
+  const side = h("div", { class: "mpa-side" });
+  if (st.kind === "loading") lead.append(stateNote("load", ZONE_STATES.loading.title, ZONE_STATES.loading.body));
   else if (st.kind === "error") {
-    const b = retry(); b.addEventListener("click", act.retry);
+    const b = h("button", { class: "btn ghost", attrs: { type: "button" }, text: "Pokušaj ponovo" });
+    b.addEventListener("click", act.retry);
     const t = st.code === "search" ? ZONE_STATES.search : ZONE_STATES.allFailed;
-    left.append(stateNote("dim", t.title, t.body, b));
+    lead.append(stateNote("dim", t.title, t.body, b));
   } else {
     const cmp = againstLastYear(st.status.series);
-    if (!cmp) left.append(h("p", { class: "mp-verdict", text: SEASON_NONE }));
+    if (!cmp) lead.append(h("p", { class: "mp-verdict", text: SEASON_NONE }));
     else {
       const head = seasonHeadline(cmp);
-      left.append(
-        h("p", { class: "mp-verdict", text: head }),
-        h("p", { class: "mp-fine", text: lastSceneLine(cmp.date, today) }),
+      lead.append(h("p", { class: "mp-verdict", text: head }), h("p", { class: "mp-fine", text: lastSceneLine(cmp.date, today) }));
+      side.append(
         seriesChart(st.status, new Date(`${today}T12:00:00Z`), head, window.innerWidth <= 700 ? 320 : 560),
         h("p", { class: "mpz-keyrow" },
-          h("span", { class: "mpz-k now", text: SERIES_LEGEND.now }), h("span", { class: "mpz-k before", text: SERIES_LEGEND.before })),
-      );
-      if (st.status.drought) left.append(h("p", { class: "mp-fine", text: DROUGHT_LINE }));
+          h("span", { class: "mpz-k now", text: SERIES_LEGEND.now }), h("span", { class: "mpz-k before", text: SERIES_LEGEND.before })));
+      if (st.status.drought) lead.append(h("p", { class: "mp-fine", text: DROUGHT_LINE }));
     }
+    if (view?.state === "point") lead.append(stateNote("info", ZONE_STATES.point.title, ZONE_STATES.point.body));
   }
-  left.append(kakoZnamo("mp-sezona"));
 
-  // right: zone text, or why there is none
-  const right = h("div", { class: "mp-glass mp-panel mp-zonetext" }, h("h4", { class: "mp-radar-h", text: ZONE_PANEL_TITLE }));
+  // the fold: zone text, or why there is none, then "Gdje saditi"
+  const zone = h("div", { class: "mpa-zone" }, h("h4", { class: "mpa-sub", text: ZONE_PANEL_TITLE }));
   const t = stateText(st, view, polygon);
-  if (st.kind === "loading") right.append(stateNote("load", t!.title, t!.body));
-  else if (st.kind === "error") right.append(stateNote("dim", t!.title, t!.body));
-  else if (t) {
-    const acts: HTMLElement[] = [];
-    if (view && (view.state === "point" || view.state === "tooSmall")) {
-      const b = h("button", { class: "btn ghost", attrs: { type: "button" }, text: polygon ? "Uredi granice" : "Označi granice" });
-      b.addEventListener("click", act.draw);
-      acts.push(b);
-    }
-    right.append(stateNote(view?.state === "noScene" ? "dim" : "info", t.title, t.body, ...acts));
-  } else if (view?.scene) {
-    right.append(h("p", { class: "mp-verdict", text: zoneHeadline(view.weak, view.strong) }), h("p", { class: "mp-it-body", text: zoneBody(view.weak) }));
-  }
+  if (t) zone.append(stateNote(st.kind === "loading" ? "load" : st.kind === "error" || view?.state === "noScene" ? "dim" : "info", t.title, t.body));
+  else if (view?.scene) zone.append(h("p", { class: "mp-verdict", text: zoneHeadline(view.weak, view.strong) }), h("p", { class: "mp-it-body", text: zoneBody(view.weak) }));
 
   host.removeAttribute("aria-busy");
-  host.replaceChildren(left, right);
+  host.replaceChildren(h("div", { class: "mp-glass mp-panel mpa mp-season" },
+    h("div", { class: "mpa-row" }, lead, side),
+    ...(act.map ? [act.map] : []),
+    h("div", { class: "mpa-foot" }, foldMore(host, "Više: gdje saditi po sezonama i zone unutar parcele", zone, act.gdje), kakoZnamo("mp-sezona"))));
 }

@@ -1,5 +1,5 @@
-// Moja parcela "Karta" and "Danas": the big satellite map with the season cells, the draw step and the size line, then the
-// daily report and the watering state (items, water bar, Zalio sam).
+// Moja parcela: the live parcel map (satellite, season cells, season switch, legend; one element that moves between the
+// Granica strip and Sezona) with the outline editor, and the "Danas" section (verdict, three items with Zalio sam, the rest under "Više").
 // Text comes from explain/parcelday, numbers from analysis/parcelday; this file only renders and keeps the Zalio sam state.
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { addMapTilerLogo, basemapStyle, MAP_TEXT, parcelMaxZoom, parcelSatellite, parcelStartZoom } from "../map/basemap";
@@ -8,14 +8,15 @@ import { itemNote, irrigationDefaultMm, todayItems, type DayItem } from "../expl
 import { irrigationLine } from "../explain/warnings";
 import type { StepContext } from "./mojaparcela";
 import { STORAGE_BLOCKED_MP } from "../explain/parcel";
+import type { SavedParcel, parcelStore } from "../data/parcels";
 import { h, prefersReducedMotion } from "./dom";
 import { mountParcelEditor, showOutline } from "./parcel-draw";
-import { diaryPanel, reportPanel } from "./mp-report";
+import { reportView } from "./mp-report";
+import { foldMore } from "./mp-week";
+import { kakoZnamo } from "./kakoznamo";
 import { captionText, legendEl, setZoneLayer, ZONE_RAMP, zoneView, type StatusState } from "./mp-zones";
 import { cellTip, plantOf, setPlantLayer, type Plant } from "./mp-plant";
 import { plantAllButton, plantKey, plantLegend } from "../explain/cropstatus";
-import { polygonAreaHa } from "../analysis/polygon";
-import { parcelGrid } from "../map/cropstatus-feed";
 
 export type ZalioState = { mm: number; phase: "idle" | "done"; lastMm: number | null };
 export type ZalioAction = { type: "inc" | "dec" } | { type: "tapped"; ok: boolean } | { type: "undo" } | { type: "expire" };
@@ -38,14 +39,13 @@ export const dayIsStale = (forecastToday: string, nowLocal: string) => forecastT
 
 const ZALIO_KINDS = new Set(["now", "soon", "none", "unknown"]);
 
-/** Per host: the parcel map (kept across rerenders of the same parcel), the running undo timer and the open undo window (what the last tap added). */
-interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; timer: number; undo: { mm: number; added: number } | null; box: HTMLElement; parcel: StepContext["parcel"]; mapP: Promise<MapLibreMap | null> | null; edit: { destroy(): void; bar: HTMLElement } | null; frame: HTMLElement; legend: HTMLElement; cap: HTMLElement; status: StatusState;
+/** Per host (#mp-granica): the parcel map, kept across rerenders and moves of the same parcel. */
+interface HostState { parcelId: string; mapPanel: HTMLElement; map: MapLibreMap | null; io: IntersectionObserver; ro: ResizeObserver | null; box: HTMLElement; parcel: SavedParcel; mapP: Promise<MapLibreMap | null> | null; edit: { destroy(): void; bar: HTMLElement } | null; frame: HTMLElement; legend: HTMLElement; cap: HTMLElement; status: StatusState;
   /** Season cells: the view, the chosen season ("all" or a year), the switch, its legend and the hover line. */
   plant: Plant | null; year: string; yrs: HTMLElement; plantLegend: HTMLElement; tip: HTMLElement; drawbar: HTMLElement }
 const hosts = new WeakMap<HTMLElement, HostState>();
-
-const DRAW_HOW = "Nacrtajte granicu svoje zemlje: kliknite uglove na karti, pa Sačuvaj.";
-const dot = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+/** Per Danas host: the running undo timer and the open undo window (what the last tap added). */
+const undos = new WeakMap<HTMLElement, { timer: number; undo: { mm: number; added: number } | null }>();
 
 /** Season switch and legend for the season cells; rebuilt when the seasons change. */
 function paintPlantChrome(st: HostState): void {
@@ -81,23 +81,6 @@ function paintZones(st: HostState): void {
   }
 }
 
-/** Draw step under the map: one instruction, the draw button and the size line (analysed area against the one-cell point read). */
-function paintDrawbar(st: HostState, draw: () => void): void {
-  const poly = st.parcel.polygon;
-  const btn = h("button", { class: "btn ghost mp-edit-btn", attrs: { type: "button" }, text: poly ? "Uredi granicu" : "Nacrtaj granicu" });
-  btn.addEventListener("click", draw);
-  const cellsIn = poly ? parcelGrid(st.parcel).inside.reduce((n, v) => n + v, 0) : 1;
-  const m2 = poly ? polygonAreaHa(poly) * 10_000 : 0;
-  const span = (big: string, small: string) => h("span", {}, h("b", { text: big }), small);
-  st.drawbar.replaceChildren(
-    h("p", { class: "mp-how", text: DRAW_HOW }),
-    h("p", { class: "mp-draw-acts" }, btn),
-    h("p", { class: "mp-size" },
-      poly ? span(`${(m2 / 10_000).toFixed(1).replace(".", ",")} ha`, `${dot(m2)} m² unutar vaše granice`) : span("Granica nije ucrtana", "zato čitamo samo tačku na karti"),
-      span(`${cellsIn} ${cellsIn === 1 ? "kvadrat" : "kvadrata"}`, poly ? "od 20 x 20 m, toliko satelit vidi u njoj" : "od 20 x 20 m oko tačke"),
-      span("400 m²", "bez granice čitamo samo jedan kvadrat oko tačke")));
-}
-
 /** Called by the shell whenever the status loader changes state (loading, error, loaded). */
 export function setTodayZones(host: HTMLElement, status: StatusState): void {
   const st = hosts.get(host);
@@ -108,9 +91,10 @@ export function setTodayZones(host: HTMLElement, status: StatusState): void {
 
 /** Removes the map and stops the timers; called by the shell's close() and before a different parcel is drawn. */
 export function disposeToday(host: HTMLElement): void {
+  clearTimeout(undos.get(host)?.timer);
+  undos.delete(host);
   const st = hosts.get(host);
   if (!st) return;
-  clearTimeout(st.timer);
   st.edit?.destroy();
   st.io.disconnect();
   st.ro?.disconnect();
@@ -142,7 +126,8 @@ function itemRow(it: DayItem, share: number | null, prev: number | undefined): H
 
 function zalioRow(host: HTMLElement, ctx: StepContext): HTMLElement {
   const { parcel, day, store } = ctx;
-  const st = () => hosts.get(host);
+  if (!undos.has(host)) undos.set(host, { timer: 0, undo: null });
+  const st = () => undos.get(host);
   const open = st()?.undo ?? null; // the tap rerenders the step; the row comes back inside its undo window
   let s: ZalioState = open ? { mm: open.mm, phase: "done", lastMm: open.mm } : { mm: irrigationDefaultMm(day.irrigation), phase: "idle", lastMm: null };
   let added = open?.added ?? 0; // what the tap really added (a day total stops at 200), so undo removes exactly that
@@ -227,7 +212,7 @@ function openMap(host: HTMLElement, st: HostState): Promise<MapLibreMap | null> 
   })());
 }
 
-function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
+function mapPanel(host: HTMLElement, parcel: SavedParcel): HostState {
   const box = h("div", { class: "mp-map-box" });
   const legend = legendEl();
   const yrs = h("div", { class: "mpk-chip mpk-yrs", attrs: { role: "group", "aria-label": "Sezona", hidden: "" } });
@@ -236,8 +221,8 @@ function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
   const frame = h("div", { class: "mp-map-frame" }, box, legend, yrs, plantLegendEl, tip);
   const cap = h("p", { class: "mp-fine mp-map-cap" });
   const drawbar = h("div", { class: "mp-drawbar" });
-  const panel = h("div", { class: "mp-glass mp-panel mp-map" }, frame, cap, drawbar);
-  const st: HostState = { parcelId: ctx.parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, timer: 0, undo: null, box, parcel: ctx.parcel, mapP: null, edit: null, frame, legend, cap, status: { kind: "loading" }, plant: null, year: "all", yrs, plantLegend: plantLegendEl, tip, drawbar };
+  const panel = h("div", { class: "mp-panel mp-map" }, frame, cap, drawbar); // always inside a glass section, no box in a box
+  const st: HostState = { parcelId: parcel.id, mapPanel: panel, map: null, io: null as unknown as IntersectionObserver, ro: null, box, parcel, mapP: null, edit: null, frame, legend, cap, status: { kind: "loading" }, plant: null, year: "all", yrs, plantLegend: plantLegendEl, tip, drawbar };
   paintZones(st);
   // hover (or tap) on a season cell: its value in every season
   const hover = (e: PointerEvent) => {
@@ -257,56 +242,70 @@ function mapPanel(host: HTMLElement, ctx: StepContext): HostState {
   return st;
 }
 
-/** Karta: the map panel (kept across rerenders of one parcel). Danas: the "Gdje saditi" panel, the daily report and the watering state. */
-export function renderToday(host: HTMLElement, danas: HTMLElement, gdje: HTMLElement, ctx: StepContext, draw: () => void): void {
-  const { day } = ctx;
+/** The live map panel for this parcel (created once, kept across rerenders and moves); repaints its zones and outline. Needs no forecast. */
+export function kartaPanel(host: HTMLElement, parcel: SavedParcel): HTMLElement {
   let st = hosts.get(host);
-  if (st && st.parcelId !== ctx.parcel.id) { disposeToday(host); st = undefined; }
-  if (!st) { st = mapPanel(host, ctx); hosts.set(host, st); }
-  st.edit?.destroy(); st.edit = null; // a rerender (save, reload) ends an open outline editor
-  st.parcel = ctx.parcel;
-  paintZones(st); // and brings the zone squares back
-  paintDrawbar(st, draw);
-  if (st.map) showOutline(st.map, ctx.parcel.polygon);
-
-  const irr = day.irrigation;
-  const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
-  // frost, heat and disease risk are said once, in the daily report; this panel keeps only the soil and watering state
-  const items = todayItems(day).filter((it) => it.kind === "irrigation").map((it) => itemRow(it, it.kind === "irrigation" ? share : null, shown.get(ctx.parcel.id)));
-  if (share !== null) shown.set(ctx.parcel.id, share);
-
-  const panel = h("div", { class: "mp-glass mp-panel mp-today" },
-    h("h3", { class: "mp-h", text: "Stanje i zalivanje" }),
-    items.length ? h("ul", { class: "mp-items" }, ...items) : h("p", { class: "mp-it-body mp-state-line", text: irrigationLine(irr) }));
-  if (ZALIO_KINDS.has(irr.kind)) panel.append(zalioRow(host, ctx));
-  panel.append(diaryPanel(ctx));
-
-  host.removeAttribute("aria-busy");
-  danas.removeAttribute("aria-busy");
-  if (host.firstElementChild !== st.mapPanel) host.replaceChildren(st.mapPanel);
-  danas.replaceChildren(gdje, reportPanel(ctx), panel);
+  if (st && st.parcelId !== parcel.id) { disposeToday(host); st = undefined; }
+  if (!st) { st = mapPanel(host, parcel); hosts.set(host, st); }
+  st.parcel = parcel;
+  if (st.edit) return st.mapPanel; // the editor keeps its bare map until it closes
+  if (st.map) showOutline(st.map, parcel.polygon); // first: it brings the outline fill back, the zone layers then hide it
+  paintZones(st);
+  return st.mapPanel;
 }
 
-/** Opens the corner editor in the draw step under the map; the map becomes pannable while it is open. */
-export async function editOutline(host: HTMLElement, ctx: StepContext): Promise<void> {
+/** Danas: lead (verdict) and the three items with the water bar and Zalio sam; the full report and the diary under "Više". */
+export function renderToday(danas: HTMLElement, ctx: StepContext, diary: HTMLElement): void {
+  const { day } = ctx;
+  const irr = day.irrigation;
+  const share = "soilWaterShare" in irr ? irr.soilWaterShare : null;
+  const all = todayItems(day);
+  const items = all.map((it) => itemRow(it, it.kind === "irrigation" ? share : null, shown.get(ctx.parcel.id)));
+  if (share !== null) shown.set(ctx.parcel.id, share);
+  const list = h("ul", { class: "mp-items" }, ...items);
+  const right = h("div", { class: "mpa-side" }, list);
+  if (!all.some((it) => it.kind === "irrigation")) right.append(h("p", { class: "mp-it-body mp-state-line", text: irrigationLine(irr) }));
+  if (ZALIO_KINDS.has(irr.kind)) {
+    const zalio = zalioRow(danas, ctx), i = all.findIndex((it) => it.kind === "irrigation");
+    if (i >= 0) items[i].querySelector(".mp-it-txt")!.append(zalio); else right.append(zalio);
+  }
+  const r = reportView(ctx);
+  const panel = h("div", { class: "mp-glass mp-panel mpa" },
+    h("div", { class: "mpa-row" },
+      h("div", { class: "mpa-lead" }, h("h3", { class: "mp-h", attrs: { id: "h-mp-danas" }, text: "Danas" }), h("p", { class: "mp-verdict", text: r.verdict }), h("p", { class: "mp-fine", text: r.dateLine })),
+      right),
+    h("div", { class: "mpa-foot" }, foldMore(danas, "Više: cijeli izvještaj, dnevnik i zaštita", r.body, diary), kakoZnamo("mp-danas")));
+  danas.removeAttribute("aria-busy");
+  danas.replaceChildren(panel);
+}
+
+/** Opens the corner editor under the map; the map becomes pannable while it is open. `done` runs after Sačuvaj or Odustani.
+ * False when the map could not open (closed, or another parcel opened meanwhile). Needs no forecast. */
+export async function editOutline(host: HTMLElement, o: { parcel: SavedParcel; store: ReturnType<typeof parcelStore>; done(): void }): Promise<boolean> {
   const st = hosts.get(host);
-  if (!st || st.parcelId !== ctx.parcel.id || st.edit) return;
+  if (!st || st.parcelId !== o.parcel.id || st.edit) return false;
   const map = await openMap(host, st);
-  if (!map || hosts.get(host) !== st || st.edit) return;
+  if (!map || hosts.get(host) !== st || st.edit) return false;
   const slot = h("div", { class: "mp-edit-slot" });
-  const refocus = () => requestAnimationFrame(() => document.querySelector<HTMLElement>(".mp-edit-btn")?.focus({ preventScroll: true }));
-  const back = () => { st.edit?.destroy(); st.edit = null; ctx.rerender(); refocus(); };
+  const end = () => {
+    st.edit?.destroy(); st.edit = null;
+    st.drawbar.replaceChildren();
+    o.done(); // repaints the strip and moves the map back; kartaPanel brings the zone squares back
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(".mp-edit-btn")?.focus({ preventScroll: true }));
+  };
   st.edit = mountParcelEditor(map, {
     panel: slot,
-    initial: ctx.parcel.polygon,
-    onSave: (p) => { if (!ctx.store.setPolygon(ctx.parcel.id, p)) return false; ctx.rerender(); refocus(); },
-    onCancel: back,
+    initial: o.parcel.polygon,
+    onSave: (p) => { if (!o.store.setPolygon(o.parcel.id, p)) return false; end(); },
+    onCancel: end,
   });
   setZoneLayer(map, st.frame, null); // the editor draws its own corners on the bare map
   setPlantLayer(map, null, st.year);
   st.legend.hidden = st.yrs.hidden = st.plantLegend.hidden = st.tip.hidden = true;
+  st.cap.hidden = true;
   const ed = slot.firstElementChild as HTMLElement;
   ed.classList.remove("mp-glass", "mp-panel"); // sits inside the map panel, no box in a box
   st.drawbar.replaceChildren(ed, st.edit.bar);
   ed.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+  return true;
 }

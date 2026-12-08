@@ -19,7 +19,6 @@
 .mpo-link{align-self:flex-start;margin-top:12px;padding:6px 0;border:0;background:none;color:var(--mpo-blue);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .mpo button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .mpo-centre{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;opacity:.7;pointer-events:none;z-index:2}
-.mp-edit-btn{margin-right:20px}
 @media (max-width:760px){
   .mpo-btn,.mpo-link,.mpo-save{min-height:44px}
   .mpo-lead{font-size:19px}
