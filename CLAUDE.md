@@ -118,6 +118,8 @@
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-12-08 (noon): DEPLOYED on the owner's word (8aa760b, https://7bcb0e56.geosavjet.pages.dev; production
+  geosavjet.pages.dev checked: v2 index, 14 crops, parcels, Moja parcela A, Ekološka credits). v1 backup deleted.
 - STATUS 2026-12-08 (late morning): all work committed and PUSHED (feature/v2 and main on GitHub, fast-forward).
   Moja parcela redesign A built (03430dc + review fixes 47401bf; the NDVI map keeps its live look, owner rule). eMapa
   parcels now cover every S1/S2 zone block (1.726.668 parcels, be5aa7b). Checks green: tsc, 1080 vitest, build (dist 1855
