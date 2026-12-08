@@ -62,3 +62,12 @@ web/.wrangler/
 
 # orchestrator working state
 .orch/
+
+# Agent and tool state, local copies (wrap-up 2026-12-08)
+.omc/
+**/.omc/
+.taste-skill/
+.wrangler/
+design/pencil/img/v2map/
+reverse-engineering-agent/
+me_shp/
