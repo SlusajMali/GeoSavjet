@@ -38,3 +38,24 @@ def test_best_0_takes_every_s1_s2_cell_from_the_class_grid(tmp_path, monkeypatch
     got = m.tiles_for("bar", 0, ["suit"])
     assert got == corner_tiles(0, 0) | corner_tiles(1, 50)
     assert not corner_tiles(0, 99) & got
+
+
+def test_best_0_covers_the_whole_zone_block(tmp_path, monkeypatch):
+    """Zones never cross a zone_block_cells block, and the web checks a zone's lon/lat box against the coverage,
+    so every tile of the S1/S2 cell's block box must be fetched, not only the cell's own tiles."""
+    m = load()
+    head = {"crs": "EPSG:32634", "x0": 340000.0, "y1": 4700000.0, "cell_m": 20, "width": 40, "height": 40,
+            "zone_block_cells": 20}
+    cls = np.zeros((40, 40), dtype="uint8")
+    cls[5, 5] = 2  # one S2 cell in block (0, 0)
+    d = tmp_path / "suit" / "sljiva"
+    d.mkdir(parents=True)
+    (d / "bar.json").write_text(json.dumps(head), encoding="utf-8")
+    (d / "bar.class.bin.gz").write_bytes(gzip.compress(cls.tobytes()))
+    monkeypatch.setattr(m, "DATA", tmp_path)
+
+    to_ll = Transformer.from_crs("EPSG:32634", "EPSG:4326", always_xy=True)
+    ts = [m.tile_of(*to_ll.transform(340000.0 + c, 4700000.0 - r)) for r in (0, 400) for c in (0, 400)]
+    xs, ys = [t[0] for t in ts], [t[1] for t in ts]
+    want = {(x, y) for x in range(min(xs), max(xs) + 1) for y in range(min(ys), max(ys) + 1)}
+    assert m.tiles_for("bar", 0, ["suit"]) == want
