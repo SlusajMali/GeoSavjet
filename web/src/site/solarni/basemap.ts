@@ -14,7 +14,7 @@ const EOX = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_3857/default/
 
 export const BASE_CREDIT = {
   dark: "OpenFreeMap, OpenMapTiles, OpenStreetMap contributors",
-  sat: "Sentinel-2 cloudless by EOX (CC BY-NC 4.0)",
+  sat: "Sentinel-2 cloudless by EOX (CC BY-NC-SA 4.0)",
 };
 
 // site palette, natural colours for land and water (no pink, no plum)

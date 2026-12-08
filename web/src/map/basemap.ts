@@ -37,7 +37,7 @@ export const parcelStartZoom = (key: string | undefined = MAPTILER_KEY) => (key 
 const VECTOR_GROUND = ["wood", "grass", "water", "waterway"];
 
 /**
- * Dark basemap: Sentinel-2 cloudless imagery (EOX, CC BY-NC 4.0) under roads and place names from OpenFreeMap
+ * Dark basemap: Sentinel-2 cloudless imagery (EOX, CC BY-NC-SA 4.0) under roads and place names from OpenFreeMap
  * (OpenMapTiles schema, OpenStreetMap data). No API key. `satellite: false` shows the calm vector colours instead.
  */
 export function basemapStyle(opts: { satellite?: boolean; parcel?: boolean; key?: string } = {}): StyleSpecification {
