@@ -1,6 +1,6 @@
 // The only file of the Voda page that talks to map tile hosts, so a host can be swapped here alone.
 //   OpenFreeMap vector tiles (https://openfreemap.org, OpenMapTiles schema, OpenStreetMap data), restyled in our own dark water palette.
-//   EOX Sentinel-2 cloudless satellite tiles (CC BY-NC 4.0), switched on by the satellite toggle.
+//   EOX Sentinel-2 cloudless satellite tiles (CC BY-NC-SA 4.0), switched on by the satellite toggle.
 // Both are optional: when a host does not answer the map keeps its dark ground and all of our own layers.
 import type { Map as MapLibreMap } from "maplibre-gl";
 
@@ -10,7 +10,7 @@ const GLYPHS = env.VITE_BASEMAP_GLYPHS_URL ?? "https://tiles.openfreemap.org/fon
 const SAT_TILES = env.VITE_BASEMAP_SAT_URL ?? "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_3857/default/g/{z}/{y}/{x}.jpg";
 
 export const ATTRIBUTION_VECTOR = "Podloga: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors";
-export const ATTRIBUTION_SAT = "Satelitski snimak: Sentinel-2 cloudless by EOX (CC BY-NC 4.0)";
+export const ATTRIBUTION_SAT = "Satelitski snimak: Sentinel-2 cloudless by EOX (CC BY-NC-SA 4.0)";
 
 /** Water palette (Colour.pallete2_water.monitoring): black #050D10, light blue #0099FF, deep teal #0A6BB5, cyan #66C2FF, off-white #FDFDFE. */
 const C = { land: "#07151B", wood: "#0A1D1D", grass: "#0A1B1F", water: "#0F3B47", waterLine: "#2F6E78", label: "#8FC8D3", halo: "#02070A" };

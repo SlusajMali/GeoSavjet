@@ -11,7 +11,7 @@ export const EOX_TILES = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_
 
 export const BASE_CREDIT: Record<BaseMode, string> = {
   streets: "Podloga: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors",
-  satellite: "Podloga: Sentinel-2 cloudless by EOX, CC BY-NC 4.0",
+  satellite: "Podloga: Sentinel-2 cloudless by EOX, CC BY-NC-SA 4.0",
   none: "Bez podloge, prikazani su samo naši slojevi",
 };
 

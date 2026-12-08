@@ -14,7 +14,7 @@ const OPEN_METEO = { text: "Open-Meteo: prognoza za ovu sedmicu, osvježava se j
 const ENSEMBLE = { text: "ECMWF IFS ansambl (preko Open-Meteo): vjerovatnoća mraza po noćima", url: "https://open-meteo.com/en/docs/ensemble-api" };
 const OPEN_METEO_CREDIT = { text: "Weather data by Open-Meteo.com (CC BY 4.0).", url: "https://open-meteo.com/" };
 const COPERNICUS = { text: `Contains modified Copernicus Sentinel data ${new Date().getFullYear()}.` };
-const DEM_CREDIT = { text: "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA." };
+const DEM_CREDIT = { text: "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved." };
 const OSM = { text: "Podloga karte: OpenStreetMap." };
 const OSM_DATA = { text: "Sadrži podatke OpenStreetMap contributors (ODbL).", url: "https://www.openstreetmap.org/copyright" };
 const PARCEL_CANNOT_SEE = [ALERT_NOTE, IRRIGATION_LIMITS];
@@ -40,10 +40,11 @@ export const SOURCES: Record<PanelId, PanelSources> = {
     cannotSee: ["Dubinu zemlje na samoj parceli", "Kamen na površinama manjim od 25 ha", "Bunare i navodnjavanje", "Podzemnu vodu", "Male hladne udoline i mrazne džepove"],
     credits: [
       { text: "Klima: CHELSA (CC0)." },
-      { text: "Pokrivač zemljišta: CORINE Land Cover 2018, Copernicus Land Monitoring Service." },
+      { text: "Pokrivač zemljišta: CORINE Land Cover 2018, © Evropska unija, Copernicus Land Monitoring Service, EEA (obrađeno)." },
+      { text: "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0." },
       { text: "Tla: HWSD v2, FAO i IIASA, CC BY-NC-SA 3.0 IGO." },
       { text: "SoilGrids 2.0 (ISRIC, CC BY 4.0)." },
-      { text: "Contains modified Copernicus Climate Change Service information 1991-2020." },
+      { text: "ERA5-Land (CC BY 4.0): contains modified Copernicus Climate Change Service information 1991-2020." },
       DEM_CREDIT,
       { text: "Karta: OpenStreetMap (ODbL).", url: "https://www.openstreetmap.org/copyright" },
       OPEN_METEO_CREDIT,
