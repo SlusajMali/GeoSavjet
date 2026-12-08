@@ -1,6 +1,6 @@
 # GeoSavjet
 
-GeoSavjet je web aplikacija za odlučivanje u prostoru za Crnu Goru. Odgovara na pitanja tipa "đe", na primjer đe uzgajati kulturu, đe otvoriti radnju ili đe se isplati solarna elektrana. Rezultati se zasnivaju na stvarnim geografskim podacima i modelu sa težinama. Uz svaki rezultat piše koliko je procjena sigurna i šta satelit ne vidi. Konačnu odluku donosi čovjek.
+GeoSavjet je web aplikacija za odlučivanje u prostoru za Crnu Goru. Odgovara na pitanja tipa "đe", na primjer đe uzgajati kulturu, đe otvoriti radnju ili đe se isplati solarna elektrana. Rezultati se zasnivaju na stvarnim geografskim podacima i modelu s FAO klasama pogodnosti i granicama za svaku kulturu. Uz svaki rezultat piše koliko je procjena sigurna i šta satelit ne vidi. Konačnu odluku donosi čovjek.
 
 Uživo: https://geosavjet.pages.dev
 
@@ -17,17 +17,17 @@ Rezultati su procjene, ne gotove istine. Uz svaki panel stoji link "Kako znamo" 
 
 ## Dijelovi sajta
 
-- **Pametna poljoprivreda**: pogodnost terena za vinovu lozu, maslinu, jabuku, šljivu, krušku, dunju i breskvu, po opštinama, na mreži od 20 m. Javne zelene površine (parkovi, igrališta, groblja, zelenilo oko zgrada) su izrezane iz rezultata.
+- **Pametna poljoprivreda**: pogodnost terena za 14 kultura (vinova loza, maslina, jabuka, šljiva, kruška, dunja, breskva, trešnja, kajsija, orah, lijeska, smokva, nar i mandarina), po opštinama, na mreži od 20 m. Svaki kvadrat dobija FAO klasu: S1 vrlo pogodno, S2 pogodno uz ograničenja, S3 slabo pogodno, N nepogodno. Klasu određuje najslabiji faktor (klima, kasni mraz, zimska hladnoća, teren, kamen, tlo), mjeren prema granicama te kulture. Šuma ostaje u ocjeni, ali najviše sa 49 od 100, jer bi zemlju trebalo krčiti. To pravilo ne važi za vinograde, voćnjake i maslinjake iz OpenStreetMap-a i CORINE-a (klase 221, 222, 223), ni za stare terase i sitne parcele (CORINE 242 i 243). Zgrade, putevi, groblja, javne zelene površine, gradsko građevinsko zemljište iz PPCG-a i nacionalni parkovi su izrezani iz rezultata.
   - **Parcele u ovoj zoni**: u prozoru zone prikazano je do 5 katastarskih parcela koje se preklapaju s preporučenom zonom. Za svaku piše preklapanje u hektarima i kao procenat zone (rupe u zoni su oduzete). Link "Pogledaj na eMapi" otvara tačno to mjesto na emapa.me, đe se vide vlasnici. GeoSavjet vlasnike nikad ne čuva i ne prikazuje.
   - Stanja su iskrena: ako je pokrivenost djelimična, to piše; ako nema parcela, piše to; ako dođe do greške, nudi se "Pokušaj ponovo".
-  - Obrisi parcela trenutno pokrivaju 5 najboljih zona po kulturi u svakoj opštini. Potpuna pokrivenost se još preuzima.
+  - Obrisi parcela pokrivaju sve zone u svih 25 opština (1.584.973 parcele).
 - **Poslovna lokacija**: H3 heksagoni u 25 opština. Tvrda pravila isključe nemoguća mjesta, zatim se broj po vrsti posla (kafić, restoran, apoteka, market, pošta, škola) poredi s medijanom postojećih mjesta u Crnoj Gori. Prikazuje tri najbolja mjesta s obrazloženjem ili kaže da dobrog mjesta nema.
 - **Solarni potencijal**: procjena proizvodnje po ćeliji od 100 m, provjerena prema PVGIS-u. Za kalkulator krova: obrisi zgrada po opštini iz OpenStreetMap-a i Overture Maps-a (uključuje Microsoftove obrise nacrtane sa satelitskih snimaka), maska naselja i spisak mjesta. Zgrada je sada 329.097, prije je bilo 223.066, pa se i seoska naselja poput Zatona (Bijelo Polje) vide sa kućama. Obrisi koje je nacrtala mašina mogu biti neprecizni za male zgrade.
 - **Monitoring kvaliteta vode**: laboratorijski izvještaj (ZHMS), ocjene kupališta (Morsko dobro, ZHMS stanice) i satelitski indeksi (Sentinel-2, mjesečno od 2019). Ne tvrdi da je voda bezbjedna ili opasna.
 - **Ekološka svijest**: priča u deset slajdova.
 - **GEO Savjetnik**: odgovara iz dokumenata i navodi izvor. Bez izvora odgovara iz opšteg znanja i to označi. Za doze, cijene i propise upućuje na stručnjaka. Cloudflare Pages Function uz Gemini API.
 
-Oznake podataka: *stvarni podaci*, *procjena* ili *demo*. Težine za kulture su privremene dok agronom ne potvrdi. Rezultat nije stručni savjet. Provjera tačnosti modela: `docs/reports/validation-2026-11.md`.
+Oznake podataka: *stvarni podaci*, *procjena* ili *demo*. Granice za kulture su privremene dok ih agronom ne potvrdi. Rezultat nije stručni savjet. Model i provjera tačnosti: `docs/reports/suitability-v2-2026-12.md`.
 
 ## Pokretanje na svom računaru
 
@@ -127,15 +127,20 @@ Python testovi: `python -m pytest` u `backend/` (vidi `backend/README.md`).
 - **GHSL GHS-BUILT-V R2023A** (EU JRC): zgrade 2020. CC BY 4.0.
 - **Copernicus DEM GLO-30**: visina, nagib, ekspozicija. "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA" (provjeriti).
 - **ESA WorldCover 2021**: pokrivenost zemljišta 10 m. CC BY 4.0, "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium".
-- **Sentinel-2** (Copernicus, Google Earth Engine): NDVI, indeksi vode. "Contains modified Copernicus Sentinel data [godina]".
+- **Sentinel-2** (Copernicus, Google Earth Engine): NDVI za Moju parcelu, indeksi vode. "Contains modified Copernicus Sentinel data [godina]".
 - **Cloud Score+** (Google): maska oblaka. CC BY 4.0 (provjeriti).
 - **EOX Sentinel-2 cloudless**: satelitska podloga. CC BY-NC-SA 4.0, "Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)". Samo nekomercijalno.
 - **JRC Global Surface Water**: istorija vode. Besplatno uz navođenje (Pekel et al. 2016) (provjeriti).
 - **HydroRIVERS** (HydroSHEDS): rijeke i protok. Besplatno uz navođenje (provjeriti).
-- **WorldClim**: klimatske normale. Nekomercijalna i akademska upotreba (provjeriti).
-- **ERA5-Land** (Copernicus): vlažnost, klimatske normale 1991-2020, mraz, hlađenje, toplotna suma. "Contains modified Copernicus Climate Change Service information".
+- **WorldClim v1**: padavine i temperatura vazduha 1960-1990, samo za solarni potencijal. Nekomercijalna i akademska upotreba (provjeriti).
+- **CHELSA v2.1**: klima 1981-2010, 1 km, za pogodnost kultura. CC0.
+- **ERA5-Land** (Copernicus): kasni mraz i zimska hladnoća za kulture, 1991-2020. "Contains modified Copernicus Climate Change Service information".
 - **SoilGrids 2.0** (ISRIC): pH, glina, pijesak, ugljenik, skelet 0-30 cm. CC BY 4.0, navesti Poggio i saradnici 2021, SOIL 7: 217-240.
-- **FAO ECOCROP**: opšti rasponi za trešnju, kajsiju, orah, lijesku, smokvu, nar i mandarinu (nije validirano u CG). Nekomercijalno uz "FAO, ECOCROP"; komercijalna upotreba traži dozvolu.
+- **CORINE Land Cover 2018**: goli kamen, kamenjar, vinogradi, voćnjaci, maslinjaci i stare terase. "© European Union, Copernicus Land Monitoring Service 2018, European Environment Agency (EEA)".
+- **HWSD v2** (FAO i IIASA): tipična tla kraja. CC BY-NC-SA 3.0 IGO.
+- **Prostorni plan Crne Gore (PPCG)** preko eMapa.me: gradsko i seosko građevinsko zemljište, uz pismenu dozvolu TELETEH DOO (3.12.2026).
+- **Registar zaštićenih područja** (Agencija za zaštitu životne sredine, EPA): nacionalni parkovi, rezervati i parkovi prirode.
+- **FAO ECOCROP**: rasponi kiselosti tla (pH) za trešnju, kajsiju, orah, lijesku, smokvu, nar i mandarinu, i potreba dunje za hladnoćom. Nekomercijalno uz "FAO, ECOCROP"; komercijalna upotreba traži dozvolu.
 - **MONSTAT, Popis 2023** (saopštenje 133/2024, preko data.gov.me): stanovnici i djeca po opštini. CC BY, uz navođenje izvora.
 - **ZHMS**: izvještaj o kvalitetu voda 2025, hidrološke stanice. Prikaz uz saglasnost vlasnika projekta (2026-11-10), uz navođenje izvora.
 - **JP Morsko dobro**: ocjene kupališta. Prikaz uz saglasnost vlasnika projekta (2026-11-10), uz navođenje izvora.
