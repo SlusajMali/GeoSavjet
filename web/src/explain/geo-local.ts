@@ -1,5 +1,6 @@
 // Answers GEO can give without the backend: fixed templates (not a model). Shown when the server is not reachable.
-import { CANNOT_SEE, confidenceText } from "./templates";
+import { CANNOT_SEE } from "./templates";
+import { confidenceTextV2 } from "./classes";
 
 export interface LocalQuestion {
   id: string;
@@ -13,7 +14,7 @@ export const LOCAL_QUESTIONS: LocalQuestion[] = [
   {
     id: "pouzdanost",
     question: "Šta znači pouzdanost?",
-    answer: `${confidenceText("visoka")} ${confidenceText("srednja")} ${confidenceText("niska")}`,
+    answer: `${confidenceTextV2("visoka")} ${confidenceTextV2("srednja")} ${confidenceTextV2("niska")}`,
   },
   {
     id: "ne-vidi",

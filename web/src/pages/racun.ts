@@ -50,7 +50,7 @@ if (agriHost && seg === "poljoprivreda") {
       const [ix, res] = await Promise.all([index, src.json(`${crop}/${slug}.json`) as Promise<Parameters<typeof agriSteps>[3]>]);
       const label = ix.crops.find((c) => c.id === crop)?.label ?? crop;
       const muni = ix.municipalities.find((m) => m.slug === slug)?.name ?? slug;
-      if (!isV2Result(res)) throw new Error("the live example explains model v2 (B10 swaps the data folder)");
+      if (!isV2Result(res)) throw new Error("the live example explains model v2 only");
       return agriSteps(crop, label, muni, res, ix.criteria);
     },
   });

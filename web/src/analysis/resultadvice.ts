@@ -1,21 +1,6 @@
-// Numbers behind the advice panel of the result screen: share of suitable land, main risk of the week, water balance of the week. No text.
-import type { Zone } from "../data/suitability";
+// Numbers behind the advice panel of the result screen: main risk of the week, water balance of the week. No text.
 import type { ParcelDay } from "./parcelday";
 import { FROST_NIGHT_SHARE } from "./agro-params";
-import { frostKeyOf, type CropConfig } from "./advice";
-import { NODATA } from "./grid";
-
-/** Percent (0..100, whole number) of the scored cells that reach `good`; null when nothing is scored. Cells without data (sea, built land, outside) do not count. */
-export function suitableShare(scores: Uint8Array, good: number): number | null {
-  let scored = 0;
-  let ok = 0;
-  for (const s of scores) {
-    if (s === NODATA) continue;
-    scored++;
-    if (s >= good) ok++;
-  }
-  return scored ? Math.round((ok / scored) * 100) : null;
-}
 
 export type WeekRisk =
   | { kind: "frost" | "heat"; date: string; extremeC: number | null }
@@ -44,12 +29,3 @@ export function weekWater(d: ParcelDay): { rainMm: number; et0Mm: number; dry: b
   return { rainMm, et0Mm, dry: rainMm < et0Mm && d.irrigation.kind !== "offseason" };
 }
 
-/** Whole years out of ten with late frost in this zone (zone mean of the % of years); null when the zone or the figure is missing.
- * Model v2: late_frost_pct (the crop's own bloom window, moved by elevation), key null. */
-export function frostYearsOfTen(zone: Zone | null, crop: CropConfig): { key: string | null; years: number } | null {
-  const v2 = zone?.values?.late_frost_pct;
-  if (zone?.class !== undefined) return typeof v2 === "number" ? { key: null, years: Math.round(v2 / 10) } : null;
-  const key = frostKeyOf(crop);
-  const pct = key ? zone?.values?.[`${key}_pct`] : undefined;
-  return key && typeof pct === "number" ? { key, years: Math.round(pct / 10) } : null;
-}

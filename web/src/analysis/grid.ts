@@ -57,17 +57,12 @@ export function scoreAt(g: GridInfo, scores: Uint8Array, lon: number, lat: numbe
 }
 
 /**
- * Connected groups of good cells (4-neighbours, like the Python build), numbered 1..count in
- * row-major order of their first cell. 0 = not part of any zone. With blockCells > 0 a group never crosses
- * the edge of a blockCells x blockCells block counted from row 0 / col 0 (zone_block_cells in the municipality
- * file, data-prep/geosavjet/zones.py label_blocks), so a large good area is split into small clickable zones.
- * The build decides "good" on the same rounded scores, so both find the same zones.
+ * Connected groups of good cells (4-neighbours, like the Python build), numbered 1..count in row-major order of their first
+ * cell; good(i) says whether cell i counts (model v2: class S1 or S2, analysis/classes.ts labelClassZones). 0 = not part of any
+ * zone. With blockCells > 0 a group never crosses the edge of a blockCells x blockCells block counted from row 0 / col 0
+ * (zone_block_cells in the municipality file, data-prep/geosavjet/zones.py label_blocks), so a large good area is split into
+ * small clickable zones.
  */
-export function labelZones(g: GridInfo, scores: Uint8Array, threshold: number, blockCells = 0): { labels: Int32Array; count: number } {
-  return labelCells(g, (i) => scores[i] !== NODATA && scores[i] >= threshold, blockCells);
-}
-
-/** labelZones with any test for a "good" cell (model v2: class S1 or S2, analysis/classes.ts labelClassZones). */
 export function labelCells(g: GridInfo, good: (i: number) => boolean, blockCells = 0): { labels: Int32Array; count: number } {
   const { width, height } = g;
   const labels = new Int32Array(width * height);

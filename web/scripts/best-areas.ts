@@ -4,7 +4,7 @@
 // (largest area, best mean score of the good land, largest share of the municipality, north and coast alternatives).
 // Land area and mean score come from the score grids (<slug>.bin.gz: uint8 0..100, 255 = outside the municipality).
 // The landing page reads this small table instead of downloading 161 summaries and grids. Re-run after every suitability rebuild.
-// Run: node web/scripts/best-areas.ts [folder]   (default web/public/data/suitability-v2, the v2 build)
+// Run: node web/scripts/best-areas.ts [folder]   (default web/public/data/suitability, the served v2 build)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -17,7 +17,7 @@ function fail(msg: string): never {
 }
 
 const arg = process.argv[2];
-const dir = arg ? resolve(arg) + sep : fileURLToPath(new URL("../public/data/suitability-v2/", import.meta.url));
+const dir = arg ? resolve(arg) + sep : fileURLToPath(new URL("../public/data/suitability/", import.meta.url));
 const index = JSON.parse(readFileSync(dir + "index.json", "utf-8")) as {
   crops: { id: string; region: "north" | "south" | "all" }[];
   municipalities: { slug: string; name: string }[];

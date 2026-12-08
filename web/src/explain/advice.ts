@@ -1,16 +1,13 @@
 // Bosnian advice for the zone popup: verdict, main risk, what to watch, and the week at this spot. Template text, never products or doses.
 import advice from "../../../data-prep/config/advice.json";
-import { frostKeyOf, pickMainRisk, workDays, type CropConfig, type RiskKind } from "../analysis/advice";
+import { pickMainRisk, workDays, type CropConfig, type RiskKind } from "../analysis/advice";
 import type { ParcelDay } from "../analysis/parcelday";
 import type { Zone } from "../data/suitability";
 import { todayItems } from "./parcelday";
-import { cropAfterZa, frostDate, scoreBand } from "./templates";
+import { cropAfterZa, scoreBand } from "./templates";
 import { ADVISOR_NOTE, plural } from "./warnings";
 
 const NEWER_NO_WATER_ADVICE = new Set(["tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"]);
-
-/** Month of the late-frost date (crops.json keys late_frost_0315 / 0401 / 0415). */
-const FROST_MONTH: Record<string, number> = { late_frost_0315: 3, late_frost_0401: 4, late_frost_0415: 4 };
 
 export const NO_RISK = "Nema izraženog rizika za ovu kulturu ovdje.";
 
@@ -29,16 +26,13 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
   const k = cropLabel.toLowerCase();
   const za = cropAfterZa(cropId);
   switch (kind) {
-    case "frost": {
-      const key = frostKeyOf(crop);
-      // model v2: the crop's own bloom window, which moves with elevation, so no fixed date is named
-      if (!key && value !== null) return `Kasni mraz u vrijeme cvjetanja pogađa ovo mjesto u oko ${Math.round(value)} % godina, a tada je cvijet osjetljiv. U proljeće pratite prognozu.`;
-      return value === null || !key
+    case "frost":
+      // the crop's own bloom window, which moves with elevation, so no fixed date is named
+      return value === null
         ? "Kasni mraz je ograničenje ovdje. U proljeće pratite prognozu."
-        : `Kasni mraz poslije ${frostDate(key)} pogađa ovo mjesto u oko ${Math.round(value)} % godina, a tada je cvijet osjetljiv. U proljeće pratite prognozu.`;
-    }
+        : `Kasni mraz u vrijeme cvjetanja pogađa ovo mjesto u oko ${Math.round(value)} % godina, a tada je cvijet osjetljiv. U proljeće pratite prognozu.`;
     case "chill": {
-      const need = crop.chill_portions_p10?.ideal[0] ?? crop.criteria?.chill?.ideal?.[0];
+      const need = crop.criteria?.chill?.ideal?.[0];
       return value === null || need === undefined
         ? ""
         : `Zime ovdje daju oko ${Math.round(value)} hladnih jedinica, a ${k} traži bar ${need}.`;
@@ -64,23 +58,19 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
   }
 }
 
-/** month 1..12 is optional; without it no planting or frost-watch line is shown. */
+/** month 1..12 is optional; without it no planting line is shown. */
 export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number; zone: Zone | null; crop: CropConfig; month?: number }): {
   verdict: string;
   riskLine: string | null;
   watchLine: string | null;
 } {
-  const { kind, value } = pickMainRisk(i.zone, i.crop);
+  const { kind, value } = pickMainRisk(i.zone);
   const head = `${i.cropLabel} ovdje: ${scoreBand(i.score)}.`;
   const known = i.zone !== null && kind !== "unknown";
   const verdict = head; // the limiting factor is named under "Šta ograničava ocjenu" (explain/resultadvice limitLine)
   const riskLine = (known ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : "") || null;
-  const key = frostKeyOf(i.crop);
   const planting = i.month ? plantingText(i.cropId, i.crop.region, i.month) : null;
-  // the frost watch only makes sense before the month the frost date falls in
-  const frostMonth = key ? FROST_MONTH[key] : undefined;
-  const frostWatch = i.month && i.crop.late_frost_cap && key && kind !== "frost" && frostMonth && i.month < frostMonth ? `Od ${frostDate(key)} pazite na mraz.` : null;
-  return { verdict, riskLine, watchLine: planting ?? frostWatch };
+  return { verdict, riskLine, watchLine: planting };
 }
 
 // ---- week at the spot ---------------------------------------------------------------------------

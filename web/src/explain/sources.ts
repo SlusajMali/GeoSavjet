@@ -2,12 +2,10 @@
 // One entry per panel so a source line is written once. No products, doses or dates that are not in the repo.
 import { SOURCES as POSLOVNA_SOURCES } from "./location-tool";
 import { ALERT_NOTE } from "./parcel";
-import { CANNOT_SEE } from "./templates";
-import { VARIETY_NOTE } from "./varieties";
 import { ADVISOR_NOTE, IRRIGATION_LIMITS } from "./warnings";
 import { HEAVY_RAIN_MM, STORM_GUST_KMH } from "../mail/danger";
 
-export type PanelId = "agri-popup" | "agri-v2" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "obavjestenja" | "solarni" | "voda" | "poslovna";
+export type PanelId = "agri-v2" | "mp-danas" | "mp-dnevnik" | "mp-7dana" | "mp-sezona" | "obavjestenja" | "solarni" | "voda" | "poslovna";
 export interface PanelSources { sources: { text: string; url?: string }[]; confidence: string; cannotSee: string[]; credits: { text: string; url?: string }[];
   /** link to the method page under the credits */
   method?: string }
@@ -22,27 +20,7 @@ const OSM_DATA = { text: "Sadrži podatke OpenStreetMap contributors (ODbL).", u
 const PARCEL_CANNOT_SEE = [ALERT_NOTE, IRRIGATION_LIMITS];
 
 export const SOURCES: Record<PanelId, PanelSources> = {
-  "agri-popup": {
-    sources: [
-      { text: "Copernicus DEM: teren, nagib i ekspozicija, 30 m", url: "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model" },
-      { text: "ESA WorldCover: šuma, njive i naselja, 10 m", url: "https://esa-worldcover.org/" },
-      { text: "ERA5-Land: klima i kasni mraz, prosjek 1991-2020", url: "https://cds.climate.copernicus.eu/" },
-      { text: "SoilGrids: pH tla, modelirano", url: "https://soilgrids.org/" },
-      OPEN_METEO,
-      { text: "Parcele: Uprava za nekretnine, do njih dolazimo preko eMape (emapa.me), uz dozvolu kompanije TELETEH DOO. Podaci su od 20.11.2026, pa kasnije promjene ne vidimo", url: "https://emapa.me/" },
-    ],
-    confidence: `Ocjena je procjena iz satelitskih snimaka i modela terena, ne mjerenje na vašoj parceli. pH tla je modeliran. Težine su privremene, čeka potvrdu agronoma. ${VARIETY_NOTE} Površina parcele u spisku je preklop parcele sa zonom, ne cijela parcela. Vlasnike ne prikazujemo, oni se vide samo na eMapi. Isti broj parcele postoji u više katastarskih opština, zato link vodi tačno na mjesto na karti.`,
-    cannotSee: CANNOT_SEE,
-    credits: [
-      OPEN_METEO_CREDIT,
-      DEM_CREDIT,
-      { text: "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium." },
-      { text: "Contains modified Copernicus Climate Change Service information 1991-2020." },
-      { text: "SoilGrids 2.0 (ISRIC, CC BY 4.0): Poggio i saradnici 2021, SOIL 7: 217-240.", url: "https://soilgrids.org/" },
-      OSM,
-    ],
-  },
-  // model v2 suitability (approved screen design/pencil/img/v2-kako-znamo-*.png); replaces "agri-popup" at the B10 swap
+  // model v2 suitability (approved screen design/pencil/img/v2-kako-znamo-*.png)
   "agri-v2": {
     sources: [
       { text: "CHELSA: klima 1981-2010, 1 km", url: "https://chelsa-climate.org/" },

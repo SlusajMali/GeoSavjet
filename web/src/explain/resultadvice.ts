@@ -1,11 +1,11 @@
 // Bosnian wording of the advice panel on the result screen (best-areas mode). Template text, never products or doses.
-import { pickMainRisk, type CropConfig, type RiskKind } from "../analysis/advice";
+import { pickMainRisk, type RiskKind } from "../analysis/advice";
 import type { ParcelDay } from "../analysis/parcelday";
-import { frostYearsOfTen, weekRisk, weekWater } from "../analysis/resultadvice";
+import { weekRisk, weekWater } from "../analysis/resultadvice";
 import type { Criterion, Zone } from "../data/suitability";
 import { limitingLine, limitShown } from "./classes";
 import { frostPct } from "./agroforecast";
-import { formatArea, frostDate, scoreBand } from "./templates";
+import { formatArea, scoreBand } from "./templates";
 import { dateList } from "./warnings";
 
 const ACC = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak", "subotu"];
@@ -13,16 +13,6 @@ const ACC = ["nedjelju", "ponedjeljak", "utorak", "srijedu", "četvrtak", "petak
 /** "u srijedu 2. decembra" */
 export function dayPhrase(iso: string): string {
   return `u ${ACC[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${dateList([iso])}`;
-}
-
-/** Headline of the panel. Cut-offs are privremeno, čeka potvrdu agronoma. */
-export function panelVerdict(i: { cropLabel: string; sharePct: number | null; bestRank: number; place?: string | null }): string {
-  // place: undefined = name still loading (no tail), null = lookup failed (map number), string = nearest place
-  const tail = i.place === undefined ? "." : i.place ? `, najbolje u okolini mjesta ${i.place}.` : `, najbolje u okolini mjesta ${i.bestRank} na karti.`;
-  if (i.sharePct === null) return `${i.cropLabel}:${tail.replace(/^,/, "")}`;
-  const share = i.sharePct < 1 ? "manje od 1 %" : `${i.sharePct} %`;
-  const how = i.sharePct >= 30 ? `dobro uspijeva na ${share} opštine` : `uspijeva na ${i.sharePct >= 10 ? "manjem" : "malom"} dijelu opštine (${share})`;
-  return `${i.cropLabel} ovdje ${how}${tail}`;
 }
 
 const AVOID: Record<RiskKind, string> = {
@@ -42,8 +32,8 @@ const AVOID: Record<RiskKind, string> = {
 };
 
 /** Two short lines: where to start (best place) and what to avoid (limiting factor of the best zone). */
-export function doLines(i: { bestRank: number; bestAreaM2: number; bestScore: number; zone: Zone | null; crop: CropConfig }): string[] {
-  const { kind } = pickMainRisk(i.zone, i.crop);
+export function doLines(i: { bestRank: number; bestAreaM2: number; bestScore: number; zone: Zone | null }): string[] {
+  const { kind } = pickMainRisk(i.zone);
   return [`Počnite od mjesta ${i.bestRank} na karti (${formatArea(i.bestAreaM2)}), tamo je ocjena najviša: ${Math.round(i.bestScore)} od 100.`, AVOID[kind]];
 }
 
@@ -57,10 +47,10 @@ const CLASS_BAND: Record<number, string> = { 1: "vrlo pogodno", 2: "pogodno uz o
 
 /** The same two lines for a clicked spot ("Imam svoju parcelu"): what its score says, and what to avoid there.
  * cls = the cell's class code (model v2 class.bin.gz); it wins over the score band, because the worst factor counts. */
-export function spotLines(score: number, zone: Zone | null, crop: CropConfig, cls?: number): string[] {
+export function spotLines(score: number, zone: Zone | null, cls?: number): string[] {
   const n = Math.round(score);
   const band = (cls !== undefined ? CLASS_BAND[cls] : undefined) ?? scoreBand(score);
-  return [`Ocjena ove tačke je ${n} od 100, ${SPOT_VERDICT[band]}.`, AVOID[pickMainRisk(zone, crop).kind]];
+  return [`Ocjena ove tačke je ${n} od 100, ${SPOT_VERDICT[band]}.`, AVOID[pickMainRisk(zone).kind]];
 }
 
 export const FORECAST_DOWN = "Prognoza trenutno nije dostupna.";
@@ -95,27 +85,10 @@ function limitLineV2(zone: Zone, criteria: Criterion[] | undefined): string | nu
   return `${line} ${years < 1 ? "U prošlim godinama rijetko se javljao." : `U prošlim godinama bio je u ${years} od 10 godina.`}`;
 }
 
-/** "Šta ograničava ocjenu": one plain history line for late frost, else the limiting factor; null when the zone has no breakdown.
+/** "Šta ograničava ocjenu": the limiting factor, with one plain history line for late frost; null when the zone has no breakdown.
  * criteria = index.json "criteria" (model v2 zones name their limiting factor with it). */
-export function limitLine(zone: Zone | null, crop: CropConfig, criteria?: Criterion[]): string | null {
-  if (!zone) return null;
-  if (zone.class !== undefined) return limitLineV2(zone, criteria);
-  const { kind } = pickMainRisk(zone, crop);
-  if (kind === "unknown") return null;
-  if (kind === "none") return "Nijedan faktor ovdje ne ograničava ocjenu.";
-  if (kind === "frost") {
-    const f = frostYearsOfTen(zone, crop);
-    if (f?.key) return f.years < 1 ? `Kasni mraz poslije ${frostDate(f.key)} ovdje se rijetko javlja.` : `Kasni mraz poslije ${frostDate(f.key)}: u prošlim godinama bio je u ${f.years} od 10 godina.`;
-  }
-  // the zone data holds factor levels only, not the raw value, so the line names the factor and its time scale, never a direction
-  const means = zone.factor_means ?? {};
-  const water = (means.humidity ?? 1) < (means.precip ?? 1) ? "vlažnost vazduha u sezoni rasta" : "godišnje padavine";
-  return `Ocjenu najviše spušta:${kind === "water" ? ` ${water}` : ` ${LIMIT_NAME[kind]}`}, izvan raspona koji ova kultura traži.`;
+export function limitLine(zone: Zone | null, criteria?: Criterion[]): string | null {
+  return zone ? limitLineV2(zone, criteria) : null;
 }
-
-const LIMIT_NAME: Record<RiskKind, string> = {
-  frost: "", chill: "zimsko hlađenje", water: "", soil: "kiselost zemljišta (pH, procjena iz modela)", stone: "", forest: "", other: "",
-  slope: "nagib terena", elevation: "nadmorska visina", aspect: "izloženost suncu", heat: "vrućina", none: "", unknown: "",
-};
 
 export const CANT_SEE_LINE = "Stanje tla na samoj parceli ne vidimo, pa to provjerite na terenu.";

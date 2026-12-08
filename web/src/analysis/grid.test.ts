@@ -3,7 +3,7 @@ import {
   NODATA,
   cellToLonLat,
   cornersLonLat,
-  labelZones,
+  labelCells,
   lonLatToCell,
   scoreAt,
   type GridInfo,
@@ -54,8 +54,9 @@ describe("scoreAt", () => {
   });
 });
 
-describe("labelZones", () => {
+describe("labelCells", () => {
   const grid: GridInfo = { x0: 0, y1: 0, cell_m: 20, width: 5, height: 4 };
+  const byScore = (g: GridInfo, s: Uint8Array, t: number, block = 0) => labelCells(g, (i) => s[i] !== NODATA && s[i] >= t, block);
   // 1 = good (>= 60), 0 = not good. Diagonal neighbours must NOT join (4-connectivity, as in Python).
   const scores = Uint8Array.from([
     80, 80, 0, 0, 70,
@@ -65,7 +66,7 @@ describe("labelZones", () => {
   ]);
 
   it("numbers zones in row-major order of their first cell, starting at 1", () => {
-    const { labels, count } = labelZones(grid, scores, 60);
+    const { labels, count } = byScore(grid, scores, 60);
     expect(count).toBe(4);
     expect(labels[0]).toBe(1);
     expect(labels[1]).toBe(1);
@@ -76,7 +77,7 @@ describe("labelZones", () => {
   });
 
   it("does not join diagonal neighbours, nodata or scores below the threshold", () => {
-    const { labels } = labelZones(grid, scores, 60);
+    const { labels } = byScore(grid, scores, 60);
     expect(labels[11]).not.toBe(labels[17]);
     expect(labels[13]).toBe(0);
     expect(labels[19]).toBe(0);
@@ -85,12 +86,12 @@ describe("labelZones", () => {
   it("splits a large good area at block edges like the Python build (blocks of 2 cells)", () => {
     const g = { ...grid, width: 5, height: 4 };
     const all = new Uint8Array(20).fill(80);
-    const { labels, count } = labelZones(g, all, 60, 2);
+    const { labels, count } = byScore(g, all, 60, 2);
     // columns 0-1, 2-3, 4 and rows 0-1, 2-3: 3 x 2 = 6 zones
     expect(count).toBe(6);
     expect(labels[0]).toBe(labels[6]); // row 1, col 1: same block
     expect(labels[0]).not.toBe(labels[2]); // col 2: next block
     expect(labels[0]).not.toBe(labels[10]); // row 2: next block
-    expect(labelZones(g, all, 60).count).toBe(1);
+    expect(byScore(g, all, 60).count).toBe(1);
   });
 });

@@ -22,6 +22,10 @@ dist/
 
 # generated suitability build output (web/public/data/suitability) IS committed since 2026-11-09, so a clean clone runs
 # (council verdict 2026-11-08; every file is under 25 MiB). Rebuild with data-prep/scripts/03_build_suitability.py.
+# Except the per-municipality all-crops files (~90 MB, no web reader; data-prep test_allcrops reads them from disk):
+# owner 2026-12-08, B10. They still deploy from disk.
+web/public/data/suitability/*/all.bin.gz
+web/public/data/suitability/*/all.json
 
 # test caches
 .pytest_cache/
