@@ -11,36 +11,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.916,
-      "auc_area": 0.903,
+      "auc_poly": 0.896,
+      "auc_area": 0.897,
       "good_poly": 0.907,
       "good_area": 0.978,
       "weak_area": 0.013,
-      "bg_good_poly": 0.117,
-      "bg_good_area": 0.199,
-      "bg_weak_area": 0.257,
-      "lift_poly": 7.725,
-      "lift_area": 4.926,
+      "bg_good_poly": 0.161,
+      "bg_good_area": 0.223,
+      "bg_weak_area": 0.232,
+      "lift_poly": 5.63,
+      "lift_area": 4.38,
       "ci95": {
        "auc_poly": [
-        0.868,
-        0.947
+        0.842,
+        0.931
        ],
        "auc_area": [
-        0.806,
-        0.947
+        0.787,
+        0.94
        ],
        "good_area": [
         0.855,
         0.999
        ],
        "lift_poly": [
-        5.496,
-        10.793
+        4.237,
+        7.24
        ],
        "lift_area": [
-        3.497,
-        8.652
+        3.062,
+        6.859
        ]
       },
       "n_polygons": 34,
@@ -77,36 +77,36 @@
       }
      },
      "primorje": {
-      "auc_poly": 0.972,
-      "auc_area": 0.983,
+      "auc_poly": 0.943,
+      "auc_area": 0.964,
       "good_poly": 1.0,
       "good_area": 0.998,
       "weak_area": 0.002,
-      "bg_good_poly": 0.051,
-      "bg_good_area": 0.057,
-      "bg_weak_area": 0.416,
-      "lift_poly": 19.458,
-      "lift_area": 17.626,
+      "bg_good_poly": 0.112,
+      "bg_good_area": 0.115,
+      "bg_weak_area": 0.358,
+      "lift_poly": 8.948,
+      "lift_area": 8.717,
       "ci95": {
        "auc_poly": [
-        0.961,
-        0.983
+        0.925,
+        0.961
        ],
        "auc_area": [
-        0.966,
-        0.987
+        0.931,
+        0.976
        ],
        "good_area": [
         0.998,
         1.0
        ],
        "lift_poly": [
-        16.215,
-        24.331
+        8.53,
+        9.412
        ],
        "lift_area": [
-        15.486,
-        25.628
+        8.406,
+        9.511
        ]
       },
       "n_polygons": 8,
@@ -143,36 +143,36 @@
       }
      },
      "centar": {
-      "auc_poly": 0.9,
-      "auc_area": 0.902,
+      "auc_poly": 0.882,
+      "auc_area": 0.896,
       "good_poly": 0.903,
       "good_area": 0.979,
       "weak_area": 0.012,
-      "bg_good_poly": 0.143,
-      "bg_good_area": 0.201,
-      "bg_weak_area": 0.255,
-      "lift_poly": 6.309,
-      "lift_area": 4.88,
+      "bg_good_poly": 0.183,
+      "bg_good_area": 0.225,
+      "bg_weak_area": 0.231,
+      "lift_poly": 4.93,
+      "lift_area": 4.352,
       "ci95": {
        "auc_poly": [
-        0.835,
-        0.94
+        0.807,
+        0.928
        ],
        "auc_area": [
-        0.807,
-        0.945
+        0.788,
+        0.938
        ],
        "good_area": [
         0.85,
         1.0
        ],
        "lift_poly": [
-        4.352,
-        8.896
+        3.501,
+        6.6
        ],
        "lift_area": [
-        3.362,
-        8.451
+        2.973,
+        6.755
        ]
       },
       "n_polygons": 25,
@@ -214,11 +214,11 @@
       "good_poly": 0.25,
       "good_area": 0.25,
       "weak_area": 0.175,
-      "bg_good_poly": 0.0,
-      "bg_good_area": 0.0,
-      "bg_weak_area": 0.029,
-      "lift_poly": 769.231,
-      "lift_area": 769.231,
+      "bg_good_poly": 0.002,
+      "bg_good_area": 0.002,
+      "bg_weak_area": 0.028,
+      "lift_poly": 149.254,
+      "lift_area": 149.254,
       "ci95": {
        "auc_poly": null,
        "auc_area": null,
@@ -253,15 +253,15 @@
     "classes": {
      "S1": {
       "plant_share": 0.977,
-      "bg_share": 0.159
+      "bg_share": 0.202
      },
      "S2": {
       "plant_share": 0.001,
-      "bg_share": 0.009
+      "bg_share": 0.015
      },
      "S3": {
       "plant_share": 0.013,
-      "bg_share": 0.247
+      "bg_share": 0.198
      },
      "N": {
       "plant_share": 0.009,
@@ -360,36 +360,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.967,
-      "auc_area": 0.868,
+      "auc_poly": 0.952,
+      "auc_area": 0.839,
       "good_poly": 0.981,
       "good_area": 0.905,
       "weak_area": 0.05,
-      "bg_good_poly": 0.08,
-      "bg_good_area": 0.179,
-      "bg_weak_area": 0.555,
-      "lift_poly": 12.19,
-      "lift_area": 5.052,
+      "bg_good_poly": 0.136,
+      "bg_good_area": 0.26,
+      "bg_weak_area": 0.474,
+      "lift_poly": 7.185,
+      "lift_area": 3.476,
       "ci95": {
        "auc_poly": [
-        0.954,
-        0.979
+        0.935,
+        0.967
        ],
        "auc_area": [
-        0.825,
-        0.941
+        0.784,
+        0.928
        ],
        "good_area": [
         0.842,
         0.974
        ],
        "lift_poly": [
-        10.295,
-        14.041
+        6.319,
+        7.995
        ],
        "lift_area": [
-        3.64,
-        12.818
+        2.613,
+        7.299
        ]
       },
       "n_polygons": 51,
@@ -426,36 +426,36 @@
       }
      },
      "primorje": {
-      "auc_poly": 0.967,
-      "auc_area": 0.868,
+      "auc_poly": 0.952,
+      "auc_area": 0.839,
       "good_poly": 0.981,
       "good_area": 0.905,
       "weak_area": 0.05,
-      "bg_good_poly": 0.08,
-      "bg_good_area": 0.179,
-      "bg_weak_area": 0.555,
-      "lift_poly": 12.19,
-      "lift_area": 5.052,
+      "bg_good_poly": 0.136,
+      "bg_good_area": 0.26,
+      "bg_weak_area": 0.474,
+      "lift_poly": 7.185,
+      "lift_area": 3.476,
       "ci95": {
        "auc_poly": [
-        0.953,
-        0.979
+        0.934,
+        0.967
        ],
        "auc_area": [
-        0.825,
-        0.939
+        0.785,
+        0.925
        ],
        "good_area": [
         0.847,
         0.974
        ],
        "lift_poly": [
-        10.232,
-        14.012
+        6.279,
+        7.981
        ],
        "lift_area": [
-        3.693,
-        12.769
+        2.653,
+        7.271
        ]
       },
       "n_polygons": 51,
@@ -499,15 +499,15 @@
     "classes": {
      "S1": {
       "plant_share": 0.682,
-      "bg_share": 0.09
+      "bg_share": 0.129
      },
      "S2": {
       "plant_share": 0.223,
-      "bg_share": 0.027
+      "bg_share": 0.047
      },
      "S3": {
       "plant_share": 0.05,
-      "bg_share": 0.473
+      "bg_share": 0.415
      },
      "N": {
       "plant_share": 0.045,
@@ -542,36 +542,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.915,
-      "auc_area": 0.907,
+      "auc_poly": 0.896,
+      "auc_area": 0.888,
       "good_poly": 0.961,
       "good_area": 0.957,
       "weak_area": 0.025,
-      "bg_good_poly": 0.196,
-      "bg_good_area": 0.221,
-      "bg_weak_area": 0.382,
-      "lift_poly": 4.897,
-      "lift_area": 4.332,
+      "bg_good_poly": 0.242,
+      "bg_good_area": 0.265,
+      "bg_weak_area": 0.337,
+      "lift_poly": 3.975,
+      "lift_area": 3.605,
       "ci95": {
        "auc_poly": [
-        0.903,
-        0.926
+        0.883,
+        0.907
        ],
        "auc_area": [
-        0.887,
-        0.924
+        0.867,
+        0.907
        ],
        "good_area": [
         0.931,
         0.978
        ],
        "lift_poly": [
-        4.669,
-        5.145
+        3.803,
+        4.16
        ],
        "lift_area": [
-        4.053,
-        4.643
+        3.371,
+        3.869
        ]
       },
       "n_polygons": 306,
@@ -608,36 +608,36 @@
       }
      },
      "sjever": {
-      "auc_poly": 0.915,
-      "auc_area": 0.907,
+      "auc_poly": 0.896,
+      "auc_area": 0.888,
       "good_poly": 0.961,
       "good_area": 0.957,
       "weak_area": 0.025,
-      "bg_good_poly": 0.196,
-      "bg_good_area": 0.221,
-      "bg_weak_area": 0.382,
-      "lift_poly": 4.897,
-      "lift_area": 4.332,
+      "bg_good_poly": 0.242,
+      "bg_good_area": 0.265,
+      "bg_weak_area": 0.337,
+      "lift_poly": 3.975,
+      "lift_area": 3.605,
       "ci95": {
        "auc_poly": [
-        0.902,
-        0.927
+        0.882,
+        0.908
        ],
        "auc_area": [
-        0.886,
-        0.926
+        0.865,
+        0.909
        ],
        "good_area": [
         0.931,
         0.977
        ],
        "lift_poly": [
-        4.665,
-        5.128
+        3.799,
+        4.148
        ],
        "lift_area": [
-        4.061,
-        4.638
+        3.37,
+        3.875
        ]
       },
       "n_polygons": 306,
@@ -681,15 +681,15 @@
     "classes": {
      "S1": {
       "plant_share": 0.371,
-      "bg_share": 0.039
+      "bg_share": 0.055
      },
      "S2": {
       "plant_share": 0.586,
-      "bg_share": 0.123
+      "bg_share": 0.154
      },
      "S3": {
       "plant_share": 0.025,
-      "bg_share": 0.318
+      "bg_share": 0.271
      },
      "N": {
       "plant_share": 0.019,
@@ -746,36 +746,36 @@
    "models": {
     "full": {
      "all": {
-      "auc_poly": 0.882,
-      "auc_area": 0.831,
-      "good_poly": 0.817,
+      "auc_poly": 0.842,
+      "auc_area": 0.785,
+      "good_poly": 0.819,
       "good_area": 0.818,
       "weak_area": 0.139,
-      "bg_good_poly": 0.166,
-      "bg_good_area": 0.214,
-      "bg_weak_area": 0.52,
-      "lift_poly": 4.912,
-      "lift_area": 3.83,
+      "bg_good_poly": 0.24,
+      "bg_good_area": 0.302,
+      "bg_weak_area": 0.432,
+      "lift_poly": 3.413,
+      "lift_area": 2.712,
       "ci95": {
        "auc_poly": [
-        0.874,
-        0.889
+        0.834,
+        0.85
        ],
        "auc_area": [
-        0.777,
-        0.879
+        0.741,
+        0.83
        ],
        "good_area": [
         0.621,
         0.957
        ],
        "lift_poly": [
-        4.654,
-        5.198
+        3.258,
+        3.585
        ],
        "lift_area": [
-        3.412,
-        4.42
+        2.416,
+        3.1
        ]
       },
       "n_polygons": 524,
@@ -789,7 +789,7 @@
        "lift_area": 1.36,
        "ci95": {
         "auc_poly": [
-         0.742,
+         0.743,
          0.767
         ],
         "auc_area": [
@@ -801,8 +801,8 @@
          0.957
         ],
         "lift_poly": [
-         1.622,
-         1.777
+         1.627,
+         1.781
         ],
         "lift_area": [
          1.209,
@@ -812,36 +812,36 @@
       }
      },
      "primorje": {
-      "auc_poly": 0.9,
-      "auc_area": 0.832,
-      "good_poly": 0.985,
+      "auc_poly": 0.852,
+      "auc_area": 0.785,
+      "good_poly": 0.988,
       "good_area": 0.852,
-      "weak_area": 0.147,
-      "bg_good_poly": 0.198,
-      "bg_good_area": 0.222,
-      "bg_weak_area": 0.545,
-      "lift_poly": 4.973,
-      "lift_area": 3.839,
+      "weak_area": 0.146,
+      "bg_good_poly": 0.287,
+      "bg_good_area": 0.314,
+      "bg_weak_area": 0.453,
+      "lift_poly": 3.442,
+      "lift_area": 2.713,
       "ci95": {
        "auc_poly": [
-        0.893,
-        0.907
+        0.843,
+        0.86
        ],
        "auc_area": [
-        0.77,
-        0.883
+        0.735,
+        0.831
        ],
        "good_area": [
         0.617,
         0.997
        ],
        "lift_poly": [
-        4.715,
-        5.244
+        3.287,
+        3.605
        ],
        "lift_area": [
-        3.376,
-        4.383
+        2.388,
+        3.07
        ]
       },
       "n_polygons": 429,
@@ -867,11 +867,11 @@
          0.997
         ],
         "lift_poly": [
-         1.629,
-         1.786
+         1.633,
+         1.79
         ],
         "lift_area": [
-         1.21,
+         1.211,
          1.529
         ]
        }
@@ -879,35 +879,35 @@
      },
      "centar": {
       "auc_poly": 0.799,
-      "auc_area": 0.802,
+      "auc_area": 0.801,
       "good_poly": 0.056,
       "good_area": 0.143,
       "weak_area": 0.0,
-      "bg_good_poly": 0.022,
-      "bg_good_area": 0.048,
-      "bg_weak_area": 0.04,
-      "lift_poly": 2.482,
-      "lift_area": 3.004,
+      "bg_good_poly": 0.027,
+      "bg_good_area": 0.057,
+      "bg_weak_area": 0.032,
+      "lift_poly": 2.055,
+      "lift_area": 2.536,
       "ci95": {
        "auc_poly": [
         0.779,
-        0.818
+        0.817
        ],
        "auc_area": [
-        0.768,
-        0.837
+        0.767,
+        0.834
        ],
        "good_area": [
         0.034,
         0.268
        ],
        "lift_poly": [
-        1.029,
-        4.825
+        0.843,
+        3.892
        ],
        "lift_area": [
-        1.152,
-        7.733
+        0.967,
+        6.141
        ]
       },
       "n_polygons": 95,
@@ -950,16 +950,16 @@
     "n_polygons": 587,
     "classes": {
      "S1": {
-      "plant_share": 0.738,
-      "bg_share": 0.144
+      "plant_share": 0.739,
+      "bg_share": 0.19
      },
      "S2": {
       "plant_share": 0.079,
-      "bg_share": 0.033
+      "bg_share": 0.045
      },
      "S3": {
       "plant_share": 0.139,
-      "bg_share": 0.354
+      "bg_share": 0.295
      },
      "N": {
       "plant_share": 0.043,
@@ -1167,9 +1167,9 @@
       "good_poly": 0.0,
       "good_area": 0.0,
       "weak_area": 0.0,
-      "bg_good_poly": 0.046,
-      "bg_good_area": 0.046,
-      "bg_weak_area": 0.026,
+      "bg_good_poly": 0.062,
+      "bg_good_area": 0.062,
+      "bg_weak_area": 0.01,
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
@@ -1204,9 +1204,9 @@
       "good_poly": 0.0,
       "good_area": 0.0,
       "weak_area": 0.0,
-      "bg_good_poly": 0.046,
-      "bg_good_area": 0.046,
-      "bg_weak_area": 0.026,
+      "bg_good_poly": 0.062,
+      "bg_good_area": 0.062,
+      "bg_weak_area": 0.01,
       "lift_poly": 0.0,
       "lift_area": 0.0,
       "ci95": {
@@ -1247,11 +1247,11 @@
      },
      "S2": {
       "plant_share": 0.0,
-      "bg_share": 0.046
+      "bg_share": 0.062
      },
      "S3": {
       "plant_share": 0.0,
-      "bg_share": 0.026
+      "bg_share": 0.01
      },
      "N": {
       "plant_share": 1.0,
@@ -1271,7 +1271,7 @@
   }
  },
  "meta": {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "model": "v2 (FAO ocjena po kriterijumu, indeks kvadratnog korijena, klase S1-N; plan 2026-12-06)",
   "suitability_folder": "C:\\Users\\Korisnik\\Desktop\\Projects\\geosavjet\\web\\public\\data\\suitability-v2",
   "osm_extract": "montenegro-latest.osm.pbf",
@@ -1471,7 +1471,7 @@
     "share_within_1": 1.0
    }
   },
-  "seconds": 1518
+  "seconds": 1243
  },
  "negative_check_over_1500m": {
   "maslina": {
