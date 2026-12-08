@@ -58,20 +58,24 @@ def top_zones(zones):
 
 
 def grid_tiles(head, cls):
-    """Tiles touching any S1/S2 cell (class 1 or 2): the tiles of each such cell's four corners,
-    since a 20 m cell is far smaller than a z16 tile (~450 m). Same georeference as web/src/analysis/grid.ts."""
+    """Tiles of the lon/lat box of every zone block (zone_block_cells, counted from row 0 / col 0) that holds an
+    S1/S2 cell (class 1 or 2). Zones never cross a block and the web (parcelfold.ts) checks a zone's lon/lat box
+    against the coverage, so this covers every zone, listed or not. Same georeference as web/src/analysis/grid.ts."""
     import numpy as np
     from pyproj import Transformer
+    b, h, w = head.get("zone_block_cells") or 1, head["height"], head["width"]
     rows, cols = np.nonzero((cls == 1) | (cls == 2))
-    w1 = head["width"] + 1
-    corners = np.unique(((rows[:, None] + [0, 0, 1, 1]) * w1 + cols[:, None] + [0, 1, 0, 1]).ravel())
-    r, c = np.divmod(corners, w1)
+    br, bc = np.divmod(np.unique(rows // b * (w // b + 1) + cols // b), w // b + 1)
+    r = np.minimum((br[:, None] + [0, 0, 1, 1]) * b, h)
+    c = np.minimum((bc[:, None] + [0, 1, 0, 1]) * b, w)
     lon, lat = Transformer.from_crs(head["crs"], "EPSG:4326", always_xy=True).transform(
         head["x0"] + c * head["cell_m"], head["y1"] - r * head["cell_m"])
     n = 2 ** Z
     tx = np.floor((lon + 180) / 360 * n).astype("int64")
     ty = np.floor((1 - np.arcsinh(np.tan(np.radians(lat))) / np.pi) / 2 * n).astype("int64")
-    return {divmod(int(k), n) for k in np.unique(tx * n + ty)}
+    x0, x1, y0, y1 = tx.min(1), tx.max(1), ty.min(1), ty.max(1)
+    assert (x1 - x0 <= 1).all() and (y1 - y0 <= 1).all(), "a block spans more than 2 tiles: corners no longer bound it"
+    return {(int(x), int(y)) for xs, ys in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)) for x, y in zip(xs, ys)}
 
 
 def tiles_for(slug, best, suits):
