@@ -2,14 +2,14 @@
 
 ## 1. Project brief
 - Goal: GIS decision-support web app for Montenegro. Answers "where" questions with real
-  geographic data, a transparent weighted model, and an explanation that states confidence
+  geographic data, a transparent FAO/Sys suitability model (limits per crop, worst factor sets the class), and an explanation that states confidence
   and what it cannot see. A human makes the final decision. Full project, built segment by
   segment (no longer a demo-only build).
 - Context: For non-technical users. Long-term focus is Montenegrin agriculture, so the
   raster segment comes first. Two segments:
   1. Raster (first): crop suitability and plant health (NDVI). Crop profiles:
      vinova loza, maslina, and fruit trees split by region: north = jabuka, šljiva, kruška,
-     dunja; south (coast) = breskva. Each profile has its own weights.
+     dunja; south (coast) = breskva. Each crop has its own limits (14 crops since model v2, 2026-12).
   2. Vector (second): business location for managers and businesspeople. Kept small, for a
      class project, can be extended later. Business types: kafić, restoran, apoteka, market,
      dostavna baza, škola. H3 hexagon grid, demand minus competitors, top 3 with breakdown.
@@ -21,11 +21,21 @@
   - This file and all code are in English. All user-facing app text is Bosnian, Latin
     script, ijekavica.
   - Every reply to the user starts with "Vasilije" (the user tracks this).
-  - Be honest: label data as stvarni podaci / procjena / demo. Never call a fixed formula
-    or template "AI".
+  - REAL DATA ONLY (owner, 2026-12-02): every number shown comes from a live source or a cited dataset. Nothing invented, no silent substitute when a source fails (e.g. no nearest-place estimate when PVGIS does not answer): say plainly that the source did not answer and offer "Pokušaj ponovo".
+  - Be honest: one "Kako znamo" link per panel holds sources, confidence and what we cannot
+    see; no per-value chips or provenance sentences in the body (owner, 2026-11-26). "demo"
+    marks stay. Never call a fixed formula or template "AI".
+  - FORBIDDEN (owner, 2026-11-26): never change, swap, re-crop or "restore" crop/fruit photos
+    (web/public/img/crop_*.jpg). The colourful 19 Nov open-fruit set (b2a72a4) is final.
+  - Copy voice (owner, 2026-11-26): sure of our data; gaps said plainly ("ovo ne vidimo");
+    history in one plain line without method talk; full day names ("srijeda"); Montenegrin
+    words, never Croatian ("vazduh", not "zrak").
   - Use free options only (free tiers): Supabase, FastAPI, Google Earth Engine (unpaid use).
   - External APIs are welcome wherever they improve a tool (user, 2026-11-02: "from now on APIs can be used"; he also wants to apply what he learns at school). Prefer free keyless APIs called from the browser (Overpass, Photon/Nominatim, Valhalla/OSRM, PVGIS, Open-Meteo, OpenFreeMap, EOX); APIs that need a key go through a server-side proxy, with a graceful empty state until the key exists.
   - No API keys in the frontend, ever. Keys live in .env, never committed.
+    One exception (owner, 2026-11-26): the MapTiler Satellite key (free non-commercial plan, proxying
+    forbidden by MapTiler) sits in the page, restricted to our domains in the MapTiler dashboard;
+    read from VITE_MAPTILER_KEY in web/.env (not committed); without it the map falls back to EOX.
   - Raw downloads stay out of Git and out of OneDrive (C:\geosavjet-data).
   - Design (must NOT look like a typical AI-generated site or dashboard):
     - Direction (updated by user): blue, green and black palette, no grey boxes. Space
@@ -64,9 +74,16 @@
     of Montenegro zooms to the municipality and highlights suitable areas; click an area for
     a popup (factor breakdown, confidence, what the satellite cannot see). One result = no
     "next". No result = say so honestly and suggest the nearest municipality that could work.
-  - Land ownership: do NOT build owner lookup or buyer/seller matching. Montenegrin law
-    protects personal data. At most a plain link to the cadastre (Uprava za nekretnine).
-  - The "find best areas" step is the weighted map plus template explanations, NOT AI. The
+  - Land ownership (changed by owner, 2026-12-04): the parcel sub-option in Pametna
+    poljoprivreda may show cadastral parcels, their owners and shares (public by law in the
+    cadastre), with a link to that parcel on emapa.me. Still no buyer/seller matching, no JMBG
+    or addresses, no owner search across the country. emapa.me use rests on written permission
+    from TELETEH DOO (e-mail 2026-12-03, A. Shekhovtsov): all publicly available information on
+    the site may be used, by scraping or by analysing its HTTP requests and calling them from our
+    app. They have no public API. They asked to see the project when it is finished.
+    Owner (2026-12-04): this permission covers serving the downloaded parcel outlines from our
+    own site (web/public/data/parcele); owner data is never stored or served.
+  - The "find best areas" step is the class map plus template explanations, NOT AI. The
     Claude API + RAG layer plugs into the same place later.
 
 ## 2. Tech stack, commands, folders
@@ -82,8 +99,8 @@
   src/agent, src/map, src/ui, public/data), design/. Raw data in C:\geosavjet-data.
 - All analysis maths in ONE module (web/src/analysis) so it can move to FastAPI later.
   Explanations behind ONE interface (web/src/explain) so templates can be swapped for a
-  Claude API + RAG call. Crop weights in one config file an agronomist can edit
-  ("privremene težine, čeka potvrdu agronoma").
+  Claude API + RAG call. Crop limits in one config file an agronomist can edit (data-prep/config/crops.json)
+  ("granice su privremene i čekaju potvrdu agronoma").
 - Commands: Python is C:/geosavjet-venv/Scripts/python.exe (use forward slashes in the Bash
   tool). Raster export: python data-prep/scripts/02_export_raster.py [terrain|landcover|
   ndvi_2026|ndvi_2025]. Vector download: data-prep/scripts/01_download_vector.py. Web: prototype v0
@@ -91,16 +108,56 @@
 - Gotchas: the project now lives at C:\Users\Korisnik\Desktop\gis-app (local, NOT synced; the
   user turned off OneDrive Desktop backup on 2026-10-29 after OneDrive deleted freshly written
   build files). Never put project files back inside OneDrive. Start Claude from this folder.
-  Windows with PowerShell; distance is straight-line in v1 and must be labelled
-  "vazdušna udaljenost, ne po putu".
+  Windows with PowerShell; distance is straight-line in v1. Label it once, briefly: "vazdušnom linijom"
+  (owner 2026-12-07: no "ne po putu" double takes).
 
 ## 3. Current task
 - Task: raster segment. Finish data prep (NDVI export), then crop-suitability processing
   (brainstorm and written design first, wait for approval).
-- Done when: terrain, landcover and both NDVI layers verified; crop weights config agreed
+- Done when: terrain, landcover and both NDVI layers verified; crop limits config agreed
   with the user; suitability grid and top zones per crop computed and checked on a plain map.
 
 ## 4. Status and next steps
+- STATUS 2026-12-08 (morning): suitability model v2 is DONE on feature/v2 (not pushed, not deployed). Final build e4
+  (FAO classes, 14 crops, forest rule on all crops with OSM plantations and CORINE 221-223/242/243 spared, PPCG town land
+  regraded, plum calibrated to northern orchards). B10 swap done (74e3ff8): v2 is now web/public/data/suitability, v1 backup in
+  C:\geosavjet-data\derived\suitability-v1-final. eMapa parcels cover every S1/S2 zone. Checks: 700-run headless smoke test
+  (696 pass, 2 layout fixes in f3), data consistency over 350 files, licence lines verified. Orchestrator notes: .orch/notes.md;
+  report docs/reports/suitability-v2-2026-12.md. Next: owner preview, then push feature/v2 to GitHub main and deploy ONLY on his
+  word; owner picks Moja parcela redesign A or B (design/pencil/img/mp-redesign-*.png, Pencil page "Moja parcela redesign
+  2026-12-08").
+- STATUS 2026-12-05 (night): emapa + Overture work on feature/v2 (not pushed), plan `.omc/plans/2026-12-04-emapa-parcels-buildings.md`,
+  recon `docs/research/2026-12-emapa-recon.md`. DONE + verified (opus): "Parcele u ovoj zoni" fold in the agri zone popup (top 5
+  parcels, real zone outline, holes, coverage states, eMapa link; Pencil screens approved), parcel files for best-5 zones in
+  web/public/data/parcele (0c204c7), Solarni Overture/Microsoft buildings in calc + drawn on map (Zaton 3 -> ~510 in view).
+  tsc, 1033 tests, build green. emapa sits behind Cloudflare Turnstile: downloads need the owner's browser session in
+  C:\geosavjet-data\secrets\emapa-session.txt; owners only on emapa.me. DONE 2026-12-04 (noon): full parcel download for all 25 municipalities
+  (1.4 M parcels, data-prep/scripts/31 with --workers 4 --delay 0.25, owner allowed 4 req/s), packed by
+  data-prep/scripts/33_pack_parcels.py to web/public/data/parcele/*.geojson.gz (124 MB, 5-decimal coords), deployed
+  (https://740ca730.geosavjet.pages.dev, owner's word) and on GitHub main (13d918a). Old best-5 files:
+  C:\geosavjet-data\derived\parcele-best5-backup. Next: e-mail TELETEH with screenshots; deploy only on his word.
+- STATUS 2026-11-26 (noon, restart for REA): resume from `.omc/handoffs/2026-11-26-resume.md`. Owner fixes committed up to
+  6d80b57 (crop screens plain and matching, 5 photos restored, panel scroll, frost wording). REA MCP registered; Bifora
+  bundles saved in C:\geosavjet-data\raw\bifora-bundles, analysis to redo with REA tools. Then advice-panel proposal.
+- STATUS 2026-11-26 (morning): advice + wave 2 plan DONE on feature/v2 (not pushed), 3661980..HEAD, ledger
+  `.superpowers/sdd/2026-11-26-advice-and-wave2/progress.md`. Advice popup (verdict, risk, this week, "Sačuvaj kao moju
+  parcelu", grade folded), "Kako znamo" replaces chips site-wide (demo marks stay), glass restyle of header and sections
+  (8/6 px, no pills; colours, photos, Ekološka untouched) with a green "Moja parcela" nav tab, parcel outline editor,
+  satellite zones inside the outline and Sezona NDVI chart (live Planetary Computer checked). Whole-branch review fixed,
+  tsc/vitest/build green. Video script expanded and simplified (docs/prezentacija-prvi-dio.md). Next: owner preview
+  (https://127.0.0.1:8788), decisions in docs/morning-review.md (honesty-rule wording, zone thresholds, orphan files),
+  deploy only on his word.
+- STATUS 2026-11-25 (night): Moja parcela wave 1 DONE and reviewed on feature/v2 (not pushed): analysis 4b28fce..cd61e29,
+  Zalio sam 2b9293f, forest cap on the 7 new crops only, v2 Pencil screens approved (c01cdc0), UI 403ca18..33b9940
+  (Danas + Zalio sam, 7 dana + RainViewer radar, glass over stars, scroll reveal, break-ui pass). Ledger:
+  `.superpowers/sdd/2026-11-24-moja-parcela-wave1-ui/progress.md`. Video script for the school defence:
+  docs/prezentacija-prvi-dio.md. Next: owner's preview check (https://127.0.0.1:8788/poljoprivreda?korak=mojaparcela),
+  then wave 2 (parcel outline + satellite zones), wave 3 (diary, daily report, GEO). Owner asked: agents at medium/low.
+- STATUS 2026-11-20 (night, stopped): resume from `.omc/handoffs/2026-11-20-resume.md`. Committed up to 1172ef5 (not
+  pushed): header slide 450 ms (approved, frozen), blur restored + hover leave delay, 14 crops in a 4-column grid,
+  trešnja/mandarina exclusions, grape research and Bijele/Crne sorte popup, legend and zone-tint fixes. UNCOMMITTED: forest
+  cap applied to all crops; owner decided it must apply to the 7 new crops only (backup in C:\geosavjet-data\derived\
+  suitability-before-forest-cap-2026-11-20). Then preview, owner check, "deploy" only on his word.
 - STATUS 2026-11-19 (morning): handoff tasks done and committed on feature/v2 (not pushed): agri rebuild on
   ERA5-Land 1991-2020 + frost/chill/soil (vine AUC 0.820, CIs overlap old), variety section "Sorte" in the popup,
   late-frost cap 50 for bloom-sensitive crops, 7 ECOCROP crops hidden as "uskoro" (too permissive; data in
@@ -114,103 +171,7 @@
   Solar seamless layout + /pvgis guard, Voda v2 "Može li se na kupanje?" (nearest beach, sea temp/waves, flood zones),
   GEO flash-lite first + Wikipedia lookup + 8 review fixes + confident agri/solar tone, data hash only on build,
   prettier choice screen. Review list for Vasilije: docs/morning-review.md. Pencil design pass runs in a second session.
-- STATUS 2026-11-11 (late): multi-agent site review + semgrep fixes committed (c521038, bca1437, 7edb958, a397081, ddae7d2): security hardening, 1 ha empty-state rule, Voda rebuilt on 25 OSM opštine, solar accuracy 10 + 60 points, OSM border credits, licences, his Ekološka edits, vinova loza "cijela Crna Gora", GEO on gemini-3.5-flash. Contact stays notsetyet@example.com (demo). 401 vitest + 229 pytest pass, build ok. Local `main` (112df34) is behind feature/v2. Next: he moves main, pushes to origin (SlusajMali/GeoSavjet), deploys per design/deploy-guide.md Part 2. Desktop vp*.log files still wait for his OK to delete.
-- STATUS 2026-11-11: round 8 playtest fixes committed (2d1aa1f, 1c0b9ca, 546195c): Pošta replaces Dostavna baza, crop zones split into 400 m blocks (max 16 ha) and suitability rebuilt, no raw HTML before CSS (web/scripts/boot-html.ts) + GEO loader, all titles GeoSavjet, GEO answers in `npm run dev` (web/scripts/dev-functions.ts reads web/.dev.vars), GEO launcher top right on the landing / bottom left on segments, "Način računanja" per segment (racun.html?s=<segment>), eKatastar link, Voda strip spacing. Gemini 2.5 Flash is closed to this key (404), GEO stays on gemini-3.5-flash-lite until he picks. 400 vitest + 227 pytest pass, build ok. Open: his real-browser check, Desktop logs vp4175/4176/4191.log (old vite preview errors) waiting for his OK to delete, Ekološka slide 2 still says 23 opštine / 1,39 mil. ćelija od 1 ha.
-- STATUS 2026-11-10: round 7 done and committed (feature/v2, last f1f5880): Poslovna rebuilt (Huff, truck rules, 4 km schools, census 2023 + GHSL, 25 opštine, leave-one-out validation), real water data (Morsko dobro, ZHMS lab 2025 + live, Open-Meteo Marine, uz saglasnost), validation report docs/reports/validation-2026-11.md (vineyards AUC 0.81, solar MAE 3.9 %), racun.html formula page, GEO method answers, 404 roaming GEO, new favicon, impeccable audit + polish on all pages. 377 tests pass, build ok. Open owner decisions listed in design/todo-round3.md "Round 7 audit open items". Then: real-browser check, deploy per design/deploy-guide.md.
-- STATUS 2026-11-09: site feature-complete for launch: GEO chat with Gemini on Cloudflare (untested without key), GEO buddy, deploy prep (data in git, README, DATA.md, deploy guide). Next: key test locally, real-browser tuning, licence checks, deploy per design/deploy-guide.md. Details: "Round 5" in design/todo-round3.md.
-- STATUS 2026-11-08: round 4 of Vasilije's playtest mostly done and committed (footer, Poslovna layered layout, satellite defaults, best places on the agri result, crop photos and hover, Unbounded wordmark, 404 source fix, suitability-v2 removed). GEO rebuild for Gemini on Cloudflare is in progress. Deploy decision (LLM council, design/council/): wrangler direct upload + data committed once. Resume from "Round 4" in design/todo-round3.md.
-- STATUS 2026-11-05: launch hygiene done (404, favicon, robots, OG tags, privatnost/uslovi/faq pages, contact placeholder notsetyet@example.com, labelled "kontakt još nije postavljen"). Deploy pre-check ok: no dist file over 6.2 MB, so Cloudflare Pages 25 MiB limit is not an issue. opis_projekta_udg.md (phase 1 course description) is in the repo root. Deploy waits for his "site is done". Remaining list in `design/todo-round3.md`.
-- STATUS 2026-11-04 (round 3, usage nearly out): all five pages are rebuilt and committed (Poslovna and Solarni in the Layout design 2 composition with real layers and free APIs, Voda with fluid background and 26 monitored bodies, poljoprivreda flow from Figma v3/v4, Ekološka without the planet and with full-width leaves, springy nav pill, satellite fade). Vasilije's playtest list and the launch checklist are in `design/todo-round3.md` (P0: Berane shows no zones, built-up cells score as suitable; then landing button animations, crop-click transition, GEO backend start, Voda palette and blur, Poslovna/Solarni panel sizes, launch hygiene, deploy). Resume from that file after the usage reset.
-- STATUS 2026-11-01 (evening, round 8): the site is now ONE multi-page Vite app in web/ (pages: index = Pametna poljoprivreda landing,
-  poslovna, solarni, voda, ekoloska, poljoprivreda = old v0 crop flow, still unstyled in the new look). Shared look in web/src/site
-  (site.css, shell.ts, starfield.ts), brief for agents in design/site-brief.md. Poslovna, Solarni and Voda are real GIS tools (user picks,
-  page computes, MapLibre with no external tiles); Ekološka has a full-window Earth backdrop. All committed on feature/v2, tsc clean,
-  148 vitest pass, vite build ok (dist 136 MB, mostly public/data/suitability*). Figma: 8 editable skeleton screens drawn on
-  figma.webdesigner2 (see design/figma.md Round 8), about 10 of 20 calls left there. Open: deploy host (Cloudflare Pages or Netlify, gzip
-  big JSON, needs Vasilije's OK), restyle poljoprivreda.html, formal impeccable audit + break-ui pass, Voda rust-coloured ink, GEO panel on
-  the new site, Solarni top 3 clusters at Ulcinj, real-browser check of scroll feel and fps (only headless verified).
-- STATUS 2026-11-01 (day, Gate 2 round 7): Vasilije rejected the round 6 Početna: it had drifted from the approved Figma v3 (Hero A v3,
-  Zoom v3, Kako radi v3, Opcije v3). `design/previews/pocetna.html` (source pocetna.tpl.html) is rebuilt to follow them: Nunito + JetBrains
-  Mono, palette night #02070A / blue #0297DE / cantaloupe #FC734D, hero "A đe raste najbolje?" with one "Počni" button and NO eyebrow
-  (he wants minimal text on showcase screens, no "how do we calculate it" button), no top band on the first screens (wordmark GeoSavjet left,
-  "Kako radi" and "Funkcionalnosti" links right), scroll cue bottom right (fog text + bobbing arrow, visible only at the top), "Od orbite do
-  opštine." with his text plus data chips, "Kako radi" with a tilted glass panel of crop tiles, his "Odluku donosiš ti" screen with
-  "Izaberi kulturu", then the choice screen where the black option band slides down (two rows, as in the Figma top band) over glass crop
-  tiles with blurred photos. Kept: WebGL planet, orbiting GEO, green Montenegro ping, Lenis. The satellite now disappears as soon as its
-  nearer wing touches the planet edge (it appears as before). Ekološka v4 (`make_drvo.py`): panels are slanted shapes with less padding
-  (no plain cards), body text fades in and out together with the heading, GEO moved below the band at the top left. Figma: no new frames;
-  the three round 6 Početna frames (4051:2602 to 2604) are outdated. Open: he must view both previews in a real browser.
-- STATUS 2026-11-01 (night, Gate 2 round 6): Vasilije added `website prompts/` (ascend.docx, marcus vane.docx): take MOTION and
-  presentation language only, not their design. Built as static previews in design/previews (open in a browser, WebGL needs
-  internet for three.js and lenis from CDN): `pocetna.html` (Pametna poljoprivreda welcome: scroll-driven WebGL planet from NASA
-  Blue/Black Marble embedded as data URIs, GEO satellite orbiting the planet, Montenegro marker, planet zooms onto Europe at the
-  end; source pocetna.tpl.html + make_pocetna.py), `ekoloska-drvo.html` (Ekološka v4: dead tree heals over 10 slides with his own
-  texts, leaves blown across the screen between slides, plus Marcus Vane style preloader 0-100, letter-by-letter headings,
-  marquee on slide 10, Lenis; source make_drvo.py + drvo.js). GEO RAG retrieval upgrade committed (backend, 98 tests,
-  recall@5 0.758 to 0.954, false refusals 15% to 2%, threshold provisional). Figma: whoami checked (View seat), about 7 of 20
-  calls left; frames for the new previews are drawn only if the budget log in design/figma.md says so. Open: he must open both
-  previews in a real browser (headless screenshots cannot show animation), approve or change, then Figma handoff.
-- STATUS 2026-10-31 (late, Gate 2 round 5): Vasilije found the Figma v2 screens "looked AI" (see the NEVER list in
-  section 1). Redone as static HTML previews in design/previews (no Figma calls; Figma account has ~7 of 20 calls
-  left, keep for final handoff): solarni (Sinjajevina photo toned plum/rose, thick heading, solar blocks on the
-  real slopes), voda (marquee over dark teal Piva photo, no glass, real Skadar 36-month line), poslovna (Wacaco-like
-  shaped panels: title top-left, dark-blue Podgorica map top-right, photo + A/B/C bottom, GEO product bottom-right),
-  ekoloska (real scroll story, 10 slides, crossfade + push-in, irrigation cross-section animation). Text of all ten
-  Ekološka slides is in design/ekoloska-svijest-tekst.md for his corrections. GEO is now the satellite from
-  GEO_rag.jpg (geo-sat.svg). A subagent is upgrading the GEO RAG (hybrid FTS5+vectors, rerank, query rewrite, retrieval
-  eval); its files are uncommitted until it reports. NOTE: "people in catchment" for Podgorica centre shows about 990,
-  which looks too low for 500 m: check the WorldPop aggregation before showing that number. Waiting for his feedback;
-  UI code still waits for Gate 2.
-- STATUS 2026-10-31 (end of session, orchestrated by subagents): data/analysis layers for three new nav
-  sections are built, tested and committed on `feature/v2`, with NO UI yet (UI waits for Gate 2 approval):
-  Poslovna lokacija (web/src/analysis/location.ts, 6 business types, H3 r8/r9), Solarni potencijal
-  (PVGIS-calibrated, mean error 3.7% at 10 places, top 3 sites per opština), Monitoring kvaliteta vode (10
-  lakes, Sentinel-2 indices 2019-2026, never says safe/unsafe). GEO Savjetnik backend in backend/ (FastAPI +
-  Ollama qwen2.5:7b + SQLite RAG, 24 documents, 70 pytest pass, 6-18 s per answer on CPU; Bosnian grammar of
-  Qwen is shaky, a multilingual embedding model such as bge-m3 would probably help; run: cd backend, python
-  -m uvicorn geo.app:create_app --factory --port 8000). Ekološka svijest: 10 sourced slides in
-  design/ekoloska-svijest-content.md. Figma: 19 of 20 calls used on the current account (slides 1, 4, 6, 10 and
-  the Poslovna screens drawn); a NEW Figma account is needed for Solarni, Voda, remaining Ekološka slides and
-  phone versions (run `whoami` first). Tests: 117 vitest pass, tsc clean. Open: Vasilije must approve Figma v4,
-  Poslovna and Ekološka screens; free public host for GEO (see backend/README.md, re-check terms); GEO eval
-  failures on some on-topic questions; all weights/thresholds are provisional.
-- STATUS 2026-10-31 (Gate 2 round 3): Figma now lives in a NEW account, file key
-  `c7sXKuhDvDkeoen0rP1v7H` (14 of 20 monthly MCP calls used, 6 left; log in design/figma.md). Round 3
-  screens (v4) are drawn: Opština in three region states with Vasilije's landscape photos, stronger blur
-  behind Rezultat/Popup, bigger Popup (map 1376 px, card 560 px), GEO icon + "GEO Savjetnik" panel
-  (spec: design/geo-savjetnik.md; the RAG assistant is called GEO, runs on our own host/key, answers only
-  from sourced documents, refuses off-topic with "To nema veze s ovom pretragom..."). Motion answers in
-  design/motion.md section 13 (satellite 24 px, none on phone, phone popup = full-screen "Zatvori",
-  "Počni" = 1 s). Waiting for Vasilije's "approved" on the v4 screens (Gate 2), then the build plan.
-  Open: free model provider for GEO's host; agronomy source documents still to find (each needs a
-  licence and source); Tuzi/Zeta are not in our 23-opština boundary file.
-- STATUS 2026-10-29: raster layers (terrain, landcover, NDVI 2025 + 2026, climate) built and
-  verified; climate-aware suitability build done (161 results, 43 MB, 9 known-place checks
-  pass). A web prototype v0 exists in web/ (Vite + TS + MapLibre, 35 tests pass). It was built
-  BEFORE the Figma step and its look is a placeholder: keep it only as a working reference.
-  Next: Figma design phase, user approval, rebuild the UI layer from the designs (the tested
-  analysis/data layers stay). Open data decisions: minimum zone size for headline counts and
-  the "nearest municipality" fallback; canyon cells in Kolašin scoring as olive (frost pockets).
-- Done so far: tools verified; Earth Engine project geo-savjet works (authenticated);
-  data plan approved; folders, git init, .gitignore, .env, venv at C:\geosavjet-venv created;
-  vector raw data downloaded (OSM, 23 municipality borders, WorldPop) to C:\geosavjet-data\raw;
-  raster terrain.tif and landcover.tif exported and verified (100 m grid, EPSG:32634,
-  1601x1911 cells); plugins installed (Superpowers, Caveman, Skill Creator, frontend-design);
-  user flow and design direction for the raster segment agreed (see section 1).
-- In progress: NDVI export (ndvi_2026, ndvi_2025) via data-prep/scripts/02_export_raster.py,
-  resumes from tile cache in C:\geosavjet-data\raw\raster\_tiles. Brainstorming crop
-  suitability (what the farmer sees in the result is the open question).
-- Next steps:
-  1. Verify NDVI files (values, gaps, n_clear, last_day).
-  2. Finish brainstorming crop suitability, written design, user approval, then plan.
-  3. Crop weights config (privremene težine, čeka potvrdu agronoma), suitability grid.
-  4. Check layers on a plain map.
-  5. Figma designs of key screens, wait for approval.
-  6. Build raster web app, then vector segment, then agent panel.
-  7. Impeccable audit, fixes.
-  8. Backend (FastAPI + Supabase), logins, then RAG.
-- Open questions / blockers: Playwright MCP not installed (user said to skip). Crop weights
-  need user/agronomist input. Visual companion mockups live in .superpowers/ (gitignored).
+- Older STATUS entries (2026-11-11 and earlier) and the original plan/next-steps list: docs/status-history.md.
 
 ## 5. Working rules
 - Before writing any code, suggest the best approach first and wait for approval.
