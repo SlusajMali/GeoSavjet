@@ -531,6 +531,21 @@ export function createResultView(deps: Deps) {
   }
   let readyGen = 0; // the last search that finished preparing; a late reveal timer of an older one must not fly
 
+  /** the open legend covers the map's lower left corner (desktop), so the zones and their numbered places stay above it
+   *  or right of it, whichever keeps the closer zoom */
+  function legendPad(m: MapLibreMap, pad: number) {
+    const all = { top: pad, bottom: pad, left: pad, right: pad };
+    if (legend.hidden || !legend.classList.contains("open")) return all;
+    const mr = m.getContainer().getBoundingClientRect();
+    const lr = legend.getBoundingClientRect();
+    const above = { ...all, bottom: mr.bottom - lr.top + pad };
+    const right = { ...all, left: lr.right - mr.left + pad };
+    const za = m.cameraForBounds(target, { padding: above })?.zoom;
+    const zr = m.cameraForBounds(target, { padding: right })?.zoom;
+    if (za === undefined && zr === undefined) return all; // a map too small for either: the old fit
+    return (za ?? -Infinity) >= (zr ?? -Infinity) ? above : right;
+  }
+
   /** the flight from the Montenegro overview to the municipality (design/motion.md 7.9) */
   function reveal() {
     const m = map;
@@ -542,7 +557,7 @@ export function createResultView(deps: Deps) {
       return;
     }
     const ms = coarse ? 1000 : 1400;
-    m.fitBounds(target, { padding: 40, duration: ms, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
+    m.fitBounds(target, { padding: legendPad(m, 40), duration: ms, essential: false, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
     // the numbered places and the neighbours come once the map has landed, so their work never stutters the flight;
     // the timer covers a flight that ends without a moveend
     const run = gen;
