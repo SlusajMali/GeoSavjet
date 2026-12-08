@@ -122,10 +122,10 @@ Python testovi: `python -m pytest` u `backend/` (vidi `backend/README.md`).
 - **OpenStreetMap** (Geofabrik, Overpass): objekti, zgrade, putevi, vode, zemljište, zaštićena područja, granice 25 opština. ODbL 1.0, "© OpenStreetMap contributors".
 - **Uprava za nekretnine (katastar) preko eMapa.me (TELETEH DOO)**: obrisi katastarskih parcela, podaci od 20.11.2026, uz pismenu dozvolu TELETEH DOO (3.12.2026). Vlasnici se prikazuju samo na eMapa.me.
 - **Overture Maps Foundation**, tema buildings (uključuje OpenStreetMap i Microsoft Global ML Building Footprints): ODbL.
-- **geoBoundaries**: granice 23 jedinice. CC BY 4.0 (provjeriti za CG).
+- **geoBoundaries**: granica Crne Gore (izvor podataka OpenStreetMap). ODbL 1.0, uz navođenje geoBoundaries.
 - **WorldPop**: stanovništvo na mreži od 100 m (2020), starosne grupe za djecu. CC BY 4.0.
 - **GHSL GHS-BUILT-V R2023A** (EU JRC): zgrade 2020. CC BY 4.0.
-- **Copernicus DEM GLO-30**: visina, nagib, ekspozicija. "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA" (provjeriti).
+- **Copernicus DEM GLO-30**: visina, nagib, ekspozicija. "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved". Za obrađene podatke: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved".
 - **ESA WorldCover 2021**: pokrivenost zemljišta 10 m. CC BY 4.0, "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium".
 - **Sentinel-2** (Copernicus, Google Earth Engine): NDVI za Moju parcelu, indeksi vode. "Contains modified Copernicus Sentinel data [godina]".
 - **Cloud Score+** (Google): maska oblaka. CC BY 4.0 (provjeriti).
@@ -134,7 +134,7 @@ Python testovi: `python -m pytest` u `backend/` (vidi `backend/README.md`).
 - **HydroRIVERS** (HydroSHEDS): rijeke i protok. Besplatno uz navođenje (provjeriti).
 - **WorldClim v1**: padavine i temperatura vazduha 1960-1990, samo za solarni potencijal. Nekomercijalna i akademska upotreba (provjeriti).
 - **CHELSA v2.1**: klima 1981-2010, 1 km, za pogodnost kultura. CC0.
-- **ERA5-Land** (Copernicus): kasni mraz i zimska hladnoća za kulture, 1991-2020. "Contains modified Copernicus Climate Change Service information".
+- **ERA5-Land** (Copernicus): kasni mraz i zimska hladnoća za kulture, 1991-2020. CC BY 4.0, "Contains modified Copernicus Climate Change Service information".
 - **SoilGrids 2.0** (ISRIC): pH, glina, pijesak, ugljenik, skelet 0-30 cm. CC BY 4.0, navesti Poggio i saradnici 2021, SOIL 7: 217-240.
 - **CORINE Land Cover 2018**: goli kamen, kamenjar, vinogradi, voćnjaci, maslinjaci i stare terase. "© European Union, Copernicus Land Monitoring Service 2018, European Environment Agency (EEA)".
 - **HWSD v2** (FAO i IIASA): tipična tla kraja. CC BY-NC-SA 3.0 IGO.
