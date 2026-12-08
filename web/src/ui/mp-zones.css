@@ -6,10 +6,8 @@
 .mpz-ramp{flex:1 0 100%;height:10px;border:1px solid rgba(207,230,245,.35)}
 .mpz-ends{flex:1 0 100%;display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:1.4}
 
-.mp-zonetext .mp-verdict{font-size:26px}
-.mp-zonetext .mp-it-body{margin-top:16px;max-width:52ch}
 .mp-season .mp-verdict{font-size:26px}
-.mp-season .mp-fine{margin-top:10px}
+.mp-season .mp-fine:not(.mp-map-cap){margin-top:10px} /* the map caption looks the same in the strip and in Sezona */
 
 .mpz-chart{display:block;width:100%;height:auto;margin-top:20px}
 .mpz-grid{stroke:rgba(207,230,245,.15);stroke-width:1}
@@ -29,7 +27,7 @@
   .mpz-legend{left:8px;right:8px;bottom:36px;padding:10px 12px}
   .mpz-geo{flex-direction:column;gap:12px}
   .mpz-geo-txt .btn{min-height:44px}
-  .mp-zonetext .mp-verdict,.mp-season .mp-verdict{font-size:22px}
+  .mp-season .mp-verdict{font-size:22px}
 }
 
 

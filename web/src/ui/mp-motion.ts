@@ -60,7 +60,7 @@ const NAV_EASE = bezier(0.77, 0, 0.175, 1);
 /**
  * Step nav: click scrolls (640 ms, the site nav curve), one melon underline slides to the active link, the active link follows the scroll.
  * Active step = the one under a thin line 24 px below the band. The nav stays in the page flow (owner, 2026-12-03: it does not travel with the scroll).
- * Only .mp-step elements follow the scroll; other targets (the "Gdje saditi" panel) are marked on click.
+ * Only .mp-step elements follow the scroll; a target that is not one would be marked on click.
  * shortcut: the band height is read once per bind, so a changed --band-h needs a reopen.
  */
 export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell): () => void {
@@ -100,6 +100,18 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
 
   const line = Math.round(band + 24);
   const seen = new Set<number>();
+  // a short last step (Sezona without an outline) never reaches the line on a tall screen: the page end marks it
+  let end = false;
+  const pick = () => {
+    if (end) mark(links.length - 1);
+    else if (seen.size) mark(Math.max(...seen));
+    else if (steps[0] && steps[0].getBoundingClientRect().top > line) mark(0); // back above the first step
+  };
+  const onScroll = () => {
+    const e = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    if (e !== end) { end = e; pick(); }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
   let follow: IntersectionObserver;
   // the rootMargin carries the viewport height, so the observer is rebuilt when the height changes
   const watch = () => {
@@ -108,11 +120,10 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
     follow = new IntersectionObserver((entries) => {
       for (const e of entries) {
         const i = links.findIndex((a) => target(a) === e.target);
-        if (i < 0) continue; // a step without a nav link (Sezona) keeps the last mark
+        if (i < 0) continue; // a step without a nav link (#mp-granica) keeps the last mark
         if (e.isIntersecting) seen.add(i); else seen.delete(i);
       }
-      if (seen.size) mark(Math.max(...seen));
-      else if (steps[0] && steps[0].getBoundingClientRect().top > line) mark(0); // back above the first step
+      pick();
     }, { rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 2)}px 0px` });
     steps.filter((s) => s.classList.contains("mp-step")).forEach((s) => follow.observe(s));
   };
@@ -129,6 +140,7 @@ export function bindStepNav(nav: HTMLElement, steps: HTMLElement[], shell: Shell
   return () => {
     links.forEach((a, i) => a.removeEventListener("click", clicks[i]));
     window.removeEventListener("resize", onResize);
+    window.removeEventListener("scroll", onScroll);
     follow.disconnect(); ro.disconnect();
     ul.remove();
   };
