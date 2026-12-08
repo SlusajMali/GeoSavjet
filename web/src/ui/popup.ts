@@ -61,8 +61,7 @@ export interface ZoneV2 {
 export type PopupSection = "verdict" | "limit" | "risk" | "week" | "save" | "why" | "varieties" | "kako";
 
 /** Section order of the approved popup (design/pencil/exports/agri-advice-popup-*.png). */
-export const popupOrder = (i: { inZone: boolean }): PopupSection[] =>
-  i.inZone ? ["verdict", "limit", "risk", "week", "save", "why", "varieties", "kako"] : ["verdict", "why", "kako"];
+export const popupOrder = (): PopupSection[] => ["verdict", "limit", "risk", "week", "save", "why", "varieties", "kako"];
 
 
 const head = (place: string, onClose: () => void) => {
@@ -216,7 +215,7 @@ export function zoneCard(i: ZoneCardInput, onClose: () => void): HTMLElement {
     varieties: i.zone ? varietyBlock(i.cropLabel, i.zone) : null,
     kako: kakoZnamo("agri-v2", kakoCrop(i.cropId)),
   };
-  return h("div", { class: "card-in" }, head(i.place, onClose), ...render(popupOrder({ inZone: true }), parts));
+  return h("div", { class: "card-in" }, head(i.place, onClose), ...render(popupOrder(), parts));
 }
 
 /** The side card of a model v2 cell outside every zone (approved screens v2-izrezano, v2-izrezano-razlozi): a masked cell says why and

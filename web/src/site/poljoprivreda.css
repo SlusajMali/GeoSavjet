@@ -130,12 +130,10 @@
 }
 @keyframes lg-in{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.legend.open .lg-b{animation:none}}
-.bins{display:grid;grid-template-columns:repeat(5,1fr);height:12px;gap:2px}
-.ticks,.sw{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.03em;margin-top:6px;color:var(--ink)}
+.sw{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.03em;margin-top:6px;color:var(--ink)}
 .sw{margin-top:10px;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap}
 .sw span{display:flex;align-items:center;gap:7px}
 .sw i{width:14px;height:10px;border:1px solid var(--edge)}
-.sw .wash{background:rgba(232,217,160,.7)}
 .sw .none{background:transparent;border-style:dashed}
 /* model v2 legend: one row per class (approved screen v2-legenda), swatches in the class colours of map/overlay.ts */
 .sw.cls{flex-direction:column;gap:9px;margin-top:4px}
