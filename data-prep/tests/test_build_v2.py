@@ -37,7 +37,8 @@ def fake_stack(**over):
     st = {"elevation": full(300.0), "slope": full(5.0), "class": full(40.0), "share_tree": full(0.0),
           "share_crop": full(1.0), "share_built": full(0.0), "share_water": full(0.0),
           "frost_testvoce": full(0.05), "chill_portions_p10": full(50.0), "hwsd_leptosol": full(0.1),
-          "mask_reason": np.zeros(SHAPE, "uint8"), "mask_label": np.zeros(SHAPE, "uint8")}
+          "mask_reason": np.zeros(SHAPE, "uint8"), "mask_label": np.zeros(SHAPE, "uint8"),
+          "plantation": np.zeros(SHAPE, bool)}
     st["mask_reason"][0, 0] = 3  # a graveyard (reason 3)
     st["mask_label"][5, 5] = 2  # a label never masks
     st["share_built"][0, 1] = 0.5  # hard mask (WorldCover built share), no mask v2 reason
@@ -105,6 +106,17 @@ def test_build_stops_when_a_criterion_layer_is_absent(tmp_path, monkeypatch, cap
     text = str(err.value.code)
     assert "frost_testvoce" in text and "testvoce" in text and "23_export_era5_land" in text
     assert not (tmp_path / "testvoce").exists()  # nothing written for that crop
+
+
+def test_build_stops_without_the_plantation_layer(tmp_path, monkeypatch):
+    """Without plantations.gpkg the forest cap would quietly cap every OSM orchard and vineyard (m1-rev #3)."""
+    mod = _load_script()
+    st = fake_stack()
+    del st["plantation"]
+    with pytest.raises(SystemExit) as err:
+        run_municipality(mod, monkeypatch, tmp_path, stack=st)
+    assert "plantations.gpkg" in str(err.value.code)
+    assert not (tmp_path / "testvoce").exists()
 
 
 def test_build_refuses_the_shipped_folder(tmp_path):

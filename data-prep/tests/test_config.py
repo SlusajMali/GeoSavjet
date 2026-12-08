@@ -408,8 +408,9 @@ def test_c2_heat_chill_criteria_and_apricot_frost_in_crops_json():
 
 
 def test_d1_floors_raised_for_northern_fruit_and_apricot():
-    """Owner 2026-12-07 (d1-calib): frost, chill and summer heat alone lower plum, apricot and the other northern
-    fruit at most to S2 (floor 60); no source says these factors kill the tree."""
+    """Owner 2026-12-07 (d1-calib): frost alone lowers plum and apricot at most to S2 (floor 60), plum summer heat at
+    most to S3 (floor 40), and their chill has no floor; frost, chill and summer heat alone lower the other northern
+    fruit at most to S2 (floor 60). No source says these factors kill the tree."""
     crops = load_config()["crops"]
     assert crops["sljiva"]["criteria"]["frost"]["floor"] == 60
     # owner 2026-12-07 later: tighten halfway, hot lowland summers may lower plum to S3 again

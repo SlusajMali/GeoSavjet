@@ -80,7 +80,7 @@ def rate(x: np.ndarray, lim: dict) -> np.ndarray:
     100 inside ideal, linear to 85 at the s1 edge, 60 at s2, 40 at s3, 0 at n, 0 outside n; NaN stays NaN.
     With `classes` in `lim` (rock), x is a class code: the map gives the rating, every other class 100.
     With `floor` in `lim`, no rating falls below it (plum frost, owner decision 2026-12-06: frost alone never makes
-    land N, so its floor is 40, the S3/N edge)."""
+    land N; owner 2026-12-07 raised that floor to 60, the S2/S3 edge)."""
     x = np.asarray(x, dtype="float64")
     if "classes" in lim:
         out = np.full(x.shape, 100.0)
