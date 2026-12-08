@@ -3,43 +3,17 @@ import {
   CANNOT_SEE,
   nearKm,
   scoreBand,
-  confidenceText,
-  frostCapText,
-  frostZoneText,
-  factorRows,
   formatArea,
-  formatDay,
-  LAND_COVER_NOTE,
-  noScoreText,
+  NO_SCORE,
   noZonesLine,
   summaryLine,
   zoneLabels,
 } from "./templates";
 
 describe("popup texts", () => {
-  it("says only that public green is not planted, and keeps the general reason elsewhere", () => {
-    expect(noScoreText(true)).toEqual({ title: "Javna površina, ovdje se ne sadi.", text: null });
-    expect(noScoreText(false).title).toBe("Za ovu tačku nema procjene");
-    expect(noScoreText(false).text).toContain("izgrađeno zemljište");
-    expect(noScoreText(true, true)).toEqual({ title: "Zgrada ili izgrađeno zemljište, ovdje se ne sadi.", text: null });
-  });
-
-  it("turns factor means into labelled rows with a level, in a fixed order, skipping missing values", () => {
-    const rows = factorRows({ slope: 0.3, elevation: 1, ndvi: null, cold: 0.6 });
-    expect(rows.map((r) => r.key)).toEqual(["elevation", "slope", "cold"]);
-    expect(rows[0]).toMatchObject({ label: "Nadmorska visina", level: "dobro" });
-    expect(rows[1]).toMatchObject({ label: "Nagib terena", level: "slabo" });
-    expect(rows[2]).toMatchObject({ label: "Zimske temperature", level: "uslovno" });
-  });
-
-  it("explains each confidence level in a sentence", () => {
-    expect(confidenceText("visoka")).toMatch(/^Pouzdanost: visoka/);
-    expect(confidenceText("srednja")).toMatch(/^Pouzdanost: srednja/);
-    expect(confidenceText("niska")).toMatch(/^Pouzdanost: niska/);
-  });
-
-  it("formats the satellite image date from days since 1970", () => {
-    expect(formatDay(20696)).toBe("31. 8. 2026.");
+  it("says why a point has no score", () => {
+    expect(NO_SCORE.title).toBe("Za ovu tačku nema procjene");
+    expect(NO_SCORE.text).toContain("izgrađeno zemljište");
   });
 
   it("lists what the satellite cannot see", () => {
@@ -49,11 +23,6 @@ describe("popup texts", () => {
 });
 
 describe("land cover labels (owner decision 2026-11-10)", () => {
-  it("no longer lists land cover as a factor, even in old data", () => {
-    expect(factorRows({ elevation: 1, landcover: 0.35 }).map((r) => r.key)).toEqual(["elevation"]);
-  });
-
-
   it("flags trees from 30 % of the zone and says the threshold and the share", () => {
     expect(zoneLabels({ tree_share: 0.29 })).toEqual([]);
     const [tree] = zoneLabels({ tree_share: 0.64 });
@@ -71,11 +40,6 @@ describe("land cover labels (owner decision 2026-11-10)", () => {
 
   it("has no labels for zones built before the flags existed", () => {
     expect(zoneLabels({})).toEqual([]);
-  });
-
-  it("says honestly why land cover no longer lowers the score", () => {
-    expect(LAND_COVER_NOTE).toMatch(/najviše manje pogodno/);
-    expect(LAND_COVER_NOTE).not.toMatch(/\u2014/);
   });
 });
 
@@ -145,20 +109,6 @@ describe("noZonesLine", () => {
     expect(noZonesLine({ cropId: "maslina", municipality: "Žabljak", nearest: null })).toBe(
       "U opštini Žabljak nema područja pogodnih za maslinu. Najbližu opštinu sa pogodnim područjima nismo uspjeli odrediti.",
     );
-  });
-});
-
-describe("late-frost cap texts", () => {
-  it("says why a point scores 50 and how often late frost hits", () => {
-    expect(frostCapText(62, 50, "late_frost_0401")).toBe(
-      "Kasni mraz poslije 1. aprila pogađa ovo mjesto u 62 % godina (prosjek 1991. do 2020.), pa je ocjena ograničena na 50: u takvim godinama mraz može oštetiti cvijet.",
-    );
-    expect(frostZoneText(23.4, 0.5, 50, "late_frost_0401")).toBe(
-      "Kasni mraz poslije 1. aprila: u oko 23 % godina. Gdje pogađa u 50 % godina ili više, ocjena je ograničena na 50.",
-    );
-    expect(frostCapText(55, 50, "late_frost_0415")).toContain("poslije 15. aprila pogađa ovo mjesto u 55 %");
-    expect(frostZoneText(40, 0.5, 50, "late_frost_0415")).toContain("poslije 15. aprila: u oko 40 %");
-    expect(frostZoneText(40, 0.3, 50, "late_frost_0315")).toContain("poslije 15. marta: u oko 40 %");
   });
 });
 

@@ -2,34 +2,30 @@ import { Map as MapLibreMap, Marker, type GeoJSONSourceSpecification, type Image
 import { crops as CROP_CONFIG } from "../../../data-prep/config/crops.json";
 import type { CropConfig } from "../analysis/advice";
 import { geometryBounds, inGeometry, neighbourSlugs, type Bounds } from "../analysis/bounds";
-import { cornersLonLat, labelZones, lonLatToCell, NODATA, type GridInfo } from "../analysis/grid";
+import { cornersLonLat, lonLatToCell, NODATA, type GridInfo } from "../analysis/grid";
 import { pickTopZones, type TopZone } from "../analysis/topzones";
 import { matchListedZone, preferListedClass, zonePolygon, zoneStats, type ZoneStats } from "../analysis/zones";
 import type { GeoContext } from "../agent/geo";
 import type { Advisory, Boundaries } from "../data/extras";
-import { isV2Result, loadClasses, loadClassGrids, loadFrostCap, loadBuilt, loadMaskV2, loadMunicipality, loadPublicGreen, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
+import { isV2Result, loadClasses, loadClassGrids, loadMaskV2, loadMunicipality, type MunicipalityResult, type Source, type SuitabilityIndex } from "../data/suitability";
 import { cellFacts, isExcluded, labelClassZones, mainLimiting } from "../analysis/classes";
 import { whereIn, whomAcc } from "../analysis/bestarea";
 import { cellText, classAreaLine, classBand, EXCLUDED_LINE, limitingLine, excludedWhy, MASK_LABELS, municipalityClassLine, ratingRows } from "../explain/classes";
 import { classCss, classesToRgba, downsampleClasses, NEIGHBOUR_ALPHA } from "../map/overlay";
-import { suitableShare } from "../analysis/resultadvice";
-import { cropAfterZa, factorRows, nearKm, noZonesLine } from "../explain/templates";
-import { doLines, limitLine, panelVerdict } from "../explain/resultadvice";
+import { cropAfterZa, nearKm, noZonesLine } from "../explain/templates";
+import { doLines, limitLine } from "../explain/resultadvice";
 import { topPlaceTexts, type TopPlaceText } from "../explain/topzones";
 import { fetchOutlook, searchPlaces, type Place } from "../map/api";
-import { nearestPlaceName } from "../map/placename";
 import { addMapTilerLogo, basemapStyle, MAP_TEXT, parcelMaxZoom, parcelStartZoom, setSatellite } from "../map/basemap";
-import { scoresToRgba } from "../map/overlay";
 import { $, EASE_OUT, h, prefersReducedMotion } from "./dom";
 import { SAVED_EMPTY } from "../explain/parcel";
 import { parcelBlock, saveParcel, staleParcelBlock } from "./parcel";
 import { advicePanel, cancelAdvice } from "./advice-panel";
 import { kakoZnamo } from "./kakoznamo";
-import { cancelSpotWeek, pointCard, pointCardV2, weatherBlock, zoneCard, type ZoneV2 } from "./popup";
+import { cancelSpotWeek, pointCardV2, weatherBlock, zoneCard, type ZoneV2 } from "./popup";
 import { kakoCrop } from "./kakoznamo";
 import { EMPTY_PHOTO, REGION_PHOTO, regionOf } from "./regions";
 
-const GOOD = 60; // same threshold the Python build uses for zones
 /** Zones smaller than this are not counted in the headline (they stay visible on the map). Provisional. */
 const MIN_HEADLINE_ZONE_M2 = 10_000;
 const COUNTRY: Bounds = [18.4, 41.8, 20.4, 43.6];
@@ -76,15 +72,13 @@ export function createResultView(deps: Deps) {
     legendBtn?.setAttribute("aria-expanded", String(open));
   };
   setLegend(!phoneLegend.matches);
-  // v1 legend (static HTML) kept for the flag-off page; model v2 swaps in the class rows (approved screen v2-legenda)
+  // the class rows of the chosen crop (approved screen v2-legenda)
   const legendBody = legend.querySelector<HTMLElement>(".lg-b")!;
-  const v1Legend = [...legendBody.childNodes].map((n) => n.cloneNode(true));
   // [class, index] swatches per legend row (overlay CLASS_RAMP): vrlo pogodno shows its orange and yellow steps, its amber top step is "najbolje"
   const CLASS_ROWS: [[number, number][], string][] = [[[[1, 95]], "najbolje"], [[[1, 85], [1, 0]], "vrlo pogodno"], [[[2, 0]], "pogodno uz ograničenja"], [[[3, 0]], "manje pogodno"]];
-  function setLegendBody(v2CropId: string | null) {
-    if (!v2CropId) { legendBody.replaceChildren(...v1Legend.map((n) => n.cloneNode(true))); return; }
+  function setLegendBody(cropId: string) {
     legendBody.replaceChildren(
-      h("b", { text: `Pogodnost za ${cropAfterZa(v2CropId)}` }),
+      h("b", { text: `Pogodnost za ${cropAfterZa(cropId)}` }),
       h("div", { class: "sw cls mono" },
         ...CLASS_ROWS.map(([sw, t]) => h("span", {}, ...sw.map(([c, v]) => { const i = h("i"); i.style.background = classCss(c, v)!; return i; }), t)),
         h("span", {}, h("i", { class: "none" }), "bez boje: nepogodno ili bez ocjene")),
@@ -100,12 +94,7 @@ export function createResultView(deps: Deps) {
   let marker: Marker | null = null;
 
   let result: MunicipalityResult | null = null;
-  // late-frost cap of the crop (breskva since 2026-11-19) and where it lowered the score (% of years, 0 = not capped)
-  let frostCap: { key: string; min_share: number; max_score: number } | null = null;
-  let frostGrid: Uint8Array | null = null;
-  let publicGrid: Uint8Array | null = null; // 1 = public green, cut out of the scores
-  let builtGrid: Uint8Array | null = null; // 1 = building or built-up land, cut out of the scores
-  /** model v2 grids (class, limiting, mask reason and label); null on a v1 result */
+  /** model v2 grids (class, limiting, mask reason and label); null until the first result */
   let v2: { classes: Uint8Array; limiting: Uint8Array; reason?: Uint8Array; label?: Uint8Array; canyon?: Uint8Array; excluded: boolean } | null = null;
   let labels: Int32Array = new Int32Array(0);
   let stats: ZoneStats[] = [];
@@ -173,13 +162,13 @@ export function createResultView(deps: Deps) {
 
   let paintSeq = 0;
   async function paint(selected: number): Promise<void> {
-    if (!result || !map) return;
+    if (!result || !map || !v2) return;
     const seq = ++paintSeq;
     const t0 = performance.now();
     const canvas = document.createElement("canvas");
     canvas.width = result.width;
     canvas.height = result.height;
-    canvas.getContext("2d")!.putImageData(new ImageData(v2 ? classesToRgba(v2.classes, result.scores, labels, selected) : scoresToRgba(result.scores, labels, selected), result.width, result.height), 0, 0);
+    canvas.getContext("2d")!.putImageData(new ImageData(classesToRgba(v2.classes, result.scores, labels, selected), result.width, result.height), 0, 0);
     performance.measure("gs-paint", { start: t0 }); // DevTools Performance panel: grid to pixels, main thread
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok));
     if (!blob || seq !== paintSeq) return; // a newer paint started meanwhile: only the latest picture goes on the map
@@ -253,8 +242,8 @@ export function createResultView(deps: Deps) {
     const at0 = lngLat ?? { lng: stat.centroid[0], lat: stat.centroid[1] };
     showCard(zoneCard({
       place: name(slug), cropLabel, cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, areaM2: stat.area_m2, meanScore: stat.meanScore, zone, pointScore,
-      frostCap: frostCap ?? undefined, spot: { lon: at0.lng, lat: at0.lat }, // one spot never loads twice: "Imam svoju parcelu" shows the advice panel, which reads the week itself
-      panel: mode === "parcel", slug, zoneShape: zonePolygon(result, labels, label), v2: v2 ? zoneV2(stat, lngLat) : undefined,
+      spot: { lon: at0.lng, lat: at0.lat }, // one spot never loads twice: "Imam svoju parcelu" shows the advice panel, which reads the week itself
+      panel: mode === "parcel", slug, zoneShape: zonePolygon(result, labels, label), v2: zoneV2(stat, lngLat),
       // "Imam svoju parcelu" also has the Moja parcela block under the card
       onSave: () => { const id = saveParcel(cropId, slug, at0.lng, at0.lat); if (id) deps.onOpenParcel?.(id); return id !== null; },
     }, closeCard));
@@ -340,8 +329,8 @@ export function createResultView(deps: Deps) {
 
   const textInput = (t: TopZone) => {
     const z = result ? matchListedZone(t.stat, result.zones) : null;
-    return { areaM2: t.stat.area_m2, meanScore: t.stat.meanScore, factors: z?.factor_means ?? null, confidence: z?.confidence ?? null, anchor: t.anchor,
-      ...(v2 ? { cls: t.stat.cls ?? null, limiting: z?.limiting ?? null, ratings: z?.rating_means ?? null } : {}) };
+    return { areaM2: t.stat.area_m2, meanScore: t.stat.meanScore, confidence: z?.confidence ?? null, anchor: t.anchor,
+      cls: t.stat.cls ?? null, limiting: z?.limiting ?? null, ratings: z?.rating_means ?? null };
   };
 
   function renderTopList() {
@@ -361,7 +350,7 @@ export function createResultView(deps: Deps) {
     }
     topBox.append(
       h("h3", { attrs: { id: "h-top" }, text: top.length === 1 ? "Najbolje mjesto" : "Najbolja mjesta" }),
-      h("p", { class: "fine", text: v2 ? "Redoslijed: prvo vrlo pogodna područja, pa pogodna uz ograničenja, a unutar njih prosječna ocjena uz mali dodatak za veličinu. Brojevi su isti kao na karti." : "Redoslijed: prosječna ocjena, uz mali dodatak za veličinu područja (privremeno pravilo). Brojevi su isti kao na karti." }),
+      h("p", { class: "fine", text: "Redoslijed: prvo vrlo pogodna područja, pa pogodna uz ograničenja, a unutar njih prosječna ocjena uz mali dodatak za veličinu. Brojevi su isti kao na karti." }),
       list,
     );
   }
@@ -401,18 +390,7 @@ export function createResultView(deps: Deps) {
       const f = cellFacts(result, { scores: result.scores, ...v2 }, ll.lng, ll.lat);
       const text = cellText({ cropLabel, score: f?.score ?? null, cls: f?.cls ?? 0, limiting: f?.limiting ?? 0, reason: f?.reason ?? 0, label: f?.label ?? 0, canyon: f?.canyon, excluded: v2.excluded, why: excludedWhy(cropId) }, deps.index.criteria);
       showCard(pointCardV2({ place: name(slug), cropId, text, score: f?.score ?? null, cls: f?.cls ?? 0,
-        panel: mode === "parcel" ? { crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, spot: { lon: ll.lng, lat: ll.lat },
-          onSave: () => { const id = saveParcel(cropId, slug, ll.lng, ll.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } } : undefined }, closeCard));
-      void paint(0);
-      flyToCard(e.lngLat);
-    } else {
-      selectedZone = null;
-      const frostPct = cell && frostGrid && frostCap ? frostGrid[cell.row * result.width + cell.col] : 0;
-      showCard(pointCard({ place: name(slug), cropLabel, score: raw === NODATA ? null : raw,
-        publicGreen: cell !== null && publicGrid?.[cell.row * result.width + cell.col] === 1,
-        built: cell !== null && builtGrid?.[cell.row * result.width + cell.col] === 1,
-        frostCap: frostPct > 0 && frostCap ? { pct: frostPct, max_score: frostCap.max_score, key: frostCap.key } : undefined,
-        panel: mode === "parcel" ? { cropId, crop: (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {}, spot: { lon: ll.lng, lat: ll.lat },
+        panel: mode === "parcel" ? { spot: { lon: ll.lng, lat: ll.lat },
           onSave: () => { const id = saveParcel(cropId, slug, ll.lng, ll.lat); if (id) deps.onOpenParcel?.(id); return id !== null; } } : undefined }, closeCard));
       void paint(0);
       flyToCard(e.lngLat);
@@ -498,34 +476,26 @@ export function createResultView(deps: Deps) {
     closeNoZones(false);
     clearNeighbours();
     clearTopMarkers();
-    const cap = deps.index.crops.find((c) => c.id === cropIn)?.late_frost_cap ?? null;
     const [data] = await Promise.all([loadMunicipality(deps.source, cropIn, slugIn), ensureMap()]);
     if (hooks.cancelled() || my !== gen) return false;
+    if (!isV2Result(data)) throw new Error(`${cropIn}/${slugIn}.json is not model v2`);
     const cells = data.width * data.height;
-    const isV2 = isV2Result(data);
-    // model v2: class and limiting grids (needed for the map), mask reasons (only the point card needs them); v1: frost cap, public, built
-    const [grid, green, built, classGrids, mask] = await Promise.all([
-      !isV2 && cap ? loadFrostCap(deps.source, cropIn, slugIn).catch(() => null) : Promise.resolve(null),
-      isV2 ? Promise.resolve(null) : loadPublicGreen(deps.source, slugIn).catch(() => null),
-      isV2 ? Promise.resolve(null) : loadBuilt(deps.source, slugIn).catch(() => null),
-      isV2 ? loadClassGrids(deps.source, cropIn, slugIn, cells) : Promise.resolve(null),
-      isV2 ? loadMaskV2(deps.source, slugIn, cells).catch(() => null) : Promise.resolve(null),
+    // class and limiting grids (needed for the map), mask reasons (only the point card needs them)
+    const [classGrids, mask] = await Promise.all([
+      loadClassGrids(deps.source, cropIn, slugIn, cells),
+      loadMaskV2(deps.source, slugIn, cells).catch(() => null),
     ]);
     if (hooks.cancelled() || my !== gen) return false;
-    v2 = classGrids ? { ...classGrids, reason: mask?.reason, label: mask?.label, canyon: mask?.canyon, excluded: isExcluded(classGrids.classes, classGrids.limiting) } : null;
+    v2 = { ...classGrids, reason: mask?.reason, label: mask?.label, canyon: mask?.canyon, excluded: isExcluded(classGrids.classes, classGrids.limiting) };
     result = data;
-    frostCap = cap;
-    frostGrid = grid && grid.length === data.width * data.height ? grid : null;
-    publicGrid = green && green.length === data.width * data.height ? green : null;
-    builtGrid = built && built.length === data.width * data.height ? built : null;
     slug = slugIn;
     mode = modeIn;
     cropLabel = deps.index.crops.find((c) => c.id === cropIn)?.label ?? cropIn;
     cropId = cropIn;
-    const zoned = v2 ? labelClassZones(result, v2.classes, result.zone_block_cells ?? 0) : labelZones(result, result.scores, GOOD, result.zone_block_cells ?? 0);
+    const zoned = labelClassZones(result, v2.classes, result.zone_block_cells ?? 0);
     labels = zoned.labels;
-    stats = zoneStats(result, result.scores, labels, zoned.count, v2?.classes);
-    if (v2) preferListedClass(stats, result.zones);
+    stats = zoneStats(result, result.scores, labels, zoned.count, v2.classes);
+    preferListedClass(stats, result.zones);
     hooks.stage(1);
 
     const big = stats.filter((s) => s.area_m2 >= MIN_HEADLINE_ZONE_M2);
@@ -723,12 +693,8 @@ export function createResultView(deps: Deps) {
     el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE_OUT, fill: "forwards" }).finished.then(done, done);
   }
 
-  /** the place name in the verdict: a late answer of the previous municipality must not paint over the new one */
-  let verdictAbort: AbortController | null = null;
-
   function describe(cropId: string, mode: Mode, big: ZoneStats[], nearestSlug: string | null) {
     findSeq++; // a late reply from the previous municipality must not fill the list
-    verdictAbort?.abort();
     const municipality = name(slug);
     const crop = deps.index.crops.find((c) => c.id === cropId)!;
     // "Najbolje" in the summary is place 1 of the list, so the headline and the numbers on the map agree
@@ -746,14 +712,8 @@ export function createResultView(deps: Deps) {
 
     if (mode === "parcel") {
       summary.textContent = `Označite svoju parcelu: nađite selo ispod ili kliknite na mapu tačno gdje je. Ocjena za ${cropAfterZa(cropId)} (0 do 100) i razlozi otvaraju se odmah.`;
-    } else if (best && v2) {
-      summary.textContent = classAreaLine(result!.summary); // approved screen v2-legenda: the class areas in words
     } else if (best) {
-      const verdict = (place?: string | null) => panelVerdict({ cropLabel: crop.label, sharePct: suitableShare(result!.scores, GOOD), bestRank: 1, place });
-      summary.textContent = verdict();
-      const ctl = (verdictAbort = new AbortController());
-      const [lon, lat] = top[0]?.anchor ?? best.centroid;
-      void nearestPlaceName(lon, lat, { signal: ctl.signal }).then((p) => { if (!ctl.signal.aborted) summary.textContent = verdict(p); });
+      summary.textContent = classAreaLine(result!.summary); // approved screen v2-legenda: the class areas in words
     } else {
       showNoZones({ cropId, cropLabel: crop.label, municipality, nearestSlug });
     }
@@ -774,12 +734,10 @@ export function createResultView(deps: Deps) {
     const first = mode === "areas" && !empty ? top[0] : undefined;
     advBox.hidden = advFoot.hidden = !first;
     if (first) {
-      const crop0 = (CROP_CONFIG as unknown as Record<string, CropConfig>)[cropId] ?? {};
       const panel = advicePanel({
         cropId,
-        v2: v2 !== null,
-        doLines: doLines({ bestRank: 1, bestAreaM2: first.stat.area_m2, bestScore: first.stat.meanScore, zone: matchListedZone(first.stat, result!.zones), crop: crop0 }),
-        limit: limitLine(matchListedZone(first.stat, result!.zones), crop0, deps.index.criteria),
+        doLines: doLines({ bestRank: 1, bestAreaM2: first.stat.area_m2, bestScore: first.stat.meanScore, zone: matchListedZone(first.stat, result!.zones) }),
+        limit: limitLine(matchListedZone(first.stat, result!.zones), deps.index.criteria),
         spot: { lon: first.anchor[0], lat: first.anchor[1] },
         parcels: { slug, zone: zonePolygon(result!, labels, first.stat.label) },
         onSave: () => { const id = saveParcel(cropId, slug, first.anchor[0], first.anchor[1]); if (id) deps.onOpenParcel?.(id); return id !== null; },
@@ -791,7 +749,7 @@ export function createResultView(deps: Deps) {
     wx.replaceChildren();
     if (!empty) {
       const [w, so, e, n] = target;
-      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2), !first), ...(first ? [] : [v2 ? kakoZnamo("agri-v2", kakoCrop(cropId)) : kakoZnamo("agri-popup")]));
+      wx.append(weatherBlock(fetchOutlook((w + e) / 2, (so + n) / 2), !first), ...(first ? [] : [kakoZnamo("agri-v2", kakoCrop(cropId))]));
     }
     find.hidden = mode !== "parcel";
     findList.replaceChildren();
@@ -799,7 +757,7 @@ export function createResultView(deps: Deps) {
     pin?.remove();
     pin = null;
     legend.hidden = empty;
-    setLegendBody(v2 ? cropId : null);
+    setLegendBody(cropId);
     tools.hidden = empty;
     mapTag.hidden = mode !== "parcel" || empty;
     mapTag.textContent = "KLIKNITE GDJE JE VAŠA PARCELA";
@@ -849,8 +807,7 @@ export function createResultView(deps: Deps) {
     const ctx: GeoContext = { crop: cropLabel, municipality: name(slug) };
     const zone = selectedZone?.zone;
     if (selectedZone) ctx.score = Math.round(selectedZone.stat.meanScore);
-    if (zone && v2) ctx.factors = ratingRows(zone.rating_means ?? {}, deps.index.criteria).map((r) => ({ name: r.label, value: `${Math.round(r.value * 100)} od 100` }));
-    else if (zone) ctx.factors = factorRows(zone.factor_means ?? {}).map((r) => ({ name: r.label, value: `${Math.round(r.value * 100)}% ${r.level}` }));
+    if (zone) ctx.factors = ratingRows(zone.rating_means ?? {}, deps.index.criteria).map((r) => ({ name: r.label, value: `${Math.round(r.value * 100)} od 100` }));
     return ctx;
   }
 

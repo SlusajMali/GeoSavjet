@@ -6,7 +6,8 @@ Model v2 only (plan 2026-12-06 Task B7): FAO rating per criterion, square-root i
 Read-only: it never changes the scoring code, the config or the built grids. It writes
   C:/geosavjet-data/derived/validation/plantations.gpkg   (the OSM polygons used, cached; reused when present)
   web/public/data/validation/crops-v2.json                (compact numbers; the v1 crops.json of the 2026-11
-                                                           report is left as it is)
+                                                           report was removed with v1, backup in
+                                                           C:/geosavjet-data/derived/v1-extras-final)
 and prints a plain summary. The v1 report is docs/reports/validation-2026-11.md.
 
 Method (see the report for the plain-language version):
@@ -57,8 +58,8 @@ PBF = layers.DATA_DIR / "raw" / "osm" / "montenegro-latest.osm.pbf"
 CACHE = layers.DATA_DIR / "derived" / "validation" / "plantations.gpkg"
 import os  # noqa: E402
 
-# the v2 build (scripts/03_build_suitability.py --out web/public/data/suitability-v2); GEOSAVJET_SUIT names another
-SUIT = Path(os.environ.get("GEOSAVJET_SUIT", ROOT / "web" / "public" / "data" / "suitability-v2"))
+# the served v2 build; GEOSAVJET_SUIT names another (e.g. a fresh 03_build_suitability.py output in suitability-v2)
+SUIT = Path(os.environ.get("GEOSAVJET_SUIT", ROOT / "web" / "public" / "data" / "suitability"))
 OUT_JSON = ROOT / "web" / "public" / "data" / "validation" / "crops-v2.json"
 
 # the built-grid check compares the scores computed here with all.bin.gz of SUIT (they match when SUIT was built

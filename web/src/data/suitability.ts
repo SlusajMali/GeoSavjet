@@ -5,8 +5,9 @@ import { gunzip } from "./decode";
 export type Confidence = "visoka" | "srednja" | "niska";
 
 /**
- * Folder of the suitability grids under public/data: the ONE place that picks the build (B10 swaps it in one line).
- * v1 ("suitability") by default; set VITE_SUITABILITY_DIR=suitability-v2 (web/.env.local or the shell) to preview model v2.
+ * Folder of the suitability grids under public/data: the ONE place that picks the build.
+ * The served model v2 folder ("suitability") by default; set VITE_SUITABILITY_DIR=suitability-v2 (web/.env.local or the
+ * shell) to preview a fresh build before it replaces the served one.
  */
 export const SUITABILITY_DIR: string = (import.meta.env.VITE_SUITABILITY_DIR as string | undefined)?.trim() || "suitability";
 
@@ -40,12 +41,6 @@ export interface Zone {
   limiting?: string | null;
   /** model v2: zone means of the FAO ratings, 0..100 per criterion id */
   rating_means?: Record<string, number | null>;
-  /** v1 only (removed in B10): days since 1970-01-01 of the newest clear image */
-  newest_image_day?: number | null;
-  /** v1 only (removed in B10) */
-  mean_n_clear?: number;
-  /** v1 only (removed in B10): factor means 0..1; model v2 zones carry rating_means instead */
-  factor_means?: Record<string, number | null>;
   /** share 0..1 of the zone's cells that WorldCover calls tree cover (label only, since 2026-11-10) */
   tree_share?: number;
   /** share 0..1 of the zone's cells inside an OSM orchard or vineyard (label only) */
@@ -59,8 +54,6 @@ export interface CropInfo {
   id: string;
   label: string;
   region: "north" | "south" | "all";
-  /** v1 only (removed in B10): score at most max_score where late frost hits in at least min_share of the years */
-  late_frost_cap?: { key: string; min_share: number; max_score: number };
 }
 
 export interface SuitabilityIndex {
@@ -181,17 +174,3 @@ export async function loadMaskV2(source: Source, slug: string, cells: number): P
   return { reason, label, canyon };
 }
 
-/** v1 only (removed in B10; model v2 has no frost cap file). <crop>/<slug>.frost.bin.gz: late frost in % of years where the late-frost cap lowered the score, 0 elsewhere. */
-export async function loadFrostCap(source: Source, crop: string, slug: string): Promise<Uint8Array> {
-  return gunzip(await source.bytes(`${crop}/${slug}.frost.bin.gz`));
-}
-
-/** v1 only (removed in B10; model v2: loadMaskV2 reason 1). <slug>/public.bin.gz, same grid as the scores: 1 = public green (parks, pitches, cemeteries, green around apartment blocks), never scored. */
-export async function loadPublicGreen(source: Source, slug: string): Promise<Uint8Array> {
-  return gunzip(await source.bytes(`${slug}/public.bin.gz`));
-}
-
-/** v1 only (removed in B10; model v2: loadMaskV2 reasons 2-8). <slug>/built.bin.gz, same grid as the scores: 1 = building footprint or built-up land (industry, shops, quarries...), never scored. */
-export async function loadBuilt(source: Source, slug: string): Promise<Uint8Array> {
-  return gunzip(await source.bytes(`${slug}/built.bin.gz`));
-}

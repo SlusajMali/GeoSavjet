@@ -1,4 +1,4 @@
-// Integration test on the real model v2 build (web/public/data/suitability-v2, not committed; skipped without it).
+// Integration test on the real model v2 build (web/public/data/suitability, the served folder; skipped without it).
 // Codes against the file FORMAT, not current numbers: a full rebuild runs later.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -10,7 +10,7 @@ import { matchListedZone, zoneStats } from "../analysis/zones";
 import { cellText, criterionLabel, limitingLine } from "../explain/classes";
 import { isV2Result, loadIndex, loadMaskV2, loadMunicipalityV2, SUITABILITY_DIR, suitabilityBase, type Source } from "./suitability";
 
-const V2 = "suitability-v2";
+const V2 = "suitability";
 const root = fileURLToPath(new URL(`../../public/data/${V2}/`, import.meta.url));
 const disk: Source = {
   json: async (path) => JSON.parse(await readFile(root + path, "utf-8")),
@@ -21,10 +21,10 @@ const disk: Source = {
 };
 
 describe("data folder", () => {
-  it("is one constant, v1 by default until the B10 swap; VITE_SUITABILITY_DIR points the preview at v2", () => {
-    expect(SUITABILITY_DIR).toBe(import.meta.env.VITE_SUITABILITY_DIR || "suitability");
+  it("is one constant, the served v2 folder by default; VITE_SUITABILITY_DIR points a preview at another build", () => {
+    expect(SUITABILITY_DIR).toBe(import.meta.env.VITE_SUITABILITY_DIR || V2);
     expect(suitabilityBase("/")).toBe(`/data/${SUITABILITY_DIR}/`);
-    expect(suitabilityBase("/app/", V2)).toBe("/app/data/suitability-v2/");
+    expect(suitabilityBase("/app/", "suitability-v2")).toBe("/app/data/suitability-v2/");
   });
 });
 

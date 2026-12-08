@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadMunicipality, type Source, type Zone } from "../data/suitability";
-import { labelZones, type GridInfo } from "./grid";
+import { loadClassGrids, loadMunicipality, type Source, type Zone } from "../data/suitability";
+import { labelClassZones } from "./classes";
+import { labelCells, NODATA, type GridInfo } from "./grid";
 import area from "@turf/area";
 import { matchListedZone, preferListedClass, zonePolygon, zoneStats } from "./zones";
 
@@ -20,7 +21,7 @@ describe("zoneStats", () => {
   const scores = Uint8Array.from([80, 60, 0, 0, 0, 0, 0, 90]);
 
   it("counts cells, area and mean score per zone", () => {
-    const { labels, count } = labelZones(grid, scores, 60);
+    const { labels, count } = labelCells(grid, (i) => scores[i] !== NODATA && scores[i] >= 60);
     const stats = zoneStats(grid, scores, labels, count);
     expect(stats).toHaveLength(2);
     expect(stats[0]).toMatchObject({ label: 1, cells: 2, area_m2: 800, meanScore: 70 });
@@ -31,7 +32,7 @@ describe("zoneStats", () => {
 describe("matchListedZone", () => {
   const zone = (id: number, cells: number, centroid: [number, number]): Zone => ({
     id, cells, area_m2: cells * 400, mean_score: 70, max_score: 80, centroid_lonlat: centroid,
-    bbox_lonlat: [0, 0, 0, 0], confidence: "visoka", newest_image_day: null, mean_n_clear: 10, factor_means: {},
+    bbox_lonlat: [0, 0, 0, 0], confidence: "visoka",
   });
   const stat = { label: 1, cells: 100, area_m2: 40000, meanScore: 70, centroid: [19.2, 42.0] as [number, number] };
 
@@ -57,8 +58,9 @@ describe("matchListedZone", () => {
 describe("real Bar olive data", () => {
   it("finds a browser zone for nearly every one of the top 20 zones listed by Python", async () => {
     const bar = await loadMunicipality(disk, "maslina", "bar");
-    const { labels, count } = labelZones(bar, bar.scores, 60, bar.zone_block_cells ?? 0);
-    const stats = zoneStats(bar, bar.scores, labels, count);
+    const { classes } = await loadClassGrids(disk, "maslina", "bar", bar.width * bar.height);
+    const { labels, count } = labelClassZones(bar, classes, bar.zone_block_cells ?? 0);
+    const stats = zoneStats(bar, bar.scores, labels, count, classes);
     const unmatched = bar.zones.slice(0, 20).filter(
       (z) => !stats.some((s) => matchListedZone(s, [z]) !== null),
     );

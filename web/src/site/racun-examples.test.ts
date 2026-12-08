@@ -8,8 +8,8 @@ import { addStreets, addSupply, decodeFeatures, scoreMunicipality } from "../ana
 import { readingAt } from "../analysis/waterstatus";
 
 const v2File = (path: string) =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/suitability-v2/${path}`, import.meta.url)), "utf8"));
-const hasV2 = existsSync(fileURLToPath(new URL("../../public/data/suitability-v2/index.json", import.meta.url)));
+  JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/suitability/${path}`, import.meta.url)), "utf8"));
+const hasV2 = existsSync(fileURLToPath(new URL("../../public/data/suitability/index.json", import.meta.url)));
 
 describe("square-root index (scoring.py sqrt_index)", () => {
   it("is the lowest rating times the root of the other ratings / 100", () => {

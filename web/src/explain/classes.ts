@@ -1,7 +1,7 @@
 // Fixed Bosnian texts for model v2 (FAO classes, limiting factor, mask reasons and labels). Nothing here is AI.
 // The content only: popup layout and wording around it follow the approved Pencil screens (task B9b).
 import type { Confidence, Criterion, Summary, Zone, ZoneClass } from "../data/suitability";
-import { noScoreText, scoreBand, type FactorRow } from "./templates";
+import { NO_SCORE, scoreBand, type FactorRow } from "./templates";
 
 /** Band names of the class codes (class.bin.gz 1-4) and zone classes; the same words as scoreBand. */
 const BANDS: Record<number, string> = { 1: "vrlo pogodno", 2: "pogodno uz ograničenja", 3: "manje pogodno", 4: "nepogodno" };
@@ -142,8 +142,7 @@ export function cellText(i: CellInput, criteria: Criterion[] | undefined): CellT
   if (i.canyon) return { title: "Ovdje nema ocjene za sadnju", text: "Nepristupačan kanjon.", lines: [], band: null };
   if (i.excluded) return { title: `${i.cropLabel}: ${EXCLUDED_LINE}.`, text: i.why ?? null, lines: [], band: null };
   if (i.score === null) {
-    const none = noScoreText(false);
-    return { title: none.title, text: none.text, lines: [], band: null };
+    return { ...NO_SCORE, lines: [], band: null };
   }
   const band = classBand(i.cls) ?? scoreBand(i.score);
   const label = MASK_LABELS[i.label];

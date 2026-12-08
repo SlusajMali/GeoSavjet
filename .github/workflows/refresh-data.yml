@@ -88,7 +88,7 @@ jobs:
           # Written for the layout after the B10 swap: web/public/data/suitability is the served model v2 folder.
           # 03_build_suitability.py refuses that folder and writes web/public/data/suitability-v2; only after a
           # successful build (bash -e stops on any error) does the new folder replace the served one. The result
-          # still lands only through the pull request below. Do not run this before B10: it would swap v1 for v2.
+          # still lands only through the pull request below. best.json is rewritten in a later step.
           if [ "$SKIP_NDVI" != "true" ]; then
             python data-prep/scripts/03_build_suitability.py
             rm -rf web/public/data/suitability

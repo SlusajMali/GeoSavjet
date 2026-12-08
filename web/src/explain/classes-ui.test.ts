@@ -26,9 +26,9 @@ describe("limit line rule (owner rule 4)", () => {
     expect(limitShown(zone("S1", "forest", { slope: 99 }))).toBe(true);
   });
   it("applies to the zone card, the advice panel and the top list", () => {
-    expect(limitLine(zone("S1", "slope", { slope: 94 }), {}, CRITERIA)).toBeNull();
-    expect(limitLine(zone("S1", "slope", { slope: 70 }), {}, CRITERIA)).toBe("Najviše ograničava: nagib terena.");
-    const base = { areaM2: 90_000, meanScore: 90, factors: null, confidence: "visoka" as const };
+    expect(limitLine(zone("S1", "slope", { slope: 94 }), CRITERIA)).toBeNull();
+    expect(limitLine(zone("S1", "slope", { slope: 70 }), CRITERIA)).toBe("Najviše ograničava: nagib terena.");
+    const base = { areaM2: 90_000, meanScore: 90, confidence: "visoka" as const };
     const [a, b] = topPlaceTexts([
       { ...base, cls: "S1", limiting: "slope", ratings: { slope: 94 } },
       { ...base, meanScore: 70, cls: "S2", limiting: "abs_min", ratings: { abs_min: 70 } },

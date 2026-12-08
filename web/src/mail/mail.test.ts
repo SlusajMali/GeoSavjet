@@ -101,12 +101,9 @@ describe("input", () => {
   });
   it("has the shipped crops and municipalities", () => {
     type Index = { crops: { id: string; label: string }[]; municipalities: { slug: string; name: string }[] };
-    // B10 renames suitability-v2 to suitability: then both paths are the same folder and the v1 check can go
-    const index = json("../../public/data/suitability-v2/index.json") as Index;
+    const index = json("../../public/data/suitability/index.json") as Index;
     expect(CROPS).toEqual(Object.fromEntries(index.crops.map((c) => [c.id, c.label])));
     expect(MUNICIPALITIES).toEqual(Object.fromEntries(index.municipalities.map((m) => [m.slug, m.name])));
-    const v1 = json("../../public/data/suitability/index.json") as Index;
-    expect(CROPS).toMatchObject(Object.fromEntries(v1.crops.map((c) => [c.id, c.label])));
   });
 });
 
