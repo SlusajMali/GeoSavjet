@@ -1,6 +1,6 @@
 // Fixed Bosnian texts for model v2 (FAO classes, limiting factor, mask reasons and labels). Nothing here is AI.
 // The content only: popup layout and wording around it follow the approved Pencil screens (task B9b).
-import type { Confidence, Criterion, Summary, Zone, ZoneClass } from "../data/suitability";
+import type { Confidence, Criterion, Summary, ZoneClass } from "../data/suitability";
 import { NO_SCORE, scoreBand, type FactorRow } from "./templates";
 
 /** Band names of the class codes (class.bin.gz 1-4) and zone classes; the same words as scoreBand. */
@@ -57,13 +57,7 @@ export function ratingClass(r: number): 1 | 2 | 3 | 4 {
   return r >= 85 ? 1 : r >= 60 ? 2 : r >= 40 ? 3 : 4;
 }
 
-/** Owner rule (2026-12-07): in a vrlo pogodno zone a factor rated 85 or more on average is no real limit, so its
- * "Najviše ograničava" line is hidden. Every other zone, and a factor without a rating mean (forest), keeps the line. */
-export function limitShown(zone: Pick<Zone, "class" | "limiting" | "rating_means">): boolean {
-  if (!zone.limiting) return false;
-  const r = zone.rating_means?.[zone.limiting];
-  return !(zone.class === "S1" && typeof r === "number" && r >= 85);
-}
+export { limitShown } from "../analysis/advice"; // the rule lives with the risk choice, which must follow it
 
 /** Why the build excludes a crop in its exclude_municipalities (crops.json), one plain sentence from the research behind
  * the rule: trešnja, docs/research/2026-11-19-new-crops-thresholds.md (high plateaus); mandarina, crops.json kako_znamo

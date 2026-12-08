@@ -5,7 +5,7 @@ import type { ParcelDay } from "../analysis/parcelday";
 import type { Zone } from "../data/suitability";
 import { todayItems } from "./parcelday";
 import { cropAfterZa, scoreBand } from "./templates";
-import { ADVISOR_NOTE, plural } from "./warnings";
+import { ADVISOR_NOTE, MONTHS, plural } from "./warnings";
 
 const NEWER_NO_WATER_ADVICE = new Set(["tresnja", "kajsija", "orah", "lijeska", "smokva", "nar", "mandarina"]);
 
@@ -52,13 +52,13 @@ function riskText(kind: RiskKind, value: number | null, crop: CropConfig, cropId
     case "elevation":
       return `Nadmorska visina je izvan idealne za ${za}. Provjerite lokalne uslove prije sadnje.`;
     case "aspect":
-      return `Eksponicija nije idealna za ${za}. Provjerite sunce i vjetar na terenu.`;
+      return `Okrenutost prema suncu nije idealna za ${za}. Provjerite sunce i vjetar na terenu.`;
     default:
       return NO_RISK;
   }
 }
 
-/** month 1..12 is optional; without it no planting line is shown. */
+/** month 1..12 is optional; without it no planting or frost-watch line is shown. */
 export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number; zone: Zone | null; crop: CropConfig; month?: number }): {
   verdict: string;
   riskLine: string | null;
@@ -70,7 +70,10 @@ export function zoneAdvice(i: { cropLabel: string; cropId: string; score: number
   const verdict = head; // the limiting factor is named under "Šta ograničava ocjenu" (explain/resultadvice limitLine)
   const riskLine = (known ? riskText(kind, value, i.crop, i.cropId, i.cropLabel) : "") || null;
   const planting = i.month ? plantingText(i.cropId, i.crop.region, i.month) : null;
-  return { verdict, riskLine, watchLine: planting };
+  // shortcut: bloom start at the crop's ref_elev_m, not shifted for this zone's elevation; shift it if owners report late dates
+  const start = i.crop.frost?.start;
+  const frostWatch = i.month && start && kind !== "frost" && i.month < start[0] ? `Od ${start[1]}. ${MONTHS[start[0] - 1]} pazite na mraz.` : null;
+  return { verdict, riskLine, watchLine: planting ?? frostWatch };
 }
 
 // ---- week at the spot ---------------------------------------------------------------------------

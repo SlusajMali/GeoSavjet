@@ -10,7 +10,7 @@ export const ADVISOR_NOTE = "O zaštiti odlučite sa savjetodavcem ili agronomom
 export const IRRIGATION_LIMITS =
   "Račun pretpostavlja ilovasto tlo, korijen do jednog metra i punu zemlju početkom marta. Ne zna vaše tlo, nagib, travu među redovima ni zalivanja koja niste upisali dugmetom Zalio sam, a prognoza važi za ćeliju od 1 do 11 km. Mnogi vinogradi i maslinjaci se namjerno ne zalijevaju, pa za njih ovo čitajte kao podatak o suši.";
 
-const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra"];
+export const MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra"];
 const join = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} i ${a[a.length - 1]}`);
 
 /** "14. i 15. maja"; the month is named once per run of dates in the same month. */

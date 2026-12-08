@@ -51,6 +51,21 @@ describe("zoneAdvice", () => {
     expect(cont.watchLine).toContain("kontinentalne");
     expect(zoneAdvice({ cropLabel: "Dunja", cropId: "dunja", score: 80, zone: v2(null, {}, "S1"), crop: { region: "north" }, month: 11 }).watchLine).toBeNull();
   });
+  it("S1 zone whose limit is rated 85 or more: no risk line of that limit", () => {
+    const zone = { class: "S1", limiting: "slope", rating_means: { slope: 94 }, values: {} } as unknown as Zone;
+    expect(zoneAdvice({ cropLabel: "Vinova loza", cropId: "vinova_loza", score: 90, zone, crop: {} }).riskLine).toBe("Nema izraženog rizika za ovu kulturu ovdje.");
+  });
+  it("aspect line uses the plain wording", () => {
+    expect(zoneAdvice({ cropLabel: "Dunja", cropId: "dunja", score: 60, zone: v2("aspect"), crop: {} }).riskLine).toMatch(/^Okrenutost prema suncu nije idealna/);
+  });
+  it("frost watch line from the crop's bloom start, before that month only, not when frost is the limit", () => {
+    const crop: CropConfig = { frost: { start: [4, 15] } };
+    const at = (month: number | undefined, limiting: string | null = "ph") => zoneAdvice({ cropLabel: "Jabuka", cropId: "jabuka", score: 70, zone: v2(limiting), crop, month }).watchLine;
+    expect(at(3)).toBe("Od 15. aprila pazite na mraz.");
+    for (const m of [4, 5, undefined]) expect(at(m)).toBeNull();
+    expect(at(3, "frost")).toBeNull();
+    expect(zoneAdvice({ cropLabel: "Maslina", cropId: "maslina", score: 70, zone: v2("ph"), crop: {}, month: 3 }).watchLine).toBeNull();
+  });
   it("every string is clean", () => {
     for (const k of ["frost", "chill", "precip", "ph", "rock", "slope", "elevation", "aspect", "forest"]) {
       const a = zoneAdvice({ cropLabel: "Dunja", cropId: "dunja", score: 50, zone: v2(k), crop: {}, month: 5 });
