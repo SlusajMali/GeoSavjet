@@ -400,6 +400,9 @@
 .nz-w .kz{margin-top:14px}
 @media (max-width:900px){.res.nz-open .mapx{height:max(560px,calc(100svh - var(--band-h) - 40px))}}
 @media (max-width:600px){.nz{padding:10px}.nz-w{padding:24px 22px 20px}.nz-act .btn{width:100%}}
+/* 320-360 px phones: the excluded window has one paragraph more and ran 36-66 px past a 640 px screen; tighter gaps and a top
+   start keep "Kako znamo" on the first screen */
+@media (max-width:360px){.nz{place-items:start center}.nz-w{padding:20px 18px 16px}.nz-w h3{font-size:21px}.nz-w p{margin-top:8px}.nz-w .nz-l{margin-top:18px}.nz-w .nz-near{margin-top:10px;font-size:18px}.nz-act{margin-top:16px;gap:10px 26px}.nz-w .kz{margin-top:8px}}
 /* short cards (masked, canyon, excluded, neighbour) hug their text on desktop (owner 2026-12-07) */
 @media (min-width:901px){.card:has(>.card-in.short){bottom:auto;max-height:calc(100% - 24px)}}
 /* 320-360 px: the map tools wrap to two rows, so the zoom moves below them */
