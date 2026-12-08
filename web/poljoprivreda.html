@@ -102,23 +102,18 @@
         <h2 id="h-parcela" tabindex="-1">Moja parcela</h2>
         <p class="mp-line" id="mp-line"></p>
       </div>
-      <p class="mp-acts"><button class="mp-link" type="button" id="mp-switch" aria-expanded="false" aria-controls="mp-parcele">Promijeni parcelu</button></p>
+      <div class="mp-acts"><button class="mp-link" type="button" id="mp-switch" aria-expanded="false" aria-controls="mp-parcele">Promijeni parcelu</button><p class="mp-date" id="mp-date"></p></div>
     </div>
     <div class="mp-glass mp-parcele" id="mp-parcele" hidden></div>
-    <nav class="mp-nav" aria-label="Dijelovi Moje parcele">
-      <a href="#mp-karta" data-go aria-current="true">Karta</a>
-      <a href="#mp-danas" data-go>Danas</a>
-      <a href="#mp-dnevnik" data-go>Dnevnik</a>
-      <a href="#mp-7dana" data-go><span class="mp-long">Narednih </span>7 dana</a>
-      <a href="#mp-gdje" data-go>Gdje saditi</a>
-      <button class="mp-link mp-quick" type="button" id="mp-quick">Zapiši u dnevnik</button>
-      <p class="mp-date" id="mp-date"></p>
-    </nav>
     <p class="mp-blocked" id="mp-blocked" role="alert" hidden>Ovaj pregledač ne dozvoljava pamćenje (privatni prozor ili blokirani podaci), pa Moja parcela ne može raditi ovdje.</p>
-    <section class="mp-step" id="mp-karta" aria-label="Karta parcele"></section>
+    <section class="mp-step mp-granica" id="mp-granica" aria-label="Granica parcele"></section>
+    <nav class="mp-nav" aria-label="Dijelovi Moje parcele">
+      <a href="#mp-danas" data-go aria-current="true">Danas</a>
+      <a href="#mp-7dana" data-go><span class="mp-long">Narednih </span>7 dana</a>
+      <a href="#mp-sezona" data-go>Sezona</a>
+    </nav>
     <section class="mp-step" id="mp-danas" aria-labelledby="h-mp-danas"></section>
     <section class="mp-step" id="mp-7dana" aria-labelledby="h-mp-7dana"></section>
-    <section class="mp-step" id="mp-dnevnik" aria-labelledby="h-mp-dnevnik"></section>
     <section class="mp-step" id="mp-sezona" aria-labelledby="h-mp-sezona"></section>
     <p class="mp-foot" id="mp-foot"></p>
   </section>

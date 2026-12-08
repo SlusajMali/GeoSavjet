@@ -11,7 +11,7 @@ export { isSimplePolygon, polygonAreaHa };
 const BLUE = "#4CC3FF", AMBER = "#F6B04A", ZONES_FROM_HA = 0.5;
 const ha = (n: number) => n.toFixed(1).replace(".", ",");
 const empty = { type: "FeatureCollection" as const, features: [] };
-const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("load", fn));
+const ready = (map: MapLibreMap, fn: () => void) => (map.loaded() || map.isStyleLoaded() ? fn() : void map.once("idle", fn)); // "load" fires once, and isStyleLoaded() is false again while tiles load: wait for the next idle
 
 const ring = (p: Ring) => [...p, p[0]];
 const shape = (p: Ring) => ({

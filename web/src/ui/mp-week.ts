@@ -1,4 +1,5 @@
-// Moja parcela step 2 "Narednih 7 dana": the 7-day row, the warning lines, the "Više" table, and the radar panel.
+// Moja parcela "Narednih 7 dana": verdict, the 7-day row and the warning lines; the radar and the 16-day table under "Više".
+// foldMore is the one "Više" fold every section uses.
 // Text and columns come from explain/parcelday; this file only renders and keeps the radar alive across rerenders.
 import { RADAR_CREDIT } from "../map/radar";
 import { RAIN_CAP_NOTE, weekColumns, weekLines, weekMore, weekVerdict, type WeekColumn } from "../explain/parcelday";
@@ -8,6 +9,14 @@ import { h } from "./dom";
 import { kakoZnamo } from "./kakoznamo";
 
 const BAR_PX = 56;
+
+/** A section's "Više" fold; it stays open when the section is drawn again (Zalio sam, undo, a new feed). */
+export function foldMore(host: HTMLElement, label: string, ...kids: HTMLElement[]): HTMLDetailsElement {
+  const was = host.querySelector<HTMLDetailsElement>(".mpa-more")?.open ?? false;
+  const d = h("details", { class: "mp-more mpa-more" }, h("summary", { class: "mp-link", text: label }), h("div", { class: "mpa-more-in" }, ...kids));
+  d.open = was;
+  return d;
+}
 
 /** Per host: the radar panel and its map, kept while the same parcel is rerendered. */
 interface HostState { parcelId: string; panel: HTMLElement; radar: { destroy(): void } }
@@ -34,7 +43,7 @@ function column(c: WeekColumn): HTMLElement {
 
 function radarPanel(ctx: StepContext): HostState {
   const frame = h("div", { class: "mp-radar-frame" });
-  const panel = h("div", { class: "mp-glass mp-panel mp-radar" },
+  const panel = h("div", { class: "mp-panel mp-radar" }, // inside the fold, no box in a box
     h("h4", { class: "mp-radar-h", text: "Kiša na radaru" }),
     frame,
     h("p", { class: "mp-fine", text: "Zadnja dva sata, kašnjenje do 10 minuta. Piksel je oko 1 km, pa radar ne vidi vašu parcelu posebno." }),
@@ -58,20 +67,23 @@ export function renderWeek(host: HTMLElement, ctx: StepContext): () => void {
       h("th", { text: r.label, attrs: { scope: "row" } }),
       ...[r.maxC, r.minC, r.rainMm, r.et0Mm, r.dli].map((v) => h("td", { text: String(v) }))))));
 
-  const panel = h("div", { class: "mp-glass mp-panel mp-week" },
-    h("h3", { class: "mp-h", attrs: { id: "h-mp-7dana" }, text: "Narednih 7 dana" }),
-    h("p", { class: "mp-verdict", text: weekVerdict(day) }),
-    h("ol", { class: "mp-wk", attrs: { "aria-label": "Prognoza za 7 dana" } }, ...cols.map(column)),
-    h("p", { class: "mp-fine mp-wk-cap" }, h("span", { class: "mp-wk-unit", text: "Kiša u mm po danu. " }), cols.some((c) => c.capped) ? RAIN_CAP_NOTE : ""),
-    h("ul", { class: "mp-wk-lines" }, ...weekLines(day).map((l) =>
-      h("li", {}, h("span", { class: `mp-tag ${l.tone}`, text: l.tag }), h("span", { text: l.text })))),
-    h("details", { class: "mp-more" },
-      h("summary", { class: "mp-link", text: "Više: tabela s isparavanjem, svjetlošću i 16 dana" }),
-      h("div", { class: "mp-wk-scroll", attrs: { tabindex: "0", role: "region", "aria-label": "Tabela prognoze" } }, table),
-      ...more.lines.map((line) => h("p", { class: "mp-fine", text: line }))),
-    kakoZnamo("mp-7dana"));
+  const lines = weekLines(day);
+  const panel = h("div", { class: "mp-glass mp-panel mpa mp-week" },
+    h("div", { class: "mpa-row" },
+      h("div", { class: "mpa-lead" }, h("h3", { class: "mp-h", attrs: { id: "h-mp-7dana" }, text: "Narednih 7 dana" }), h("p", { class: "mp-verdict", text: weekVerdict(day) })),
+      h("div", { class: "mpa-side" },
+        h("ol", { class: "mp-wk", attrs: { "aria-label": "Prognoza za 7 dana" } }, ...cols.map(column)),
+        h("p", { class: "mp-fine mp-wk-cap" }, h("span", { class: "mp-wk-unit", text: "Kiša u mm po danu. " }), cols.some((c) => c.capped) ? RAIN_CAP_NOTE : ""),
+        ...(lines.length ? [h("ul", { class: "mp-wk-lines" }, ...lines.map((l) =>
+          h("li", {}, h("span", { class: `mp-tag ${l.tone}`, text: l.tag }), h("span", { text: l.text }))))] : []))),
+    h("div", { class: "mpa-foot" },
+      foldMore(host, "Više: radar kiše i tabela za 16 dana",
+        st.panel,
+        h("div", { class: "mp-wk-scroll", attrs: { tabindex: "0", role: "region", "aria-label": "Tabela prognoze" } }, table),
+        ...more.lines.map((line) => h("p", { class: "mp-fine", text: line }))),
+      kakoZnamo("mp-7dana")));
 
   host.removeAttribute("aria-busy");
-  host.replaceChildren(panel, st.panel);
+  host.replaceChildren(panel);
   return () => disposeWeek(host);
 }
