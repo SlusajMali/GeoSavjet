@@ -148,6 +148,8 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
     for slug in slugs:
         window, transform, mask = layers.municipality_window(slug, 20)
         stack, _ = layers.load_stack(20, window=window, with_ndvi=False, with_climate=True, era5=True)
+        if "plantation" not in stack:  # without it the forest cap would quietly cap every OSM orchard and vineyard
+            sys.exit(f"error: {slug}: {layers.PLANTATIONS} is missing (run 20_validate_crops.py); nothing more was written.")
         check_layers(stack, cfg, crops, slug, mask)
         canyon, _ = layers.load_canyon(20, window, cfg["canyon"])
         canyon_ha = outputs.write_canyon(slug, canyon, mask, out)
@@ -156,9 +158,7 @@ def build_municipalities(cfg: dict, crops: list[str], slugs: list[str], out: Pat
         # zone labels: WorldCover tree cover (class 10) and OSM orchards / vineyards; each zone gets the share of
         # its cells with the flag
         flags = {"tree_share": stack["class"] == 10}
-        plantations = stack.get("plantation")  # load_stack read it for the forest cap
-        if plantations is not None:
-            flags["osm_plantation_share"] = plantations
+        flags["osm_plantation_share"] = stack["plantation"]  # load_stack read it for the forest cap
         scores = []
         for crop_id in crops:
             score, limiting, classes, zones = score_crop(stack, cfg, crop_id, slug, mask, transform, flags, block_cells)

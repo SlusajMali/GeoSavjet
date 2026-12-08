@@ -4,8 +4,9 @@ Run by the owner AFTER passing emapa's human check in his own browser. Put that 
 Cookie header and exact User-Agent in C:\geosavjet-data\secrets\emapa-session.txt:
     cookie: <header value>
     user-agent: <header value>
-Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--suit suitability-v2] [--dry-run] [--decode-only]
---suit is repeatable: the tiles are the union over the named zone folders (default: v1 suitability).
+Usage: python 31_emapa_parcel_tiles.py [--opstina bar] [--suit suitability] [--best 0] [--dry-run] [--decode-only]
+--best 0 takes every S1/S2 cell of the class grids; --best N the top N zones per crop.
+--suit is repeatable: the tiles are the union over the named zone folders (default: suitability).
 Tiles carry no owner data; only Broj_parcele and Površina are kept.
 """
 import argparse, json, math, sys, threading, time
@@ -56,15 +57,37 @@ def top_zones(zones):
     return picked
 
 
+def grid_tiles(head, cls):
+    """Tiles touching any S1/S2 cell (class 1 or 2): the tiles of each such cell's four corners,
+    since a 20 m cell is far smaller than a z16 tile (~450 m). Same georeference as web/src/analysis/grid.ts."""
+    import numpy as np
+    from pyproj import Transformer
+    rows, cols = np.nonzero((cls == 1) | (cls == 2))
+    w1 = head["width"] + 1
+    corners = np.unique(((rows[:, None] + [0, 0, 1, 1]) * w1 + cols[:, None] + [0, 1, 0, 1]).ravel())
+    r, c = np.divmod(corners, w1)
+    lon, lat = Transformer.from_crs(head["crs"], "EPSG:4326", always_xy=True).transform(
+        head["x0"] + c * head["cell_m"], head["y1"] - r * head["cell_m"])
+    n = 2 ** Z
+    tx = np.floor((lon + 180) / 360 * n).astype("int64")
+    ty = np.floor((1 - np.arcsinh(np.tan(np.radians(lat))) / np.pi) / 2 * n).astype("int64")
+    return {divmod(int(k), n) for k in np.unique(tx * n + ty)}
+
+
 def tiles_for(slug, best, suits):
-    """Tiles touching the top `best` zones per crop (0 = all). Zone files hold only each zone's
+    """Tiles touching the top `best` zones per crop, or (best 0) every S1/S2 cell of the class grid:
+    the zone list in <crop>/<slug>.json stops at 1 500 zones. Zone files hold only each zone's
     bounding box (a block of the 20-cell grid, about 400 m), not its cells, so the box is the geometry."""
+    import gzip
+    import numpy as np
     out = set()
     for f in (g for d in suits for g in (DATA / d).glob(f"*/{slug}.json")):
-        zones = json.loads(f.read_text(encoding="utf-8")).get("zones", [])
-        if best:
-            zones = top_zones(zones)[:best]
-        for z in zones:
+        head = json.loads(f.read_text(encoding="utf-8"))
+        if not best:
+            cls = np.frombuffer(gzip.decompress(f.with_name(f"{slug}.class.bin.gz").read_bytes()), dtype="uint8")
+            out |= grid_tiles(head, cls.reshape(head["height"], head["width"]))
+            continue
+        for z in top_zones(head.get("zones", []))[:best]:
             x0, y0, x1, y1 = z["bbox_lonlat"]
             ax, ay = tile_of(x0, y1)  # NW corner
             bx, by = tile_of(x1, y0)  # SE corner
