@@ -17,6 +17,11 @@ describe("pickMainRisk (limiting = criterion id of the build)", () => {
     expect(pickMainRisk(v2(null, "S1"))).toEqual({ kind: "none", value: null });
     expect(pickMainRisk(v2(null, "S2"))).toEqual({ kind: "unknown", value: null });
   });
+  it("an S1 zone whose limit is rated 85 or more has no risk (the card hides that limit, owner rule 2026-12-07)", () => {
+    const s1 = (r: number) => ({ class: "S1", limiting: "slope", rating_means: { slope: r }, values: {} }) as unknown as Zone;
+    expect(pickMainRisk(s1(94))).toEqual({ kind: "none", value: null });
+    expect(pickMainRisk(s1(84.9)).kind).toBe("slope");
+  });
   it("null zone gives none; a zone without a class (not model v2) is unknown", () => {
     expect(pickMainRisk(null)).toEqual({ kind: "none", value: null });
     expect(pickMainRisk({ limiting: "slope" } as unknown as Zone)).toEqual({ kind: "unknown", value: null });
